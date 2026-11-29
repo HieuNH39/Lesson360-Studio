@@ -1438,3 +1438,10 @@ html.sb .pp-tbl thead th{top:var(--topbar-h)}
 /* Hai thanh cố định dày hơn một chút để chữ nội dung chạy bên dưới không lẫn vào tiêu đề; trình duyệt không có kính mờ thì dùng nền đặc */
 html.sb .topbar.sb-top,html.sb .sidenav,html.sb body::after{background:color-mix(in srgb,var(--glass-hi) 55%,var(--glass))}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.sb .topbar.sb-top,html.sb .sidenav,html.sb body::after,.modal{background:var(--glass-hi)}}
+
+/* Khảo sát thí điểm: thang 1–5 trên một hàng; trạng thái chọn theo màu chủ đạo (cả chế độ tối) */
+.fb-opts.fb-sc{display:flex;flex-wrap:wrap;gap:8px}.fb-sc .fb-o{min-width:52px;justify-content:center;padding:8px 12px}
+.fb-o.on{border-color:var(--c-primary);background:color-mix(in srgb,var(--c-primary) 12%,var(--c-surface));color:var(--c-ink)}
+
+/* Trang không có menu (đăng nhập, diễn tập): nền phủ kín màn hình */
+html.app:not(.sb) body{min-height:100vh}

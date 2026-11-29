@@ -191,7 +191,7 @@
   }
   function surveyForm(d) {
     const o = Object.assign({ dung: [] }, d.survey[teacher.uid] || {});
-    const sc = (id, v) => `<div class="fb-opts">${[1, 2, 3, 4, 5].map((n) => `<button class="fb-o ${Number(v) === n ? "on" : ""}" data-sc="${id}" data-v="${n}">${n}</button>`).join("")}</div>`;
+    const sc = (id, v) => `<div class="fb-opts fb-sc">${[1, 2, 3, 4, 5].map((n) => `<button class="fb-o ${Number(v) === n ? "on" : ""}" data-sc="${id}" data-v="${n}">${n}</button>`).join("")}</div>`;
     const m = u.modal(`<h2>Khảo sát thí điểm (6 câu)</h2><p class="small muted">Trả lời theo trải nghiệm thật của thầy cô. Có thể sửa lại bất cứ lúc nào trước buổi tổng kết.</p>
       <label class="field">1. Trước đây, soạn một tiết (giáo án + bài giảng trình chiếu) mất khoảng bao nhiêu phút?<input id="q1" type="number" min="0" max="1000" value="${o.truoc || ""}" placeholder="VD: 180"></label>
       <label class="field" style="margin-top:10px">2. Khi dùng Lesson 360°, soạn một tiết mất khoảng bao nhiêu phút (kể cả thời gian chỉnh sửa)?<input id="q2" type="number" min="0" max="1000" value="${o.sau || ""}" placeholder="VD: 60"></label>
