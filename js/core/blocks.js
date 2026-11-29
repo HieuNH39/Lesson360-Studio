@@ -67,7 +67,13 @@
     undo: P('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'),
     redo: P('<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'),
     hl: P('<path d="M4 20h16"/><path d="M14.5 4.5l5 5L11 18H6v-5z"/>'),
-    heading: P('<path d="M6 4v16M18 4v16M6 12h12"/>')
+    heading: P('<path d="M6 4v16M18 4v16M6 12h12"/>'),
+    menu: P('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+    sun: P('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>'),
+    moon: P('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
+    auto: P('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>'),
+    panel: P('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d="M14 10l-2 2 2 2"/>'),
+    gear: P('<circle cx="12" cy="12" r="3"/><path d="M12 2.8l1.6 2.5 2.9-.7.7 2.9 2.5 1.6-1.6 2.5 1.6 2.5-2.5 1.6-.7 2.9-2.9-.7L12 21.2l-1.6-2.5-2.9.7-.7-2.9-2.5-1.6L5.9 12 4.3 9.5l2.5-1.6.7-2.9 2.9.7z"/>')
   };
   L360.icons = icons;
   L360.icon = (name, cls = "") => `<span class="ic ${cls}">${icons[name] || ""}</span>`;

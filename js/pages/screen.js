@@ -230,8 +230,23 @@
   }
   document.addEventListener("pointerdown", () => snd.unlock(), { once: true });
 
+  // Máy chiếu: chữ tối thiểu 24 px (trên khung 1600 × 900) để đọc rõ từ cuối lớp.
+  const MIN_PX = 24;
+  function minText(root) {
+    if (!root) return;
+    root.querySelectorAll("*").forEach((el) => {
+      if (el.closest("svg,.lobby-qr,.web-qr,.rb-head,.qr") || el.dataset.minfs) return;
+      if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return;
+      if (parseFloat(getComputedStyle(el).fontSize) < MIN_PX) (el.style.fontSize = MIN_PX + "px"), (el.dataset.minfs = "1");
+    });
+  }
+  new MutationObserver(() => {
+    if (minText._q) return;
+    minText._q = requestAnimationFrame(() => ((minText._q = 0), minText(stage.querySelector(".s-side")), minText(stage.querySelector(".s-head")), minText(stage.querySelector(".s-prog")), minText(stage.querySelector(".s-main"))));
+  }).observe(stage, { childList: true, subtree: true });
   function fitMain(box, inner) {
     if (!box || !inner) return;
+    minText(inner);
     inner.style.zoom = 1;
     const avail = box.clientHeight - 52;
     const need = inner.scrollHeight;

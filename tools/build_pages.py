@@ -38,14 +38,19 @@ for name, (title, extra, packs, page, kind) in PAGES.items():
     scripts = CORE + (PACKS if packs else []) + extra + [page]
     css = f'<link rel="stylesheet" href="{V("assets/css/l360.css")}">' + (f'\n<link rel="stylesheet" href="{V("assets/css/screen.css")}">' if kind == "screen" else "")
     body = '<div class="stage" id="stage"></div>' if kind == "screen" else '<div id="app"></div>'
+    stage = name in ("manchieu.html", "hocsinh.html")
+    # Trang của giáo viên: lớp "app" + chọn sáng/tối ngay khi tải (tránh nháy màu); màn chiếu, máy học sinh giữ cỡ chữ gốc.
+    head_js = "" if stage else ("<script>try{var t=localStorage.getItem('l360:theme'),d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);"
+                                "document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}</script>\n")
     html = f'''<!doctype html>
-<html lang="vi">
+<html lang="vi" class="{'stage-page' if stage else 'app'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="Lesson 360° Studio – Xưởng AI kiến tạo bài học số từ giáo án. Trường TH, THCS & THPT FPT Bắc Giang.">
-<meta name="theme-color" content="#0F2742">
+<meta name="theme-color" content="#F4F7FA">
+{head_js}
 <link rel="icon" href="assets/img/logo-l360.svg" type="image/svg+xml">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">

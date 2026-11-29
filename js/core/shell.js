@@ -19,13 +19,30 @@
     ["tiendo", "tiendo.html", "Tiến độ", "trophy"]
   ];
   const dt = () => (/che-do=dien-tap/.test(location.search) ? "?che-do=dien-tap" : "");
-  // Nhóm mục cho menu dọc.
+  // Nhóm mục cho menu dọc, mỗi nhóm một màu (ngôn ngữ thiết kế Homeroom: lavender, ngọc, bạc hà, đào, mật ong, hồng; mặc định xanh trời).
+  NAV.push(["lophoc", "lophoc.html", "Danh sách lớp", "users"], ["taikhoan", "taikhoan.html", "Tài khoản", "user"]);
   const GROUPS = [
-    ["Bài học", ["thuvien", "studio", "day", "giaoan"]],
-    ["Kiểm tra & hồ sơ", ["tronde", "pdf", "ppct", "baogiang"]],
-    ["Công việc", ["lich", "ghichep", "bieumau"]],
-    ["Theo dõi", ["dulieu", "tiendo"]]
+    ["Bài học", ["thuvien", "studio", "day", "giaoan"], "lavender"],
+    ["Kiểm tra & hồ sơ", ["tronde", "pdf", "ppct", "baogiang"], "mat-ong"],
+    ["Công việc", ["lich", "ghichep", "bieumau"], "bacha"],
+    ["Theo dõi", ["dulieu", "tiendo"], "troi"],
+    ["Cài đặt", ["lophoc", "taikhoan"], "hong"]
   ];
+  // Màu nhóm của trang đang mở: theo mục menu, hoặc theo tên tệp với trang không có mục (tài khoản, danh sách lớp).
+  const PAGE_NAV = { "insight.html": "dulieu", "giaovien.html": "day", "lophoc.html": "lophoc", "taikhoan.html": "taikhoan" };
+  const groupOf = (id) => GROUPS.find((g) => g[1].includes(id));
+  const navOfPage = (nav) => nav || PAGE_NAV[(location.pathname.split("/").pop() || "index.html").toLowerCase()] || "";
+  // Giao diện sáng / tối (xanh than) / theo máy – lưu trên máy.
+  const THEMES = ["light", "dark", "auto"];
+  const themePref = () => (THEMES.includes(LS("l360:theme")) ? LS("l360:theme") : "auto");
+  const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  const applyTheme = () => {
+    const p = themePref();
+    const dark = p === "dark" || (p === "auto" && mq && mq.matches);
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.content = dark ? "#0F1722" : "#F4F7FA";
+  };
   // Menu dọc là mặc định (26/11/2026); ?giaodien=ngang dùng lại menu ngang trên máy đó, ?giaodien=doc quay về mặc định.
   const LS = (k, v) => {
     try {
@@ -40,34 +57,102 @@
     if (m) LS("l360:menu", m[1] === "ngang" ? "ngang" : null);
     return (m ? m[1] : LS("l360:menu")) !== "ngang";
   };
+  const themeBtn = () => {
+    const p = themePref();
+    const lab = { light: "Giao diện sáng", dark: "Giao diện tối", auto: "Theo máy" }[p];
+    return `<button class="sb-tog sb-theme" id="sbTheme" title="${lab} – bấm để đổi">${L360.icon(p === "light" ? "sun" : p === "dark" ? "moon" : "auto")}<span class="nl">${lab}</span></button>`;
+  };
   function sidebar(right, { sub, nav } = {}) {
     const live = /id="scr"/.test(right);
     const mini = live || LS("l360:sbmini") === "1";
     const root = document.documentElement;
-    root.classList.add("sb");
+    root.classList.add("sb", "app");
     root.classList.toggle("sb-mini", mini);
-    const item = ([id, href, label, ic]) => `<a href="${href}${dt()}" class="${nav === id ? "on" : ""}" title="${label}">${L360.icon(ic)}<span class="nl">${label}</span></a>`;
+    root.classList.toggle("sb-live", live);
+    const cur = navOfPage(nav);
+    const isHome = !cur && /index\.html$|\/$/.test(location.pathname);
+    const g = groupOf(cur);
+    root.dataset.g = live ? "ngoc" : g ? g[2] : "troi";
+    root.dataset.page = live ? "live" : cur || (isHome ? "home" : "");
+    watchKeyFrame();
+    const item = ([id, href, label, ic], on) => `<a href="${href}${dt()}" class="${on ? "on" : ""}" title="${label}"${on ? ' aria-current="page"' : ""}><span class="sb-ic">${L360.icon(ic)}</span><span class="nl">${label}</span></a>`;
     const byId = Object.fromEntries(NAV.map((n) => [n[0], n]));
-    return `<aside class="sidenav no-print">
+    return `<header class="topbar sb-top no-print">
+        <button class="sb-menu" id="sbMenu" title="Mở menu" aria-label="Mở menu">${L360.icon("menu")}</button>
         <a class="sb-brand" href="index.html${dt()}" title="Trang chủ Lesson 360° Studio"><img src="assets/img/logo-l360.svg" alt=""><span><b>Lesson 360°</b><em>Studio</em></span></a>
-        <nav class="sb-nav">${item(["home", "index.html", "Trang chủ", "home"]).replace('class=""', `class="${nav === "" && /index\.html$|\/$/.test(location.pathname) ? "on" : ""}"`)}
-          ${GROUPS.map(([g, ids]) => `<div class="sb-g">${u.esc(g)}</div>${ids.map((id) => item(byId[id])).join("")}`).join("")}</nav>
-        <button class="sb-tog" id="sbTog" title="${mini ? "Mở rộng menu" : "Thu gọn menu"}">${L360.icon("arrow")}<span class="nl">Thu gọn</span></button>
-      </aside>
-      <header class="topbar sb-top no-print"><span class="sb-sub ellipsis">${u.esc(sub || "")}</span><span class="spacer"></span>${right}<img class="hsh" src="assets/img/logo-hsh-muc.png" alt="Học Sử Hữu Hiệu"></header>`;
+        <div class="sb-title"><small class="ellipsis">${u.esc(g ? g[0] : isHome ? "Trang chủ" : "Lesson 360° Studio")}</small><b class="sb-sub ellipsis">${u.esc(sub || (isHome ? "Tổng quan" : ""))}</b></div>
+        <span class="spacer"></span>${right}<button class="btn ghost icon tb-help" type="button" title="Trợ lý hướng dẫn sử dụng" aria-label="Trợ lý hướng dẫn" onclick="L360.Help&&L360.Help.open()">?</button><img class="hsh" src="assets/img/logo-hsh-muc.png" alt="Học Sử Hữu Hiệu">
+      </header>
+      <aside class="sidenav no-print" aria-label="Menu chính">
+        <nav class="sb-nav">${item(["home", "index.html", "Trang chủ", "home"], isHome)}
+          ${GROUPS.map(([gn, ids, col]) => `<div class="sb-grp" data-g="${col}"><div class="sb-g"><i></i><span>${u.esc(gn)}</span></div>${ids.map((id) => item(byId[id], cur === id)).join("")}</div>`).join("")}</nav>
+        <div class="sb-foot">${themeBtn()}
+        <button class="sb-tog" id="sbTog" title="${mini ? "Mở rộng menu" : "Thu gọn menu"}">${L360.icon("panel")}<span class="nl">Thu gọn</span></button></div>
+      </aside><div class="sb-scrim no-print" id="sbScrim"></div>`;
   }
-  // Nút thu gọn/mở rộng menu dọc (gắn một lần cho cả trang).
+  applyTheme();
+  if (mq && mq.addEventListener) mq.addEventListener("change", applyTheme);
+  // Viền ánh kim chỉ ở khung quan trọng nhất của mỗi màn (phần tử đầu tiên khớp bộ chọn của trang).
+  const KEYFRAME = {
+    home: ".pt-join", studio: "#pane .grid > .card:first-child", day: ".host-setup > .card:first-child", giaoan: "#app .card", tronde: "#app .card",
+    pdf: "#app .card", ppct: "#docv", baogiang: "#app .card", lich: "#lcQa", ghichep: ".gc-main > .card, .gc-paper, .gc-empty", dulieu: "#app .card.no-print",
+    tiendo: ".td-pilot", lophoc: "#app .card", taikhoan: "#app .card", thuvien: ".lib-side", bieumau: ".bm-list, #app .card"
+  };
+  let kfObs = null;
+  function watchKeyFrame() {
+    if (kfObs) return;
+    const app = document.getElementById("app");
+    if (!app || !window.MutationObserver) return;
+    const mark = () => {
+      const sel = KEYFRAME[document.documentElement.dataset.page];
+      if (!sel) return;
+      const el = document.querySelector(sel);
+      if (el && !el.classList.contains("kf")) {
+        document.querySelectorAll("#app .kf").forEach((x) => x !== el && x.classList.remove("kf"));
+        el.classList.add("kf");
+      }
+    };
+    kfObs = new MutationObserver(() => requestAnimationFrame(mark));
+    kfObs.observe(app, { childList: true, subtree: true });
+    requestAnimationFrame(mark);
+  }
+  // Khung menu dọc: chỉ vùng nội dung (#app) cuộn, nên các lệnh cuộn cả trang chuyển sang vùng nội dung.
+  const winScroll = window.scrollTo.bind(window);
+  window.scrollTo = function (a, b) {
+    const app = document.getElementById("app");
+    if (document.documentElement.classList.contains("sb") && app) return typeof a === "object" ? app.scrollTo(a) : app.scrollTo(a || 0, b || 0);
+    return typeof a === "object" ? winScroll(a) : winScroll(a, b);
+  };
+  // Nút thu gọn/mở rộng menu dọc, đổi giao diện sáng/tối, mở menu trên điện thoại (gắn một lần cho cả trang).
   document.addEventListener("click", (e) => {
-    const b = e.target.closest && e.target.closest("#sbTog");
-    if (!b) return;
-    const mini = !document.documentElement.classList.contains("sb-mini");
-    document.documentElement.classList.toggle("sb-mini", mini);
-    LS("l360:sbmini", mini ? "1" : null);
-    b.title = mini ? "Mở rộng menu" : "Thu gọn menu";
+    const t = e.target.closest ? e.target : null;
+    if (!t) return;
+    const root = document.documentElement;
+    if (t.closest("#sbTog")) {
+      const b = t.closest("#sbTog");
+      const mini = !root.classList.contains("sb-mini");
+      root.classList.toggle("sb-mini", mini);
+      LS("l360:sbmini", mini ? "1" : null);
+      b.title = mini ? "Mở rộng menu" : "Thu gọn menu";
+      return;
+    }
+    if (t.closest("#sbTheme")) {
+      const nx = THEMES[(THEMES.indexOf(themePref()) + 1) % THEMES.length];
+      LS("l360:theme", nx === "auto" ? null : nx);
+      applyTheme();
+      t.closest("#sbTheme").outerHTML = themeBtn();
+      return;
+    }
+    if (t.closest("#sbMenu")) return root.classList.toggle("sb-open");
+    if (t.closest("#sbScrim") || (root.classList.contains("sb-open") && t.closest(".sb-nav a"))) root.classList.remove("sb-open");
   });
   L360.shell = {
+    applyTheme,
     topbar(right = "", { sub, nav } = {}) {
       if (vertical()) return sidebar(right, { sub, nav });
+      document.documentElement.classList.add("app");
+      const g = groupOf(navOfPage(nav));
+      document.documentElement.dataset.g = g ? g[2] : "troi";
       return `<header class="topbar no-print">
         <a class="brand" href="index.html${dt()}" title="Trang chủ Lesson 360° Studio">
           <img class="mark" src="assets/img/logo-l360.svg" alt="">

@@ -182,3 +182,56 @@ html,body{height:100%;overflow:hidden;background:#0B1220}
 .lobby-names{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:hidden;margin:-8px 0 18px}
 .lobby-names span{font-size:15px;padding:4px 10px;border-radius:999px;background:rgba(15,39,66,.06)}
 .side-att{font-size:15px;color:#B1352C;line-height:1.35}
+
+/* ===== Máy chiếu theo ngôn ngữ Homeroom =====
+   Màu Phủ rất nhạt dễ mất trên máy chiếu: nền khối dùng sắc Dịu của bài (--soft); chữ tối thiểu 24 px;
+   không kính mờ, không viền ánh kim trên slide để chữ rõ. */
+.stage{font-size:24px;grid-template-rows:100px 66px 1fr}
+.stage *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.stage .kf::after{display:none}
+.s-head{background:var(--l-bg);border-bottom:3px solid var(--soft)}
+.ds-dark .s-head{background:#0E1B2E;border-color:#22385A}
+.s-head .t small{font-size:24px;gap:12px}
+.s-head .t b{font-size:36px}
+.s-head .ph{font-size:24px;padding:4px 14px}
+.cartouche{padding:6px 20px;border-radius:16px;box-shadow:none}
+.cartouche small{font-size:24px;letter-spacing:.06em;opacity:.9}
+.cartouche b{font-size:32px}
+.s-prog{background:color-mix(in srgb,var(--soft) 55%,var(--l-bg));border-bottom:0}
+.ds-dark .s-prog{background:#12233A}
+.rb-legend{gap:8px}
+.rb-lg{font-size:24px;padding:4px 14px;background:var(--soft);color:var(--l-ink)}
+.rb-info{font-size:24px}.rb-info b{font-size:30px}.rb-k{font-size:24px;text-transform:none;letter-spacing:0}
+.rb-pace{font-size:24px;padding:4px 14px}
+.s-ph{flex:var(--n,1) 1 auto}.s-ph .lab{font-size:24px}
+.s-side{background:var(--soft);border-left:0}
+.ds-dark .s-side{background:#12233A}
+.s-side .lbl{font-size:24px;letter-spacing:.04em}
+.s-side .ghi-badge{font-size:24px}
+.side-clock .big{font-size:40px}.side-clock .sub{font-size:24px}
+.side-att{font-size:24px}
+.lobby-names span{font-size:24px;padding:4px 14px;background:var(--soft)}
+.kpi span{font-size:24px}
+/* Khối nội dung: nền Dịu thay cho trắng/Phủ */
+.scr-opt,.scr-feat,.board-row,.kpi,.cw-clue,.hw-card,.fl-text.scr,.so-groups.scr .so-g,.scr-explain{background:var(--soft);border-color:transparent;box-shadow:none}
+.scr-opt{border:2px solid color-mix(in srgb,var(--accent) 25%,transparent)}
+.scr-explain{font-size:24px}
+.ds-dark .scr-opt,.ds-dark .scr-feat,.ds-dark .board-row,.ds-dark .kpi,.ds-dark .cw-clue,.ds-dark .hw-card{background:#12233A;color:#EAF2FF}
+.s-main .tl-b,.s-main .fl-s,.s-main .st-i,.s-main .kt,.s-main .cyc-i,.s-main .mm-b,.s-main .blk-box:not(.blk-note):not(.blk-concl):not(.blk-ask),.s-main .blk-cmp td{background:var(--soft);border-color:transparent;box-shadow:none}
+.s-main .tl-b,.s-main .fl-s,.s-main .kt,.s-main .cyc-i,.s-main .mm-b,.s-main .blk-cmp{font-size:24px}
+.s-main .tl-b span,.s-main .fl-s span:not(.fl-n),.s-main .st-i span{font-size:24px}
+.s-main .blk-fig figcaption,.s-main .blk-cap{font-size:24px}
+.s-main .pill{font-size:24px;padding:4px 14px}
+.hw-p{font-size:24px}
+.web-code span{font-size:24px}
+.ov-card .k{font-size:24px}
+.unlock{font-size:24px;max-width:none}
+/* Dải tiến trình: chỉ hiện nhãn pha đang học (tên các pha đã có màu trên dải) để dải đủ rộng */
+.rb-lg:not(.on){display:none}
+.side-clock .sub{display:none}
+.hg-txt small{font-size:24px}
+.s-side{gap:12px;padding:18px 16px 70px}
+.stage .card,.stage .s-card{background:var(--soft);border-color:transparent;box-shadow:none}
+.ds-dark.stage .card,.ds-dark .stage .card{background:#12233A}
+.stage .card>h2:first-child::before,.stage .card>h3:first-child::before,.stage .card>.row:first-child>h2:first-child::before,.stage .card>.row:first-child>h3:first-child::before{display:none}
+.stage .card>h2:first-child,.stage .card>h3:first-child,.stage .card>.row:first-child>h2:first-child,.stage .card>.row:first-child>h3:first-child{padding-left:0}
