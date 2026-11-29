@@ -4,7 +4,8 @@
    - Quy tắc: báo từ tiết 1, lần lượt theo từng tuần; mỗi tiết của một lớp chỉ báo một lần;
      Ngữ văn, Lịch sử, Địa lí, LS&ĐL, GDCD, GDKT&PL (kiểm tra chung) không báo tiết kiểm tra;
      GDĐP, HĐTN (kiểm tra/đánh giá tại lớp) báo tiết kiểm tra như tiết thường;
-     HĐTN: GVCN chỉ báo tiết GVCN, GVBM chỉ báo tiết GVBM.
+     HĐTN: tiết 1 sáng thứ Hai là tiết GVCN (lấy lần lượt các tiết có kiểu GVCN trong Syllabus HĐTN-HN),
+     các tiết HĐTN khác lấy tiết GVBM; mỗi kiểu tiết có bộ đếm riêng. Giáo viên có thể chọn "chỉ tiết GVCN/GVBM" hoặc "tất cả".
    - Kết quả: tệp Excel GIỮ NGUYÊN template (chỉ ghi vào các ô cần điền) để tải thẳng lên CSDL. */
 (function () {
   const L360 = window.L360;
@@ -25,6 +26,8 @@
   const isKT = (row) => /^KT/i.test(row[0]) || /^(kiem tra|danh gia) (giua|cuoi)/.test(norm(row[1]));
   const isTH = (row) => /^TH\d/i.test(row[0]);
   const isHDTN = (mon) => /^(hdtn|hoat dong trai nghiem)/.test(norm(mon));
+  // Tiết 1 buổi sáng thứ Hai (chào cờ – sinh hoạt dưới cờ) là tiết của giáo viên chủ nhiệm.
+  const isMonFirst = (row) => String(row.thu || "").trim() === "2" && /^sang/.test(norm(row.buoi)) && Number(String(row.tkb || "").replace(/[^\d]/g, "")) === 1;
   const khoiOf = (lop) => {
     const m = String(lop || "").match(/^\s*(\d{1,2})/);
     return m ? Number(m[1]) : 0;
@@ -39,6 +42,7 @@
     isKT,
     isTH,
     isHDTN,
+    isMonFirst,
     khoiOf,
     keyOf,
     cache: {},
@@ -58,11 +62,12 @@
       const head = (rows[0] || []).map(norm);
       const s = (v) => String(v == null ? "" : v).trim().replace(/\.0$/, "");
       if (head.includes("session") && head.includes("style")) {
-        const ig = head.indexOf("grade"), is = head.indexOf("session"), it = head.indexOf("style");
+        const ig = head.indexOf("grade"), is = head.indexOf("session"), it = head.indexOf("style"), isub = head.indexOf("subject code");
         const styles = {};
         rows.slice(1).forEach((r) => {
           const k = Number(s(r[ig])) || 0;
-          if (!k || !s(r[is])) return;
+          // Tệp HĐTN-HN của một số khối chứa cả các môn khác: chỉ lấy dòng môn HĐTN-HN.
+          if (!k || !s(r[is]) || !s(r[it]) || (isub >= 0 && !/hdtn/.test(norm(r[isub])))) return;
           (styles[k] = styles[k] || {})[s(r[is])] = s(r[it]).toUpperCase();
         });
         return { kind: "hdtn", styles, name: file.name };
@@ -85,7 +90,10 @@
     mergeStyles(doc, styles) {
       Object.keys(doc.mon || {}).forEach((mon) => {
         if (!isHDTN(mon)) return;
-        doc.mon[mon].forEach((r) => styles[r[0]] && (r[4] = styles[r[0]]));
+        doc.mon[mon].forEach((r) => {
+          if (styles[r[0]]) r[4] = styles[r[0]];
+          else if (r.length > 4) r.length = 4;
+        });
       });
       return doc;
     },
@@ -126,6 +134,20 @@
         });
       } catch (e) {}
       return Object.values(out).sort((a, b) => a.khoi - b.khoi);
+    },
+    // Kiểu tiết HĐTN (GVCN, GVBM, WELL…) của từng dòng. Dòng chưa có kiểu (ví dụ học kì chưa có trong tệp HĐTN-HN)
+    // được suy theo nhịp tuần của các dòng đã có – mỗi tuần 3 tiết, cùng vị trí trong tuần thì cùng kiểu –
+    // chỉ khi nhịp đó đúng với mọi dòng đã có kiểu.
+    stylesOf(rows) {
+      const per = {};
+      let same = true;
+      (rows || []).forEach((r, i) => {
+        if (!r[4]) return;
+        const k = i % 3;
+        if (per[k] && per[k] !== r[4]) same = false;
+        per[k] = per[k] || r[4];
+      });
+      return (rows || []).map((r, i) => (r[4] ? { s: r[4] } : same && per[i % 3] ? { s: per[i % 3], guess: true } : { s: "" }));
     },
     // Tìm danh sách tiết của một môn trong Syllabus (tên môn trong template có thể khác chữ hoa/thường).
     monList(doc, mon) {
@@ -208,20 +230,45 @@
     },
 
     /* ---------- Điền ---------- */
-    // opt: { syl: {khoi: doc}, last: {key: code}, roles: {key: "GVCN"|"GVBM"|"all"}, th: {key: bool}, off: {thu: note}, fix: {r: code} }
+    // opt: { syl: {khoi: doc}, last: {key | key|KIỂU: code}, roles: {key: "auto"|"GVCN"|"GVBM"|…|"all"}, th: {key: bool}, off: {thu: note}, fix: {r: code} }
+    // HĐTN: mỗi kiểu tiết (GVCN, GVBM…) có bộ đếm riêng "khối|môn|lớp|KIỂU"; bộ đếm "khối|môn|lớp" là tiết lớn nhất đã báo.
     fill(tpl, opt) {
       const pos = {};
       const out = [];
+      const lists = {};
       const listOf = (k, mon, lop) => {
         const doc = opt.syl[k];
         const ml = BG.monList(doc, mon);
         if (!ml) return null;
         const key = keyOf(k, ml.name, lop);
-        const role = (opt.roles || {})[key] || "all";
+        if (lists[key]) return lists[key];
+        const hd = isHDTN(ml.name);
+        const role = (opt.roles || {})[key] || (hd ? "auto" : "all");
+        const st = hd ? BG.stylesOf(ml.rows) : [];
+        const has = new Set(st.map((x) => x.s).filter(Boolean));
+        // Kiểu tiết cần báo ở một dòng template: tự động thì tiết 1 sáng thứ Hai là GVCN, tiết khác là GVBM.
+        const styleFor = (row) => {
+          if (!hd || role === "all") return null;
+          const s = role === "auto" ? (isMonFirst(row) ? "GVCN" : "GVBM") : role;
+          return has.has(s) ? s : null;
+        };
         // Tiết mã "TH…" là luồng tiết tăng cường riêng: mặc định không báo, trừ khi giáo viên chọn "Báo cả tiết TH" cho lớp đó.
         const th = !!(opt.th || {})[key];
-        const ok = (row) => !(skipKT(ml.name) && isKT(row)) && (th || !isTH(row)) && (!isHDTN(ml.name) || role === "all" || !row[4] || row[4] === role);
-        return { key, name: ml.name, rows: ml.rows, ok };
+        const ok = (i, sty) => {
+          const row = ml.rows[i];
+          return !(skipKT(ml.name) && isKT(row)) && (th || !isTH(row)) && (!sty || !st[i].s || st[i].s === sty);
+        };
+        return (lists[key] = { key, name: ml.name, rows: ml.rows, ok, st, hd, styleFor });
+      };
+      const idxOf = (L, code) => (code ? L.rows.findIndex((x) => x[0] === String(code)) : -1);
+      // Bộ đếm: tiết đã báo gần nhất (vị trí trong Syllabus) của cả lớp hoặc của một kiểu tiết.
+      const ptr = (L, sty) => {
+        const sk = sty ? `${L.key}|${sty}` : L.key;
+        if (pos[sk] == null) {
+          const own = (opt.last || {})[sk];
+          pos[sk] = idxOf(L, own != null ? own : (opt.last || {})[L.key]);
+        }
+        return sk;
       };
       tpl.rows.forEach((row) => {
         const o = Object.assign({}, row, { out: row.ppct, kieuOut: row.kieu, noteOut: row.note, flag: "", ten: "" });
@@ -231,10 +278,7 @@
         const L = listOf(k, row.mon, row.lop);
         if (!L) return (o.flag = opt.syl[k] ? `Syllabus khối ${k} không có môn "${row.mon}"` : `Chưa có Syllabus khối ${k}`);
         o.key = L.key;
-        if (pos[L.key] == null) {
-          const last = (opt.last || {})[L.key];
-          pos[L.key] = last ? L.rows.findIndex((x) => x[0] === String(last)) : -1;
-        }
+        ptr(L);
         const off = (opt.off || {})[row.thu];
         if (off != null && !row.ppct) {
           o.kieuOut = "Nghỉ lễ";
@@ -252,19 +296,37 @@
           o.out = codes.join(",");
           o.fixed = true;
           o.ten = idx.map((i) => (L.rows[i] || [])[1] || "").filter(Boolean).join("; ");
+          if (L.hd) o.kieuTiet = [...new Set(idx.map((i) => (L.st[i] || {}).s).filter(Boolean))].join(", ");
+          // Tiết đã báo: so với bộ đếm của đúng kiểu tiết đó (HĐTN), hoặc của cả lớp.
+          const seen = (i) => {
+            const s = L.hd && L.st[i] && L.st[i].s;
+            return i <= pos[s ? ptr(L, s) : L.key];
+          };
           if (idx.some((i) => i < 0)) o.flag = "Mã tiết không có trong Syllabus";
-          else if (idx.some((i) => i <= pos[L.key])) o.flag = "Tiết này đã báo trước đó";
+          else if (idx.some(seen)) o.flag = "Tiết này đã báo trước đó";
+          idx.forEach((i) => {
+            if (i < 0) return;
+            const s = L.hd && L.st[i] && L.st[i].s;
+            if (s) pos[ptr(L, s)] = Math.max(pos[ptr(L, s)], i);
+          });
           pos[L.key] = Math.max(pos[L.key], ...idx);
           return;
         }
         if (/^(day thay|lap gio)$/.test(norm(row.kieu))) return (o.flag = `${row.kieu}: thầy cô tự điền tiết của lớp`);
-        let i = pos[L.key] + 1;
-        while (i < L.rows.length && !L.ok(L.rows[i])) i++;
-        if (i >= L.rows.length) return (o.flag = "Đã hết tiết trong Syllabus");
+        const sty = L.styleFor(row);
+        const sk = ptr(L, sty);
+        let i = pos[sk] + 1;
+        while (i < L.rows.length && !L.ok(i, sty)) i++;
+        if (i >= L.rows.length) return (o.flag = sty ? `Đã hết tiết ${sty} trong Syllabus` : "Đã hết tiết trong Syllabus");
         o.out = L.rows[i][0];
         o.ten = L.rows[i][1];
         o.auto = true;
-        pos[L.key] = i;
+        if (L.hd && L.st[i] && L.st[i].s) {
+          o.kieuTiet = L.st[i].s;
+          if (L.st[i].guess) o.flag = `Kiểu tiết ${L.st[i].s} suy theo nhịp tuần (Syllabus HĐTN-HN chưa có tiết này) – thầy cô kiểm tra lại`;
+        }
+        pos[sk] = i;
+        pos[L.key] = Math.max(pos[L.key], i);
       });
       const last = {};
       Object.keys(pos).forEach((k) => {
@@ -286,12 +348,16 @@
           const ml = BG.monList(syl[k], r.mon);
           if (!ml) return;
           const key = keyOf(k, ml.name, r.lop);
+          const st = isHDTN(ml.name) ? BG.stylesOf(ml.rows) : null;
           String(r.ppct)
             .split(",")
             .map((x) => x.trim())
             .forEach((c) => {
               const i = ml.rows.findIndex((x) => x[0] === c);
-              if (i >= 0 && (best[key] == null || i > best[key])) (best[key] = i), (last[key] = c);
+              if (i < 0) return;
+              const ks = [key];
+              if (st && st[i] && st[i].s) ks.push(`${key}|${st[i].s}`);
+              ks.forEach((kk) => (best[kk] == null || i > best[kk]) && ((best[kk] = i), (last[kk] = c)));
             });
         })
       );
@@ -470,15 +536,18 @@
         Object.entries(m || {}).forEach(([k, v]) => (typeof v !== "object" ? (out[k] = v) : null));
         return out;
       };
-      return { roles: dec(o && o.roles), th: dec(o && o.th) };
+      const roles = dec(o && o.roles);
+      // Bản cũ đặt sẵn "GVCN" cho mọi lớp HĐTN; từ bản 2 mặc định là "Tự động" (tiết 1 sáng thứ Hai = GVCN).
+      if (!(o && o.v >= 2)) Object.keys(roles).forEach((k) => roles[k] === "GVCN" && (roles[k] = "auto"));
+      return { roles, th: dec(o && o.th) };
     },
     async saveOpts(uid, nam, roles, th) {
       const enc = (m) => Object.fromEntries(Object.entries(m || {}).filter(([, v]) => v != null && v !== false).map(([k, v]) => [fbKey(k), { key: k, v }]));
       const dec = { roles: {}, th: {} };
       try {
-        localStorage.setItem(`l360:bgopts:${uid}:${nam}`, JSON.stringify({ roles, th }));
+        localStorage.setItem(`l360:bgopts:${uid}:${nam}`, JSON.stringify({ v: 2, roles, th }));
       } catch (e) {}
-      await S().set(`baogiang/progress/${uid}/${nam}/_opts`, { roles: enc(roles), th: enc(th), at: Date.now() });
+      await S().set(`baogiang/progress/${uid}/${nam}/_opts`, { v: 2, roles: enc(roles), th: enc(th), at: Date.now() });
       return dec;
     },
     async saveProgress(uid, nam, tuan, last, rows) {

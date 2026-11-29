@@ -12,8 +12,9 @@ for f in glob.glob(os.path.join(src, "*HDTNHN*.xlsx")):
     ws = openpyxl.load_workbook(f, read_only=True).worksheets[0]
     st = {}
     for r in ws.iter_rows(min_row=2, values_only=True):
-        if not r or r[5] is None: continue
-        st[s(r[5])] = s(r[6])
+        # Tệp HĐTN-HN của một số khối chứa cả các môn khác: chỉ lấy dòng môn HĐTN-HN đúng khối.
+        if not r or r[5] is None or "HDTN" not in s(r[4]).upper() or s(r[3]) != str(k): continue
+        if s(r[6]): st[s(r[5])] = s(r[6]).upper()
     styles[k] = st
 index = []
 for f in sorted(glob.glob(os.path.join(src, "*CSDL*.xlsx"))):
