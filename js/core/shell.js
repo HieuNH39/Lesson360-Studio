@@ -116,13 +116,6 @@
     kfObs.observe(app, { childList: true, subtree: true });
     requestAnimationFrame(mark);
   }
-  // Khung menu dọc: chỉ vùng nội dung (#app) cuộn, nên các lệnh cuộn cả trang chuyển sang vùng nội dung.
-  const winScroll = window.scrollTo.bind(window);
-  window.scrollTo = function (a, b) {
-    const app = document.getElementById("app");
-    if (document.documentElement.classList.contains("sb") && app) return typeof a === "object" ? app.scrollTo(a) : app.scrollTo(a || 0, b || 0);
-    return typeof a === "object" ? winScroll(a) : winScroll(a, b);
-  };
   // Nút thu gọn/mở rộng menu dọc, đổi giao diện sáng/tối, mở menu trên điện thoại (gắn một lần cho cả trang).
   document.addEventListener("click", (e) => {
     const t = e.target.closest ? e.target : null;

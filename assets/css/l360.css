@@ -888,20 +888,24 @@ label.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:p
 /* ===== Khung làm việc (menu dọc, mặc định) =====
    Dải ngang 76 px cố định toàn chiều rộng, kính mờ, vệt sáng màu nhóm ở mép dưới; menu dọc 268 px thu gọn còn 78 px;
    góc nối giữa hai thanh bo tròn 19 px; chỉ vùng nội dung (#app) cuộn. */
-html.sb{--sbw:var(--sbw-full);height:100%;overflow:hidden}
+html.sb{--sbw:var(--sbw-full)}
 html.sb.sb-mini{--sbw:var(--sbw-mini)}
-html.sb body{height:100%;overflow:hidden;background:
-  radial-gradient(900px 420px at 0% 0%,var(--g-glow),transparent 70%),
-  color-mix(in srgb,var(--c-surface) 55%,var(--c-bg))}
-html.sb #app{position:fixed;top:var(--topbar-h);left:var(--sbw);right:0;bottom:0;overflow:auto;overscroll-behavior:contain;border-top-left-radius:var(--join-r);
-  background:
+/* Trang cuộn bình thường (tương thích Safari); thanh ngang và menu dọc cố định nên chỉ phần nội dung chạy */
+html.sb body{min-height:100vh;background:
     radial-gradient(1100px 520px at 88% -12%,var(--g-glow),transparent 62%),
-    radial-gradient(760px 420px at -8% 28%,color-mix(in srgb,var(--g-glow) 55%,transparent),transparent 65%),
-    var(--c-bg);
-  box-shadow:inset 1px 1px 0 var(--glass-line);transition:left .22s ease;scroll-padding-top:16px}
+    radial-gradient(760px 420px at 0% 22%,color-mix(in srgb,var(--g-glow) 55%,transparent),transparent 65%),
+    var(--c-bg);background-attachment:fixed}
+html.sb #app{padding-top:var(--topbar-h);padding-left:var(--sbw);min-height:100vh;transition:padding-left .22s ease}
+html{scroll-padding-top:calc(var(--topbar-h) + 12px)}
+/* Góc nối bo tròn 19 px giữa thanh ngang và menu dọc: mảnh kính cùng chất liệu hai thanh, khoét một phần tư hình tròn */
+html.sb body::after,html.sb body::before{content:"";position:fixed;z-index:44;top:var(--topbar-h);left:var(--sbw);width:var(--join-r);height:var(--join-r);pointer-events:none;transition:left .22s ease}
+html.sb body::after{background:var(--glass);backdrop-filter:saturate(1.7) blur(22px);-webkit-backdrop-filter:saturate(1.7) blur(22px);
+  -webkit-mask:radial-gradient(circle at 100% 100%,transparent calc(var(--join-r) - .5px),#000 var(--join-r));mask:radial-gradient(circle at 100% 100%,transparent calc(var(--join-r) - .5px),#000 var(--join-r))}
+html.sb body::before{z-index:46;background:radial-gradient(circle at 100% 100%,transparent calc(var(--join-r) - 1.2px),var(--glass-line) calc(var(--join-r) - .6px),transparent var(--join-r))}
 html.sb .topbar.sb-top{position:fixed;top:0;left:0;right:0;height:var(--topbar-h);min-height:0;z-index:45;padding:0 20px 0 0;gap:12px;
   background:var(--glass);backdrop-filter:saturate(1.7) blur(22px);-webkit-backdrop-filter:saturate(1.7) blur(22px);border-bottom:0;box-shadow:inset 0 -1px 0 var(--glass-line)}
 html.sb .topbar.sb-top::after{height:2px;bottom:0;opacity:.85}
+html.sb .sidenav{box-shadow:inset -1px 0 0 var(--glass-line)}
 .sb-brand{flex:none;width:var(--sbw);height:100%;display:flex;align-items:center;gap:11px;padding:0 20px;text-decoration:none;color:var(--ink);white-space:nowrap;transition:width .22s ease,padding .22s ease;overflow:hidden}
 .sb-brand img{width:40px;height:40px;border-radius:12px;flex:none;box-shadow:0 6px 14px -8px rgba(28,58,104,.45)}
 .sb-brand b{display:block;font-weight:800;letter-spacing:-.015em;font-size:16px;line-height:1.1}
@@ -943,7 +947,8 @@ html.sb.sb-live .sb-brand span{display:none}
 /* Điện thoại: menu trượt ra từ trái, nội dung chiếm hết bề rộng */
 @media (max-width:760px){
   html.sb{--topbar-h:64px;--sbw:0px}
-  html.sb #app{left:0;border-top-left-radius:0;box-shadow:none}
+  html.sb #app{padding-left:0}
+  html.sb body::after,html.sb body::before{display:none}
   html.sb .topbar.sb-top{padding:0 12px 0 0;gap:8px}
   .sb-menu{display:grid}
   .sb-brand{width:auto;padding:0 4px}
@@ -960,7 +965,7 @@ html.sb.sb-live .sb-brand span{display:none}
   html.sb .sb-tog{justify-content:flex-start;padding:0 10px}
   .wrap{padding:18px 14px 48px}
 }
-@media print{html.sb,html.sb body{height:auto;overflow:visible}html.sb #app{position:static;overflow:visible;border-radius:0;box-shadow:none;background:var(--c-surface)}.sidenav,.sb-scrim{display:none!important}}
+@media print{html.sb body{background:#fff}html.sb body::after,html.sb body::before{display:none}html.sb #app{padding:0;background:#fff}.sidenav,.sb-scrim{display:none!important}}
 
 /* ===== Hoạt động vui học: Mảnh ghép, Hộp quà, Rung chuông vàng, Thẻ lật, Vòng quay, Bốn góc, KWL ===== */
 .qm{display:grid;grid-template-columns:minmax(260px,32%) 1fr;gap:28px;align-items:start}
@@ -1324,8 +1329,8 @@ input[type=time]:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--acc
 html.app:not(.sb) body{background:radial-gradient(1100px 520px at 88% -12%,var(--g-glow),transparent 62%),radial-gradient(760px 420px at -8% 28%,color-mix(in srgb,var(--g-glow) 55%,transparent),transparent 65%),var(--c-bg) fixed}
 html.app body{color:var(--c-ink)}
 /* Khối dính trong vùng nội dung: thanh trên đã nằm ngoài vùng cuộn */
-html.sb .host-steps,html.sb .lib-side,html.sb .st-side,html.sb .st-kh-prev,html.sb .pp-side,html.sb .lh-side,html.sb .lc-ag-side,html.sb .gc-side{top:16px;max-height:calc(100vh - var(--topbar-h) - 32px)}
-html.sb .gc-tb{top:8px}
+html.sb .host-steps,html.sb .lib-side,html.sb .st-side,html.sb .st-kh-prev,html.sb .pp-side,html.sb .lh-side,html.sb .lc-ag-side,html.sb .gc-side{top:calc(var(--topbar-h) + 16px);max-height:calc(100vh - var(--topbar-h) - 32px)}
+html.sb .gc-tb{top:calc(var(--topbar-h) + 8px)}
 /* Logo Học Sử Hữu Hiệu trên nền tối */
 html[data-theme='dark'] .topbar img.hsh{content:url(../img/logo-hsh-trang.png)}
 /* Nút tài khoản trên thanh ngang */
@@ -1429,3 +1434,7 @@ html.sb .help-fab{display:none}
   html.sb .topbar.sb-top>.btn:not(.umenu):not(.tb-help) .ic{width:17px;height:17px}
   .tabs{width:100%}
 }
+html.sb .pp-tbl thead th{top:var(--topbar-h)}
+/* Hai thanh cố định dày hơn một chút để chữ nội dung chạy bên dưới không lẫn vào tiêu đề; trình duyệt không có kính mờ thì dùng nền đặc */
+html.sb .topbar.sb-top,html.sb .sidenav,html.sb body::after{background:color-mix(in srgb,var(--glass-hi) 55%,var(--glass))}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.sb .topbar.sb-top,html.sb .sidenav,html.sb body::after,.modal{background:var(--glass-hi)}}
