@@ -1434,7 +1434,6 @@ html.sb .help-fab{display:none}
   html.sb .topbar.sb-top>.btn:not(.umenu):not(.tb-help) .ic{width:17px;height:17px}
   .tabs{width:100%}
 }
-html.sb .pp-tbl thead th{top:var(--topbar-h)}
 /* Hai thanh cố định dày hơn một chút để chữ nội dung chạy bên dưới không lẫn vào tiêu đề; trình duyệt không có kính mờ thì dùng nền đặc */
 html.sb .topbar.sb-top,html.sb .sidenav,html.sb body::after{background:color-mix(in srgb,var(--glass-hi) 55%,var(--glass))}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.sb .topbar.sb-top,html.sb .sidenav,html.sb body::after,.modal{background:var(--glass-hi)}}
