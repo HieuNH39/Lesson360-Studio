@@ -165,7 +165,8 @@
       ["1. Mỗi lớp một trang tính; đặt tên trang tính đúng tên lớp, ví dụ 10A1, 11B2, 6A."],
       ["2. Cột A: STT; cột B: Họ và tên (đủ họ, đệm, tên). Có thể tách hai cột Họ đệm | Tên."],
       ["3. Giữ đúng thứ tự trong sổ: học sinh dòng 1 là mã S01, dòng 2 là S02…"],
-      ["4. Cũng có thể dùng một trang tính có thêm cột Lớp cho nhiều lớp."],
+      ["4. Cũng có thể dùng một trang tính có thêm cột Lớp cho nhiều lớp (xem trang tính “Ca khoi (cot Lop)”)."],
+      ["6. Trang Danh sách lớp có 3 cách tải: Cả trường (nhiều tệp), Theo khối (có thể thay toàn bộ khối), Theo lớp (mọi học sinh trong tệp vào lớp đã chọn)."],
       ["5. Tệp xuất từ phần mềm quản lí trường (có dòng tiêu đề, tên trường…) vẫn đọc được: hệ thống tự tìm cột Họ và tên."]
     ];
     const g = X.utils.aoa_to_sheet(guide);
@@ -176,6 +177,9 @@
       sh["!cols"] = [{ wch: 6 }, { wch: 36 }];
       X.utils.book_append_sheet(wb, sh, t);
     });
+    const kh = X.utils.aoa_to_sheet([["STT", "Lớp", "Họ và tên"], [1, "11A1", ""], [2, "11A1", ""], [3, "11A2", ""], [4, "11A2", ""]]);
+    kh["!cols"] = [{ wch: 6 }, { wch: 8 }, { wch: 36 }];
+    X.utils.book_append_sheet(wb, kh, "Ca khoi (cot Lop)");
     X.writeFile(wb, "Mau_danh_sach_lop_Lesson360.xlsx");
   }
 

@@ -27,6 +27,7 @@
     book: P('<path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h12"/>'),
     check: P('<path d="M5 12l5 5L20 7"/>'),
     arrow: P('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    chev: P('<path d="M9 6l6 6-6 6"/>'),
     image: P('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'),
     layers: P('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
     print: P('<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>'),

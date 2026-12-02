@@ -37,7 +37,7 @@
         <label class="field" style="min-width:170px">Năm học<select id="nam">${st.years.map((y) => `<option value="${y}" ${y === st.nam ? "selected" : ""}>${yl(y)}</option>`).join("")}</select></label></div>
       ${
         canEdit()
-          ? `<div class="row" style="margin:14px 0;gap:8px;flex-wrap:wrap"><button class="btn primary" id="up">${L360.icon("upload")} Tải danh sách lên (Excel)</button><button class="btn" id="paste">Dán danh sách một lớp</button><button class="btn ghost" id="tpl">⬇ Tệp mẫu Excel</button><input type="file" id="file" accept=".xlsx,.xls,.csv,.txt" multiple hidden>
+          ? `<div class="row" style="margin:14px 0;gap:8px;flex-wrap:wrap"><button class="btn primary" id="up">${L360.icon("upload")} Tải danh sách lên (cả trường / theo khối / theo lớp)</button><button class="btn" id="paste">Dán danh sách một lớp</button><button class="btn ghost" id="tpl">⬇ Tệp mẫu Excel</button><input type="file" id="file" accept=".xlsx,.xls,.csv,.txt" multiple hidden>
             <span class="spacer"></span><span class="small muted">${st.list.length} lớp · ${total} học sinh · năm học ${yl(st.nam)}</span></div>`
           : `<p class="pill" style="margin:14px 0;white-space:normal">Chỉ quản trị viên cập nhật danh sách lớp. Thầy cô chọn lớp khi mở tiết học ở trang Dạy học.</p>`
       }
@@ -63,7 +63,7 @@
     u.$("#nam").onchange = (e) => ((st.nam = e.target.value), (st.id = ""), load());
     u.$$("[data-lop]").forEach((b) => (b.onclick = () => ((st.id = b.dataset.lop), setUrl(), render())));
     if (canEdit()) {
-      u.$("#up").onclick = () => u.$("#file").click();
+      u.$("#up").onclick = uploadModal;
       u.$("#file").onchange = (e) => upload([...e.target.files]);
       u.$("#paste").onclick = () => pasteModal(null);
       u.$("#tpl").onclick = () => Lop.template();
@@ -107,22 +107,83 @@
     }
     u.$("#file").value = "";
     if (!found.length) return u.toast(`Không đọc được danh sách học sinh trong ${bad.join(", ")}. Kiểm tra cột “Họ và tên” hoặc dùng tệp mẫu.`, "bad", 6000);
-    preview(found, bad);
+    const mode = Object.assign({}, upMode);
+    if (mode.kind === "lop") {
+      // Theo lớp: lấy đúng lớp đó nếu tệp có nhiều lớp; tệp một lớp (tên trang tính bất kì) thì đưa hết vào lớp đã chọn.
+      const t = mode.lop;
+      const same = found.find((c) => c.ten === t);
+      if (same) found = [same].concat(found.filter((c) => c !== same).map((c) => Object.assign(c, { _off: true })));
+      else if (found.length === 1 || found.every((c) => !c.ten)) found = [{ ten: t, khoi: Lop.khoiOf(t), hs: found.reduce((a, c) => a.concat(c.hs), []), file: found[0].file }];
+      else found = found.map((c, i) => (i ? Object.assign(c, { _off: true }) : Object.assign(c, { ten: t, khoi: Lop.khoiOf(t) })));
+    }
+    if (mode.kind === "khoi") found.forEach((c) => c.ten && c.khoi !== mode.khoi && (c._off = true));
+    preview(found, bad, mode);
   }
 
-  function preview(found, bad) {
+  // Chọn cách tải: cả trường (nhiều tệp), theo khối (một khối, có thể thay toàn bộ khối), theo lớp (một lớp).
+  const upMode = { kind: "truong", khoi: 10, lop: "", thay: false };
+  function uploadModal() {
+    const md = u.modal(`<h2>Tải danh sách học sinh</h2>
+      <p class="small muted" style="margin-top:-4px">Năm học <b>${yl(st.nam)}</b>. Tệp Excel/CSV: mỗi lớp một trang tính (tên trang tính là tên lớp) hoặc một trang tính có cột “Lớp”; tệp xuất từ phần mềm quản lí trường cũng đọc được.</p>
+      <div class="lh-modes">${[
+        ["truong", "Cả trường", "Nhiều khối, nhiều lớp; chọn được nhiều tệp một lần."],
+        ["khoi", "Theo khối", "Tất cả các lớp của một khối (một hay nhiều tệp)."],
+        ["lop", "Theo lớp", "Một lớp; mọi học sinh trong tệp vào lớp này."]
+      ]
+        .map(([v, t, d]) => `<label class="opt ${upMode.kind === v ? "sel" : ""}"><input type="radio" name="um" value="${v}" ${upMode.kind === v ? "checked" : ""}><span><b>${t}</b><span class="small muted" style="display:block">${d}</span></span></label>`)
+        .join("")}</div>
+      <div id="umK" class="lh-mopt" hidden><label class="field">Khối<select id="umKhoi">${[6, 7, 8, 9, 10, 11, 12].map((k) => `<option value="${k}" ${k === upMode.khoi ? "selected" : ""}>Khối ${k}</option>`).join("")}</select></label>
+        <label class="row small" style="align-self:end;gap:8px"><input type="checkbox" id="umThay" ${upMode.thay ? "checked" : ""}> Thay toàn bộ khối: xoá các lớp cũ của khối không có trong tệp</label></div>
+      <div id="umL" class="lh-mopt" hidden><label class="field">Lớp<input id="umLop" list="umLops" value="${u.esc(upMode.lop)}" placeholder="VD: 10A3" style="text-transform:uppercase"><datalist id="umLops">${st.list
+        .map((c) => `<option value="${u.esc(c.ten)}">`)
+        .join("")}</datalist></label><p class="small muted" style="align-self:end;margin:0">Lớp đã có danh sách sẽ được thay bằng danh sách mới (có bước xem trước).</p></div>
+      <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn" data-close>Huỷ</button><button class="btn primary" id="umGo">${L360.icon("upload")} Chọn tệp…</button></div>`);
+    const kind = () => u.$("input[name=um]:checked", md.el).value;
+    const sync = () => {
+      u.$("#umK", md.el).hidden = kind() !== "khoi";
+      u.$("#umL", md.el).hidden = kind() !== "lop";
+      u.$$(".lh-modes .opt", md.el).forEach((o) => o.classList.toggle("sel", u.$("input", o).checked));
+    };
+    u.$$("input[name=um]", md.el).forEach((x) => (x.onchange = sync));
+    sync();
+    u.$("#umGo", md.el).onclick = () => {
+      const k = kind();
+      if (k === "lop") {
+        const t = Lop.className(u.$("#umLop", md.el).value);
+        if (!t) return u.toast("Nhập tên lớp, VD: 10A3.", "bad");
+        upMode.lop = t;
+      }
+      upMode.kind = k;
+      upMode.khoi = Number(u.$("#umKhoi", md.el).value) || 10;
+      upMode.thay = !!u.$("#umThay", md.el).checked;
+      const f = u.$("#file");
+      f.multiple = k !== "lop";
+      md.close();
+      f.click();
+    };
+  }
+
+  function preview(found, bad, mode = { kind: "truong" }) {
     const exist = Object.fromEntries(st.list.map((c) => [c.ten, c]));
-    const md = u.modal(`<h2>Xem trước danh sách lớp</h2><p class="small muted" style="margin-top:-4px">Năm học <b>${yl(st.nam)}</b>. Kiểm tra tên lớp và sĩ số; lớp đã có sẽ được thay bằng danh sách mới.${
+    const head = mode.kind === "khoi" ? ` · tải <b>theo khối ${mode.khoi}</b>${mode.thay ? " (thay toàn bộ khối)" : ""}` : mode.kind === "lop" ? ` · tải <b>theo lớp ${u.esc(mode.lop)}</b>` : "";
+    const md = u.modal(`<h2>Xem trước danh sách lớp</h2><p class="small muted" style="margin-top:-4px">Năm học <b>${yl(st.nam)}</b>${head}. Kiểm tra tên lớp và sĩ số; lớp đã có sẽ được thay bằng danh sách mới.${
       bad.length ? `<br><span style="color:var(--bad)">Không đọc được: ${u.esc(bad.join(", "))}</span>` : ""
     }</p>
       <div style="max-height:55vh;overflow:auto"><table class="t"><tr><th></th><th>Lớp</th><th>Khối</th><th>Sĩ số</th><th>Học sinh đầu danh sách</th><th></th></tr>${found
         .map(
-          (c, i) => `<tr><td><input type="checkbox" data-pk="${i}" checked></td><td><input class="lh-in" data-pt="${i}" value="${u.esc(c.ten)}" placeholder="VD: 10A1" style="width:90px;text-transform:uppercase"></td><td data-pkh="${i}">${c.khoi || "?"}</td><td><b>${c.hs.length}</b></td>
+          (c, i) => `<tr><td><input type="checkbox" data-pk="${i}" ${c._off ? "" : "checked"}></td><td><input class="lh-in" data-pt="${i}" value="${u.esc(c.ten)}" placeholder="VD: 10A1" style="width:90px;text-transform:uppercase"></td><td data-pkh="${i}">${c.khoi || "?"}</td><td><b>${c.hs.length}</b></td>
           <td class="small">${u.esc(c.hs.slice(0, 3).join(", "))}${c.hs.length > 3 ? "…" : ""}<div class="tiny muted">${u.esc(c.file || "")}</div></td><td data-pst="${i}" class="small"></td></tr>`
         )
         .join("")}</table></div>
+      <p class="small" id="pDel" style="margin:10px 0 0" hidden></p>
       <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn" data-close>Huỷ</button><button class="btn primary" id="sv">Lưu các lớp đã chọn</button></div>`, { wide: true });
-    const status = () =>
+    // Thay toàn bộ khối: các lớp cũ của khối không có trong danh sách đã chọn sẽ bị xoá.
+    const toDel = () => {
+      if (mode.kind !== "khoi" || !mode.thay) return [];
+      const keep = found.filter((c, i) => u.$(`[data-pk="${i}"]`, md.el).checked).map((c) => c.ten);
+      return st.list.filter((c) => Number(c.khoi) === mode.khoi && !keep.includes(c.ten));
+    };
+    const status = () => {
       found.forEach((c, i) => {
         const t = Lop.className(u.$(`[data-pt="${i}"]`, md.el).value);
         c.ten = t;
@@ -131,12 +192,21 @@
         const dup = found.filter((x, j) => j !== i && x.ten && x.ten === t && u.$(`[data-pk="${j}"]`, md.el).checked).length;
         u.$(`[data-pst="${i}"]`, md.el).innerHTML = !t
           ? `<span class="pill bad">Nhập tên lớp</span>`
+          : mode.kind === "khoi" && c.khoi !== mode.khoi
+          ? `<span class="pill warn">Không thuộc khối ${mode.khoi}</span>`
+          : mode.kind === "lop" && t !== mode.lop
+          ? `<span class="pill warn">Không phải lớp ${u.esc(mode.lop)}</span>`
           : dup
           ? `<span class="pill warn">Trùng lớp trong tệp</span>`
           : exist[t]
           ? `<span class="pill warn">Thay ${exist[t].hs.length} em cũ</span>`
           : `<span class="pill ok">Lớp mới</span>`;
       });
+      const del = toDel();
+      const pd = u.$("#pDel", md.el);
+      pd.hidden = !del.length;
+      pd.innerHTML = del.length ? `<span class="pill bad">Sẽ xoá</span> ${del.length} lớp cũ của khối ${mode.khoi} không có trong tệp: <b>${u.esc(del.map((c) => c.ten).join(", "))}</b>` : "";
+    };
     u.$$("[data-pt]", md.el).forEach((x) => (x.oninput = status));
     u.$$("[data-pk]", md.el).forEach((x) => (x.onchange = status));
     status();
@@ -151,8 +221,10 @@
       u.$("#sv", md.el).disabled = true;
       try {
         for (const c of pick) await Lop.save(st.nam, Object.assign({}, c, { id: exist[c.ten] ? exist[c.ten].id : "" }), teacher.acc || teacher.name || "");
+        const del = toDel();
+        for (const c of del) await Lop.remove(st.nam, c.id);
         md.close();
-        u.toast(`Đã lưu ${pick.length} lớp (${pick.reduce((a, c) => a + c.hs.length, 0)} học sinh) cho năm học ${yl(st.nam)}.`, "ok", 4500);
+        u.toast(`Đã lưu ${pick.length} lớp (${pick.reduce((a, c) => a + c.hs.length, 0)} học sinh) cho năm học ${yl(st.nam)}${del.length ? `; đã xoá ${del.length} lớp cũ của khối ${mode.khoi}` : ""}.`, "ok", 5000);
         st.id = exist[pick[0].ten] ? exist[pick[0].ten].id : Lop.idOf(pick[0].ten);
         load();
       } catch (e) {

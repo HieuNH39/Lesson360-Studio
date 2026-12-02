@@ -40,11 +40,14 @@
     const want = u.qs("pack");
     let packs = L360.Local.all();
     const libId = u.qs("lib");
+    let libPick = "";
     if (libId && L360.Lib) {
       const lp = await L360.Lib.getPack(libId).catch(() => null);
       if (lp && !packs.find((p) => p.id === lp.id)) packs.unshift(Object.assign(lp, { _school: lp.meta && lp.meta.authorName ? "GV " + lp.meta.authorName : "Thư viện trường" }));
+      if (lp) libPick = lp.id;
     }
-    let sel = (packs.find((p) => p.id === want) || packs[0] || {}).id;
+    // Vào trang chưa chọn sẵn bài nào; chỉ chọn sẵn khi mở từ Studio (?pack=) hoặc Thư viện (?lib=).
+    let sel = (packs.find((p) => p.id === want) || packs.find((p) => p.id === libPick) || {}).id || "";
     const rooms = recent.list();
     const PP = L360.Ppct;
     const C = L360.Curr;
@@ -53,16 +56,11 @@
     // Danh sách lớp của năm học (quản trị viên tải lên): chọn lớp là có sẵn sĩ số, mã và tên học sinh.
     const lops = L360.Lop ? await L360.Lop.list(nam).catch(() => []) : [];
     const lastLop = localStorage.getItem("l360:lastLop") || "";
+    const lopLink = `lophoc.html${L360.isLocal && /che-do=dien-tap/.test(location.search) ? "?che-do=dien-tap&dev=1" : ""}`;
     const manualFields = `<label class="field">Lớp<input id="cls" type="text" placeholder="VD: 10A2" value="${u.esc(localStorage.getItem("l360:lastClass") || "")}"></label>
         <label class="field" style="margin-top:10px">Sĩ số<input id="size" type="number" min="1" max="${L360.cfg.maxClassSize}" value="${localStorage.getItem("l360:lastSize") || L360.cfg.defaultClassSize}"></label>`;
-    const lopPicker = lops.length
-      ? `<label class="field">Lớp<span class="hint">Danh sách lớp năm học ${u.esc(PP.yearLabel(nam))} do quản trị viên cập nhật</span><select id="lopSel"><option value="">— Chọn lớp —</option>${L360.Lop.byKhoi(lops)
-          .map((g) => `<optgroup label="${g.khoi ? "Khối " + g.khoi : "Khác"}">${g.lop.map((c) => `<option value="${u.esc(c.id)}" ${c.id === lastLop ? "selected" : ""}>${u.esc(c.ten)} · ${c.hs.length} học sinh</option>`).join("")}</optgroup>`)
-          .join("")}<option value="__tay" ${lastLop === "__tay" ? "selected" : ""}>Lớp chưa có danh sách – nhập tay</option></select></label>
-        <div id="clsInfo" class="cls-info" hidden></div><div id="manual" hidden style="margin-top:10px">${manualFields}</div>`
-      : `${manualFields}<p class="tiny muted" style="margin:6px 0 0">${
-          teacher.isAdmin ? `Chưa có danh sách lớp năm học ${u.esc(PP.yearLabel(nam))}. <a href="lophoc.html${L360.isLocal && /che-do=dien-tap/.test(location.search) ? "?che-do=dien-tap&dev=1" : ""}">Tải danh sách lớp lên</a> để giáo viên chỉ cần chọn lớp.` : `Quản trị viên chưa tải danh sách lớp năm học ${u.esc(PP.yearLabel(nam))} – tạm nhập lớp và sĩ số.`
-        }</p>`;
+    // Ô Lớp/Sĩ số đặt sẵn một lần (giữ chữ đã nhập); phần chọn lớp theo khối vẽ lại khi đổi môn – khối.
+    const lopPicker = `<div id="lopSelBox"></div><div id="clsInfo" class="cls-info" hidden></div><div id="manual" hidden>${manualFields}</div><p id="lopNote" class="tiny muted" style="margin:6px 0 0" hidden></p>`;
     app.innerHTML =
       L360.shell.topbar(`${L360.shell.modeBadge()}${L360.shell.userMenu(teacher)}`, { sub: "Dạy học trực tiếp", nav: "day" }) +
       `<main class="wrap" style="max-width:1400px"><h1>Mở tiết học</h1><div class="grid host-setup" style="grid-template-columns:minmax(0,2.1fr) minmax(300px,.9fr);gap:20px;align-items:start">
@@ -103,18 +101,25 @@
     const groups = {};
     const addG = (mon, lop, cd) => (groups[gKey(mon, lop, cd)] = groups[gKey(mon, lop, cd)] || { k: gKey(mon, lop, cd), mon, lop: Number(lop), cd: !!cd, packs: [] });
     packs.forEach((p) => p.subjectId && p.grade && addG(p.subjectId, p.grade, packCd(p)).packs.push(p));
-    ppIndex.filter((x) => (teacher.subjects || []).includes(x.mon)).forEach((x) => addG(x.mon, x.lop, x.cd));
+    ppIndex.forEach((x) => addG(x.mon, x.lop, x.cd));
     const gList = Object.values(groups).sort((a, b) => a.lop - b.lop || a.mon.localeCompare(b.mon) || a.cd - b.cd);
     const gName = (g) => `${g.cd ? "CĐ " : ""}${SHORT[g.mon] || C.subjectName(g.mon, g.lop)} ${g.lop}`;
-    const pick = (() => {
-      try {
-        return Object.assign({ g: "", b: "", t: 0 }, JSON.parse(localStorage.getItem("l360:pick") || "{}"));
-      } catch (e) {
-        return { g: "", b: "", t: 0 };
-      }
-    })();
-    if (want && packs.some((p) => p.id === want)) Object.assign(pick, { g: "", b: "", t: 0 });
-    const saveP = () => localStorage.setItem("l360:pick", JSON.stringify(pick));
+    // m = môn đang mở, g = môn – khối đã tích, b = bài, t = tiết. Vào trang chưa chọn gì: Môn → Khối → Bài → Tiết.
+    const pick = { m: "", g: "", b: "", t: 0 };
+    if (sel) {
+      const g0 = gList.find((x) => x.packs.some((p) => p.id === sel));
+      if (g0) Object.assign(pick, { m: g0.mon, g: g0.k });
+    }
+    const saveP = () => {};
+    // Môn của tổ: môn mình dạy lên trước, sau đó theo thứ tự cố định.
+    const ORDER = ["lich-su", "dia-li", "ngu-van", "gdcd", "gdktpl", "gddp"];
+    const mons = {};
+    gList.forEach((x) => (mons[x.mon] = mons[x.mon] || []).push(x));
+    const mine = (m) => ((teacher.subjects || []).includes(m) ? 1 : 0);
+    const oi = (m) => (ORDER.indexOf(m) < 0 ? 99 : ORDER.indexOf(m));
+    const monList = Object.keys(mons).sort((a, b) => mine(b) - mine(a) || oi(a) - oi(b) || a.localeCompare(b));
+    const monName = (m) => SHORT[m] || C.subjectName(m, mons[m][0].lop);
+    const kName = (g) => `${g.cd ? "Chuyên đề " : ""}${monName(g.mon)} ${g.lop}`;
     const docs = {};
     const docFor = async (g) => {
       if (!(g.k in docs)) docs[g.k] = ppIndex.some((x) => x.id === PP.docId(g.mon, g.lop, g.cd)) ? await PP.get(PP.docId(g.mon, g.lop, g.cd), nam).catch(() => null) : null;
@@ -159,15 +164,15 @@
     async function drawCols() {
       if (!gList.length) {
         u.$("#plist").innerHTML = `<p class="muted" style="margin-top:12px">Chưa có bài học. <a href="studio.html${forced ? "?che-do=dien-tap" : ""}">Soạn bài mới với trợ lý AI</a>.</p>`;
+        drawLop();
         return;
       }
-      let g = groups[pick.g] || gList.find((x) => x.packs.some((p) => p.id === sel)) || gList.find((x) => x.packs.length) || gList[0];
-      pick.g = g.k;
-      const doc = await docFor(g);
-      const items = baiItems(g, doc);
-      let it = items.find((x) => x.id === pick.b) || items.find((x) => x.packs && x.packs.some((p) => p.id === sel)) || items.find((x) => x.packs && x.packs.length) || items.find((x) => !x.kt);
+      const g = groups[pick.g] || null;
+      const doc = g ? await docFor(g) : null;
+      const items = g ? baiItems(g, doc) : [];
+      // Bài: chỉ hiện khi đã tích môn – khối; tiết: chỉ hiện khi đã chọn bài (mở từ Studio/Thư viện thì chọn sẵn bài chứa tiết đó).
+      let it = items.find((x) => x.id === pick.b) || (sel && !pick.b ? items.find((x) => x.packs && x.packs.some((p) => p.id === sel)) : null) || null;
       pick.b = it ? it.id : "";
-      saveP();
       let ch = null;
       const col2 = items
         .map((x) => {
@@ -191,18 +196,52 @@
           })
           .join("");
       } else if (it) col3 = `<div class="mc-t">${it.packs.map(optHtml).join("")}</div>`;
-      u.$("#plist").innerHTML = `<div class="mc"><div class="mc-col"><div class="mc-h">MÔN HỌC</div>${gList
-        .map((x) => `<button class="mc-i ${x.k === g.k ? "on" : ""}" data-g="${u.esc(x.k)}">${u.esc(gName(x))}<small>${x.packs.length ? x.packs.length + " bài soạn" : "chưa có bài"}${docs[x.k] || ppIndex.some((y) => y.id === PP.docId(x.mon, x.lop, x.cd)) ? " · có Phụ lục 1" : ""}</small></button>`)
-        .join("")}</div>
-        <div class="mc-col"><div class="mc-h">BÀI HỌC${doc ? ` · PHỤ LỤC 1 (${u.esc(PP.yearLabel(doc.nam))})` : ""}</div>${col2 || `<p class="small muted" style="padding:12px">Chưa có bài.</p>`}</div>
-        <div class="mc-col"><div class="mc-h">TIẾT${it && it.b ? " · " + u.esc(it.b.ten.slice(0, 40)) : ""}</div>${col3 || `<p class="small muted" style="padding:12px">Chọn một bài.</p>`}</div></div>`;
-      u.$$("[data-g]", u.$("#plist")).forEach((el) => (el.onclick = () => ((pick.g = el.dataset.g), (pick.b = ""), (pick.t = 0), drawCols())));
+      const col1 = monList
+        .map((m) => {
+          const open = pick.m === m;
+          const gs = mons[m];
+          const nb = gs.reduce((a, x) => a + x.packs.length, 0);
+          const cur = g && g.mon === m;
+          return `<button class="mc-s ${open ? "open" : ""} ${cur ? "cur" : ""}" data-mon="${u.esc(m)}" aria-expanded="${open}"><span class="grow">${u.esc(monName(m))}<small>${gs.length} khối lớp${nb ? ` · ${nb} bài soạn` : ""}${cur && !open ? ` · đang chọn ${u.esc(kName(g).replace(monName(m) + " ", ""))}` : ""}</small></span>${L360.icon("chev", "mc-chev")}</button>${
+            open
+              ? `<div class="mc-ks" role="radiogroup" aria-label="Khối lớp môn ${u.esc(monName(m))}">${gs
+                  .map(
+                    (x) =>
+                      `<button class="mc-k ${g && x.k === g.k ? "on" : ""}" role="radio" aria-checked="${!!(g && x.k === g.k)}" data-gk="${u.esc(x.k)}"><span class="mc-ck">${L360.icon("check")}</span><span class="grow">${u.esc(kName(x))}<small>${
+                        x.packs.length ? x.packs.length + " bài soạn" : "chưa có bài"
+                      }${docs[x.k] || ppIndex.some((y) => y.id === PP.docId(x.mon, x.lop, x.cd)) ? " · có Phụ lục 1" : ""}</small></span></button>`
+                  )
+                  .join("")}</div>`
+              : ""
+          }`;
+        })
+        .join("");
+      const empty = (t) => `<p class="small muted mc-empty">${t}</p>`;
+      u.$("#plist").innerHTML = `<div class="mc"><div class="mc-col"><div class="mc-h">MÔN HỌC</div>${col1}</div>
+        <div class="mc-col"><div class="mc-h">BÀI HỌC${g ? ` · ${u.esc(kName(g))}` : ""}${doc ? ` · PHỤ LỤC 1 (${u.esc(PP.yearLabel(doc.nam))})` : ""}</div>${
+          g ? col2 || empty("Môn – khối này chưa có bài.") : empty("Bấm vào một môn, rồi tích khối lớp cần dạy để hiện danh sách bài.")
+        }</div>
+        <div class="mc-col"><div class="mc-h">TIẾT${it && it.b ? " · " + u.esc(it.b.ten.slice(0, 40)) : ""}</div>${col3 || empty(g ? "Chọn một bài để hiện các tiết." : "Chọn môn – khối và bài trước.")}</div></div>`;
+      u.$$("[data-mon]", u.$("#plist")).forEach((el) => (el.onclick = () => ((pick.m = pick.m === el.dataset.mon ? "" : el.dataset.mon), drawCols())));
+      u.$$("[data-gk]", u.$("#plist")).forEach(
+        (el) =>
+          (el.onclick = () => {
+            if (pick.g === el.dataset.gk) return;
+            pick.g = el.dataset.gk;
+            pick.b = "";
+            pick.t = 0;
+            const sp = packs.find((p) => p.id === sel);
+            if (sp && !groups[pick.g].packs.includes(sp)) sel = "";
+            drawCols();
+          })
+      );
       u.$$("[data-bi]", u.$("#plist")).forEach((el) => (el.onclick = () => ((pick.b = el.dataset.bi), (pick.t = 0), drawCols())));
       bindRadios(drawCols);
-      u.$$(".mc-col .mc-i.on, .mc-col .opt.sel").forEach((el) => {
+      u.$$(".mc-col .mc-i.on, .mc-col .opt.sel, .mc-col .mc-k.on").forEach((el) => {
         const c = el.closest(".mc-col");
         if (c && (el.offsetTop < c.scrollTop || el.offsetTop > c.scrollTop + c.clientHeight - 60)) c.scrollTop = el.offsetTop - 60;
       });
+      drawLop();
     }
     function bindRadios(redraw) {
       u.$$("input[name=pk]").forEach(
@@ -224,29 +263,81 @@
             .join("") || `<p class="muted">Không tìm thấy bài phù hợp.</p>`
         }</div>`;
       bindRadios(drawList);
+      drawLop();
     };
-    // Lớp đang chọn: từ danh sách (lop) hoặc nhập tay.
+    // Khối đang dạy: theo môn – khối đã tích; khi tìm bài trực tiếp thì theo lớp của bài đã chọn.
+    const khoiNow = () => {
+      const g = groups[pick.g];
+      if (g) return g.lop;
+      const sp = packs.find((p) => p.id === sel);
+      return sp ? Number(sp.grade) || 0 : 0;
+    };
+    // Lớp đang chọn: từ danh sách của khối (lop) hoặc nhập tay.
     const curLop = () => {
-      const v = u.$("#lopSel") ? u.$("#lopSel").value : "__tay";
+      const ls = u.$("#lopSel");
+      const v = ls && !ls.disabled ? ls.value : "";
       return v && v !== "__tay" ? lops.find((c) => c.id === v) || null : null;
     };
+    const manualOn = () => !u.$("#manual").hidden;
     const curClassName = () => {
       const l = curLop();
       if (l) return l.ten;
-      return u.$("#cls") && (!u.$("#lopSel") || u.$("#lopSel").value === "__tay") ? (u.$("#cls").value || "").trim() : "";
+      return manualOn() ? (u.$("#cls").value || "").trim() : "";
     };
     const showLop = () => {
-      if (!u.$("#lopSel")) return;
-      const v = u.$("#lopSel").value;
+      const ls = u.$("#lopSel");
+      u.$("#manual").hidden = !(!lops.length || (ls && !ls.disabled && ls.value === "__tay"));
       const l = curLop();
-      u.$("#manual").hidden = v !== "__tay";
       const info = u.$("#clsInfo");
       info.hidden = !l;
       if (l) {
         const sn = L360.Lop.shortNames(l.hs);
-        info.innerHTML = `<b>Lớp ${u.esc(l.ten)}</b> · Khối ${l.khoi || "?"} · Sĩ số <b>${l.hs.length}</b> · mã S01–${L360.Lop.code(l.hs.length - 1)}<div class="tiny muted" style="margin-top:4px">Học sinh vào lớp bằng tên: ${u.esc(sn.slice(0, 5).map((n, i) => L360.Lop.code(i) + " " + n).join(", "))}${l.hs.length > 5 ? "…" : ""}. Em nào chưa vào khi bắt đầu tiết sẽ được ghi vắng.</div>`;
+        info.innerHTML = `<label class="field">Sĩ số<span class="hint">Tự động theo danh sách lớp ${u.esc(l.ten)}</span><input id="sizeAuto" type="number" value="${l.hs.length}" readonly></label>
+          <div class="tiny muted" style="margin-top:6px">Mã S01–${L360.Lop.code(l.hs.length - 1)} · học sinh vào lớp bằng tên: ${u.esc(sn.slice(0, 5).map((n, i) => L360.Lop.code(i) + " " + n).join(", "))}${
+          l.hs.length > 5 ? "…" : ""
+        }. Em nào chưa vào khi bắt đầu tiết sẽ được ghi vắng.</div>`;
       }
     };
+    // Ô chọn lớp chỉ gồm các lớp của khối đang dạy (danh sách do quản trị viên tải lên).
+    let lopK = -1;
+    function drawLop() {
+      const box = u.$("#lopSelBox");
+      if (!box) return;
+      const k = khoiNow();
+      if (k === lopK) return showLop();
+      const old = u.$("#lopSel");
+      const prev = old && !old.disabled ? old.value : lastLop;
+      lopK = k;
+      const note = u.$("#lopNote");
+      const yl = u.esc(PP.yearLabel(nam));
+      note.hidden = true;
+      if (!lops.length) {
+        box.innerHTML = "";
+        note.hidden = false;
+        note.innerHTML = teacher.isAdmin
+          ? `Chưa có danh sách lớp năm học ${yl}. <a href="${lopLink}">Tải danh sách lớp lên</a> để giáo viên chỉ cần chọn lớp.`
+          : `Quản trị viên chưa tải danh sách lớp năm học ${yl} – tạm nhập lớp và sĩ số.`;
+        return showLop();
+      }
+      if (!k) {
+        box.innerHTML = `<label class="field">Lớp<select id="lopSel" disabled><option value="">— Chọn môn – khối ở bước 1 —</option></select></label>`;
+        note.hidden = false;
+        note.textContent = "Tích môn – khối lớp ở bước 1: ô này sẽ hiện các lớp của khối đó, sĩ số tự điền theo danh sách.";
+        return showLop();
+      }
+      const inK = lops.filter((c) => Number(c.khoi) === k);
+      const keep = inK.some((c) => c.id === prev) ? prev : !inK.length || prev === "__tay" ? "__tay" : "";
+      box.innerHTML = `<label class="field">Lớp<span class="hint">Các lớp khối ${k} · năm học ${yl}</span><select id="lopSel"><option value="">${inK.length ? "— Chọn lớp —" : `Khối ${k} chưa có danh sách lớp`}</option>${inK
+        .map((c) => `<option value="${u.esc(c.id)}" ${c.id === keep ? "selected" : ""}>${u.esc(c.ten)} · ${c.hs.length} học sinh</option>`)
+        .join("")}<option value="__tay" ${keep === "__tay" ? "selected" : ""}>Lớp chưa có danh sách – nhập tay</option></select></label>`;
+      if (!inK.length) {
+        note.hidden = false;
+        note.innerHTML = `Khối ${k} chưa có danh sách lớp năm học ${yl} – tạm nhập lớp và sĩ số.${teacher.isAdmin ? ` <a href="${lopLink}">Tải danh sách lên</a>` : ""}`;
+      }
+      u.$("#lopSel").addEventListener("change", () => (showLop(), suggest()));
+      showLop();
+      suggest();
+    }
     // Gợi ý tiết dạy tiếp theo của lớp (theo tiết gần nhất đã dạy lớp đó).
     async function suggest() {
       const box = u.$("#sug");
@@ -283,9 +374,7 @@
     }
     drawCols();
     u.$("#q").oninput = drawList;
-    if (u.$("#cls")) u.$("#cls").addEventListener("input", u.debounce(suggest, 300));
-    if (u.$("#lopSel")) u.$("#lopSel").addEventListener("change", () => (showLop(), suggest()));
-    showLop();
+    u.$("#cls").addEventListener("input", u.debounce(suggest, 300));
     suggest();
     L360.shell.bindUserMenu(teacher);
     u.$$("[data-drop]").forEach((b) => (b.onclick = () => (recent.drop(b.dataset.drop), setupView())));
@@ -293,17 +382,17 @@
 
     u.$("#open").onclick = async () => {
       const pack = packs.find((p) => p.id === sel);
-      if (!pack) return u.toast("Chọn một bài học.", "bad");
+      if (!pack) return u.toast("Chọn tiết học: Môn → khối lớp → Bài → bấm vào bài soạn của tiết.", "bad");
       const v = Pack.validate(pack);
       if (v.errors.length) return u.toast("Bài học còn lỗi – mở trong Studio để sửa.", "bad");
       let room = (u.$("#rc").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "") || u.roomCode();
       const lop = curLop();
-      if (u.$("#lopSel") && !u.$("#lopSel").value) return u.toast("Chọn lớp sẽ dạy.", "bad");
+      if (!lop && !manualOn()) return u.toast("Chọn lớp sẽ dạy.", "bad");
       const cls = lop ? lop.ten : (u.$("#cls").value || "").trim();
       if (!cls) return u.toast("Nhập tên lớp.", "bad");
       const size = lop ? lop.hs.length : Number(u.$("#size").value) || 30;
       const gc = Number(u.$("#gc").value) || 4;
-      if (u.$("#lopSel")) localStorage.setItem("l360:lastLop", u.$("#lopSel").value);
+      if (u.$("#lopSel") && !u.$("#lopSel").disabled) localStorage.setItem("l360:lastLop", u.$("#lopSel").value);
       if (!lop) localStorage.setItem("l360:lastClass", cls), localStorage.setItem("l360:lastSize", size);
       localStorage.setItem("l360:lastGroups", gc);
       try {
