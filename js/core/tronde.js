@@ -2,6 +2,9 @@
    Đề gốc (.docx): mỗi phần mở đầu bằng thẻ <g1>/<g2>/<g3> (hoặc <g>) in đậm; câu bắt đầu "Câu n." hoặc "Câu n:";
    trắc nghiệm nhiều phương án A. B. C. D. – phương án đúng tô đỏ; đúng sai a) b) c) d) – ý đúng tô đỏ;
    trả lời ngắn – dòng "Đáp án: …" tô đỏ dưới câu (được xoá khỏi đề phát cho học sinh).
+   Nhận cả đề soạn tự do: phương án A–D đặt trong bảng; đáp án trả lời ngắn là dòng tô đỏ ngay dưới câu (gõ tay, đánh số
+   tự động "A." hay "Đáp án:" đều được); phần nhận theo thẻ <g> hoặc dòng "PHẦN I/II/III"; dạng câu nhận theo nội dung
+   (4 phương án → nhiều lựa chọn; a)–d) → đúng sai; còn lại → trả lời ngắn), phần lẫn dạng thì tự tách theo dạng.
    Giữ nguyên gói Word gốc (công thức Equation/MathType, hình ảnh, chữ tiếng Việt): chỉ sắp xếp lại các đoạn, đánh lại nhãn. */
 (function () {
   const L360 = window.L360;
@@ -240,6 +243,7 @@
   const RE_G = /^\s*<\s*(\/)?\s*g\s*(\d*)\s*>\s*$/i;
   const RE_Q = /^\s*Câu\s*(\d+)\s*(\([^)]{0,14}\))?\s*[.:)]?\s*/i;
   const RE_KEY = /^\s*Đáp\s*án\s*[:：.]\s*/i;
+  const RE_PART = /^\s*PH[ẦẤẢA]N\s+([IVX]{1,4}|\d{1,2})\s*[.:\-–)]/i;
   const FIXED = /(cả\s+(hai|ba|bốn|[abcd]\b)|tất cả|đều đúng|đều sai|không có (đáp án|phương án|ý)|các (đáp án|phương án|ý) (trên|đều)|(đáp án|phương án) (trên|khác)|\b[ABCD]\s*(,|và|hoặc)\s*[ABCD]\b)/i;
   // Vị trí các nhãn A. B. C. D. (hoặc a) b) c) d)) trong một đoạn, theo đúng thứ tự.
   function findLabels(text, letters, from) {
@@ -294,13 +298,25 @@
     out.push(slice(pcs, a, text.length));
     return out;
   }
+  // Các đoạn trong bảng theo thứ tự hàng → ô (mỗi dòng Shift+Enter tách riêng).
+  function tableParas(tbl) {
+    const out = [];
+    kids(tbl)
+      .filter((x) => isW(x, "tr"))
+      .forEach((tr) =>
+        kids(tr)
+          .filter((x) => isW(x, "tc") || isW(x, "sdt"))
+          .forEach((tc) => desc(tc, W, "p").forEach((p) => splitLines(pieces(p)).forEach((pcs) => out.push(pcs))))
+      );
+    return out;
+  }
   function classifyBody(body) {
     const els = kids(body).filter((e) => !isW(e, "sectPr"));
     const groups = [];
     const warns = [];
     let g = null;
     let q = null;
-    let numbered = 0;
+    const numbered = new Set();
     const newGroup = (tag) => {
       g = { tag, questions: [], pre: [] };
       groups.push(g);
@@ -309,12 +325,18 @@
     for (const el of els) {
       if (isW(el, "p")) {
         const ppr = child(el, "pPr");
-        if (ppr && child(ppr, "numPr")) numbered++;
+        if (ppr && child(ppr, "numPr")) numbered.add(el);
         for (const pcs of splitLines(pieces(el))) {
           const text = ptext(pcs);
           const gm = RE_G.exec(text.replace(OBJ, ""));
           if (gm) {
             if (!gm[1]) newGroup(gm[2] || String(groups.length + 1));
+            continue;
+          }
+          // Dòng tiêu đề "PHẦN I. …": bắt đầu phần mới (nếu thẻ <g> vừa mở phần thì dùng luôn phần đó).
+          if (RE_PART.test(text)) {
+            if (!g || g.questions.length) newGroup("");
+            g.pre.push(plainText(pcs));
             continue;
           }
           const qm = RE_Q.exec(text);
@@ -335,7 +357,7 @@
       } else if (q) q.els.push({ el, tbl: true });
       else if (isW(el, "tbl")) warns.push({ lv: "warn", msg: "Có bảng nằm ngoài câu hỏi – đã bỏ qua." });
     }
-    if (numbered) warns.push({ lv: "warn", msg: `Có ${numbered} đoạn dùng đánh số tự động của Word. Nếu số câu hoặc phương án nhận ra bị thiếu, hãy gõ tay “Câu 1.”, “A.”, “a)”… thay cho đánh số tự động.` });
+    if (numbered.size) warns.push({ lv: "warn", numbered, msg: `Có ${numbered.size} đoạn dùng đánh số tự động của Word. Nếu số câu hoặc phương án nhận ra bị thiếu, hãy gõ tay “Câu 1.”, “A.”, “a)”… thay cho đánh số tự động.` });
     return { groups: groups.filter((x) => x.questions.length), warns };
   }
 
@@ -347,6 +369,40 @@
     const addOpt = (letter, pcs, el, lab) => res.opts.push({ letter, pcs: trimPcs(pcs), extra: [], el, labelRed: redShare(lab || []) >= 0.5 });
     for (const it of q.els) {
       if (it.tbl) {
+        // Bảng chỉ chứa phương án A–D (hoặc ý a–d): lấy từng ô làm phương án; bảng rỗng (chỉ để căn lề) bỏ qua.
+        const cells = tableParas(it.el);
+        if (!cells.some((pcs) => ptext(pcs).trim() || pcs.some((x) => x.k === "node" && x.text !== "\n"))) continue;
+        let took = false;
+        for (const [letters, kind] of [
+          [["A", "B", "C", "D", "E"], "mcq"],
+          [["a", "b", "c", "d", "e"], "tf"]
+        ]) {
+          if (took || (mode !== "stem" && mode !== kind)) continue;
+          const found = [];
+          let from = res.opts.length;
+          let ok = true;
+          for (const pcs of cells) {
+            const text = ptext(pcs);
+            if (!text.trim()) continue;
+            const hits = findLabels(text, letters, from);
+            if (!hits.length || !/^[\s\t]*$/.test(text.slice(0, hits[0].start))) {
+              if (found.length) found[found.length - 1].more.push(pcs);
+              else ok = false;
+              continue;
+            }
+            hits.forEach((h, i) => found.push({ h, pcs, end: i + 1 < hits.length ? hits[i + 1].start : text.length, more: [] }));
+            from += hits.length;
+          }
+          if (ok && found.length >= 2 && (res.opts.length || found[0].h.letter === letters[0])) {
+            mode = kind;
+            found.forEach((f) => {
+              addOpt(f.h.letter, slice(f.pcs, f.h.end, f.end), null, slice(f.pcs, f.h.start, f.h.end));
+              f.more.forEach((m) => res.opts[res.opts.length - 1].extra.push({ pcs: m, el: null }));
+            });
+            took = true;
+          }
+        }
+        if (took) continue;
         if (res.opts.length) res.opts[res.opts.length - 1].extra.push({ tbl: true, el: it.el });
         else res.stem.push({ tbl: true, el: it.el });
         continue;
@@ -386,8 +442,42 @@
       if (res.opts.length) res.opts[res.opts.length - 1].extra.push({ pcs: it.pcs, el: it.el });
       else res.stem.push({ pcs: it.pcs, el: it.el });
     }
+    // Trả lời ngắn gõ "A. 13" tô đỏ ngay dưới câu: là đáp án, không phải phương án.
+    if (mode === "mcq" && res.opts.length === 1 && res.opts[0].letter === "A") {
+      const o = res.opts[0];
+      const all = o.pcs.concat(...o.extra.filter((x) => x.pcs).map((x) => x.pcs));
+      if (o.labelRed || redShare(all) >= 0.6) {
+        res.key = plainText(o.pcs);
+        res.keyRed = true;
+        res.hasKeyLine = true;
+        res.keyAuto = true;
+        res.keyEls = [o.el];
+        res.opts = [];
+        mode = "stem";
+      }
+    }
     // Bỏ dòng trống cuối thân câu; "Câu 1." đứng riêng một dòng thì ghép dòng kế tiếp lên.
     while (res.stem.length > 1 && res.stem[res.stem.length - 1].blank) res.stem.pop();
+    // Trả lời ngắn không có dòng "Đáp án:": các dòng tô đỏ cuối câu là đáp án (bỏ khỏi đề phát cho học sinh).
+    if (mode === "stem" && !res.hasKeyLine) {
+      const tail = [];
+      for (let i = res.stem.length - 1; i >= 1; i--) {
+        const st = res.stem[i];
+        if (st.blank) continue;
+        if (st.tbl || !ptext(st.pcs).trim() || redShare(st.pcs) < 0.6) break;
+        tail.unshift(i);
+      }
+      if (tail.length) {
+        const vals = tail.map((i) => plainText(res.stem[i].pcs).replace(/^(Đáp\s*án|ĐA|Trả\s*lời)\s*[:：.]?\s*/i, "").replace(/^[A-D]\s*[.)]\s*/, "").trim());
+        res.key = vals.find((v) => v.replace(/\s/g, "").length <= 6) || vals[0];
+        res.keyRed = true;
+        res.hasKeyLine = true;
+        res.keyAuto = true;
+        res.keyEls = tail.map((i) => res.stem[i].el);
+        res.stem = res.stem.slice(0, tail[0]);
+        while (res.stem.length > 1 && res.stem[res.stem.length - 1].blank) res.stem.pop();
+      }
+    }
     if (!ptext(res.stem[0].pcs).trim() && res.stem[1] && !res.stem[1].tbl && !res.stem[1].blank) res.stem.splice(0, 2, Object.assign({}, res.stem[1], { pcs: trimPcs(res.stem[1].pcs), first: true }));
     res.kind = mode === "mcq" ? "mcq" : mode === "tf" ? "tf" : "sa";
     // Đáp án
@@ -409,7 +499,7 @@
       if (L !== "abcd") res.errs.push(`${where}: nhận ra ${res.opts.length} ý (${L.split("").join(", ")}) – câu đúng sai cần đủ a), b), c), d).`);
       res.key = res.opts.map((o) => (o.red ? "Đ" : "S")).join("");
     } else {
-      if (!res.hasKeyLine) res.notes.push(`${where}: chưa có dòng “Đáp án: …” tô đỏ – ô đáp án sẽ để trống.`);
+      if (!res.hasKeyLine) res.notes.push(`${where}: chưa thấy đáp án tô đỏ dưới câu – ô đáp án sẽ để trống.`);
       else if (!res.key) res.errs.push(`${where}: dòng “Đáp án:” chưa ghi đáp án.`);
       else if (!/^-?[\d,]{1,4}$/.test(res.key.replace(/\s/g, "")) || res.key.replace(/\s/g, "").length > 4)
         res.notes.push(`${where}: đáp án “${res.key}” – phiếu trả lời ngắn chỉ tô được tối đa 4 kí tự (chữ số, dấu “-”, dấu “,”).`);
@@ -428,24 +518,67 @@
     if (doc.getElementsByTagName("parsererror").length) throw new Error("Tệp Word bị lỗi cấu trúc, không đọc được.");
     const body = doc.getElementsByTagNameNS(W, "body")[0];
     const { groups, warns } = classifyBody(body);
-    const parts = groups.map((g, gi) => {
-      const qs = g.questions.map(parseQuestion);
-      const count = { mcq: 0, tf: 0, sa: 0 };
-      qs.forEach((q) => count[q.kind]++);
-      const kind = Object.entries(count).sort((a, b) => b[1] - a[1])[0][0];
-      const mixed = qs.filter((q) => q.kind !== kind);
-      return { tag: g.tag, kind, qs, mixed };
-    });
     const errs = [];
     const notes = [];
-    if (!parts.length) errs.push("Không tìm thấy câu hỏi nào. Mỗi câu cần bắt đầu bằng “Câu 1.” hoặc “Câu 1:”.");
-    const tagged = groups.some((g) => g.tag);
-    if (parts.length && !tagged) notes.push("Không thấy thẻ <g1>, <g2>, <g3>: cả đề được coi là một phần.");
-    parts.forEach((p, i) => {
-      p.qs.forEach((q) => (errs.push(...q.errs), notes.push(...q.notes)));
-      if (p.mixed.length) errs.push(`Phần ${i + 1} (thẻ <g${p.tag}>) lẫn nhiều dạng câu (${p.mixed.map((q) => "Câu " + q.no).join(", ")} khác dạng) – tách ra thẻ <g> riêng.`);
+    const KN = { mcq: "nhiều lựa chọn", tf: "đúng sai", sa: "trả lời ngắn" };
+    const parts = [];
+    groups.forEach((g) => {
+      const qs = g.questions.map(parseQuestion);
+      const runs = [];
+      qs.forEach((q) => (runs.length && runs[runs.length - 1].kind === q.kind ? runs[runs.length - 1].qs.push(q) : runs.push({ tag: g.tag, kind: q.kind, qs: [q], mixed: [] })));
+      if (runs.length > 1)
+        notes.push(
+          `Một phần của đề có nhiều dạng câu – đã tự tách theo dạng: ${runs.map((x) => `${KN[x.kind]} (Câu ${x.qs[0].no}${x.qs.length > 1 ? "–" + x.qs[x.qs.length - 1].no : ""})`).join(", ")}. Nếu chưa đúng ý, kiểm tra các câu ở chỗ chuyển dạng.`
+        );
+      parts.push(...runs);
     });
-    warns.forEach((w) => (w.lv === "warn" ? notes : notes).push(w.msg));
+    // Phần liền kề cùng dạng (VD hai thẻ <g1> liên tiếp) giữ riêng như đề gốc.
+    // Trả lời ngắn: dòng cuối câu đánh số tự động như các dòng đáp án đỏ khác trong phần nhưng quên tô đỏ
+    // → vẫn coi là đáp án (để không in đáp án vào đề), kèm lưu ý nhắc tô đỏ.
+    const numIdOf = (el) => {
+      const np = el && child(child(el, "pPr"), "numPr");
+      const id = np && child(np, "numId");
+      return id ? wAttr(id, "val") : "";
+    };
+    parts.forEach((p) => {
+      if (p.kind !== "sa") return;
+      const ids = new Set();
+      p.qs.forEach((q) => (q.keyEls || []).forEach((e) => numIdOf(e) && ids.add(numIdOf(e))));
+      if (!ids.size) return;
+      p.qs.forEach((q) => {
+        if (q.hasKeyLine) return;
+        for (let i = q.stem.length - 1; i >= 1; i--) {
+          const st = q.stem[i];
+          if (st.blank) continue;
+          const t = st.tbl ? "" : plainText(st.pcs);
+          if (t && numIdOf(st.el) && t.replace(/\s/g, "").length <= 12) {
+            q.key = t;
+            q.hasKeyLine = true;
+            q.keyAuto = true;
+            q.keyEls = [st.el];
+            q.stem = q.stem.slice(0, i);
+            q.notes = q.notes.filter((n) => !/chưa thấy đáp án/.test(n));
+            q.notes.push(`Câu ${q.no} (phần trả lời ngắn): dòng “${t}” dưới câu được đánh số tự động như các dòng đáp án khác nhưng chưa tô đỏ – đã coi là đáp án và bỏ khỏi đề phát cho học sinh. Nên tô đỏ dòng này trong đề gốc.`);
+          }
+          break;
+        }
+      });
+    });
+    if (!parts.length) errs.push("Không tìm thấy câu hỏi nào. Mỗi câu cần bắt đầu bằng “Câu 1.” hoặc “Câu 1:”.");
+    const tagged = groups.some((g) => g.tag) || groups.length > 1;
+    if (parts.length && !tagged) notes.push("Không thấy thẻ <g1>, <g2>, <g3> hay dòng “PHẦN I/II/III”: các câu được chia phần theo dạng câu.");
+    parts.forEach((p) => p.qs.forEach((q) => (errs.push(...q.errs), notes.push(...q.notes))));
+    // Đoạn đánh số tự động đã được nhận làm đáp án (VD "A. 13" tô đỏ) thì không cần nhắc.
+    const usedKeys = new Set();
+    parts.forEach((p) => p.qs.forEach((q) => (q.keyEls || []).forEach((e) => e && usedKeys.add(e))));
+    warns.forEach((w) => {
+      if (w.numbered) {
+        const left = [...w.numbered].filter((e) => !usedKeys.has(e)).length;
+        if (!left) return;
+        return notes.push(w.msg.replace(/^Có \d+ đoạn/, `Có ${left} đoạn`));
+      }
+      notes.push(w.msg);
+    });
     return { name: file.name, buf, docXml, parts, errs, notes, stats: parts.map((p) => ({ kind: p.kind, n: p.qs.length })) };
   }
 

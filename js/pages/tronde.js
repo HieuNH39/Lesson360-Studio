@@ -58,11 +58,12 @@
               <b>${ex ? u.esc(ex.name) : "Chọn hoặc kéo thả đề gốc (.docx)"}</b><span class="small muted">${ex ? "Bấm để chọn đề khác" : "Chỉ cần các câu hỏi, không cần phần thông tin đầu đề"}</span></label>
             <details class="td-rule" ${ex ? "" : "open"}><summary class="small"><b>Quy ước soạn đề gốc</b></summary>
               <ul class="small">
-                <li>Mỗi phần mở đầu bằng một dòng in đậm: <b>&lt;g1&gt;</b> trắc nghiệm nhiều phương án, <b>&lt;g2&gt;</b> đúng sai, <b>&lt;g3&gt;</b> trả lời ngắn (đề có phần nào thì ghi phần đó).</li>
+                <li><b>Chỉ cần tô đỏ đáp án</b> – máy tự nhận dạng câu theo nội dung: có đủ 4 phương án A–D → nhiều lựa chọn; có ý a)–d) → đúng sai; còn lại → trả lời ngắn.</li>
+                <li>Chia phần bằng dòng <b>PHẦN I. / PHẦN II. / PHẦN III.</b> hoặc thẻ in đậm <b>&lt;g1&gt;</b>, <b>&lt;g2&gt;</b>, <b>&lt;g3&gt;</b>; phần nào lẫn nhiều dạng câu thì máy tự tách theo dạng.</li>
                 <li>Mỗi câu bắt đầu bằng <b>Câu 1.</b> hoặc <b>Câu 1:</b> (gõ tay, không dùng đánh số tự động).</li>
-                <li>Phương án <b>A. B. C. D.</b> (cùng dòng cách nhau bằng Tab, hoặc mỗi phương án một dòng) – <span style="color:#D2453B;font-weight:700">tô đỏ phương án đúng</span>.</li>
-                <li>Câu đúng sai: các ý <b>a) b) c) d)</b> – <span style="color:#D2453B;font-weight:700">tô đỏ các ý đúng</span>.</li>
-                <li>Câu trả lời ngắn: dòng <span style="color:#D2453B;font-weight:700">Đáp án: …</span> tô đỏ ngay dưới câu (máy lấy làm đáp án và xoá khỏi đề phát cho học sinh).</li>
+                <li>Nhiều lựa chọn: <b>A. B. C. D.</b> cùng dòng (cách bằng Tab/dấu cách), mỗi phương án một dòng, hoặc đặt trong bảng – <span style="color:#D2453B;font-weight:700">tô đỏ phương án đúng</span>.</li>
+                <li>Đúng sai: các ý <b>a) b) c) d)</b> – <span style="color:#D2453B;font-weight:700">tô đỏ các ý đúng</span>.</li>
+                <li>Trả lời ngắn: <span style="color:#D2453B;font-weight:700">dòng đáp án tô đỏ</span> ngay dưới câu – ghi “Đáp án: 13”, “A. 13” hay chỉ “13” đều được; máy lấy làm đáp án và xoá khỏi đề phát cho học sinh.</li>
                 <li>Công thức (Equation, MathType), hình ảnh, bảng giữ nguyên khi trộn.</li>
               </ul>
               <button class="btn sm ghost" id="sample" type="button">⬇ Tải đề gốc mẫu</button></details>
