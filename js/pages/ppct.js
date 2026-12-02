@@ -9,7 +9,11 @@
   const app = u.$("#app");
   const dt = /che-do=dien-tap/.test(location.search) ? "che-do=dien-tap" : "";
   let teacher = null;
-  const st = { nam: u.qs("nam") || P.yearNow(), id: u.qs("bang") || "", years: [], list: [], doc: null, q: "" };
+  const st = { nam: u.qs("nam") || P.yearNow(), id: u.qs("bang") || "", years: [], list: [], doc: null, q: "", open: 0, hk: 0 };
+  const ORDER = ["lich-su", "dia-li", "ngu-van", "gdcd", "gdktpl", "gddp"];
+  const oi = (m) => (ORDER.indexOf(m) < 0 ? 99 : ORDER.indexOf(m));
+  const LV = { err: ["Cần sửa", "bad"], warn: ["Xem lại", "warn"], info: ["Lưu ý", ""] };
+  const needOf = (x) => Number(x.canKiem) || (x.canhBao && x.canhBao.length ? 1 : 0);
   const MON = () => C.subjects.map((s) => [s.id, s.name]);
   const monName = (id, lop) => C.subjectName(id, lop) || id;
   const docName = (x) => `${x.cd ? "Chuyên đề học tập " : ""}${monName(x.mon, x.lop)} ${x.lop}`;
@@ -44,20 +48,38 @@
   async function render() {
     st.list = await P.list(st.nam);
     if (st.id && !st.list.some((x) => x.id === st.id)) st.id = "";
-    if (!st.id && st.list.length) {
-      const mine = st.list.find((x) => (teacher.subjects || []).includes(x.mon) && !x.cd);
-      st.id = (mine || st.list[0]).id;
-    }
     st.doc = st.id ? await P.get(st.id, st.nam) : null;
+    if (st.doc && !st.open) st.open = st.doc.lop;
     setUrl();
     const groups = {};
     st.list
-      .filter((x) => !st.q || P.norm(docName(x)).includes(P.norm(st.q)))
+      .slice()
+      .sort((a, b) => a.lop - b.lop || oi(a.mon) - oi(b.mon) || (a.cd ? 1 : 0) - (b.cd ? 1 : 0))
       .forEach((x) => (groups[x.lop] = groups[x.lop] || []).push(x));
+    const lops = Object.keys(groups).map(Number).sort((a, b) => a - b);
     const yearOpts = [...new Set([...st.years, st.nam])].sort().reverse();
+    const item = (x) => `<button class="pp-item ${x.id === st.id ? "on" : ""}" data-id="${u.esc(x.id)}"><span class="grow"><b>${u.esc(shortName(x))}</b><span class="tiny muted">${x.tongTiet} tiết · ${x.soBai} bài</span></span>${
+      needOf(x) ? `<i class="pp-dot warn" title="Có chỗ cần xem lại"></i>` : ""
+    }</button>`;
+    const q = P.norm(st.q || "");
+    const side = q
+      ? (() => {
+          const hit = st.list.filter((x) => P.norm(`${docName(x)} lớp ${x.lop}`).includes(q));
+          return hit.length ? hit.map((x) => item(x).replace("</b>", ` ${x.lop}</b>`)).join("") : `<p class="small muted" style="padding:8px 4px">Không có môn, lớp phù hợp.</p>`;
+        })()
+      : lops
+          .map((lop) => {
+            const xs = groups[lop];
+            const open = st.open === lop;
+            const need = xs.filter(needOf).length;
+            return `<button class="pp-g ${open ? "open" : ""} ${st.doc && st.doc.lop === lop ? "cur" : ""}" data-lop="${lop}" aria-expanded="${open}"><span class="grow"><b>Lớp ${lop}</b><span class="tiny muted">${xs.length} môn${
+              need ? ` · <span class="pp-warnt">${need} cần xem lại</span>` : ""
+            }</span></span>${L360.icon("chev", "pp-chev")}</button>${open ? `<div class="pp-gi">${xs.map(item).join("")}</div>` : ""}`;
+          })
+          .join("");
     shell(`<div class="row" style="align-items:flex-end;margin-bottom:14px;gap:12px">
         <div class="grow"><h1 style="margin:0">Phụ lục 1 – Kế hoạch dạy học môn</h1>
-        <p class="muted" style="margin:4px 0 0">Kế hoạch dạy học môn của tổ: bài nào, dạy mấy tiết, thứ tự các tiết. Studio, giáo án (Phụ lục 4) và màn mở tiết bám theo bảng này; năng lực số, năng lực AI và thiết bị dạy học được xây dựng lại theo từng giáo án mới soạn.</p></div>
+        <p class="muted" style="margin:4px 0 0">Kế hoạch dạy học môn của tổ: bài nào, dạy mấy tiết, thứ tự các tiết. Studio, giáo án (Phụ lục 4) và màn mở tiết bám theo bảng này.</p></div>
         <label class="field" style="min-width:170px;margin:0">Năm học<select id="nam">${yearOpts.map((y) => `<option value="${y}" ${y === st.nam ? "selected" : ""}>${P.yearLabel(y)}${y === P.yearNow() ? " (hiện hành)" : ""}</option>`).join("")}</select></label>
         ${
           canEdit()
@@ -66,16 +88,9 @@
         }</div>
       ${
         st.list.length
-          ? `<div class="pp-grid"><aside class="card pp-side"><input id="q" class="pp-q" placeholder="Tìm môn, lớp…" value="${u.esc(st.q)}">${Object.keys(groups)
-              .sort((a, b) => a - b)
-              .map(
-                (lop) => `<div class="pp-lv">Lớp ${lop}</div>${groups[lop]
-                  .map(
-                    (x) => `<button class="pp-item ${x.id === st.id ? "on" : ""}" data-id="${u.esc(x.id)}"><b>${u.esc(shortName(x))}</b><span class="tiny muted">${x.tongTiet} tiết · ${x.soBai} bài${x.canhBao && x.canhBao.length ? ` · <span style="color:var(--warn)">cần xem lại</span>` : ""}</span></button>`
-                  )
-                  .join("")}`
-              )
-              .join("")}</aside><section id="docv">${st.doc ? docView(st.doc) : ""}</section></div>`
+          ? `<div class="pp-grid"><aside class="card pp-side"><input id="q" class="pp-q" type="search" placeholder="Tìm môn, lớp…" value="${u.esc(st.q)}"><div class="pp-sh">CHỌN LỚP → MÔN</div>${side}</aside><section id="docv">${
+              st.doc ? docView(st.doc) : overview(lops, groups)
+            }</section></div>`
           : `<div class="card center" style="padding:42px"><h2>Năm học ${P.yearLabel(st.nam)} chưa có Phụ lục 1</h2><p class="muted">${
               canEdit() ? "Nạp các tệp Phụ lục 1 của tổ (Word hoặc Excel), hoặc chép Phụ lục 1 của năm trước rồi sửa những chỗ thay đổi." : "Tổ trưởng chuyên môn sẽ nạp Phụ lục 1 của năm học này."
             }</p>${canEdit() ? `<div class="row" style="justify-content:center"><button class="btn primary" id="nap2">${L360.icon("upload")} Nạp Phụ lục 1</button><button class="btn" id="namMoi2">${L360.icon("copy")} Chép từ năm trước</button></div>` : ""}</div>`
@@ -83,30 +98,49 @@
     u.$("#nam").onchange = (e) => {
       st.nam = e.target.value;
       st.id = "";
+      st.open = 0;
       render();
     };
-    const q = u.$("#q");
-    if (q)
-      q.oninput = u.debounce(() => {
-        st.q = q.value;
-        const pos = q.selectionStart;
+    const qi = u.$("#q");
+    if (qi)
+      qi.oninput = u.debounce(() => {
+        st.q = qi.value;
+        const pos = qi.selectionStart;
         render().then(() => {
           const q2 = u.$("#q");
           q2.focus();
           q2.setSelectionRange(pos, pos);
         });
       }, 250);
+    u.$$("[data-lop]").forEach((b) => (b.onclick = () => ((st.open = st.open === Number(b.dataset.lop) ? 0 : Number(b.dataset.lop)), render())));
     u.$$("[data-id]").forEach(
       (b) =>
         (b.onclick = async () => {
           st.id = b.dataset.id;
+          st.hk = 0;
           st.push = true;
-          render();
+          await render();
+          const dv = u.$("#docv");
+          if (dv && window.innerWidth < 900) dv.scrollIntoView({ behavior: "smooth", block: "start" });
         })
     );
     ["#nap", "#nap2"].forEach((s) => u.$(s) && (u.$(s).onclick = () => importer()));
     ["#namMoi", "#namMoi2"].forEach((s) => u.$(s) && (u.$(s).onclick = () => newYear()));
     if (st.doc) bindDoc(st.doc);
+  }
+  // Trang tổng quan khi chưa chọn môn: các lớp, mỗi lớp các môn đã có Phụ lục 1.
+  function overview(lops, groups) {
+    const all = st.list.length;
+    const need = st.list.filter(needOf).length;
+    return `<div class="card"><h2 style="margin:0">Tổng quan năm học ${P.yearLabel(st.nam)}</h2>
+      <p class="small muted" style="margin:6px 0 14px">${all} bảng Phụ lục 1 · ${lops.length} khối lớp${need ? ` · <span class="pp-warnt">${need} bảng cần xem lại</span>` : ""}. Chọn lớp ở cột trái rồi chọn môn, hoặc bấm vào môn bên dưới.</p>
+      <div class="pp-ov">${lops
+        .map(
+          (lop) => `<div class="pp-ovc"><div class="pp-ovh"><b>Lớp ${lop}</b><span class="tiny muted">${groups[lop].length} môn</span></div>${groups[lop]
+            .map((x) => `<button class="pp-ovi" data-id="${u.esc(x.id)}"><span class="grow">${u.esc(shortName(x))}</span><span class="tiny muted">${x.tongTiet} tiết</span>${needOf(x) ? `<i class="pp-dot warn" title="Có chỗ cần xem lại"></i>` : ""}</button>`)
+            .join("")}</div>`
+        )
+        .join("")}</div></div>`;
   }
 
   /* ---------- Xem một bảng PPCT ---------- */
@@ -127,45 +161,134 @@
     const L = C.lessons(doc.mon, doc.lop).filter((x) => !!x.book.cd === !!doc.cd).flatMap((x) => x.lessons);
     const khop = doc.bai.filter((b) => b.key).length;
     const khopTong = doc.bai.filter((b) => !P.isExtra(b)).length;
-    const warns = [].concat(doc.canhBaoNap || [], doc.canhBao ? [doc.canhBao] : []);
     const src = doc.nguon || {};
-    return `<div class="card">
-      <div class="row" style="align-items:flex-start;gap:10px"><div class="grow"><h2 style="margin:0">${u.esc(docName(doc))} <span class="muted" style="font-weight:500">· ${P.yearLabel(doc.nam)}</span></h2>
-      <p class="small muted" style="margin:4px 0 0">${u.esc(doc.tieuDe || "")}</p></div>
-      <div class="row" style="gap:6px">${canEdit() ? `<button class="btn sm" id="napLai">${L360.icon("upload")} Nạp lại bảng này</button><button class="btn sm ghost" id="xoa">Xoá</button>` : ""}<button class="btn sm ghost" id="taiJson" title="Tải bảng ở dạng dữ liệu (để lưu trữ)">${L360.icon("download")}</button></div></div>
-      <div class="chips" style="margin:10px 0 4px"><span class="chip on">${doc.tongTiet} tiết</span><span class="chip">${doc.bai.length} bài/chủ đề</span>${doc.hk1Den ? `<span class="chip">Hết HK I: tiết ${doc.hk1Den}</span>` : ""}<span class="chip">${(doc.kt || []).length} tiết ôn tập – kiểm tra</span><span class="chip ${khop >= khopTong ? "" : "warn"}" title="Số bài gắn được với bài trong SGK (không tính tiết thực hành, ôn tập)">Khớp SGK ${khop}/${khopTong}</span>
-      <span class="chip" title="Nguồn dữ liệu">${src.kieu === "nap-san" ? "Nạp sẵn từ " + u.esc(src.tep || "tệp của tổ") : src.kieu === "chep-nam" ? "Chép từ năm " + u.esc(src.tu || "") : src.tep ? "Tệp " + u.esc(src.tep) : "Nạp trên web"}${src.luc ? " · " + u.fmtDate(src.luc) : ""}</span></div>
-      ${warns.length ? `<div class="note warn small" style="margin:8px 0">${L360.icon("info")} ${warns.map(u.esc).join(" ")} Tổ trưởng kiểm tra lại các dòng này trong tệp gốc.</div>` : ""}
-      <div class="pp-wrap" style="margin-top:10px"><table class="t pp-tbl"><thead><tr><th style="width:62px">Tuần</th><th style="width:62px">Tiết</th><th>Bài / tiết dạy</th><th>Nội dung chủ yếu</th><th style="width:120px">Năng lực số</th></tr></thead><tbody>
-      ${rowsOf(doc)
-        .map((r) => {
-          if (r.kt) return `<tr class="pp-kt"><td>${r.kt.tuan || ""}</td><td>${u.esc(r.kt.ma || "")}</td><td colspan="3"><b>${u.esc(r.kt.ten)}</b>${r.kt.noiDung ? ` <span class="small muted">– ${u.esc(r.kt.noiDung.slice(0, 160))}</span>` : ""}</td></tr>`;
-          const b = r.bai;
-          const l = b.key && C.lesson(b.key);
-          const head = `<tr class="pp-bai"><td colspan="5"><div class="row" style="gap:8px"><b class="grow">${u.esc(b.ten)}</b>${b.chuong ? `<span class="tiny muted ellipsis" style="max-width:280px">${u.esc(b.chuong)}</span>` : ""}
-            ${
-              canEdit()
-                ? `<select class="pp-key" data-bai="${u.esc(b.id)}" style="max-width:300px"><option value="">— Không gắn bài SGK —</option>${L.map((x) => `<option value="${u.esc(x.key)}" ${x.key === b.key ? "selected" : ""}>${u.esc(x.label.slice(0, 70))}</option>`).join("")}</select>`
-                : l
-                ? `<span class="pill ok">${L360.icon("sgk")} ${u.esc(l.label.slice(0, 50))}</span>`
-                : `<span class="pill">Bài riêng của tổ</span>`
-            }</div></td></tr>`;
-          return (
-            head +
-            b.tiet
+    const issues = P.check(doc);
+    const nErr = issues.filter((i) => i.lv === "err").length;
+    const nWarn = issues.filter((i) => i.lv === "warn").length;
+    const hk1 = Number(doc.hk1Den) || 0;
+    const tuanOfSo = (so) => {
+      for (const b of doc.bai) for (const t of b.tiet) if (t.so === so) return t.tuan || 0;
+      return 0;
+    };
+    const hk1Tuan = hk1 ? tuanOfSo(hk1) : 0;
+    const inHk = (so) => !st.hk || !hk1 || (st.hk === 1 ? so <= hk1 : so > hk1);
+    const ktIn = (k) => !st.hk || !hk1 || !hk1Tuan || !k.tuan || (st.hk === 1 ? k.tuan <= hk1Tuan : k.tuan > hk1Tuan);
+    const stat = (v, l, cls = "") => `<div class="pp-st ${cls}"><b>${v}</b><span>${l}</span></div>`;
+    const srcText = src.kieu === "nap-san" ? "Nạp sẵn từ " + (src.tep || "tệp của tổ") : src.kieu === "chep-nam" ? "Chép từ năm học " + (src.tu || "") : src.tep ? "Nạp từ tệp " + src.tep : "Nạp trên web";
+    let hkShown = 0;
+    const rows = rowsOf(doc)
+      .map((r) => {
+        if (r.kt) {
+          if (!ktIn(r.kt)) return "";
+          return `<tr class="pp-kt"><td>${u.esc(r.kt.ma || "")}</td><td>${r.kt.tuan || ""}</td><td colspan="3">${L360.icon("check")} <b>${u.esc(r.kt.ten)}</b>${r.kt.noiDung ? ` <span class="small">– ${u.esc(r.kt.noiDung.slice(0, 160))}</span>` : ""}</td></tr>`;
+        }
+        const b = r.bai;
+        const ts = b.tiet.filter((t) => inHk(t.so));
+        if (!ts.length) return "";
+        const l = b.key && C.lesson(b.key);
+        const first = b.tiet[0].so;
+        const last = b.tiet[b.tiet.length - 1].so;
+        let div = "";
+        if (hk1 && !st.hk && !hkShown && ts[0].so > hk1) {
+          hkShown = 1;
+          div = `<tr class="pp-hk"><td colspan="5">HỌC KÌ II · từ tiết ${hk1 + 1}</td></tr>`;
+        }
+        const sgk = l
+          ? `<span class="pp-sgk ok" title="${u.esc(l.label)}">${L360.icon("check")} Khớp SGK</span>`
+          : P.isExtra(b)
+          ? `<span class="pp-sgk">Tiết của tổ</span>`
+          : `<span class="pp-sgk warn">Chưa khớp SGK</span>`;
+        const head = `${div}<tr class="pp-bai" id="pp-b-${u.esc(b.id)}"><td colspan="5"><div class="pp-bh"><div class="grow"><b>${u.esc(b.ten)}</b>${b.chuong ? `<span class="tiny muted pp-ch">${u.esc(b.chuong)}</span>` : ""}</div>
+          <span class="tiny muted nowrap">Tiết ${first}${last !== first ? "–" + last : ""} · ${b.tiet.length} tiết</span>${sgk}${
+            canEdit()
+              ? `<button class="btn sm ghost pp-ek" data-ek="${u.esc(b.id)}" title="Gắn với bài trong SGK">${L360.icon("edit")}</button><select class="pp-key" data-bai="${u.esc(b.id)}" hidden><option value="">— Không gắn bài SGK —</option>${L.map(
+                  (x) => `<option value="${u.esc(x.key)}" ${x.key === b.key ? "selected" : ""}>${u.esc(x.label.slice(0, 70))}</option>`
+                ).join("")}</select>`
+              : ""
+          }</div></td></tr>`;
+        return (
+          head +
+          ts
+            .map(
+              (t) => `<tr data-so="${t.so}"><td><b>${t.so}</b>${b.tiet.length > 1 ? `<span class="tiny muted">${b.tiet.indexOf(t) + 1}/${b.tiet.length}</span>` : ""}</td><td>${t.tuan || "–"}</td><td>${t.ten ? `<b class="small">${u.esc(t.ten)}</b><br>` : ""}${
+                t.noiDung ? `<span class="small">${u.esc(t.noiDung)}</span>` : t.ten ? "" : `<span class="tiny muted">—</span>`
+              }</td><td class="pp-tb tiny">${u.esc((t.thietBi || "").replace(/^thiết bị\s*:?\s*/i, "").slice(0, 200))}</td><td>${(t.nls || []).map((c) => `<span class="pp-code">${u.esc(c)}</span>`).join("")}${
+                t.ai && t.ai.length ? t.ai.map((c) => `<span class="pp-code ai">AI ${u.esc(c)}</span>`).join("") : ""
+              }</td></tr>`
+            )
+            .join("")
+        );
+      })
+      .join("");
+    return `<div class="card pp-doc">
+      <div class="row" style="align-items:flex-start;gap:12px"><div class="grow"><div class="pp-eye">PHỤ LỤC 1 · NĂM HỌC ${P.yearLabel(doc.nam)}${doc.cd ? " · CHUYÊN ĐỀ HỌC TẬP" : ""}</div>
+        <h2 style="margin:2px 0 0">${u.esc(`${doc.cd ? "Chuyên đề " : ""}${SHORT[doc.mon] || monName(doc.mon, doc.lop)} ${doc.lop}`)}</h2>
+        <p class="small muted" style="margin:4px 0 0">${u.esc(doc.tieuDe || docName(doc))}<br>${u.esc(srcText)}${src.luc ? " · cập nhật " + u.fmtDate(src.luc) : ""}</p></div>
+        <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${
+          canEdit() ? `<button class="btn sm" id="napLai">${L360.icon("upload")} Nạp lại bảng này</button>` : ""
+        }<button class="btn sm ghost" id="taiJson" title="Tải bảng ở dạng dữ liệu (để lưu trữ)">${L360.icon("download")} Tải dữ liệu</button>${canEdit() ? `<button class="btn sm ghost pp-del" id="xoa">Xoá</button>` : ""}</div></div>
+      <div class="pp-stats">${stat(doc.tongTiet, "tiết cả năm")}${stat(doc.bai.length, "bài / chủ đề")}${
+        hk1 ? stat(`${hk1} · ${Math.max(0, doc.tongTiet - hk1)}`, "tiết HK I · HK II") : ""
+      }${stat((doc.kt || []).length, "ôn tập – kiểm tra")}${stat(`${khop}/${khopTong}`, "bài khớp SGK", khop >= khopTong ? "ok" : "warn")}</div>
+      ${
+        issues.length
+          ? `<details class="pp-issues ${nErr ? "err" : nWarn ? "warn" : ""}" ${nErr || nWarn ? "open" : ""}><summary>${L360.icon("info")} <b>${nErr || nWarn ? "Cần kiểm tra" : "Lưu ý"}</b> <span class="small muted">${[
+              nErr && `${nErr} chỗ cần sửa`,
+              nWarn && `${nWarn} chỗ cần xem lại`,
+              issues.length - nErr - nWarn && `${issues.length - nErr - nWarn} lưu ý`
+            ]
+              .filter(Boolean)
+              .join(" · ")}${canEdit() && (nErr || nWarn) ? " – sửa trong tệp gốc rồi bấm “Nạp lại bảng này”" : ""}</span></summary><ul>${issues
               .map(
-                (t, i) => `<tr><td>${t.tuan || ""}</td><td><b>${t.so}</b></td><td class="small">${b.tiet.length > 1 ? `Tiết ${i + 1}/${b.tiet.length}` : "1 tiết"}${t.ten ? `<br>${u.esc(t.ten)}` : ""}</td><td class="small">${u.esc(t.noiDung || "")}${
-                  t.thietBi ? `<div class="tiny muted" style="margin-top:3px">Thiết bị: ${u.esc(t.thietBi.slice(0, 160))}</div>` : ""
-                }</td><td class="tiny">${(t.nls || []).map(u.esc).join(", ")}${t.ai && t.ai.length ? `<br><span style="color:var(--ok)">AI: ${t.ai.join(", ")}</span>` : ""}</td></tr>`
+                (i) => `<li><span class="pill sm ${LV[i.lv][1]}">${LV[i.lv][0]}</span><span class="grow">${u.esc(i.msg)}</span>${
+                  i.bai || i.so ? `<button class="btn sm ghost" data-goto="${u.esc(i.bai || "")}" data-goso="${i.so || ""}">Xem dòng</button>` : ""
+                }</li>`
               )
-              .join("")
-          );
-        })
-        .join("")}</tbody></table></div></div>`;
+              .join("")}</ul></details>`
+          : ""
+      }
+      <div class="row pp-tools">${
+        hk1
+          ? `<div class="seg sm">${[
+              [0, "Cả năm"],
+              [1, `Học kì I (tiết 1–${hk1})`],
+              [2, `Học kì II (tiết ${hk1 + 1}–${doc.tongTiet})`]
+            ]
+              .map(([v, t]) => `<button class="${st.hk === v ? "on" : ""}" data-hk="${v}">${t}</button>`)
+              .join("")}</div>`
+          : ""
+      }<span class="spacer"></span><span class="tiny muted">${L360.icon("check")} dòng vàng: tiết ôn tập – kiểm tra</span></div>
+      <div class="pp-wrap"><table class="t pp-tbl"><thead><tr><th style="width:62px">Tiết</th><th style="width:56px">Tuần</th><th>Nội dung tiết dạy</th><th class="pp-tb" style="width:26%">Thiết bị dạy học</th><th style="width:120px">Năng lực số</th></tr></thead><tbody>
+      ${hk1 && !st.hk ? `<tr class="pp-hk"><td colspan="5">HỌC KÌ I · tiết 1–${hk1}</td></tr>` : ""}${rows}</tbody></table></div></div>`;
   }
   function bindDoc(doc) {
     u.$("#taiJson").onclick = () => u.download(`Phu luc 1 ${docName(doc)} ${doc.nam}.json`, JSON.stringify(doc, null, 1), "application/json");
+    u.$$("[data-hk]").forEach((b) => (b.onclick = () => ((st.hk = Number(b.dataset.hk)), (u.$("#docv").innerHTML = docView(doc)), bindDoc(doc))));
+    u.$$("[data-goto]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          const find = () => (b.dataset.goso && u.$(`tr[data-so="${b.dataset.goso}"]`)) || (b.dataset.goto && document.getElementById("pp-b-" + b.dataset.goto));
+          if (!find() && st.hk) {
+            st.hk = 0;
+            u.$("#docv").innerHTML = docView(doc);
+            bindDoc(doc);
+          }
+          const el = find();
+          if (!el) return u.toast("Dòng này không có trong bảng (có thể là số tiết bị thiếu).", "", 3000);
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.classList.add("pp-flash");
+          setTimeout(() => el.classList.remove("pp-flash"), 2200);
+        })
+    );
     if (!canEdit()) return;
+    u.$$("[data-ek]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          const sel = u.$(`.pp-key[data-bai="${b.dataset.ek}"]`);
+          sel.hidden = !sel.hidden;
+          if (!sel.hidden) sel.focus();
+        })
+    );
     u.$("#napLai").onclick = () => importer({ replace: doc });
     u.$("#xoa").onclick = async () => {
       if (!(await u.confirm(`Xoá bảng **${docName(doc)}** của năm học ${P.yearLabel(doc.nam)}? Giáo án và tiết học đã soạn không bị xoá.`, "Xoá bảng"))) return;
@@ -184,6 +307,8 @@
           try {
             await P.save(doc, teacher.uid);
             u.toast("Đã lưu liên kết bài SGK.", "ok");
+            u.$("#docv").innerHTML = docView(doc);
+            bindDoc(doc);
           } catch (e) {
             u.toast("Không lưu được: " + (e.message || e), "err", 5000);
           }
@@ -197,7 +322,7 @@
     const found = [];
     const m = u.modal(
       `<div class="row"><h2 class="grow" style="margin:0">${L360.icon("upload")} Nạp Phụ lục 1${opt.replace ? ` – thay ${u.esc(docName(opt.replace))}` : ""}</h2><button class="btn sm ghost" data-close>Đóng</button></div>
-      <p class="small muted">Chọn một hoặc nhiều tệp kế hoạch dạy học (Word .docx hoặc Excel .xlsx/.xls). Hệ thống lấy tên bài, số tiết của bài và thứ tự các tiết (cột “Bài học/chủ đề – Tiết dạy theo PPCT”), khớp với SGK, rồi cho thầy cô duyệt trước khi áp dụng.</p>
+      <p class="small muted">Chọn một hoặc nhiều tệp kế hoạch dạy học (Word .docx, PDF hoặc Excel .xlsx/.xls). PDF cần là bản xuất từ Word (có chữ và đường kẻ bảng), không phải bản scan. Hệ thống lấy tên bài, số tiết của bài và thứ tự các tiết (cột “Bài học/chủ đề – Tiết dạy theo PPCT”), khớp với SGK, rồi cho thầy cô duyệt trước khi áp dụng.</p>
       <label class="drop" id="drop"><input type="file" id="f" multiple accept=".docx,.xlsx,.xls,.xlsm,.pdf,.doc" hidden>${L360.icon("upload")} <b>Kéo thả tệp vào đây</b> hoặc bấm để chọn tệp</label>
       <details style="margin-top:8px"><summary class="small">Hoặc dán bảng copy từ Word/Excel</summary><div id="paste" class="paste" contenteditable="true" data-ph="Bấm vào đây rồi dán (Ctrl+V / ⌘V) bảng kế hoạch dạy học…"></div></details>
       <div id="res" style="margin-top:12px"></div>
@@ -218,8 +343,7 @@
         d.nam = opt.replace ? opt.replace.nam : d.nam;
         P.match(d);
         d.nguon = { kieu: "nap-web", tep: src.file };
-        d.canhBaoNap = r.warn.filter((w) => /trùng|đánh số/.test(w));
-        found.push({ file: src.file, doc: d, warn: r.warn, on: true });
+        found.push({ file: src.file, doc: d, warn: r.warn.filter((w) => !/trùng|đánh số|không ghi số tiết/.test(w)), on: true });
       });
       if (!r.docs.some((d) => d.bai.length)) found.push({ file: src.file, err: r.warn.join(" ") || "Không đọc được bảng kế hoạch dạy học." });
       show();
@@ -250,7 +374,18 @@
             <select data-cd="${i}"><option value="0" ${!d.cd ? "selected" : ""}>Cốt lõi</option><option value="1" ${d.cd ? "selected" : ""}>Chuyên đề</option></select>
             <input data-nam="${i}" value="${u.esc(d.nam)}" style="width:110px" title="Năm học"></div>
             <p class="small" style="margin:8px 0 0">${d.bai.length} bài/chủ đề · ${d.tongTiet} tiết · ${(d.kt || []).length} tiết ôn tập – kiểm tra · khớp SGK ${d.khop ? d.khop.co : 0}/${d.khop ? d.khop.tong : d.bai.length}${exists ? ` · <b style="color:var(--warn)">sẽ thay bảng đang có</b>` : ""}</p>
-            ${x.warn.length || d.canhBao ? `<p class="tiny" style="color:var(--warn);margin:4px 0 0">${u.esc([d.canhBao].concat(x.warn).filter(Boolean).join(" "))}</p>` : ""}
+            ${(() => {
+              const is = x.warn.map((w) => ({ lv: /^Chưa nhận ra|^Không tìm thấy/.test(w) ? "err" : "warn", msg: w })).concat(P.check(d));
+              const seen = new Set();
+              const list = is.filter((i) => !seen.has(i.msg) && seen.add(i.msg));
+              const ne = list.filter((i) => i.lv === "err").length;
+              const nw = list.filter((i) => i.lv === "warn").length;
+              return list.length
+                ? `<div class="pp-chk ${ne ? "err" : nw ? "warn" : "ok"}"><b>${ne ? `Phát hiện ${ne} lỗi cần sửa` : nw ? "Đọc được, có chỗ cần xem lại" : "Đọc được – chỉ có lưu ý"}</b>${
+                    ne || nw ? `<span class="tiny muted"> · nên sửa trong tệp gốc rồi nạp lại; vẫn áp dụng được nếu chấp nhận</span>` : ""
+                  }<ul>${list.map((i) => `<li><span class="pill sm ${LV[i.lv][1]}">${LV[i.lv][0]}</span> ${u.esc(i.msg)}</li>`).join("")}</ul></div>`
+                : `<div class="pp-chk ok"><b>${L360.icon("check")} Không phát hiện lỗi</b> <span class="tiny muted">– số tiết liên tục, không trùng, các bài đều khớp SGK.</span></div>`;
+            })()}
             <details style="margin-top:6px"><summary class="tiny">Xem trước ${d.bai.length} bài</summary><ol class="small" style="margin:6px 0 0;padding-left:20px;max-height:240px;overflow:auto">${d.bai
               .map((b) => `<li>${u.esc(b.ten)} <span class="muted">– ${P.tietText(b)}</span>${b.key ? ` <span class="pill ok tiny">SGK</span>` : ""}</li>`)
               .join("")}</ol></details></div>`;

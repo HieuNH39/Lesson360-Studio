@@ -15,7 +15,8 @@
 "kieu": "nap-san",
 "tep": "PL1.NDGD_P.6.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "dia-li-6",
@@ -33,7 +34,8 @@
 "kieu": "nap-san",
 "tep": "PL1_DILI.6.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "dia-li-12",
@@ -51,7 +53,8 @@
 "kieu": "nap-san",
 "tep": "PL1_DILI12.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "cd-dia-li-12",
@@ -69,25 +72,8 @@
 "kieu": "nap-san",
 "tep": "PL1_DILI12.docx"
 },
-"canhBao": []
-},
-{
-"id": "lich-su-7",
-"mon": "lich-su",
-"lop": 7,
-"cd": false,
-"tongTiet": 4344,
-"soBai": 10,
-"khop": {
-"co": 10,
-"tong": 10
-},
-"tieuDe": "KẾ HOẠCH DẠY HỌC MÔN LỊCH SỬ - ĐỊA LÍ (PHÂN MÔN LỊCH SỬ), LỚP 7",
-"nguon": {
-"kieu": "nap-san",
-"tep": "PL1_LISU7.pdf"
-},
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "dia-li-10",
@@ -105,7 +91,8 @@
 "kieu": "nap-san",
 "tep": "PL1._DILI10.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "cd-dia-li-10",
@@ -123,7 +110,8 @@
 "kieu": "nap-san",
 "tep": "PL1._DILI10.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "dia-li-11",
@@ -141,7 +129,8 @@
 "kieu": "nap-san",
 "tep": "PL1_DILI.11.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "cd-dia-li-11",
@@ -159,43 +148,8 @@
 "kieu": "nap-san",
 "tep": "PL1_DILI.11.docx"
 },
-"canhBao": []
-},
-{
-"id": "lich-su-8",
-"mon": "lich-su",
-"lop": 8,
-"cd": false,
-"tongTiet": 3031,
-"soBai": 14,
-"khop": {
-"co": 14,
-"tong": 14
-},
-"tieuDe": "KẾ HOẠCH DẠY HỌC MÔN LỊCH SỬ - ĐỊA LÍ (PHÂN MÔN LỊCH SỬ), LỚP 8",
-"nguon": {
-"kieu": "nap-san",
-"tep": "PL1_LISU8.pdf"
-},
-"canhBao": []
-},
-{
-"id": "gddp-8",
-"mon": "gddp",
-"lop": 8,
-"cd": false,
-"tongTiet": 24,
-"soBai": 10,
-"khop": {
-"co": 10,
-"tong": 10
-},
-"tieuDe": "KẾ HOẠCH DẠY HỌC MÔN GIÁO DỤC ĐỊA PHƯƠNG , LỚP 8",
-"nguon": {
-"kieu": "nap-san",
-"tep": "PL1__GD_P_8.pdf"
-},
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "ngu-van-11",
@@ -216,7 +170,8 @@
 "canhBao": [
 "1 dòng không ghi số tiết – đã đánh số nối tiếp, cần kiểm tra.",
 "Số tiết bị trùng: 21."
-]
+],
+"canKiem": 0
 },
 {
 "id": "cd-ngu-van-11",
@@ -237,7 +192,8 @@
 "canhBao": [
 "1 dòng không ghi số tiết – đã đánh số nối tiếp, cần kiểm tra.",
 "Số tiết bị trùng: 21."
-]
+],
+"canKiem": 1
 },
 {
 "id": "ngu-van-12",
@@ -255,7 +211,8 @@
 "kieu": "nap-san",
 "tep": "PL1_NVAN_12.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "cd-ngu-van-12",
@@ -273,7 +230,8 @@
 "kieu": "nap-san",
 "tep": "PL1_NVAN_12.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 3
 },
 {
 "id": "gdktpl-10",
@@ -291,7 +249,8 @@
 "kieu": "nap-san",
 "tep": "GDKTPL_PL1_10.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "gdcd-8",
@@ -309,7 +268,8 @@
 "kieu": "nap-san",
 "tep": "GDCD_PL1_8.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "gdcd-7",
@@ -329,7 +289,8 @@
 },
 "canhBao": [
 "1 dòng không ghi số tiết – đã đánh số nối tiếp, cần kiểm tra."
-]
+],
+"canKiem": 0
 },
 {
 "id": "gdcd-9",
@@ -347,7 +308,8 @@
 "kieu": "nap-san",
 "tep": "GDCD_PL1_9.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "gdcd-6",
@@ -365,7 +327,8 @@
 "kieu": "nap-san",
 "tep": "GDCD_PL1_6.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "gddp-7",
@@ -383,25 +346,8 @@
 "kieu": "nap-san",
 "tep": "PL1.NDGD_P.7.docx"
 },
-"canhBao": []
-},
-{
-"id": "lich-su-9",
-"mon": "lich-su",
-"lop": 9,
-"cd": false,
-"tongTiet": 29,
-"soBai": 12,
-"khop": {
-"co": 12,
-"tong": 12
-},
-"tieuDe": "KẾ HOẠCH DẠY HỌC MÔN LỊCH SỬ - ĐỊA LÍ (PHÂN MÔN LỊCH SỬ), LỚP 9",
-"nguon": {
-"kieu": "nap-san",
-"tep": "PL1_LISU9.pdf"
-},
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "ngu-van-8",
@@ -419,7 +365,8 @@
 "kieu": "nap-san",
 "tep": "PL1_NVAN8_docx.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "gddp-10",
@@ -437,7 +384,8 @@
 "kieu": "nap-san",
 "tep": "PL1_NDGD_P10.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "gdktpl-11",
@@ -455,7 +403,8 @@
 "kieu": "nap-san",
 "tep": "GDKTPL_PL1_11.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "gddp-12",
@@ -473,7 +422,8 @@
 "kieu": "nap-san",
 "tep": "PL1_NDGD_P12.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "lich-su-11",
@@ -491,7 +441,8 @@
 "kieu": "nap-san",
 "tep": "PL1_LISU11.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "cd-lich-su-11",
@@ -509,7 +460,8 @@
 "kieu": "nap-san",
 "tep": "PL1_LISU11.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "ngu-van-6",
@@ -527,7 +479,8 @@
 "kieu": "nap-san",
 "tep": "PL1_NVAN6_2026-2027.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "lich-su-12",
@@ -545,7 +498,8 @@
 "kieu": "nap-san",
 "tep": "PL1_LISU12.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "cd-lich-su-12",
@@ -563,7 +517,8 @@
 "kieu": "nap-san",
 "tep": "PL1_LISU12.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "gdktpl-12",
@@ -581,7 +536,8 @@
 "kieu": "nap-san",
 "tep": "GDKTPL_PL1_12.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "dia-li-9",
@@ -601,7 +557,8 @@
 },
 "canhBao": [
 "Số tiết bị trùng: 30."
-]
+],
+"canKiem": 4
 },
 {
 "id": "ngu-van-10",
@@ -621,7 +578,8 @@
 },
 "canhBao": [
 "Số tiết bị trùng: 86."
-]
+],
+"canKiem": 1
 },
 {
 "id": "cd-ngu-van-10",
@@ -641,25 +599,8 @@
 },
 "canhBao": [
 "Số tiết bị trùng: 86."
-]
-},
-{
-"id": "lich-su-6",
-"mon": "lich-su",
-"lop": 6,
-"cd": false,
-"tongTiet": 45,
-"soBai": 20,
-"khop": {
-"co": 20,
-"tong": 20
-},
-"tieuDe": "KẾ HOẠCH DẠY HỌC MÔN LỊCH SỬ - ĐỊA LÍ (PHÂN MÔN LỊCH SỬ), LỚP 6",
-"nguon": {
-"kieu": "nap-san",
-"tep": "PL1_LISU6.pdf"
-},
-"canhBao": []
+],
+"canKiem": 0
 },
 {
 "id": "lich-su-10",
@@ -677,7 +618,8 @@
 "kieu": "nap-san",
 "tep": "PL1_LISU10.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "cd-lich-su-10",
@@ -695,7 +637,8 @@
 "kieu": "nap-san",
 "tep": "PL1_LISU10.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "gddp-11",
@@ -715,7 +658,8 @@
 },
 "canhBao": [
 "1 dòng không ghi số tiết – đã đánh số nối tiếp, cần kiểm tra."
-]
+],
+"canKiem": 0
 },
 {
 "id": "ngu-van-9",
@@ -736,7 +680,8 @@
 "canhBao": [
 "3 dòng không ghi số tiết – đã đánh số nối tiếp, cần kiểm tra.",
 "Số tiết bị trùng: 32, 59, 60, 8."
-]
+],
+"canKiem": 7
 },
 {
 "id": "ngu-van-7",
@@ -754,7 +699,8 @@
 "kieu": "nap-san",
 "tep": "PL1_NVAN7.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "dia-li-7",
@@ -772,7 +718,8 @@
 "kieu": "nap-san",
 "tep": "PL1_DILI.7.docx"
 },
-"canhBao": []
+"canhBao": [],
+"canKiem": 0
 },
 {
 "id": "dia-li-8",
@@ -790,6 +737,102 @@
 "kieu": "nap-san",
 "tep": "PL1_DILI8.docx"
 },
+"canhBao": [],
+"canKiem": 0
+},
+{
+"id": "lich-su-7",
+"mon": "lich-su",
+"lop": 7,
+"cd": false,
+"tongTiet": 45,
+"soBai": 19,
+"khop": {
+"co": 19,
+"tong": 19
+},
+"tieuDe": "KẾ HOẠCH DẠY HỌC MÔN LỊCH SỬ - ĐỊA LÍ (PHÂN MÔN LỊCH SỬ), LỚP 7",
+"nguon": {
+"kieu": "nap-san",
+"tep": "PL1_LISU7.pdf"
+},
+"canKiem": 0,
+"canhBao": []
+},
+{
+"id": "lich-su-8",
+"mon": "lich-su",
+"lop": 8,
+"cd": false,
+"tongTiet": 45,
+"soBai": 20,
+"khop": {
+"co": 20,
+"tong": 20
+},
+"tieuDe": "KẾ HOẠCH DẠY HỌC MÔN LỊCH SỬ - ĐỊA LÍ (PHÂN MÔN LỊCH SỬ), LỚP 8",
+"nguon": {
+"kieu": "nap-san",
+"tep": "PL1_LISU8.pdf"
+},
+"canKiem": 0,
+"canhBao": []
+},
+{
+"id": "gddp-8",
+"mon": "gddp",
+"lop": 8,
+"cd": false,
+"tongTiet": 31,
+"soBai": 14,
+"khop": {
+"co": 14,
+"tong": 14
+},
+"tieuDe": "KẾ HOẠCH DẠY HỌC MÔN GIÁO DỤC ĐỊA PHƯƠNG , LỚP 8",
+"nguon": {
+"kieu": "nap-san",
+"tep": "PL1__GD_P_8.pdf"
+},
+"canKiem": 0,
+"canhBao": []
+},
+{
+"id": "lich-su-9",
+"mon": "lich-su",
+"lop": 9,
+"cd": false,
+"tongTiet": 45,
+"soBai": 23,
+"khop": {
+"co": 23,
+"tong": 23
+},
+"tieuDe": "KẾ HOẠCH DẠY HỌC MÔN LỊCH SỬ - ĐỊA LÍ (PHÂN MÔN LỊCH SỬ), LỚP 9",
+"nguon": {
+"kieu": "nap-san",
+"tep": "PL1_LISU9.pdf"
+},
+"canKiem": 0,
+"canhBao": []
+},
+{
+"id": "lich-su-6",
+"mon": "lich-su",
+"lop": 6,
+"cd": false,
+"tongTiet": 45,
+"soBai": 20,
+"khop": {
+"co": 20,
+"tong": 20
+},
+"tieuDe": "KẾ HOẠCH DẠY HỌC MÔN LỊCH SỬ - ĐỊA LÍ (PHÂN MÔN LỊCH SỬ), LỚP 6",
+"nguon": {
+"kieu": "nap-san",
+"tep": "PL1_LISU6.pdf"
+},
+"canKiem": 0,
 "canhBao": []
 }
 ]
