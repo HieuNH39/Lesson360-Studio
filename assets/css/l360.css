@@ -1524,3 +1524,31 @@ html.app:not(.sb) body{min-height:100vh}
 @media (max-width:1100px){.pp-tbl .pp-tb{display:none}}
 @media (max-width:900px){.pp-grid{grid-template-columns:1fr}.pp-side{position:static;max-height:none}}
 @media (prefers-reduced-motion:reduce){.pp-chev{transition:none}.pp-flash td{animation:none}}
+
+/* Phụ lục 1 – phần đầu bảng (tên bảng, số liệu, lọc học kì, hàng Tiết – Tuần – Nội dung…) đứng yên khi kéo xuống */
+.pp-src span{display:block}
+.pp-stuckmark{height:1px;margin:-20px 0 19px}
+.pp-hwrap{display:none}
+@media (min-width:901px) and (min-height:560px){
+  .pp-dochead{position:sticky;top:var(--topbar-h);z-index:4;background:var(--c-surface);margin:-20px -20px 0;padding:20px 20px 0;border-radius:var(--radius-card) var(--radius-card) 0 0}
+  .pp-hwrap{display:block;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;overflow:hidden}
+  .pp-htbl{table-layout:fixed}
+  .pp-htbl thead th{position:static}
+  .pp-doc .pp-wrap{border-top:0;border-radius:0 0 14px 14px}
+  /* Hàng tiêu đề của bảng chính chỉ giữ độ rộng cột, không chiếm chỗ (đã hiện ở phần đầu) */
+  .pp-btbl thead th{position:static;padding-top:0;padding-bottom:0;height:0;line-height:0;font-size:0;border:0;overflow:hidden}
+  .pp-dochead .pp-issues ul{max-height:min(26vh,220px);overflow:auto;padding-right:4px}
+  /* Khi đã đứng yên: thu gọn khoảng cách, ô số liệu thấp lại – vẫn hiện đủ thông tin */
+  .pp-dochead,.pp-dochead .pp-stats,.pp-dochead .pp-st,.pp-dochead h2,.pp-dochead .pp-tools{transition:padding .18s ease,margin .18s ease}
+  .pp-doc.stuck .pp-dochead{padding-top:10px;border-radius:0;box-shadow:0 6px 12px -10px rgba(16,24,40,.25)}
+  .pp-doc.stuck .pp-dochead h2{font-size:1.15rem}
+  .pp-doc.stuck .pp-src span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pp-doc.stuck .pp-stats{margin:8px 0 4px;gap:8px}
+  .pp-doc.stuck .pp-st{padding:5px 10px;display:flex;align-items:baseline;gap:6px;border-radius:11px}
+  .pp-doc.stuck .pp-st b{display:inline;font-size:1rem;white-space:nowrap;flex:none}
+  .pp-doc.stuck .pp-st span{font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .pp-doc.stuck .pp-issues{margin:6px 0;padding:6px 12px}
+  .pp-doc.stuck .pp-issues ul{max-height:min(16vh,118px)}
+  .pp-doc.stuck .pp-tools{margin:6px 0 8px}
+  .pp-doc.stuck .pp-dochead .btn.sm{padding-block:4px}
+}

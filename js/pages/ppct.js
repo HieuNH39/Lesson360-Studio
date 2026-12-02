@@ -220,10 +220,11 @@
         );
       })
       .join("");
-    return `<div class="card pp-doc">
-      <div class="row" style="align-items:flex-start;gap:12px"><div class="grow"><div class="pp-eye">PHỤ LỤC 1 · NĂM HỌC ${P.yearLabel(doc.nam)}${doc.cd ? " · CHUYÊN ĐỀ HỌC TẬP" : ""}</div>
+    const TH = `<th style="width:62px">Tiết</th><th style="width:56px">Tuần</th><th>Nội dung tiết dạy</th><th class="pp-tb" style="width:26%">Thiết bị dạy học</th><th style="width:120px">Năng lực số</th>`;
+    return `<div class="card pp-doc"><div class="pp-stuckmark" aria-hidden="true"></div><div class="pp-dochead">
+      <div class="row pp-titlerow" style="align-items:flex-start;gap:12px"><div class="grow" style="min-width:0"><div class="pp-eye">PHỤ LỤC 1 · NĂM HỌC ${P.yearLabel(doc.nam)}${doc.cd ? " · CHUYÊN ĐỀ HỌC TẬP" : ""}</div>
         <h2 style="margin:2px 0 0">${u.esc(`${doc.cd ? "Chuyên đề " : ""}${SHORT[doc.mon] || monName(doc.mon, doc.lop)} ${doc.lop}`)}</h2>
-        <p class="small muted" style="margin:4px 0 0">${u.esc(doc.tieuDe || docName(doc))}<br>${u.esc(srcText)}${src.luc ? " · cập nhật " + u.fmtDate(src.luc) : ""}</p></div>
+        <p class="small muted pp-src" style="margin:4px 0 0"><span>${u.esc(doc.tieuDe || docName(doc))}</span><span>${u.esc(srcText)}${src.luc ? " · cập nhật " + u.fmtDate(src.luc) : ""}</span></p></div>
         <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${
           canEdit() ? `<button class="btn sm" id="napLai">${L360.icon("upload")} Nạp lại bảng này</button>` : ""
         }<button class="btn sm ghost" id="taiJson" title="Tải bảng ở dạng dữ liệu (để lưu trữ)">${L360.icon("download")} Tải dữ liệu</button>${canEdit() ? `<button class="btn sm ghost pp-del" id="xoa">Xoá</button>` : ""}</div></div>
@@ -258,10 +259,54 @@
               .join("")}</div>`
           : ""
       }<span class="spacer"></span><span class="tiny muted">${L360.icon("check")} dòng vàng: tiết ôn tập – kiểm tra</span></div>
-      <div class="pp-wrap"><table class="t pp-tbl"><thead><tr><th style="width:62px">Tiết</th><th style="width:56px">Tuần</th><th>Nội dung tiết dạy</th><th class="pp-tb" style="width:26%">Thiết bị dạy học</th><th style="width:120px">Năng lực số</th></tr></thead><tbody>
+      <div class="pp-hwrap" aria-hidden="true"><table class="t pp-tbl pp-htbl"><thead><tr>${TH}</tr></thead></table></div></div>
+      <div class="pp-wrap"><table class="t pp-tbl pp-btbl"><thead><tr>${TH}</tr></thead><tbody>
       ${hk1 && !st.hk ? `<tr class="pp-hk"><td colspan="5">HỌC KÌ I · tiết 1–${hk1}</td></tr>` : ""}${rows}</tbody></table></div></div>`;
   }
+  // Phần đầu bảng (tên bảng, số liệu, lọc học kì, hàng Tiết – Tuần – Nội dung…) đứng yên khi kéo xuống.
+  // Hàng tiêu đề cột nằm trong phần đầu đứng yên (một khối duy nhất – ổn định trên Safari); độ rộng cột lấy theo bảng chính.
+  let colObs = null, stuckObs = null;
+  function stickyHead() {
+    const card = u.$(".pp-doc"), mark = u.$(".pp-stuckmark"), ht = u.$(".pp-htbl"), bt = u.$(".pp-btbl");
+    if (colObs) colObs.disconnect();
+    if (stuckObs) stuckObs.disconnect();
+    if (!card) return;
+    const sync = () => {
+      if (!ht || !bt) return;
+      const bw = u.$$("thead th", bt), hw = u.$$("thead th", ht);
+      ht.style.width = bt.getBoundingClientRect().width + "px";
+      bw.forEach((th, i) => hw[i] && (hw[i].style.width = th.getBoundingClientRect().width + "px"));
+    };
+    sync();
+    if (window.ResizeObserver && bt) (colObs = new ResizeObserver(() => requestAnimationFrame(sync))).observe(bt);
+    if (mark && window.IntersectionObserver) {
+      const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--topbar-h")) || 76;
+      stuckObs = new IntersectionObserver(([e]) => !card.dataset.lock && card.classList.toggle("stuck", !e.isIntersecting && e.boundingClientRect.top < top + 1), { rootMargin: `-${top + 1}px 0px 0px 0px`, threshold: 0 });
+      stuckObs.observe(mark);
+    }
+  }
+  // Cuộn tới một dòng mà không bị phần đầu bảng đang đứng yên che mất.
+  function scrollToRow(el) {
+    const head = u.$(".pp-dochead");
+    const fixed = head && getComputedStyle(head).position === "sticky";
+    if (!fixed) return el.scrollIntoView({ behavior: "smooth", block: "center" });
+    const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--topbar-h")) || 76;
+    // Thu gọn phần đầu trước rồi mới cuộn (Safari dừng cuộn mượt nếu bố cục đổi giữa chừng); mở khoá sau khi cuộn xong.
+    const card = u.$(".pp-doc"), mark = u.$(".pp-stuckmark");
+    card.dataset.lock = "1";
+    card.classList.add("stuck");
+    clearTimeout(scrollToRow.t);
+    requestAnimationFrame(() => {
+      const y = el.getBoundingClientRect().top + window.scrollY - top - head.offsetHeight - 14;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      scrollToRow.t = setTimeout(() => {
+        delete card.dataset.lock;
+        if (mark) card.classList.toggle("stuck", mark.getBoundingClientRect().top < top + 1);
+      }, 1200);
+    });
+  }
   function bindDoc(doc) {
+    stickyHead();
     u.$("#taiJson").onclick = () => u.download(`Phu luc 1 ${docName(doc)} ${doc.nam}.json`, JSON.stringify(doc, null, 1), "application/json");
     u.$$("[data-hk]").forEach((b) => (b.onclick = () => ((st.hk = Number(b.dataset.hk)), (u.$("#docv").innerHTML = docView(doc)), bindDoc(doc))));
     u.$$("[data-goto]").forEach(
@@ -275,7 +320,7 @@
           }
           const el = find();
           if (!el) return u.toast("Dòng này không có trong bảng (có thể là số tiết bị thiếu).", "", 3000);
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          scrollToRow(el);
           el.classList.add("pp-flash");
           setTimeout(() => el.classList.remove("pp-flash"), 2200);
         })

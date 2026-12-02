@@ -1105,6 +1105,8 @@
     if (Number(d.tongTiet) >= 1000) d.tongTiet = Math.max(0, ...d.bai.flatMap((b) => b.tiet.map((t) => t.so)).filter((n) => n < 1000));
     return d;
   }
+  // Bảng trên máy chủ chỉ là bản chép của bộ nạp sẵn (chưa ai nạp tệp mới) và bộ nạp sẵn đã được sửa sau đó → dùng bộ nạp sẵn.
+  const staleCopy = (srv, st) => !!(srv && st && st.rev && (!srv.nguon || srv.nguon.kieu === "nap-san") && ((srv.nguon && srv.nguon.luc) || 0) < st.rev);
   const summary = (d) => ({
     id: d.id,
     mon: d.mon,
@@ -1147,7 +1149,13 @@
       (si || []).forEach((x) => (out[x.id] = Object.assign({ nguon: { kieu: "nap-san" } }, x)));
       try {
         const fb = S() && (await S().get(`ppct/${nam}/index`));
-        if (fb) Object.keys(fb).forEach((id) => (fb[id] && fb[id].xoa ? delete out[id] : (out[id] = fb[id])));
+        if (fb)
+          Object.keys(fb).forEach((id) => {
+            const f = fb[id];
+            if (f && f.xoa) return delete out[id];
+            if (staleCopy(f, out[id])) return; // bản trên máy chủ chép từ bộ nạp sẵn cũ – dùng bộ nạp sẵn đã sửa
+            out[id] = f;
+          });
       } catch (e) {}
       return Object.values(out).sort((a, b) => a.lop - b.lop || String(a.mon).localeCompare(b.mon) || (a.cd ? 1 : 0) - (b.cd ? 1 : 0));
     },
@@ -1159,6 +1167,10 @@
       try {
         d = S() && (await S().get(`ppct/${nam}/docs/${id}`));
       } catch (e) {}
+      if (d) {
+        const si = await staticIndex(nam);
+        if (staleCopy(d, si && si.find((x) => x.id === id))) d = null;
+      }
       if (!d) {
         const si = await staticIndex(nam);
         if (si && si.some((x) => x.id === id)) {

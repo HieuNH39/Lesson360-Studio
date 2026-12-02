@@ -757,7 +757,8 @@
 "tep": "PL1_LISU7.pdf"
 },
 "canKiem": 0,
-"canhBao": []
+"canhBao": [],
+"rev": 1796194800000
 },
 {
 "id": "lich-su-8",
@@ -776,7 +777,8 @@
 "tep": "PL1_LISU8.pdf"
 },
 "canKiem": 0,
-"canhBao": []
+"canhBao": [],
+"rev": 1796194800000
 },
 {
 "id": "gddp-8",
@@ -795,7 +797,8 @@
 "tep": "PL1__GD_P_8.pdf"
 },
 "canKiem": 0,
-"canhBao": []
+"canhBao": [],
+"rev": 1796194800000
 },
 {
 "id": "lich-su-9",
@@ -814,7 +817,8 @@
 "tep": "PL1_LISU9.pdf"
 },
 "canKiem": 0,
-"canhBao": []
+"canhBao": [],
+"rev": 1796194800000
 },
 {
 "id": "lich-su-6",
@@ -833,6 +837,7 @@
 "tep": "PL1_LISU6.pdf"
 },
 "canKiem": 0,
-"canhBao": []
+"canhBao": [],
+"rev": 1796194800000
 }
 ]
