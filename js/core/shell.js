@@ -72,7 +72,7 @@
     const cur = navOfPage(nav);
     const isHome = !cur && /index\.html$|\/$/.test(location.pathname);
     const g = groupOf(cur);
-    root.dataset.g = live ? "ngoc" : g ? g[2] : "troi";
+    root.dataset.tone = live ? "ngoc" : g ? g[2] : "troi";
     root.dataset.page = live ? "live" : cur || (isHome ? "home" : "");
     watchKeyFrame();
     const item = ([id, href, label, ic], on) => `<a href="${href}${dt()}" class="${on ? "on" : ""}" title="${label}"${on ? ' aria-current="page"' : ""}><span class="sb-ic">${L360.icon(ic)}</span><span class="nl">${label}</span></a>`;
@@ -85,7 +85,7 @@
       </header>
       <aside class="sidenav no-print" aria-label="Menu chính">
         <nav class="sb-nav">${item(["home", "index.html", "Trang chủ", "home"], isHome)}
-          ${GROUPS.map(([gn, ids, col]) => `<div class="sb-grp" data-g="${col}"><div class="sb-g"><i></i><span>${u.esc(gn)}</span></div>${ids.map((id) => item(byId[id], cur === id)).join("")}</div>`).join("")}</nav>
+          ${GROUPS.map(([gn, ids, col]) => `<div class="sb-grp" data-tone="${col}"><div class="sb-g"><i></i><span>${u.esc(gn)}</span></div>${ids.map((id) => item(byId[id], cur === id)).join("")}</div>`).join("")}</nav>
         <div class="sb-foot">${themeBtn()}
         <button class="sb-tog" id="sbTog" title="${mini ? "Mở rộng menu" : "Thu gọn menu"}">${L360.icon("panel")}<span class="nl">Thu gọn</span></button></div>
       </aside><div class="sb-scrim no-print" id="sbScrim"></div>`;
@@ -145,7 +145,7 @@
       if (vertical()) return sidebar(right, { sub, nav });
       document.documentElement.classList.add("app");
       const g = groupOf(navOfPage(nav));
-      document.documentElement.dataset.g = g ? g[2] : "troi";
+      document.documentElement.dataset.tone = g ? g[2] : "troi";
       return `<header class="topbar no-print">
         <a class="brand" href="index.html${dt()}" title="Trang chủ Lesson 360° Studio">
           <img class="mark" src="assets/img/logo-l360.svg" alt="">

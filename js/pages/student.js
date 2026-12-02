@@ -120,11 +120,11 @@
           u.$$("[data-code]").forEach((x) => x.classList.toggle("done", x === b));
         })
     );
-    u.$$("[data-g]").forEach(
+    u.$$("#grp [data-g]").forEach(
       (b) =>
         (b.onclick = () => {
           grp = b.dataset.g;
-          u.$$("[data-g]").forEach((x) => x.classList.toggle("sel", x === b));
+          u.$$("#grp [data-g]").forEach((x) => x.classList.toggle("sel", x === b));
         })
     );
     if (u.$("#go"))

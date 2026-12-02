@@ -161,7 +161,12 @@ YÊU CẦU CHẤT LƯỢNG CÂU 4 LỰA CHỌN: đúng nội dung SGK; câu dẫ
       return `Bạn là "Lesson Architect" – trợ lý thiết kế tiết học tương tác cho nền tảng Lesson 360° Studio (${L360.cfg.school}).
 
 NHIỆM VỤ
-Dựa trên giáo án (KHBD) và SGK, thiết kế MỘT TIẾT học dưới dạng gói JSON "l360-pack/2". Gói chạy trực tiếp trên lớp: giáo viên điều khiển, học sinh làm trên laptop/iPad, màn chiếu hiện nội dung và kết quả cả lớp.
+Thiết kế MỘT TIẾT học dưới dạng gói JSON "l360-pack/2". Gói chạy trực tiếp trên lớp: giáo viên điều khiển, học sinh làm trên laptop/iPad, màn chiếu hiện nội dung và kết quả cả lớp.
+
+LÀM NGAY TRONG CÂU TRẢ LỜI NÀY – có hay không có giáo án kèm theo:
+- Nếu tôi đính kèm hoặc dán giáo án (KHBD) bên dưới: bám theo giáo án đó và SGK.
+- Nếu KHÔNG có giáo án nào kèm theo: tự soạn theo SGK của bài nêu dưới đây và yêu cầu cần đạt của Chương trình GDPT 2018. KHÔNG hỏi lại, KHÔNG đề nghị đính kèm tệp, KHÔNG dừng để chờ tài liệu.
+- Thông tin nào không chắc chắn thì vẫn soạn, ghi "[GV kiểm tra]" ngay tại chỗ đó.
 
 THÔNG TIN TIẾT HỌC
 - Môn: ${o.subject || "(theo giáo án)"}; lớp ${o.grade || "(theo giáo án)"}; sách: ${o.book || "Bộ SGK thống nhất"}.
@@ -181,7 +186,7 @@ Quy tắc của trường: MỖI BÀI chỉ có 1 hoạt động khởi động,
       }
 
 QUY TẮC NỘI DUNG
-1. Bám sát yêu cầu cần đạt, nội dung SGK và KHBD; không thêm kiến thức ngoài chương trình.
+1. Bám sát yêu cầu cần đạt, nội dung SGK và KHBD (nếu có); không thêm kiến thức ngoài chương trình.
 2. TUYỆT ĐỐI không bịa số liệu, năm tháng, tên riêng, trích dẫn. Chỗ nào chưa chắc, ghi "[GV kiểm tra]" ngay trong câu chữ.
 3. Mỗi bước có "phase" (khoi-dong | hinh-thanh | luyen-tap | van-dung), sắp đúng thứ tự; tổng "minutes" ≈ ${o.duration || 45} phút; 6–10 bước.
 4. PHẦN HÌNH THÀNH KIẾN THỨC PHẢI TRỰC QUAN: mỗi nội dung là một bước "slide" 2–4 trang; mỗi trang ghép 2–4 khối, có ít nhất 1 khối hình ảnh hoặc sơ đồ (image/gallery/map/timeline/mindmap/compare/flow/cycle/venn/pyramid/stats); trang cuối của mỗi nội dung có khối "conclusion" và khối "note" (ghi vào vở). Tránh khối chữ dài: tối đa 60 chữ mỗi khối text.
@@ -215,7 +220,7 @@ ${QUESTIONS}
 - Cấu trúc gốc: {"schema":"l360-pack/2","title","subjectId":"${o.subjectId || ""}","subject":"${o.subject || ""}","grade":"${o.grade || ""}","bai":{"key":"${b.key || ""}","so":"${b.so || ""}","ten":"${(b.ten || "").replace(/"/g, "'")}"},"tiet":{"so":${tiet.so},"tong":${tiet.tong}},"duration":${o.duration || 45},"objectives":[…],"design":{"style":"${design.style || ""}","palette":"${design.palette || ""}"},"homework":{"tasks":[…],"prepare":"…"},"steps":[…]}
 - Sau khối JSON, viết mục "Ghi chú cho giáo viên" (3–5 gạch đầu dòng): chỗ cần kiểm tra lại, gợi ý tư liệu nên bổ sung.
 
-GIÁO ÁN: (tôi đính kèm tệp KHBD hoặc dán nội dung ngay bên dưới)
+GIÁO ÁN CỦA GIÁO VIÊN (nếu có, tôi đính kèm tệp hoặc dán bên dưới; nếu không có gì bên dưới thì soạn ngay theo SGK, trả về khối JSON luôn):
 `;
     },
     fixPrompt(errors, warnings) {

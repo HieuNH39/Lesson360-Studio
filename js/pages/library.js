@@ -119,7 +119,7 @@
       .join("");
     shell(`<div class="row" style="margin-bottom:12px"><button class="btn sm ghost" id="back">‹ Các môn</button><h1 class="grow" style="margin:0;font-size:1.6rem">${u.esc(C.subjectName(s.id, st.grade))}</h1>
         <input id="q" type="search" placeholder="Tìm bài…" value="${u.esc(st.q)}" style="max-width:260px"></div>
-      <div class="row" style="margin-bottom:10px"><div class="seg">${grades.map((g) => `<button class="${g === st.grade ? "on" : ""}" data-g="${g}">Lớp ${g}</button>`).join("")}</div>
+      <div class="row" style="margin-bottom:10px"><div class="seg">${grades.map((g) => `<button class="${g === st.grade ? "on" : ""}" data-gr="${g}">Lớp ${g}</button>`).join("")}</div>
         ${books.length > 1 ? `<div class="seg">${books.map((b) => `<button class="${b.book.id + (b.book.part || "") === st.book ? "on" : ""}" data-b="${b.book.id + (b.book.part || "")}">${u.esc(b.book.local ? "Tỉnh " + ((b.book.title.match(/tỉnh (.+?) –/) || [])[1] || b.book.title) : b.book.title.replace(/^.*?(tập một|tập hai|Chuyên đề.*)$/i, (m, x) => x[0].toUpperCase() + x.slice(1)))}</button>`).join("")}</div>` : ""}
         <span class="spacer"></span>${cur && cur.book.reader ? `<a class="btn sm" href="${u.esc(cur.book.reader)}" target="_blank" rel="noopener">${L360.icon("sgk")} Mở sách ${u.esc(cur.book.title)}</a>` : cur ? `<span class="pill">${L360.icon("sgk")} ${u.esc(cur.book.title)}</span>` : ""}</div>
       ${s.note ? `<p class="small muted" style="margin:-2px 0 10px">${u.esc(s.note)}</p>` : ""}
@@ -137,7 +137,7 @@
       qi.focus();
       qi.setSelectionRange(qi.value.length, qi.value.length);
     }, 250);
-    u.$$("[data-g]").forEach((b) => (b.onclick = () => ((st.grade = Number(b.dataset.g)), (st.book = ""), (st.bai = ""), subjectView())));
+    u.$$("[data-gr]").forEach((b) => (b.onclick = () => ((st.grade = Number(b.dataset.gr)), (st.book = ""), (st.bai = ""), subjectView())));
     u.$$("[data-b]").forEach((b) => (b.onclick = () => ((st.book = b.dataset.b), (st.bai = ""), subjectView())));
     u.$$("[data-bai]").forEach((b) => (b.onclick = () => ((st.bai = b.dataset.bai), (pushNext = true), setUrl(), u.$$("[data-bai]").forEach((x) => x.classList.toggle("on", x === b)), side())));
     side();

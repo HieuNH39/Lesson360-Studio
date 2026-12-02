@@ -245,7 +245,7 @@
               .filter((s) => s.levels.includes(w.level))
               .map((s) => `<button class="chip ${s.id === subj.id ? "sel" : ""}" data-sj="${s.id}">${icon(s.icon)} ${u.esc(C.subjectName(s.id, w.level === "thcs" ? 6 : 10))}</button>`)
               .join("")}${(C.future[w.level] || []).map((f) => `<span class="chip chip-off" title="Hướng mở rộng sau">${u.esc(f)}</span>`).join("")}</div>
-            <div class="row" style="margin:12px 0"><div class="seg">${grades.map((g) => `<button class="${Number(w.grade) === g ? "on" : ""}" data-g="${g}">Lớp ${g}</button>`).join("")}</div>
+            <div class="row" style="margin:12px 0"><div class="seg">${grades.map((g) => `<button class="${Number(w.grade) === g ? "on" : ""}" data-gr="${g}">Lớp ${g}</button>`).join("")}</div>
               ${books.length > 1 ? `<div class="seg">${books.map((b) => `<button class="${b.book.id + (b.book.part || "") === w.book ? "on" : ""}" data-bk="${b.book.id + (b.book.part || "")}">${u.esc(b.book.local ? "Tỉnh " + ((b.book.title.match(/tỉnh (.+?) –/) || [])[1] || "") : b.book.title.replace(/^.*?(tập một|tập hai|Chuyên đề.*)$/i, (m, x) => x[0].toUpperCase() + x.slice(1)))}</button>`).join("")}</div>` : ""}</div>
             ${
               pdoc
@@ -310,9 +310,9 @@
       } else {
         body = `<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px">
           <section class="card"><h2>Gửi cho trợ lý AI</h2>
-            <ol class="small st-ol"><li>Bấm <b>Sao chép lời nhắc</b>.</li><li>Mở Claude / ChatGPT / Gemini, <b>đính kèm giáo án</b> (Word/PDF) hoặc dán nội dung, rồi dán lời nhắc và gửi.</li><li>Sao chép toàn bộ câu trả lời, dán vào ô bên phải.</li></ol>
+            <ol class="small st-ol"><li>Bấm <b>Sao chép lời nhắc</b>.</li><li>Mở Claude / ChatGPT / Gemini, dán lời nhắc và gửi. Có giáo án thì <b>đính kèm</b> (Word/PDF) hoặc dán nội dung kèm theo; không có thì cứ gửi.</li><li>Sao chép toàn bộ câu trả lời, dán vào ô bên phải.</li></ol>
             <div class="row"><button class="btn primary" id="copyP">${icon("copy")} Sao chép lời nhắc</button>${AI_LINKS.map(([n, l]) => `<a class="btn sm" href="${l}" target="_blank" rel="noopener">${n} ↗</a>`).join("")}</div>
-            <p class="small muted" style="margin-top:10px">Không có giáo án sẵn? Trợ lý AI vẫn soạn được theo SGK – thầy cô kiểm tra lại nội dung trước khi dạy.</p>
+            <p class="small muted" style="margin-top:10px">Có hay không có giáo án, trợ lý AI đều soạn ngay (không có giáo án thì soạn theo SGK) – thầy cô kiểm tra lại nội dung trước khi dạy.</p>
             <details style="margin-top:6px"><summary class="small">Xem lời nhắc</summary><pre id="pv" class="st-pre"></pre></details>
             <hr><button class="btn" id="blank">Không dùng AI – tạo khung từ các hoạt động đã chọn</button></section>
           <section class="card"><h2>Dán kết quả</h2><textarea id="res" rows="14" placeholder="Dán câu trả lời của trợ lý AI (có khối \`\`\`json … \`\`\`) vào đây…"></textarea>
@@ -380,7 +380,7 @@
       if (pv) pv.onclick = () => (navDepth > 0 && history.state && history.state.wiz ? history.back() : (w.step--, draw()));
       u.$$("[data-lv]").forEach((b) => (b.onclick = () => ((w.level = b.dataset.lv), (w.grade = b.dataset.lv === "thcs" ? 6 : 10), (w.bai = ""), (w.style = ""), draw())));
       u.$$("[data-sj]").forEach((b) => (b.onclick = () => ((w.subject = b.dataset.sj), (w.bai = ""), (w.book = ""), (w.style = ""), draw())));
-      u.$$("[data-g]").forEach((b) => (b.onclick = () => ((w.grade = Number(b.dataset.g)), (w.bai = ""), (w.book = ""), draw())));
+      u.$$("#pane [data-gr]").forEach((b) => (b.onclick = () => ((w.grade = Number(b.dataset.gr)), (w.bai = ""), (w.book = ""), draw())));
       u.$$("[data-bk]").forEach((b) => (b.onclick = () => ((w.book = b.dataset.bk), (w.bai = ""), draw())));
       const sel = u.$("#bai");
       if (sel) sel.onchange = () => ((w.bai = sel.value), (w.so = 1), draw());

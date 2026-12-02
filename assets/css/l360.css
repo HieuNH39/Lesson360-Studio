@@ -40,13 +40,13 @@
   --font-display: var(--font); --font-serif: "Playfair Display", Georgia, serif;
   --g1: #2F6FDB; --g2: #E8930C; --g3: #1E8E5A; --g4: #D2453B; --g5: #0C9A9A; --g6: #8A5A2B;
 }
-[data-g='lavender'] { --g-mid: #8e95f4; --g-ink: #4f55bf; --g-tint: #f1f1fe; --g-soft: #dddffc; --g-glow: rgba(142,149,244,.2); }
-[data-g='ngoc']     { --g-mid: #4cc3dd; --g-ink: #157c93; --g-tint: #e8f8fc; --g-soft: #c5edf6; --g-glow: rgba(76,195,221,.2); }
-[data-g='bacha']    { --g-mid: #3cc4a0; --g-ink: #137f64; --g-tint: #e7f8f2; --g-soft: #c4eedf; --g-glow: rgba(60,196,160,.2); }
-[data-g='dao']      { --g-mid: #f4a27a; --g-ink: #b0582a; --g-tint: #fef2eb; --g-soft: #fbdccb; --g-glow: rgba(244,162,122,.2); }
-[data-g='mat-ong']  { --g-mid: #ebb94e; --g-ink: #93670a; --g-tint: #fdf7e6; --g-soft: #f7e5b5; --g-glow: rgba(235,185,78,.2); }
-[data-g='hong']     { --g-mid: #ee8aae; --g-ink: #ae3d66; --g-tint: #fdf0f5; --g-soft: #f9d3e1; --g-glow: rgba(238,138,174,.2); }
-[data-g='troi']     { --g-mid: #5aa9f2; --g-ink: #1f6db8; --g-tint: #ebf5fe; --g-soft: #cfe6fc; --g-glow: rgba(90,169,242,.2); }
+[data-tone='lavender'] { --g-mid: #8e95f4; --g-ink: #4f55bf; --g-tint: #f1f1fe; --g-soft: #dddffc; --g-glow: rgba(142,149,244,.2); }
+[data-tone='ngoc']     { --g-mid: #4cc3dd; --g-ink: #157c93; --g-tint: #e8f8fc; --g-soft: #c5edf6; --g-glow: rgba(76,195,221,.2); }
+[data-tone='bacha']    { --g-mid: #3cc4a0; --g-ink: #137f64; --g-tint: #e7f8f2; --g-soft: #c4eedf; --g-glow: rgba(60,196,160,.2); }
+[data-tone='dao']      { --g-mid: #f4a27a; --g-ink: #b0582a; --g-tint: #fef2eb; --g-soft: #fbdccb; --g-glow: rgba(244,162,122,.2); }
+[data-tone='mat-ong']  { --g-mid: #ebb94e; --g-ink: #93670a; --g-tint: #fdf7e6; --g-soft: #f7e5b5; --g-glow: rgba(235,185,78,.2); }
+[data-tone='hong']     { --g-mid: #ee8aae; --g-ink: #ae3d66; --g-tint: #fdf0f5; --g-soft: #f9d3e1; --g-glow: rgba(238,138,174,.2); }
+[data-tone='troi']     { --g-mid: #5aa9f2; --g-ink: #1f6db8; --g-tint: #ebf5fe; --g-soft: #cfe6fc; --g-glow: rgba(90,169,242,.2); }
 /* Giao diện tối xanh than: chỉ cho khung ứng dụng (trang có html.app); tiết học giữ phong cách riêng của bài. */
 html.app[data-theme='dark'] {
   color-scheme: dark;
@@ -63,7 +63,7 @@ html.app[data-theme='dark'] {
   --accent-ink: #0f1722; --accent-a12: rgba(106,167,230,.16); --accent-a25: rgba(106,167,230,.3); --soft: #1f3450;
   --paper: #0f1722;
 }
-html.app[data-theme='dark'], html.app[data-theme='dark'] [data-g] {
+html.app[data-theme='dark'], html.app[data-theme='dark'] [data-tone] {
   --g-ink: color-mix(in srgb, var(--g-mid) 58%, #ffffff);
   --g-tint: color-mix(in srgb, var(--g-mid) 12%, #172231);
   --g-soft: color-mix(in srgb, var(--g-mid) 26%, #172231);

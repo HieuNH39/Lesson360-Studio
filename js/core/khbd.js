@@ -1068,7 +1068,7 @@ ${o.slides ? slideRules() : ""}${o.extra ? "\nYÊU CẦU THÊM CỦA GIÁO VIÊN
 ${
   o.source
     ? `GIÁO ÁN CÓ SẴN CỦA GIÁO VIÊN – chuyển ĐÚNG nội dung dưới đây sang khung JSON (giữ nguyên các hoạt động, câu hỏi, nội dung ghi bài; chỉ bổ sung phần còn thiếu theo quy tắc, ví dụ năng lực số, năng lực AI, hướng dẫn về nhà, phiếu học tập${o.slides ? ", trang chiếu" : ""}):\n"""\n${o.source}\n"""\n`
-    : "TÀI LIỆU: (tôi đính kèm giáo án cũ/SGK nếu có, hoặc dán nội dung ngay bên dưới)\n"
+    : "TÀI LIỆU: nếu có, tôi đính kèm giáo án cũ/SGK hoặc dán nội dung bên dưới. Nếu không có tài liệu nào kèm theo: soạn NGAY theo SGK và Chương trình GDPT 2018, không hỏi lại, không đề nghị đính kèm tệp; chỗ chưa chắc ghi \"[GV kiểm tra]\".\n"
 }`;
   }
   // Quy tắc phần trình chiếu (dựng PowerPoint giảng dạy dùng offline từ chính giáo án).
