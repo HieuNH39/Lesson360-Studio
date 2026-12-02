@@ -580,7 +580,7 @@
     const zip = await window.JSZip.loadAsync(file);
     const f = zip.file("word/document.xml");
     if (!f) throw new Error("Tệp Word không hợp lệ.");
-    const dom = new DOMParser().parseFromString(await f.async("string"), "application/xml");
+    const dom = new DOMParser().parseFromString((await f.async("string")).replace(/^\uFEFF/, ""), "application/xml");
     const body = dom.getElementsByTagNameNS(W, "body")[0];
     const paras = [];
     const tables = [];

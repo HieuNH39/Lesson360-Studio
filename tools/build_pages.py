@@ -24,6 +24,8 @@ PAGES = {
     "lophoc.html": ("Danh sách lớp – Lesson 360°", ["js/core/lophoc.js"], False, "js/pages/lophoc.js", ""),
     "tronde.html": ("Trộn đề kiểm tra – Lesson 360°", ["js/core/tronde.js"], False, "js/pages/tronde.js", ""),
     "pdf.html": ("Chuyển Word sang PDF – Lesson 360°", ["js/core/word2pdf.js"], False, "js/pages/pdf.js", ""),
+    "anhword.html": ("Chuyển ảnh, PDF sang Word – Lesson 360°", ["js/core/anhword.js"], False, "js/pages/anhword.js", ""),
+    "checkdiem.html": ("Check điểm – điền và đối chiếu điểm – Lesson 360°", ["js/core/diem.js"], False, "js/pages/checkdiem.js", ""),
     "lich.html": ("Lịch & ghi chú – Lesson 360°", [], False, "js/pages/lich.js", ""),
     "ghichep.html": ("Ghi chép cuộc họp – Lesson 360°", ["js/core/ghichep.js"], False, "js/pages/ghichep.js", ""),
     "bieumau.html": ("Kho biểu mẫu – Lesson 360°", [], False, "js/pages/bieumau.js", ""),

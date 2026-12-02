@@ -10,6 +10,8 @@
     ["giaoan", "giaoan.html", "Giáo án", "doc"],
     ["tronde", "tronde.html", "Trộn đề", "dice"],
     ["pdf", "pdf.html", "Word → PDF", "print"],
+    ["anhword", "anhword.html", "Ảnh → Word", "image"],
+    ["checkdiem", "checkdiem.html", "Check điểm", "table"],
     ["ppct", "ppct.html", "Phụ lục 1", "layers"],
     ["baogiang", "baogiang.html", "Báo giảng", "clock"],
     ["lich", "lich.html", "Lịch & ghi chú", "cal"],
@@ -23,7 +25,7 @@
   NAV.push(["lophoc", "lophoc.html", "Danh sách lớp", "users"], ["taikhoan", "taikhoan.html", "Tài khoản", "user"]);
   const GROUPS = [
     ["Bài học", ["thuvien", "studio", "day", "giaoan"], "lavender"],
-    ["Kiểm tra & hồ sơ", ["tronde", "pdf", "ppct", "baogiang"], "mat-ong"],
+    ["Kiểm tra & hồ sơ", ["tronde", "pdf", "anhword", "checkdiem", "ppct", "baogiang"], "mat-ong"],
     ["Công việc", ["lich", "ghichep", "bieumau"], "bacha"],
     ["Theo dõi", ["dulieu", "tiendo"], "troi"],
     ["Cài đặt", ["lophoc", "taikhoan"], "hong"]

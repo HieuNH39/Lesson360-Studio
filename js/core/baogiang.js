@@ -138,6 +138,8 @@
     // Kiểu tiết HĐTN (GVCN, GVBM, WELL…) của từng dòng. Dòng chưa có kiểu (ví dụ học kì chưa có trong tệp HĐTN-HN)
     // được suy theo nhịp tuần của các dòng đã có – mỗi tuần 3 tiết, cùng vị trí trong tuần thì cùng kiểu –
     // chỉ khi nhịp đó đúng với mọi dòng đã có kiểu.
+    // Tệp không ghi kiểu tiết: quy ước mỗi chu kì 3 tiết (tính từ tiết 1, mọi khối) – tiết đầu là GVCN, 2 tiết sau là GVBM
+    // (tiết 1, 4, 7… GVCN; 2, 3, 5, 6… GVBM). Tệp có ghi chú GVCN/GVBM/WELL thì theo ghi chú.
     stylesOf(rows) {
       const per = {};
       let same = true;
@@ -147,7 +149,8 @@
         if (per[k] && per[k] !== r[4]) same = false;
         per[k] = per[k] || r[4];
       });
-      return (rows || []).map((r, i) => (r[4] ? { s: r[4] } : same && per[i % 3] ? { s: per[i % 3], guess: true } : { s: "" }));
+      const conv = (i) => (i % 3 === 0 ? "GVCN" : "GVBM");
+      return (rows || []).map((r, i) => (r[4] ? { s: r[4] } : same && per[i % 3] ? { s: per[i % 3], guess: true } : { s: conv(i), guess: true, conv: true }));
     },
     // Tìm danh sách tiết của một môn trong Syllabus (tên môn trong template có thể khác chữ hoa/thường).
     monList(doc, mon) {
@@ -247,9 +250,11 @@
         const st = hd ? BG.stylesOf(ml.rows) : [];
         const has = new Set(st.map((x) => x.s).filter(Boolean));
         // Kiểu tiết cần báo ở một dòng template: tự động thì tiết 1 sáng thứ Hai là GVCN, tiết khác là GVBM.
+        // Dòng đã ghi chú GVCN/GVBM/WELL (cột Ghi chú hoặc Kiểu giảng dạy của template) thì theo ghi chú.
         const styleFor = (row) => {
           if (!hd || role === "all") return null;
-          const s = role === "auto" ? (isMonFirst(row) ? "GVCN" : "GVBM") : role;
+          const noted = (String(row.note || "") + " " + String(row.kieu || "")).toUpperCase().match(/\b(GVCN|GVBM|WELL)\b/);
+          const s = role === "auto" ? (noted ? noted[1] : isMonFirst(row) ? "GVCN" : "GVBM") : role;
           return has.has(s) ? s : null;
         };
         // Tiết mã "TH…" là luồng tiết tăng cường riêng: mặc định không báo, trừ khi giáo viên chọn "Báo cả tiết TH" cho lớp đó.
@@ -323,7 +328,7 @@
         o.auto = true;
         if (L.hd && L.st[i] && L.st[i].s) {
           o.kieuTiet = L.st[i].s;
-          if (L.st[i].guess) o.flag = `Kiểu tiết ${L.st[i].s} suy theo nhịp tuần (Syllabus HĐTN-HN chưa có tiết này) – thầy cô kiểm tra lại`;
+          if (L.st[i].guess) o.flag = L.st[i].conv ? `Kiểu tiết ${L.st[i].s} theo quy ước mỗi 3 tiết: 1 tiết GVCN, 2 tiết GVBM (Syllabus chưa ghi kiểu tiết này)` : `Kiểu tiết ${L.st[i].s} suy theo nhịp tuần (Syllabus HĐTN-HN chưa có tiết này) – thầy cô kiểm tra lại`;
         }
         pos[sk] = i;
         pos[L.key] = Math.max(pos[L.key], i);
@@ -393,7 +398,7 @@
       await u.loadScript("js/vendor/jszip.min.js");
       const zip = await window.JSZip.loadAsync(tpl.buf);
       const P = new DOMParser();
-      const read = async (p) => (zip.file(p) ? P.parseFromString(await zip.file(p).async("string"), "application/xml") : null);
+      const read = async (p) => (zip.file(p) ? P.parseFromString((await zip.file(p).async("string")).replace(/^\uFEFF/, ""), "application/xml") : null);
       const wbx = await read("xl/workbook.xml");
       const rels = await read("xl/_rels/workbook.xml.rels");
       if (!wbx || !rels) throw new Error("Thiếu workbook.xml");
