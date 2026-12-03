@@ -1,0 +1,261 @@
+# Khoa học tự nhiên 6–9 – chủ đề theo nội dung Chương trình GDPT 2018 (tên chương tham khảo SGK Kết nối tri thức với cuộc sống).
+# Câu hỏi do AI (Claude) soạn mới, trạng thái “AI đề xuất”, cần giáo viên kiểm duyệt.
+
+@shard khtn 6
+@cd c1 | Mở đầu về Khoa học tự nhiên
+@cd c2 | Chất quanh ta
+@cd c3 | Một số vật liệu, nhiên liệu, nguyên liệu, lương thực – thực phẩm thông dụng
+@cd c4 | Hỗn hợp. Tách chất ra khỏi hỗn hợp
+@cd c5 | Tế bào
+@cd c6 | Từ tế bào đến cơ thể
+@cd c7 | Đa dạng thế giới sống
+@cd c8 | Lực trong đời sống
+@cd c9 | Năng lượng
+@cd c10 | Trái Đất và bầu trời
+
+Q mcq NB c1
+Dụng cụ nào sau đây dùng để đo thể tích chất lỏng?
+A. Thước dây
+B. Cân đồng hồ
+*C. Ống đong
+D. Nhiệt kế
+
+Q mcq NB c2
+Quá trình chuyển từ thể lỏng sang thể hơi được gọi là
+A. sự nóng chảy.
+B. sự đông đặc.
+*C. sự bay hơi.
+D. sự ngưng tụ.
+
+Q mcq TH c4
+Để tách muối ăn ra khỏi nước muối, người ta dùng phương pháp nào?
+A. Lọc
+*B. Cô cạn (làm bay hơi nước)
+C. Chiết
+D. Dùng nam châm
+
+Q mcq NB c5
+Đơn vị cơ bản cấu tạo nên mọi cơ thể sống là
+*A. tế bào.
+B. mô.
+C. cơ quan.
+D. hệ cơ quan.
+
+Q mcq NB c7
+Đối tượng nào sau đây chưa có cấu tạo tế bào?
+A. Vi khuẩn
+*B. Virus
+C. Nấm men
+D. Trùng roi
+
+Q tf TH c8
+Về lực, xét tính đúng – sai của mỗi nhận định sau:
+a) Lực có thể làm vật bị biến dạng. |Đ
+b) Lực có thể làm thay đổi tốc độ chuyển động của vật. |Đ
+c) Đơn vị đo lực là ki-lô-gam (kg). |S
+d) Trọng lực có phương thẳng đứng, chiều từ trên xuống dưới. |Đ
+
+Q short TH c8
+Một vật có khối lượng 2 kg thì có trọng lượng khoảng bao nhiêu niu-tơn? (lấy trọng lượng P = 10 · m)
+DA: 20
+
+Q essay VD c9 d=1
+Nêu ba biện pháp tiết kiệm năng lượng điện trong gia đình và giải thích ý nghĩa của việc tiết kiệm năng lượng.
+HDC:
+- Nêu đúng mỗi biện pháp được 0,25 điểm, tối đa 0,75 điểm (tắt thiết bị khi không dùng, dùng đèn LED, tận dụng ánh sáng tự nhiên…).
+- Ý nghĩa: giảm chi phí, bảo vệ môi trường, tiết kiệm tài nguyên (0,25 điểm).
+
+@shard khtn 7
+@cd c1 | Mở đầu: Phương pháp và kĩ năng học tập môn Khoa học tự nhiên
+@cd c2 | Nguyên tử. Nguyên tố hoá học
+@cd c3 | Sơ lược về bảng tuần hoàn các nguyên tố hoá học
+@cd c4 | Phân tử. Liên kết hoá học
+@cd c5 | Tốc độ
+@cd c6 | Âm thanh
+@cd c7 | Ánh sáng
+@cd c8 | Từ
+@cd c9 | Trao đổi chất và chuyển hoá năng lượng ở sinh vật
+@cd c10 | Cảm ứng ở sinh vật
+@cd c11 | Sinh trưởng và phát triển ở sinh vật
+@cd c12 | Sinh sản ở sinh vật
+
+Q mcq NB c2
+Hạt nào trong nguyên tử mang điện tích âm?
+A. Proton
+B. Neutron
+*C. Electron
+D. Hạt nhân
+
+Q mcq NB c3
+Các nguyên tố trong bảng tuần hoàn được sắp xếp theo chiều tăng dần của
+A. khối lượng riêng.
+*B. điện tích hạt nhân nguyên tử.
+C. nhiệt độ nóng chảy.
+D. số neutron.
+
+Q mcq TH c4
+Liên kết giữa các nguyên tử trong sodium chloride (NaCl) là
+*A. liên kết ion.
+B. liên kết cộng hoá trị.
+C. liên kết kim loại.
+D. liên kết hydrogen.
+
+Q mcq TH c5
+Một ô tô đi được quãng đường 120 km trong 2 giờ. Tốc độ trung bình của ô tô là
+A. 240 km/h
+*B. 60 km/h
+C. 30 km/h
+D. 122 km/h
+
+Q mcq NB c6
+Âm thanh không truyền được trong môi trường nào?
+A. Chất rắn
+B. Chất lỏng
+C. Chất khí
+*D. Chân không
+
+Q tf TH c7
+Về ánh sáng và gương phẳng, xét tính đúng – sai của mỗi nhận định sau:
+a) Trong môi trường trong suốt và đồng tính, ánh sáng truyền theo đường thẳng. |Đ
+b) Góc phản xạ bằng góc tới. |Đ
+c) Ảnh của một vật tạo bởi gương phẳng là ảnh thật. |S
+d) Ảnh của một vật tạo bởi gương phẳng lớn bằng vật. |Đ
+
+Q short NB c9
+Trong quá trình quang hợp, cây xanh thải ra môi trường khí gì?
+DA: oxygen
+
+Q essay VD c12 d=1
+Phân biệt sinh sản vô tính và sinh sản hữu tính ở sinh vật. Mỗi hình thức cho một ví dụ.
+HDC:
+- Sinh sản vô tính: không có sự kết hợp giữa giao tử đực và giao tử cái; con giống nhau và giống cơ thể mẹ; ví dụ: giâm cành sắn, nảy chồi ở thuỷ tức (0,5 điểm).
+- Sinh sản hữu tính: có sự kết hợp giữa giao tử đực và giao tử cái tạo hợp tử; con mang đặc điểm của cả bố và mẹ, đa dạng hơn; ví dụ: cây lúa, con gà (0,5 điểm).
+
+@shard khtn 8
+@cd c1 | Phản ứng hoá học
+@cd c2 | Một số hợp chất thông dụng
+@cd c3 | Khối lượng riêng và áp suất
+@cd c4 | Tác dụng làm quay của lực
+@cd c5 | Điện
+@cd c6 | Nhiệt
+@cd c7 | Sinh học cơ thể người
+@cd c8 | Sinh vật và môi trường
+
+Q mcq NB c1
+Theo định luật bảo toàn khối lượng, trong một phản ứng hoá học
+*A. tổng khối lượng các sản phẩm bằng tổng khối lượng các chất phản ứng.
+B. tổng khối lượng các sản phẩm lớn hơn tổng khối lượng các chất phản ứng.
+C. tổng khối lượng các sản phẩm nhỏ hơn tổng khối lượng các chất phản ứng.
+D. khối lượng các chất luôn bằng không.
+
+Q mcq TH c2
+Dung dịch acid làm giấy quỳ tím chuyển sang màu
+*A. đỏ.
+B. xanh.
+C. vàng.
+D. không đổi màu.
+
+Q mcq TH c3
+Một khối kim loại có khối lượng 540 g và thể tích 200 cm³. Khối lượng riêng của kim loại đó là
+A. 0,37 g/cm³
+*B. 2,7 g/cm³
+C. 27 g/cm³
+D. 108 g/cm³
+
+Q mcq NB c3
+Đơn vị đo áp suất trong hệ SI là
+A. niu-tơn (N)
+*B. pa-xcan (Pa)
+C. jun (J)
+D. oát (W)
+
+Q mcq NB c5
+Vật liệu nào sau đây dẫn điện tốt?
+*A. Đồng
+B. Nhựa
+C. Thuỷ tinh
+D. Cao su
+
+Q tf TH c7
+Về cơ thể người, xét tính đúng – sai của mỗi nhận định sau:
+a) Tim người có 4 ngăn. |Đ
+b) Hồng cầu có chức năng vận chuyển oxygen. |Đ
+c) Ruột non là nơi hấp thụ chất dinh dưỡng chủ yếu. |Đ
+d) Phổi là cơ quan thuộc hệ tiêu hoá. |S
+
+Q short VD c1
+Hoà tan 20 g muối ăn vào 80 g nước. Nồng độ phần trăm của dung dịch thu được là bao nhiêu? (chỉ ghi số)
+DA: 20
+
+Q essay VD c8 d=1
+Quần thể sinh vật là gì? Lấy một ví dụ và nêu hai biện pháp bảo vệ quần thể sinh vật ở địa phương.
+HDC:
+- Khái niệm: tập hợp các cá thể cùng loài, cùng sinh sống trong một khoảng không gian xác định, vào một thời điểm nhất định, có khả năng sinh sản tạo thế hệ mới (0,5 điểm).
+- Ví dụ đúng (0,25 điểm).
+- Hai biện pháp phù hợp: không săn bắt bừa bãi, bảo vệ môi trường sống, trồng rừng… (0,25 điểm).
+
+@shard khtn 9
+@cd c1 | Năng lượng cơ học
+@cd c2 | Ánh sáng
+@cd c3 | Điện
+@cd c4 | Điện từ
+@cd c5 | Năng lượng với cuộc sống
+@cd c6 | Kim loại. Sự khác nhau cơ bản giữa phi kim và kim loại
+@cd c7 | Giới thiệu về chất hữu cơ. Hydrocarbon và nguồn nhiên liệu
+@cd c8 | Ethylic alcohol và acetic acid
+@cd c9 | Lipid. Carbohydrate. Protein. Polymer
+@cd c10 | Khai thác tài nguyên từ vỏ Trái Đất
+@cd c11 | Di truyền
+@cd c12 | Tiến hoá
+
+Q mcq NB c1
+Động năng của một vật phụ thuộc vào
+*A. khối lượng và tốc độ của vật.
+B. khối lượng và độ cao của vật.
+C. màu sắc và hình dạng của vật.
+D. nhiệt độ của vật.
+
+Q mcq TH c3
+Đặt hiệu điện thế 12 V vào hai đầu một điện trở 6 Ω. Cường độ dòng điện chạy qua điện trở là
+A. 0,5 A
+*B. 2 A
+C. 18 A
+D. 72 A
+
+Q mcq NB c2
+Thấu kính hội tụ có đặc điểm
+*A. phần rìa mỏng hơn phần giữa.
+B. phần rìa dày hơn phần giữa.
+C. hai mặt đều phẳng.
+D. luôn tạo ảnh ảo nhỏ hơn vật.
+
+Q mcq NB c6
+Kim loại nào sau đây tác dụng với dung dịch hydrochloric acid giải phóng khí hydrogen?
+A. Cu
+B. Ag
+*C. Zn
+D. Au
+
+Q mcq NB c8
+Công thức của ethylic alcohol là
+A. CH₃COOH
+*B. C₂H₅OH
+C. CH₄
+D. C₂H₄
+
+Q tf TH c11
+Về di truyền, xét tính đúng – sai của mỗi nhận định sau:
+a) DNA được cấu tạo từ các đơn phân là nucleotide. |Đ
+b) Gene là một đoạn DNA mang thông tin di truyền. |Đ
+c) Tế bào sinh dưỡng của người bình thường có 46 nhiễm sắc thể. |Đ
+d) Đột biến luôn có lợi cho sinh vật. |S
+
+Q short VD c1
+Một vật có khối lượng 2 kg ở độ cao 5 m so với mặt đất. Chọn mốc thế năng tại mặt đất, lấy trọng lượng P = 10 · m. Thế năng trọng trường của vật là bao nhiêu jun?
+DA: 100
+
+Q essay VD c5 d=1
+So sánh ưu điểm và hạn chế của năng lượng tái tạo với năng lượng từ nhiên liệu hoá thạch.
+HDC:
+- Năng lượng tái tạo (mặt trời, gió, nước…): gần như không cạn kiệt, ít gây ô nhiễm; hạn chế: phụ thuộc thời tiết, chi phí đầu tư ban đầu cao (0,5 điểm).
+- Nhiên liệu hoá thạch (than, dầu, khí): dễ khai thác, sử dụng, cung cấp năng lượng ổn định; hạn chế: có hạn, gây ô nhiễm môi trường, phát thải khí nhà kính (0,5 điểm).

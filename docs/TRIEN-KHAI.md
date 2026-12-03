@@ -49,6 +49,15 @@ Web là trang tĩnh: **GitHub Pages** (hoặc Netlify) phục vụ trang, **Fire
 - Danh sách lớp: 16/16 kiểm tra đạt; phòng học chỉ chứa mã và tên gọi ngắn, họ tên đầy đủ chỉ giáo viên đã duyệt đọc được, học sinh không đổi được tên có sẵn.
 - Kho biểu mẫu, Lịch & ghi chú, Ghi chép họp: 29/29 kiểm tra đạt; chỉ quản trị viên thêm, sửa, xoá biểu mẫu; giáo viên đã duyệt mới xem, tải được; liên kết phải là https; lịch và ghi chép là dữ liệu riêng của từng giáo viên – giáo viên khác, tổ trưởng, quản trị đều không đọc được.
 - Học sinh không đọc được gói bài học có đáp án, không đọc được bài của bạn, không nộp thay bạn, không nộp khi đã khoá, không đổi được tiến trình tiết học.
+- Phân hệ Ngân hàng & đề (nhánh `l360/nh`, sinh bằng `python3 tools/rules_nh.py`): 48/48 kiểm tra đạt (`tests/rules/rules_nh_test.py`) – giáo viên chỉ đóng góp vào kho tổ mình được gán, không tự đặt trạng thái “đã duyệt”, không ghi kho trường; tổ trưởng duyệt câu của các môn thuộc tổ mình (cần cấu hình môn → tổ), không đổi tác giả; quản trị dữ liệu ghi mọi kho; vai trò “Chỉ xem” không ghi kho dùng chung; lớp 1–5 và mã môn – lớp lệch đều bị chặn; nhật ký và lịch sử duyệt chỉ thêm mới, không sửa, không mạo danh; chỉ Admin cấp vai trò. Chạy lại: `cd tests/rules && firebase emulators:exec --only database --project demo-l360 "python3 rules_nh_test.py"`.
+
+## Phân hệ Ngân hàng & đề (lớp 6–12)
+
+- Kho chung hệ thống là tệp tĩnh trong mã nguồn: soạn ở `data-src/nh/q/*.txt` (mỗi tệp chứa một hoặc nhiều phần `@shard <môn> <lớp>`), danh mục ở `data-src/nh/taxonomy.json`; chạy `python3 tools/build_nh.py` để kiểm tra (đáp án, trùng lặp, lớp 6–12) và sinh `data/nh/`. Kho trường, tổ, cá nhân lưu trên Firebase.
+- Sau khi cập nhật mã, **quản trị viên cần xuất bản lại luật bảo mật** (`firebase/database.rules.json`) trong Firebase Console → Realtime Database → Rules; nếu chưa xuất bản, các thao tác ghi vào kho trường/tổ sẽ bị từ chối.
+- Lần đầu dùng: Quản trị dữ liệu → Phân quyền → “Khởi tạo cấu hình môn → tổ”, rồi “Gán tổ theo môn dạy” cho giáo viên (tổ trưởng chỉ duyệt được câu của tổ mình khi đã được gán tổ).
+- AI: không lưu khoá AI nào trong mã nguồn hay trình duyệt; giáo viên sao chép lời nhắc sang ChatGPT/Gemini/Claude và dán kết quả về, mọi nội dung AI mang trạng thái “AI đề xuất”.
+- Học liệu tải lên: tệp ≤ 10 MB chia khúc ~512 KB trong `nh/hlf/…` (cùng cơ chế với Kho biểu mẫu); tệp lớn hơn dùng liên kết.
 
 ## Thư viện chạy trên trình duyệt (không cần máy chủ)
 

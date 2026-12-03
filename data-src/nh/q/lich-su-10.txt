@@ -1,0 +1,252 @@
+@shard lich-su 10
+@sgk ls-10 cdls-10
+@hk c1 1 c2 1 c3 1 c4 1 c5 2 c6 2 c7 2
+@yc c1 | Giải thích được khái niệm lịch sử; phân biệt được hiện thực lịch sử và lịch sử được con người nhận thức.
+@yc c1 | Nêu được đối tượng, chức năng, nhiệm vụ và nguyên tắc cơ bản của Sử học; phân biệt được các nguồn sử liệu.
+@yc c1 | Giải thích được sự cần thiết phải học tập lịch sử suốt đời; vận dụng tri thức lịch sử vào cuộc sống.
+@yc c2 | Giải thích được mối quan hệ giữa Sử học với các ngành khoa học khác; nêu được vai trò của Sử học với bảo tồn, phát huy giá trị di sản và phát triển du lịch.
+@yc c3 | Giải thích được khái niệm văn minh; phân biệt văn hoá và văn minh; nêu được thành tựu cơ bản và ý nghĩa của văn minh Ai Cập, Trung Hoa, Ấn Độ thời cổ – trung đại.
+@yc c3 | Nêu được thành tựu cơ bản và ý nghĩa của văn minh Hy Lạp – La Mã và văn minh thời Phục hưng.
+@yc c4 | Nêu được thành tựu cơ bản và ý nghĩa của các cuộc cách mạng công nghiệp thời cận đại và hiện đại; tác động đối với kinh tế, xã hội, văn hoá.
+@yc c5 | Nêu được cơ sở hình thành, các thời kì phát triển và thành tựu tiêu biểu của văn minh Đông Nam Á thời cổ – trung đại.
+@yc c6 | Nêu được cơ sở hình thành và thành tựu cơ bản của văn minh Văn Lang – Âu Lạc, Chăm-pa, Phù Nam.
+@yc c6 | Nêu được cơ sở hình thành, quá trình phát triển, thành tựu tiêu biểu và ý nghĩa của văn minh Đại Việt.
+@yc c7 | Nêu được thành phần dân tộc theo dân số và ngữ hệ; khái quát đời sống vật chất, tinh thần của cộng đồng các dân tộc Việt Nam; nêu được vai trò của khối đại đoàn kết dân tộc và chính sách dân tộc.
+@yc bcd1 | Nêu được các lĩnh vực của Sử học (lịch sử văn hoá, lịch sử tư tưởng, lịch sử xã hội, lịch sử kinh tế…).
+@yc bcd2 | Nêu được khái niệm, phân loại di sản văn hoá; giải thích được ý nghĩa của việc bảo tồn, phát huy giá trị di sản.
+@yc bcd3 | Nêu được những nét chính về nhà nước và pháp luật trong lịch sử Việt Nam.
+
+@tl t1 | nguon | Đoạn tư liệu về văn minh Đại Việt (tư liệu tổng hợp, AI soạn để luyện kĩ năng)
+Dưới thời Lý, năm 1070 nhà vua cho dựng Văn Miếu ở kinh thành Thăng Long; năm 1075 tổ chức khoa thi đầu tiên để tuyển chọn người tài; năm 1076 lập Quốc Tử Giám. Từ đó, giáo dục Nho học từng bước trở thành con đường chủ yếu để đào tạo quan lại. Đến thời Lê sơ, khoa cử được tổ chức đều đặn, nhiều người đỗ đạt được khắc tên trên bia tiến sĩ ở Văn Miếu.
+@end
+
+@tl t2 | bang | Một số thành tựu của các cuộc cách mạng công nghiệp
+| Cuộc cách mạng | Thời gian bắt đầu | Thành tựu tiêu biểu |
+| Lần thứ nhất | Nửa sau thế kỉ XVIII | Máy hơi nước, máy dệt, đầu máy xe lửa |
+| Lần thứ hai | Nửa sau thế kỉ XIX | Điện năng, động cơ đốt trong, dây chuyền sản xuất hàng loạt |
+| Lần thứ ba | Giữa thế kỉ XX | Máy tính điện tử, tự động hoá, Internet |
+| Lần thứ tư | Đầu thế kỉ XXI | Trí tuệ nhân tạo, Internet vạn vật, dữ liệu lớn |
+@end
+
+Q mcq NB c1/b1 yc=1
+Lịch sử được hiểu là
+A. những gì con người tưởng tượng về quá khứ.
+*B. những gì đã diễn ra trong quá khứ của xã hội loài người.
+C. các câu chuyện dân gian được truyền miệng qua nhiều thế hệ.
+D. những dự báo về tương lai dựa trên hiện tại.
+LG: Lịch sử là tất cả những gì đã diễn ra trong quá khứ của xã hội loài người (hiện thực lịch sử); con người nhận thức về hiện thực đó qua các nguồn sử liệu.
+
+Q mcq TH c1/b1 yc=1
+Điểm khác nhau cơ bản giữa hiện thực lịch sử và lịch sử được con người nhận thức là gì?
+A. Hiện thực lịch sử luôn thay đổi theo nhận thức của người nghiên cứu.
+B. Lịch sử được con người nhận thức là duy nhất, không thay đổi.
+*C. Hiện thực lịch sử là khách quan, còn nhận thức lịch sử có thể khác nhau và được bổ sung theo thời gian.
+D. Hiện thực lịch sử chỉ tồn tại trong các tài liệu chữ viết.
+LG: Hiện thực lịch sử đã diễn ra, độc lập với ý muốn con người; nhận thức về nó phụ thuộc nguồn sử liệu, phương pháp, quan điểm nên có thể khác nhau và thay đổi.
+
+Q mcq NB c1/b1 yc=2
+Nguyên tắc cơ bản của Sử học gồm
+A. sáng tạo, linh hoạt, cởi mở.
+*B. khách quan, trung thực, tiến bộ.
+C. nhanh chóng, chính xác, đầy đủ.
+D. kế thừa, chọn lọc, đổi mới.
+
+Q tf TH c1/b1 yc=2
+Về các nguồn sử liệu, xét tính đúng – sai của mỗi nhận định sau:
+a) Sử liệu sơ cấp (sử liệu gốc) là sử liệu ra đời cùng thời hoặc gần thời với sự kiện. |Đ
+b) Sử liệu thứ cấp luôn có giá trị cao hơn sử liệu sơ cấp. |S
+c) Hiện vật khảo cổ là một loại sử liệu. |Đ
+d) Truyền thuyết, ca dao không bao giờ được coi là nguồn sử liệu. |S
+LG: Sử liệu gồm sử liệu chữ viết, hiện vật, truyền miệng, hình ảnh…; sử liệu sơ cấp có độ tin cậy cao hơn; tư liệu truyền miệng vẫn là nguồn sử liệu nhưng cần được thẩm định.
+
+Q mcq TH c1/b2 yc=3
+Vì sao con người cần học tập lịch sử suốt đời?
+A. Vì kiến thức lịch sử chỉ cần trong các kì thi.
+*B. Vì tri thức lịch sử rộng lớn, luôn được bổ sung và giúp con người hiểu biết, ứng xử phù hợp trong cuộc sống.
+C. Vì lịch sử là môn học bắt buộc ở mọi bậc học.
+D. Vì các sự kiện lịch sử luôn lặp lại giống hệt nhau.
+
+Q essay VD c1/b2 d=1 tl2=van-dung yc=3
+Em hãy nêu hai ví dụ cho thấy tri thức lịch sử có ích trong cuộc sống của bản thân hoặc của địa phương em.
+HDC:
+- Nêu được ví dụ 1 phù hợp, có giải thích ngắn gọn (0,5 điểm).
+- Nêu được ví dụ 2 phù hợp, có giải thích ngắn gọn (0,5 điểm).
+- Gợi ý: hiểu nguồn gốc lễ hội, di tích ở địa phương để giới thiệu cho du khách; rút kinh nghiệm từ quá khứ khi giải quyết vấn đề hiện tại; bồi dưỡng lòng tự hào, ý thức giữ gìn di sản…
+
+Q mcq TH c2/b3 yc=1
+Sử học được coi là môn khoa học mang tính liên ngành vì
+*A. Sử học nghiên cứu mọi lĩnh vực của đời sống xã hội và sử dụng tri thức, phương pháp của nhiều ngành khoa học.
+B. Sử học chỉ nghiên cứu lịch sử chiến tranh và chính trị.
+C. Sử học không cần dùng tri thức của các ngành khác.
+D. Sử học chỉ dựa vào các tài liệu chữ viết.
+
+Q tf TH c2/b3 yc=1
+Về vai trò của Sử học đối với di sản và du lịch, xét tính đúng – sai của các nhận định:
+a) Kết quả nghiên cứu lịch sử giúp xác định giá trị của di sản văn hoá. |Đ
+b) Bảo tồn di sản chỉ là trách nhiệm của các nhà sử học. |S
+c) Tri thức lịch sử có thể làm phong phú nội dung các sản phẩm du lịch. |Đ
+d) Phát triển du lịch không có tác động gì đến việc bảo tồn di sản. |S
+
+Q mcq NB c3/b4 yc=1
+Chữ viết của người Ai Cập cổ đại là
+*A. chữ tượng hình.
+B. chữ Phạn.
+C. chữ giáp cốt.
+D. chữ cái La-tinh.
+
+Q mcq NB c3/b4 yc=1
+Công trình kiến trúc nổi tiếng của văn minh Ai Cập cổ đại là
+A. Vạn Lý Trường Thành.
+*B. Kim tự tháp.
+C. Đấu trường Cô-li-dê.
+D. Đền Pác-tê-nông.
+
+Q match NB c3/b4 yc=1
+Ghép mỗi thành tựu ở cột trái với nền văn minh tương ứng ở cột phải.
+- Giấy pa-pi-rút, ướp xác => Ai Cập
+- Nho giáo, kĩ thuật in => Trung Hoa
+- Chữ Phạn, sử thi Ma-ha-bha-ra-ta => Ấn Độ
+- Luật 12 bảng, đấu trường Cô-li-dê => La Mã
+LG: Mỗi nền văn minh có những thành tựu đặc trưng gắn với điều kiện tự nhiên, xã hội riêng.
+
+Q mcq TH c3/b4 yc=1
+Đâu là điểm khác nhau giữa văn hoá và văn minh?
+A. Văn hoá chỉ xuất hiện khi con người đã có nhà nước.
+*B. Văn minh là giai đoạn phát triển cao của văn hoá, khi đã có chữ viết và nhà nước.
+C. Văn minh xuất hiện trước văn hoá.
+D. Văn hoá và văn minh là hai khái niệm hoàn toàn đồng nhất.
+
+Q multi TH c3/b4 yc=1
+Những thành tựu nào dưới đây thuộc văn minh Trung Hoa thời cổ – trung đại? (chọn tất cả đáp án đúng)
+*A. Giấy và kĩ thuật in.
+*B. La bàn và thuốc súng.
+C. Kim tự tháp.
+*D. Nho giáo.
+E. Bảng chữ cái La-tinh.
+LG: Giấy, kĩ thuật in, la bàn, thuốc súng (bốn phát minh lớn) và Nho giáo là thành tựu của văn minh Trung Hoa.
+
+Q mcq NB c3/b5 yc=2
+Hệ chữ cái La-tinh mà nhiều quốc gia ngày nay sử dụng có nguồn gốc từ văn minh nào?
+A. Ai Cập.
+B. Ấn Độ.
+*C. Hy Lạp – La Mã.
+D. Trung Hoa.
+
+Q mcq TH c3/b5 yc=2
+Tư tưởng chủ đạo của phong trào văn hoá Phục hưng là
+A. đề cao quyền lực của Giáo hội.
+*B. chủ nghĩa nhân văn, đề cao giá trị và vai trò của con người.
+C. khôi phục chế độ phong kiến phân quyền.
+D. phủ nhận toàn bộ văn hoá Hy Lạp – La Mã.
+
+Q mcq NB c4/b6 tl=t2
+Dựa vào bảng tư liệu, thành tựu tiêu biểu của cuộc cách mạng công nghiệp lần thứ nhất là
+*A. máy hơi nước.
+B. điện năng.
+C. máy tính điện tử.
+D. trí tuệ nhân tạo.
+
+Q mcq NB c4/b6
+Cuộc cách mạng công nghiệp lần thứ nhất bắt đầu ở quốc gia nào?
+A. Pháp.
+B. Đức.
+*C. Anh.
+D. Mỹ.
+
+Q order TH c4/b7 tl=t2
+Sắp xếp các thành tựu sau theo trình tự thời gian xuất hiện (từ sớm đến muộn).
+1. Máy hơi nước được sử dụng rộng rãi trong sản xuất.
+2. Điện năng được đưa vào sản xuất và đời sống.
+3. Máy tính điện tử và tự động hoá phát triển.
+4. Trí tuệ nhân tạo và Internet vạn vật được ứng dụng rộng rãi.
+
+Q tf VD c4/b7 tl=t2
+Dựa vào bảng tư liệu và hiểu biết của em, xét tính đúng – sai:
+a) Mỗi cuộc cách mạng công nghiệp đều gắn với một bước tiến về nguồn năng lượng hoặc công nghệ cốt lõi. |Đ
+b) Cách mạng công nghiệp lần thứ tư diễn ra trước cách mạng công nghiệp lần thứ ba. |S
+c) Internet là thành tựu tiêu biểu của cách mạng công nghiệp lần thứ ba. |Đ
+d) Cách mạng công nghiệp chỉ tác động đến kinh tế, không ảnh hưởng tới văn hoá, xã hội. |S
+
+Q essay VD c4/b7 d=2 tl2=danh-gia
+Cuộc cách mạng công nghiệp lần thứ tư đặt ra những cơ hội và thách thức gì đối với học sinh Việt Nam? Em cần chuẩn bị gì để thích ứng?
+HDC:
+- Nêu được ít nhất 2 cơ hội: tiếp cận tri thức, học tập trực tuyến, việc làm mới, sáng tạo với công nghệ… (0,75 điểm).
+- Nêu được ít nhất 2 thách thức: yêu cầu kĩ năng cao, nguy cơ mất việc ở công việc giản đơn, an toàn thông tin, lệ thuộc thiết bị… (0,75 điểm).
+- Nêu được việc cần chuẩn bị của bản thân, cụ thể, phù hợp (ngoại ngữ, tin học, tự học, kĩ năng mềm…) (0,5 điểm).
+
+Q mcq NB c5/b8 yc=1
+Quần thể kiến trúc Ăng-co Vát là công trình tiêu biểu của quốc gia nào?
+A. Mi-an-ma.
+B. In-đô-nê-xi-a.
+*C. Cam-pu-chia.
+D. Thái Lan.
+
+Q mcq TH c5/b8 yc=1
+Văn minh Đông Nam Á thời cổ – trung đại chịu ảnh hưởng sâu sắc từ những nền văn minh lớn nào?
+*A. Ấn Độ và Trung Hoa.
+B. Ai Cập và Lưỡng Hà.
+C. Hy Lạp và La Mã.
+D. Ả Rập và Ba Tư.
+
+Q short TH c5/b8
+Khu đền tháp Bô-rô-bu-đua (Borobudur) – một công trình Phật giáo tiêu biểu của Đông Nam Á – thuộc quốc gia nào ngày nay?
+DA: In-đô-nê-xi-a
+LG: Borobudur nằm trên đảo Gia-va (In-đô-nê-xi-a).
+
+Q mcq NB c6/b9 yc=1
+Hiện vật tiêu biểu nhất của văn hoá Đông Sơn, phản ánh trình độ đúc đồng của cư dân Văn Lang – Âu Lạc là
+*A. trống đồng.
+B. tháp Chăm.
+C. bia tiến sĩ.
+D. đồ gốm Bát Tràng.
+
+Q match TH c6/b9 yc=1
+Ghép nền văn minh cổ với thành tựu tiêu biểu tương ứng.
+- Văn Lang – Âu Lạc => Trống đồng Đông Sơn, thành Cổ Loa
+- Chăm-pa => Tháp Chăm, thánh địa Mỹ Sơn
+- Phù Nam => Thương cảng Óc Eo
+
+Q mcq NB c6/b10 tl=t1 yc=2
+Theo đoạn tư liệu, khoa thi đầu tiên ở nước ta được tổ chức vào năm nào?
+A. 1070.
+*B. 1075.
+C. 1076.
+D. 1428.
+
+Q fill TH c6/b10 tl=t1 yc=2
+Hoàn thành câu sau dựa vào đoạn tư liệu: Năm 1070, nhà Lý cho dựng ___ ở kinh thành Thăng Long; năm 1076 lập ___ .
+DA: Văn Miếu; Quốc Tử Giám
+
+Q tf VD c6/b10 tl=t1 yc=2
+Dựa vào đoạn tư liệu, xét tính đúng – sai:
+a) Dưới thời Lý, giáo dục Nho học bắt đầu được nhà nước quan tâm. |Đ
+b) Quốc Tử Giám được lập trước Văn Miếu. |S
+c) Thời Lê sơ, khoa cử được tổ chức đều đặn. |Đ
+d) Việc khắc tên người đỗ tiến sĩ trên bia thể hiện sự tôn vinh hiền tài. |Đ
+
+Q essay VD c6/b10 d=2 tl2=phan-tich yc=2
+Phân tích ý nghĩa của văn minh Đại Việt đối với lịch sử dân tộc Việt Nam.
+HDC:
+- Thể hiện sức sáng tạo của dân tộc trong thời kì độc lập, tự chủ (0,5 điểm).
+- Là nền tảng để Đại Việt phát triển về chính trị, kinh tế, văn hoá, giáo dục (0,5 điểm).
+- Góp phần tạo sức mạnh dân tộc trong các cuộc kháng chiến bảo vệ đất nước (0,5 điểm).
+- Để lại di sản quý báu, là cơ sở hình thành bản sắc văn hoá Việt Nam (0,5 điểm).
+
+Q mcq NB c7/b11 yc=1
+Việt Nam là quốc gia có bao nhiêu dân tộc cùng sinh sống?
+A. 45.
+B. 50.
+*C. 54.
+D. 64.
+
+Q mcq TH c7/b13 yc=1
+Khối đại đoàn kết dân tộc có vai trò như thế nào trong lịch sử Việt Nam?
+A. Chỉ có ý nghĩa trong thời kì dựng nước.
+*B. Là nhân tố quyết định thắng lợi trong đấu tranh dựng nước, giữ nước và xây dựng đất nước.
+C. Chỉ có vai trò trong lĩnh vực văn hoá.
+D. Không ảnh hưởng đến các cuộc kháng chiến chống ngoại xâm.
+
+Q short VD bcd2
+Năm 1993, quần thể di tích nào của Việt Nam được UNESCO công nhận là Di sản văn hoá thế giới đầu tiên của nước ta?
+DA: Quần thể di tích Cố đô Huế
+LG: Quần thể di tích Cố đô Huế được UNESCO ghi danh năm 1993.

@@ -226,7 +226,37 @@
       "mine": {
         "$uid": {
           ".read": "auth != null && auth.provider !== 'anonymous' && auth.uid === $uid && root.child('l360/teachers/' + auth.uid).exists()",
-          ".write": "auth != null && auth.provider !== 'anonymous' && auth.uid === $uid && root.child('l360/teachers/' + auth.uid).exists()"
+          ".write": "auth != null && auth.provider !== 'anonymous' && auth.uid === $uid && root.child('l360/teachers/' + auth.uid).exists()",
+          "nh": {
+            "q": {
+              "$sh": {
+                ".validate": "$sh.matches(/^[a-z][a-z-]*-([6-9]|1[0-2])$/)",
+                "$id": {
+                  ".validate": "(newData.child('lop').isNumber() && newData.child('lop').val() >= 6 && newData.child('lop').val() <= 12) && $sh === newData.child('mon').val() + '-' + newData.child('lop').val()"
+                }
+              }
+            },
+            "mt": {
+              "$id": {
+                ".validate": "(!newData.child('lop').exists() || (newData.child('lop').isNumber() && newData.child('lop').val() >= 6 && newData.child('lop').val() <= 12))"
+              }
+            },
+            "de": {
+              "$id": {
+                ".validate": "(!newData.child('lop').exists() || (newData.child('lop').isNumber() && newData.child('lop').val() >= 6 && newData.child('lop').val() <= 12))"
+              }
+            },
+            "ws": {
+              "$id": {
+                ".validate": "(!newData.child('lop').exists() || (newData.child('lop').isNumber() && newData.child('lop').val() >= 6 && newData.child('lop').val() <= 12))"
+              }
+            },
+            "hl": {
+              "$id": {
+                ".validate": "(!newData.child('lop').exists() || (newData.child('lop').isNumber() && newData.child('lop').val() >= 6 && newData.child('lop').val() <= 12))"
+              }
+            }
+          }
         }
       },
       "pilot": {
@@ -280,6 +310,229 @@
               ".validate": "newData.isNumber()"
             },
             ".write": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/admins/' + auth.uid).val() === true)"
+          }
+        }
+      },
+      "nh": {
+        "q": {
+          "truong": {
+            ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists())",
+            "$sh": {
+              ".validate": "$sh.matches(/^[a-z][a-z-]*-([6-9]|1[0-2])$/)",
+              "$id": {
+                ".write": "((auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (root.child('l360/nh/role/ro/' + auth.uid).val() !== true || (root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true))) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || (root.child('l360/leaders/' + auth.uid).val() === true && (((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && data.child('by').val() === auth.uid && (!newData.exists() || newData.child('by').val() === auth.uid))) && (!newData.exists() || (newData.child('st').val() === 'cho' || newData.child('st').val() === 'ai' || newData.child('st').val() === 'sua' || newData.child('st').val() === 'cxm' || (data.exists() && newData.child('st').val() === data.child('st').val()))))))",
+                ".validate": "newData.hasChildren(['mon', 'lop', 'dang', 'md', 'de']) && (newData.child('lop').isNumber() && newData.child('lop').val() >= 6 && newData.child('lop').val() <= 12) && $sh === newData.child('mon').val() + '-' + newData.child('lop').val() && $id.beginsWith(newData.child('mon').val() + '_') && $id.length <= 80",
+                "de": {
+                  ".validate": "newData.isString() && newData.val().length <= 20000"
+                },
+                "dang": {
+                  ".validate": "newData.val().matches(/^(mcq|tf|short|multi|match|fill|order|essay)$/)"
+                },
+                "md": {
+                  ".validate": "newData.val().matches(/^(NB|TH|VD|VDC)$/)"
+                },
+                "st": {
+                  ".validate": "newData.val().matches(/^(duyet|ai|cxm|cho|sua|tuchoi|ngung)$/)"
+                }
+              }
+            }
+          },
+          "to": {
+            "$to": {
+              ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || root.child('l360/leaders/' + auth.uid).val() === true || root.child('l360/nh/to/' + auth.uid).val() === $to)",
+              ".validate": "$to.matches(/^(khxh|khtn|nn|ntc)$/)",
+              "$sh": {
+                ".validate": "$sh.matches(/^[a-z][a-z-]*-([6-9]|1[0-2])$/)",
+                "$id": {
+                  ".write": "((auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (root.child('l360/nh/role/ro/' + auth.uid).val() !== true || (root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true))) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || (root.child('l360/nh/to/' + auth.uid).val() === $to && ((root.child('l360/leaders/' + auth.uid).val() === true && (!data.exists() || (data.exists() && (!newData.exists() || newData.child('by').val() === data.child('by').val())))) || (((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && data.child('by').val() === auth.uid && (!newData.exists() || newData.child('by').val() === auth.uid))) && (!newData.exists() || (newData.child('st').val() === 'cho' || newData.child('st').val() === 'ai' || newData.child('st').val() === 'sua' || newData.child('st').val() === 'cxm' || (data.exists() && newData.child('st').val() === data.child('st').val())))))))",
+                  ".validate": "newData.hasChildren(['mon', 'lop', 'dang', 'md', 'de']) && (newData.child('lop').isNumber() && newData.child('lop').val() >= 6 && newData.child('lop').val() <= 12) && $sh === newData.child('mon').val() + '-' + newData.child('lop').val() && $id.beginsWith(newData.child('mon').val() + '_') && $id.length <= 80",
+                  "de": {
+                    ".validate": "newData.isString() && newData.val().length <= 20000"
+                  },
+                  "dang": {
+                    ".validate": "newData.val().matches(/^(mcq|tf|short|multi|match|fill|order|essay)$/)"
+                  },
+                  "md": {
+                    ".validate": "newData.val().matches(/^(NB|TH|VD|VDC)$/)"
+                  },
+                  "st": {
+                    ".validate": "newData.val().matches(/^(duyet|ai|cxm|cho|sua|tuchoi|ngung)$/)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "st": {
+          ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists())",
+          "$qid": {
+            ".write": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || (root.child('l360/leaders/' + auth.uid).val() === true && root.child('l360/nh/to/' + auth.uid).exists() && root.child('l360/nh/cfg/monTo/' + newData.child('mon').val()).val() === root.child('l360/nh/to/' + auth.uid).val())) && $qid.beginsWith(newData.child('mon').val() + '_')",
+            ".validate": "newData.hasChildren(['s', 'by', 'at', 'mon']) && newData.child('by').val() === auth.uid && newData.child('s').val().matches(/^(duyet|ai|cxm|cho|sua|tuchoi|ngung)$/) && newData.child('at').isNumber() && (!newData.child('note').exists() || newData.child('note').val().length <= 500)"
+          }
+        },
+        "rv": {
+          ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists())",
+          "$qid": {
+            "$k": {
+              ".write": "!data.exists() && (auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || (root.child('l360/leaders/' + auth.uid).val() === true && root.child('l360/nh/to/' + auth.uid).exists() && root.child('l360/nh/cfg/monTo/' + newData.child('mon').val()).val() === root.child('l360/nh/to/' + auth.uid).val())) && $qid.beginsWith(newData.child('mon').val() + '_')",
+              ".validate": "newData.hasChildren(['s', 'by', 'at']) && newData.child('by').val() === auth.uid"
+            }
+          }
+        },
+        "log": {
+          ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || root.child('l360/leaders/' + auth.uid).val() === true)",
+          ".indexOn": [
+            "at",
+            "by"
+          ],
+          "$k": {
+            ".write": "!data.exists() && (auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists())",
+            ".validate": "newData.hasChildren(['a', 'by', 'at']) && newData.child('by').val() === auth.uid && newData.child('a').isString() && newData.child('a').val().length <= 40 && (!newData.child('t').exists() || newData.child('t').val().length <= 200) && (!newData.child('d').exists() || newData.child('d').val().length <= 500) && newData.child('at').isNumber() && newData.child('at').val() <= now + 60000"
+          }
+        },
+        "role": {
+          ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists())",
+          "qtdl": {
+            "$uid": {
+              ".write": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && root.child('l360/admins/' + auth.uid).val() === true",
+              ".validate": "newData.val() === true"
+            }
+          },
+          "ro": {
+            "$uid": {
+              ".write": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && root.child('l360/admins/' + auth.uid).val() === true",
+              ".validate": "newData.val() === true && root.child('l360/admins/' + $uid).val() !== true"
+            }
+          },
+          "super": {
+            "$uid": {
+              ".write": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && root.child('l360/admins/' + auth.uid).val() === true && root.child('l360/admins/' + $uid).val() === true && (!root.child('l360/nh/role/super').exists() || root.child('l360/nh/role/super/' + auth.uid).val() === true)",
+              ".validate": "newData.val() === true"
+            }
+          }
+        },
+        "to": {
+          ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists())",
+          "$uid": {
+            ".write": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true)",
+            ".validate": "newData.isString() && newData.val().matches(/^(khxh|khtn|nn|ntc)$/)"
+          }
+        },
+        "cfg": {
+          ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists())",
+          ".write": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true)"
+        },
+        "mt": {
+          "truong": {
+            ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists())",
+            "$id": {
+              ".write": "((auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (root.child('l360/nh/role/ro/' + auth.uid).val() !== true || (root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true))) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || (root.child('l360/leaders/' + auth.uid).val() === true && (((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && data.child('by').val() === auth.uid && (!newData.exists() || newData.child('by').val() === auth.uid))) || (data.exists() && (!newData.exists() || newData.child('by').val() === data.child('by').val())))))",
+              ".validate": "newData.hasChildren(['id', 'by']) && newData.child('id').val() === $id && (!newData.child('lop').exists() || (newData.child('lop').isNumber() && newData.child('lop').val() >= 6 && newData.child('lop').val() <= 12)) && $id.length <= 80"
+            }
+          },
+          "to": {
+            "$to": {
+              ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || root.child('l360/leaders/' + auth.uid).val() === true || root.child('l360/nh/to/' + auth.uid).val() === $to)",
+              ".validate": "$to.matches(/^(khxh|khtn|nn|ntc)$/)",
+              "$id": {
+                ".write": "((auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (root.child('l360/nh/role/ro/' + auth.uid).val() !== true || (root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true))) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || (root.child('l360/nh/to/' + auth.uid).val() === $to && (((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && data.child('by').val() === auth.uid && (!newData.exists() || newData.child('by').val() === auth.uid))) || (root.child('l360/leaders/' + auth.uid).val() === true && (!data.exists() || (data.exists() && (!newData.exists() || newData.child('by').val() === data.child('by').val())))))))",
+                ".validate": "newData.hasChildren(['id', 'by']) && newData.child('id').val() === $id && (!newData.child('lop').exists() || (newData.child('lop').isNumber() && newData.child('lop').val() >= 6 && newData.child('lop').val() <= 12)) && $id.length <= 80"
+              }
+            }
+          }
+        },
+        "de": {
+          "truong": {
+            ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists())",
+            "$id": {
+              ".write": "((auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (root.child('l360/nh/role/ro/' + auth.uid).val() !== true || (root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true))) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || (root.child('l360/leaders/' + auth.uid).val() === true && (((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && data.child('by').val() === auth.uid && (!newData.exists() || newData.child('by').val() === auth.uid))) || (data.exists() && (!newData.exists() || newData.child('by').val() === data.child('by').val())))))",
+              ".validate": "newData.hasChildren(['id', 'by']) && newData.child('id').val() === $id && (!newData.child('lop').exists() || (newData.child('lop').isNumber() && newData.child('lop').val() >= 6 && newData.child('lop').val() <= 12)) && $id.length <= 80"
+            }
+          },
+          "to": {
+            "$to": {
+              ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || root.child('l360/leaders/' + auth.uid).val() === true || root.child('l360/nh/to/' + auth.uid).val() === $to)",
+              ".validate": "$to.matches(/^(khxh|khtn|nn|ntc)$/)",
+              "$id": {
+                ".write": "((auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (root.child('l360/nh/role/ro/' + auth.uid).val() !== true || (root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true))) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || (root.child('l360/nh/to/' + auth.uid).val() === $to && (((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && data.child('by').val() === auth.uid && (!newData.exists() || newData.child('by').val() === auth.uid))) || (root.child('l360/leaders/' + auth.uid).val() === true && (!data.exists() || (data.exists() && (!newData.exists() || newData.child('by').val() === data.child('by').val())))))))",
+                ".validate": "newData.hasChildren(['id', 'by']) && newData.child('id').val() === $id && (!newData.child('lop').exists() || (newData.child('lop').isNumber() && newData.child('lop').val() >= 6 && newData.child('lop').val() <= 12)) && $id.length <= 80"
+              }
+            }
+          }
+        },
+        "ws": {
+          "truong": {
+            ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists())",
+            "$id": {
+              ".write": "((auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (root.child('l360/nh/role/ro/' + auth.uid).val() !== true || (root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true))) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || (root.child('l360/leaders/' + auth.uid).val() === true && (((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && data.child('by').val() === auth.uid && (!newData.exists() || newData.child('by').val() === auth.uid))) || (data.exists() && (!newData.exists() || newData.child('by').val() === data.child('by').val())))))",
+              ".validate": "newData.hasChildren(['id', 'by']) && newData.child('id').val() === $id && (!newData.child('lop').exists() || (newData.child('lop').isNumber() && newData.child('lop').val() >= 6 && newData.child('lop').val() <= 12)) && $id.length <= 80"
+            }
+          },
+          "to": {
+            "$to": {
+              ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || root.child('l360/leaders/' + auth.uid).val() === true || root.child('l360/nh/to/' + auth.uid).val() === $to)",
+              ".validate": "$to.matches(/^(khxh|khtn|nn|ntc)$/)",
+              "$id": {
+                ".write": "((auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (root.child('l360/nh/role/ro/' + auth.uid).val() !== true || (root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true))) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || (root.child('l360/nh/to/' + auth.uid).val() === $to && (((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && data.child('by').val() === auth.uid && (!newData.exists() || newData.child('by').val() === auth.uid))) || (root.child('l360/leaders/' + auth.uid).val() === true && (!data.exists() || (data.exists() && (!newData.exists() || newData.child('by').val() === data.child('by').val())))))))",
+                ".validate": "newData.hasChildren(['id', 'by']) && newData.child('id').val() === $id && (!newData.child('lop').exists() || (newData.child('lop').isNumber() && newData.child('lop').val() >= 6 && newData.child('lop').val() <= 12)) && $id.length <= 80"
+              }
+            }
+          }
+        },
+        "hl": {
+          "truong": {
+            ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists())",
+            "$id": {
+              ".write": "((auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (root.child('l360/nh/role/ro/' + auth.uid).val() !== true || (root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true))) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || (root.child('l360/leaders/' + auth.uid).val() === true && (((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && data.child('by').val() === auth.uid && (!newData.exists() || newData.child('by').val() === auth.uid))) || (data.exists() && (!newData.exists() || newData.child('by').val() === data.child('by').val())))))",
+              ".validate": "newData.hasChildren(['id', 'by']) && newData.child('id').val() === $id && (!newData.child('lop').exists() || (newData.child('lop').isNumber() && newData.child('lop').val() >= 6 && newData.child('lop').val() <= 12)) && $id.length <= 80"
+            }
+          },
+          "to": {
+            "$to": {
+              ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || root.child('l360/leaders/' + auth.uid).val() === true || root.child('l360/nh/to/' + auth.uid).val() === $to)",
+              ".validate": "$to.matches(/^(khxh|khtn|nn|ntc)$/)",
+              "$id": {
+                ".write": "((auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (root.child('l360/nh/role/ro/' + auth.uid).val() !== true || (root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true))) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || (root.child('l360/nh/to/' + auth.uid).val() === $to && (((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && data.child('by').val() === auth.uid && (!newData.exists() || newData.child('by').val() === auth.uid))) || (root.child('l360/leaders/' + auth.uid).val() === true && (!data.exists() || (data.exists() && (!newData.exists() || newData.child('by').val() === data.child('by').val())))))))",
+                ".validate": "newData.hasChildren(['id', 'by']) && newData.child('id').val() === $id && (!newData.child('lop').exists() || (newData.child('lop').isNumber() && newData.child('lop').val() >= 6 && newData.child('lop').val() <= 12)) && $id.length <= 80"
+              }
+            }
+          }
+        },
+        "hlf": {
+          "truong": {
+            "$id": {
+              ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists())",
+              ".write": "((auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (root.child('l360/nh/role/ro/' + auth.uid).val() !== true || (root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true))) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || root.child('l360/nh/hl/truong/' + $id + '/by').val() === auth.uid)",
+              "$i": {
+                ".validate": "$i.matches(/^[0-9]{1,3}$/) && newData.isString() && newData.val().length <= 700000"
+              }
+            }
+          },
+          "to": {
+            "$to": {
+              "$id": {
+                ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || root.child('l360/leaders/' + auth.uid).val() === true || root.child('l360/nh/to/' + auth.uid).val() === $to)",
+                ".write": "((auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (root.child('l360/nh/role/ro/' + auth.uid).val() !== true || (root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true))) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || root.child('l360/nh/hl/to/' + $to + '/' + $id + '/by').val() === auth.uid)",
+                "$i": {
+                  ".validate": "$i.matches(/^[0-9]{1,3}$/) && newData.isString() && newData.val().length <= 700000"
+                }
+              }
+            }
+          }
+        },
+        "src": {
+          "truong": {
+            ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists())",
+            "$id": {
+              ".write": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true)",
+              ".validate": "newData.hasChildren(['id', 'by']) && newData.child('id').val() === $id && (!newData.child('lop').exists() || (newData.child('lop').isNumber() && newData.child('lop').val() >= 6 && newData.child('lop').val() <= 12)) && $id.length <= 80"
+            }
+          }
+        },
+        "imp": {
+          ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || root.child('l360/leaders/' + auth.uid).val() === true)",
+          "$id": {
+            ".write": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && ((root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/nh/role/qtdl/' + auth.uid).val() === true) || (root.child('l360/leaders/' + auth.uid).val() === true && ((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && data.child('by').val() === auth.uid && (!newData.exists() || newData.child('by').val() === auth.uid)))))"
           }
         }
       }

@@ -1,0 +1,427 @@
+# Tin học 6–12 – chủ đề theo 7 mạch nội dung của Chương trình môn Tin học (GDPT 2018).
+# Câu hỏi do AI (Claude) soạn mới, trạng thái “AI đề xuất”, cần giáo viên kiểm duyệt.
+
+@shard tin-hoc 6
+@cd a | Chủ đề A. Máy tính và cộng đồng
+@cd b | Chủ đề B. Mạng máy tính và Internet
+@cd c | Chủ đề C. Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin
+@cd d | Chủ đề D. Đạo đức, pháp luật và văn hoá trong môi trường số
+@cd e | Chủ đề E. Ứng dụng tin học
+@cd f | Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính
+
+Q mcq NB a
+1 byte bằng bao nhiêu bit?
+A. 2
+B. 4
+*C. 8
+D. 10
+
+Q mcq NB b
+Một mạng máy tính gồm những thành phần cơ bản nào?
+*A. Thiết bị đầu cuối, thiết bị kết nối và phần mềm mạng
+B. Chỉ gồm các máy tính
+C. Chỉ gồm dây cáp mạng
+D. Bàn phím, chuột và màn hình
+
+Q mcq NB c
+Phần mềm dùng để truy cập và xem các trang web được gọi là
+*A. trình duyệt web.
+B. phần mềm soạn thảo văn bản.
+C. phần mềm diệt virus.
+D. hệ điều hành.
+
+Q mcq TH c
+Địa chỉ thư điện tử nào sau đây viết đúng quy cách?
+*A. lan.nguyen@gmail.com
+B. lan nguyen@gmail.com
+C. lan@@gmail.com
+D. lan.gmail.com
+
+Q mcq TH d
+Việc làm nào sau đây giúp bảo vệ thông tin cá nhân khi sử dụng Internet?
+A. Chia sẻ mật khẩu cho bạn bè thân.
+*B. Không chia sẻ mật khẩu và thông tin cá nhân với người lạ.
+C. Đăng địa chỉ nhà lên mạng xã hội ở chế độ công khai.
+D. Mở mọi tệp đính kèm trong thư lạ.
+
+Q tf TH f
+Về thuật toán, xét tính đúng – sai của mỗi nhận định sau:
+a) Thuật toán là một dãy các chỉ dẫn rõ ràng, có trình tự để giải quyết một nhiệm vụ. |Đ
+b) Có thể mô tả thuật toán bằng ngôn ngữ tự nhiên hoặc bằng sơ đồ khối. |Đ
+c) Ba cấu trúc điều khiển cơ bản là tuần tự, rẽ nhánh và lặp. |Đ
+d) Thuật toán không cần xác định đầu vào và đầu ra. |S
+
+Q short VD a
+Biết 1 KB = 1 024 byte. Hỏi 2 KB bằng bao nhiêu byte?
+DA: 2048
+
+Q essay VD e d=1
+Nêu hai ưu điểm của sơ đồ tư duy và trình bày các bước tạo sơ đồ tư duy cho chủ đề “Kì nghỉ hè của em”.
+HDC:
+- Ưu điểm: trực quan, dễ ghi nhớ, thể hiện rõ mối liên hệ giữa các ý, dễ mở rộng (0,5 điểm).
+- Các bước: xác định chủ đề trung tâm; vẽ các nhánh chính (thời gian, địa điểm, hoạt động…); phát triển nhánh phụ; bổ sung màu sắc, hình ảnh (0,5 điểm).
+
+@shard tin-hoc 7
+@cd a | Chủ đề A. Máy tính và cộng đồng
+@cd b | Chủ đề B. Mạng máy tính và Internet
+@cd c | Chủ đề C. Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin
+@cd d | Chủ đề D. Đạo đức, pháp luật và văn hoá trong môi trường số
+@cd e | Chủ đề E. Ứng dụng tin học
+@cd f | Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính
+
+Q mcq NB a
+Thiết bị nào sau đây là thiết bị vào của máy tính?
+*A. Bàn phím
+B. Màn hình
+C. Máy in
+D. Loa
+
+Q mcq NB a
+Hệ điều hành Windows thuộc loại phần mềm nào?
+*A. Phần mềm hệ thống
+B. Phần mềm ứng dụng
+C. Phần mềm trò chơi
+D. Phần mềm soạn thảo
+
+Q mcq TH e
+Trong phần mềm bảng tính, công thức nào sau đây tính tổng các ô từ A1 đến A5?
+*A. =SUM(A1:A5)
+B. SUM(A1:A5)
+C. =SUM(A1-A5)
+D. =TONG(A1:A5)
+
+Q mcq TH f
+Điều kiện để áp dụng thuật toán tìm kiếm nhị phân trên một dãy là
+*A. dãy đã được sắp xếp.
+B. dãy có ít hơn 10 phần tử.
+C. dãy chỉ gồm số chẵn.
+D. dãy chưa được sắp xếp.
+
+Q mcq NB d
+Việc làm nào sau đây thể hiện ứng xử có văn hoá trên mạng xã hội?
+*A. Không đăng tải thông tin sai sự thật, không xúc phạm người khác.
+B. Bình luận chê bai ảnh của bạn.
+C. Chia sẻ tin chưa kiểm chứng.
+D. Dùng tài khoản giả để trêu chọc bạn.
+
+Q tf TH e
+Về phần mềm bảng tính, xét tính đúng – sai của mỗi nhận định sau:
+a) Công thức trong bảng tính bắt đầu bằng dấu “=”. |Đ
+b) Hàm AVERAGE dùng để tính trung bình cộng. |Đ
+c) Ô B3 là ô nằm ở cột 3, hàng B. |S
+d) Khi dữ liệu trong các ô thay đổi, kết quả công thức được tự động cập nhật. |Đ
+
+Q short VD f
+Dùng thuật toán tìm kiếm tuần tự trên một dãy gồm 5 phần tử, số lần so sánh nhiều nhất cần thực hiện là bao nhiêu?
+DA: 5
+
+Q essay VD e d=1
+Nêu bốn lưu ý giúp bài trình chiếu rõ ràng, hấp dẫn.
+HDC:
+- Mỗi lưu ý đúng được 0,25 điểm (mỗi trang ít chữ, chỉ nêu ý chính; cỡ chữ đủ lớn, màu chữ tương phản với nền; có hình ảnh minh hoạ phù hợp; hiệu ứng vừa phải, thống nhất; ghi nguồn hình ảnh…).
+
+@shard tin-hoc 8
+@cd a | Chủ đề A. Máy tính và cộng đồng
+@cd b | Chủ đề B. Mạng máy tính và Internet
+@cd c | Chủ đề C. Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin
+@cd d | Chủ đề D. Đạo đức, pháp luật và văn hoá trong môi trường số
+@cd e | Chủ đề E. Ứng dụng tin học
+@cd f | Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính
+
+Q mcq NB a
+Máy tính điện tử thế hệ thứ nhất sử dụng linh kiện chính là
+*A. đèn điện tử chân không.
+B. bóng bán dẫn (transistor).
+C. mạch tích hợp.
+D. bộ vi xử lí.
+
+Q mcq TH c
+Thông tin trên Internet được xem là đáng tin cậy hơn khi
+*A. được công bố bởi cơ quan, tổ chức uy tín và có nguồn rõ ràng.
+B. có nhiều lượt chia sẻ.
+C. có tiêu đề gây sốc.
+D. không ghi tác giả.
+
+Q mcq NB e
+Chức năng lọc dữ liệu trong phần mềm bảng tính giúp
+*A. chỉ hiển thị các hàng dữ liệu thoả mãn điều kiện.
+B. xoá vĩnh viễn các hàng dữ liệu.
+C. tự động vẽ biểu đồ.
+D. đổi màu toàn bộ bảng tính.
+
+Q mcq TH e
+Để biểu diễn cơ cấu (tỉ lệ phần trăm của các thành phần trong một tổng thể), nên dùng loại biểu đồ nào?
+A. Biểu đồ đường
+*B. Biểu đồ hình tròn
+C. Biểu đồ cột chồng nhiều năm
+D. Biểu đồ phân tán
+
+Q mcq NB f
+Trong lập trình, biến được dùng để
+*A. lưu trữ dữ liệu có thể thay đổi trong quá trình chương trình thực hiện.
+B. trang trí giao diện chương trình.
+C. tắt máy tính.
+D. kết nối Internet.
+
+Q tf TH e
+Về địa chỉ ô trong công thức bảng tính, xét tính đúng – sai của mỗi nhận định sau:
+a) $A$1 là địa chỉ tuyệt đối. |Đ
+b) Khi sao chép công thức, địa chỉ tương đối thay đổi theo vị trí ô chứa công thức. |Đ
+c) A$1 là địa chỉ hỗn hợp. |Đ
+d) Địa chỉ tuyệt đối thay đổi khi sao chép công thức sang ô khác. |S
+
+Q short VD f
+Cho đoạn chương trình: gán x = 3, sau đó lặp lại 4 lần lệnh x = x + 2. Giá trị cuối cùng của x là bao nhiêu?
+DA: 11
+
+Q essay VD d d=1
+Nêu bốn biện pháp giúp học sinh sử dụng môi trường số an toàn và có trách nhiệm.
+HDC:
+- Mỗi biện pháp đúng được 0,25 điểm (đặt mật khẩu mạnh, không chia sẻ thông tin cá nhân; kiểm chứng thông tin trước khi chia sẻ; tôn trọng bản quyền; cân đối thời gian dùng thiết bị; báo người lớn khi bị đe doạ trên mạng…).
+
+@shard tin-hoc 9
+@cd a | Chủ đề A. Máy tính và cộng đồng
+@cd b | Chủ đề B. Mạng máy tính và Internet
+@cd c | Chủ đề C. Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin
+@cd d | Chủ đề D. Đạo đức, pháp luật và văn hoá trong môi trường số
+@cd e | Chủ đề E. Ứng dụng tin học
+@cd f | Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính
+
+Q mcq NB a
+Ứng dụng nào sau đây là ứng dụng của máy tính trong lĩnh vực y tế?
+*A. Hỗ trợ chẩn đoán bệnh qua hình ảnh chụp cắt lớp.
+B. Gieo hạt bằng tay.
+C. Viết thư tay.
+D. Đo nhiệt độ bằng nhiệt kế thuỷ ngân.
+
+Q mcq TH c
+Các tiêu chí thường dùng để đánh giá chất lượng thông tin là
+*A. tính mới, tính chính xác, tính đầy đủ và tính sử dụng được.
+B. độ dài, màu sắc và phông chữ.
+C. số lượt thích và lượt chia sẻ.
+D. tên miền có chữ “vn” hay không.
+
+Q mcq TH e
+Công thức =COUNTIF(B2:B10,">=8") cho kết quả là
+*A. số ô trong vùng B2:B10 có giá trị lớn hơn hoặc bằng 8.
+B. tổng các ô trong vùng B2:B10 lớn hơn hoặc bằng 8.
+C. giá trị lớn nhất trong vùng B2:B10.
+D. trung bình cộng các ô trong vùng B2:B10.
+
+Q mcq TH e
+Ô C2 có giá trị 4,5. Công thức =IF(C2>=5,"Đạt","Chưa đạt") cho kết quả là
+A. Đạt
+*B. Chưa đạt
+C. 4,5
+D. 5
+
+Q mcq NB f
+Phần mềm mô phỏng thường được dùng để
+*A. quan sát, tìm hiểu những quá trình khó hoặc không thể thực hiện trực tiếp trong thực tế.
+B. soạn thảo văn bản.
+C. gửi thư điện tử.
+D. diệt virus máy tính.
+
+Q tf TH e
+Về các hàm trong phần mềm bảng tính, xét tính đúng – sai của mỗi nhận định sau:
+a) Hàm SUMIF tính tổng các ô thoả mãn điều kiện cho trước. |Đ
+b) Hàm COUNTIF đếm số ô thoả mãn điều kiện cho trước. |Đ
+c) Hàm IF luôn chỉ trả về giá trị kiểu số. |S
+d) Điều kiện trong hàm COUNTIF có thể viết dạng ">5". |Đ
+
+Q short VD e
+Các ô A1, A2, A3, A4, A5 lần lượt chứa 7, 9, 5, 8, 10. Công thức =COUNTIF(A1:A5,">=8") cho kết quả bằng bao nhiêu?
+DA: 3
+
+Q essay VD f d=1
+Trình bày các bước giải quyết một vấn đề với sự trợ giúp của máy tính, lấy ví dụ: quản lí điểm của lớp bằng bảng tính.
+HDC:
+- Nêu đủ các bước: xác định vấn đề; thu thập, tổ chức dữ liệu; đề xuất và lựa chọn giải pháp (công cụ, hàm); thực hiện; kiểm tra, đánh giá (0,5 điểm).
+- Ví dụ minh hoạ cụ thể, hợp lí (nhập điểm, dùng hàm AVERAGE, IF, COUNTIF, sắp xếp…) (0,5 điểm).
+
+@shard tin-hoc 10
+@cd a | Chủ đề A. Máy tính và xã hội tri thức
+@cd b | Chủ đề B. Mạng máy tính và Internet
+@cd d | Chủ đề D. Đạo đức, pháp luật và văn hoá trong môi trường số
+@cd e | Chủ đề E. Ứng dụng tin học
+@cd f | Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính (lập trình Python)
+@cd g | Chủ đề G. Hướng nghiệp với tin học
+
+Q mcq NB a
+Số nhị phân 1011 có giá trị bằng bao nhiêu trong hệ thập phân?
+A. 9
+*B. 11
+C. 13
+D. 1011
+
+Q mcq NB f
+Trong Python, câu lệnh dùng để đưa dữ liệu ra màn hình là
+*A. print()
+B. input()
+C. int()
+D. len()
+
+Q mcq TH f
+Trong Python, biểu thức 17 // 5 có giá trị là
+*A. 3
+B. 2
+C. 3.4
+D. 4
+
+Q mcq TH f
+Đoạn lệnh Python: for i in range(1, 5): print(i) in ra các giá trị
+*A. 1 2 3 4
+B. 1 2 3 4 5
+C. 0 1 2 3 4
+D. 2 3 4 5
+
+Q mcq NB f
+Trong Python, giá trị "10" (đặt trong dấu nháy) có kiểu dữ liệu là
+A. int
+B. float
+*C. str
+D. bool
+
+Q tf TH f
+Về ngôn ngữ lập trình Python, xét tính đúng – sai của mỗi nhận định sau:
+a) Tên biến không được bắt đầu bằng chữ số. |Đ
+b) Hàm input() trả về dữ liệu kiểu xâu kí tự (str). |Đ
+c) Trong Python, khối lệnh được xác định bằng thụt lề. |Đ
+d) Toán tử == dùng để gán giá trị cho biến. |S
+
+Q short VD f
+Cho đoạn chương trình Python:
+s = 0
+for i in range(1, 6):
+    s = s + i
+print(s)
+Kết quả in ra màn hình là gì?
+DA: 15
+
+Q essay VD f d=1
+Viết chương trình Python nhập vào một số nguyên n từ bàn phím và thông báo n là số chẵn hay số lẻ.
+HDC:
+- Nhập đúng: n = int(input("Nhập n: ")) (0,25 điểm).
+- Dùng cấu trúc rẽ nhánh với điều kiện n % 2 == 0 (0,5 điểm).
+- In đúng thông báo “Chẵn”/“Lẻ”, chương trình chạy đúng cú pháp (0,25 điểm).
+
+@shard tin-hoc 11
+@cd a | Chủ đề A. Máy tính và xã hội tri thức
+@cd d | Chủ đề D. Đạo đức, pháp luật và văn hoá trong môi trường số
+@cd e | Chủ đề E. Ứng dụng tin học
+@cd f | Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính (cơ sở dữ liệu, thuật toán)
+@cd g | Chủ đề G. Hướng nghiệp với tin học
+
+Q mcq NB f
+Hệ quản trị cơ sở dữ liệu là
+*A. phần mềm cung cấp môi trường để tạo lập, lưu trữ, cập nhật và khai thác cơ sở dữ liệu.
+B. một bảng tính lớn.
+C. thiết bị lưu trữ dữ liệu.
+D. một trang web bất kì.
+
+Q mcq TH f
+Khoá chính của một bảng trong cơ sở dữ liệu quan hệ có vai trò
+*A. xác định duy nhất mỗi bản ghi trong bảng.
+B. sắp xếp bảng theo thứ tự chữ cái.
+C. bảo vệ bảng bằng mật khẩu.
+D. đếm số bản ghi trong bảng.
+
+Q mcq NB f
+Câu lệnh SQL dùng để truy vấn (lấy) dữ liệu từ bảng là
+*A. SELECT
+B. DELETE
+C. CREATE
+D. DROP
+
+Q mcq TH f
+Độ phức tạp thời gian của thuật toán tìm kiếm tuần tự trên dãy n phần tử là
+*A. O(n)
+B. O(1)
+C. O(n²)
+D. O(log n)
+
+Q mcq TH f
+Thực hiện một lượt sắp xếp nổi bọt (so sánh và đổi chỗ các cặp phần tử kề nhau từ trái sang phải để đưa phần tử lớn nhất về cuối) trên dãy [5, 2, 4]. Dãy thu được sau lượt đầu tiên là
+*A. [2, 4, 5]
+B. [2, 5, 4]
+C. [5, 4, 2]
+D. [4, 2, 5]
+
+Q tf TH f
+Về cơ sở dữ liệu quan hệ, xét tính đúng – sai của mỗi nhận định sau:
+a) Dữ liệu được tổ chức thành các bảng. |Đ
+b) Mỗi hàng của bảng là một bản ghi. |Đ
+c) Mỗi cột của bảng là một trường (thuộc tính). |Đ
+d) Một bảng được phép có hai bản ghi trùng nhau ở giá trị khoá chính. |S
+
+Q short TH f
+Trong câu truy vấn SQL dạng SELECT … FROM …, mệnh đề nào được dùng để lọc các bản ghi theo điều kiện?
+DA: WHERE
+
+Q essay VD f d=1
+Viết hàm Python tim_max(a) trả về giá trị lớn nhất của danh sách số a (không dùng hàm max có sẵn).
+HDC:
+- Khởi tạo m = a[0] (0,25 điểm).
+- Duyệt các phần tử, nếu x > m thì gán m = x (0,5 điểm).
+- Trả về m; đúng cú pháp hàm def … return (0,25 điểm).
+
+@shard tin-hoc 12
+@cd a | Chủ đề A. Máy tính và xã hội tri thức (trí tuệ nhân tạo)
+@cd b | Chủ đề B. Mạng máy tính và Internet
+@cd d | Chủ đề D. Đạo đức, pháp luật và văn hoá trong môi trường số
+@cd e | Chủ đề E. Ứng dụng tin học (tạo trang web)
+@cd f | Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính
+@cd g | Chủ đề G. Hướng nghiệp với tin học
+
+Q mcq NB a
+Trí tuệ nhân tạo (AI) là
+*A. khả năng của máy tính thực hiện các công việc đòi hỏi trí tuệ con người như học, suy luận, nhận dạng.
+B. một loại thiết bị lưu trữ.
+C. một hệ điều hành.
+D. một mạng máy tính.
+
+Q mcq TH a
+Ứng dụng nào sau đây là ứng dụng của trí tuệ nhân tạo?
+*A. Nhận dạng khuôn mặt để mở khoá điện thoại
+B. Bật tắt đèn bằng công tắc cơ
+C. In văn bản bằng máy in
+D. Cắm sạc điện thoại
+
+Q mcq NB b
+Thiết bị dùng để kết nối các mạng khác nhau và định tuyến các gói tin là
+*A. bộ định tuyến (router).
+B. bàn phím.
+C. loa.
+D. máy chiếu.
+
+Q mcq NB e
+Trong HTML, thẻ dùng để tạo siêu liên kết là
+*A. <a>
+B. <p>
+C. <img>
+D. <table>
+
+Q mcq TH e
+Trong CSS, thuộc tính dùng để thay đổi màu chữ là
+*A. color
+B. font-size
+C. margin
+D. background-image
+
+Q tf TH b
+Xét tính đúng – sai của mỗi nhận định sau:
+a) Địa chỉ IP dùng để định danh thiết bị trên mạng. |Đ
+b) Giao thức HTTPS bảo mật hơn HTTP nhờ mã hoá dữ liệu truyền đi. |Đ
+c) HTML là ngôn ngữ lập trình dùng để thực hiện các tính toán phức tạp. |S
+d) CSS dùng để định dạng cách trình bày của trang web. |Đ
+
+Q short NB e
+Thẻ HTML dùng để tạo một đoạn văn là thẻ nào? (chỉ ghi tên thẻ, không ghi dấu < >)
+DA: p
+
+Q essay VD d d=1 tl2=danh-gia
+Phân tích lợi ích và nguy cơ khi học sinh sử dụng công cụ trí tuệ nhân tạo trong học tập; đề xuất ba nguyên tắc sử dụng AI có trách nhiệm.
+HDC:
+- Lợi ích: hỗ trợ giải thích kiến thức, gợi ý ý tưởng, luyện tập, tiết kiệm thời gian (0,25 điểm).
+- Nguy cơ: phụ thuộc, giảm tư duy độc lập, thông tin sai, vi phạm liêm chính học thuật, lộ dữ liệu cá nhân (0,25 điểm).
+- Ba nguyên tắc: kiểm chứng thông tin; không nộp sản phẩm AI như bài của mình; ghi rõ khi có sử dụng AI; bảo vệ dữ liệu cá nhân (0,5 điểm).

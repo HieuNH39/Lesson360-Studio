@@ -7,6 +7,7 @@ CORE = ["js/config.js", "js/vendor/qrcode.js", "js/vendor/firebase/firebase-app-
         "js/data/sgk.js", "js/data/eduhistory.js", "js/core/curriculum.js", "js/core/pack.js", "js/core/room.js", "js/core/shell.js", "js/core/lich.js", "js/core/help.js", "js/core/auth.js", "js/core/library.js", "js/core/ppct.js",
         "js/data/heritage-sites.js", "js/activities/basic.js", "js/activities/game.js", "js/activities/interactive.js", "js/activities/group.js", "js/activities/explore.js", "js/activities/web.js", "js/activities/fun.js"]
 PACKS = sorted(os.path.relpath(p, root) for p in glob.glob(os.path.join(root, "packs/*.js")))
+NH = ["js/core/nh.js", "js/core/nhxuat.js", "js/core/nhai.js", "js/core/nhedit.js", "js/core/nhde.js"]
 STUDIO = ["js/core/architect.js", "js/core/images.js", "js/core/khbd.js", "js/core/pptx.js"]
 PAGES = {
     "index.html": ("Lesson 360° Studio – Xưởng AI kiến tạo bài học số từ giáo án", [], True, "js/pages/portal.js", ""),
@@ -26,6 +27,12 @@ PAGES = {
     "pdf.html": ("Chuyển Word sang PDF – Lesson 360°", ["js/core/word2pdf.js"], False, "js/pages/pdf.js", ""),
     "anhword.html": ("Chuyển ảnh, PDF sang Word – Lesson 360°", ["js/core/anhword.js"], False, "js/pages/anhword.js", ""),
     "checkdiem.html": ("Check điểm – điền và đối chiếu điểm – Lesson 360°", ["js/core/diem.js"], False, "js/pages/checkdiem.js", ""),
+    "nganhang.html": ("Ngân hàng câu hỏi (lớp 6–12) – Lesson 360°", NH, False, "js/pages/nganhang.js", ""),
+    "taode.html": ("Tạo đề kiểm tra từ ma trận – Lesson 360°", NH, False, "js/pages/taode.js", ""),
+    "khode.html": ("Kho đề – Lesson 360°", NH + ["js/core/tronde.js", "js/core/nhimport.js"], False, "js/pages/khode.js", ""),
+    "phieu.html": ("Phiếu bài tập, phiếu ôn tập – Lesson 360°", NH, False, "js/pages/phieu.js", ""),
+    "hoclieu.html": ("Thư viện học liệu – Lesson 360°", NH, False, "js/pages/hoclieu.js", ""),
+    "quantridl.html": ("Quản trị dữ liệu – Ngân hàng & đề – Lesson 360°", NH + ["js/core/tronde.js", "js/core/nhimport.js"], False, "js/pages/quantridl.js", ""),
     "lich.html": ("Lịch & ghi chú – Lesson 360°", [], False, "js/pages/lich.js", ""),
     "ghichep.html": ("Ghi chép cuộc họp – Lesson 360°", ["js/core/ghichep.js"], False, "js/pages/ghichep.js", ""),
     "bieumau.html": ("Kho biểu mẫu – Lesson 360°", [], False, "js/pages/bieumau.js", ""),

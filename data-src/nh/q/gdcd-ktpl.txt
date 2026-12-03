@@ -1,0 +1,410 @@
+# Giáo dục công dân 6–9 và Giáo dục kinh tế và pháp luật 10–12. Chủ đề lấy từ mục lục SGK bộ thống nhất.
+# Câu hỏi về pháp luật chỉ dùng các quy định ổn định; giáo viên cần đối chiếu văn bản pháp luật hiện hành trước khi dùng chính thức.
+
+@shard gdcd 6
+@sgk gdcd-6
+
+Q mcq NB b3
+Siêng năng là
+*A. sự cần cù, tự giác, miệt mài làm việc một cách thường xuyên, đều đặn.
+B. làm việc khi có người nhắc nhở.
+C. chỉ làm những việc mình thích.
+D. làm việc thật nhanh cho xong.
+
+Q mcq TH b4
+Hành vi nào sau đây thể hiện sự tôn trọng sự thật?
+A. Nói dối để bạn không buồn.
+*B. Thẳng thắn nhận lỗi khi mình làm sai.
+C. Che giấu khuyết điểm của bạn thân.
+D. Đổ lỗi cho người khác.
+
+Q mcq NB b8
+Việc làm nào sau đây thể hiện đức tính tiết kiệm?
+A. Mua nhiều đồ dùng học tập dù chưa cần.
+*B. Tắt điện, quạt khi ra khỏi phòng.
+C. Để vòi nước chảy khi không sử dụng.
+D. Vứt bỏ sách vở cũ còn dùng được.
+
+Q mcq NB b9
+Căn cứ để xác định công dân của một nước là
+*A. quốc tịch.
+B. nơi sinh sống.
+C. dân tộc.
+D. nghề nghiệp.
+
+Q mcq TH b12
+Hành vi nào sau đây vi phạm quyền trẻ em?
+A. Cha mẹ đưa con đi tiêm chủng đầy đủ.
+*B. Bắt trẻ em bỏ học để đi làm kiếm tiền.
+C. Nhà trường tổ chức hoạt động vui chơi cho học sinh.
+D. Địa phương làm giấy khai sinh cho trẻ.
+
+Q tf TH b7
+Về cách ứng phó với tình huống nguy hiểm, xét tính đúng – sai của mỗi nhận định sau:
+a) Khi phát hiện cháy, cần gọi ngay số điện thoại 114. |Đ
+b) Số điện thoại cấp cứu y tế là 115. |Đ
+c) Khi thấy người bị đuối nước, em nên lập tức nhảy xuống cứu dù không biết bơi. |S
+d) Số điện thoại gọi lực lượng công an khi cần giúp đỡ về an ninh, trật tự là 113. |Đ
+
+Q short NB b11
+Tổng đài điện thoại quốc gia bảo vệ trẻ em là số nào?
+DA: 111
+
+Q essay VD b5 d=1
+Hằng ngày, Nam đều nhờ mẹ soạn sách vở, gấp chăn màn giúp dù đã học lớp 6. Em có nhận xét gì về hành vi của Nam? Nếu là bạn của Nam, em sẽ khuyên bạn điều gì?
+HDC:
+- Nhận xét: Nam chưa có tính tự lập, còn ỷ lại vào mẹ (0,5 điểm).
+- Lời khuyên phù hợp: tự làm những việc vừa sức như soạn sách vở, gấp chăn màn; rèn thói quen tự lập từ việc nhỏ (0,5 điểm).
+
+@shard gdcd 7
+@sgk gdcd-7
+
+Q mcq NB b4
+Giữ chữ tín là
+*A. biết giữ lời hứa, coi trọng lòng tin của người khác đối với mình.
+B. chỉ giữ lời hứa với người lớn tuổi.
+C. hứa nhiều để được mọi người quý mến.
+D. luôn đồng ý với mọi yêu cầu của người khác.
+
+Q mcq TH b3
+Biểu hiện nào sau đây thể hiện học tập tự giác, tích cực?
+A. Chỉ học bài khi sắp kiểm tra.
+*B. Chủ động lập kế hoạch học tập và tự giác thực hiện.
+C. Chép bài giải của bạn để nộp cho kịp.
+D. Chỉ học những môn mình thích.
+
+Q mcq NB b5
+Di sản văn hoá bao gồm
+*A. di sản văn hoá vật thể và di sản văn hoá phi vật thể.
+B. chỉ các công trình kiến trúc cổ.
+C. chỉ các lễ hội truyền thống.
+D. chỉ các hiện vật trong bảo tàng.
+
+Q mcq TH b7
+Hành vi nào sau đây là bạo lực học đường?
+A. Góp ý thẳng thắn khi bạn mắc lỗi.
+*B. Lập nhóm để đe doạ, đánh bạn trong lớp.
+C. Tranh luận về bài học trong giờ thảo luận.
+D. Từ chối cho bạn chép bài kiểm tra.
+
+Q mcq NB b9
+Nhóm nào sau đây gồm các tệ nạn xã hội?
+*A. Cờ bạc, ma tuý, mại dâm.
+B. Đọc sách, chơi thể thao, du lịch.
+C. Làm từ thiện, hiến máu, trồng cây.
+D. Học thêm, ôn thi, làm bài tập.
+
+Q tf TH b8
+Về quản lí tiền, xét tính đúng – sai của mỗi nhận định sau:
+a) Chi tiêu hợp lí là chi cho những thứ cần thiết, phù hợp với khả năng. |Đ
+b) Nên tiêu hết số tiền có được để không phải lo cất giữ. |S
+c) Tiết kiệm tiền giúp chúng ta chủ động khi có việc cần. |Đ
+d) Ghi chép các khoản thu, chi là một cách quản lí tiền hiệu quả. |Đ
+
+Q match TH b5
+Ghép mỗi di sản với loại di sản tương ứng:
+- Vịnh Hạ Long => Di sản thiên nhiên thế giới
+- Khu trung tâm Hoàng thành Thăng Long => Di sản văn hoá vật thể
+- Dân ca Quan họ Bắc Ninh => Di sản văn hoá phi vật thể
+
+Q essay VD b6 d=1
+Nêu ba cách ứng phó tích cực khi em gặp căng thẳng trong học tập.
+HDC:
+- Nêu đúng mỗi cách được 0,25 điểm, tối đa 0,75 điểm (ví dụ: sắp xếp thời gian hợp lí; tập thể dục, nghỉ ngơi; chia sẻ với người tin cậy; suy nghĩ tích cực…).
+- Trình bày rõ ràng, có ví dụ cụ thể (0,25 điểm).
+
+@shard gdcd 8
+@sgk gdcd-8
+
+Q mcq NB b4
+Bảo vệ lẽ phải là
+*A. dám lên tiếng, hành động để ủng hộ điều đúng, phản đối điều sai.
+B. luôn đồng tình với ý kiến của số đông.
+C. im lặng để tránh mâu thuẫn.
+D. chỉ bảo vệ ý kiến của bản thân.
+
+Q mcq TH b3
+Hành vi nào sau đây thể hiện lao động cần cù, sáng tạo?
+A. Làm qua loa cho xong việc.
+*B. Tìm cách cải tiến để làm việc hiệu quả hơn.
+C. Chỉ làm khi được giao và được thưởng.
+D. Bắt chước nguyên cách làm cũ dù kém hiệu quả.
+
+Q mcq NB b2
+Việc làm nào sau đây thể hiện sự tôn trọng sự đa dạng của các dân tộc?
+*A. Tìm hiểu, tôn trọng phong tục, tập quán của các dân tộc khác.
+B. Chê bai trang phục truyền thống của dân tộc khác.
+C. Chỉ kết bạn với người cùng dân tộc.
+D. Bắt chước giọng nói của bạn dân tộc khác để trêu chọc.
+
+Q mcq NB b9
+Khi phát hiện một vật nghi là bom, mìn, vật liệu nổ chưa nổ, em nên
+A. mang về nhà để cất giữ.
+B. dùng vật cứng gõ thử.
+*C. không chạm vào, báo ngay cho người lớn hoặc cơ quan chức năng.
+D. đem bán cho cơ sở thu mua phế liệu.
+
+Q mcq TH b7
+Hành vi nào sau đây là bạo lực gia đình?
+A. Bố mẹ hướng dẫn con làm việc nhà.
+*B. Thường xuyên lăng mạ, xúc phạm danh dự người thân.
+C. Anh chị góp ý khi em mắc lỗi.
+D. Gia đình cùng nhau thảo luận kế hoạch chi tiêu.
+
+Q tf TH b10
+Về quyền và nghĩa vụ lao động của công dân, xét tính đúng – sai của mỗi nhận định sau:
+a) Lao động là quyền và nghĩa vụ của công dân. |Đ
+b) Pháp luật cấm sử dụng người chưa thành niên làm những công việc nặng nhọc, độc hại theo danh mục quy định. |Đ
+c) Người lao động không có quyền lựa chọn việc làm. |S
+d) Học sinh có thể tham gia những công việc lao động phù hợp với lứa tuổi. |Đ
+
+Q short VD b8
+Bạn An có 500 nghìn đồng và quyết định dành 20% để tiết kiệm. Số tiền tiết kiệm của An là bao nhiêu nghìn đồng?
+DA: 100
+
+Q essay VD b5 d=1
+Nêu ba việc làm cụ thể mà học sinh có thể thực hiện để bảo vệ môi trường và tài nguyên thiên nhiên ở trường học, địa phương.
+HDC:
+- Nêu đúng mỗi việc làm cụ thể, khả thi được 0,25 điểm, tối đa 0,75 điểm (phân loại rác, trồng và chăm sóc cây xanh, tiết kiệm điện nước, hạn chế đồ nhựa…).
+- Giải thích được ý nghĩa của các việc làm (0,25 điểm).
+
+@shard gdcd 9
+@sgk gdcd-9
+
+Q mcq NB b2
+Khoan dung là
+*A. rộng lòng tha thứ, tôn trọng và chấp nhận sự khác biệt của người khác.
+B. bỏ qua mọi sai phạm, không cần góp ý.
+C. luôn nhường nhịn để được việc cho mình.
+D. không quan tâm đến người khác.
+
+Q mcq TH b4
+Hành vi nào sau đây thể hiện sự khách quan, công bằng?
+A. Chấm điểm thi đua cao cho tổ có bạn thân.
+*B. Đánh giá bạn dựa trên kết quả và việc làm thực tế.
+C. Chỉ nghe ý kiến của một bên khi giải quyết mâu thuẫn.
+D. Bênh vực người thân dù người thân làm sai.
+
+Q mcq NB b6
+Việc làm nào sau đây giúp quản lí thời gian hiệu quả?
+*A. Lập thời gian biểu và sắp xếp công việc theo mức độ ưu tiên.
+B. Làm nhiều việc cùng lúc mà không có kế hoạch.
+C. Để đến sát hạn mới làm bài tập.
+D. Dành phần lớn thời gian lướt mạng xã hội.
+
+Q mcq NB b9
+Hành vi điều khiển xe máy vượt đèn đỏ là loại vi phạm pháp luật nào?
+A. Vi phạm hình sự
+*B. Vi phạm hành chính
+C. Vi phạm dân sự
+D. Vi phạm kỉ luật
+
+Q mcq TH b9
+Theo Bộ luật Hình sự hiện hành, người từ đủ bao nhiêu tuổi trở lên phải chịu trách nhiệm hình sự về mọi tội phạm, trừ những tội phạm mà luật có quy định khác?
+A. Đủ 14 tuổi
+*B. Đủ 16 tuổi
+C. Đủ 18 tuổi
+D. Đủ 21 tuổi
+
+Q tf TH b10
+Về quyền tự do kinh doanh và nghĩa vụ nộp thuế, xét tính đúng – sai của mỗi nhận định sau:
+a) Công dân có quyền tự do kinh doanh những ngành, nghề mà pháp luật không cấm. |Đ
+b) Người kinh doanh phải nộp thuế theo quy định của pháp luật. |Đ
+c) Tiền thuế được dùng cho chi tiêu cá nhân của người thu thuế. |S
+d) Trốn thuế là hành vi vi phạm pháp luật. |Đ
+
+Q short NB b9
+Trách nhiệm pháp lí gồm mấy loại (hình sự, hành chính, dân sự, kỉ luật)? Ghi số.
+DA: 4
+
+Q essay VD b8 d=1
+Thế nào là tiêu dùng thông minh? Nêu ba việc em có thể làm để trở thành người tiêu dùng thông minh.
+HDC:
+- Nêu đúng khái niệm: biết lựa chọn, mua sắm, sử dụng hàng hoá, dịch vụ hợp lí, an toàn, tiết kiệm, phù hợp nhu cầu và khả năng (0,5 điểm).
+- Nêu được ba việc làm cụ thể (lập danh sách cần mua, so sánh giá và chất lượng, kiểm tra nguồn gốc, tỉnh táo trước quảng cáo…) (0,5 điểm).
+
+@shard gdktpl 10
+@sgk ktpl-10 cdktpl-10
+
+Q mcq NB c1
+Trong các hoạt động kinh tế, hoạt động nào đóng vai trò cơ bản nhất, quyết định các hoạt động khác?
+*A. Hoạt động sản xuất
+B. Hoạt động phân phối
+C. Hoạt động trao đổi
+D. Hoạt động tiêu dùng
+
+Q mcq NB c2
+Chức năng nào sau đây không phải là chức năng của thị trường?
+A. Chức năng thừa nhận
+B. Chức năng thông tin
+C. Chức năng điều tiết, kích thích hoặc hạn chế sản xuất và tiêu dùng
+*D. Chức năng trực tiếp sản xuất ra hàng hoá
+
+Q mcq TH c3
+Thuế thu nhập cá nhân thuộc loại thuế nào?
+*A. Thuế trực thu
+B. Thuế gián thu
+C. Thuế xuất khẩu
+D. Thuế tiêu thụ đặc biệt
+
+Q mcq NB c5
+Đặc điểm nào sau đây là đặc điểm của tín dụng?
+*A. Dựa trên sự tin tưởng, có tính tạm thời và phải hoàn trả cả gốc lẫn lãi.
+B. Người vay không phải hoàn trả.
+C. Không cần thời hạn hoàn trả.
+D. Chỉ ngân hàng nhà nước mới được cho vay.
+
+Q mcq NB c8
+Hiến pháp là
+*A. luật cơ bản của Nhà nước, có hiệu lực pháp lí cao nhất.
+B. văn bản do Chính phủ ban hành.
+C. văn bản có hiệu lực thấp hơn luật.
+D. văn bản chỉ quy định về kinh tế.
+
+Q mcq TH c9
+Cơ quan đại biểu cao nhất của Nhân dân, cơ quan quyền lực nhà nước cao nhất của nước Cộng hoà xã hội chủ nghĩa Việt Nam là
+*A. Quốc hội.
+B. Chính phủ.
+C. Toà án nhân dân tối cao.
+D. Viện kiểm sát nhân dân tối cao.
+
+Q tf TH c6
+Về lập kế hoạch tài chính cá nhân, xét tính đúng – sai của mỗi nhận định sau:
+a) Xác định mục tiêu tài chính là một bước quan trọng khi lập kế hoạch. |Đ
+b) Chi tiêu vượt quá thu nhập không ảnh hưởng gì đến tài chính cá nhân. |S
+c) Nên dành một phần thu nhập để tiết kiệm. |Đ
+d) Kế hoạch tài chính cần được điều chỉnh khi hoàn cảnh thay đổi. |Đ
+
+Q short VD c5
+Một người vay 10 triệu đồng với lãi suất 8%/năm (tính lãi đơn). Sau 1 năm, người đó phải trả tổng cộng bao nhiêu triệu đồng cả gốc và lãi?
+DA: 10,8
+
+Q essay VD c4 d=1
+So sánh mô hình hộ sản xuất kinh doanh và mô hình hợp tác xã về chủ sở hữu và quy mô hoạt động.
+HDC:
+- Hộ sản xuất kinh doanh: do một cá nhân hoặc các thành viên hộ gia đình làm chủ, quy mô nhỏ (0,5 điểm).
+- Hợp tác xã: do ít nhất một số thành viên tự nguyện thành lập, hợp tác tương trợ, quản lí dân chủ, quy mô thường lớn hơn hộ kinh doanh (0,5 điểm).
+
+@shard gdktpl 11
+@sgk ktpl-11 cdktpl-11
+
+Q mcq NB c1
+Theo quy luật cung – cầu, khi giá cả của một hàng hoá tăng lên (các yếu tố khác không đổi) thì lượng cầu về hàng hoá đó thường
+A. tăng lên.
+*B. giảm xuống.
+C. không thay đổi.
+D. tăng gấp đôi.
+
+Q mcq TH c1
+Hành vi nào sau đây là cạnh tranh lành mạnh?
+*A. Doanh nghiệp cải tiến công nghệ để hạ giá thành, nâng cao chất lượng sản phẩm.
+B. Tung tin sai sự thật về sản phẩm của đối thủ.
+C. Làm hàng giả nhãn hiệu của doanh nghiệp khác.
+D. Bán phá giá để loại bỏ đối thủ một cách bất hợp pháp.
+
+Q mcq NB c2
+Lạm phát là
+*A. tình trạng mức giá chung của nền kinh tế tăng lên liên tục trong một thời gian nhất định.
+B. tình trạng giá một vài mặt hàng tăng trong một ngày.
+C. tình trạng người lao động không có việc làm.
+D. tình trạng hàng hoá dư thừa.
+
+Q mcq NB c2
+Người lao động tự ý bỏ việc để tìm công việc khác phù hợp hơn thuộc loại thất nghiệp nào?
+*A. Thất nghiệp tự nguyện
+B. Thất nghiệp không tự nguyện
+C. Thất nghiệp chu kì
+D. Thất nghiệp cơ cấu
+
+Q mcq NB c7
+Công dân bình đẳng trước pháp luật có nghĩa là
+*A. mọi công dân đều bình đẳng về quyền, nghĩa vụ và trách nhiệm pháp lí.
+B. mọi công dân đều có thu nhập như nhau.
+C. mọi công dân đều làm cùng một nghề.
+D. chỉ người có chức vụ mới được hưởng quyền.
+
+Q mcq TH c9
+Biểu hiện nào sau đây đúng với quyền bất khả xâm phạm về chỗ ở của công dân?
+*A. Không ai được tự ý vào chỗ ở của người khác nếu không được người đó đồng ý, trừ trường hợp pháp luật cho phép.
+B. Công an được tự ý khám nhà bất kì lúc nào.
+C. Chủ nhà trọ được tự ý vào phòng người thuê khi vắng mặt.
+D. Hàng xóm được vào nhà nhau mà không cần hỏi.
+
+Q tf TH c8
+Về quyền bầu cử và ứng cử của công dân, xét tính đúng – sai của mỗi nhận định sau:
+a) Công dân đủ 18 tuổi trở lên có quyền bầu cử. |Đ
+b) Công dân đủ 21 tuổi trở lên có quyền ứng cử vào Quốc hội, Hội đồng nhân dân. |Đ
+c) Bầu cử được tiến hành theo nguyên tắc phổ thông, bình đẳng, trực tiếp và bỏ phiếu kín. |Đ
+d) Cử tri có thể nhờ người khác bỏ phiếu thay theo ý của người được nhờ. |S
+
+Q short TH c2
+Lạm phát vừa phải là lạm phát ở mức một con số, tức dưới bao nhiêu phần trăm mỗi năm? (chỉ ghi số)
+DA: 10
+
+Q essay VD c5 d=1 tl2=tinh-huong
+Cơ sở sản xuất bánh kẹo K đã sử dụng phẩm màu không rõ nguồn gốc để giảm chi phí. Em hãy nhận xét hành vi của cơ sở K dưới góc độ đạo đức kinh doanh và nêu hậu quả có thể xảy ra.
+HDC:
+- Nhận xét: vi phạm đạo đức kinh doanh (thiếu trung thực, thiếu trách nhiệm với người tiêu dùng), vi phạm pháp luật về an toàn thực phẩm (0,5 điểm).
+- Hậu quả: ảnh hưởng sức khoẻ người tiêu dùng, mất uy tín, bị xử phạt, có thể phải ngừng hoạt động (0,5 điểm).
+
+@shard gdktpl 12
+@sgk ktpl-12 cdktpl-12
+
+Q mcq NB c1
+Tăng trưởng kinh tế là
+*A. sự gia tăng về quy mô sản lượng của nền kinh tế trong một thời kì nhất định so với thời kì gốc.
+B. sự thay đổi cơ cấu dân số.
+C. sự gia tăng số lượng doanh nghiệp.
+D. sự tăng giá hàng hoá trên thị trường.
+
+Q mcq TH c1
+Chỉ tiêu nào thường được dùng để đánh giá sự phát triển con người?
+A. GDP
+B. GNI
+*C. HDI
+D. CPI
+
+Q mcq NB c2
+Việt Nam chính thức trở thành thành viên của Tổ chức Thương mại thế giới (WTO) vào năm nào?
+A. 1995
+B. 2000
+*C. 2007
+D. 2015
+
+Q mcq NB c3
+Bảo hiểm xã hội gồm những loại nào?
+*A. Bảo hiểm xã hội bắt buộc và bảo hiểm xã hội tự nguyện.
+B. Bảo hiểm nhân thọ và bảo hiểm tài sản.
+C. Bảo hiểm y tế và bảo hiểm xe cơ giới.
+D. Bảo hiểm thương mại và bảo hiểm du lịch.
+
+Q mcq TH c7
+Biểu hiện nào sau đây thể hiện công dân thực hiện nghĩa vụ nộp thuế?
+*A. Hộ kinh doanh kê khai và nộp thuế đầy đủ, đúng hạn.
+B. Cửa hàng không xuất hoá đơn để tránh thuế.
+C. Doanh nghiệp khai thấp doanh thu.
+D. Người bán hàng trực tuyến không đăng kí kinh doanh dù đủ điều kiện phải đăng kí.
+
+Q mcq NB c9
+Nguyên tắc nào sau đây là nguyên tắc cơ bản của luật quốc tế?
+*A. Tôn trọng chủ quyền quốc gia, không can thiệp vào công việc nội bộ của nhau.
+B. Nước lớn được quyết định công việc của nước nhỏ.
+C. Được dùng vũ lực để giải quyết tranh chấp.
+D. Không cần tuân thủ các điều ước đã kí kết.
+
+Q tf TH c6
+Về quản lí thu, chi trong gia đình, xét tính đúng – sai của mỗi nhận định sau:
+a) Thu nhập của gia đình có thể đến từ tiền lương, hoạt động kinh doanh, sản xuất… |Đ
+b) Các khoản chi của gia đình gồm chi thiết yếu và chi không thiết yếu. |Đ
+c) Quản lí thu, chi chỉ là việc của bố mẹ, con cái không cần tham gia. |S
+d) Lập kế hoạch thu, chi giúp gia đình chủ động về tài chính. |Đ
+
+Q short VD c1
+Quy mô GDP của một quốc gia (số liệu giả định) năm 2024 là 400 tỉ USD, năm 2025 là 420 tỉ USD. Tốc độ tăng trưởng GDP năm 2025 so với năm 2024 là bao nhiêu phần trăm?
+DA: 5
+
+Q essay VD c5 d=1
+Trách nhiệm xã hội của doanh nghiệp là gì? Nêu ba biểu hiện của doanh nghiệp thực hiện tốt trách nhiệm xã hội.
+HDC:
+- Khái niệm: doanh nghiệp tự nguyện thực hiện các nghĩa vụ kinh tế, pháp lí, đạo đức, nhân văn, góp phần vào sự phát triển bền vững của xã hội (0,5 điểm).
+- Ba biểu hiện: bảo vệ môi trường, đảm bảo quyền lợi người lao động, sản phẩm an toàn cho người tiêu dùng, tham gia hoạt động từ thiện… (0,5 điểm).

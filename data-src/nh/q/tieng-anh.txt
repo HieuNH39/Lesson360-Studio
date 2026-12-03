@@ -1,0 +1,493 @@
+# Tiếng Anh 6–12 – chủ đề theo Chương trình GDPT 2018; tên đơn vị bài học tham khảo bộ sách Global Success (Kết nối tri thức).
+# Bài đọc do AI (Claude) soạn mới để luyện kĩ năng.
+
+@shard tieng-anh 6
+@cd c1 | Unit 1. My new school | 1
+@cd c2 | Unit 2. My house | 1
+@cd c3 | Unit 3. My friends | 1
+@cd c4 | Unit 4. My neighbourhood | 1
+@cd c5 | Unit 5. Natural wonders of Viet Nam | 1
+@cd c6 | Unit 6. Our Tet holiday | 1
+@cd c7 | Unit 7. Television | 2
+@cd c8 | Unit 8. Sports and games | 2
+@cd c9 | Unit 9. Cities of the world | 2
+@cd c10 | Unit 10. Our houses in the future | 2
+@cd c11 | Unit 11. Our greener world | 2
+@cd c12 | Unit 12. Robots | 2
+
+@tl t1 | doc-hieu | Reading: “My neighbourhood” (AI-written passage)
+My name is Lan. I live in a quiet neighbourhood in Bac Giang. There is a small park near my house, and every morning old people do exercise there. Opposite the park, there is a bakery that sells delicious bread. My school is about one kilometre from my house, so I usually cycle to school with my friends. I like my neighbourhood because the people are friendly, but I wish there were a library nearby.
+@end
+
+Q mcq NB c1
+Choose the best answer: We ___ English on Mondays and Wednesdays.
+*A. have
+B. has
+C. having
+D. are have
+
+Q mcq NB c2
+Choose the best answer: There ___ four bedrooms in my house.
+A. is
+*B. are
+C. be
+D. am
+
+Q mcq TH c3
+Choose the best answer: My best friend is very ___. She always helps other people.
+*A. kind
+B. lazy
+C. shy
+D. boring
+
+Q mcq NB c4
+Choose the best answer: The city is ___ than the countryside.
+*A. noisier
+B. more noisy
+C. noisiest
+D. noisy
+
+Q mcq TH c5
+Choose the best answer: You ___ bring a map when you go to Phong Nha Cave. It is very big.
+*A. should
+B. shouldn't
+C. mustn't
+D. can't
+
+Q tf TH c4 tl=t1
+Read the passage and decide whether each statement is True (Đ) or False (S):
+a) Lan lives in a noisy neighbourhood. |S
+b) Old people do exercise in the park every morning. |Đ
+c) Lan usually goes to school by bike. |Đ
+d) There is a library near Lan's house. |S
+
+Q fill NB c9
+Fill in the blank with ONE word: Tokyo is the capital ___ Japan.
+DA: of
+
+Q essay VD c11 d=1
+Write a paragraph (60–80 words) about three things you can do to make your school greener.
+HDC:
+- Content: presents three relevant actions (e.g. planting trees, reusing paper, saving electricity) with short explanations (0,5 điểm).
+- Organisation: topic sentence, supporting ideas, concluding sentence (0,25 điểm).
+- Language: correct grammar, vocabulary and spelling suitable for grade 6 (0,25 điểm).
+
+@shard tieng-anh 7
+@cd c1 | Unit 1. Hobbies | 1
+@cd c2 | Unit 2. Healthy living | 1
+@cd c3 | Unit 3. Community service | 1
+@cd c4 | Unit 4. Music and arts | 1
+@cd c5 | Unit 5. Food and drink | 1
+@cd c6 | Unit 6. A visit to a school | 1
+@cd c7 | Unit 7. Traffic | 2
+@cd c8 | Unit 8. Films | 2
+@cd c9 | Unit 9. Festivals around the world | 2
+@cd c10 | Unit 10. Energy sources | 2
+@cd c11 | Unit 11. Travelling in the future | 2
+@cd c12 | Unit 12. English-speaking countries | 2
+
+@tl t1 | doc-hieu | Reading: “The Lantern Festival” (AI-written passage)
+Every year, my family visits Hoi An to enjoy the Lantern Festival. On the night of the full moon, people turn off the electric lights and hang colourful lanterns along the streets. Many visitors float small paper lanterns on the Hoai River and make a wish. There are also traditional games and folk music performances. Last year, my younger brother won a prize in a folk game. It was a wonderful night and we took a lot of photos.
+@end
+
+Q mcq NB c1
+Choose the best answer: My brother likes ___ models in his free time.
+*A. making
+B. make
+C. made
+D. to making
+
+Q mcq TH c2
+Choose the best answer: You should eat more vegetables ___ you want to stay healthy.
+*A. if
+B. but
+C. so
+D. or
+
+Q mcq NB c3
+Choose the best answer: Last summer, we ___ trees in our neighbourhood.
+A. plant
+*B. planted
+C. are planting
+D. plants
+
+Q mcq TH c7
+Choose the best answer: It is about 2 kilometres ___ my house to school.
+*A. from
+B. at
+C. on
+D. in
+
+Q mcq NB c8
+Choose the best answer: ___ the film was long, we enjoyed it a lot.
+*A. Although
+B. Because
+C. So
+D. But
+
+Q tf TH c9 tl=t1
+Read the passage and decide whether each statement is True (Đ) or False (S):
+a) The Lantern Festival takes place on the night of the full moon. |Đ
+b) People turn on more electric lights during the festival. |S
+c) Visitors float paper lanterns on the river and make a wish. |Đ
+d) The writer's brother lost all the folk games. |S
+
+Q fill TH c10
+Fill in the blank with ONE word: Solar energy is a ___ energy source because it will not run out.
+DA: renewable
+
+Q essay VD c12 d=1
+Write a paragraph (70–90 words) about an English-speaking country you would like to visit and explain why.
+HDC:
+- Content: names the country and gives at least two reasons (0,5 điểm).
+- Organisation: clear and logical (0,25 điểm).
+- Language: accurate grammar, vocabulary and spelling (0,25 điểm).
+
+@shard tieng-anh 8
+@cd c1 | Unit 1. Leisure time | 1
+@cd c2 | Unit 2. Life in the countryside | 1
+@cd c3 | Unit 3. Teenagers | 1
+@cd c4 | Unit 4. Ethnic groups of Viet Nam | 1
+@cd c5 | Unit 5. Our customs and traditions | 1
+@cd c6 | Unit 6. Lifestyles | 1
+@cd c7 | Unit 7. Environmental protection | 2
+@cd c8 | Unit 8. Shopping | 2
+@cd c9 | Unit 9. Natural disasters | 2
+@cd c10 | Unit 10. Communication in the future | 2
+@cd c11 | Unit 11. Science and technology | 2
+@cd c12 | Unit 12. Life on other planets | 2
+
+@tl t1 | doc-hieu | Reading: “Is there life on Mars?” (AI-written passage)
+For many years, scientists have wondered whether there is life on Mars. Mars is smaller than the Earth and much colder. Its atmosphere is very thin, so people cannot breathe there without special equipment. However, scientists have found signs that water once existed on Mars. Robots have been sent to explore its surface and collect rock samples. Some people believe that humans may live on Mars in the future, but there are still many problems to solve.
+@end
+
+Q mcq NB c1
+Choose the best answer: I enjoy ___ to music in my free time.
+A. listen
+*B. listening
+C. to listening
+D. listened
+
+Q mcq TH c2
+Choose the best answer: People in the countryside often live ___ than people in the city.
+A. more peaceful
+*B. more peacefully
+C. peacefuller
+D. most peacefully
+
+Q mcq TH c7
+Choose the best answer: If we ___ water, we will help protect the environment.
+*A. save
+B. saved
+C. will save
+D. saving
+
+Q mcq NB c9
+Choose the best answer: Many houses ___ by the flood last year.
+A. destroyed
+*B. were destroyed
+C. are destroyed
+D. was destroyed
+
+Q mcq NB c8
+Choose the best answer: A ___ is a large building or area with many shops.
+*A. shopping centre
+B. bakery
+C. library
+D. stadium
+
+Q tf TH c12 tl=t1
+Read the passage and decide whether each statement is True (Đ) or False (S):
+a) Mars is bigger than the Earth. |S
+b) The atmosphere on Mars is very thin. |Đ
+c) Scientists have found signs that water once existed on Mars. |Đ
+d) Humans are already living on Mars. |S
+
+Q fill TH c11
+Put the verb in brackets into the correct form (reported speech): She said that she ___ (be) tired.
+DA: was
+
+Q essay VD c3 d=1
+Write a paragraph (80–100 words) about one kind of pressure that teenagers often face and suggest ways to deal with it.
+HDC:
+- Content: identifies a pressure (study, peer, parents' expectations…) and gives at least two solutions (0,5 điểm).
+- Organisation: topic sentence, supporting details, conclusion (0,25 điểm).
+- Language: grammar, vocabulary, spelling (0,25 điểm).
+
+@shard tieng-anh 9
+@cd c1 | Unit 1. Local community | 1
+@cd c2 | Unit 2. City life | 1
+@cd c3 | Unit 3. Healthy living for teens | 1
+@cd c4 | Unit 4. Remembering the past | 1
+@cd c5 | Unit 5. Our experiences | 1
+@cd c6 | Unit 6. Vietnamese lifestyle: then and now | 1
+@cd c7 | Unit 7. Natural wonders of the world | 2
+@cd c8 | Unit 8. Tourism | 2
+@cd c9 | Unit 9. World Englishes | 2
+@cd c10 | Unit 10. Planet Earth | 2
+@cd c11 | Unit 11. Electronic devices | 2
+@cd c12 | Unit 12. Career choices | 2
+
+@tl t1 | doc-hieu | Reading: “Responsible tourism” (AI-written passage)
+Tourism brings many benefits to local communities. It creates jobs and helps people sell their handicrafts. However, too many tourists can cause problems such as rubbish, noise and damage to historic sites. Responsible tourists respect local customs, use public transport when possible and do not leave litter behind. They also choose to buy products made by local people. In this way, tourism can help protect the environment and preserve local culture for future generations.
+@end
+
+Q mcq NB c5
+Choose the best answer: I ___ never ___ to Ha Long Bay.
+*A. have / been
+B. has / been
+C. did / go
+D. was / gone
+
+Q mcq TH c4
+Choose the best answer: When we were small, we used to ___ kites in the fields.
+*A. fly
+B. flying
+C. flew
+D. flies
+
+Q mcq NB c2
+Choose the best answer: The city is ___ crowded that it is hard to find a parking space.
+*A. so
+B. such
+C. too
+D. enough
+
+Q mcq TH c9
+Choose the best answer: English is a language ___ is spoken in many countries.
+*A. which
+B. who
+C. whom
+D. whose
+
+Q mcq NB c12
+Choose the best answer: I want to become a doctor ___ I can help sick people.
+*A. so that
+B. although
+C. because of
+D. in spite of
+
+Q tf TH c8 tl=t1
+Read the passage and decide whether each statement is True (Đ) or False (S):
+a) Tourism can create jobs for local people. |Đ
+b) Too many tourists never cause any problems. |S
+c) Responsible tourists respect local customs. |Đ
+d) Responsible tourists prefer imported products to local handicrafts. |S
+
+Q fill TH c11
+Put the verb in brackets into the correct form: If I ___ (have) a laptop, I would use it for online courses.
+DA: had
+
+Q essay VD c3 d=2
+Write a paragraph (100–120 words) giving advice on how teenagers can live a healthy life.
+HDC:
+- Content: at least three pieces of advice (diet, exercise, sleep, screen time…) with explanations (1,0 điểm).
+- Organisation: coherent, uses linking words (0,5 điểm).
+- Language: grammar, vocabulary, spelling (0,5 điểm).
+
+@shard tieng-anh 10
+@cd c1 | Unit 1. Family life | 1
+@cd c2 | Unit 2. Humans and the environment | 1
+@cd c3 | Unit 3. Music | 1
+@cd c4 | Unit 4. For a better community | 1
+@cd c5 | Unit 5. Inventions | 1
+@cd c6 | Unit 6. Gender equality | 2
+@cd c7 | Unit 7. Viet Nam and international organisations | 2
+@cd c8 | Unit 8. New ways to learn | 2
+@cd c9 | Unit 9. Protecting the environment | 2
+@cd c10 | Unit 10. Ecotourism | 2
+
+@tl t1 | doc-hieu | Reading: “Ecotourism in Cuc Phuong” (AI-written passage)
+Cuc Phuong National Park is a popular destination for ecotourists. Visitors can walk through the forest, learn about rare plants and animals, and visit a centre that rescues endangered primates. Local guides explain the importance of protecting wildlife and ask tourists to follow simple rules: stay on the paths, do not feed the animals and take all rubbish home. Part of the money from ticket sales is used for conservation projects and to support local communities.
+@end
+
+Q mcq NB c1
+Choose the best answer: In my family, my father usually ___ the heavy lifting.
+*A. does
+B. makes
+C. takes
+D. gets
+
+Q mcq TH c2
+Choose the best answer: We can ___ our carbon footprint by cycling to school.
+*A. reduce
+B. increase
+C. produce
+D. raise
+
+Q mcq NB c5
+Choose the best answer: In my opinion, the Internet is the ___ invention of the 20th century.
+A. importanter
+B. more important
+*C. most important
+D. importantest
+
+Q mcq TH c6
+Choose the best answer: Women and men should ___ equal opportunities in education.
+A. give
+*B. be given
+C. giving
+D. be giving
+
+Q mcq NB c7
+Choose the best answer: Viet Nam became a member of the United Nations in ___.
+A. 1967
+*B. 1977
+C. 1995
+D. 2007
+
+Q tf TH c10 tl=t1
+Read the passage and decide whether each statement is True (Đ) or False (S):
+a) Visitors to Cuc Phuong can learn about rare plants and animals. |Đ
+b) Tourists are encouraged to feed the animals. |S
+c) Tourists should take their rubbish home. |Đ
+d) None of the ticket money is used for conservation. |S
+
+Q fill TH c8
+Fill in the blank with ONE relative pronoun: Online learning, ___ is becoming more popular, offers students more flexibility.
+DA: which
+
+Q essay VD c4 d=2
+Write a paragraph (about 150 words) about the benefits of doing volunteer work for students.
+HDC:
+- Content: at least three benefits (skills, experience, helping the community, personal growth…) with examples (1,0 điểm).
+- Organisation: topic sentence, supporting ideas, conclusion, linking words (0,5 điểm).
+- Language: range and accuracy of grammar and vocabulary (0,5 điểm).
+
+@shard tieng-anh 11
+@cd c1 | Unit 1. A long and healthy life | 1
+@cd c2 | Unit 2. The generation gap | 1
+@cd c3 | Unit 3. Cities of the future | 1
+@cd c4 | Unit 4. ASEAN and Viet Nam | 1
+@cd c5 | Unit 5. Global warming | 1
+@cd c6 | Unit 6. Preserving our heritage | 2
+@cd c7 | Unit 7. Education options for school-leavers | 2
+@cd c8 | Unit 8. Becoming independent | 2
+@cd c9 | Unit 9. Social issues | 2
+@cd c10 | Unit 10. The ecosystem | 2
+
+@tl t1 | doc-hieu | Reading: “Wetlands” (AI-written passage)
+Wetlands are areas where water covers the soil for all or part of the year. They are home to many species of birds, fish and plants. Wetlands also act like natural sponges: they absorb rainwater and reduce the risk of floods. In addition, they clean water by trapping pollutants. Unfortunately, many wetlands have been destroyed to build houses and farms. Protecting wetlands is therefore important for both wildlife and people.
+@end
+
+Q mcq NB c1
+Choose the best answer: You should do exercise regularly to ___ fit.
+*A. keep
+B. make
+C. do
+D. take
+
+Q mcq TH c2
+Choose the best answer: In many extended families, children ___ follow their parents' rules.
+*A. have to
+B. has to
+C. having to
+D. to have
+
+Q mcq NB c4
+Choose the best answer: Viet Nam became a member of ASEAN in ___.
+A. 1967
+B. 1984
+*C. 1995
+D. 1999
+
+Q mcq TH c5
+Choose the best answer: ___ fossil fuels releases a lot of greenhouse gases into the atmosphere.
+*A. Burning
+B. Burn
+C. Burnt
+D. To burning
+
+Q mcq NB c6
+Choose the best answer: The Complex of Hue Monuments was recognised as a World Heritage Site by ___.
+A. WHO
+*B. UNESCO
+C. UNICEF
+D. WTO
+
+Q tf TH c10 tl=t1
+Read the passage and decide whether each statement is True (Đ) or False (S):
+a) Wetlands are always dry. |S
+b) Wetlands help reduce the risk of floods. |Đ
+c) Wetlands can trap pollutants and clean water. |Đ
+d) No wetlands have been destroyed. |S
+
+Q fill TH c8
+Put the verb in brackets into the correct form: It is important for teenagers ___ (learn) life skills.
+DA: to learn
+
+Q essay VD c9 d=2
+Write a paragraph (about 150 words) about bullying at school: its effects and solutions.
+HDC:
+- Content: effects on victims and solutions from students, teachers and parents (1,0 điểm).
+- Organisation: logical development, cohesive devices (0,5 điểm).
+- Language: grammar, vocabulary, spelling (0,5 điểm).
+
+@shard tieng-anh 12
+@cd c1 | Unit 1. Life stories we admire | 1
+@cd c2 | Unit 2. A multicultural world | 1
+@cd c3 | Unit 3. Green living | 1
+@cd c4 | Unit 4. Urbanisation | 1
+@cd c5 | Unit 5. The world of work | 1
+@cd c6 | Unit 6. Artificial intelligence | 2
+@cd c7 | Unit 7. The world of mass media | 2
+@cd c8 | Unit 8. Wildlife conservation | 2
+@cd c9 | Unit 9. Career paths | 2
+@cd c10 | Unit 10. Lifelong learning | 2
+
+@tl t1 | doc-hieu | Reading: “Learning never stops” (AI-written passage)
+In today's fast-changing world, learning does not end when we leave school. New technologies appear every year, and many jobs require skills that did not exist ten years ago. Lifelong learners keep updating their knowledge by taking online courses, reading and attending workshops. They are often more adaptable and confident. Moreover, learning new things, such as a language or a musical instrument, can keep our brains healthy as we get older.
+@end
+
+Q mcq NB c1
+Choose the best answer: While she ___ in Paris, she met her future husband.
+A. studied
+*B. was studying
+C. has studied
+D. studies
+
+Q mcq TH c3
+Choose the best answer: We should ___ plastic bags and use cloth bags instead.
+*A. avoid
+B. produce
+C. collect
+D. throw
+
+Q mcq NB c4
+Choose the best answer: Urbanisation has led ___ overcrowding in many big cities.
+*A. to
+B. on
+C. at
+D. for
+
+Q mcq TH c6
+Choose the best answer: Artificial intelligence, ___ can learn from data, is changing many industries.
+*A. which
+B. who
+C. what
+D. that
+
+Q mcq NB c8
+Choose the best answer: Many species of animals are in danger of ___.
+*A. extinction
+B. extinct
+C. extinguish
+D. existing
+
+Q tf TH c10 tl=t1
+Read the passage and decide whether each statement is True (Đ) or False (S):
+a) According to the passage, learning ends when we leave school. |S
+b) Many jobs now require skills that did not exist ten years ago. |Đ
+c) Lifelong learners update their knowledge in different ways. |Đ
+d) Learning new things is bad for our brains as we get older. |S
+
+Q fill TH c10
+Fill in the blank with ONE word: Not only ___ she speak English, but she also speaks French.
+DA: does
+
+Q essay VD c9 d=2
+Write a paragraph (about 150 words) about the career you would like to pursue and explain why.
+HDC:
+- Content: names the career, gives reasons (interests, abilities, opportunities) and plans to achieve it (1,0 điểm).
+- Organisation: coherent, logical, uses linking words (0,5 điểm).
+- Language: range and accuracy of grammar and vocabulary (0,5 điểm).

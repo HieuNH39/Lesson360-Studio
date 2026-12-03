@@ -1,0 +1,407 @@
+# Lịch sử 6–9 (phân môn Lịch sử của môn Lịch sử và Địa lí) và Lịch sử 11, 12.
+# Chủ đề: THCS lấy từ dữ liệu EduHistory (js/data/eduhistory.js), THPT lấy từ mục lục SGK bộ thống nhất.
+
+@shard lich-su 6
+@edu 6
+
+Q mcq NB c1/b2
+Tư liệu nào sau đây là tư liệu hiện vật?
+A. Truyền thuyết “Thánh Gióng”
+*B. Trống đồng Ngọc Lũ
+C. Sách “Đại Việt sử kí toàn thư”
+D. Câu ca dao về Hai Bà Trưng
+
+Q mcq NB c1/b3
+Âm lịch được tính dựa theo chu kì chuyển động của
+*A. Mặt Trăng quanh Trái Đất.
+B. Trái Đất quanh Mặt Trời.
+C. Trái Đất tự quay quanh trục.
+D. Mặt Trời quanh Trái Đất.
+
+Q mcq NB c2
+Kim loại đầu tiên được con người phát hiện và sử dụng để chế tạo công cụ là
+*A. đồng đỏ.
+B. sắt.
+C. đồng thau.
+D. nhôm.
+
+Q mcq NB c3
+Nhà nước Ai Cập cổ đại hình thành trên lưu vực con sông nào?
+A. Sông Hằng
+B. Sông Hoàng Hà
+*C. Sông Nin
+D. Sông Ti-grơ
+
+Q mcq TH c3
+Năm 221 TCN, ai là người thống nhất Trung Quốc, lập ra nhà Tần?
+A. Lưu Bang
+*B. Tần Thuỷ Hoàng
+C. Khổng Tử
+D. Hán Vũ Đế
+
+Q match TH c3
+Ghép mỗi nền văn minh cổ đại với một công trình tiêu biểu của nền văn minh đó:
+- Ai Cập => Kim tự tháp
+- Lưỡng Hà => Vườn treo Ba-bi-lon
+- Hy Lạp => Đền Pác-tê-nông
+- La Mã => Đấu trường Cô-li-dê
+
+Q mcq NB c5
+Kinh đô của nhà nước Văn Lang đặt ở đâu?
+A. Cổ Loa
+*B. Phong Châu
+C. Hoa Lư
+D. Thăng Long
+
+Q tf TH c5
+Về các cuộc đấu tranh giành độc lập thời Bắc thuộc, xét tính đúng – sai của mỗi nhận định sau:
+a) Khởi nghĩa Hai Bà Trưng nổ ra vào năm 40. |Đ
+b) Lý Bí lãnh đạo khởi nghĩa thắng lợi và lập ra nước Vạn Xuân. |Đ
+c) Năm 938, Ngô Quyền đánh tan quân Nam Hán trên sông Bạch Đằng. |Đ
+d) Khúc Thừa Dụ là người lãnh đạo khởi nghĩa Bà Triệu. |S
+
+Q essay VD c5 d=1
+Nêu ý nghĩa lịch sử của chiến thắng Bạch Đằng năm 938.
+HDC:
+- Chấm dứt hơn một nghìn năm Bắc thuộc (0,25 điểm).
+- Mở ra thời kì độc lập, tự chủ lâu dài của dân tộc (0,25 điểm).
+- Thể hiện ý chí quật cường và nghệ thuật quân sự độc đáo: lợi dụng thuỷ triều, cắm cọc trên sông (0,5 điểm).
+
+@shard lich-su 7
+@edu 7
+
+Q mcq NB c1
+Phong trào Văn hoá Phục hưng khởi đầu ở quốc gia nào?
+A. Anh
+B. Pháp
+*C. I-ta-li-a
+D. Tây Ban Nha
+
+Q mcq TH c1
+Đoàn thám hiểm nào đã thực hiện chuyến đi vòng quanh thế giới đầu tiên bằng đường biển (1519 – 1522)?
+A. Đoàn của C. Cô-lôm-bô
+B. Đoàn của Va-xcô đơ Ga-ma
+*C. Đoàn của Ph. Ma-gien-lăng
+D. Đoàn của B. Đi-a-xơ
+
+Q mcq NB c2
+Phát minh nào sau đây không thuộc “tứ đại phát minh” của Trung Quốc thời trung đại?
+A. Giấy
+B. La bàn
+C. Thuốc súng
+*D. Máy hơi nước
+
+Q mcq NB c3
+Quần thể kiến trúc Ăng-co Vát thuộc quốc gia nào hiện nay?
+A. Thái Lan
+B. Lào
+*C. Cam-pu-chia
+D. Mi-an-ma
+
+Q mcq NB c4
+Sau khi dẹp loạn 12 sứ quân, Đinh Bộ Lĩnh lên ngôi hoàng đế và đặt quốc hiệu là
+A. Vạn Xuân.
+*B. Đại Cồ Việt.
+C. Đại Việt.
+D. Đại Ngu.
+
+Q mcq TH c5
+Năm 1010, Lý Công Uẩn quyết định dời đô từ Hoa Lư về
+*A. Đại La và đổi tên là Thăng Long.
+B. Cổ Loa.
+C. Phong Châu.
+D. Tây Đô.
+
+Q order TH c5
+Sắp xếp các sự kiện sau theo đúng trình tự thời gian:
+1. Lý Công Uẩn dời đô về Thăng Long
+2. Kháng chiến chống Tống trên phòng tuyến sông Như Nguyệt
+3. Kháng chiến chống quân xâm lược Mông Cổ lần thứ nhất
+4. Hồ Quý Ly lập ra nhà Hồ
+
+Q tf TH c6
+Về khởi nghĩa Lam Sơn, xét tính đúng – sai của mỗi nhận định sau:
+a) Khởi nghĩa do Lê Lợi lãnh đạo. |Đ
+b) Khởi nghĩa bùng nổ năm 1418. |Đ
+c) Năm 1427, nghĩa quân giành thắng lợi ở Chi Lăng – Xương Giang. |Đ
+d) Khởi nghĩa kết thúc bằng việc nhà Hồ được thành lập. |S
+
+Q essay VD c5 d=1
+Nêu nguyên nhân thắng lợi của ba lần kháng chiến chống quân xâm lược Mông – Nguyên thời Trần.
+HDC:
+- Tinh thần đoàn kết, quyết tâm của toàn dân, thể hiện ở Hội nghị Bình Than, Hội nghị Diên Hồng (0,25 điểm).
+- Vai trò lãnh đạo tài giỏi của vua Trần và các tướng lĩnh, tiêu biểu là Trần Quốc Tuấn (0,25 điểm).
+- Đường lối, chiến lược, chiến thuật đúng đắn, sáng tạo: “vườn không nhà trống”, chủ động rút lui để bảo toàn lực lượng, phản công đúng thời cơ, trận Bạch Đằng năm 1288 (0,5 điểm).
+
+@shard lich-su 8
+@edu 8
+
+Q mcq NB c1
+Bản Tuyên ngôn Độc lập của 13 thuộc địa Anh ở Bắc Mỹ được thông qua vào năm nào?
+A. 1775
+*B. 1776
+C. 1783
+D. 1789
+
+Q mcq TH c1
+Sự kiện nào mở đầu Cách mạng tư sản Pháp năm 1789?
+A. Vua Lu-i XVI triệu tập Hội nghị ba đẳng cấp
+*B. Quần chúng Pa-ri tấn công pháo đài – nhà tù Ba-xti
+C. Thông qua Hiến pháp năm 1791
+D. Nền chuyên chính Gia-cô-banh được thiết lập
+
+Q mcq NB c3
+Năm 1527, ai là người lập ra nhà Mạc?
+A. Nguyễn Kim
+B. Trịnh Kiểm
+*C. Mạc Đăng Dung
+D. Nguyễn Hoàng
+
+Q mcq TH c3
+Trong thời kì Trịnh – Nguyễn phân tranh, con sông được lấy làm ranh giới chia cắt Đàng Trong và Đàng Ngoài là
+A. sông Hồng.
+*B. sông Gianh.
+C. sông Bến Hải.
+D. sông Mã.
+
+Q mcq NB c3
+Năm 1789, quân Tây Sơn do Quang Trung chỉ huy đánh tan quân Thanh trong trận nào?
+A. Rạch Gầm – Xoài Mút
+*B. Ngọc Hồi – Đống Đa
+C. Chi Lăng – Xương Giang
+D. Bạch Đằng
+
+Q mcq NB c6
+Cuộc Duy tân Minh Trị năm 1868 diễn ra ở quốc gia nào?
+A. Trung Quốc
+*B. Nhật Bản
+C. Xiêm
+D. Ấn Độ
+
+Q match TH c7
+Ghép mỗi nhân vật với hoạt động tiêu biểu của người đó trong cuộc đấu tranh chống thực dân Pháp:
+- Hoàng Hoa Thám => Lãnh đạo khởi nghĩa Yên Thế
+- Tôn Thất Thuyết => Nhân danh vua Hàm Nghi ra Chiếu Cần vương (1885)
+- Nguyễn Trung Trực => Chỉ huy nghĩa quân đốt tàu Hy Vọng trên sông Nhật Tảo (1861)
+- Trương Định => Lãnh đạo nghĩa quân chống Pháp ở Gò Công
+
+Q tf TH c7
+Về quá trình thực dân Pháp xâm lược Việt Nam và cuộc kháng chiến của nhân dân ta, xét tính đúng – sai của mỗi nhận định sau:
+a) Ngày 1/9/1858, liên quân Pháp – Tây Ban Nha nổ súng tấn công Đà Nẵng. |Đ
+b) Nhà Nguyễn được thành lập năm 1802. |Đ
+c) Với Hiệp ước Hác-măng (1883) và Pa-tơ-nốt (1884), triều Nguyễn thừa nhận nền bảo hộ của Pháp. |Đ
+d) Khởi nghĩa Yên Thế diễn ra ở Nam Kì. |S
+
+Q essay VD c7 d=1
+Trình bày những nét chính về khởi nghĩa Yên Thế (1884 – 1913).
+HDC:
+- Diễn ra ở vùng Yên Thế (Bắc Giang), do Hoàng Hoa Thám lãnh đạo lâu dài (0,25 điểm).
+- Là phong trào nông dân tự phát, mục tiêu bảo vệ cuộc sống, quê hương; không thuộc phong trào Cần vương (0,25 điểm).
+- Kéo dài gần 30 năm, nghĩa quân sử dụng lối đánh linh hoạt, có những giai đoạn tạm hoà để củng cố lực lượng (0,25 điểm).
+- Ý nghĩa: thể hiện tinh thần yêu nước, sức chiến đấu bền bỉ của nông dân; làm chậm quá trình bình định của Pháp (0,25 điểm).
+
+@shard lich-su 9
+@edu 9
+
+Q mcq NB c1
+Chiến tranh thế giới thứ hai bùng nổ khi phát xít Đức tấn công quốc gia nào ngày 1/9/1939?
+A. Pháp
+*B. Ba Lan
+C. Liên Xô
+D. Tiệp Khắc
+
+Q mcq NB c2
+Đảng Cộng sản Việt Nam được thành lập vào đầu năm nào?
+A. 1925
+*B. 1930
+C. 1941
+D. 1945
+
+Q mcq TH c2
+Mặt trận Việt Nam độc lập đồng minh (Việt Minh) được thành lập ngày, tháng, năm nào?
+A. 3/2/1930
+*B. 19/5/1941
+C. 22/12/1944
+D. 19/8/1945
+
+Q mcq NB c3
+Hiệp hội các quốc gia Đông Nam Á (ASEAN) được thành lập năm nào?
+A. 1945
+B. 1954
+*C. 1967
+D. 1995
+
+Q mcq TH c4
+Theo Hiệp định Giơ-ne-vơ năm 1954 về Đông Dương, giới tuyến quân sự tạm thời ở Việt Nam là
+A. vĩ tuyến 16.
+*B. vĩ tuyến 17.
+C. sông Gianh.
+D. vĩ tuyến 18.
+
+Q order TH c4
+Sắp xếp các sự kiện sau theo đúng trình tự thời gian:
+1. Cách mạng tháng Tám thành công
+2. Chiến thắng Điện Biên Phủ
+3. Hiệp định Pa-ri về Việt Nam được kí kết
+4. Chiến dịch Hồ Chí Minh toàn thắng
+
+Q tf TH c6
+Về công cuộc Đổi mới ở Việt Nam, xét tính đúng – sai của mỗi nhận định sau:
+a) Đường lối Đổi mới được đề ra tại Đại hội VI của Đảng (12/1986). |Đ
+b) Năm 1995, Việt Nam gia nhập ASEAN. |Đ
+c) Năm 2007, Việt Nam trở thành thành viên của Tổ chức Thương mại thế giới (WTO). |Đ
+d) Đổi mới chỉ diễn ra trên lĩnh vực văn hoá. |S
+
+Q short NB c3
+Tổ chức Liên hợp quốc chính thức được thành lập vào năm nào?
+DA: 1945
+
+Q essay VD c2 d=1
+Nêu ý nghĩa lịch sử của Cách mạng tháng Tám năm 1945 đối với dân tộc Việt Nam.
+HDC:
+- Lật đổ ách thống trị của thực dân Pháp, phát xít Nhật và chế độ phong kiến (0,25 điểm).
+- Nước Việt Nam Dân chủ Cộng hoà ra đời; nhân dân ta từ thân phận nô lệ trở thành người làm chủ đất nước (0,25 điểm).
+- Mở ra kỉ nguyên mới của dân tộc: kỉ nguyên độc lập, tự do (0,25 điểm).
+- Cổ vũ phong trào giải phóng dân tộc ở nhiều nước thuộc địa (0,25 điểm).
+
+@shard lich-su 11
+@sgk ls-11 cdls-11
+
+Q mcq NB c1
+Cách mạng tư sản Pháp bùng nổ vào năm nào?
+A. 1640
+B. 1776
+*C. 1789
+D. 1848
+
+Q mcq NB c2
+Liên bang Cộng hoà xã hội chủ nghĩa Xô viết (Liên Xô) được thành lập vào thời gian nào?
+A. Tháng 11/1917
+*B. Tháng 12/1922
+C. Tháng 6/1941
+D. Tháng 5/1945
+
+Q mcq TH c3
+Quốc gia Đông Nam Á nào tuyên bố độc lập ngày 17/8/1945?
+*A. In-đô-nê-xi-a
+B. Phi-líp-pin
+C. Lào
+D. Miến Điện
+
+Q mcq TH c4
+Năm 1785, trong trận Rạch Gầm – Xoài Mút, quân Tây Sơn đánh tan quân xâm lược nào?
+A. Quân Thanh
+*B. Quân Xiêm
+C. Quân Minh
+D. Quân Nguyên
+
+Q mcq NB c5
+Cuộc cải cách hành chính của vua Minh Mạng (1831 – 1832) chia cả nước thành
+A. 13 đạo thừa tuyên.
+*B. 30 tỉnh và phủ Thừa Thiên.
+C. 24 lộ.
+D. Bắc Thành và Gia Định Thành.
+
+Q mcq NB c6
+Đội Hoàng Sa làm nhiệm vụ khai thác, quản lí quần đảo Hoàng Sa được thành lập dưới thời
+A. nhà Lý.
+B. nhà Trần.
+*C. các chúa Nguyễn.
+D. nhà Tây Sơn.
+
+Q tf TH c5
+Về cải cách của vua Lê Thánh Tông (thế kỉ XV), xét tính đúng – sai của mỗi nhận định sau:
+a) Chia cả nước thành 13 đạo thừa tuyên. |Đ
+b) Ban hành bộ Quốc triều hình luật (Luật Hồng Đức). |Đ
+c) Bãi bỏ hoàn toàn chế độ khoa cử. |S
+d) Củng cố chế độ quân chủ trung ương tập quyền. |Đ
+
+Q short TH c6
+Công ước của Liên hợp quốc về Luật Biển được thông qua vào năm nào?
+DA: 1982
+
+Q essay VD c4 d=1 tl2=phan-tich
+Phân tích nguyên nhân thắng lợi của các cuộc kháng chiến bảo vệ Tổ quốc trong lịch sử Việt Nam (trước năm 1945).
+HDC:
+- Truyền thống yêu nước, tinh thần đoàn kết, ý chí bất khuất của nhân dân (0,25 điểm).
+- Vai trò lãnh đạo của các triều đại, các anh hùng dân tộc (0,25 điểm).
+- Nghệ thuật quân sự độc đáo, sáng tạo: lấy ít địch nhiều, lấy yếu chống mạnh, chọn đúng thời cơ, địa hình (0,25 điểm).
+- Dẫn chứng cụ thể (Lý Thường Kiệt, Trần Quốc Tuấn, Lê Lợi, Quang Trung…) (0,25 điểm).
+
+@shard lich-su 12
+@sgk ls-12 cdls-12
+
+@tl t1 | nguon | Tóm lược đường lối Đổi mới năm 1986 (AI biên soạn tóm lược để luyện kĩ năng)
+Tháng 12 năm 1986, Đại hội đại biểu toàn quốc lần thứ VI của Đảng Cộng sản Việt Nam đề ra đường lối đổi mới toàn diện đất nước, trong đó đổi mới tư duy, trước hết là tư duy kinh tế, được đặt lên hàng đầu. Nền kinh tế chuyển từ cơ chế kế hoạch hoá tập trung, quan liêu, bao cấp sang phát triển nền kinh tế hàng hoá nhiều thành phần, vận hành theo cơ chế thị trường có sự quản lí của Nhà nước, theo định hướng xã hội chủ nghĩa. Đồng thời, Việt Nam thực hiện chính sách đối ngoại rộng mở, đa dạng hoá, đa phương hoá quan hệ quốc tế.
+@end
+
+Q mcq NB c1
+Hội nghị I-an-ta (tháng 2/1945) có sự tham gia của nguyên thủ ba cường quốc nào?
+*A. Liên Xô, Mỹ, Anh
+B. Mỹ, Anh, Pháp
+C. Liên Xô, Mỹ, Trung Quốc
+D. Anh, Pháp, Liên Xô
+
+Q mcq NB c2
+Quốc gia nào sau đây không phải là thành viên sáng lập ASEAN (năm 1967)?
+A. Thái Lan
+B. In-đô-nê-xi-a
+C. Xin-ga-po
+*D. Việt Nam
+
+Q mcq TH c3
+Chiến dịch Điện Biên Phủ kết thúc thắng lợi vào ngày nào?
+A. 13/3/1954
+*B. 7/5/1954
+C. 21/7/1954
+D. 19/12/1946
+
+Q mcq NB c4 tl=t1
+Theo tư liệu, đường lối đổi mới đất nước được đề ra tại
+A. Đại hội IV của Đảng (1976).
+B. Đại hội V của Đảng (1982).
+*C. Đại hội VI của Đảng (1986).
+D. Đại hội VII của Đảng (1991).
+
+Q mcq TH c4 tl=t1
+Theo tư liệu, nền kinh tế Việt Nam trong thời kì Đổi mới chuyển sang
+A. cơ chế kế hoạch hoá tập trung, bao cấp.
+*B. nền kinh tế hàng hoá nhiều thành phần, vận hành theo cơ chế thị trường có sự quản lí của Nhà nước, theo định hướng xã hội chủ nghĩa.
+C. nền kinh tế chỉ có thành phần kinh tế nhà nước.
+D. nền kinh tế tự cung tự cấp.
+
+Q mcq NB c5
+Việt Nam và Hoa Kỳ chính thức bình thường hoá quan hệ ngoại giao vào năm nào?
+A. 1991
+*B. 1995
+C. 2000
+D. 2007
+
+Q mcq NB c6
+Ngày 5/6/1911, Nguyễn Tất Thành rời Tổ quốc ra đi tìm đường cứu nước từ
+A. cảng Hải Phòng.
+*B. bến cảng Nhà Rồng.
+C. cảng Đà Nẵng.
+D. cửa biển Thuận An.
+
+Q tf TH c6
+Về cuộc đời, sự nghiệp của Chủ tịch Hồ Chí Minh, xét tính đúng – sai của mỗi nhận định sau:
+a) Năm 1919, Nguyễn Ái Quốc gửi Bản yêu sách của nhân dân An Nam tới Hội nghị Véc-xai. |Đ
+b) Đầu năm 1941, Nguyễn Ái Quốc về nước trực tiếp lãnh đạo cách mạng. |Đ
+c) Năm 1987, UNESCO ra nghị quyết tôn vinh Chủ tịch Hồ Chí Minh là Anh hùng giải phóng dân tộc, Nhà văn hoá kiệt xuất của Việt Nam. |Đ
+d) Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn Độc lập tại Huế. |S
+
+Q tf VD c4 tl=t1
+Dựa vào tư liệu, xét tính đúng – sai của mỗi nhận định sau:
+a) Đường lối đổi mới được đề ra năm 1986. |Đ
+b) Đổi mới chỉ diễn ra trên lĩnh vực đối ngoại. |S
+c) Đổi mới tư duy, trước hết là tư duy kinh tế, được đặt lên hàng đầu. |Đ
+d) Đổi mới tiếp tục duy trì cơ chế kế hoạch hoá tập trung, bao cấp. |S
+
+Q essay VD c4 d=1 tl2=danh-gia
+Nêu những thành tựu cơ bản và một bài học kinh nghiệm của công cuộc Đổi mới ở Việt Nam từ năm 1986 đến nay.
+HDC:
+- Kinh tế: thoát khỏi khủng hoảng, tăng trưởng khá, chuyển sang kinh tế thị trường định hướng xã hội chủ nghĩa (0,25 điểm).
+- Xã hội: đời sống nhân dân được cải thiện, tỉ lệ nghèo giảm mạnh (0,25 điểm).
+- Đối ngoại: mở rộng quan hệ, gia nhập ASEAN (1995), WTO (2007), vị thế quốc tế nâng cao (0,25 điểm).
+- Bài học: đổi mới toàn diện, đồng bộ, có bước đi phù hợp; lấy dân làm gốc; kết hợp sức mạnh dân tộc với sức mạnh thời đại… (0,25 điểm).

@@ -12,6 +12,12 @@
     ["pdf", "pdf.html", "Word → PDF", "print"],
     ["anhword", "anhword.html", "Ảnh → Word", "image"],
     ["checkdiem", "checkdiem.html", "Check điểm", "table"],
+    ["nganhang", "nganhang.html", "Ngân hàng câu hỏi", "list"],
+    ["taode", "taode.html", "Tạo đề", "olist"],
+    ["khode", "khode.html", "Kho đề", "book"],
+    ["phieu", "phieu.html", "Phiếu bài tập", "edit"],
+    ["hoclieu", "hoclieu.html", "Học liệu", "sgk"],
+    ["quantridl", "quantridl.html", "Quản trị dữ liệu", "gear"],
     ["ppct", "ppct.html", "Phụ lục 1", "layers"],
     ["baogiang", "baogiang.html", "Báo giảng", "clock"],
     ["lich", "lich.html", "Lịch & ghi chú", "cal"],
@@ -25,6 +31,7 @@
   NAV.push(["lophoc", "lophoc.html", "Danh sách lớp", "users"], ["taikhoan", "taikhoan.html", "Tài khoản", "user"]);
   const GROUPS = [
     ["Bài học", ["thuvien", "studio", "day", "giaoan"], "lavender"],
+    ["Ngân hàng & đề", ["nganhang", "taode", "khode", "phieu", "hoclieu", "quantridl"], "dao"],
     ["Kiểm tra & hồ sơ", ["tronde", "pdf", "anhword", "checkdiem", "ppct", "baogiang"], "mat-ong"],
     ["Công việc", ["lich", "ghichep", "bieumau"], "bacha"],
     ["Theo dõi", ["dulieu", "tiendo"], "troi"],
