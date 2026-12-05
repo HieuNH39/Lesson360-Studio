@@ -251,7 +251,7 @@
   const clone = (raw) => {
     const map = new Map();
     const cp = (w) => (map.has(w) ? map.get(w) : (map.set(w, Object.assign({}, w)), map.get(w)));
-    return { ocr: raw.ocr, words: raw.words.map(cp), tlines: raw.tlines ? raw.tlines.map((l) => l.map(cp)) : null };
+    return { ocr: raw.ocr, words: raw.words.map(cp), tlines: raw.tlines ? raw.tlines.map((l) => l.map(cp)) : null, images: raw.images || [] };
   };
   function rebuild() {
     const ps = pages().filter((p) => p.res);
@@ -270,12 +270,13 @@
     const nLow = d.blocks.reduce((a, b) => a + (b.type === "p" ? b.words : b.type === "tabs" ? b.tabs.flatMap((t) => t.words) : b.t ? b.t.cells.flatMap((c) => c.words) : []).filter((w) => w.low || w.fix).length, 0);
     const A1 = d.answers;
     const nQ = A1 ? A1.mc.length + A1.tf.length + A1.sa.length : 0;
-    const nAns = A1 ? A1.mc.filter((x) => x.ans).length + A1.tf.length + A1.sa.filter((x) => x.ans).length : 0;
+    const nAns = A1 && !A1.none ? A1.mc.filter((x) => x.ans).length + A1.tf.length + A1.sa.filter((x) => x.ans).length : 0;
+    const noKey = !!(A1 && A1.none);
     box.classList.remove("hidden");
     box.innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-        <div><h2 style="margin:0">3. Kết quả</h2><p class="small muted" style="margin:4px 0 0">${d.exam ? "Nhận diện: <b>đề kiểm tra</b>" : "Nhận diện: <b>văn bản thường</b>"} · ${pages().length} trang${d.exam ? ` · ${nQ} câu, nhận được đáp án ${nAns}/${nQ}` : ""}</p></div>
+        <div><h2 style="margin:0">3. Kết quả</h2><p class="small muted" style="margin:4px 0 0">${d.exam ? "Nhận diện: <b>đề kiểm tra</b>" : "Nhận diện: <b>văn bản thường</b>"} · ${pages().length} trang${d.exam ? ` · ${nQ} câu${noKey ? ", đề chưa có đáp án" : `, nhận được đáp án ${nAns}/${nQ}`}` : ""}</p></div>
         <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" id="awDl">${ic("download")} Tải Word (.docx)</button><button class="btn" id="awAgain" title="Đọc và dựng lại với tuỳ chọn hiện tại">↺ Chuyển lại</button><button class="btn ghost" id="awNew">${ic("plus")} Tạo phiên mới</button></div></div>
-      <div class="aw-chips">${d.exam ? `<span class="chip ${nAns === nQ ? "ok" : "warn"}">${ic("check")} Đáp án: ${nAns}/${nQ} câu</span>` : ""}<span class="chip ${nLow ? "warn" : "ok"}">${nLow ? `${nLow} chữ cần xem lại (tô vàng)` : "Không có chữ đọc chưa chắc"}</span>
+      <div class="aw-chips">${d.exam ? (noKey ? `<span class="chip">${ic("info")} Đề chưa đánh dấu đáp án – không kèm bảng đáp án</span>` : `<span class="chip ${nAns === nQ ? "ok" : "warn"}">${ic("check")} Đáp án: ${nAns}/${nQ} câu</span>`) : ""}<span class="chip ${nLow ? "warn" : "ok"}">${nLow ? `${nLow} chữ cần xem lại (tô vàng)` : "Không có chữ đọc chưa chắc"}</span>
         <label class="row nowrap tiny" style="gap:6px"><input type="checkbox" id="awLow" ${st.showLow ? "checked" : ""}> Tô vàng chữ cần xem lại</label></div>
       ${d.warn.length ? `<div class="aw-warn"><b>${ic("info")} Cần kiểm tra</b><ul>${d.warn.map((w) => `<li>${u.esc(w)}</li>`).join("")}</ul></div>` : ""}
       <p class="tiny muted" style="margin:10px 0 6px">Bản xem trước (bố cục trong Word: khổ A4, Times New Roman 12). Chữ tô vàng là chữ bộ đọc chưa chắc hoặc đã được tự sửa dấu – nên rà lại trước khi dùng.</p>

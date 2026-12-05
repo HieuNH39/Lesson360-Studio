@@ -415,29 +415,81 @@
     const tc = await page.getTextContent();
     const words = [];
     const H = vp.viewBox[3];
-    const bold = {};
+    const bold = {}, ital = {};
+    // Nhiều PDF (Word xuất ra) vẽ một từ bằng vài mảnh chữ thuộc các phông khác nhau – chữ có dấu như “Ở”, “Ắ”
+    // thường nằm trong phông riêng. Ghép các mảnh liền nhau trên cùng dòng thành một dải kí tự rồi mới tách từ,
+    // để không sinh ra “S Ở GDĐT B Ắ C NINH”.
+    let run = null;
+    const flush = () => {
+      if (!run) return;
+      let cur = null;
+      const push = () => {
+        if (!cur) return;
+        const nb = cur.filter((c) => c.b).length, ni = cur.filter((c) => c.i).length;
+        words.push({ t: cur.map((c) => c.c).join("").normalize("NFC"), x0: cur[0].x0, x1: cur[cur.length - 1].x1, y0: run.yb - run.fs * scale * 0.82, y1: run.yb + run.fs * scale * 0.2, conf: 100, b: nb * 2 >= cur.length, i: ni * 2 >= cur.length, pdf: true });
+        cur = null;
+      };
+      run.chars.forEach((ch) => {
+        if (/\s/.test(ch.c)) return push();
+        (cur = cur || []).push(ch);
+      });
+      push();
+      run = null;
+    };
     for (const it of tc.items) {
-      if (!it.str || !it.str.trim()) continue;
+      if (!it.str) {
+        if (it.hasEOL) flush();
+        continue;
+      }
       const fs = Math.hypot(it.transform[2], it.transform[3]) || 10;
       const x = it.transform[4] * scale, yb = (H - it.transform[5]) * scale;
-      const wTot = (it.width || it.str.length * fs * 0.5) * scale;
+      const chars = [...it.str.normalize("NFC")];
+      const wTot = (it.width || chars.length * fs * 0.5) * scale;
       let fname = "";
       try {
         const f = page.commonObjs.has(it.fontName) ? page.commonObjs.get(it.fontName) : null;
         fname = (f && (f.name || f.loadedName)) || "";
       } catch (e) {}
       if (bold[it.fontName] == null) bold[it.fontName] = /bold|black|heavy|semibold|demi/i.test(fname);
-      // Chia đều độ rộng theo số kí tự (đủ để lấy màu và vị trí từng từ).
-      const s = it.str.normalize("NFC");
-      const per = wTot / Math.max(1, s.length);
-      let pos = 0;
-      for (const m of s.matchAll(/\S+/g)) {
-        const x0 = x + m.index * per, x1 = x + (m.index + m[0].length) * per;
-        words.push({ t: m[0], x0, x1, y0: yb - fs * scale * 0.82, y1: yb + fs * scale * 0.2, conf: 100, b: bold[it.fontName], pdf: true });
-        pos = m.index + m[0].length;
+      if (ital[it.fontName] == null) ital[it.fontName] = /italic|oblique/i.test(fname);
+      const tol = fs * scale;
+      const joins = run && Math.abs(yb - run.yb) < tol * 0.3 && x >= run.end - tol * 0.5 && x - run.end < tol * 0.1;
+      if (!joins) {
+        flush();
+        run = { chars: [], yb, fs, end: x };
       }
+      // Chia đều độ rộng theo số kí tự (đủ để lấy màu và vị trí từng từ).
+      const per = wTot / Math.max(1, chars.length);
+      chars.forEach((c, k) => run.chars.push({ c, x0: x + k * per, x1: x + (k + 1) * per, b: bold[it.fontName], i: ital[it.fontName] }));
+      run.end = x + wTot;
+      if (it.hasEOL) flush();
     }
+    flush();
     return { words, tlines: null, ocr: false };
+  }
+  // Vị trí các ảnh vẽ trong trang PDF (theo ma trận biến đổi của từng lệnh vẽ ảnh) – toạ độ trên ảnh trang đã dựng.
+  function imageBoxes(ol, OPS, vp) {
+    const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+    let ctm = [1, 0, 0, 1, 0, 0];
+    const stack = [];
+    const out = [];
+    const paint = new Set([OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintJpegXObject].filter((v) => v != null));
+    ol.fnArray.forEach((fn, k) => {
+      const a = ol.argsArray[k];
+      if (fn === OPS.save) stack.push(ctm);
+      else if (fn === OPS.restore) ctm = stack.pop() || ctm;
+      else if (fn === OPS.transform) ctm = mul(ctm, a);
+      else if (fn === OPS.paintFormXObjectBegin) {
+        stack.push(ctm);
+        if (a && Array.isArray(a[0]) && a[0].length === 6) ctm = mul(ctm, a[0]);
+      } else if (fn === OPS.paintFormXObjectEnd) ctm = stack.pop() || ctm;
+      else if (paint.has(fn)) {
+        const pts = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => vp.convertToViewportPoint(ctm[0] * x + ctm[2] * y + ctm[4], ctm[1] * x + ctm[3] * y + ctm[5]));
+        const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+        out.push({ x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) });
+      }
+    });
+    return out;
   }
 
   /* ---------------- Bố cục trang ---------------- */
@@ -528,7 +580,7 @@
     const words = pg.words;
     const tables = (pg.tables || []).map((t) => gridOf(t, words)).filter(Boolean);
     const lines = visualLines(words, pg.units);
-    if (!lines.length && !tables.length) return { blocks: [], L: 0, R: W0 };
+    if (!lines.length && !tables.length && !(pg.images || []).length) return { blocks: [], L: 0, R: W0 };
     const L = pct(lines.map((l) => l.x0), 0.1);
     const R = pct(lines.filter((l) => l.x1 - l.x0 > W0 * 0.4).map((l) => l.x1), 0.85) || pct(lines.map((l) => l.x1), 0.9);
     const W = Math.max(1, R - L);
@@ -545,6 +597,7 @@
       items.push({ kind: "line", y: l.y0, l });
     });
     tables.forEach((t) => items.push({ kind: "table", y: t.y0, t }));
+    (pg.images || []).forEach((im) => items.push({ kind: "img", y: im.y0, im }));
     items.sort((a, b) => a.y - b.y);
     const blocks = [];
     let para = null;
@@ -553,6 +606,13 @@
       if (it.kind === "table") {
         close();
         blocks.push({ type: "table", t: it.t, W, L });
+        return;
+      }
+      if (it.kind === "img") {
+        close();
+        const im = it.im;
+        const cx = (im.x0 + im.x1) / 2;
+        blocks.push({ type: "img", src: im.src, ext: im.ext, w: im.w, h: im.h, frac: Math.min(1, (im.x1 - im.x0) / W), align: Math.abs(cx - (L + W / 2)) < W * 0.12 ? "center" : cx < L + W / 2 ? "left" : "right" });
         return;
       }
       const l = it.l;
@@ -565,7 +625,15 @@
       if (multi && (optRow || l.top || l.segs.length >= 2)) {
         close();
         // Dòng có nhiều cụm: giữ vị trí bằng điểm dừng tab (cột tiêu đề căn giữa, phương án/biểu mẫu căn trái).
-        const tabs = l.segs.map((s) => ({ pos: Math.max(0, Math.min(1, ((l.top && !optRow ? (s.x0 + s.x1) / 2 : s.x0) - L) / W)), al: l.top && !optRow ? "center" : "left", words: s.words }));
+        const tabs = l.segs.map((s) => {
+          const ctr = l.top && !optRow;
+          // Cụm căn giữa chạm lề phải (dòng dài nhất của cột phải tiêu đề): căn phải theo lề để không tràn ra ngoài trang.
+          if (ctr && s.x1 > R - W * 0.015 && s.x0 > L + W * 0.3) return { pos: 1, al: "right", words: s.words };
+          let pos = ((ctr ? (s.x0 + s.x1) / 2 : s.x0) - L) / W;
+          // Chừa khoảng an toàn để nửa phải của cụm căn giữa không vượt lề phải (chữ trong Word có thể rộng hơn bản gốc đôi chút).
+          if (ctr) pos = Math.min(pos, 1 - ((s.x1 - s.x0) / (2 * W)) * 1.08);
+          return { pos: Math.max(0, Math.min(1, pos)), al: ctr ? "center" : "left", words: s.words };
+        });
         blocks.push({ type: "tabs", tabs, opt: optRow, top: l.top, y: l.y0, h: l.h });
         return;
       }
@@ -584,6 +652,7 @@
       close();
       para = {
         type: "p",
+        y: l.y0,
         words: l.words.slice(),
         lastLine: l,
         nLines: 1,
@@ -722,8 +791,21 @@
         const bold = long.length >= 2 && heavy / long.length >= 0.75;
         ws.forEach((w) => (w.b = bold));
       });
-    const tables = findTables(rules(P0));
-    const pg = { w: canvas.width, h: canvas.height, words, tables, units: data.tlines };
+    const imgs = (data.images || []).map((b) => {
+      const w = Math.round(b.x1 - b.x0), h = Math.round(b.y1 - b.y0);
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      c.getContext("2d").drawImage(canvas, b.x0, b.y0, w, h, 0, 0, w, h);
+      const png = w * h < 250000;
+      return Object.assign({}, b, { w, h, src: c.toDataURL(png ? "image/png" : "image/jpeg", 0.9), ext: png ? "png" : "jpg" });
+    });
+    const inImg = (t) => imgs.some((im) => {
+      const ix = Math.min(t.x1, im.x1) - Math.max(t.x0, im.x0), iy = Math.min(t.y1, im.y1) - Math.max(t.y0, im.y0);
+      return ix > 0 && iy > 0 && ix * iy > 0.3 * (t.x1 - t.x0) * (t.y1 - t.y0);
+    });
+    const tables = findTables(rules(P0)).filter((t) => !inImg(t));
+    const pg = { w: canvas.width, h: canvas.height, words, tables, units: data.tlines, images: imgs };
     const lay = layoutPage(pg);
     repairLabels(lay.blocks);
     return Object.assign(pg, lay, { ocr: data.ocr, conf: data.ocr ? Math.round(words.reduce((a, w) => a + w.conf, 0) / Math.max(1, words.length)) : 100 });
@@ -747,9 +829,9 @@
         const page = await pdf.getPage(i);
         const vp1 = page.getViewport({ scale: 1 });
         // Trang là ảnh chụp/quét: dựng đúng cỡ ảnh gốc (đọc chữ chính xác nhất), ảnh nhỏ phóng lên ~1300 px như ảnh thường.
-        let imgW = 0;
+        let imgW = 0, ol = null;
         try {
-          const ol = await page.getOperatorList();
+          ol = await page.getOperatorList();
           ol.fnArray.forEach((fn, k) => {
             if (fn === lib.OPS.paintImageXObject || fn === lib.OPS.paintJpegXObject) imgW = Math.max(imgW, Number(ol.argsArray[k][1]) || 0);
           });
@@ -766,6 +848,17 @@
         await page.render({ canvasContext: g, viewport: vp }).promise;
         const t = await pdfTextPage(page, vp1, scale);
         const chars = t.words.reduce((a, w) => a + w.t.length, 0);
+        // Trang có lớp chữ: giữ lại các hình ảnh (ảnh tư liệu, sơ đồ…) để đưa vào Word đúng vị trí.
+        if (ol && chars >= 60) {
+          try {
+            const pageA = c.width * c.height;
+            t.images = imageBoxes(ol, lib.OPS, vp)
+              .map((b) => ({ x0: Math.max(0, b.x0), y0: Math.max(0, b.y0), x1: Math.min(c.width, b.x1), y1: Math.min(c.height, b.y1) }))
+              .filter((b) => b.x1 - b.x0 >= 28 * scale && b.y1 - b.y0 >= 28 * scale && (b.x1 - b.x0) * (b.y1 - b.y0) < pageA * 0.8);
+          } catch (e) {
+            t.images = [];
+          }
+        }
         out.push({ name: `${file.name} · trang ${i}`, canvas: c, raw: chars >= 60 ? t : null });
         onStep && onStep(i, pdf.numPages);
       }
@@ -807,10 +900,37 @@
   }
 
   // Ghép các trang theo thứ tự, nối đoạn bị ngắt giữa hai trang, tách câu hỏi và nhận đáp án.
+  // Dòng đầu trang / chân trang lặp lại ở nhiều trang (“Mã đề thi: 1117 – Trang 3/8”, số trang): không đưa vào thân văn bản.
+  function runningHeads(pages) {
+    if (pages.length < 2) return new Set();
+    const key = (b) => blockText(b).toLowerCase().replace(/\d+/g, "#").replace(/\s+/g, " ").trim();
+    const edge = (pg, b) => {
+      const y = b.type === "p" ? b.y : b.y;
+      return y == null || !pg.h ? true : y < pg.h * 0.1 || y > pg.h * 0.88;
+    };
+    const cand = new Map();
+    pages.forEach((pg, pi) => {
+      const bs = pg.blocks.filter((b) => b.type === "p" || b.type === "tabs");
+      const ends = new Set(bs.slice(0, 2).concat(bs.slice(-2)));
+      ends.forEach((b) => {
+        const k = key(b);
+        if (!k || k.length > 120 || !edge(pg, b)) return;
+        if (!cand.has(k)) cand.set(k, { pages: new Set(), blocks: [] });
+        cand.get(k).pages.add(pi);
+        cand.get(k).blocks.push(b);
+      });
+    });
+    const drop = new Set();
+    cand.forEach((v) => {
+      if (v.pages.size >= 2 && v.pages.size >= pages.length * 0.5) v.blocks.forEach((b) => drop.add(b));
+    });
+    return drop;
+  }
   function buildDoc(pages, opt) {
     const blocks = [];
+    const heads = runningHeads(pages);
     pages.forEach((pg, pi) => {
-      pg.blocks.forEach((b, bi) => {
+      pg.blocks.filter((b) => !heads.has(b)).forEach((b, bi) => {
         const prev = blocks[blocks.length - 1];
         // Đoạn cuối trang trước tràn sang đầu trang sau (không bắt đầu bằng dấu hiệu câu/phương án).
         if (bi === 0 && pi > 0 && prev && prev.type === "p" && b.type === "p" && !b.center && !b.right) {
@@ -843,8 +963,8 @@
     let part = { name: "", idx: 0 }, q = null, nPart = 0;
     const units = []; // các đơn vị có nhãn: phương án, ý đúng/sai, nhận định, dòng đáp án
     blocks.forEach((b) => {
-      if (b.type === "table") {
-        if (q) q.units.push({ kind: "table", b });
+      if (b.type === "table" || b.type === "img") {
+        if (q) q.units.push({ kind: b.type, b });
         return;
       }
       const chunks0 = b.type === "p" ? [b.words] : b.tabs.map((t) => t.words);
@@ -893,7 +1013,7 @@
         else if (nm) q.units.push({ kind: "num", key: nm[1], ws });
         else {
           const last = q.units[q.units.length - 1];
-          if (last && last.kind !== "table" && b.type === "p") last.ws = last.ws.concat(ws);
+          if (last && last.kind !== "table" && last.kind !== "img" && b.type === "p") last.ws = last.ws.concat(ws);
           else q.stem.push(ws);
         }
       });
@@ -938,6 +1058,12 @@
         if (ans || q.pidx) out.sa.push(Object.assign(id, { ans }));
       }
     });
+    // Đề không có đánh dấu đáp án nào (bản đề phát cho học sinh): không sinh bảng đáp án “toàn ? / toàn S” gây hiểu nhầm.
+    out.none = !out.mc.some((x) => x.ans) && !out.tf.some((x) => x.v.some((y) => y.v === "Đ")) && !out.sa.some((x) => x.ans);
+    if (out.none && qs.length) {
+      warn.length = 0;
+      warn.push("Không thấy phương án nào được tô đỏ hoặc gạch chân – đây có vẻ là đề chưa có đáp án, nên tệp Word không kèm bảng đáp án.");
+    }
     return out;
   }
 
@@ -957,13 +1083,14 @@
     ws.forEach((w, i) => {
       const st = {
         b: !!w.b,
+        it: !!w.i,
         red: !!w.red && opt.keepMarks,
         ul: !!w.ul && opt.keepMarks,
         low: !!(w.low || w.fix)
       };
       const sp = i ? " " : "";
       const last = runs[runs.length - 1];
-      if (last && last.b === st.b && last.red === st.red && last.ul === st.ul && last.low === st.low) last.t += sp + w.t;
+      if (last && last.b === st.b && last.it === st.it && last.red === st.red && last.ul === st.ul && last.low === st.low) last.t += sp + w.t;
       else runs.push(Object.assign({ t: (last ? sp : "") + w.t }, st));
     });
     return runs;
@@ -993,6 +1120,7 @@
         .map((r) => {
           let s = u.esc(r.t);
           if (r.b) s = `<b>${s}</b>`;
+          if (r.it) s = `<i>${s}</i>`;
           if (r.ul) s = `<u>${s}</u>`;
           if (r.red) s = `<span class="aw-red">${s}</span>`;
           if (r.low && opt.showLow) s = `<mark class="aw-low" title="Chữ đọc chưa chắc / đã tự sửa dấu – kiểm tra lại">${s}</mark>`;
@@ -1010,8 +1138,9 @@
           const fs = b.size > 1.25 ? "font-size:1.15em;" : "";
           return pg + `<p style="text-align:${al};${ind}${fs}${b.gapBefore ? "margin-top:.6em;" : ""}">${R(b.words)}</p>`;
         }
+        if (b.type === "img") return pg + `<p style="text-align:${b.align}"><img src="${b.src}" alt="Hình trong tài liệu" style="width:${(b.frac * 100).toFixed(1)}%;max-width:100%"></p>`;
         if (b.type === "tabs") {
-          const cells = b.tabs.map((t) => `<span class="aw-tab" style="left:${(t.pos * 100).toFixed(1)}%;${t.al === "center" ? "transform:translateX(-50%);text-align:center;" : ""}">${R(t.words)}</span>`).join("");
+          const cells = b.tabs.map((t) => `<span class="aw-tab" style="${t.al === "right" ? "right:0;text-align:right;" : `left:${(t.pos * 100).toFixed(1)}%;`}${t.al === "center" ? "transform:translateX(-50%);text-align:center;" : ""}">${R(t.words)}</span>`).join("");
           return pg + `<div class="aw-tabs${b.opt ? " opt" : ""}">${cells}</div>`;
         }
         if (b.type === "table") {
@@ -1032,7 +1161,11 @@
             }
             rows += `<tr>${tr}</tr>`;
           }
-          return pg + `<table class="aw-tbl">${rows}</table>`;
+          const span0 = Math.max(1, t.cols[t.cols.length - 1] - t.cols[0]);
+          const frac = b.W ? Math.min(1, span0 / b.W) : 1;
+          const midX = (t.cols[0] + t.cols[t.cols.length - 1]) / 2;
+          const side = frac > 0.85 || !b.W ? "" : Math.abs(midX - (b.L + b.W / 2)) < b.W * 0.1 ? "margin-left:auto;margin-right:auto;" : midX > b.L + b.W / 2 ? "margin-left:auto;" : "";
+          return pg + `<table class="aw-tbl" style="${frac > 0.85 ? "" : `width:${(frac * 100).toFixed(0)}%;`}${side}">${rows}</table>`;
         }
         return "";
       })
@@ -1041,7 +1174,7 @@
   }
   function keyHtml(doc) {
     const A = doc.answers;
-    if (!A || (!A.mc.length && !A.tf.length && !A.sa.length)) return "";
+    if (!A || A.none || (!A.mc.length && !A.tf.length && !A.sa.length)) return "";
     let h = `<h3 class="aw-keyh">ĐÁP ÁN</h3>`;
     const byPart = (arr) => {
       const m = new Map();
@@ -1077,7 +1210,7 @@
     const TW = PAGE_W - ML - MR;
     const runs = (ws, extra) =>
       runsOf(styleExam(ws, doc.exam), Object.assign({}, opt, { showLow: false })).map(
-        (r) => new D.TextRun(Object.assign({ text: r.t, bold: r.b, underline: r.ul ? {} : undefined, color: r.red ? "FF0000" : undefined, font: FONT, size: 24 }, extra || {}))
+        (r) => new D.TextRun(Object.assign({ text: r.t, bold: r.b, italics: r.it || undefined, underline: r.ul ? {} : undefined, color: r.red ? "FF0000" : undefined, font: FONT, size: 24 }, extra || {}))
       );
     const kids = [];
     const P = (o) => new D.Paragraph(Object.assign({ spacing: { after: 40, line: 264 } }, o));
@@ -1093,8 +1226,21 @@
             children: runs(b.words, { size })
           })
         );
+      } else if (b.type === "img") {
+        const bin = atob(b.src.split(",")[1]);
+        const data = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
+        const wPx = Math.max(40, Math.round((Math.min(1, b.frac) * TW) / 15));
+        kids.push(
+          P({
+            alignment: b.align === "center" ? D.AlignmentType.CENTER : b.align === "right" ? D.AlignmentType.RIGHT : D.AlignmentType.LEFT,
+            // Đoạn chứa ảnh: không đặt giãn dòng cố định (nếu không ảnh bị cắt còn một dòng).
+            spacing: { before: 60, after: 60 },
+            children: [new D.ImageRun({ type: b.ext === "png" ? "png" : "jpg", data, transformation: { width: wPx, height: Math.round((wPx * b.h) / Math.max(1, b.w)) } })]
+          })
+        );
       } else if (b.type === "tabs") {
-        const stops = b.tabs.map((t) => ({ type: t.al === "center" ? D.TabStopType.CENTER : D.TabStopType.LEFT, position: Math.round(t.pos * TW) })).filter((s) => s.position > 20);
+        const stops = b.tabs.map((t) => ({ type: t.al === "center" ? D.TabStopType.CENTER : t.al === "right" ? D.TabStopType.RIGHT : D.TabStopType.LEFT, position: Math.round(t.pos * TW) })).filter((s) => s.position > 20);
         const ch = [];
         b.tabs.forEach((t, i) => {
           if (i || t.pos * TW > 20) ch.push(new D.TextRun({ text: "\t", font: FONT, size: 24 }));
@@ -1103,8 +1249,14 @@
         kids.push(P({ tabStops: stops, children: ch }));
       } else if (b.type === "table") {
         const t = b.t;
+        // Bảng giữ đúng bề rộng so với lề như bản gốc (ô “Mã đề thi” nhỏ ở bên phải không bị kéo hết chiều ngang).
+        const span0 = Math.max(1, t.cols[t.cols.length - 1] - t.cols[0]);
+        const frac = b.W ? Math.min(1, span0 / b.W) : 1;
+        const tblW = frac > 0.85 ? TW : Math.round(frac * TW);
+        const midX = (t.cols[0] + t.cols[t.cols.length - 1]) / 2;
+        const tAlign = frac > 0.85 || !b.W ? undefined : Math.abs(midX - (b.L + b.W / 2)) < b.W * 0.1 ? D.AlignmentType.CENTER : midX > b.L + b.W / 2 ? D.AlignmentType.RIGHT : undefined;
         const widths = [];
-        for (let c = 0; c < t.nc; c++) widths.push(Math.max(300, Math.round(((t.cols[c + 1] - t.cols[c]) / Math.max(1, t.cols[t.cols.length - 1] - t.cols[0])) * TW)));
+        for (let c = 0; c < t.nc; c++) widths.push(Math.max(300, Math.round(((t.cols[c + 1] - t.cols[c]) / span0) * tblW)));
         const rows = [];
         for (let r = 0; r < t.nr; r++) {
           const cells = [];
@@ -1125,7 +1277,7 @@
           }
           rows.push(new D.TableRow({ children: cells }));
         }
-        kids.push(new D.Table({ rows, columnWidths: widths, width: { size: widths.reduce((a, x) => a + x, 0), type: D.WidthType.DXA } }));
+        kids.push(new D.Table({ rows, columnWidths: widths, alignment: tAlign, width: { size: widths.reduce((a, x) => a + x, 0), type: D.WidthType.DXA } }));
         kids.push(P({ children: [] }));
       }
     });
@@ -1139,7 +1291,7 @@
   }
   function keyDocx(doc, D, P, FONT, TW) {
     const A = doc.answers;
-    if (!A || (!A.mc.length && !A.tf.length && !A.sa.length)) return [];
+    if (!A || A.none || (!A.mc.length && !A.tf.length && !A.sa.length)) return [];
     const out = [new D.Paragraph({ pageBreakBefore: true, alignment: D.AlignmentType.CENTER, spacing: { after: 160 }, children: [new D.TextRun({ text: "ĐÁP ÁN", bold: true, font: FONT, size: 28 })] })];
     const T = (t, o) => new D.TextRun(Object.assign({ text: String(t), font: FONT, size: 24 }, o || {}));
     const cell = (t, o) => new D.TableCell({ children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [T(t, o)] })], width: (o && o.w) || undefined });
