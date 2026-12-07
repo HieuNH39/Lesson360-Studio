@@ -96,7 +96,7 @@
         <nav class="sb-nav">${item(["home", "index.html", "Trang chủ", "home"], isHome)}
           ${GROUPS.map(([gn, ids, col]) => `<div class="sb-grp" data-tone="${col}"><div class="sb-g"><i></i><span>${u.esc(gn)}</span></div>${ids.map((id) => item(byId[id], cur === id)).join("")}</div>`).join("")}</nav>
         <div class="sb-foot">${themeBtn()}
-        <button class="sb-tog" id="sbTog" title="${mini ? "Mở rộng menu" : "Thu gọn menu"}">${L360.icon("panel")}<span class="nl">Thu gọn</span></button></div>
+        <button class="sb-tog" id="sbTog" title="${mini ? "Mở rộng menu" : "Thu gọn menu"}">${L360.icon("panel")}<span class="nl">${mini ? "Mở rộng menu" : "Thu gọn menu"}</span></button></div>
       </aside><div class="sb-scrim no-print" id="sbScrim"></div>`;
   }
   applyTheme();
@@ -125,6 +125,33 @@
     kfObs.observe(app, { childList: true, subtree: true });
     requestAnimationFrame(mark);
   }
+  // Nội dung trượt theo menu khi thu gọn/mở rộng: đổi lề một lần rồi trượt bằng transform (không tính lại bố cục mỗi khung hình – hết giật).
+  let slideT = 0;
+  function slideContent(app, pad0) {
+    const pad1 = parseFloat(getComputedStyle(app).paddingLeft) || 0;
+    const dx = pad0 - pad1;
+    if (!dx || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    const els = [...app.children].filter((el) => !el.matches("header.topbar, aside.sidenav, .sb-scrim") && getComputedStyle(el).position !== "fixed");
+    // Có khung cố định (thanh chọn câu, hộp nổi…) nằm trong nội dung thì để nguyên, tránh khung đó nhảy chỗ trong lúc trượt.
+    const hasFixed = els.some((el) => {
+      const all = el.getElementsByTagName("*");
+      if (all.length > 4000) return true;
+      for (let i = 0; i < all.length; i++) if (getComputedStyle(all[i]).position === "fixed" && all[i].getClientRects().length) return true;
+      return false;
+    });
+    if (hasFixed) return;
+    clearTimeout(slideT);
+    els.forEach((el) => {
+      el.style.transition = "none";
+      el.style.transform = `translateX(${dx}px)`;
+    });
+    void app.offsetWidth;
+    els.forEach((el) => {
+      el.style.transition = "transform var(--sb-dur) var(--sb-ease)";
+      el.style.transform = "";
+    });
+    slideT = setTimeout(() => els.forEach((el) => (el.style.transition = "")), 400);
+  }
   // Nút thu gọn/mở rộng menu dọc, đổi giao diện sáng/tối, mở menu trên điện thoại (gắn một lần cho cả trang).
   document.addEventListener("click", (e) => {
     const t = e.target.closest ? e.target : null;
@@ -133,9 +160,14 @@
     if (t.closest("#sbTog")) {
       const b = t.closest("#sbTog");
       const mini = !root.classList.contains("sb-mini");
+      const app = document.getElementById("app");
+      const pad0 = app ? parseFloat(getComputedStyle(app).paddingLeft) || 0 : 0;
       root.classList.toggle("sb-mini", mini);
       LS("l360:sbmini", mini ? "1" : null);
       b.title = mini ? "Mở rộng menu" : "Thu gọn menu";
+      const nl = b.querySelector(".nl");
+      if (nl) nl.textContent = mini ? "Mở rộng menu" : "Thu gọn menu";
+      if (app) slideContent(app, pad0);
       return;
     }
     if (t.closest("#sbTheme")) {
