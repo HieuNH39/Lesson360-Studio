@@ -281,4 +281,11 @@
 
   L360.u = u;
   L360.cfg = window.L360_CONFIG || {};
+  // Bộ nhớ đệm tệp tĩnh có mã phiên bản (sw.js): đăng ký sau khi trang tải xong để không tranh băng thông lúc mở trang; ?nosw=1 để gỡ.
+  try {
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+      if (/[?&]nosw=1/.test(location.search)) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
+      else addEventListener("load", () => setTimeout(() => navigator.serviceWorker.register("sw.js").catch(() => {}), 1500));
+    }
+  } catch (e) {}
 })();

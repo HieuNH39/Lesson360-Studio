@@ -50,6 +50,28 @@
     return cap(local);
   }
 
+  // Hồ sơ giáo viên lần đăng nhập gần nhất (chỉ để hiện giao diện ngay; quyền thật vẫn do luật máy chủ kiểm soát).
+  const ME_KEY = "l360:me:v1";
+  function meCache(rec) {
+    try {
+      if (rec === undefined) {
+        const c = JSON.parse(localStorage.getItem(ME_KEY) || "null");
+        return c && c.rec && c.uid && Date.now() - (c.at || 0) < 14 * 864e5 ? c : null;
+      }
+      if (rec && rec.uid) localStorage.setItem(ME_KEY, JSON.stringify({ uid: rec.uid, rec, at: Date.now() }));
+      else localStorage.removeItem(ME_KEY);
+    } catch (e) {}
+    return null;
+  }
+  // Ảnh chụp khung trang (thanh trên, menu dọc) để trang sau hiện khung ngay khi mở – xoá khi đăng xuất.
+  const shellSnap = (v) => {
+    try {
+      if (v === null) {
+        sessionStorage.removeItem("l360:shell");
+        L360.noShellSnap = true;
+      }
+    } catch (e) {}
+  };
   async function loadRecord(user) {
     const rec = await S.get(`teachers/${user.uid}`).catch(() => null);
     if (!rec) return null;
@@ -251,9 +273,39 @@
         return L360.Auth.localTeacher();
       }
       const user = S.auth.user;
-      if (user && !user.anonymous) return (L360.Auth.teacher = await gate(container, user));
+      if (user && !user.anonymous) {
+        // Đã có hồ sơ từ lần trước trên máy này: dùng ngay (khỏi chờ máy chủ mỗi lần chuyển trang), kiểm tra lại ngầm.
+        const c = meCache();
+        if (c && c.uid === user.uid) {
+          L360.Auth.teacher = c.rec;
+          loadRecord(user)
+            .then((rec) => {
+              if (!rec || !(rec.isAdmin || isOrg(user.email))) {
+                meCache(null);
+                location.reload();
+                return;
+              }
+              if (JSON.stringify(rec) !== JSON.stringify(c.rec)) {
+                meCache(rec);
+                Object.assign(c.rec, rec);
+              }
+            })
+            .catch(() => {});
+          return c.rec;
+        }
+        const rec = await gate(container, user);
+        meCache(rec);
+        return (L360.Auth.teacher = rec);
+      }
+      meCache(null);
+      shellSnap(null);
       return new Promise((resolve) => {
-        const after = async (usr) => resolve((L360.Auth.teacher = await gate(container, usr)));
+        const after = async (usr) => {
+          const rec = await gate(container, usr);
+          meCache(rec);
+          L360.noShellSnap = false;
+          resolve((L360.Auth.teacher = rec));
+        };
         const draw = (mode, msg) => {
           container.innerHTML = `<div class="wrap" style="max-width:520px"><div class="card" style="padding:26px">
             <div class="center" style="margin-bottom:10px"><img src="assets/img/logo-l360.svg" alt="" style="height:56px"></div>
@@ -319,6 +371,8 @@
       });
     },
     async signOut() {
+      meCache(null);
+      shellSnap(null);
       await S.auth.signOut();
       if (L360.isLocal) localStorage.removeItem("l360:tname");
       location.reload();

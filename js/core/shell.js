@@ -84,6 +84,7 @@
     root.dataset.tone = live ? "ngoc" : g ? g[2] : "troi";
     root.dataset.page = live ? "live" : cur || (isHome ? "home" : "");
     watchKeyFrame();
+    keepShell();
     const item = ([id, href, label, ic], on) => `<a href="${href}${dt()}" class="${on ? "on" : ""}" title="${label}"${on ? ' aria-current="page"' : ""}><span class="sb-ic">${L360.icon(ic)}</span><span class="nl">${label}</span></a>`;
     const byId = Object.fromEntries(NAV.map((n) => [n[0], n]));
     return `<header class="topbar sb-top no-print">
@@ -124,6 +125,96 @@
     kfObs = new MutationObserver(() => requestAnimationFrame(mark));
     kfObs.observe(app, { childList: true, subtree: true });
     requestAnimationFrame(mark);
+  }
+  // Giữ nguyên thanh trên và menu dọc khi trang dựng lại nội dung (lọc, chọn, lưu…): trang vẫn gán app.innerHTML cả khung,
+  // nhưng phần khung giống hệt lần trước thì giữ phần tử cũ – không nháy, không mất vị trí cuộn của menu, không dựng lại lớp kính.
+  const SHELL = ["header.topbar.sb-top", "aside.sidenav", "div.sb-scrim"];
+  const kindOf = (el) => (el && el.nodeType === 1 ? SHELL.findIndex((q) => el.matches(q)) : -1);
+  let shellLast = null;
+  function keepShell() {
+    const app = document.getElementById("app");
+    const d = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+    if (!app || app.__l360keep || !d || !d.set || !d.get || !window.HTMLTemplateElement) return;
+    app.__l360keep = 1;
+    const head = (parent) => [...parent.children].slice(0, 3);
+    // Vị trí cuộn của menu dọc ở trang trước: giữ nguyên khi sang trang mới (menu không nhảy về đầu).
+    let navSt = null;
+    try {
+      navSt = (JSON.parse(sessionStorage.getItem("l360:shell") || "null") || {}).st;
+    } catch (e) {}
+    let first = true;
+    const full = (el, html) => {
+      // Lần dựng đầu dùng vị trí đã lưu (không đọc scrollTop để khỏi buộc trình duyệt dàn trang giữa chừng).
+      const nav0 = first ? null : el.querySelector(":scope > aside.sidenav .sb-nav");
+      const st = first ? navSt : nav0 ? nav0.scrollTop : 0;
+      first = false;
+      d.set.call(el, html);
+      const h = head(el);
+      shellLast = h.length === 3 && h.every((x, i) => kindOf(x) === i) ? h.map((x) => x.outerHTML) : null;
+      const nav = shellLast && h[1].querySelector(".sb-nav");
+      // Đặt lại vị trí cuộn ngay trước khung hình kế tiếp (một lần dàn trang, không nháy).
+      if (nav)
+        requestAnimationFrame(() => {
+          if (st) nav.scrollTop = st;
+          const on = nav.querySelector("a.on");
+          if (!on) return;
+          const r = on.getBoundingClientRect(), n = nav.getBoundingClientRect();
+          if (r.top < n.top || r.bottom > n.bottom) nav.scrollTop += r.top < n.top ? r.top - n.top - 8 : r.bottom - n.bottom + 8;
+        });
+      booted();
+    };
+    Object.defineProperty(app, "innerHTML", {
+      configurable: true,
+      get() {
+        return d.get.call(this);
+      },
+      set(v) {
+        const html = String(v);
+        const live = head(this);
+        if (!shellLast || html.indexOf("sb-top") < 0 || live.length !== 3 || !live.every((x, i) => kindOf(x) === i)) return full(this, html);
+        const tpl = document.createElement("template");
+        d.set.call(tpl, html);
+        const f = tpl.content;
+        const neu = head(f);
+        if (neu.length !== 3 || !neu.every((x, i) => kindOf(x) === i)) return full(this, html);
+        const strs = neu.map((x) => x.outerHTML);
+        neu.forEach((x, i) => {
+          if (strs[i] === shellLast[i]) x.remove();
+          else {
+            live[i].replaceWith(x);
+            live[i] = x;
+          }
+        });
+        shellLast = strs;
+        [...this.childNodes].forEach((n) => !live.includes(n) && n.remove());
+        this.appendChild(f);
+        booted();
+      }
+    });
+    // Lưu ảnh khung trang khi rời trang: trang kế tiếp hiện ngay khung này trong lúc tải (xem tools/build_pages.py).
+    const snap = () => {
+      try {
+        const h = head(app);
+        if (L360.noShellSnap || h.length !== 3 || !h.every((x, i) => kindOf(x) === i) || document.documentElement.classList.contains("sb-live")) return;
+        const nav = h[1].querySelector(".sb-nav");
+        sessionStorage.setItem("l360:shell", JSON.stringify({ v: 1, h: h[0].outerHTML, a: h[1].outerHTML, st: nav ? nav.scrollTop : 0 }));
+      } catch (e) {}
+    };
+    addEventListener("pagehide", snap);
+    document.addEventListener("visibilitychange", () => document.hidden && snap());
+  }
+  // Lần dựng đầu tiên của trang: nội dung hiện dần (lớp l360-boot do đoạn mã đầu trang đặt), sau đó bỏ lớp để các lần lọc sau không chạy hiệu ứng.
+  const resyncAside = () => {
+    const a = document.querySelector("#app > aside.sidenav");
+    if (shellLast && a) shellLast[1] = a.outerHTML;
+  };
+  let bootDone = false;
+  function booted() {
+    if (bootDone || !document.documentElement.classList.contains("l360-boot")) return;
+    const m = document.querySelector("#app > main");
+    if (!m || m.classList.contains("l360-wait")) return;
+    bootDone = true;
+    m.classList.add("l360-in");
   }
   // Nội dung trượt theo menu khi thu gọn/mở rộng: đổi lề một lần rồi trượt bằng transform (không tính lại bố cục mỗi khung hình – hết giật).
   let slideT = 0;
@@ -167,6 +258,7 @@
       b.title = mini ? "Mở rộng menu" : "Thu gọn menu";
       const nl = b.querySelector(".nl");
       if (nl) nl.textContent = mini ? "Mở rộng menu" : "Thu gọn menu";
+      resyncAside();
       if (app) slideContent(app, pad0);
       return;
     }
@@ -175,6 +267,7 @@
       LS("l360:theme", nx === "auto" ? null : nx);
       applyTheme();
       t.closest("#sbTheme").outerHTML = themeBtn();
+      resyncAside();
       return;
     }
     if (t.closest("#sbMenu")) return root.classList.toggle("sb-open");

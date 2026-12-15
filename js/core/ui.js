@@ -214,17 +214,39 @@
       if (pace.className !== cls) pace.className = cls;
     });
   };
-  // Chạy theo khung hình của trình duyệt (mượt, tự dừng khi thẻ bị ẩn); khi thẻ ẩn vẫn cập nhật chậm mỗi giây.
+  // Chạy theo khung hình của trình duyệt chỉ khi trang đang có đồng hồ (màn dạy học, màn chiếu, máy học sinh);
+  // trang không có đồng hồ thì chỉ dò lại 2 lần/giây – không giữ trình duyệt vẽ liên tục 60 khung hình/giây vô ích.
+  // Khi thẻ ẩn vẫn cập nhật chậm mỗi giây.
+  const CLOCKS = "[data-timer],[data-hg],[data-clock],[data-left],[data-ribbon]";
+  let rafId = 0, idleId = 0;
   const loop = () => {
+    rafId = 0;
+    if (!document.querySelector(CLOCKS)) {
+      idleId = idleId || setTimeout(wake, 500);
+      return;
+    }
     try {
-      ui.tick();
+      tick0();
     } catch (e) {
       console.warn("Đồng hồ", e);
     }
-    requestAnimationFrame(loop);
+    rafId = requestAnimationFrame(loop);
   };
-  requestAnimationFrame(loop);
-  setInterval(() => document.hidden && ui.tick(), 1000);
+  const wake = () => {
+    idleId = 0;
+    if (!rafId) rafId = requestAnimationFrame(loop);
+  };
+  const tick0 = ui.tick;
+  // Trang vừa dựng lại gọi ui.tick(): vẽ số ngay và đánh thức vòng khung hình nếu đang nghỉ.
+  ui.tick = () => {
+    tick0();
+    if (!rafId) {
+      clearTimeout(idleId);
+      wake();
+    }
+  };
+  wake();
+  setInterval(() => document.hidden && tick0(), 1000);
 
   // Dải tiến trình tiết học (màn chiếu): mỗi bước một đoạn dài theo số phút, màu theo pha;
   // bước đã xong tô đậm, bước đang dạy tô dần theo thời gian, bước sau để nhạt; kim tròn chỉ thời điểm hiện tại.
