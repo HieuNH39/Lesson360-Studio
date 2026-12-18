@@ -84,7 +84,7 @@
       <p class="small muted" style="margin:6px 0 10px">Hỏi bất cứ điều gì về cách dùng Lesson 360° Studio. Câu trả lời nhanh lấy từ sổ tay; cần giải thích kĩ hơn thì bấm “Hỏi trợ lý AI”.</p>
       <input id="hq" placeholder="Ví dụ: làm sao điền báo giảng? tải giáo án PDF? nhận xét học sinh?" autocomplete="off">
       <div id="hres" class="help-res"></div>
-      <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" id="hai">✦ Hỏi trợ lý AI</button>${AI.map(([n, l]) => `<a class="btn sm" href="${l}" target="_blank" rel="noopener">${n} ↗</a>`).join("")}<span class="spacer"></span><button class="btn sm ghost" id="hdl">Tải sổ tay cho AI (.md)</button></div>
+      <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap"><a class="btn" href="huongdan.html${/che-do=dien-tap/.test(location.search) ? "?che-do=dien-tap" : ""}">📖 Hướng dẫn đầy đủ</a><button class="btn primary" id="hai">✦ Hỏi trợ lý AI</button>${AI.map(([n, l]) => `<a class="btn sm" href="${l}" target="_blank" rel="noopener">${n} ↗</a>`).join("")}<span class="spacer"></span><button class="btn sm ghost" id="hdl">Tải sổ tay cho AI (.md)</button></div>
       <p class="tiny muted" style="margin-top:6px">“Hỏi trợ lý AI” sao chép câu hỏi kèm toàn bộ sổ tay; dán vào trợ lý AI bất kì để được trả lời đúng theo ứng dụng. Có thể tải sổ tay để đưa vào một trợ lý AI riêng của tổ (GPTs, Gem, Project).</p>`);
     const q = u.$("#hq", m.el);
     const res = u.$("#hres", m.el);

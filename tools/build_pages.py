@@ -36,6 +36,7 @@ PAGES = {
     "lich.html": ("Lịch & ghi chú – Lesson 360°", [], False, "js/pages/lich.js", ""),
     "ghichep.html": ("Ghi chép cuộc họp – Lesson 360°", ["js/core/ghichep.js"], False, "js/pages/ghichep.js", ""),
     "bieumau.html": ("Kho biểu mẫu – Lesson 360°", [], False, "js/pages/bieumau.js", ""),
+    "huongdan.html": ("Hướng dẫn sử dụng – Lesson 360° Studio", [], False, "js/pages/huongdan.js", ""),
 }
 # Khung trang hiện ngay khi mở (trước khi tải xong ~35 tệp mã và đăng nhập): dựng lại thanh trên + menu dọc từ ảnh chụp
 # trang trước (sessionStorage, do js/core/shell.js lưu khi rời trang), đánh dấu đúng mục đang mở. Không có ảnh chụp thì bỏ qua.
@@ -46,7 +47,7 @@ BOOT = (
     "var f=(location.pathname.split('/').pop()||'index.html').toLowerCase(),home=f==='index.html',sub=__SUB__;"
     "a.innerHTML=s.h+s.a+'<div class=\"sb-scrim no-print\" id=\"sbScrim\"></div><main class=\"wrap l360-wait\"></main>';"
     "r.classList.add('sb','app');r.classList.remove('sb-live','sb-open');r.classList.toggle('sb-mini',localStorage.getItem('l360:sbmini')==='1');"
-    "var on=null;[].forEach.call(a.querySelectorAll('.sb-nav a'),function(x){var m=(x.getAttribute('href')||'').split('?')[0].toLowerCase()===f;"
+    "var on=null;[].forEach.call(a.querySelectorAll('.sb-nav a,.sb-foot a'),function(x){var m=(x.getAttribute('href')||'').split('?')[0].toLowerCase()===f;"
     "x.classList.toggle('on',m);if(m){x.setAttribute('aria-current','page');on=x}else x.removeAttribute('aria-current')});"
     "var g=on&&on.closest('.sb-grp'),sm=a.querySelector('.sb-title small'),b=a.querySelector('.sb-title .sb-sub');r.dataset.tone=g?g.getAttribute('data-tone'):'troi';"
     "if(sm)sm.textContent=g?g.querySelector('.sb-g span').textContent:home?'Trang chủ':'Lesson 360° Studio';if(b)b.textContent=sub||(home?'Tổng quan':'');"
