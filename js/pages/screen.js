@@ -26,7 +26,7 @@
     const step = pm && st.step >= 0 ? pm.steps[st.step] : null;
     const where = step ? `Hoạt động ${st.step + 1}/${pm.steps.length}` : st.step < 0 ? "Phòng chờ" : "Tổng kết";
     const sub = [pm && pm.subject, pm && pm.grade ? "lớp " + pm.grade : "", pm && pm.label, where].filter(Boolean).map(u.esc).join(" · ");
-    return `<img class="hsh" src="assets/img/logo-hsh-muc.png" alt="Học Sử Hữu Hiệu"><div class="t"><small>${step ? `<span class="ph ph-${step.phase}">${u.esc(L360.phase(step.phase).name)}</span>` : ""}${sub}</small>
+    return `<img class="hsh" src="assets/img/logo-hsh-trang.png" alt="Học Sử Hữu Hiệu"><div class="t"><small>${step ? `<span class="ph ph-${step.phase}">${u.esc(L360.phase(step.phase).name)}</span>` : ""}${sub}</small>
       <b>${u.esc(step ? step.title : (pm && pm.title) || meta.title || "")}</b></div><div class="cartouche"><small>MÃ PHÒNG</small><b>${u.esc(R)}</b></div>`;
   }
   // Thanh tiến trình theo 4 pha.
@@ -215,6 +215,7 @@
     lastSec = sec;
   }, 200);
   function unlockBtn() {
+    if (u.qs("xem") === "1") return;
     if (snd.ready || u.$("#unl", stage)) return;
     const b = document.createElement("button");
     b.id = "unl";
@@ -230,7 +231,8 @@
   }
   document.addEventListener("pointerdown", () => snd.unlock(), { once: true });
 
-  // Máy chiếu: chữ tối thiểu 24 px (trên khung 1600 × 900) để đọc rõ từ cuối lớp.
+  // Máy chiếu: nội dung bài học có chữ tối thiểu 24 px (trên khung 1600 × 900) để đọc rõ từ cuối lớp;
+  // thông tin phụ ở đầu trang và cột phải theo cỡ riêng trong screen.css.
   const MIN_PX = 24;
   function minText(root) {
     if (!root) return;
@@ -242,17 +244,42 @@
   }
   new MutationObserver(() => {
     if (minText._q) return;
-    minText._q = requestAnimationFrame(() => ((minText._q = 0), minText(stage.querySelector(".s-side")), minText(stage.querySelector(".s-head")), minText(stage.querySelector(".s-prog")), minText(stage.querySelector(".s-main"))));
+    minText._q = requestAnimationFrame(() => ((minText._q = 0), minText(stage.querySelector(".s-main"))));
   }).observe(stage, { childList: true, subtree: true });
   function fitMain(box, inner) {
     if (!box || !inner) return;
     minText(inner);
     inner.style.zoom = 1;
-    const avail = box.clientHeight - 52;
-    const need = inner.scrollHeight;
-    // Không thu nhỏ quá 72% để chữ (nhất là phần ghi vở) vẫn đọc rõ; nội dung dài hơn nên tách trang.
-    if (need > avail) inner.style.zoom = Math.max(0.72, avail / need);
+    const over = () => box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
+    // Dài quá thì thu nhỏ vừa khung để hiện đủ nội dung; ngắn quá thì phóng to cho đầy màn, dễ đọc từ cuối lớp.
+    if (over()) {
+      for (let z = 0.95; z >= 0.5; z -= 0.05) {
+        inner.style.zoom = z.toFixed(2);
+        if (!over()) break;
+      }
+    } else if (!inner.querySelector("iframe,video,canvas,.blk-mm,.pg-hero,.web-scr,.blk-gal")) {
+      for (const z of [1.3, 1.2, 1.1]) {
+        inner.style.zoom = z;
+        if (!over() && inner.getBoundingClientRect().height < box.getBoundingClientRect().height) break;
+        inner.style.zoom = 1;
+      }
+    }
   }
+  // Ảnh tải xong làm đổi chiều cao: căn lại khung để không bị cắt nội dung.
+  let refit = 0;
+  stage.addEventListener(
+    "load",
+    (e) => {
+      if (!e.target || e.target.tagName !== "IMG" || !e.target.closest("#smi") || refit) return;
+      refit = requestAnimationFrame(() => {
+        refit = 0;
+        const st = data.state || {};
+        const step = data.pub && data.pub.meta && data.pub.meta.steps[st.step];
+        if (!step || step.type !== "video") fitMain(u.$("#sm", stage), u.$("#smi", stage));
+      });
+    },
+    true
+  );
   // Chỉ thay nội dung khi HTML thật sự khác: giữ nguyên đồng hồ, thanh tiến trình, logo… giữa các lần cập nhật phòng.
   const put = (el, html) => {
     if (el && el._h !== html) {
@@ -260,6 +287,7 @@
       el._h = html;
     }
   };
+  let shown = "";
   const draw = () => {
     const meta = data.meta;
     if (!meta) {
@@ -305,7 +333,7 @@
         const att = Room.attendance(data);
         return att.started && att.absent.length ? `<div class="side-att">Vắng <b>${att.absent.length}</b>: ${u.esc(att.absent.slice(0, 6).map((c) => ((data.roster || {})[c] || {}).name || c).join(", "))}${att.absent.length > 6 ? "…" : ""}</div>` : "";
       })()}
-      ${step ? `<div><div class="lbl">Trạng thái</div><div style="font-size:22px;font-weight:700">${ui.phaseLabel(st, step)}${step.type === "slide" && step.pages > 1 ? ` · trang ${(st.page || 0) + 1}/${step.pages}` : ""}</div></div>` : ""}
+      ${step ? `<div><div class="lbl">Trạng thái</div><div class="side-st">${ui.phaseLabel(st, step)}${step.type === "slide" && step.pages > 1 ? `<br>Trang ${(st.page || 0) + 1}/${step.pages}` : ""}</div></div>` : ""}
       ${note ? `<span class="ghi-badge">${L360.icon("ghiBai")} Ghi vào vở</span>` : step && step.ghiBai ? `<span class="ghi-badge" style="opacity:.6">${L360.icon("ghiBai")} Có nội dung ghi vở</span>` : ""}
       <div class="side-clock"><div class="lbl">Còn lại của tiết</div><div class="big" data-left>${pm ? pm.steps.reduce((a, x) => a + (Number(x.minutes) || 0), 0) || 45 : 45}:00</div><div class="sub">Đã học <span data-clock>0:00</span> / ${pm ? pm.steps.reduce((a, x) => a + (Number(x.minutes) || 0), 0) || 45 : 45} phút</div></div>
       <button class="snd-btn" id="sndb" title="Âm thanh">${L360.icon(st.sound === false || !snd.enabled ? "soundOff" : "soundOn")}</button>`);
@@ -316,7 +344,14 @@
     };
     overlay();
     unlockBtn();
-    if (step && step.type !== "video") main.style.zoom = 1;
+    const now = `${st.step}:${st.page || 0}:${st.q || 0}`;
+    if (now !== shown) {
+      shown = now;
+      main.classList.add("enter");
+      clearTimeout(draw._t);
+      draw._t = setTimeout(() => main.classList.remove("enter"), 1000);
+    }
+    if (!step || step.type !== "video") main.style.zoom = 1;
     requestAnimationFrame(() => step && step.type !== "video" && fitMain(mainBox, main));
     if (st.step < 0) return lobby(main, meta, pm);
     if (!step) return summary(main);
@@ -352,6 +387,38 @@
     L360.ui.tick();
   });
 
+  // Xem trước trong trình soạn (manchieu.html?xem=1): nhận bài từ trang Soạn bài cùng địa chỉ, không đọc/ghi phòng học nào.
+  if (u.qs("xem") === "1") {
+    document.body.classList.add("xem");
+    stage.classList.add("xem");
+    window.addEventListener("message", (e) => {
+      const m = e.data || {};
+      if (e.origin !== location.origin || e.source !== window.parent || m.type !== "l360-xem") return;
+      const Pack = L360.Pack;
+      const p = Pack.normalize(m.pack);
+      const st = { step: m.step, page: m.page || 0, q: m.q || 0, round: 1, phase: "open", screen: "content", sound: false };
+      const step = p.steps[m.step];
+      const key = step && L360.subKey(step, st);
+      if (step && L360.types[step.type] && L360.types[step.type].noSubmit) st.phase = "observe";
+      data = {
+        meta: { title: p.title, className: "", classSize: 30, groups: Pack.groups(p, 4) },
+        state: st,
+        roster: {},
+        pub: { meta: Pack.publicMeta(p), items: step ? { [key]: Pack.publicItem(step, st) } : {} }
+      };
+      render();
+    });
+    // Bấm vào nội dung trên khung xem trước: báo cho trình soạn mở đúng ô để sửa.
+    stage.addEventListener("click", (e) => {
+      e.preventDefault();
+      const el = e.target;
+      const fig = el.closest && el.closest(".blk-fig,.map-w");
+      const text = el.tagName === "IMG" && fig ? "" : (el.textContent || "").trim().slice(0, 200);
+      window.parent.postMessage({ type: "l360-xem-bam", text, img: el.tagName === "IMG" ? el.getAttribute("src") : "" }, location.origin);
+    });
+    window.parent.postMessage({ type: "l360-xem-san-sang" }, location.origin);
+    return;
+  }
   (async function init() {
     await S.ready;
     if (!R) {

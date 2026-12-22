@@ -516,16 +516,17 @@
     const subjOpts = C.subjects.map((s) => `<option value="${s.id}" ${s.id === p.subjectId ? "selected" : ""}>${u.esc(s.name)}</option>`).join("");
     pane.innerHTML = `<div class="st-ed">
       <div class="col" style="min-width:0">
-        <section class="card"><div class="row"><h2 class="grow" style="margin:0">Thông tin tiết học</h2>${p.bai.key ? `<span class="pill accent">${u.esc(Pack.label(p))}</span>` : ""}<button class="btn sm" id="undo" title="Hoàn tác (Ctrl/⌘ + Z)">↶ Hoàn tác</button><button class="btn sm" id="redo" title="Làm lại (Ctrl/⌘ + Shift + Z)">↷ Làm lại</button></div>
+        <section class="card"><div class="row"><span class="grow">${p.bai.key ? `<span class="pill accent">${u.esc(Pack.label(p))}</span>` : `<b>Tiết học</b>`}</span><button class="btn sm" id="undo" title="Hoàn tác (Ctrl/⌘ + Z)">↶ Hoàn tác</button><button class="btn sm" id="redo" title="Làm lại (Ctrl/⌘ + Shift + Z)">↷ Làm lại</button></div>
+          <label class="field" style="margin-top:8px">Tên tiết học<input class="st-title" data-pk="title" value="${u.esc(p.title)}"></label>
+          <details class="st-more" id="info" ${infoOpen ? "open" : ""}><summary><b>Thông tin chung</b> <span class="small muted">môn, lớp, bài, thời lượng, nhóm, mục tiêu</span></summary>
           <div class="grid g2" style="margin-top:10px">
-            <label class="field" style="grid-column:1/-1">Tên tiết học<input data-pk="title" value="${u.esc(p.title)}"></label>
             <label class="field">Môn<select data-pk="subjectId">${subjOpts}</select></label><label class="field">Lớp<input data-pk="grade" value="${u.esc(p.grade)}"></label>
             <label class="field">Bài số<input data-pk="bai.so" value="${u.esc(p.bai.so || "")}"></label><label class="field">Tên bài<input data-pk="bai.ten" value="${u.esc(p.bai.ten || "")}"></label>
             <label class="field">Tiết thứ<input type="number" min="1" data-pk="tiet.so" value="${p.tiet.so}"></label><label class="field">Tổng số tiết của bài<input type="number" min="1" data-pk="tiet.tong" value="${p.tiet.tong}"></label>
             <label class="field">Thời lượng (phút)<input type="number" data-pk="duration" value="${p.duration}"></label>
             <label class="field">Tên nhóm (cách nhau dấu phẩy)<input data-pk="groups" value="${u.esc((p.groups || []).map((g) => g.name).join(", "))}" placeholder="Nhóm 1, Nhóm 2…"></label></div>
-          <label class="field" style="margin-top:8px">Mục tiêu (mỗi dòng một mục tiêu)<textarea data-pk="objectives" rows="3">${u.esc(p.objectives.join("\n"))}</textarea></label>
-          <details style="margin-top:8px"><summary><b>Phong cách & màu</b> <span class="small muted">${u.esc(L360.Design.style(p.design.style).name)} · ${u.esc(L360.Design.palette(p.design.palette).name)}</span></summary>
+          <label class="field" style="margin-top:8px">Mục tiêu (mỗi dòng một mục tiêu)<textarea data-pk="objectives" rows="3">${u.esc(p.objectives.join("\n"))}</textarea></label></details>
+          <details class="st-more" id="look" ${lookOpen ? "open" : ""}><summary><b>Phong cách & màu</b> <span class="small muted">${u.esc(L360.Design.style(p.design.style).name)} · ${u.esc(L360.Design.palette(p.design.palette).name)}</span></summary>
             <div class="grid g4 st-styles sm" style="margin-top:10px">${L360.Design.styles
               .map((s) => `<button class="st-style ${s.id === p.design.style ? "on" : ""}" data-dstyle="${s.id}">${L360.Design.preview(s.id, s.id === p.design.style ? p.design.palette : s.palette, s.name)}<b>${u.esc(s.name)}</b></button>`)
               .join("")}</div>
@@ -533,19 +534,27 @@
               .map((x) => `<button class="st-pal ${x.id === p.design.palette ? "on" : ""}" data-dpal="${x.id}" title="${u.esc(x.hint)}"><span class="sw"><i style="background:${x.accent}"></i><i style="background:${x.soft}"></i><i style="background:${x.bg}"></i></span><span class="tx"><b>${u.esc(x.name)}</b></span></button>`)
               .join("")}</div></details></section>
         <div id="stepsEd" class="col"></div>
-        <section class="card"><h3>Thêm hoạt động</h3><div class="grid g3">${L360.typeOrder
+        <details class="card st-addbox"><summary><b>+ Thêm hoạt động</b> <span class="small muted">trò chơi, câu hỏi, nhóm, video…</span></summary><div class="grid g3" style="margin-top:12px">${L360.typeOrder
           .map((t) => {
             const T = L360.types[t];
             return `<button class="opt st-add" data-add="${t}"><b>${T.icon || ""} ${u.esc(T.label)}</b><span class="small muted">${u.esc(T.desc || "")}</span></button>`;
           })
-          .join("")}</div></section></div>
-      <aside class="st-side"><section class="card"><h3>Xem trước</h3><div id="prev" class="host-prev st-prev"></div></section>
-        <section class="card"><h3>Kiểm tra</h3><div id="val"></div>
-          <div class="col" style="margin-top:12px;gap:8px"><button class="btn" id="imgs">${icon("image")} Tìm ảnh cho khối còn thiếu</button>
+          .join("")}</div></details></div>
+      <aside class="st-side"><section class="card xem-card" id="xemCard"><div class="row nowrap xem-bar"><b class="grow ellipsis" id="xemT">Xem trước</b><button class="btn sm" id="xemP" title="Trang trước (←)">‹</button><span class="small xem-n" id="xemN"></span><button class="btn sm" id="xemX" title="Trang sau (→)">›</button><button class="btn sm primary" id="xemF" title="Xem lần lượt cả bài, cỡ lớn">Xem cả bài</button></div>
+          <div class="xem-w" id="xemW"><iframe id="prev" title="Màn chiếu xem trước" src="manchieu.html?xem=1"></iframe></div>
+          <p class="tiny muted xem-tip">Đúng như trên màn chiếu. Bấm vào chữ hoặc ảnh để sửa ngay chỗ đó.</p></section>
+        <section class="card"><div class="row" style="gap:8px"><button class="btn primary grow" id="saveB">${icon("save")} Lưu nháp</button><a class="btn grow" id="teach" href="#">${icon("play")} Dạy thử</a></div>
+          <div class="row" style="gap:8px;margin-top:8px"><button class="btn sm grow" data-goto="giaoan">Giáo án Word</button><button class="btn sm grow" data-goto="ppt">PowerPoint</button><button class="btn sm grow" id="pub">${icon("upload")} Đăng thư viện</button></div>
+          <div id="val" style="margin-top:12px"></div>
+          <details class="st-more"><summary class="small"><b>Công cụ khác</b></summary><div class="col" style="margin-top:8px;gap:8px"><button class="btn" id="imgs">${icon("image")} Tìm ảnh cho khối còn thiếu</button>
           <button class="btn" id="hds" title="Trang tên bài (tiết 1) và trang tên mục trước mỗi nội dung, để học sinh ghi đề mục vào vở">${icon("ghiBai")} Thêm trang đề mục</button>
-          <button class="btn primary" id="saveB">${icon("save")} Lưu nháp</button><button class="btn" id="pub">${icon("upload")} Đăng lên thư viện trường</button>
-          <a class="btn" id="teach" href="#">${icon("play")} Dạy thử</a><div class="row" style="gap:6px"><button class="btn sm grow" data-goto="giaoan">Giáo án Word</button><button class="btn sm grow" data-goto="ppt">PowerPoint</button></div>
-          <button class="btn sm ghost" id="dl">Tải tệp .json</button></div></section></aside></div>`;
+          <button class="btn sm ghost" id="dl">Tải tệp .json</button></div></details></section></aside></div>`;
+    xemReady = false;
+    u.$("#info", pane).ontoggle = (e) => (infoOpen = e.target.open);
+    u.$("#look", pane).ontoggle = (e) => (lookOpen = e.target.open);
+    u.$("#xemP", pane).onclick = () => xemGo(-1);
+    u.$("#xemX", pane).onclick = () => xemGo(1);
+    u.$("#xemF", pane).onclick = () => xemFull(!u.$("#xemCard").classList.contains("full"));
     if (!hist.stack.length || JSON.parse(hist.stack[hist.i] || "{}").id !== cur.id) histReset();
     u.$("#undo", pane).onclick = () => histGo(-1);
     u.$("#redo", pane).onclick = () => histGo(1);
@@ -617,6 +626,12 @@
     else c[ks[ks.length - 1]] = v;
   };
 
+  let infoOpen = false;
+  let lookOpen = false;
+  let xemReady = false;
+  let moreOpen = false;
+  const openBlk = new Set(); // các khối đang mở để sửa
+
   /* ----- Danh sách bước, nhóm theo pha ----- */
   function drawSteps(focus) {
     if (focus != null) {
@@ -647,11 +662,8 @@
   function stepBody(s, i, T) {
     const allowed = A.allowedPhases(cur.tiet);
     return `<div class="col" style="margin-top:12px">
-      <div class="grid g3"><label class="field" style="grid-column:span 2">Tên hoạt động<input data-si="${i}" data-k="title" value="${u.esc(s.title)}"></label>
-        <label class="field">Số phút<input type="number" data-si="${i}" data-k="minutes" data-kind="number" value="${s.minutes || ""}"></label>
-        <label class="field">Pha<select data-si="${i}" data-k="phase" data-kind="select">${L360.PHASES.map((ph) => `<option value="${ph.id}" ${s.phase === ph.id ? "selected" : ""} ${allowed.includes(ph.id) ? "" : "disabled"}>${ph.name}</option>`).join("")}</select></label>
-        <label class="field" style="grid-column:span 2">Nhiệm vụ cho học sinh (1 câu)<input data-si="${i}" data-k="instructions" value="${u.esc(s.instructions || "")}"></label></div>
-      <label class="field">Lời dẫn cho giáo viên<textarea data-si="${i}" data-k="script" rows="2">${u.esc(s.script || "")}</textarea></label>
+      <div class="st-top"><label class="field">Tên hoạt động<input data-si="${i}" data-k="title" value="${u.esc(s.title)}"></label>
+        <label class="field">Số phút<input type="number" data-si="${i}" data-k="minutes" data-kind="number" value="${s.minutes || ""}"></label></div>
       ${s.type === "slide" ? pagesEd(s, i) : ""}
       ${s.type === "quiz" || s.type === "video" ? questionsEd(s, i) : ""}
       ${s.type === "crossword" ? cwEd(s, i) : ""}
@@ -662,7 +674,11 @@
         .map((f) => fieldHtml(s, f, i))
         .join("")}
       ${s.type !== "slide" ? `<label class="field">${icon("ghiBai")} Nội dung học sinh ghi vở sau hoạt động (không bắt buộc)<textarea data-si="${i}" data-k="ghiBai" rows="2" placeholder="- Ý chính cần ghi">${u.esc(s.ghiBai || "")}</textarea></label>` : ""}
-      <details><summary class="small">JSON nâng cao của bước này</summary><textarea class="mono" data-raw="${i}" rows="8">${u.esc(JSON.stringify(s, null, 1))}</textarea><button class="btn sm" data-rawapply="${i}">Áp dụng JSON</button></details></div>`;
+      <details class="st-more" ${moreOpen ? "open" : ""} data-more><summary><b>Lời dẫn, nhiệm vụ, pha</b> <span class="small muted">${u.esc((s.script || s.instructions || "chưa có").slice(0, 70))}</span></summary><div class="col" style="margin-top:10px">
+      <div class="grid g3"><label class="field">Pha<select data-si="${i}" data-k="phase" data-kind="select">${L360.PHASES.map((ph) => `<option value="${ph.id}" ${s.phase === ph.id ? "selected" : ""} ${allowed.includes(ph.id) ? "" : "disabled"}>${ph.name}</option>`).join("")}</select></label>
+        <label class="field" style="grid-column:span 2">Nhiệm vụ cho học sinh (1 câu)<input data-si="${i}" data-k="instructions" value="${u.esc(s.instructions || "")}"></label></div>
+      <label class="field">Lời dẫn cho giáo viên<textarea data-si="${i}" data-k="script" rows="3">${u.esc(s.script || "")}</textarea></label>
+      <details><summary class="small muted">JSON nâng cao của bước này</summary><textarea class="mono" data-raw="${i}" rows="8">${u.esc(JSON.stringify(s, null, 1))}</textarea><button class="btn sm" data-rawapply="${i}">Áp dụng JSON</button></details></div></details></div>`;
   }
 
   /* ----- Trang bài giảng & khối ----- */
@@ -697,6 +713,69 @@
     list: [(b) => (b.items || []).map((x) => (typeof x === "string" ? x : x.text)).join("\n"), (t, b) => (b.items = lines(t)), "Mỗi dòng một ý"],
     map: [(b) => (b.pins || []).map((x) => [x.x, x.y, x.label].join(" | ")).join("\n"), (t, b) => (b.pins = rows(t).map((r) => ({ x: Number(r[0]) || 0, y: Number(r[1]) || 0, label: r[2] || "" }))), "Ghim: x% | y% | tên địa danh"]
   };
+  // Khối dạng hàng: hiện thành các ô nhập, không phải gõ dấu "|".
+  const COLS = {
+    timeline: ["Mốc thời gian", "Sự kiện", "Mô tả ngắn"],
+    flow: ["Bước", "Mô tả ngắn"],
+    pyramid: ["Tầng (từ trên xuống)", "Mô tả"],
+    stats: ["Số liệu", "Ý nghĩa"],
+    keyterms: ["Thuật ngữ", "Giải thích"],
+    mindmap: ["Tên nhánh", "Các ý (cách nhau dấu ;)"]
+  };
+  const gridRows = (b) => {
+    if (b.kind === "mindmap") return (b.branches || []).map((x) => [x.label || "", (x.items || []).join("; ")]);
+    if (b.kind === "compare") return [b.columns || []].concat(b.rows || []).map((r) => r.slice());
+    return (b.kind === "flow" ? b.steps : b.items || []).map((x) => {
+      if (typeof x === "string") return [x, ""];
+      if (b.kind === "timeline") return [x.time || x.year || "", x.label || x.title || "", x.desc || ""];
+      if (b.kind === "stats") return [x.value || "", x.label || ""];
+      if (b.kind === "keyterms") return [x.term || "", x.def || ""];
+      return [x.label || x.title || "", x.desc || ""];
+    });
+  };
+  // Ghi đúng một ô, giữ nguyên các thông tin khác của hàng (biểu tượng, ghi chú…).
+  const gridSet = (b, r, c, v) => {
+    if (b.kind === "compare") {
+      if (r === 0) (b.columns = b.columns || [])[c] = v;
+      else (b.rows[r - 1] = b.rows[r - 1] || [])[c] = v;
+      return;
+    }
+    const list = b.kind === "mindmap" ? b.branches : b.kind === "flow" ? b.steps : b.items;
+    if (typeof list[r] === "string") list[r] = { label: list[r] };
+    const x = list[r];
+    if (b.kind === "mindmap") c === 0 ? (x.label = v) : (x.items = v.split(";").map((y) => y.trim()).filter(Boolean));
+    else if (b.kind === "timeline") x[["time", "label", "desc"][c]] = v;
+    else if (b.kind === "stats") x[["value", "label"][c]] = v;
+    else if (b.kind === "keyterms") x[["term", "def"][c]] = v;
+    else x[["label", "desc"][c]] = v;
+  };
+  const gridAdd = (b) => {
+    if (b.kind === "compare") (b.rows = b.rows || []).push((b.columns || []).map(() => ""));
+    else if (b.kind === "mindmap") (b.branches = b.branches || []).push({ label: "", items: [] });
+    else if (b.kind === "flow") (b.steps = b.steps || []).push({ label: "", desc: "" });
+    else (b.items = b.items || []).push(b.kind === "stats" ? { value: "", label: "" } : b.kind === "keyterms" ? { term: "", def: "" } : b.kind === "timeline" ? { time: "", label: "", desc: "" } : { label: "", desc: "" });
+  };
+  const gridDel = (b, r) => (b.kind === "compare" ? b.rows.splice(r - 1, 1) : (b.kind === "mindmap" ? b.branches : b.kind === "flow" ? b.steps : b.items).splice(r, 1));
+  function gridEd(b, path, i) {
+    const rs = gridRows(b);
+    const cmp = b.kind === "compare";
+    const n = cmp ? Math.max(1, (b.columns || []).length) : COLS[b.kind].length;
+    const d = `data-si="${i}" data-gp="${path}"`;
+    const tpl = `grid-template-columns:${cmp ? `repeat(${n},minmax(0,1fr))` : n === 3 ? "minmax(0,.8fr) minmax(0,1fr) minmax(0,1.5fr)" : "minmax(0,1fr) minmax(0,1.7fr)"} 34px`;
+    return `<div class="gr-ed">${cmp ? "" : `<div class="gr-r gr-h" style="${tpl}">${COLS[b.kind].map((x) => `<span>${x}</span>`).join("")}<span></span></div>`}${rs
+      .map(
+        (row, ri) =>
+          `<div class="gr-r ${cmp && ri === 0 ? "gr-head" : ""}" style="${tpl}">${Array.from({ length: n }, (_, c) => `<textarea rows="1" ${d} data-gr="${ri}" data-gc="${c}" ${cmp && ri === 0 ? `aria-label="Tiêu đề cột ${c + 1}"` : ""}>${u.esc(row[c] || "")}</textarea>`).join("")}${
+            cmp && ri === 0 ? "<span></span>" : `<button class="btn sm ghost" ${d} data-gdel="${ri}" title="Xoá hàng">✕</button>`
+          }</div>`
+      )
+      .join("")}<button class="btn sm" ${d} data-gadd>+ Thêm hàng</button></div>`;
+  }
+  // Tóm tắt khối trên một dòng khi đang gập.
+  const blkSum = (b) => {
+    const t = ["image", "map"].includes(b.kind) ? b.caption || (b.src ? "" : "chưa có ảnh") : b.kind === "gallery" ? `${(b.images || []).length} ảnh` : b.ten || L360.blocks.plain(b) || b.text || "";
+    return String(t || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim().slice(0, 90);
+  };
   const lines = (t) => String(t || "").split("\n").map((x) => x.trim()).filter(Boolean);
   const rows = (t) => lines(t).map((l) => l.split("|").map((x) => x.trim()));
   const KIND_NAME = Object.fromEntries(L360.blocks.kinds);
@@ -710,8 +789,8 @@
       : "";
     return `<div class="st-img"><div class="st-thumb">${im.src ? `<img src="${u.esc(im.src)}" alt="">` : `<span>${icon("image")}</span>`}</div><div class="col grow" style="gap:6px;min-width:0">
       ${im.alt || badge ? `<div class="row tiny" style="gap:6px">${badge}${im.alt ? `<span class="muted ellipsis" title="${u.esc(im.alt)}">Yêu cầu ảnh: ${u.esc(im.alt)}</span>` : ""}${im.page ? `<a href="${u.esc(im.page)}" target="_blank" rel="noopener">Trang ảnh ↗</a>` : ""}</div>` : ""}
-      <div class="row nowrap"><input data-si="${i}" data-bp="${path}.query" value="${u.esc(im.query || "")}" placeholder="Từ khoá tìm ảnh"><button class="btn sm primary" data-pick="${path}" data-si="${i}">Chọn ảnh</button>${im.src ? `<button class="btn sm ghost" data-unimg="${path}" data-si="${i}" title="Bỏ ảnh">✕</button>` : ""}</div>
-      <input data-si="${i}" data-bp="${path}.caption" value="${u.esc(im.caption || "")}" placeholder="Chú thích"><input data-si="${i}" data-bp="${path}.credit" value="${u.esc(im.credit || "")}" placeholder="Nguồn ảnh (tác giả, giấy phép)"></div></div>`;
+      <div class="row nowrap"><button class="btn sm primary" data-pick="${path}" data-si="${i}">${im.src ? "Đổi ảnh" : "Chọn ảnh"}</button>${im.src ? `<button class="btn sm ghost" data-unimg="${path}" data-si="${i}" title="Bỏ ảnh">✕</button>` : ""}</div>
+      <input data-si="${i}" data-bp="${path}.caption" value="${u.esc(im.caption || "")}" placeholder="Chú thích dưới ảnh"><details><summary class="tiny muted">Từ khoá tìm, nguồn ảnh</summary><input style="margin-top:6px" data-si="${i}" data-bp="${path}.query" value="${u.esc(im.query || "")}" placeholder="Từ khoá tìm ảnh"><input style="margin-top:6px" data-si="${i}" data-bp="${path}.credit" value="${u.esc(im.credit || "")}" placeholder="Nguồn ảnh (tác giả, giấy phép)"></details></div></div>`;
   }
   function blockEd(b, path, i) {
     const k = b.kind;
@@ -725,7 +804,8 @@
     else if (k === "video") {
       const vids = cur.bai && cur.bai.key && C.lesson(cur.bai.key) ? C.eduVideos(C.lesson(cur.bai.key)) : [];
       body = `${vids.length ? `<label class="field">Video EduHistory của bài<select data-si="${i}" data-bp="${path}.edu"><option value="">–</option>${vids.map((v) => `<option value="${v.ma}" ${b.edu === v.ma ? "selected" : ""}>${u.esc(v.ma + " – " + v.ten)}</option>`).join("")}</select></label>` : ""}${f("edu", "Mã video EduHistory")}${f("url", "Hoặc đường dẫn YouTube/mp4")}${f("caption", "Tiêu đề")}`;
-    } else if (LINES[k]) body = `${k === "mindmap" || k === "cycle" ? f("center", "Ở giữa") : ""}<label class="field">${LINES[k][2]}<textarea data-si="${i}" data-bl="${path}" data-lk="${k}" rows="4">${u.esc(LINES[k][0](b))}</textarea></label>`;
+    } else if (COLS[k] || k === "compare") body = `${k === "mindmap" ? f("center", "Ở giữa sơ đồ") : ""}${gridEd(b, path, i)}`;
+    else if (LINES[k]) body = `${k === "mindmap" || k === "cycle" ? f("center", "Ở giữa") : ""}<label class="field">${LINES[k][2]}<textarea data-si="${i}" data-bl="${path}" data-lk="${k}" rows="4">${u.esc(LINES[k][0](b))}</textarea></label>`;
     else if (k === "quote") body = f("text", "Tư liệu", true) + f("source", "Nguồn");
     else if (k === "text") body = f("md", "Nội dung (dòng bắt đầu bằng - là gạch đầu dòng; **đậm**)", true, 4);
     else if (k === "chude") body = `<div class="grid g2">${f("so", "Số chủ đề (ví dụ: Chủ đề 2)")}${f("ten", "Tên chủ đề")}</div>${f("mota", "Câu dẫn ngắn")}`;
@@ -734,20 +814,21 @@
     else body = f("text", k === "note" ? `${icon("ghiBai")} Nội dung học sinh ghi vở` : k === "question" ? "Câu hỏi" : "Nội dung", true);
     const titled = !["image", "note", "conclusion", "question", "chude", "tenbai", "muc"].includes(k);
     const mmHint = k === "mindmap" ? `<p class="tiny muted" style="margin:4px 0 0">Quy ước sơ đồ tư duy: ở giữa là tên bài/mục (≤ 6 chữ); 3–6 nhánh, tên nhánh ≤ 5 chữ, xếp theo logic nội dung; mỗi nhánh ≤ 3 ý từ khoá ≤ 8 chữ. Màn chiếu tự tô màu và đánh số nhánh theo chiều kim đồng hồ.</p>` : "";
-    return `<div class="st-blk" data-kind="${k}"><div class="row nowrap"><b class="grow small">${u.esc(KIND_NAME[k] || k)}</b>${titled ? `<input class="sm" data-si="${i}" data-bp="${path}.title" value="${u.esc(b.title || "")}" placeholder="Tiêu đề khối (không bắt buộc)" style="max-width:220px">` : ""}
-      <button class="btn sm ghost" data-bmv="${path}" data-d="-1" data-si="${i}">▲</button><button class="btn sm ghost" data-bmv="${path}" data-d="1" data-si="${i}">▼</button><button class="btn sm ghost" data-brm="${path}" data-si="${i}">✕</button></div>${body}${mmHint}</div>`;
+    const on = openBlk.has(i + ":" + path);
+    return `<div class="st-blk ${on ? "on" : ""}" data-kind="${k}" data-blk="${path}"><div class="row nowrap"><button class="st-blk-t grow" data-btog="${path}" data-si="${i}" aria-expanded="${on}"><i>${on ? "▾" : "▸"}</i><b>${u.esc(KIND_NAME[k] || k)}</b><span class="ellipsis">${on ? "" : u.esc(blkSum(b))}</span></button>
+      <button class="btn sm ghost" data-bmv="${path}" data-d="-1" data-si="${i}">▲</button><button class="btn sm ghost" data-bmv="${path}" data-d="1" data-si="${i}">▼</button><button class="btn sm ghost" data-brm="${path}" data-si="${i}" title="Xoá khối">✕</button></div>${on ? `${titled ? `<label class="field">Tiêu đề khối (không bắt buộc)<input data-si="${i}" data-bp="${path}.title" value="${u.esc(b.title || "")}"></label>` : ""}${body}${mmHint}` : ""}</div>`;
   }
   function pagesEd(s, i) {
     const pages = s.pages || [];
     const pi = Math.min(openPage, pages.length - 1);
     const pg = pages[pi] || { blocks: [] };
-    return `<div class="st-pages"><div class="row"><b>Trang bài giảng</b>${pages
+    return `<div class="st-pages"><div class="row"><b>Trang</b>${pages
       .map((x, j) => `<button class="btn sm ${j === pi ? "primary" : ""}" data-pg="${j}" data-si="${i}">${j + 1}${L360.blocks.hasNote(x) ? " ✎" : ""}</button>`)
       .join("")}<button class="btn sm" data-pgadd data-si="${i}">+ Trang</button><span class="spacer"></span>${pages.length > 1 ? `<button class="btn sm ghost" data-pgrm="${pi}" data-si="${i}">Xoá trang ${pi + 1}</button>` : ""}</div>
       <div class="grid g2" style="margin-top:8px"><label class="field">Tiêu đề trang<input data-si="${i}" data-bp="pages.${pi}.title" value="${u.esc(pg.title || "")}"></label>
         <label class="field">Bố cục<select data-si="${i}" data-bp="pages.${pi}.layout"><option value="">Tự động</option><option value="split" ${pg.layout === "split" ? "selected" : ""}>Ảnh bên trái – chữ bên phải</option><option value="stack" ${pg.layout === "stack" ? "selected" : ""}>Xếp dọc</option></select></label></div>
       ${(pg.blocks || []).map((b, j) => blockEd(b, `pages.${pi}.blocks.${j}`, i)).join("")}
-      <div class="row" style="margin-top:8px"><select id="newBlk" data-si="${i}">${L360.blocks.kinds.map(([k, l]) => `<option value="${k}">${u.esc(l)}</option>`).join("")}</select><button class="btn sm" data-blkadd="${pi}" data-si="${i}">+ Thêm khối</button>
+      <div class="row" style="margin-top:8px"><select id="newBlk" aria-label="Loại khối" data-si="${i}">${L360.blocks.kinds.map(([k, l]) => `<option value="${k}">${u.esc(l)}</option>`).join("")}</select><button class="btn sm" data-blkadd="${pi}" data-si="${i}">+ Thêm khối</button>
         <span class="small muted">Gợi ý: mỗi trang có 1 hình ảnh/sơ đồ + khung Kết luận hoặc Ghi vở.</span></div></div>`;
   }
   const BLANK = {
@@ -901,6 +982,7 @@
           const i = Number(b.dataset.mv);
           const j = i + Number(b.dataset.d);
           [p.steps[i], p.steps[j]] = [p.steps[j], p.steps[i]];
+          openBlk.clear();
           changed();
           drawSteps(j);
         })
@@ -921,6 +1003,7 @@
         (b.onclick = async () => {
           if (!(await u.confirm("Xoá hoạt động này?", "Xoá"))) return;
           p.steps.splice(Number(b.dataset.rm), 1);
+          openBlk.clear();
           changed();
           drawSteps(-1);
         })
@@ -954,10 +1037,31 @@
         if (k === "keyword" && s.type === "crossword") s.keyword = L360.upWord ? L360.upWord(v || "") : v;
         if (k === "phase") return changed(), drawSteps();
         changed();
-        if (k === "title") preview();
+        preview();
       })
     );
     // Khối & trang
+    u.$$("[data-more]", box).forEach((d) => (d.ontoggle = (e) => e.target === d && (moreOpen = d.open)));
+    u.$$("[data-btog]", box).forEach(
+      (b) =>
+        (b.onclick = () => {
+          const k = b.dataset.si + ":" + b.dataset.btog;
+          openBlk.has(k) ? openBlk.delete(k) : openBlk.add(k);
+          redraw();
+        })
+    );
+    const grow = (t) => ((t.style.height = "auto"), (t.style.height = t.scrollHeight + 2 + "px"));
+    u.$$("textarea[data-gr]", box).forEach((el) => {
+      grow(el);
+      el.addEventListener("input", () => {
+        grow(el);
+        gridSet(getP(S0(el), el.dataset.gp), Number(el.dataset.gr), Number(el.dataset.gc), el.value.replace(/\n/g, " "));
+        changed();
+        preview();
+      });
+    });
+    u.$$("[data-gadd]", box).forEach((b) => (b.onclick = () => (gridAdd(getP(S0(b), b.dataset.gp)), changed(), redraw())));
+    u.$$("[data-gdel]", box).forEach((b) => (b.onclick = () => (gridDel(getP(S0(b), b.dataset.gp), Number(b.dataset.gdel)), changed(), redraw())));
     on("[data-bp]", "input", (el) => {
       setP(S0(el), el.dataset.bp, el.value);
       changed();
@@ -1000,6 +1104,7 @@
         (b.onclick = () => {
           const k = u.$("#newBlk", box).value;
           S0(b).pages[Number(b.dataset.blkadd)].blocks.push(Object.assign({ kind: k }, u.clone(BLANK[k] || {})));
+          openBlk.add(`${b.dataset.si}:pages.${b.dataset.blkadd}.blocks.${S0(b).pages[Number(b.dataset.blkadd)].blocks.length - 1}`);
           changed();
           redraw();
         })
@@ -1016,6 +1121,7 @@
           const j = i + Number(b.dataset.d);
           if (j < 0 || j >= list.length) return;
           [list[i], list[j]] = [list[j], list[i]];
+          openBlk.clear();
           changed();
           redraw();
         })
@@ -1025,6 +1131,7 @@
         (b.onclick = () => {
           const [list, i] = parentOf(S0(b), b.dataset.brm);
           list.splice(i, 1);
+          openBlk.clear();
           changed();
           redraw();
         })
@@ -1156,31 +1263,126 @@
   }
 
   // Xem trước bước đang mở (trang bài giảng hoặc màn chiếu của hoạt động).
+  // Khung xem trước là chính trang màn chiếu (chế độ xem=1) thu nhỏ nên hiện đủ toàn bộ nội dung như khi dạy.
   const preview = u.debounce(() => {
     const el = u.$("#prev");
-    if (!el || !cur) return;
-    const s = cur.steps[openStep];
-    L360.Design.apply(cur, el);
-    if (!s) return (el.innerHTML = `<p class="small muted">Mở một hoạt động để xem trước.</p>`);
-    const T = L360.types[s.type];
-    const ph = L360.phase(s.phase);
-    let inner = "";
+    if (!el || !cur || !xemReady) return;
+    const n = cur.steps.length;
+    const i = Math.max(0, Math.min(openStep < 0 ? xemStep : openStep, n - 1));
+    xemStep = i;
+    const s = cur.steps[i];
+    if (!s) return;
+    const np = Math.max(1, (s.pages || []).length);
+    const pg = Math.min(openPage, np - 1);
     try {
-      if (s.type === "slide") {
-        const pg = (s.pages || [])[Math.min(openPage, (s.pages || []).length - 1)] || {};
-        inner = L360.blocks.page(pg, { mode: "screen" });
-      } else if (T && T.screen) {
-        const tmp = document.createElement("div");
-        const n = Pack.normalize({ schema: "l360-pack/2", title: "x", steps: [u.clone(s)] }).steps[0];
-        const item = T.publicPayload ? T.publicPayload(n, { q: 0, page: 0 }) : null;
-        T.screen(tmp, { step: n, item, state: { phase: "observe", q: 0, page: 0 }, subs: {}, mode: "preview", featured: {}, groups: [], pack: cur, answer: null });
-        inner = tmp.innerHTML;
-      }
+      el.contentWindow.postMessage({ type: "l360-xem", pack: u.clone(cur), step: i, page: pg }, location.origin);
     } catch (e) {
-      inner = `<p class="small muted">${u.esc(s.title)}</p>`;
+      console.warn("Xem trước:", e);
     }
-    el.innerHTML = `<div class="row" style="margin-bottom:8px"><span class="pill" style="background:${PH_COL[s.phase]};color:#fff">${u.esc(ph.name)}</span><b class="small ellipsis">${u.esc(s.title)}</b></div>${inner}`;
-  }, 200);
+    u.$("#xemT").textContent = `${i + 1}. ${s.title || ""}`;
+    u.$("#xemN").textContent = s.type === "slide" && np > 1 ? `Trang ${pg + 1}/${np}` : `${i + 1}/${n}`;
+    u.$("#xemP").disabled = i === 0 && pg === 0;
+    u.$("#xemX").disabled = i === n - 1 && pg === np - 1;
+  }, 160);
+  let xemStep = 0;
+  // Sang trang trước/sau, hết trang thì sang hoạt động kế.
+  function xemGo(d) {
+    if (!cur) return;
+    const i = openStep < 0 ? xemStep : openStep;
+    const np = Math.max(1, ((cur.steps[i] || {}).pages || []).length);
+    const pg = Math.min(openPage, np - 1) + d;
+    if (pg >= 0 && pg < np) {
+      openPage = pg;
+      return drawSteps();
+    }
+    const j = i + d;
+    if (j < 0 || j >= cur.steps.length) return;
+    drawSteps(j);
+    if (d < 0) {
+      openPage = Math.max(0, (cur.steps[j].pages || []).length - 1);
+      drawSteps();
+    }
+  }
+  function xemFull(on) {
+    const c = u.$("#xemCard");
+    if (!c) return;
+    c.classList.toggle("full", on);
+    document.documentElement.classList.toggle("xem-mo", on);
+    u.$("#xemF").textContent = on ? "Đóng ✕" : "Xem cả bài";
+    xemFit();
+  }
+  // Khung luôn vẽ ở cỡ 1600 × 900 rồi thu vừa ô.
+  function xemFit() {
+    const w = u.$("#xemW");
+    if (!w) return;
+    const f = u.$("#prev");
+    f.style.transform = `scale(${w.clientWidth / 1600})`;
+  }
+  window.addEventListener("resize", xemFit);
+  document.addEventListener("keydown", (e) => {
+    const c = u.$("#xemCard");
+    if (!c || !c.classList.contains("full")) return;
+    if (e.key === "Escape") xemFull(false);
+    else if (e.key === "ArrowRight" || e.key === " ") xemGo(1);
+    else if (e.key === "ArrowLeft") xemGo(-1);
+    else return;
+    e.preventDefault();
+  });
+  window.addEventListener("message", (e) => {
+    const f = u.$("#prev");
+    if (!f || e.origin !== location.origin || e.source !== f.contentWindow) return;
+    const m = e.data || {};
+    if (m.type === "l360-xem-san-sang") {
+      xemReady = true;
+      xemFit();
+      preview();
+    } else if (m.type === "l360-xem-bam") xemPick(m);
+  });
+  // Bấm vào nội dung trên khung xem trước → mở và chọn đúng ô nhập.
+  function xemPick(m) {
+    const i = openStep < 0 ? xemStep : openStep;
+    const s = cur && cur.steps[i];
+    if (!s) return;
+    const norm = (t) => String(t == null ? "" : t).replace(/\*\*|\[\[|\]\]|^\s*[-•]\s+/gm, "").replace(/\s+/g, " ").trim().toLowerCase();
+    const want = norm(m.text);
+    if (!want && !m.img) return;
+    if (u.$("#xemCard").classList.contains("full")) xemFull(false);
+    if (openStep !== i) openStep = i;
+    if (s.type === "slide") {
+      const pi = Math.min(openPage, (s.pages || []).length - 1);
+      const bl = ((s.pages || [])[pi] || {}).blocks || [];
+      const hit = (b) => {
+        let ok = false;
+        const walk = (x) => {
+          if (ok || x == null) return;
+          if (typeof x === "object") return Object.values(x).forEach(walk);
+          const t = norm(x);
+          if (m.img ? String(x) === m.img : t.length > 1 && (t === want || t.includes(want) || (t.length > 3 && want.includes(t)))) ok = true;
+        };
+        walk(Object.assign({}, b, { kind: null }));
+        return ok;
+      };
+      const j = bl.findIndex(hit);
+      if (j >= 0) openBlk.add(i + ":" + `pages.${pi}.blocks.${j}`);
+    }
+    drawSteps();
+    const box = u.$(`#stepsEd [data-step="${i}"]`);
+    if (!box) return;
+    let best = null;
+    if (m.img) best = u.$$(".st-thumb img", box).find((x) => x.getAttribute("src") === m.img);
+    else {
+      const ins = u.$$("input:not([type=checkbox]):not([type=radio]):not([type=number]),textarea:not(.mono)", box);
+      best = ins.find((x) => norm(x.value) === want) || ins.find((x) => want.length > 1 && norm(x.value).includes(want)) || ins.find((x) => norm(x.value).length > 3 && want.includes(norm(x.value)));
+    }
+    if (!best) return box.scrollIntoView({ behavior: "smooth", block: "start" });
+    const d = best.closest("details");
+    if (d) d.open = true;
+    const mark = best.tagName === "IMG" ? best.closest(".st-img") : best;
+    mark.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (best.focus) best.focus({ preventScroll: true });
+    mark.classList.add("st-flash");
+    setTimeout(() => mark.classList.remove("st-flash"), 1600);
+  }
 
   const validate = u.debounce(() => {
     const el = u.$("#val");

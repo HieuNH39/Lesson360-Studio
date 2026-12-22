@@ -110,6 +110,14 @@
   const head = (b, def, icon) => (b.title || def ? `<div class="blk-h">${icon ? L360.icon(icon) : ""}<span>${rich(b.title || def)}</span></div>` : "");
   const credit = (b) => (b.credit ? `<span class="blk-cr">Nguồn: ${esc(b.credit)}</span>` : "");
 
+  // Đường dẫn ảnh dùng trong CSS: tránh mã hoá hai lần.
+  const decodeURI2 = (x) => {
+    try {
+      return decodeURI(x);
+    } catch (e) {
+      return String(x);
+    }
+  };
   const R = {};
   R.text = (b) => `${head(b)}<div class="md">${ui.md(b.md || b.text || "")}</div>`;
   R.list = (b) => `${head(b)}<ul class="blk-ul">${arr(b.items).map((x) => `<li>${rich(typeof x === "string" ? x : x.text)}</li>`).join("")}</ul>`;
@@ -122,7 +130,7 @@
   };
   L360.shortCap = shortCap;
   R.image = (b) =>
-    `<figure class="blk-fig ${b.fit === "cover" ? "cover" : ""}" ${b.credit ? `title="Nguồn: ${esc(b.credit)}"` : ""}>${
+    `<figure class="blk-fig ${b.fit === "cover" ? "cover" : ""}" ${b.credit ? `title="Nguồn: ${esc(b.credit)}"` : ""}${b.src ? ` style="--im:url('${esc(encodeURI(decodeURI2(b.src)).replace(/['()]/g, (c) => "%" + c.charCodeAt(0).toString(16)))}')"` : ""}>${
       b.src ? `<img src="${esc(b.src)}" alt="${esc(b.alt || b.caption || "")}" loading="lazy">` : `<div class="blk-noimg">${L360.icon("image")}<span>${esc(b.query ? "Ảnh: " + b.query : "Chưa có ảnh")}</span></div>`
     }${b.caption ? `<figcaption>${rich(shortCap(b.caption))}</figcaption>` : ""}</figure>`;
   R.gallery = (b) => `${head(b)}<div class="blk-gal n${Math.min(4, arr(b.images).length)}">${arr(b.images).map((im) => R.image(im)).join("")}</div>`;
