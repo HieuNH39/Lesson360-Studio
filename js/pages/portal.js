@@ -38,7 +38,7 @@
         ([i, n, d, href, cta]) => `<article class="card pt-pil"><span class="pt-pi">${ic(i)}</span><h3 style="margin:6px 0 0">${n}</h3><p class="small muted" style="margin:0">${d}</p><a class="btn sm" style="margin-top:auto" href="${q(href)}">${cta} ›</a></article>`
       )
       .join("")}</section>
-    <section class="card" style="margin-top:22px"><h2>Môn học của tổ Khoa học xã hội</h2><p class="small muted">Lớp 6–12 theo Bộ SGK thống nhất; Giáo dục địa phương gộp tài liệu tỉnh Bắc Giang và tỉnh Bắc Ninh. Các môn khác là hướng mở rộng.</p>
+    <section class="card" style="margin-top:22px"><h2>Tất cả môn học lớp 6–12</h2><p class="small muted">Lớp 6–12 theo Bộ SGK thống nhất; Giáo dục địa phương gộp tài liệu tỉnh Bắc Giang và tỉnh Bắc Ninh.</p>
       <div class="pt-subj">${C.subjects
         .map((s) => `<a class="pt-s" href="${q("thuvien.html?mon=" + s.id)}" style="--c:${s.color}"><span>${ic(s.icon)}</span><b>${u.esc(s.name)}</b><small>${s.levels.map((l) => (l === "thcs" ? "THCS" : "THPT")).join(" · ")}</small></a>`)
         .join("")}</div></section>

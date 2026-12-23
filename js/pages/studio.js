@@ -244,9 +244,9 @@
             <div class="chips">${C.subjects
               .filter((s) => s.levels.includes(w.level))
               .map((s) => `<button class="chip ${s.id === subj.id ? "sel" : ""}" data-sj="${s.id}">${icon(s.icon)} ${u.esc(C.subjectName(s.id, w.level === "thcs" ? 6 : 10))}</button>`)
-              .join("")}${(C.future[w.level] || []).map((f) => `<span class="chip chip-off" title="Hướng mở rộng sau">${u.esc(f)}</span>`).join("")}</div>
+              .join("")}</div>
             <div class="row" style="margin:12px 0"><div class="seg">${grades.map((g) => `<button class="${Number(w.grade) === g ? "on" : ""}" data-gr="${g}">Lớp ${g}</button>`).join("")}</div>
-              ${books.length > 1 ? `<div class="seg">${books.map((b) => `<button class="${b.book.id + (b.book.part || "") === w.book ? "on" : ""}" data-bk="${b.book.id + (b.book.part || "")}">${u.esc(b.book.local ? "Tỉnh " + ((b.book.title.match(/tỉnh (.+?) –/) || [])[1] || "") : b.book.title.replace(/^.*?(tập một|tập hai|Chuyên đề.*)$/i, (m, x) => x[0].toUpperCase() + x.slice(1)))}</button>`).join("")}</div>` : ""}</div>
+              ${books.length > 4 ? `<select id="bkSel" aria-label="Chọn sách" style="max-width:340px">${books.map((b) => `<option value="${b.book.id + (b.book.part || "")}" ${b.book.id + (b.book.part || "") === w.book ? "selected" : ""}>${u.esc(C.bookShort(b.book))}</option>`).join("")}</select>` : books.length > 1 ? `<div class="seg">${books.map((b) => `<button class="${b.book.id + (b.book.part || "") === w.book ? "on" : ""}" data-bk="${b.book.id + (b.book.part || "")}">${u.esc(C.bookShort(b.book))}</button>`).join("")}</div>` : ""}</div>
             ${
               pdoc
                 ? `<div class="row small" style="margin:-2px 0 8px;gap:8px"><span class="muted">Danh sách bài theo:</span><div class="seg sm"><button class="${usePp ? "on" : ""}" data-src="ppct">Phụ lục 1 (${u.esc(PP.yearLabel(pdoc.nam))})</button><button class="${usePp ? "" : "on"}" data-src="sgk">Mục lục SGK</button></div><a class="small" href="ppct.html?nam=${u.esc(pdoc.nam)}&bang=${u.esc(pdoc.id)}${dt ? "&che-do=dien-tap" : ""}" target="_blank">Xem Phụ lục 1 ↗</a></div>`
@@ -257,7 +257,7 @@
                 ? `<label class="field">Bài (theo Phụ lục 1)<select id="bai"><option value="">– Chọn bài –</option>${ppOpts}</select></label>`
                 : les.length
                 ? `<label class="field">Bài<select id="bai"><option value="">– Chọn bài –</option>${opts}${ch ? "</optgroup>" : ""}</select></label>`
-                : `<p class="muted">Sách này chưa có mục lục trong dữ liệu – thầy cô vẫn có thể soạn bằng cách nhập tên bài.</p><label class="field">Tên bài<input id="baiTen" value="${u.esc(w.baiTen || "")}"></label>`
+                : `<p class="muted">Sách này chưa có mục lục trong dữ liệu – thầy cô vẫn có thể soạn bằng cách nhập tên bài.</p><label class="field">Tên bài<input type="text" id="baiTen" value="${u.esc(w.baiTen || "")}"></label>`
             }
             ${pb && !lesson ? `<div class="card flat st-lesson"><div class="small muted">Bài riêng trong Phụ lục 1 của tổ${pb.chuong ? " · " + u.esc(pb.chuong) : ""}</div><b>${u.esc(pb.ten)}</b></div>` : ""}
             ${lesson ? `<div class="card flat st-lesson"><div class="small muted">${u.esc(lesson.bookTitle || "")}${lesson.chuong ? " · " + u.esc(lesson.chuong) : ""}</div><b>${u.esc(lesson.label)}</b>
@@ -381,6 +381,7 @@
       u.$$("[data-lv]").forEach((b) => (b.onclick = () => ((w.level = b.dataset.lv), (w.grade = b.dataset.lv === "thcs" ? 6 : 10), (w.bai = ""), (w.style = ""), draw())));
       u.$$("[data-sj]").forEach((b) => (b.onclick = () => ((w.subject = b.dataset.sj), (w.bai = ""), (w.book = ""), (w.style = ""), draw())));
       u.$$("#pane [data-gr]").forEach((b) => (b.onclick = () => ((w.grade = Number(b.dataset.gr)), (w.bai = ""), (w.book = ""), draw())));
+      if (u.$("#bkSel")) u.$("#bkSel").onchange = (e) => ((w.book = e.target.value), (w.bai = ""), draw());
       u.$$("[data-bk]").forEach((b) => (b.onclick = () => ((w.book = b.dataset.bk), (w.bai = ""), draw())));
       const sel = u.$("#bai");
       if (sel) sel.onchange = () => ((w.bai = sel.value), (w.so = 1), draw());

@@ -91,7 +91,7 @@
       </main>` +
       L360.shell.footer();
     /* ---- Môn → Bài → Tiết ---- */
-    const SHORT = { "ngu-van": "Ngữ văn", "lich-su": "Lịch sử", "dia-li": "Địa lí", gdcd: "GDCD", gdktpl: "GD KT&PL", gddp: "GD địa phương" };
+    const SHORT = { "ngu-van": "Ngữ văn", "lich-su": "Lịch sử", "dia-li": "Địa lí", gdcd: "GDCD", gdktpl: "GD KT&PL", gddp: "GD địa phương", khtn: "KHTN", hdtn: "HĐTN, HN", gdqp: "GDQP&AN", gdtc: "GDTC" };
     const gKey = (mon, lop, cd) => `${mon}|${Number(lop)}|${cd ? 1 : 0}`;
     const packCd = (p) => {
       if (p.ppct && p.ppct.doc) return /^cd-/.test(p.ppct.doc);
@@ -112,7 +112,7 @@
     }
     const saveP = () => {};
     // Môn của tổ: môn mình dạy lên trước, sau đó theo thứ tự cố định.
-    const ORDER = ["lich-su", "dia-li", "ngu-van", "gdcd", "gdktpl", "gddp"];
+    const ORDER = ["lich-su", "dia-li", "ngu-van", "gdcd", "gdktpl", "toan", "khtn", "vat-li", "hoa-hoc", "sinh-hoc", "tin-hoc", "cong-nghe", "tieng-anh", "gdqp", "gdtc", "am-nhac", "mi-thuat", "hdtn", "gddp"];
     const mons = {};
     gList.forEach((x) => (mons[x.mon] = mons[x.mon] || []).push(x));
     const mine = (m) => ((teacher.subjects || []).includes(m) ? 1 : 0);

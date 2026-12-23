@@ -11,6 +11,7 @@
   let teacher = null;
   let metas = [];
   const ppState = { k: "", doc: null };
+  let ppLes = {};
   const st = { level: u.qs("cap") || "", subject: u.qs("mon") || "", grade: Number(u.qs("lop")) || 0, book: u.qs("sach") || "", bai: u.qs("bai") || "", q: "" };
 
   let pushNext = false;
@@ -65,8 +66,7 @@
           <p class="small muted" style="margin:10px 0 0">Lớp ${C.levels.find((l) => l.id === lv).grades.filter((g) => C.gradesFor(s.id).includes(g)).join(", ")} · ${counts[s.id + "|" + lv] || 0} tiết đã soạn${s.id === "lich-su" && lv === "thcs" ? " · video EduHistory" : ""}</p></button>`
         )
         .join("")}</div>
-      <h3 style="margin-top:28px">Môn mở rộng sau thí điểm</h3><div class="chips">${C.future[lv].map((n) => `<span class="chip" style="opacity:.55;cursor:default">${u.esc(n)}</span>`).join("")}</div>
-      <p class="small muted" style="margin-top:8px">Giai đoạn 1 triển khai các môn tổ Khoa học xã hội. Các môn khác dùng chung nền tảng, chỉ cần bổ sung mục lục SGK.</p>`);
+      <p class="small muted" style="margin-top:8px">Môn mới mở có sẵn đường dẫn SGK; danh sách bài hiện ra khi tổ tải Phụ lục 1 lên.</p>`);
     u.$$("[data-lv]").forEach((b) => (b.onclick = () => ((st.level = b.dataset.lv), home())));
     u.$$("[data-s]").forEach(
       (b) =>
@@ -103,7 +103,9 @@
     }
     const ppOf = (key) => (ppState.doc ? ppState.doc.bai.find((b) => b.key === key) : null);
     const cnt = Lib.countBy(metas);
-    const lessons = cur ? cur.lessons : [];
+    // Sách chưa có mục lục: lấy danh sách bài từ Phụ lục 1 của tổ.
+    ppLes = {};
+    const lessons = cur && cur.lessons.length ? cur.lessons : ppState.doc ? ppState.doc.bai.map((b) => (ppLes[L360.Ppct.baiKey(ppState.doc, b)] = { key: L360.Ppct.baiKey(ppState.doc, b), label: b.ten, chuong: b.chuong || "", pb: b })) : [];
     const q = u.slug(st.q);
     let ch = "";
     const rows = lessons
@@ -112,7 +114,7 @@
         const hd = l.chuong !== ch ? `<div class="lib-ch">${u.esc(l.chuong)}</div>` : "";
         ch = l.chuong;
         const n = cnt[l.key] || 0;
-        const ev = C.eduVideos(l).length;
+        const ev = l.pb ? 0 : C.eduVideos(l).length;
         return `${hd}<button class="lib-row ${l.key === st.bai ? "on" : ""}" data-bai="${u.esc(l.key)}"><span class="grow" style="min-width:0"><b class="clamp2">${u.esc(l.label)}</b><span class="small muted">${l.trang ? `${cur && cur.book.local ? "Trang" : "SGK trang"} ${l.trang}` : ""}${ppOf(l.key) ? ` · ${ppOf(l.key).tiet.length} tiết (Phụ lục 1)` : ""}${ev ? ` · ${ev} video EduHistory` : ""}</span></span>
           <span class="pill ${n ? "brand" : ""}">${n ? n + " tiết" : "Chưa có"}</span></button>`;
       })
@@ -120,13 +122,13 @@
     shell(`<div class="row" style="margin-bottom:12px"><button class="btn sm ghost" id="back">‹ Các môn</button><h1 class="grow" style="margin:0;font-size:1.6rem">${u.esc(C.subjectName(s.id, st.grade))}</h1>
         <input id="q" type="search" placeholder="Tìm bài…" value="${u.esc(st.q)}" style="max-width:260px"></div>
       <div class="row" style="margin-bottom:10px"><div class="seg">${grades.map((g) => `<button class="${g === st.grade ? "on" : ""}" data-gr="${g}">Lớp ${g}</button>`).join("")}</div>
-        ${books.length > 1 ? `<div class="seg">${books.map((b) => `<button class="${b.book.id + (b.book.part || "") === st.book ? "on" : ""}" data-b="${b.book.id + (b.book.part || "")}">${u.esc(b.book.local ? "Tỉnh " + ((b.book.title.match(/tỉnh (.+?) –/) || [])[1] || b.book.title) : b.book.title.replace(/^.*?(tập một|tập hai|Chuyên đề.*)$/i, (m, x) => x[0].toUpperCase() + x.slice(1)))}</button>`).join("")}</div>` : ""}
+        ${books.length > 4 ? `<select id="bkSel" aria-label="Chọn sách" style="max-width:340px">${books.map((b) => `<option value="${b.book.id + (b.book.part || "")}" ${b.book.id + (b.book.part || "") === st.book ? "selected" : ""}>${u.esc(C.bookShort(b.book))}</option>`).join("")}</select>` : books.length > 1 ? `<div class="seg">${books.map((b) => `<button class="${b.book.id + (b.book.part || "") === st.book ? "on" : ""}" data-b="${b.book.id + (b.book.part || "")}">${u.esc(C.bookShort(b.book))}</button>`).join("")}</div>` : ""}
         <span class="spacer"></span>${cur && cur.book.reader ? `<a class="btn sm" href="${u.esc(cur.book.reader)}" target="_blank" rel="noopener">${L360.icon("sgk")} Mở sách ${u.esc(cur.book.title)}</a>` : cur ? `<span class="pill">${L360.icon("sgk")} ${u.esc(cur.book.title)}</span>` : ""}</div>
       ${s.note ? `<p class="small muted" style="margin:-2px 0 10px">${u.esc(s.note)}</p>` : ""}
       <div class="lib-grid"><section class="card flat lib-list">${
         rows ||
         (cur
-          ? `<div class="empty">Mục lục sách này đang được cập nhật từ Bộ SGK thống nhất.<br><a href="${u.esc(cur.book.reader)}" target="_blank" rel="noopener">Mở sách trên taphuan.nxbgd.vn ↗</a><br><br><a class="btn sm primary" href="studio.html?mon=${s.id}&lop=${st.grade}${dt}">Soạn tiết học mới</a></div>`
+          ? `<div class="empty">Danh sách bài hiện ở đây sau khi tổ tải Phụ lục 1 lên. Thầy cô vẫn soạn được ngay bằng cách nhập tên bài.<br><a href="${u.esc(cur.book.reader)}" target="_blank" rel="noopener">Mở sách trên taphuan.nxbgd.vn ↗</a><br><br><a class="btn sm primary" href="studio.html?mon=${s.id}&lop=${st.grade}${dt}">Soạn tiết học mới</a></div>`
           : `<div class="empty">Môn này chưa có sách trong bộ dữ liệu.<br><br><a class="btn sm primary" href="studio.html?mon=${s.id}&lop=${st.grade}${dt}">Soạn tiết học mới</a></div>`)
       }</section><aside class="lib-side" id="side"></aside></div>`);
     u.$("#back").onclick = () => (libDepth > 0 ? history.back() : ((st.subject = ""), (st.bai = ""), (pushNext = true), setUrl(), home()));
@@ -138,6 +140,7 @@
       qi.setSelectionRange(qi.value.length, qi.value.length);
     }, 250);
     u.$$("[data-gr]").forEach((b) => (b.onclick = () => ((st.grade = Number(b.dataset.gr)), (st.book = ""), (st.bai = ""), subjectView())));
+    if (u.$("#bkSel")) u.$("#bkSel").onchange = (e) => ((st.book = e.target.value), (st.bai = ""), subjectView());
     u.$$("[data-b]").forEach((b) => (b.onclick = () => ((st.book = b.dataset.b), (st.bai = ""), subjectView())));
     u.$$("[data-bai]").forEach((b) => (b.onclick = () => ((st.bai = b.dataset.bai), (pushNext = true), setUrl(), u.$$("[data-bai]").forEach((x) => x.classList.toggle("on", x === b)), side())));
     side();
@@ -146,19 +149,19 @@
   async function side() {
     const el = u.$("#side");
     if (!el) return;
-    const l = C.lesson(st.bai);
+    const l = C.lesson(st.bai) || ppLes[st.bai];
     if (!l) {
       el.innerHTML = `<div class="card"><h3>Chọn một bài</h3><p class="muted">Bấm vào bài ở danh sách bên trái để xem các tiết học thầy cô đã soạn, mở SGK đúng trang hoặc soạn tiết mới.</p></div>`;
       return;
     }
-    const url = C.lessonUrl(l);
-    const vids = C.eduVideos(l);
+    const url = l.pb ? "" : C.lessonUrl(l);
+    const vids = l.pb ? [] : C.eduVideos(l);
     const items = metas.filter((m) => m.k === l.key).sort((a, b) => a.ti - b.ti || (b.up || 0) - (a.up || 0));
-    const pb = ppState.doc ? ppState.doc.bai.find((b) => b.key === l.key) : null;
+    const pb = l.pb || (ppState.doc ? ppState.doc.bai.find((b) => b.key === l.key) : null);
     el.innerHTML = `<div class="card"><div class="small muted">${u.esc(l.chuong || "")}</div><h2 style="margin:4px 0 10px">${u.esc(l.label)}</h2>
       <div class="row">${url ? `<a class="btn sm" href="${u.esc(url)}" target="_blank" rel="noopener">${L360.icon("sgk")} SGK${l.trang ? " trang " + l.trang : ""}</a>${
         url && l.trang && teacher && (teacher.isAdmin || teacher.isLeader) ? `<button class="btn sm ghost" id="fixPg" title="Link mở sai trang? Chỉnh độ lệch trang cho cả sách">Sai trang?</button>` : ""
-      }` : `<span class="pill">${L360.icon("sgk")} Tài liệu${l.trang ? " trang " + l.trang : ""}</span>`}<a class="btn sm primary" href="studio.html?bai=${encodeURIComponent(l.key)}${dt}">${L360.icon("plus")} Soạn tiết mới</a></div>
+      }` : l.pb ? "" : `<span class="pill">${L360.icon("sgk")} Tài liệu${l.trang ? " trang " + l.trang : ""}</span>`}<a class="btn sm primary" href="studio.html?bai=${encodeURIComponent(l.key)}${dt}">${L360.icon("plus")} Soạn tiết mới</a></div>
       ${
         pb
           ? `<div class="note small" style="margin-top:12px"><b>Theo Phụ lục 1 (${u.esc(L360.Ppct.yearLabel(ppState.doc.nam))}):</b> ${L360.Ppct.tietText(pb)}<div class="row" style="gap:6px;margin-top:6px">${pb.tiet

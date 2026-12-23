@@ -10,14 +10,14 @@
   const dt = /che-do=dien-tap/.test(location.search) ? "che-do=dien-tap" : "";
   let teacher = null;
   const st = { nam: u.qs("nam") || P.yearNow(), id: u.qs("bang") || "", years: [], list: [], doc: null, q: "", open: 0, hk: 0 };
-  const ORDER = ["lich-su", "dia-li", "ngu-van", "gdcd", "gdktpl", "gddp"];
+  const ORDER = ["lich-su", "dia-li", "ngu-van", "gdcd", "gdktpl", "toan", "khtn", "vat-li", "hoa-hoc", "sinh-hoc", "tin-hoc", "cong-nghe", "tieng-anh", "gdqp", "gdtc", "am-nhac", "mi-thuat", "hdtn", "gddp"];
   const oi = (m) => (ORDER.indexOf(m) < 0 ? 99 : ORDER.indexOf(m));
   const LV = { err: ["Cần sửa", "bad"], warn: ["Xem lại", "warn"], info: ["Lưu ý", ""] };
   const needOf = (x) => Number(x.canKiem) || (x.canhBao && x.canhBao.length ? 1 : 0);
   const MON = () => C.subjects.map((s) => [s.id, s.name]);
   const monName = (id, lop) => C.subjectName(id, lop) || id;
   const docName = (x) => `${x.cd ? "Chuyên đề học tập " : ""}${monName(x.mon, x.lop)} ${x.lop}`;
-  const SHORT = { "ngu-van": "Ngữ văn", "lich-su": "Lịch sử", "dia-li": "Địa lí", gdcd: "Giáo dục công dân", gdktpl: "GD Kinh tế và Pháp luật", gddp: "Giáo dục địa phương" };
+  const SHORT = { "ngu-van": "Ngữ văn", "lich-su": "Lịch sử", "dia-li": "Địa lí", gdcd: "Giáo dục công dân", gdktpl: "GD Kinh tế và Pháp luật", gddp: "Giáo dục địa phương", khtn: "Khoa học tự nhiên", hdtn: "HĐTN, hướng nghiệp", gdqp: "GD Quốc phòng và An ninh" };
   const shortName = (x) => `${x.cd ? "Chuyên đề " : ""}${SHORT[x.mon] || monName(x.mon, x.lop)}${x.lop <= 9 && (x.mon === "lich-su" || x.mon === "dia-li") ? " (LS&ĐL)" : ""}`;
   const canEdit = () => teacher && teacher.isLeader;
 

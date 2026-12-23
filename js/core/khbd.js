@@ -48,7 +48,20 @@
     "ngu-van": { ten: "Năng lực đặc thù", items: ["Năng lực ngôn ngữ", "Năng lực văn học"] },
     gdcd: { ten: "Năng lực đặc thù", items: ["Năng lực điều chỉnh hành vi", "Năng lực phát triển bản thân", "Năng lực tìm hiểu và tham gia hoạt động kinh tế – xã hội"] },
     gdktpl: { ten: "Năng lực đặc thù", items: ["Năng lực điều chỉnh hành vi", "Năng lực phát triển bản thân", "Năng lực tìm hiểu và tham gia hoạt động kinh tế – xã hội"] },
-    gddp: { ten: "Năng lực đặc thù", items: [] }
+    gddp: { ten: "Năng lực đặc thù", items: [] },
+    toan: { ten: "Năng lực toán học", items: ["Tư duy và lập luận toán học", "Mô hình hoá toán học", "Giải quyết vấn đề toán học", "Giao tiếp toán học", "Sử dụng công cụ, phương tiện học toán"] },
+    khtn: { ten: "Năng lực khoa học tự nhiên", items: ["Nhận thức khoa học tự nhiên", "Tìm hiểu tự nhiên", "Vận dụng kiến thức, kĩ năng đã học"] },
+    "vat-li": { ten: "Năng lực vật lí", items: ["Nhận thức vật lí", "Tìm hiểu thế giới tự nhiên dưới góc độ vật lí", "Vận dụng kiến thức, kĩ năng đã học"] },
+    "hoa-hoc": { ten: "Năng lực hoá học", items: ["Nhận thức hoá học", "Tìm hiểu thế giới tự nhiên dưới góc độ hoá học", "Vận dụng kiến thức, kĩ năng đã học"] },
+    "sinh-hoc": { ten: "Năng lực sinh học", items: ["Nhận thức sinh học", "Tìm hiểu thế giới sống", "Vận dụng kiến thức, kĩ năng đã học"] },
+    "tin-hoc": { ten: "Năng lực tin học", items: ["Sử dụng và quản lí các phương tiện công nghệ thông tin và truyền thông", "Ứng xử phù hợp trong môi trường số", "Giải quyết vấn đề với sự hỗ trợ của công nghệ thông tin và truyền thông", "Ứng dụng công nghệ thông tin và truyền thông trong học và tự học", "Hợp tác trong môi trường số"] },
+    "cong-nghe": { ten: "Năng lực công nghệ", items: ["Nhận thức công nghệ", "Giao tiếp công nghệ", "Sử dụng công nghệ", "Đánh giá công nghệ", "Thiết kế kĩ thuật"] },
+    "tieng-anh": { ten: "Năng lực ngôn ngữ (tiếng Anh)", items: ["Nghe", "Nói", "Đọc", "Viết"] },
+    gdqp: { ten: "Năng lực đặc thù", items: ["Nhận thức các vấn đề về quốc phòng và an ninh", "Vận dụng kiến thức, kĩ năng đã học vào cuộc sống"] },
+    gdtc: { ten: "Năng lực thể chất", items: ["Chăm sóc sức khoẻ", "Vận động cơ bản", "Hoạt động thể dục thể thao"] },
+    "am-nhac": { ten: "Năng lực âm nhạc", items: ["Thể hiện âm nhạc", "Cảm thụ và hiểu biết âm nhạc", "Ứng dụng và sáng tạo âm nhạc"] },
+    "mi-thuat": { ten: "Năng lực mĩ thuật", items: ["Quan sát và nhận thức thẩm mĩ", "Sáng tạo và ứng dụng thẩm mĩ", "Phân tích và đánh giá thẩm mĩ"] },
+    hdtn: { ten: "Năng lực đặc thù", items: ["Thích ứng với cuộc sống", "Thiết kế và tổ chức hoạt động", "Định hướng nghề nghiệp"] }
   };
   const BUOC = ["Bước 1. Chuyển giao nhiệm vụ", "Bước 2. Thực hiện nhiệm vụ", "Bước 3. Báo cáo, thảo luận", "Bước 4. Kết luận, nhận định"];
   const HD_NAME = {

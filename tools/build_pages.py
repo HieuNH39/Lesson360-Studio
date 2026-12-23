@@ -4,7 +4,7 @@ import os, glob, hashlib, re, json
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORE = ["js/config.js", "js/vendor/qrcode.js", "js/vendor/firebase/firebase-app-compat.js", "js/vendor/firebase/firebase-auth-compat.js", "js/vendor/firebase/firebase-database-compat.js",
         "js/core/util.js", "js/core/store.js", "js/core/design.js", "js/core/sound.js", "js/core/ui.js", "js/core/blocks.js",
-        "js/data/sgk.js", "js/data/eduhistory.js", "js/core/curriculum.js", "js/core/pack.js", "js/core/room.js", "js/core/shell.js", "js/core/lich.js", "js/core/help.js", "js/core/auth.js", "js/core/library.js", "js/core/ppct.js",
+        "js/data/sgk.js", "js/data/sgkkhac.js", "js/data/eduhistory.js", "js/core/curriculum.js", "js/core/pack.js", "js/core/room.js", "js/core/shell.js", "js/core/lich.js", "js/core/help.js", "js/core/auth.js", "js/core/library.js", "js/core/ppct.js",
         "js/data/heritage-sites.js", "js/activities/basic.js", "js/activities/game.js", "js/activities/interactive.js", "js/activities/group.js", "js/activities/explore.js", "js/activities/web.js", "js/activities/fun.js"]
 PACKS = sorted(os.path.relpath(p, root) for p in glob.glob(os.path.join(root, "packs/*.js")))
 NH = ["js/core/nh.js", "js/core/nhxuat.js", "js/core/nhai.js", "js/core/nhedit.js", "js/core/nhde.js"]
@@ -36,6 +36,9 @@ PAGES = {
     "lich.html": ("Lịch & ghi chú – Lesson 360°", [], False, "js/pages/lich.js", ""),
     "ghichep.html": ("Ghi chép cuộc họp – Lesson 360°", ["js/core/ghichep.js"], False, "js/pages/ghichep.js", ""),
     "bieumau.html": ("Kho biểu mẫu – Lesson 360°", [], False, "js/pages/bieumau.js", ""),
+    "arena.html": ("360° Arena – Lesson 360° Studio", ["js/core/lophoc.js", "js/core/arena.js", "js/core/arenaimport.js"], False, "js/pages/arena.js", "arena"),
+    "arenachoi.html": ("Vào 360° Arena – Lesson 360°", ["js/core/arena.js"], False, "js/pages/arenachoi.js", "arena"),
+    "arenachieu.html": ("Màn chiếu 360° Arena – Lesson 360°", ["js/core/arena.js"], False, "js/pages/arenachieu.js", "arena"),
     "huongdan.html": ("Hướng dẫn sử dụng – Lesson 360° Studio", [], False, "js/pages/huongdan.js", ""),
 }
 # Khung trang hiện ngay khi mở (trước khi tải xong ~35 tệp mã và đăng nhập): dựng lại thanh trên + menu dọc từ ảnh chụp
@@ -63,9 +66,9 @@ def V(path):
         return path
 for name, (title, extra, packs, page, kind) in PAGES.items():
     scripts = CORE + (PACKS if packs else []) + extra + [page]
-    css = f'<link rel="stylesheet" href="{V("assets/css/l360.css")}">' + (f'\n<link rel="stylesheet" href="{V("assets/css/screen.css")}">' if kind == "screen" else "")
+    css = f'<link rel="stylesheet" href="{V("assets/css/l360.css")}">' + (f'\n<link rel="stylesheet" href="{V("assets/css/screen.css")}">' if kind == "screen" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arena.css")}">' if kind == "arena" else "")
     body = '<div class="stage" id="stage"></div>' if kind == "screen" else '<div id="app"></div>'
-    stage = name in ("manchieu.html", "hocsinh.html")
+    stage = name in ("manchieu.html", "hocsinh.html", "arenachoi.html", "arenachieu.html")
     if not stage and kind != "screen":
         m = re.search(r'sub: "([^"]+)"', open(os.path.join(root, page), encoding="utf-8").read())
         body += "\n<script>" + BOOT.replace("__SUB__", json.dumps(m.group(1) if m else "", ensure_ascii=False)) + "</script>"

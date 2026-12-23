@@ -9,20 +9,29 @@
     { id: "thcs", name: "THCS", grades: [6, 7, 8, 9] },
     { id: "thpt", name: "THPT", grades: [10, 11, 12] }
   ];
-  // Môn đang triển khai (tổ Khoa học xã hội).
+  // Toàn bộ môn học, hoạt động giáo dục lớp 6–12 (mở rộng 23/12/2026; trước đó chỉ có tổ Khoa học xã hội).
   const subjects = [
     { id: "ngu-van", name: "Ngữ văn", icon: "book", color: "#E9844A", levels: ["thcs", "thpt"] },
     { id: "lich-su", name: "Lịch sử", thcsName: "Lịch sử và Địa lí – phân môn Lịch sử", icon: "flag", color: "#9C6B30", levels: ["thcs", "thpt"] },
     { id: "dia-li", name: "Địa lí", thcsName: "Lịch sử và Địa lí – phân môn Địa lí", icon: "globe", color: "#0C9A9A", levels: ["thcs", "thpt"] },
     { id: "gdcd", name: "Giáo dục công dân", icon: "users", color: "#2F7D4F", levels: ["thcs"] },
     { id: "gdktpl", name: "Giáo dục Kinh tế và Pháp luật", icon: "layers", color: "#1B6CA8", levels: ["thpt"] },
+    { id: "toan", name: "Toán", icon: "chart", color: "#3D6FD8", levels: ["thcs", "thpt"] },
+    { id: "khtn", name: "Khoa học tự nhiên", icon: "globe", color: "#2E9E6B", levels: ["thcs"] },
+    { id: "vat-li", name: "Vật lí", icon: "spark", color: "#C2410C", levels: ["thpt"] },
+    { id: "hoa-hoc", name: "Hoá học", icon: "layers", color: "#B4237A", levels: ["thpt"] },
+    { id: "sinh-hoc", name: "Sinh học", icon: "eye", color: "#4D8B1F", levels: ["thpt"] },
+    { id: "tin-hoc", name: "Tin học", icon: "grid", color: "#0F7EA8", levels: ["thcs", "thpt"] },
+    { id: "cong-nghe", name: "Công nghệ", icon: "gear", color: "#6B7280", levels: ["thcs", "thpt"] },
+    { id: "tieng-anh", name: "Tiếng Anh", icon: "mic", color: "#7A55C9", levels: ["thcs", "thpt"] },
+    { id: "gdqp", name: "Giáo dục quốc phòng và an ninh", icon: "flag", color: "#556B2F", levels: ["thpt"] },
+    { id: "gdtc", name: "Giáo dục thể chất", icon: "trophy", color: "#0E9F6E", levels: ["thcs", "thpt"] },
+    { id: "am-nhac", name: "Âm nhạc", icon: "play", color: "#D9467A", levels: ["thcs", "thpt"] },
+    { id: "mi-thuat", name: "Mĩ thuật", icon: "image", color: "#E0A21B", levels: ["thcs", "thpt"] },
+    { id: "hdtn", name: "Hoạt động trải nghiệm, hướng nghiệp", icon: "users", color: "#8B5CF6", levels: ["thcs", "thpt"] },
     { id: "gddp", name: "Giáo dục địa phương", icon: "pin", color: "#B3372B", levels: ["thcs", "thpt"], note: "Gộp tài liệu GDĐP tỉnh Bắc Giang và tỉnh Bắc Ninh (chưa có tài liệu thống nhất sau sáp nhập)." }
   ];
-  // Môn mở rộng sau khi dự án đạt giải (hiện sẵn để thấy hướng phát triển).
-  const future = {
-    thcs: ["Toán", "Khoa học tự nhiên", "Tiếng Anh", "Tin học", "Công nghệ", "Hoạt động trải nghiệm, hướng nghiệp", "Giáo dục thể chất", "Âm nhạc", "Mĩ thuật"],
-    thpt: ["Toán", "Vật lí", "Hoá học", "Sinh học", "Tiếng Anh", "Tin học", "Công nghệ", "Hoạt động trải nghiệm, hướng nghiệp", "Giáo dục thể chất", "Giáo dục quốc phòng và an ninh", "Âm nhạc", "Mĩ thuật"]
-  };
+  const future = { thcs: [], thpt: [] };
   // Mọi sách của các môn trên trong Bộ SGK thống nhất (đường dẫn đọc sách của NXB Giáo dục Việt Nam).
   const R = [
     ["nv-6-1", 6, "ngu-van", "Ngữ văn 6, tập một", "sgk-ngu-van-6-tap-mot.4699839775"],
@@ -74,6 +83,14 @@
   R.forEach(([id, grade, subject, title, slug]) => {
     const s = sgk[id] || {};
     books[id] = { id, grade, subject, title, reader: TH + slug, off: s.off != null ? s.off : null, items: s.items || [], cd: id.startsWith("cd") };
+  });
+
+  // Sách các môn mở rộng: có đường dẫn, chưa có mục lục bài (danh sách bài lấy từ Phụ lục 1 của tổ khi đã tải lên).
+  const stt = {};
+  (window.L360_SGK_KHAC || []).forEach(([grade, subject, title, slug]) => {
+    const cd = /^Chuyên đề/.test(title), g = `${cd ? "cd-" : ""}${subject}-${grade}`;
+    const id = `${g}-${(stt[g] = (stt[g] || 0) + 1)}`;
+    if (!books[id]) books[id] = { id, grade, subject, title, reader: TH.replace(/doc-sach\/$/, /^page-/.test(slug) ? "" : "chi-tiet-sach/") + slug, off: null, items: [], cd };
   });
 
   (window.L360_SGK || []).filter((b) => b.subject === "gddp").forEach((b) => (books[b.id] = Object.assign({ cd: false, reader: "", local: true }, b, { reader: "" })));
@@ -193,6 +210,8 @@
       return levels.filter((l) => s.levels.includes(l.id)).flatMap((l) => l.grades);
     },
     booksFor,
+    // Tên ngắn trên nút chọn sách: bỏ phần "Môn lớp" đã hiện ở trên.
+    bookShort: (b) => (b.local ? "Tỉnh " + ((b.title.match(/tỉnh (.+?) –/) || [])[1] || b.title) : /^Chuyên đề/.test(b.title) ? b.title.replace(/^(Chuyên đề) học tập .*?( – .+)?$/, "$1$2") : b.title.replace(/^.*?(tập một|tập hai)(.*)$/i, (m, x) => x[0].toUpperCase() + x.slice(1)).replace(/^.+? \d+ – /, "")),
     lessons(subject, grade) {
       return booksFor(subject, grade).map((b) => ({ book: b, lessons: lessonsOfBook(b) }));
     },

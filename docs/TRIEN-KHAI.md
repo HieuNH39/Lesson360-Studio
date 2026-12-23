@@ -72,3 +72,9 @@ Gói Firebase Spark không còn Cloud Storage miễn phí, nên tệp biểu m�
 ## Chi phí
 
 Không phải trả phí với quy mô một trường khi dùng gói Firebase Spark miễn phí (100 kết nối đồng thời, 1 GB dữ liệu; mỗi tiết học khoảng 50–200 KB). Giáo viên dùng trợ lý AI quen thuộc (ChatGPT, Gemini hoặc Claude) để soạn giáo án qua lời nhắc chuẩn của Studio.
+
+## 360° Arena và mở toàn bộ môn học (23/12/2026)
+- Trang: `arena.html` (giáo viên), `arenachoi.html` (học sinh, `?ma=6 số`), `arenachieu.html` (màn chiếu). Lõi: `js/core/arena.js`; nhập tệp: `js/core/arenaimport.js`; giao diện: `assets/css/arena.css`.
+- Dữ liệu nằm riêng ở nhánh `l360/arena`. **Phải xuất bản lại `firebase/database.rules.json`** thì Arena mới ghi được; các nhánh cũ không đổi.
+- Kiểm thử luật: `tests/rules/rules_arena_test.py`.
+- Môn học: khai báo ở `js/core/curriculum.js`; đường dẫn sách ở `data-src/sgk_khac.txt` → `python3 tools/build_sgk_khac.py`. Danh sách bài của môn mới lấy từ Phụ lục 1 của tổ.

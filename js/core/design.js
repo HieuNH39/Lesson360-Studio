@@ -52,7 +52,20 @@
     "ngu-van": { style: "so-tay", palette: "binh-minh" },
     gdcd: { style: "hien-dai", palette: "xanh-la-kem" },
     gdktpl: { style: "hien-dai", palette: "dia-trung-hai" },
-    gddp: { style: "dong-ho", palette: "son-dong-ho" }
+    gddp: { style: "dong-ho", palette: "son-dong-ho" },
+    toan: { style: "hien-dai", palette: "dia-trung-hai" },
+    khtn: { style: "hien-dai", palette: "xanh-la-kem" },
+    "vat-li": { style: "hien-dai", palette: "dia-trung-hai" },
+    "hoa-hoc": { style: "hien-dai", palette: "ngoc-bich" },
+    "sinh-hoc": { style: "hien-dai", palette: "xanh-la-kem" },
+    "tin-hoc": { style: "hien-dai", palette: "ngoc-bich" },
+    "cong-nghe": { style: "hien-dai", palette: "dia-trung-hai" },
+    "tieng-anh": { style: "so-tay", palette: "binh-minh" },
+    "am-nhac": { style: "so-tay", palette: "binh-minh" },
+    "mi-thuat": { style: "so-tay", palette: "son-dong-ho" },
+    gdtc: { style: "hien-dai", palette: "xanh-la-kem" },
+    gdqp: { style: "ban-do", palette: "ngoc-bich" },
+    hdtn: { style: "hien-dai", palette: "binh-minh" }
   };
 
   const Design = {

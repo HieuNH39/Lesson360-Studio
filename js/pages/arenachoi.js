@@ -1,0 +1,634 @@
+/* 360° Arena – máy học sinh: vào phòng bằng mã, chọn nhân vật, làm bài (Tốc Chiến / Phòng Thi, tự nhịp / GV dẫn nhịp, trực tiếp / về nhà).
+   Trang này không bao giờ có đáp án của câu chưa trả lời và không tự tính điểm chính thức. */
+(function () {
+  const L360 = window.L360;
+  const u = L360.u;
+  const S = L360.store;
+  const A = L360.Arena;
+  const app = u.$("#app");
+  const snd = L360.sound;
+  document.documentElement.classList.add("arena-dark");
+  let uid = "", ma = (u.qs("ma") || "").replace(/\D/g, "").slice(0, 6);
+  let M, ST = {}, P, C = {}, LB = null, DONE = 0, V = {}, GR = {};
+  let Q = {}, K = {}, ANS = {}, STT = {}, tr = 1, begun = false, cur = 0, pick = null, fb = null, busy = false, page = "", offs = [], loaded = false, qLoading = false, err = "";
+  let flags = new Set(), skipped = [], late = {}, mute = false, reviewing = false, keyAll = false;
+  try {
+    mute = localStorage.getItem("l360:ar-mute") === "1";
+  } catch (e) {}
+  const cfg = () => (M && M.cfg) || {};
+  const play = (n) => !mute && M && M.mode === "toc" && !cfg().calm && snd && snd[n] && snd[n]();
+  const over = () => A.isOver(M) || M.status === "end";
+  const fmt = (s) => `${Math.floor(Math.max(0, s) / 60)}:${u.pad(Math.floor(Math.max(0, s) % 60))}`;
+  const order = () => {
+    const a = Array.from({ length: M.n }, (_, i) => i);
+    return cfg().shufQ && M.pace !== "gv" ? u.shuffle(a, `${uid}${ma}${tr}`) : a;
+  };
+  const optOrder = (i) => {
+    const q = Q[i];
+    const a = q.opts.map((_, k) => k);
+    return cfg().shufO && /^(mcq|multi)$/.test(q.type) ? u.shuffle(a, `${uid}${ma}${tr}o${i}`) : a;
+  };
+
+  /* ---------- Khung ---------- */
+  const bar = (mid = "", right = "") =>
+    `<header class="ac-top"><span class="ac-brand"><img src="assets/img/logo-l360.svg" alt=""> 360° Arena</span><div class="ac-mid">${mid}</div>${right}${M && M.mode === "toc" ? `<button class="ac-ic" data-mute title="Bật/tắt âm thanh" aria-label="Bật/tắt âm thanh">${mute ? "🔇" : "🔊"}</button>` : ""}</header>`;
+  const wrap = (cls, inner, top = bar()) => {
+    page = cls;
+    app.innerHTML = `<div class="ac ${cls} ${M && M.mode === "thi" ? "calm" : cfg().calm ? "calm" : ""}">${top}<main class="ac-main">${inner}</main></div>`;
+    const m = u.$("[data-mute]");
+    if (m)
+      m.onclick = () => {
+        mute = !mute;
+        try {
+          localStorage.setItem("l360:ar-mute", mute ? "1" : "0");
+        } catch (e) {}
+        m.textContent = mute ? "🔇" : "🔊";
+      };
+  };
+  const msg = (ic, t, d, btn = "") => wrap("msg", `<section class="ac-card center"><div class="ac-big">${ic}</div><h1>${t}</h1><p>${d}</p>${btn}</section>`);
+
+  /* ---------- Vào phòng ---------- */
+  function codeForm(e = "") {
+    wrap("code", `<section class="ac-card center"><h1>Nhập mã phòng</h1><p>Mã gồm 6 chữ số trên màn chiếu hoặc do thầy cô gửi.</p>
+      <form id="f"><input id="ma" class="ac-code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" value="${u.esc(ma)}" aria-label="Mã phòng"><p class="ac-err" role="alert">${u.esc(e)}</p><button class="ac-btn">Vào phòng</button></form></section>`);
+    const el = u.$("#ma");
+    el.focus();
+    u.$("#f").onsubmit = (ev) => {
+      ev.preventDefault();
+      ma = el.value.replace(/\D/g, "");
+      if (ma.length !== 6) return codeForm("Mã phòng gồm đúng 6 chữ số.");
+      history.replaceState(null, "", "arenachoi.html" + A.qs(ma));
+      connect();
+    };
+  }
+  let av = A.AV[Math.floor(Math.random() * A.AV.length)], nameV = "", sidV = "", claims = {};
+  try {
+    av = localStorage.getItem("l360:ar-av") || av;
+    nameV = localStorage.getItem("l360:ar-name") || "";
+  } catch (e) {}
+  function joinForm(e = "") {
+    const ls = M.ls && u.entries(M.ls).sort((a, b) => a[0].localeCompare(b[0]));
+    wrap("join", `<section class="ac-card"><p class="ac-kick">${A.MODES[M.mode].icon} ${A.MODES[M.mode].ten}${M.cls ? " · Lớp " + u.esc(M.cls) : ""}</p><h1>${u.esc(M.title)}</h1>
+      <form id="f">${ls ? `<p class="ac-lb">Chọn tên của em</p><div class="ac-names">${ls.map(([k, n]) => `<button type="button" data-sid="${k}" class="${sidV === k ? "on" : ""}" ${claims[k] && claims[k] !== uid ? "disabled" : ""}>${u.esc(n)}</button>`).join("")}</div>` : `<label class="ac-lb" for="nm">Tên của em</label><input id="nm" class="ac-in" maxlength="24" autocomplete="off" placeholder="Ví dụ: Minh Anh 10A2" value="${u.esc(nameV)}">`}
+      <p class="ac-lb">Chọn nhân vật</p><div class="ac-avs">${A.AV.map((k) => `<button type="button" data-av="${k}" class="${av === k ? "on" : ""}" title="${A.avName(k)}" aria-label="${A.avName(k)}">${A.av(k, 58)}</button>`).join("")}</div>
+      <p class="ac-err" role="alert">${u.esc(e)}</p><button class="ac-btn" ${ls && !sidV ? "disabled" : ""}>Vào phòng chờ</button></form></section>`);
+    const nm = u.$("#nm");
+    if (nm) nm.oninput = () => (nameV = nm.value);
+    u.$$("[data-av]").forEach((b) => (b.onclick = () => ((av = b.dataset.av), u.$$("[data-av]").forEach((x) => x.classList.toggle("on", x === b)))));
+    u.$$("[data-sid]").forEach((b) => (b.onclick = () => ((sidV = b.dataset.sid), joinForm())));
+    u.$("#f").onsubmit = async (ev) => {
+      ev.preventDefault();
+      const name = ls ? M.ls[sidV] : nameV.replace(/\s+/g, " ").trim().slice(0, 24);
+      if (!name) return joinForm(ls ? "Em chọn tên của mình nhé." : "Em nhập tên của mình nhé.");
+      if (!ls && A.badName(name)) return joinForm("Tên này không phù hợp. Em dùng tên thật để thầy cô nhận ra nhé.");
+      try {
+        localStorage.setItem("l360:ar-av", av);
+        if (!ls) localStorage.setItem("l360:ar-name", name);
+      } catch (e2) {}
+      try {
+        if (ls) await S.set(A.p(ma, `claims/${sidV}`), uid);
+        const v = { name, av, try: 1, at: S.TS, dev: device() };
+        if (ls) v.sid = sidV;
+        await S.set(A.p(ma, `p/${uid}`), v);
+        play("join");
+      } catch (e3) {
+        console.warn(e3);
+        if (ls) claims = (await S.get(A.p(ma, "claims")).catch(() => null)) || {};
+        joinForm(ls ? "Tên này đã có bạn chọn. Em chọn đúng tên của mình, hoặc báo thầy cô." : "Chưa vào được phòng. Em thử lại nhé.");
+      }
+    };
+  }
+  const device = () => {
+    const a = navigator.userAgent;
+    const ipad = /iPad/.test(a) || (/Macintosh/.test(a) && navigator.maxTouchPoints > 1);
+    return ipad ? "iPad" : /iPhone/.test(a) ? "iPhone" : /Android/.test(a) ? (/Mobile/.test(a) ? "Điện thoại Android" : "Máy tính bảng Android") : /Windows/.test(a) ? "Windows" : /Mac/.test(a) ? "Mac" : /CrOS/.test(a) ? "Chromebook" : "Khác";
+  };
+
+  async function connect() {
+    offs.forEach((f) => f());
+    offs = [];
+    loaded = false;
+    wrap("msg", `<section class="ac-card center"><p>Đang kết nối…</p></section>`);
+    const m0 = await S.get(A.p(ma, "meta")).catch(() => null);
+    if (!m0) return codeForm("Không tìm thấy phòng này. Em kiểm tra lại mã nhé.");
+    M = m0;
+    if (M.ls) claims = (await S.get(A.p(ma, "claims")).catch(() => null)) || {};
+    P = await S.get(A.p(ma, `p/${uid}`)).catch(() => null);
+    if (P) await loadMine();
+    try {
+      flags = new Set(JSON.parse(localStorage.getItem(`l360:ar-f:${ma}`) || "[]"));
+    } catch (e) {}
+    const on = (sub, cb) => offs.push(S.on(A.p(ma, sub), cb));
+    on("meta", (v) => {
+      const was = M && M.status;
+      M = v;
+      if (!v) return msg("🛰️", "Phòng đã đóng", "Thầy cô đã đóng phòng này.");
+      if (was !== v.status && v.status === "run") play("start");
+      tickView(true);
+    });
+    on("state", (v) => ((ST = v || {}), tickView()));
+    on(`ctl/${uid}`, (v) => ((C = v || {}), tickView(true)));
+    on("lb", (v) => ((LB = v), page === "res" && draw()));
+    on(`viol/${uid}`, (v) => ((V = v || {}), guard.sync()));
+    on(`p/${uid}`, async (v) => {
+      const nt = v && P && v.try !== P.try;
+      const nw = v && !P;
+      P = v;
+      if (nw || nt) await loadMine();
+      if (nw || nt || !v) tickView(true);
+    });
+    loaded = true;
+    draw();
+  }
+  let presence = null;
+  async function loadMine() {
+    tr = P.try || 1;
+    const [a, s, d, g] = await Promise.all([`ans/${uid}`, `st/${uid}`, `done/${uid}`, `gr/${uid}`].map((x) => S.get(A.p(ma, x)).catch(() => null)));
+    ANS = u.get(a || {}, String(tr)) || {};
+    STT = Object.assign({}, u.get(s || {}, String(tr)) || {});
+    DONE = u.get(d || {}, String(tr)) || 0;
+    GR = u.get(g || {}, String(tr)) || {};
+    ANS = Object.assign({}, ANS);
+    K = {};
+    keyAll = false;
+    skipped = [];
+    fb = null;
+    pick = null;
+    if (!presence && !over()) presence = S.presence(A.p(ma, `on/${uid}`), { d: 1 });
+  }
+  async function loadQ() {
+    if (qLoading) return;
+    qLoading = true;
+    try {
+      if (M.pace === "gv") {
+        for (const i of Object.keys(ST.open || {})) if (!Q[i]) Q[i] = A.norm((await S.get(A.p(ma, `q/${i}`))) || {});
+      } else if (!Object.keys(Q).length) {
+        const v = (await S.get(A.p(ma, "q"))) || {};
+        u.entries(v).forEach(([i, q]) => (Q[i] = A.norm(q)));
+      }
+      err = "";
+    } catch (e) {
+      console.warn(e);
+      err = "Chưa tải được câu hỏi. Em kiểm tra mạng rồi thử lại.";
+    }
+    qLoading = false;
+    draw();
+  }
+
+  /* ---------- Vẽ theo trạng thái ---------- */
+  let sigOld = "";
+  // Chỉ vẽ lại khi trạng thái chung đổi, để không mất chữ học sinh đang gõ.
+  function tickView(force) {
+    if (!loaded) return;
+    const s = JSON.stringify([M && M.status, M && M.review, ST.i, ST.open, ST.more, ST.moreAll, C.kick, C.lock, C.more, !!P, DONE]);
+    if (s === sigOld && !force) return;
+    if (s === sigOld && /^(exam|play)/.test(page)) return;
+    sigOld = s;
+    draw();
+  }
+  function draw() {
+    if (!loaded || !M) return;
+    if (C.kick) return msg("🚪", "Em đã được mời ra khỏi phòng", "Em gặp thầy cô để được vào lại nhé.");
+    if (!P) return over() ? msg("🏁", "Phiên này đã kết thúc", "Mã phòng không còn hiệu lực.", `<a class="ac-btn" href="arenachoi.html">Nhập mã khác</a>`) : joinForm();
+    if (DONE || over()) {
+      guard.stop();
+      return result();
+    }
+    const wait = M.status === "wait" || (M.start && S.now() < M.start);
+    if (wait) return lobby();
+    if (!begun) return ready();
+    if (M.status === "pause") return msg("⏸", "Tạm dừng", "Cả lớp nhìn lên bảng nghe thầy cô nhé.");
+    if (M.pace === "gv" ? Object.keys(ST.open || {}).some((i) => !Q[i]) : !Object.keys(Q).length) {
+      if (err) return msg("📡", "Chưa tải được", err, `<button class="ac-btn" onclick="location.reload()">Thử lại</button>`);
+      wrap("msg", `<section class="ac-card center"><p>Đang tải câu hỏi…</p></section>`);
+      return void loadQ();
+    }
+    if (M.pace === "gv") return gvView();
+    if (M.mode === "thi") return exam();
+    return race();
+  }
+  function lobby() {
+    const w = M.start && S.now() < M.start;
+    wrap("lobby", `<section class="ac-card center">${A.av(P.av, 120)}<h1>${u.esc(A.show(M, uid, P))}</h1><p>${w ? `Bài mở lúc <b>${u.fmtDateTime(M.start)}</b>` : "Em đã vào phòng. Chờ thầy cô bắt đầu nhé!"}</p>${!begun && cfg().guard ? `<button class="ac-btn" id="go">Sẵn sàng</button><p class="ac-sub">Bấm để mở toàn màn hình trước khi bắt đầu.</p>` : `<div class="ac-dots"><i></i><i></i><i></i></div>`}</section>`);
+    const g = u.$("#go");
+    if (g) g.onclick = begin;
+    if (w) setTimeout(() => page === "lobby" && draw(), Math.min(30000, M.start - S.now() + 500));
+  }
+  function ready() {
+    const g = cfg().guard;
+    wrap("ready", `<section class="ac-card center"><div class="ac-big">${A.MODES[M.mode].icon}</div><h1>${u.esc(M.title)}</h1><p>${M.n} câu${cfg().total ? ` · ${cfg().total} phút` : ""}${tr > 1 ? ` · lượt ${tr}` : ""}</p>
+      ${g ? `<ul class="ac-rules"><li>Bài làm mở toàn màn hình.</li><li>Rời màn hình sẽ được ghi lại và báo ngay cho thầy cô.</li>${cfg().act === "nop" ? `<li>Rời ${cfg().nv || 3} lần: bài tự nộp.</li>` : cfg().act === "khoa" ? `<li>Rời ${cfg().nv || 3} lần: bài bị khoá chờ thầy cô mở.</li>` : ""}${guard.canFs() ? "" : `<li>Máy này không mở được toàn màn hình: em giữ nguyên trang, không chuyển ứng dụng.</li>`}</ul>` : ""}
+      <button class="ac-btn" id="go">${Object.keys(ANS).length ? "Làm tiếp" : "Bắt đầu"}</button></section>`);
+    u.$("#go").onclick = begin;
+  }
+  function begin() {
+    begun = true;
+    snd && snd.unlock && snd.unlock();
+    if (cfg().guard) guard.start();
+    draw();
+  }
+
+  /* ---------- Gửi câu trả lời ---------- */
+  const seen = (i) => {
+    if (STT[i] || ANS[i] || M.pace === "gv") return;
+    STT[i] = S.now();
+    S.set(A.p(ma, `st/${uid}/${tr}/${i}`), S.TS).catch(() => {});
+  };
+  async function send(i, v) {
+    busy = true;
+    try {
+      await S.set(A.p(ma, `ans/${uid}/${tr}/${i}`), { v: String(v), t: S.TS });
+      ANS[i] = { v: String(v), t: S.now() };
+      busy = false;
+      return true;
+    } catch (e) {
+      busy = false;
+      console.warn(e);
+      u.toast(C.lock ? "Bài đang bị khoá, em chờ thầy cô mở nhé." : over() ? "Đã hết giờ làm bài." : "Chưa gửi được câu trả lời. Em kiểm tra mạng rồi bấm lại.", "bad", 3500);
+      return false;
+    }
+  }
+  const getKey = async (i) => K[i] || (K[i] = await S.get(A.p(ma, `key/${i}`)).catch(() => null));
+  async function finish(why) {
+    if (DONE) return;
+    try {
+      await S.set(A.p(ma, `done/${uid}/${tr}`), S.TS);
+      DONE = S.now();
+      fb = null;
+      if (why) u.toast(why, "", 4000);
+      play("award");
+      draw();
+    } catch (e) {
+      u.toast("Chưa nộp được bài. Em kiểm tra mạng rồi thử lại.", "bad", 4000);
+    }
+  }
+
+  /* ---------- Đồng hồ ---------- */
+  let clk = 0;
+  function clock(t0, lim, onEnd) {
+    clearInterval(clk);
+    const el = u.$("#clk"), br = u.$("#clkb");
+    if (!lim) return el && (el.textContent = "∞");
+    let fired = false;
+    const f = () => {
+      if (!document.body.contains(el)) return clearInterval(clk);
+      const left = lim - (S.now() - t0) / 1000;
+      el.textContent = lim >= 100 ? fmt(left) : String(Math.max(0, Math.ceil(left)));
+      if (br) br.style.width = Math.max(0, Math.min(100, (left / lim) * 100)) + "%";
+      el.classList.toggle("low", left <= Math.min(10, lim * 0.2));
+      if (left <= 0 && !fired) {
+        fired = true;
+        clearInterval(clk);
+        onEnd && onEnd();
+      }
+    };
+    f();
+    clk = setInterval(f, 200);
+  }
+  const head = (n, total) => bar(`<div class="ac-prog"><span style="width:${u.pct(n, total)}%"></span></div><b class="ac-cnt">${Math.min(n + 1, total)}/${total}</b>`, `<span class="ac-clk" id="clk"></span>`);
+
+  // Gắn sự kiện chọn đáp án; onNow: gửi ngay khi chạm (trắc nghiệm 1 đáp án)
+  function bindPick(q, onChange, single) {
+    u.$$(".ar-opt").forEach((b) => {
+      b.onclick = () => {
+        const o = b.dataset.o;
+        if (q.type === "multi") {
+          const s = new Set(String(pick || "").split(",").filter((x) => x !== ""));
+          s.has(o) ? s.delete(o) : s.add(o);
+          pick = [...s].map(Number).sort((a, c) => a - c).join(",");
+          b.classList.toggle("on", s.has(o));
+        } else {
+          pick = o;
+          u.$$(".ar-opt").forEach((x) => x.classList.toggle("on", x === b));
+        }
+        onChange(single && q.type === "mcq");
+      };
+    });
+    u.$$("[data-tf]").forEach((b) => {
+      b.onclick = () => {
+        const a = (String(pick || "") + "????????").slice(0, q.opts.length).split("");
+        a[b.dataset.tf] = b.dataset.x;
+        pick = a.join("");
+        u.$$(`[data-tf="${b.dataset.tf}"]`).forEach((x) => x.classList.toggle("on", x === b));
+        onChange(false);
+      };
+    });
+    const t = u.$(".ar-essay");
+    if (t) t.oninput = () => ((pick = t.value), onChange(false));
+  }
+  const full = (q) => (q.type === "tf" ? pick && !/\?/.test(pick) && pick.length === q.opts.length : q.type === "essay" ? !!String(pick || "").trim() : pick != null && pick !== "");
+
+  /* ---------- Tốc Chiến, tự nhịp ---------- */
+  let raceI = -1;
+  function race() {
+    const ord = order();
+    if (fb) return feedback();
+    const left = ord.filter((i) => !ANS[i]);
+    if (!left.length) return void finish();
+    const main = left.filter((i) => !skipped.includes(i));
+    cur = main.length ? main[0] : skipped.find((i) => !ANS[i]);
+    const q = Q[cur];
+    if (raceI !== cur) (raceI = cur), (pick = null);
+    seen(cur);
+    const lim = A.limitOf(q, cfg());
+    const canSkip = cfg().skip && main.length > 1;
+    wrap("play", `<div class="ac-tbar"><span id="clkb"></span></div><article class="ac-qbox">${A.head(q)}</article>${A.answers(q, { order: optOrder(cur), v: pick })}<div class="ac-act">${canSkip ? `<button class="ac-btn ghost" id="skip">Để làm sau</button>` : ""}${q.type !== "mcq" ? `<button class="ac-btn" id="send" ${full(q) ? "" : "disabled"}>Gửi trả lời</button>` : ""}</div>`, head(M.n - left.length, M.n));
+    const i = cur;
+    const go = async (v) => {
+      if (busy || ANS[i]) return;
+      u.$$(".ar-opt,[data-tf],.ar-essay,#send,#skip").forEach((x) => (x.disabled = true));
+      if (!(await send(i, v))) return draw();
+      if (M.show >= 1) await getKey(i);
+      fb = M.show >= 1 && K[i] ? { i } : null;
+      draw();
+    };
+    bindPick(q, (now) => {
+      const s = u.$("#send");
+      if (s) s.disabled = !full(q);
+      if (now) go(pick);
+    }, true);
+    if (u.$("#send")) u.$("#send").onclick = () => full(q) && go(pick);
+    if (u.$("#skip")) u.$("#skip").onclick = () => (skipped.push(i), draw());
+    clock(STT[i] || S.now(), lim, () => cfg().lockQ && go(full(q) ? pick : ""));
+  }
+  const streak = () => {
+    const l = u.entries(ANS).filter(([i]) => K[i] && Q[i] && Q[i].type !== "essay").sort((a, b) => b[1].t - a[1].t);
+    let n = 0;
+    for (const [i, a] of l) {
+      if (A.ratio(Q[i].type, K[i].k, a.v, cfg().tf) !== 1) break;
+      n++;
+    }
+    return n;
+  };
+  function feedback() {
+    const i = fb.i, q = Q[i], k = K[i], v = ANS[i].v;
+    const r = A.ratio(q.type, k.k, v, cfg().tf);
+    const all = M.show === 2;
+    const n = streak();
+    if (!fb.snd) (fb.snd = 1), play(r === 1 ? "correct" : r === 0 ? "wrong" : "reveal");
+    const ord = order();
+    const nLeft = ord.filter((x) => !ANS[x]).length;
+    const c = q.type === "tf" ? [...k.k].filter((x, j) => x === v[j]).length : 0;
+    const t = r == null ? ["wait", "Đã gửi", "Thầy cô sẽ chấm câu này."] : r === 1 ? ["ok", ["Chính xác!", "Tuyệt vời!", "Xuất sắc!"][i % 3], n > 1 ? `Chuỗi ${n} câu đúng liên tiếp` : "Tiếp tục nhé!"] : q.type === "tf" ? ["mid", `Đúng ${c}/${q.opts.length} ý`, "Xem lại các ý chưa đúng nhé."] : v === "" ? ["no", "Hết giờ", "Câu sau nhanh tay hơn nhé."] : ["no", "Chưa đúng", "Không sao, câu sau cố lên!"];
+    const ex = cfg().exp !== false && A.plain(k.e);
+    wrap("play fb " + t[0], `<div class="ac-fb ${t[0]}" role="status"><b>${t[1]}</b><span>${t[2]}</span></div><article class="ac-qbox">${A.head(q, { open: false })}</article>${all && q.type !== "essay" ? A.answers(q, { order: optOrder(i), v, key: k.k, off: true, exps: cfg().exp !== false ? k.es : null }) : ""}${all && ex ? `<div class="ar-ex big"><b>Giải thích.</b> ${A.clean(k.e)}</div>` : ""}<div class="ac-act stick"><button class="ac-btn" id="next">${nLeft ? "Câu tiếp theo" : "Xem kết quả"}</button></div>`, head(M.n - nLeft, M.n));
+    u.$("#next").onclick = () => ((fb = null), draw());
+    u.$("#next").focus({ preventScroll: true });
+  }
+
+  /* ---------- GV dẫn nhịp ---------- */
+  let gvI = -1;
+  function gvView() {
+    const i = ST.i;
+    if (i == null || !Q[i]) return msg("🛰️", "Chuẩn bị", "Câu hỏi sắp hiện, em nhìn lên màn chiếu nhé.");
+    const q = Q[i], op = (ST.open || {})[i];
+    if (gvI !== i) (gvI = i), (pick = null);
+    if (op === 2) {
+      if (!ANS[i]) return wrap("play", `<div class="ac-fb no"><b>Hết giờ</b><span>Em chưa trả lời câu này.</span></div><article class="ac-qbox">${A.head(q, { open: false })}</article>`, head(i, M.n));
+      if (M.show >= 1 && !K[i]) return void getKey(i).then((k) => (k ? ((fb = { i }), gvFb(i)) : msg("✅", "Đã ghi nhận", "Em nhìn lên màn chiếu nhé.")));
+      return M.show >= 1 ? gvFb(i) : msg("✅", "Đã ghi nhận", "Em nhìn lên màn chiếu nhé.");
+    }
+    if (ANS[i]) return msg("📨", "Đã gửi câu trả lời", "Chờ thầy cô công bố đáp án.");
+    const lim = A.limitOf(q, cfg());
+    wrap("play", `<div class="ac-tbar"><span id="clkb"></span></div><article class="ac-qbox">${A.head(q)}</article>${A.answers(q, { order: optOrder(i), v: pick })}<div class="ac-act">${q.type !== "mcq" ? `<button class="ac-btn" id="send" ${full(q) ? "" : "disabled"}>Gửi trả lời</button>` : ""}</div>`, head(i, M.n));
+    const go = async (v) => {
+      if (busy || ANS[i]) return;
+      u.$$(".ar-opt,[data-tf],.ar-essay,#send").forEach((x) => (x.disabled = true));
+      await send(i, v);
+      draw();
+    };
+    bindPick(q, (now) => (u.$("#send") && (u.$("#send").disabled = !full(q)), now && go(pick)), true);
+    if (u.$("#send")) u.$("#send").onclick = () => full(q) && go(pick);
+    clock((ST.at || {})[i] || S.now(), lim ? lim + (Number((ST.more || {})[i]) || 0) : 0, () => cfg().lockQ && go(full(q) ? pick : ""));
+  }
+  function gvFb(i) {
+    fb = { i, snd: fb && fb.i === i && fb.snd };
+    feedback();
+    const b = u.$(".ac-act");
+    if (b) b.innerHTML = `<p class="ac-sub">Chờ thầy cô chuyển câu…</p>`;
+    fb = null;
+  }
+
+  /* ---------- Phòng Thi ---------- */
+  let exT = 0, saveT = 0, saving = null;
+  const flush = async () => {
+    clearTimeout(saveT);
+    const s = saving;
+    saving = null;
+    if (s) await send(s.i, s.v);
+  };
+  function exam() {
+    const ord = order();
+    if (cur >= M.n || cur < 0) cur = 0;
+    const i = ord[cur], q = Q[i];
+    seen(i);
+    pick = saving && saving.i === i ? saving.v : ANS[i] ? ANS[i].v : null;
+    const nd = ord.filter((x) => ANS[x] && ANS[x].v.replace(/\?/g, "")).length;
+    const t0 = Math.min(...u.vals(STT), S.now());
+    wrap(
+      "exam",
+      `<div class="ex-l"><p class="ex-n">Câu ${cur + 1} <button class="ex-flag ${flags.has(i) ? "on" : ""}" id="flag" aria-pressed="${flags.has(i)}">⚑ ${flags.has(i) ? "Đã đánh dấu" : "Đánh dấu xem lại"}</button><span class="ex-sv" id="sv"></span></p><article class="ac-qbox">${A.head(q)}</article>${A.answers(q, { order: optOrder(i), v: pick })}
+        <div class="ac-act"><button class="ac-btn ghost" id="pv" ${cur ? "" : "disabled"}>‹ Câu trước</button><button class="ac-btn" id="nx">${cur + 1 < M.n ? "Câu sau ›" : "Rà soát & nộp"}</button></div></div>
+      <aside class="ex-r"><p><b>${nd}/${M.n}</b> câu đã làm</p><div class="ex-map">${ord.map((x, k) => `<button data-go="${k}" class="${k === cur ? "cur" : ""} ${ANS[x] && ANS[x].v.replace(/\?/g, "") ? "done" : ""} ${flags.has(x) ? "flag" : ""}" aria-label="Câu ${k + 1}">${k + 1}</button>`).join("")}</div><button class="ac-btn sm" id="sub">Rà soát & nộp bài</button></aside>`,
+      bar(`<b class="ellipsis">${u.esc(M.title)}</b>`, `<span class="ac-clk" id="clk"></span>`)
+    );
+    const go = async (k) => {
+      await flush();
+      cur = k;
+      draw();
+      window.scrollTo(0, 0);
+    };
+    bindPick(q, () => {
+      const sv = u.$("#sv");
+      saving = { i, v: pick };
+      if (sv) sv.textContent = "Đang lưu…";
+      clearTimeout(saveT);
+      saveT = setTimeout(async () => {
+        const s = saving;
+        saving = null;
+        if (!s) return;
+        const ok = await send(s.i, s.v);
+        const e = u.$("#sv");
+        if (e) e.textContent = ok ? "Đã lưu" : "Chưa lưu được";
+        const b = u.$(`[data-go="${ord.indexOf(s.i)}"]`);
+        if (b && ok) b.classList.add("done");
+      }, q.type === "essay" ? 900 : 150);
+    }, false);
+    u.$("#flag").onclick = () => {
+      flags.has(i) ? flags.delete(i) : flags.add(i);
+      try {
+        localStorage.setItem(`l360:ar-f:${ma}`, JSON.stringify([...flags]));
+      } catch (e) {}
+      go(cur);
+    };
+    u.$("#pv").onclick = () => go(cur - 1);
+    u.$("#nx").onclick = () => (cur + 1 < M.n ? go(cur + 1) : review());
+    u.$("#sub").onclick = () => review();
+    u.$$("[data-go]").forEach((b) => (b.onclick = () => go(Number(b.dataset.go))));
+    exClock(t0);
+  }
+  function exClock(t0) {
+    const tot = Number(cfg().total) || 0;
+    const byEnd = M.end && !M.late ? (M.end - t0) / 1000 : Infinity;
+    const lim = Math.min(tot ? tot * 60 + (Number(ST.moreAll) || 0) + (Number(C.more) || 0) : Infinity, byEnd);
+    clock(t0, isFinite(lim) ? lim : 0, async () => (await flush(), finish("Hết giờ: bài đã được nộp tự động.")));
+  }
+  async function review() {
+    await flush();
+    const ord = order();
+    const un = ord.filter((x) => !ANS[x] || !ANS[x].v.replace(/\?/g, "")), part = ord.filter((x) => ANS[x] && Q[x].type === "tf" && /\?/.test(ANS[x].v) && ANS[x].v.replace(/\?/g, "")), fl = ord.filter((x) => flags.has(x));
+    const ls = (a) => a.map((x) => `<button data-go="${ord.indexOf(x)}">${ord.indexOf(x) + 1}</button>`).join("");
+    const box = u.modal(`<h2>Rà soát trước khi nộp</h2>${un.length ? `<p class="ac-err">Còn ${un.length} câu chưa làm:</p><div class="ex-map">${ls(un)}</div>` : `<p>Em đã làm đủ ${M.n} câu.</p>`}${part.length ? `<p>Câu Đúng/Sai chưa chọn đủ ý:</p><div class="ex-map">${ls(part)}</div>` : ""}${fl.length ? `<p>Câu em đánh dấu xem lại:</p><div class="ex-map">${ls(fl)}</div>` : ""}<div class="row" style="margin-top:18px;justify-content:flex-end"><button class="ac-btn ghost" data-x>Làm tiếp</button><button class="ac-btn" data-ok>Nộp bài</button></div>`);
+    const el = box.el, close = box.close;
+    u.$("[data-x]", el).onclick = close;
+    u.$("[data-ok]", el).onclick = () => (close(), finish());
+    u.$$("[data-go]", el).forEach((b) => (b.onclick = () => (close(), (cur = Number(b.dataset.go)), draw())));
+  }
+
+  /* ---------- Kết quả ---------- */
+  async function result() {
+    clearInterval(clk);
+    const can = M.review === 2 && over();
+    if (can && !keyAll) {
+      keyAll = true;
+      const k = await S.get(A.p(ma, "key")).catch(() => null);
+      if (k) u.entries(k).forEach(([i, x]) => (K[i] = x));
+      GR = u.get((await S.get(A.p(ma, `gr/${uid}`)).catch(() => null)) || {}, String(tr)) || {};
+    }
+    if (M.show >= 1 && !M.edit && M.pace !== "gv") for (const i of Object.keys(ANS)) if (!K[i]) await getKey(i);
+    const known = Object.keys(ANS).filter((i) => K[i] && Q[i]);
+    const rs = known.map((i) => (Q[i].type === "essay" ? (GR[i] != null ? Number(GR[i]) : null) : A.ratio(Q[i].type, K[i].k, ANS[i].v, cfg().tf)));
+    const ok = rs.filter((r) => r === 1).length, part = rs.filter((r) => r > 0 && r < 1).length;
+    const row = LB && u.vals(LB).find((r) => r && r.u === uid);
+    const nTry = !over() && M.kind === "home" && (M.tries === 0 || tr < (M.tries || 1));
+    const showQ = M.review >= 1 && over();
+    if (showQ && !Object.keys(Q).length) await loadQ0();
+    wrap("res", `<section class="ac-card center">${A.av(P.av, 110)}<h1>${u.esc(A.show(M, uid, P))}</h1><p>${DONE ? "Em đã nộp bài." : "Phiên đã kết thúc."}</p>
+      ${row && M.mode === "toc" ? `<div class="ac-stats"><div><b>${row.h}</b><span>Hạng</span></div><div><b>${row.s.toLocaleString("vi-VN")}</b><span>Điểm</span></div><div><b>${row.c}/${M.n}</b><span>Câu đúng</span></div></div>` : known.length && (M.show >= 1 || can) ? `<div class="ac-stats"><div><b>${ok}/${M.n}</b><span>Câu đúng</span></div>${part ? `<div><b>${part}</b><span>Đúng một phần</span></div>` : ""}<div><b>${Object.keys(ANS).length}</b><span>Đã làm</span></div></div>` : `<p class="ac-sub">Kết quả hiện khi thầy cô cho xem.</p>`}
+      ${nTry ? `<button class="ac-btn" id="again">Làm lại (lượt ${tr + 1}${M.tries ? "/" + M.tries : ""})</button>` : ""}</section>
+      ${showQ ? `<section class="ac-rev">${Array.from({ length: M.n }, (_, i) => i).filter((i) => Q[i]).map((i) => `<article class="ac-card"><p class="ex-n">Câu ${i + 1}</p>${A.head(Q[i], { open: false })}${A.answers(Q[i], Object.assign({ v: (ANS[i] || {}).v, off: true }, can && K[i] ? { key: K[i].k, exps: K[i].es } : {}))}${can && K[i] && A.plain(K[i].e) ? `<div class="ar-ex big"><b>Giải thích.</b> ${A.clean(K[i].e)}</div>` : ""}${can && K[i] && Q[i].type === "essay" ? `<div class="ar-ex big">${GR[i] != null ? `<b>Điểm: ${u.round1(GR[i] * (Q[i].pt || 1))}/${Q[i].pt || 1}.</b> ` : ""}${A.clean(K[i].g)}</div>` : ""}</article>`).join("")}</section>` : ""}`);
+    const a = u.$("#again");
+    if (a)
+      a.onclick = async () => {
+        a.disabled = true;
+        begun = false;
+        cur = 0;
+        flags = new Set();
+        await S.update(A.p(ma, `p/${uid}`), { try: tr + 1 }).catch(() => u.toast("Chưa mở được lượt mới.", "bad"));
+      };
+  }
+  const loadQ0 = async () => u.entries((await S.get(A.p(ma, "q")).catch(() => null)) || {}).forEach(([i, q]) => (Q[i] = A.norm(q)));
+
+  /* ---------- Chống gian lận ---------- */
+  const guard = (() => {
+    let on = false, away = null, veil = null, last = 0;
+    const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const de = document.documentElement;
+    const iOS = () => /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    const canFs = () => !iOS() && !!(de.requestFullscreen || de.webkitRequestFullscreen);
+    const enter = () => {
+      try {
+        const p = de.requestFullscreen ? de.requestFullscreen({ navigationUI: "hide" }) : de.webkitRequestFullscreen();
+        p && p.catch && p.catch(() => {});
+      } catch (e) {}
+    };
+    const N = () => Number(cfg().nv) || 3;
+    const cnt = () => Object.keys(V).length;
+    const eff = () => cnt() - (Number(C.free) || 0);
+    const locked = () => !!C.lock || (cfg().act === "khoa" && eff() >= N());
+    const active = () => on && begun && P && !DONE && !over() && M.status === "run";
+    const NAME = { tab: "chuyển tab hoặc thu nhỏ", blur: "rời cửa sổ làm bài", fs: "thoát toàn màn hình", size: "chia đôi hoặc thu nhỏ cửa sổ" };
+    async function hit(k) {
+      if (!active() || away || Date.now() - last < 1500) return;
+      last = Date.now();
+      away = { k, t: Date.now(), id: null, n: cnt() + 1 };
+      show();
+      const me = away;
+      try {
+        me.id = await S.push(A.p(ma, `viol/${uid}`), { k, t: S.TS });
+        if (me.back) S.set(A.p(ma, `back/${uid}/${me.id}`), S.TS).catch(() => {});
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+    const visible = () => !document.hidden && (!canFs() || fsEl()) && !small();
+    const small = () => !iOS() && !/Android/.test(navigator.userAgent) && window.innerWidth < (screen.availWidth || 0) * 0.7;
+    function release() {
+      if (away) {
+        away.back = 1;
+        if (away.id) S.set(A.p(ma, `back/${uid}/${away.id}`), S.TS).catch(() => {});
+        away = null;
+        last = Date.now();
+      }
+      if (veil && !locked()) (veil.remove(), (veil = null));
+      else show();
+    }
+    function show() {
+      if (!veil) {
+        veil = document.createElement("div");
+        veil.className = "ac-veil";
+        document.body.appendChild(veil);
+      }
+      const n = Math.max(eff(), away ? away.n - (Number(C.free) || 0) : 0, 1);
+      const lk = locked();
+      veil.innerHTML = lk
+        ? `<div class="ac-card center"><div class="ac-big">🔒</div><h1>Bài làm đang bị khoá</h1><p>Em đã rời màn hình ${cnt()} lần. Em giơ tay báo thầy cô để được mở lại.</p></div>`
+        : `<div class="ac-card center"><div class="ac-big">⚠️</div><h1>Em vừa rời màn hình làm bài</h1><p class="ac-warnn">Lần ${n}${cfg().act === "bao" ? "" : "/" + N()}</p><p>${away ? `Hệ thống ghi nhận: ${NAME[away.k]}. ` : ""}Thầy cô đã được thông báo.</p><button class="ac-btn" id="vback">Quay lại bài làm</button></div>`;
+      const b = veil.querySelector("#vback");
+      if (b)
+        b.onclick = () => {
+          if (canFs() && !fsEl()) enter();
+          setTimeout(() => (small() ? u.toast("Em mở rộng cửa sổ ra hết màn hình nhé.", "bad", 3000) : release()), 350);
+        };
+    }
+    const stopEv = (e) => {
+      if (!active() || (e.target.closest && e.target.closest("textarea,input") && e.type === "selectstart")) return;
+      e.preventDefault();
+    };
+    function start() {
+      if (canFs()) enter();
+      if (on) return;
+      on = true;
+      ["copy", "cut", "paste", "contextmenu", "dragstart", "selectstart"].forEach((x) => document.addEventListener(x, stopEv, true));
+      de.classList.add("ar-noselect");
+      document.addEventListener("visibilitychange", () => document.hidden && hit("tab"));
+      window.addEventListener("blur", () => setTimeout(() => !document.hasFocus() && !(document.activeElement && document.activeElement.tagName === "IFRAME") && hit(document.hidden ? "tab" : "blur"), 250));
+      ["fullscreenchange", "webkitfullscreenchange"].forEach((x) => document.addEventListener(x, () => canFs() && !fsEl() && hit("fs")));
+      let rz = 0;
+      window.addEventListener("resize", () => (clearTimeout(rz), (rz = setTimeout(() => small() && hit("size"), 700))));
+    }
+    function stop() {
+      if (veil) (veil.remove(), (veil = null));
+      if (on && fsEl()) (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+      de.classList.remove("ar-noselect");
+      on = false;
+      away = null;
+    }
+    // Khi số lần vi phạm hoặc lệnh của giáo viên thay đổi
+    function sync() {
+      if (!P || DONE || !M) return;
+      if (cfg().guard && cfg().act === "nop" && eff() >= N() && begun) return void flush().then(() => finish("Em đã rời màn hình quá số lần cho phép: bài được nộp tự động."));
+      if (locked() && begun) show();
+      else if (veil && !away) release();
+      else if (veil) show();
+    }
+    return { start, stop, sync, canFs, visible };
+  })();
+  const tv0 = tickView;
+  tickView = function (f) {
+    tv0(f);
+    guard.sync();
+  };
+
+  (async function init() {
+    await S.ready;
+    try {
+      await S.auth.signInStudent();
+    } catch (e) {
+      console.warn(e);
+      return msg("📡", "Chưa kết nối được", "Em kiểm tra mạng rồi tải lại trang.", `<button class="ac-btn" onclick="location.reload()">Tải lại</button>`);
+    }
+    uid = S.auth.user.uid;
+    ma.length === 6 ? connect() : codeForm();
+  })();
+})();

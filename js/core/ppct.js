@@ -43,7 +43,20 @@
     [/cong dan|gdcd/, "gdcd"],
     [/ngu van/, "ngu-van"],
     [/lich su/, "lich-su"],
-    [/dia li/, "dia-li"]
+    [/dia li/, "dia-li"],
+    [/khoa hoc tu nhien|khtn/, "khtn"],
+    [/trai nghiem/, "hdtn"],
+    [/quoc phong/, "gdqp"],
+    [/the chat/, "gdtc"],
+    [/vat li|vat ly/, "vat-li"],
+    [/hoa hoc/, "hoa-hoc"],
+    [/sinh hoc/, "sinh-hoc"],
+    [/tin hoc/, "tin-hoc"],
+    [/cong nghe/, "cong-nghe"],
+    [/tieng anh/, "tieng-anh"],
+    [/am nhac/, "am-nhac"],
+    [/mi thuat|my thuat/, "mi-thuat"],
+    [/\btoan\b/, "toan"]
   ];
   const FILE_SUBJ = [
     [/LISU|LICHSU|LICH_SU/i, "lich-su"],
@@ -51,7 +64,20 @@
     [/NVAN|NGUVAN/i, "ngu-van"],
     [/GDKTPL|KTPL/i, "gdktpl"],
     [/GDCD/i, "gdcd"],
-    [/NDGD|GD_?P|GDDP/i, "gddp"]
+    [/NDGD|GD_?P|GDDP/i, "gddp"],
+    [/KHTN/i, "khtn"],
+    [/HDTN/i, "hdtn"],
+    [/GDQP|QPAN/i, "gdqp"],
+    [/GDTC/i, "gdtc"],
+    [/VAT_?L[IY]/i, "vat-li"],
+    [/HOA_?HOC/i, "hoa-hoc"],
+    [/SINH_?HOC/i, "sinh-hoc"],
+    [/TIN_?HOC/i, "tin-hoc"],
+    [/CONG_?NGHE/i, "cong-nghe"],
+    [/TIENG_?ANH/i, "tieng-anh"],
+    [/AM_?NHAC/i, "am-nhac"],
+    [/M[IY]_?THUAT/i, "mi-thuat"],
+    [/(^|[^A-Za-z])TOAN([^A-Za-z]|$)/i, "toan"]
   ];
   function detectMeta(paras, fileName) {
     const text = (paras || []).slice(0, 30).join("\n");

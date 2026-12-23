@@ -1,0 +1,300 @@
+/* 360° Arena – lõi dùng chung: mô hình câu hỏi, chấm điểm, phiên chơi, nhân vật, hiển thị câu.
+   Nguyên tắc: máy học sinh chỉ gửi câu trả lời; điểm do máy giáo viên tính từ câu trả lời + đáp án (nhánh key chỉ giáo viên đọc),
+   nên không có số điểm nào trên máy học sinh để sửa. */
+(function () {
+  const L360 = window.L360;
+  const u = L360.u;
+  const S = () => L360.store;
+  const A = {};
+  A.TYPES = { mcq: "Trắc nghiệm 1 đáp án", multi: "Trắc nghiệm nhiều đáp án", tf: "Đúng/Sai 4 ý", essay: "Tự luận" };
+  A.LV = { B: "Biết", H: "Hiểu", V: "Vận dụng" };
+  A.MODES = {
+    toc: { ten: "Tốc Chiến", mo: "Đúng và nhanh được nhiều điểm, có bảng xếp hạng.", icon: "🚀" },
+    thi: { ten: "Phòng Thi", mo: "Tối giản, chống gian lận, rà soát trước khi nộp.", icon: "🛡️" }
+  };
+  A.SHAPES = ["▲", "◆", "●", "■", "★", "⬢"];
+
+  /* ---------- Làm sạch nội dung ---------- */
+  // Chỉ giữ b, i, u, br – không thuộc tính, không thẻ lạ.
+  A.clean = (h) => {
+    const d = new DOMParser().parseFromString(`<body>${String(h || "")}</body>`, "text/html");
+    const walk = (n) =>
+      [...n.childNodes]
+        .map((c) => {
+          if (c.nodeType === 3) return u.esc(c.nodeValue.replace(/\u00a0/g, " "));
+          if (c.nodeType !== 1) return "";
+          const t = c.tagName.toLowerCase();
+          if (/^(script|style|iframe|object|svg|template)$/.test(t)) return "";
+          if (/^(math|mrow|mi|mn|mo|mtext|mspace|mfrac|msup|msub|msubsup|msqrt|mroot|mover|munder|munderover|mtable|mtr|mtd|sup|sub)$/.test(t)) return `<${t}>${walk(c)}</${t}>`;
+          const st = c.style || {};
+          let x = walk(c);
+          if (t === "br") return "<br>";
+          if (t === "b" || t === "strong" || /^(bold|[6-9]00)$/.test(st.fontWeight || "")) x = x && `<b>${x}</b>`;
+          if (t === "i" || t === "em" || st.fontStyle === "italic") x = x && `<i>${x}</i>`;
+          if (t === "u" || /underline/.test(st.textDecoration || st.textDecorationLine || "")) x = x && `<u>${x}</u>`;
+          if (/^(div|p|li|tr)$/.test(t)) x = "<br>" + x;
+          return x;
+        })
+        .join("");
+    return walk(d.body).replace(/^(<br>)+|(<br>)+$/g, "").trim();
+  };
+  A.plain = (h) => {
+    const d = new DOMParser().parseFromString(String(h || "").replace(/<br>/g, " "), "text/html");
+    return (d.body.textContent || "").replace(/\s+/g, " ").trim();
+  };
+  const safeUrl = (x) => (/^(https:\/\/|data:image\/(png|jpe?g|gif|webp|bmp);base64,)/i.test(String(x || "")) ? String(x) : "");
+  A.blank = (type = "mcq") => ({ id: u.uid(8), type, q: "", mat: "", opts: type === "essay" ? [] : ["", "", "", ""], key: type === "tf" ? "????" : "", exp: "", lv: "", tag: "", pt: 1, time: 0, img: "", media: "" });
+  A.norm = (q) => {
+    const o = Object.assign(A.blank(q.type), q);
+    o.opts = Array.isArray(q.opts) ? q.opts.map((x) => x || "") : q.opts ? Object.values(q.opts) : [];
+    o.exps = Array.isArray(q.exps) ? q.exps.map((x) => x || "") : q.exps ? Object.values(q.exps) : [];
+    o.warn = q.warn ? Object.values(q.warn) : [];
+    if (o.type === "tf") o.key = (String(o.key || "") + "????????").slice(0, o.opts.length);
+    return o;
+  };
+  // Lỗi khiến câu chưa dùng được
+  A.problem = (q) => {
+    if (!A.plain(q.q) && !A.plain(q.mat) && !q.img) return "Chưa có nội dung câu hỏi";
+    if (q.type === "essay") return "";
+    if (q.opts.length < 2 || q.opts.some((o) => !A.plain(o))) return q.type === "tf" ? "Có ý còn trống" : "Có phương án còn trống";
+    if (q.type === "tf") return /\?/.test(q.key) ? "Chưa chọn đủ Đúng/Sai cho các ý" : "";
+    const n = String(q.key || "").split(",").filter((x) => x !== "").length;
+    return !n ? "Chưa chọn đáp án đúng" : q.type === "mcq" && n > 1 ? "Dạng 1 đáp án nhưng đang chọn nhiều" : "";
+  };
+
+  /* ---------- Chấm điểm ---------- */
+  const BO = [0, 0.1, 0.25, 0.5, 1];
+  // → tỉ lệ đúng 0…1; null = chưa trả lời / chờ chấm tay
+  A.ratio = (type, key, v, tfMode) => {
+    if (v == null || type === "essay") return null;
+    if (type === "tf") {
+      const k = String(key);
+      const n = [...k].filter((c, i) => c === String(v)[i]).length;
+      return tfMode === "deu" || k.length !== 4 ? n / k.length : BO[n];
+    }
+    const s = (x) => String(x).split(",").filter((y) => y !== "").map(Number).sort((a, b) => a - b).join(",");
+    return s(key) === s(v) && s(key) !== "" ? 1 : 0;
+  };
+  A.limitOf = (q, cfg) => Number(q.time) || Number((cfg || {}).time) || 0;
+  // Điểm trò chơi: 60% vì đúng + 40% vì nhanh; chuỗi đúng thưởng thêm.
+  A.gamePts = (r, ms, limit, pt, streak) => {
+    if (!r) return 0;
+    const speed = limit ? Math.max(0, 1 - ms / (limit * 1000)) : 0.5;
+    return Math.round(r * (600 + 400 * speed) * (pt || 1)) + (r === 1 ? Math.min(Math.max(streak - 1, 0), 5) * 50 : 0);
+  };
+  const openMs = (a, b, pz) => {
+    let d = b - a;
+    u.vals(pz).forEach((x) => (d -= Math.max(0, Math.min(b, x.b || b) - Math.max(a, x.a))));
+    return Math.max(0, d);
+  };
+  // Tính kết quả một lượt làm. D = toàn bộ dữ liệu phiên (máy giáo viên).
+  A.run = (D, uid, tr) => {
+    const m = D.meta, cfg = m.cfg || {};
+    const an = u.get(D, `ans/${uid}/${tr}`) || {};
+    const st = u.get(D, `st/${uid}/${tr}`) || {};
+    const gr = u.get(D, `gr/${uid}/${tr}`) || {};
+    const out = { uid, tr, items: [], ok: 0, wrong: 0, done: 0, wait: 0, game: 0, streak: 0, best: 0, sum: 0, max: 0, ms: 0, fin: u.get(D, `done/${uid}/${tr}`) || 0, last: 0 };
+    const seq = [];
+    for (let i = 0; i < m.n; i++) {
+      const q = u.get(D, `q/${i}`) || {}, k = u.get(D, `key/${i}`) || {};
+      const a = an[i];
+      const pt = Number(q.pt) || 1;
+      const it = { i, type: q.type, v: a ? a.v : null, t: a ? a.t : 0, ms: 0, r: null, pts: 0 };
+      if (a) {
+        const t0 = m.pace === "gv" ? u.get(D, `state/at/${i}`) || a.t : st[i] || a.t;
+        it.ms = openMs(t0, a.t, u.get(D, "state/pz"));
+        it.r = q.type === "essay" ? (gr[i] != null ? Number(gr[i]) : a.v.trim() ? null : 0) : A.ratio(q.type, k.k, a.v, cfg.tf);
+        const lim = A.limitOf(q, cfg);
+        const extra = Number(u.get(D, `state/more/${i}`)) || 0;
+        if (cfg.lockQ && lim && m.mode === "toc" && it.ms > (lim + extra) * 1000 + 4000) it.r = 0;
+        out.done++;
+        out.ms += it.ms;
+        out.last = Math.max(out.last, a.t);
+        if (it.r == null) out.wait++;
+        else if (it.r === 1) out.ok++;
+        else out.wrong++;
+        seq.push([it, lim, pt]);
+      }
+      out.max += pt;
+      out.sum += (it.r || 0) * pt;
+      out.items.push(it);
+    }
+    seq.sort((x, y) => x[0].t - y[0].t).forEach(([it, lim, pt]) => {
+      out.streak = it.r === 1 ? out.streak + 1 : it.type === "essay" ? out.streak : 0;
+      out.best = Math.max(out.best, out.streak);
+      it.pts = A.gamePts(it.r, it.ms, lim, pt, out.streak);
+      out.game += it.pts;
+    });
+    out.d10 = out.max ? Math.round((out.sum / out.max) * 100) / 10 : 0;
+    const graded = out.done - out.wait;
+    out.acc = graded ? Math.round((out.items.reduce((s, x) => s + (x.r || 0), 0) / graded) * 100) : 0;
+    return out;
+  };
+  // Mỗi học sinh một dòng: lượt tốt nhất (bài về nhà nhiều lượt) hoặc lượt đang làm.
+  A.board = (D) => {
+    const m = D.meta;
+    const rows = u.entries(D.p).map(([uid, p]) => {
+      const runs = [];
+      for (let t = 1; t <= (p.try || 1); t++) runs.push(A.run(D, uid, t));
+      const cur = runs[runs.length - 1];
+      const best = runs.slice().sort((a, b) => b.d10 - a.d10 || b.done - a.done)[0];
+      const vi = u.entries(u.get(D, `viol/${uid}`)).map(([id, x]) => Object.assign({ id, back: u.get(D, `back/${uid}/${id}`) }, x)).sort((a, b) => a.t - b.t);
+      return Object.assign({}, m.kind === "home" ? best : cur, { p, runs, cur, viol: vi, on: u.get(D, `on/${uid}/t`) || 0, ctl: u.get(D, `ctl/${uid}`) || {}, name: p.name, show: A.show(m, uid, p) });
+    });
+    const by = m.mode === "toc" ? (a, b) => b.game - a.game || a.last - b.last : (a, b) => b.d10 - a.d10 || a.ms - b.ms;
+    return rows.sort((a, b) => by(a, b) || a.name.localeCompare(b.name, "vi"));
+  };
+  A.byQuestion = (D, rows) => {
+    const out = [];
+    for (let i = 0; i < D.meta.n; i++) {
+      const q = A.norm(u.get(D, `q/${i}`) || {});
+      const c = { i, q, key: u.get(D, `key/${i}/k`) || "", n: 0, ok: 0, sum: 0, ms: 0, cnt: q.opts.map(() => 0) };
+      rows.forEach((r) => {
+        const it = r.items[i];
+        if (!it || it.v == null) return;
+        c.n++;
+        c.ms += it.ms;
+        c.sum += it.r || 0;
+        if (it.r === 1) c.ok++;
+        if (q.type === "tf") [...it.v].forEach((x, j) => x === "1" && c.cnt[j]++);
+        else if (q.type !== "essay") it.v.split(",").forEach((x) => x !== "" && c.cnt[x]++);
+      });
+      out.push(c);
+    }
+    return out;
+  };
+  // Phương án nhiễu bị chọn nhiều nhất
+  A.distractor = (c) => {
+    if (!/^(mcq|multi)$/.test(c.q.type)) return -1;
+    const k = c.key.split(",").map(Number);
+    let b = -1;
+    c.cnt.forEach((n, i) => !k.includes(i) && n && (b < 0 || n > c.cnt[b]) && (b = i));
+    return b;
+  };
+
+  /* ---------- Tên ẩn danh, lọc tên ---------- */
+  const T1 = ["Sao Chổi", "Vệ Tinh", "Tinh Vân", "Thiên Hà", "Hoả Tiễn", "Tàu Con Thoi", "Nhật Thực", "Cực Quang", "Hành Tinh", "Phi Thuyền", "Mặt Trăng", "Ngân Hà"];
+  const T2 = ["Xanh", "Tím", "Vàng", "Bạc", "Đỏ", "Lam", "Hồng", "Trắng"];
+  A.alias = (uid) => {
+    const h = u.hash(String(uid));
+    const n = typeof h === "number" ? Math.abs(h) : parseInt(String(h).slice(0, 7), 36) || 0;
+    return `${T1[n % T1.length]} ${T2[Math.floor(n / 13) % T2.length]} ${(Math.floor(n / 101) % 90) + 10}`;
+  };
+  A.show = (m, uid, p) => ((m.cfg || {}).anon ? A.alias(uid) : (p || {}).name || "");
+  const BAD = /(^|[^a-z])(dit me|ditme|du ?ma|dkm|dcm|vcl|vkl|clm|buoi|fuck\w*|shit|bitch|dick|sex|oc cho|khon nan|suc vat)([^a-z]|$)/;
+  const BADVN = /(địt|đụ má|đéo|lồn|buồi|cặc|con đĩ|óc chó|khốn nạn|súc vật|chó chết|mẹ mày|bố mày)/i;
+  // Tên có dấu (VD "Bưởi") chỉ so với danh sách có dấu để không bắt nhầm.
+  A.badName = (n) => {
+    const s = String(n || "").normalize("NFC");
+    return BADVN.test(s) || (!/[À-ỹĐđ]/.test(s) && BAD.test(s.toLowerCase().replace(/[._*]/g, "")));
+  };
+
+  /* ---------- Nhân vật gốc (SVG tự vẽ) ---------- */
+  const E2 = (x1, x2, y, r = 3.4, c = "#0B1020") => `<circle cx="${x1}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x2}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x1 + 1}" cy="${y - 1.2}" r="1.1" fill="#fff"/><circle cx="${x2 + 1}" cy="${y - 1.2}" r="1.1" fill="#fff"/>`;
+  const SM = (y, w = 7) => `<path d="M${32 - w} ${y}q${w} ${w * 0.8} ${w * 2} 0" fill="none" stroke="#0B1020" stroke-width="2.4" stroke-linecap="round"/>`;
+  const AV = {
+    phihanh: ["Phi hành gia", "#3B82F6", `<rect x="14" y="44" width="36" height="18" rx="9" fill="#E8EEF9"/><circle cx="32" cy="30" r="20" fill="#F8FAFF"/><rect x="17" y="20" width="30" height="21" rx="10" fill="#16264A"/><path d="M21 26q4-4 10-4" stroke="#7DD3FC" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="26" cy="32" r="2.6" fill="#22D3EE"/><circle cx="38" cy="32" r="2.6" fill="#22D3EE"/><rect x="28" y="50" width="8" height="6" rx="2" fill="#F43F5E"/>`],
+    robot: ["Robot Bíp", "#22D3EE", `<path d="M32 12V6" stroke="#CFE8FF" stroke-width="3"/><circle cx="32" cy="6" r="3.6" fill="#FACC15"/><rect x="13" y="13" width="38" height="30" rx="10" fill="#CFE8FF"/><rect x="18" y="19" width="28" height="17" rx="7" fill="#0B1B36"/><rect x="23" y="24" width="5" height="7" rx="2.4" fill="#22D3EE"/><rect x="36" y="24" width="5" height="7" rx="2.4" fill="#22D3EE"/><rect x="19" y="46" width="26" height="14" rx="6" fill="#9CC9F5"/><circle cx="32" cy="53" r="3" fill="#F43F5E"/>`],
+    tinhlinh: ["Trợ lí Lumi", "#8B5CF6", `<circle cx="32" cy="34" r="19" fill="#C4B5FD"/><circle cx="32" cy="34" r="19" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><ellipse cx="32" cy="36" rx="29" ry="7" fill="none" stroke="#22D3EE" stroke-width="2.6" transform="rotate(-18 32 36)"/>${E2(26, 38, 31)}${SM(39, 5)}`],
+    meo: ["Mèo Sao", "#F59E0B", `<path d="M14 26 16 8l12 9zM50 26 48 8 36 17z" fill="#FDBA74"/><ellipse cx="32" cy="33" rx="21" ry="19" fill="#FDBA74"/><ellipse cx="32" cy="41" rx="10" ry="7" fill="#FFF3E0"/>${E2(24, 40, 31)}<path d="M29.5 38h5L32 41z" fill="#E11D48"/><path d="M8 36h9M8 42l9-2M56 36h-9M56 42l-9-2" stroke="#fff" stroke-width="1.8"/>`],
+    aliens: ["Bạn Xanh", "#22C55E", `<path d="M22 16 16 5M42 16 48 5" stroke="#86EFAC" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="5" r="3.4" fill="#FACC15"/><circle cx="48" cy="5" r="3.4" fill="#FACC15"/><path d="M32 12c14 0 21 9 21 19S43 57 32 57 11 41 11 31s7-19 21-19z" fill="#86EFAC"/><ellipse cx="24" cy="32" rx="5.4" ry="7.4" fill="#0B1020"/><ellipse cx="40" cy="32" rx="5.4" ry="7.4" fill="#0B1020"/><circle cx="26" cy="29" r="1.8" fill="#fff"/><circle cx="42" cy="29" r="1.8" fill="#fff"/>${SM(45, 5)}`],
+    hanhtinh: ["Thổ Tinh Nhí", "#EC4899", `<circle cx="32" cy="32" r="18" fill="#F9A8D4"/><path d="M15 27q17 8 34 0" stroke="#EC4899" stroke-opacity=".5" stroke-width="3" fill="none"/><ellipse cx="32" cy="34" rx="29" ry="8" fill="none" stroke="#FDE68A" stroke-width="4" transform="rotate(-14 32 34)"/>${E2(26, 38, 28)}${SM(36, 5)}`],
+    tenlua: ["Tên Lửa Tí", "#F43F5E", `<path d="M32 4c10 8 13 19 13 30v10H19V34C19 23 22 12 32 4z" fill="#F1F5F9"/><path d="M32 4c5 4 8.500 9 10.500 14h-21C23.500 13 27 8 32 4z" fill="#F43F5E"/><path d="M19 34 9 46v7l10-6zM45 34l10 12v7l-10-6z" fill="#F43F5E"/><path d="M25 46h14l-7 16z" fill="#FACC15"/>${E2(27, 37, 30, 3)}${SM(36, 4)}`],
+    cu: ["Cú Đêm", "#6366F1", `<path d="M13 14l10 5h18l10-5-3 14v14c0 10-7 17-16 17s-16-7-16-17V28z" fill="#A5B4FC"/><circle cx="23.500" cy="30" r="9" fill="#fff"/><circle cx="40.500" cy="30" r="9" fill="#fff"/><circle cx="24.500" cy="30" r="4.500" fill="#0B1020"/><circle cx="39.500" cy="30" r="4.500" fill="#0B1020"/><path d="M29 37h6l-3 6z" fill="#F59E0B"/><path d="M24 49q8 5 16 0" stroke="#6366F1" stroke-width="2.4" fill="none"/>`]
+  };
+  A.AV = Object.keys(AV);
+  A.avName = (k) => (AV[k] || AV.robot)[0];
+  A.av = (k, size = 48) => {
+    const a = AV[k] || AV.robot;
+    return `<span class="ar-av" style="--av:${a[1]};width:${size}px;height:${size}px"><svg viewBox="0 0 64 64" aria-hidden="true">${a[2]}</svg></span>`;
+  };
+
+  /* ---------- Hiển thị câu ---------- */
+  A.media = (q) => {
+    const url = String(q.media || "");
+    if (!/^https:\/\//i.test(url)) return "";
+    const yt = /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/.exec(url);
+    if (yt) return `<div class="ar-video"><iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}" allow="encrypted-media;picture-in-picture" allowfullscreen loading="lazy" title="Video"></iframe></div>`;
+    if (/\.(mp3|m4a|ogg|wav)(\?|$)/i.test(url)) return `<audio controls preload="none" src="${u.esc(url)}"></audio>`;
+    if (/\.(mp4|webm)(\?|$)/i.test(url)) return `<video controls playsinline preload="metadata" src="${u.esc(url)}"></video>`;
+    return "";
+  };
+  A.head = (q, { open = true } = {}) =>
+    `${A.plain(q.mat) ? `<details class="ar-mat" ${open ? "open" : ""}><summary>Tư liệu</summary><div>${A.clean(q.mat)}</div></details>` : ""}${safeUrl(q.img) ? `<img class="ar-img" src="${u.esc(safeUrl(q.img))}" alt="Hình trong câu hỏi">` : ""}${A.media(q)}<div class="ar-q">${A.clean(q.q)}</div>`;
+  // Phần trả lời. o: { v (giá trị đang chọn), order, key (khi công bố), off (khoá), cnt, total }
+  A.answers = (q, o = {}) => {
+    const shown = o.key != null;
+    if (q.type === "essay") return `<textarea class="ar-essay" ${o.off ? "disabled" : ""} maxlength="5000" placeholder="Viết câu trả lời của em…">${u.esc(o.v || "")}</textarea>`;
+    if (q.type === "tf")
+      return `<div class="ar-tf">${q.opts
+        .map((t, i) => {
+          const v = String(o.v || "")[i], k = shown ? String(o.key)[i] : null;
+          const b = (x, lb, ic) => `<button type="button" data-tf="${i}" data-x="${x}" class="tf-${x} ${v === x ? "on" : ""} ${shown ? (k === x ? "ok" : v === x ? "no" : "dim") : ""}" ${o.off ? "disabled" : ""} aria-pressed="${v === x}"><i>${ic}</i>${lb}</button>`;
+          return `<div class="ar-tf-r"><p><b>${"abcdefgh"[i]})</b> ${A.clean(t)}</p><div class="ar-tf-b">${b("1", "Đúng", "✓")}${b("0", "Sai", "✕")}</div>${shown && (o.exps || [])[i] ? `<div class="ar-ex">${A.clean(o.exps[i])}</div>` : ""}</div>`;
+        })
+        .join("")}</div>`;
+    const sel = String(o.v == null ? "" : o.v).split(",").filter((x) => x !== "").map(Number);
+    const ks = shown ? String(o.key).split(",").filter((x) => x !== "").map(Number) : [];
+    const ord = o.order || q.opts.map((_, i) => i);
+    return `${q.type === "multi" ? `<p class="ar-hint">Chọn tất cả phương án đúng</p>` : ""}<div class="ar-opts n${q.opts.length}">${ord
+      .map((i, pos) => {
+        const on = sel.includes(i);
+        const pc = o.cnt ? u.pct(o.cnt[i] || 0, o.total || 0) : null;
+        return `<button type="button" class="ar-opt c${pos} ${on ? "on" : ""} ${shown ? (ks.includes(i) ? "ok" : on ? "no" : "dim") : ""}" data-o="${i}" ${o.off ? "disabled" : ""} aria-pressed="${on}"><span class="sh">${A.SHAPES[pos]}<b>${u.letter(pos)}</b></span><span class="tx">${A.clean(q.opts[i])}</span>${pc != null ? `<span class="pc" style="--p:${pc}%">${o.cnt[i] || 0}</span>` : ""}</button>`;
+      })
+      .join("")}</div>`;
+  };
+  A.vText = (q, v) => {
+    if (v == null) return "–";
+    if (q.type === "tf") return [...v].map((x) => (x === "1" ? "Đ" : x === "0" ? "S" : "–")).join(" ");
+    if (q.type === "essay") return v;
+    return v === "" ? "(hết giờ)" : v.split(",").map((x) => u.letter(Number(x))).join(", ");
+  };
+
+  /* ---------- Phiên ---------- */
+  A.p = (code, sub) => `arena/s/${code}${sub ? "/" + sub : ""}`;
+  A.link = (code) => new URL(`arenachoi.html?ma=${code}`, location.href.split("#")[0].split("?")[0]).href + (L360.isLocal && /che-do=dien-tap/.test(location.search) ? "&che-do=dien-tap&dev=1" : "");
+  A.qs = (ma, extra = "") => `?ma=${ma}${extra}${/che-do=dien-tap/.test(location.search) ? "&che-do=dien-tap&dev=1" : ""}`;
+  A.newCode = async () => {
+    for (let k = 0; k < 8; k++) {
+      const c = String(100000 + Math.floor(Math.random() * 900000));
+      if (!(await S().get(A.p(c, "meta")))) return c;
+    }
+    throw new Error("Chưa tạo được mã phòng, thầy cô thử lại.");
+  };
+  A.create = async (uid, set, qs, o) => {
+    const code = await A.newCode();
+    const list = qs.map(A.norm);
+    const meta = Object.assign({ uid, title: set.title || "Bộ câu hỏi", n: list.length, at: S().TS }, o);
+    const pub = {}, key = {};
+    list.forEach((q, i) => {
+      pub[i] = { type: q.type, q: A.clean(q.q), mat: A.clean(q.mat), opts: q.opts.map(A.clean), img: q.img || "", media: q.media || "", pt: Number(q.pt) || 1, time: Number(q.time) || 0 };
+      key[i] = { k: q.type === "essay" ? "" : String(q.key), e: A.clean(q.exp), g: A.clean(q.guide || ""), lv: q.lv || "", tag: q.tag || "" };
+      if (q.exps.length) key[i].es = q.exps.map(A.clean);
+    });
+    await S().set(A.p(code, "meta"), meta);
+    await S().update(A.p(code), { q: pub, key });
+    await S().set(`arena/idx/${uid}/${code}`, { title: meta.title, mode: meta.mode, kind: meta.kind, n: meta.n, cls: meta.cls || "", at: S().TS, end: meta.end || null, setId: set.id || "" });
+    return code;
+  };
+  A.isOver = (m) => !m || m.status === "end" || (m.end && !m.late && S().now() > m.end);
+  A.shrink = (file, max = 1100) =>
+    new Promise((res, rej) => {
+      const im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, max / Math.max(im.width, im.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(im.width * k);
+        c.height = Math.round(im.height * k);
+        const x = c.getContext("2d");
+        x.fillStyle = "#fff";
+        x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(im.src);
+        res(c.toDataURL("image/jpeg", 0.82));
+      };
+      im.onerror = () => rej(new Error("Không đọc được ảnh này."));
+      im.src = typeof file === "string" ? file : URL.createObjectURL(file);
+    });
+  L360.Arena = A;
+})();
