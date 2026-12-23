@@ -103,6 +103,7 @@
           if (i >= 0) listeners.splice(i, 1);
         };
       },
+      onSlow: (path, cb) => api.on(path, cb),
       // Lọc các con theo một trường (Firebase: orderByChild + equalTo).
       query(path, child, value) {
         return this.get(path).then((v) => {
@@ -206,6 +207,10 @@
       auth.useEmulator(`http://${cfg.emulator.host || "localhost"}:${cfg.emulator.authPort || 9099}`);
     }
     let offset = 0;
+    /* Chế độ tiết kiệm kết nối (máy học sinh 360° Arena): đọc, ghi bằng REST thay cho kết nối thường trực,
+       nên không chiếm suất trong giới hạn kết nối đồng thời của gói miễn phí. Chuyển sang thời gian thực bằng api.live(). */
+    let light = /arenachoi/.test(location.pathname);
+    if (light) db.goOffline();
     db.ref(".info/serverTimeOffset").on("value", (s) => (offset = s.val() || 0));
     const ref = (p) => db.ref(ROOT + "/" + p);
     let currentUser = null;
@@ -216,28 +221,170 @@
         res();
       });
     });
+    const LT = (() => {
+      const em = cfg.emulator, du = new URL(cfg.firebase.databaseURL);
+      const ns = du.searchParams.get("ns") || du.hostname.split(".")[0];
+      const root = em ? `http://${em.host || "localhost"}:${em.dbPort || 9000}` : du.origin;
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const subs = new Set();
+      let chain = Promise.resolve(), synced = false, plain = false;
+      async function call(method, path, body, o = {}) {
+        // Gửi kiểu POST kèm x-http-method-override (Firebase REST hỗ trợ) để trình duyệt khỏi phải hỏi phép CORS trước mỗi lần ghi
+        const j = body === undefined ? undefined : JSON.stringify(body);
+        for (let k = 0; ; k++) {
+          let r = null;
+          try {
+            const tk = auth.currentUser ? await auth.currentUser.getIdToken(k > 0 && o.re) : "";
+            const q = new URLSearchParams(Object.assign({}, tk ? { auth: tk } : {}, em ? { ns } : {}, o.q || {}, !plain && !o.raw && /PUT|PATCH|DELETE/.test(method) ? { "x-http-method-override": method } : {}));
+            r = await fetch(`${root}/${ROOT}/${path}.json?${q}`, { method: method === "GET" || plain || o.raw ? method : "POST", body: j, cache: "no-store", keepalive: !!o.bye });
+          } catch (e) {
+            if (k >= (method === "GET" ? 2 : 4)) throw e;
+          }
+          if (r) {
+            if (r.ok && o.raw) plain = true;
+            if (r.ok) return r.status === 204 ? null : r.json();
+            const t = await r.text().catch(() => "");
+            // Thẻ đăng nhập hết hạn: xin thẻ mới rồi thử lại một lần
+            if (r.status === 401 && /expired|parse|credential/i.test(t) && !o.re) o.re = 1;
+            // Phòng khi máy chủ không nhận cách ghi kiểu POST: thử lại một lần bằng đúng phương thức
+            else if (r.status < 500 && r.status !== 429 && !plain && !o.raw && /PUT|PATCH|DELETE/.test(method)) {
+              o.raw = 1;
+              continue;
+            } else if (r.status < 500 && r.status !== 429) throw Object.assign(new Error(t || "HTTP " + r.status), { code: r.status === 401 ? "PERMISSION_DENIED" : "HTTP_" + r.status });
+            else if (k >= 4) throw new Error("HTTP " + r.status);
+          }
+          await wait(400 * 2 ** k + Math.random() * 300);
+        }
+      }
+      const pull = async (l) => {
+        if (l.busy) return void (l.again = 1);
+        l.busy = 1;
+        clearTimeout(l.h);
+        try {
+          const v = await call("GET", l.path), s = JSON.stringify(v);
+          if (!l.off && s !== l.last) ((l.last = s), l.cb(v));
+        } catch (e) {
+          console.warn("Không đọc được", l.path, e.code || e.message);
+        }
+        l.busy = 0;
+        if (l.off) return;
+        if (l.again) return (l.again = 0), pull(l);
+        plan(l);
+      };
+      const plan = (l) => l.every && (l.h = setTimeout(() => (document.hidden ? plan(l) : pull(l)), l.every * (0.85 + Math.random() * 0.3)));
+      document.addEventListener("visibilitychange", () => light && !document.hidden && subs.forEach(pull));
+      window.addEventListener("online", () => light && subs.forEach(pull));
+      // Ghi lần lượt để giữ đúng thứ tự như kết nối thường trực
+      const write = (m, path, v, touched) => {
+        const p = chain.then(() => call(m, path, v));
+        chain = p.catch(() => {});
+        return p.then((r) => {
+          subs.forEach((l) => touched.some((t) => (l.path + "/").startsWith(t + "/") || (t + "/").startsWith(l.path + "/")) && pull(l));
+          return r;
+        });
+      };
+      return {
+        call,
+        get: (p) => call("GET", p),
+        query: (p, c, v) => call("GET", p, undefined, { q: { orderBy: JSON.stringify(c), equalTo: JSON.stringify(v) } }).then((x) => x || {}),
+        set: (p, v) => write(v == null ? "DELETE" : "PUT", p, v == null ? undefined : v, [p]).then(() => {}),
+        update: (p, o) => write("PATCH", p, o, Object.keys(o).map((k) => p + "/" + k)).then(() => {}),
+        push(p, v) {
+          // Tự đặt mã trước để gửi lại khi mạng lỗi không bị ghi thành hai dòng
+          const k = Date.now().toString(36) + u.uid(8);
+          return write("PUT", p + "/" + k, v, [p]).then(() => k);
+        },
+        on(path, cb, every = 0) {
+          const l = { path, cb, every, last: undefined };
+          subs.add(l);
+          pull(l);
+          return () => ((l.off = 1), clearTimeout(l.h), subs.delete(l));
+        },
+        pull: (re) => subs.forEach((l) => (!re || re.test(l.path)) && pull(l)),
+        presence(path, value) {
+          let off = false;
+          const beat = async () => {
+            if (off || document.hidden) return;
+            const a = Date.now();
+            const r = await call("PUT", path, Object.assign({}, value, { h: 1, t: SERVER_TS })).catch(() => null);
+            // Câu trả lời mang giờ máy chủ: dùng để chỉnh lệch đồng hồ của máy
+            if (!synced && r && typeof r.t === "number") ((synced = true), (offset = Math.round(r.t - (a + Date.now()) / 2)));
+          };
+          const h = setInterval(beat, 25000), bye = () => call("DELETE", path, undefined, { bye: 1 }).catch(() => {});
+          beat();
+          window.addEventListener("pagehide", bye);
+          return () => ((off = true), clearInterval(h), window.removeEventListener("pagehide", bye), bye());
+        },
+        // Giờ máy chủ khi chưa ghi gì: lấy từ tiêu đề Date của chính trang web
+        async clock() {
+          if (synced) return;
+          const a = Date.now();
+          const d = await fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then((r) => Date.parse(r.headers.get("date") || "")).catch(() => NaN);
+          const x = d + 500 - (a + Date.now()) / 2;
+          if (!synced && Math.abs(x) > 3000) offset = Math.round(x);
+        }
+      };
+    })();
+    if (light) LT.clock();
     const api = {
       mode: "firebase",
       ready: readyP,
-      on(path, cb) {
+      get light() {
+        return light;
+      },
+      // Chuyển sang thời gian thực. Trả về false nếu máy chủ đã hết suất kết nối (khi đó vẫn dùng REST).
+      live() {
+        if (!light) return Promise.resolve(true);
+        db.goOnline();
+        return new Promise((res) => {
+          const c = db.ref(".info/connected"), end = (ok) => {
+            clearTimeout(h);
+            c.off("value", f);
+            ok ? (light = false) : db.goOffline();
+            res(ok);
+          };
+          const f = (s) => s.val() === true && end(true);
+          const h = setTimeout(() => end(false), 7000);
+          c.on("value", f);
+        });
+      },
+      pull: (re) => light && LT.pull(re),
+      // Nghe nhánh lớn đổi liên tục (phiên đông học sinh): gộp các thay đổi, máy càng bận thì càng giãn nhịp
+      onSlow(path, cb, ms = 150) {
+        const r = ref(path);
+        let last = null, h = 0, gap = 0;
+        const run = () => {
+          h = 0;
+          const a = performance.now();
+          cb(last.val());
+          gap = Math.min(3000, Math.max(ms, (performance.now() - a) * 5));
+        };
+        const f = (s) => ((last = s), h || (h = setTimeout(run, gap)));
+        r.on("value", f, (e) => console.warn("Không đọc được", path, e && e.code));
+        return () => (r.off("value", f), clearTimeout(h));
+      },
+      on(path, cb, every) {
+        if (light) return LT.on(path, cb, every);
         const r = ref(path);
         const h = (s) => cb(s.val());
         const err = (e) => console.warn("Không đọc được", path, e && e.code);
         r.on("value", h, err);
         return () => r.off("value", h);
       },
-      get: (path) => ref(path).get().then((s) => s.val()),
-      query: (path, child, value) => ref(path).orderByChild(child).equalTo(value).get().then((s) => s.val() || {}),
-      set: (path, v) => ref(path).set(v),
-      update: (path, o) => ref(path).update(o),
-      remove: (path) => ref(path).remove(),
+      get: (path) => light ? LT.get(path) : ref(path).get().then((s) => s.val()),
+      query: (path, child, value) => light ? LT.query(path, child, value) : ref(path).orderByChild(child).equalTo(value).get().then((s) => s.val() || {}),
+      set: (path, v) => light ? LT.set(path, v) : ref(path).set(v),
+      update: (path, o) => light ? LT.update(path, o) : ref(path).update(o),
+      remove: (path) => light ? LT.set(path, null) : ref(path).remove(),
       push(path, v) {
+        if (light) return LT.push(path, v);
         const r = ref(path).push();
         return r.set(v).then(() => r.key);
       },
       now: () => Date.now() + offset,
       TS: firebase.database.ServerValue.TIMESTAMP,
       presence(path, value) {
+        if (light) return LT.presence(path, value);
         const r = ref(path);
         const con = db.ref(".info/connected");
         const h = (s) => {

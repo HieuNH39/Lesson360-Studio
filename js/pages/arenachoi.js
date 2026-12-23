@@ -165,6 +165,11 @@
     wrap("msg", `<section class="ac-card center"><p>Đang kết nối…</p></section>`);
     const m0 = await S.get(A.p(ma, "meta")).catch(() => null);
     if (!m0) return codeForm("Không tìm thấy phòng này. Em kiểm tra lại mã nhé.");
+    if ((m0.cfg || {}).paper) return codeForm("Phiên này trả lời bằng thẻ QR, em không cần vào bằng máy.");
+    // Giáo viên dẫn nhịp cần đồng bộ từng giây nên dùng kết nối thường trực; hết suất thì hỏi máy chủ dày hơn.
+    // Học sinh tự nhịp chỉ hỏi định kì, không chiếm suất kết nối.
+    const fast = m0.pace === "gv" && !A.isOver(m0) && S.live ? !(await S.live()) : false;
+    const T = m0.pace === "gv" && fast ? 1300 : m0.kind === "home" ? 30000 : 2500;
     M = m0;
     CD.apply(cfg().th || "vutru", { calm: M.mode === "thi" || cfg().calm });
     if (M.ls) claims = (await S.get(A.p(ma, "claims")).catch(() => null)) || {};
@@ -173,17 +178,34 @@
     try {
       flags = new Set(JSON.parse(localStorage.getItem(`l360:ar-f:${ma}`) || "[]"));
     } catch (e) {}
-    const on = (sub, cb) => offs.push(S.on(A.p(ma, sub), cb));
+    const on = (sub, cb, every) => offs.push(S.on(A.p(ma, sub), cb, every));
+    let vOld = null;
     on("meta", (v) => {
       const was = M && M.status;
       M = v;
       if (!v) return msg("🛰️", "Phòng đã đóng", "Thầy cô đã đóng phòng này.");
       if (was !== v.status && v.status === "run") play("start");
       tickView(true);
+    }, fast ? T : T * 8);
+    on("state", (v) => ((ST = v || {}), tickView()), fast ? T : T * 8);
+    on(`ctl/${uid}`, (v) => {
+      const o = C;
+      C = v || {};
+      // Dấu v đổi: trạng thái chung vừa đổi, tải lại các nhánh liên quan
+      if (S.light && C.v !== vOld) {
+        vOld = C.v;
+        S.pull(/\/(meta|state)$|\/p\/|\/done\//);
+      }
+      if (S.light && (C.bd != null) !== (o.bd != null)) S.pull(/\/aw\//);
+      const res = page === "res" && !C.kick && !C.lock === !o.lock;
+      if (!res) tickView(true);
+      else if (C.r !== o.r || C.bd !== o.bd) draw();
+    }, T);
+    on(`done/${uid}`, (v) => {
+      const d = u.get(v || {}, String(tr)) || 0;
+      if (d && !DONE && P) ((DONE = d), tickView(true));
     });
-    on("state", (v) => ((ST = v || {}), tickView()));
-    on(`ctl/${uid}`, (v) => ((C = v || {}), tickView(true)));
-    on("lb", (v) => {
+    if (!S.light) on("lb", (v) => {
       const mine = (x) => JSON.stringify((x && u.vals(x).find((r) => r && r.u === uid)) || 0);
       const same = mine(LB) === mine(v);
       LB = v;
@@ -246,7 +268,7 @@
   // Chỉ vẽ lại khi trạng thái chung đổi, để không mất chữ học sinh đang gõ.
   function tickView(force) {
     if (!loaded) return;
-    const s = JSON.stringify([M && M.status, M && M.review, ST.i, ST.open, ST.more, ST.moreAll, C.kick, C.lock, C.more, !!P, DONE]);
+    const s = JSON.stringify([M && M.status, M && M.review, ST.i, ST.open, ST.more, ST.moreAll, C.kick, C.lock, C.more, C.tm, !!P, DONE]);
     if (s === sigOld && !force) return;
     if (s === sigOld && /^(exam|play)/.test(page)) return;
     sigOld = s;
@@ -288,7 +310,7 @@
     }));
   function lobby() {
     const w = M.start && S.now() < M.start;
-    wrap("lobby", `<section class="ac-card center"><div class="nv3 big" id="nv3"></div><h1>${u.esc(A.show(M, uid, P))}</h1><p>${w ? `Bài mở lúc <b>${u.fmtDateTime(M.start)}</b>` : "Em đã vào phòng. Chờ thầy cô bắt đầu nhé!"}</p>${!begun && cfg().guard ? `<button class="ac-btn" id="go">Sẵn sàng</button><p class="ac-sub">Bấm để mở toàn màn hình trước khi bắt đầu.</p>` : `<div class="ac-dots"><i></i><i></i><i></i></div>`}<button class="ac-btn ghost sm" data-td>👕 Đổi trang phục trong lúc chờ</button>${M.mode === "toc" ? emBar() : ""}</section>`);
+    wrap("lobby", `<section class="ac-card center"><div class="nv3 big" id="nv3"></div><h1>${u.esc(A.show(M, uid, P))}</h1>${C.tm != null && cfg().team ? `<p class="ac-tm">Em thuộc ${A.team(C.tm)}</p>` : ""}<p>${w ? `Bài mở lúc <b>${u.fmtDateTime(M.start)}</b>` : "Em đã vào phòng. Chờ thầy cô bắt đầu nhé!"}</p>${!begun && cfg().guard ? `<button class="ac-btn" id="go">Sẵn sàng</button><p class="ac-sub">Bấm để mở toàn màn hình trước khi bắt đầu.</p>` : `<div class="ac-dots"><i></i><i></i><i></i></div>`}<button class="ac-btn ghost sm" data-td>👕 Đổi trang phục trong lúc chờ</button>${M.mode === "toc" ? emBar() : ""}</section>`);
     show3d(P.av, "nhay");
     bindEm();
     const g = u.$("#go");
@@ -326,6 +348,9 @@
       return true;
     } catch (e) {
       busy = false;
+      // Mạng chập chờn: có thể máy chủ đã nhận mà máy không thấy phản hồi
+      const a = S.light ? await S.get(A.p(ma, `ans/${uid}/${tr}/${i}`)).catch(() => null) : null;
+      if (a && a.v === String(v)) return (ANS[i] = a), true;
       console.warn(e);
       u.toast(C.lock ? "Bài đang bị khoá, em chờ thầy cô mở nhé." : over() ? "Đã hết giờ làm bài." : "Chưa gửi được câu trả lời. Em kiểm tra mạng rồi bấm lại.", "bad", 3500);
       return false;
@@ -335,7 +360,9 @@
   async function finish(why) {
     if (DONE) return;
     try {
-      await S.set(A.p(ma, `done/${uid}/${tr}`), S.TS);
+      await S.set(A.p(ma, `done/${uid}/${tr}`), S.TS).catch(async (e) => {
+        if (!S.light || !(await S.get(A.p(ma, `done/${uid}/${tr}`)).catch(() => 0))) throw e;
+      });
       DONE = S.now();
       fb = null;
       if (why) u.toast(why, "", 4000);
@@ -674,12 +701,15 @@
     const known = Object.keys(ANS).filter((i) => K[i] && Q[i]);
     const rs = known.map((i) => (Q[i].type === "essay" ? (GR[i] != null ? Number(GR[i]) : null) : A.ratio(Q[i].type, K[i].k, ANS[i].v, cfg().tf)));
     const ok = rs.filter((r) => r === 1).length, part = rs.filter((r) => r > 0 && r < 1).length;
-    const row = LB && u.vals(LB).find((r) => r && r.u === uid);
+    const cr = C.r ? String(C.r).split(",").map(Number) : null;
+    const row = cr ? { h: cr[0], s: cr[1], c: cr[2] } : LB && u.vals(LB).find((r) => r && r.u === uid);
+    const tmR = cr && cr[3] && cfg().team ? cr[3] : 0, bds = String(C.bd || "").split(",").filter((x) => A.BD[x]);
     const nTry = !over() && M.mode === "toc" && M.pace !== "gv" && (M.tries === 0 || tr < (M.tries || 1));
     const showQ = M.review >= 1 && over();
     if (showQ && !Object.keys(Q).length) await loadQ0();
     wrap("res", `<section class="ac-card center"><div class="nv3 big" id="nv3"></div><h1>${u.esc(A.show(M, uid, P))}${A.star(tr - 1)}</h1><p>${DONE ? "Em đã nộp bài." : "Phiên đã kết thúc."}</p>
       ${row && M.mode === "toc" ? `<div class="ac-stats"><div><b>${row.h}</b><span>Hạng</span></div><div><b>${row.s.toLocaleString("vi-VN")}</b><span>Điểm</span></div><div><b>${row.c}/${M.n}</b><span>Câu đúng</span></div></div>` : known.length && (M.show >= 1 || can) ? `<div class="ac-stats"><div><b>${ok}/${M.n}</b><span>Câu đúng</span></div>${part ? `<div><b>${part}</b><span>Đúng một phần</span></div>` : ""}<div><b>${Object.keys(ANS).length}</b><span>Đã làm</span></div></div>` : `<p class="ac-sub">Kết quả hiện khi thầy cô cho xem.</p>`}
+      ${C.tm != null && cfg().team ? `<p class="ac-tm">${A.team(C.tm)}${tmR ? (over() ? (tmR === 1 ? " về nhất!" : ` về thứ ${tmR}`) : ` đang thứ ${tmR}`) : ""}</p>` : ""}${bds.length ? `<div class="ac-bds"><p>Huy hiệu em đạt được</p><div>${bds.map((x) => `<figure>${A.badge(x, 74)}<figcaption>${A.BD[x].ten}</figcaption></figure>`).join("")}</div></div>` : ""}
       ${M.mode === "toc" ? (AW ? `<p class="ac-aw">${got || TD.cl[ma] ? `Em nhận được ${TD.xu(AW)}` : TD.member() ? `${TD.xu(AW)}` : `Em được ${TD.xu(AW)} nhưng chưa đăng nhập Google nên xu không được lưu.`}</p>` : M.kind === "home" ? `<p class="ac-sub">Xu được cộng khi thầy cô xem kết quả.</p>` : `<p class="ac-sub">Xu được cộng khi thầy cô kết thúc phiên.</p>`) : ""}
       ${M.mode === "toc" ? `${cfg().game !== false && !cfg().calm ? `<button class="ac-btn ghost sm" id="mini">🎮 Trò chơi trong lúc chờ</button> ` : ""}<button class="ac-btn ghost sm" data-td>👕 Tủ đồ</button>${over() ? "" : emBar()}` : ""}${nTry ? `<button class="ac-btn" id="again">↻ Làm lại (lượt ${tr + 1}${M.tries ? "/" + M.tries : ""})</button>` : ""}</section>
       ${showQ ? `<section class="ac-rev">${Array.from({ length: M.n }, (_, i) => i).filter((i) => Q[i]).map((i) => `<article class="ac-card"><p class="ex-n">Câu ${i + 1}</p>${A.head(Q[i], { open: false })}${A.answers(Q[i], Object.assign({ v: (ANS[i] || {}).v, off: true }, can && K[i] ? { key: K[i].k, exps: K[i].es } : {}))}${can && K[i] && A.plain(K[i].e) ? `<div class="ar-ex big"><b>Giải thích.</b> ${A.clean(K[i].e)}</div>` : ""}${can && K[i] && Q[i].type === "essay" ? `<div class="ar-ex big">${GR[i] != null ? `<b>Điểm: ${u.round1(GR[i] * (Q[i].pt || 1))}/${Q[i].pt || 1}.</b> ` : ""}${A.clean(K[i].g)}</div>` : ""}</article>`).join("")}</section>` : ""}`);

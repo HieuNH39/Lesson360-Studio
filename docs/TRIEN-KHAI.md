@@ -77,4 +77,7 @@ Không phải trả phí với quy mô một trường khi dùng gói Firebase S
 - Trang: `arena.html` (giáo viên), `arenachoi.html` (học sinh, `?ma=6 số`), `arenachieu.html` (màn chiếu). Lõi: `js/core/arena.js`; nhập tệp: `js/core/arenaimport.js`; giao diện: `assets/css/arena.css`.
 - Dữ liệu nằm riêng ở nhánh `l360/arena`. **Phải xuất bản lại `firebase/database.rules.json`** thì Arena mới ghi được; các nhánh cũ không đổi.
 - Kiểm thử luật: `tests/rules/rules_arena_test.py`.
+- Kết nối: `arenachoi.html` mặc định đọc, ghi bằng REST (`js/core/store.js`, `LT`), không giữ kết nối thường trực. Chỉ phiên GV dẫn nhịp mới gọi `S.live()`. Giáo viên báo thay đổi cho học sinh qua `ctl/<uid>/v`.
+- Đội: `ctl/<uid>/tm`; huy hiệu: `ctl/<uid>/bd`; hạng: `ctl/<uid>/r`; câu trả lời thẻ QR: `ctl/qrNN/a/<câu>`. Không cần thêm luật mới.
+- Thẻ QR: `js/core/arenaquet.js`, thư viện nhận dạng `js/vendor/aruco.l360.min.js` (js-aruco2, MIT; bộ mã ARUCO_MIP_25h7, BSD).
 - Môn học: khai báo ở `js/core/curriculum.js`; đường dẫn sách ở `data-src/sgk_khac.txt` → `python3 tools/build_sgk_khac.py`. Danh sách bài của môn mới lấy từ Phụ lục 1 của tổ.

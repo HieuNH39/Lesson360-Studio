@@ -28,6 +28,26 @@
     } catch (e) {}
     return TD;
   };
+  // Huy hiệu: gom từ các phiên đã nhận xu (máy chủ xác nhận), nhớ lại trên máy để lần sau không phải hỏi
+  TD.badges = async () => {
+    const A = L360.Arena, n = {}, K = "l360:ar-bd:" + uid();
+    let m = {};
+    try {
+      m = JSON.parse(localStorage.getItem(K) || "{}");
+    } catch (e) {}
+    const need = Object.keys(TD.cl).filter((c) => m[c] == null).slice(-60);
+    await Promise.all(need.map(async (c) => {
+      const v = await S().get(`arena/s/${c}/ctl/${uid()}/bd`).catch(() => undefined);
+      if (v !== undefined) m[c] = v || "";
+    }));
+    try {
+      localStorage.setItem(K, JSON.stringify(m));
+    } catch (e) {}
+    Object.values(m).forEach((v) => String(v).split(",").forEach((b) => A.BD[b] && (n[b] = (n[b] || 0) + 1)));
+    const x = { phien: Object.keys(TD.cl).length, do: Object.keys(TD.own).length };
+    Object.keys(A.BD).forEach((b) => A.BD[b].t && A.BD[b].t(x) && (n[b] = 1));
+    return n;
+  };
   TD.save = async (code) => {
     TD.look = TD.allow(code);
     try {
@@ -107,6 +127,14 @@
     const draw = () => {
       head();
       q("#tdT").innerHTML = NV.SLOTS.map((s, i) => `<button data-t="${i}" class="${i === tab ? "on" : ""}">${s[1]}</button>`).join("");
+      q("#tdT").insertAdjacentHTML("afterbegin", `<button data-t="-1" class="${tab < 0 ? "on" : ""}">🏅 Huy hiệu</button>`);
+      u.$$("[data-t]", el).forEach((b) => (b.onclick = () => ((tab = Number(b.dataset.t)), draw())));
+      if (tab < 0) {
+        const A = L360.Arena, g = q("#tdG"), show = (n) => (g.innerHTML = `${TD.member() ? "" : `<p class="td-n td-w">Đăng nhập Google để giữ huy hiệu.</p>`}${Object.keys(A.BD).map((b) => `<div class="td-bd ${n[b] ? "" : "off"}">${A.badge(b, 76, !n[b])}<b>${A.BD[b].ten}${n[b] > 1 ? ` ×${n[b]}` : ""}</b><small>${A.BD[b].mo}</small></div>`).join("")}`);
+        show({});
+        if (TD.member()) TD.badges().then((n) => tab < 0 && show(n));
+        return;
+      }
       const s = NV.SLOTS[tab];
       q("#tdG").innerHTML = s[2]
         .map(([n], i) => {
