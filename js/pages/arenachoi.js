@@ -26,7 +26,7 @@
   const optOrder = (i) => {
     const q = Q[i];
     const a = q.opts.map((_, k) => k);
-    return cfg().shufO && /^(mcq|multi)$/.test(q.type) ? u.shuffle(a, `${uid}${ma}${tr}o${i}`) : a;
+    return cfg().shufO && !q.fix && /^(mcq|multi)$/.test(q.type) ? u.shuffle(a, `${uid}${ma}${tr}o${i}`) : a;
   };
 
   /* ---------- Khung ---------- */
@@ -263,6 +263,11 @@
     }
   }
 
+  // Hết giờ mà không khoá câu: em vẫn làm tiếp, điểm thấp hơn
+  const late = () => {
+    const b = u.$(".ac-tbar");
+    if (b && !u.$(".ac-late")) b.insertAdjacentHTML("afterend", `<p class="ac-late" role="status">Hết giờ tính điểm nhanh. Em vẫn trả lời được, điểm thấp hơn.</p>`);
+  };
   /* ---------- Đồng hồ ---------- */
   let clk = 0;
   function clock(t0, lim, onEnd) {
@@ -313,10 +318,72 @@
         onChange(false);
       };
     });
+    const inp = u.$(".ar-in");
+    if (inp) {
+      inp.oninput = () => ((pick = inp.value), onChange(false));
+      inp.onkeydown = (e) => e.key === "Enter" && u.$("#send") && !u.$("#send").disabled && u.$("#send").click();
+      if (single && !("ontouchstart" in window)) inp.focus({ preventScroll: true });
+    }
+    // Sắp xếp, ghép cặp: vẽ lại riêng phần trả lời
+    if (q.type === "sapxep" || q.type === "ghep") {
+      const first = u.$(".ar-hint"), box = document.createElement("div");
+      first.before(box);
+      while (box.nextElementSibling && box.nextElementSibling.matches(".ar-hint,.ar-sx,.ar-gh,.ar-gr")) box.append(box.nextElementSibling);
+      let gc = null;
+      const re = (now) => {
+        box.innerHTML = A.answers(q, { v: pick, cur: gc });
+        on();
+        now && onChange(false);
+      };
+      const on = () => {
+        const cur0 = () => (pick ? String(pick).split(",") : q.type === "ghep" ? q.opts.map(() => "?") : q.opts.map((_, i) => String(i)));
+        const move = (a, b) => {
+          const l = cur0(), [x] = l.splice(a, 1);
+          l.splice(b, 0, x);
+          pick = l.join(",");
+          re(true);
+        };
+        u.$$("[data-mv]", box).forEach((b) => (b.onclick = () => {
+          const [p, d] = b.dataset.mv.split(",").map(Number);
+          move(p, p + d);
+        }));
+        const li = u.$$(".ar-sx li", box);
+        li.forEach((e, p) => (e.onpointerdown = (ev) => {
+          if (ev.target.closest("button")) return;
+          ev.preventDefault();
+          const y0 = ev.clientY;
+          let to = p;
+          e.setPointerCapture(ev.pointerId);
+          e.classList.add("drag");
+          e.onpointermove = (m) => {
+            e.style.transform = `translateY(${m.clientY - y0}px)`;
+            const r = e.getBoundingClientRect(), c = r.top + r.height / 2;
+            to = p;
+            li.forEach((o, j) => {
+              if (o === e) return;
+              const z = o.getBoundingClientRect(), mid = z.top + z.height / 2;
+              if (j < p && c < mid) to = Math.min(to, j);
+              if (j > p && c > mid) to = Math.max(to, j);
+            });
+          };
+          e.onpointerup = e.onpointercancel = () => ((e.onpointermove = null), to !== p ? move(p, to) : ((e.style.transform = ""), e.classList.remove("drag")));
+        }));
+        u.$$("[data-gl]", box).forEach((b) => (b.onclick = () => ((gc = Number(b.dataset.gl)), re(false))));
+        u.$$("[data-gr2]", box).forEach((b) => (b.onclick = () => {
+          const l = cur0(), j = b.dataset.gr2, at = gc != null ? gc : l.indexOf("?") < 0 ? 0 : l.indexOf("?");
+          l.forEach((x, i) => x === j && (l[i] = "?"));
+          l[at] = j;
+          pick = l.join(",");
+          gc = null;
+          re(true);
+        }));
+      };
+      on();
+    }
     const t = u.$(".ar-essay");
     if (t) t.oninput = () => ((pick = t.value), onChange(false));
   }
-  const full = (q) => (q.type === "tf" ? pick && !/\?/.test(pick) && pick.length === q.opts.length : q.type === "essay" ? !!String(pick || "").trim() : pick != null && pick !== "");
+  const full = (q) => (q.type === "tf" ? pick && !/\?/.test(pick) && pick.length === q.opts.length : q.type === "essay" || q.type === "dien" ? !!String(pick || "").trim() : q.type === "ghep" ? !!pick && !/\?/.test(pick) : pick != null && pick !== "");
 
   /* ---------- Tốc Chiến, tự nhịp ---------- */
   let raceI = -1;
@@ -336,7 +403,7 @@
     const i = cur;
     const go = async (v) => {
       if (busy || ANS[i]) return;
-      u.$$(".ar-opt,[data-tf],.ar-essay,#send,#skip").forEach((x) => (x.disabled = true));
+      u.$$(".ar-opt,[data-tf],.ar-essay,.ar-in,.ar-sx button,.ar-gh button,.ar-gr button,#send,#skip").forEach((x) => (x.disabled = true));
       if (!(await send(i, v))) return draw();
       if (M.show >= 1) await getKey(i);
       fb = M.show >= 1 && K[i] ? { i } : null;
@@ -349,7 +416,7 @@
     }, true);
     if (u.$("#send")) u.$("#send").onclick = () => full(q) && go(pick);
     if (u.$("#skip")) u.$("#skip").onclick = () => (skipped.push(i), draw());
-    clock(STT[i] || S.now(), lim, () => cfg().lockQ && go(full(q) ? pick : ""));
+    clock(STT[i] || S.now(), lim, () => (cfg().lockQ ? go(full(q) ? pick : "") : late()));
   }
   const streak = () => {
     const l = u.entries(ANS).filter(([i]) => K[i] && Q[i] && Q[i].type !== "essay").sort((a, b) => b[1].t - a[1].t);
@@ -369,7 +436,7 @@
     const ord = order();
     const nLeft = ord.filter((x) => !ANS[x]).length;
     const c = q.type === "tf" ? [...k.k].filter((x, j) => x === v[j]).length : 0;
-    const t = r == null ? ["wait", "Đã gửi", "Thầy cô sẽ chấm câu này."] : r === 1 ? ["ok", ["Chính xác!", "Tuyệt vời!", "Xuất sắc!"][i % 3], n > 1 ? `Chuỗi ${n} câu đúng liên tiếp` : "Tiếp tục nhé!"] : q.type === "tf" ? ["mid", `Đúng ${c}/${q.opts.length} ý`, "Xem lại các ý chưa đúng nhé."] : v === "" ? ["no", "Hết giờ", "Câu sau nhanh tay hơn nhé."] : ["no", "Chưa đúng", "Không sao, câu sau cố lên!"];
+    const t = r == null ? ["wait", "Đã gửi", "Thầy cô sẽ chấm câu này."] : r === 1 ? ["ok", ["Chính xác!", "Tuyệt vời!", "Xuất sắc!"][i % 3], n > 1 ? `Chuỗi ${n} câu đúng liên tiếp` : "Tiếp tục nhé!"] : q.type === "tf" ? ["mid", `Đúng ${c}/${q.opts.length} ý`, "Xem lại các ý chưa đúng nhé."] : r > 0 ? ["mid", "Đúng một phần", `Được ${Math.round(r * 100)}% số điểm của câu.`] : v === "" ? ["no", "Hết giờ", "Câu sau nhanh tay hơn nhé."] : ["no", "Chưa đúng", "Không sao, câu sau cố lên!"];
     const ex = cfg().exp !== false && A.plain(k.e);
     wrap("play fb " + t[0], `<div class="ac-fb ${t[0]}" role="status"><b>${t[1]}</b><span>${t[2]}</span></div><article class="ac-qbox">${A.head(q, { open: false })}</article>${all && q.type !== "essay" ? A.answers(q, { order: optOrder(i), v, key: k.k, off: true, exps: cfg().exp !== false ? k.es : null }) : ""}${all && ex ? `<div class="ar-ex big"><b>Giải thích.</b> ${A.clean(k.e)}</div>` : ""}<div class="ac-act stick"><button class="ac-btn" id="next">${nLeft ? "Câu tiếp theo" : "Xem kết quả"}</button></div>`, head(M.n - nLeft, M.n));
     u.$("#next").onclick = () => ((fb = null), draw());
@@ -393,13 +460,13 @@
     wrap("play", `<div class="ac-tbar"><span id="clkb"></span></div><article class="ac-qbox">${A.head(q)}</article>${A.answers(q, { order: optOrder(i), v: pick })}<div class="ac-act">${q.type !== "mcq" ? `<button class="ac-btn" id="send" ${full(q) ? "" : "disabled"}>Gửi trả lời</button>` : ""}</div>`, head(i, M.n));
     const go = async (v) => {
       if (busy || ANS[i]) return;
-      u.$$(".ar-opt,[data-tf],.ar-essay,#send").forEach((x) => (x.disabled = true));
+      u.$$(".ar-opt,[data-tf],.ar-essay,.ar-in,.ar-sx button,.ar-gh button,.ar-gr button,#send").forEach((x) => (x.disabled = true));
       await send(i, v);
       draw();
     };
     bindPick(q, (now) => (u.$("#send") && (u.$("#send").disabled = !full(q)), now && go(pick)), true);
     if (u.$("#send")) u.$("#send").onclick = () => full(q) && go(pick);
-    clock((ST.at || {})[i] || S.now(), lim ? lim + (Number((ST.more || {})[i]) || 0) : 0, () => cfg().lockQ && go(full(q) ? pick : ""));
+    clock((ST.at || {})[i] || S.now(), lim ? lim + (Number((ST.more || {})[i]) || 0) : 0, () => (cfg().lockQ ? go(full(q) ? pick : "") : late()));
   }
   function gvFb(i) {
     fb = { i, snd: fb && fb.i === i && fb.snd };
@@ -423,13 +490,13 @@
     const i = ord[cur], q = Q[i];
     seen(i);
     pick = saving && saving.i === i ? saving.v : ANS[i] ? ANS[i].v : null;
-    const nd = ord.filter((x) => ANS[x] && ANS[x].v.replace(/\?/g, "")).length;
+    const nd = ord.filter((x) => ANS[x] && ANS[x].v.replace(/[?,]/g, "")).length;
     const t0 = Math.min(...u.vals(STT), S.now());
     wrap(
       "exam",
       `<div class="ex-l"><p class="ex-n">Câu ${cur + 1} <button class="ex-flag ${flags.has(i) ? "on" : ""}" id="flag" aria-pressed="${flags.has(i)}">⚑ ${flags.has(i) ? "Đã đánh dấu" : "Đánh dấu xem lại"}</button><span class="ex-sv" id="sv"></span></p><article class="ac-qbox">${A.head(q)}</article>${A.answers(q, { order: optOrder(i), v: pick })}
         <div class="ac-act"><button class="ac-btn ghost" id="pv" ${cur ? "" : "disabled"}>‹ Câu trước</button><button class="ac-btn" id="nx">${cur + 1 < M.n ? "Câu sau ›" : "Rà soát & nộp"}</button></div></div>
-      <aside class="ex-r"><p><b>${nd}/${M.n}</b> câu đã làm</p><div class="ex-map">${ord.map((x, k) => `<button data-go="${k}" class="${k === cur ? "cur" : ""} ${ANS[x] && ANS[x].v.replace(/\?/g, "") ? "done" : ""} ${flags.has(x) ? "flag" : ""}" aria-label="Câu ${k + 1}">${k + 1}</button>`).join("")}</div><button class="ac-btn sm" id="sub">Rà soát & nộp bài</button></aside>`,
+      <aside class="ex-r"><p><b>${nd}/${M.n}</b> câu đã làm</p><div class="ex-map">${ord.map((x, k) => `<button data-go="${k}" class="${k === cur ? "cur" : ""} ${ANS[x] && ANS[x].v.replace(/[?,]/g, "") ? "done" : ""} ${flags.has(x) ? "flag" : ""}" aria-label="Câu ${k + 1}">${k + 1}</button>`).join("")}</div><button class="ac-btn sm" id="sub">Rà soát & nộp bài</button></aside>`,
       bar(`<b class="ellipsis">${u.esc(M.title)}</b>`, `<span class="ac-clk" id="clk"></span>`)
     );
     const go = async (k) => {
@@ -452,7 +519,7 @@
         if (e) e.textContent = ok ? "Đã lưu" : "Chưa lưu được";
         const b = u.$(`[data-go="${ord.indexOf(s.i)}"]`);
         if (b && ok) b.classList.add("done");
-      }, q.type === "essay" ? 900 : 150);
+      }, q.type === "essay" || q.type === "dien" ? 900 : 150);
     }, false);
     u.$("#flag").onclick = () => {
       flags.has(i) ? flags.delete(i) : flags.add(i);
@@ -476,9 +543,9 @@
   async function review() {
     await flush();
     const ord = order();
-    const un = ord.filter((x) => !ANS[x] || !ANS[x].v.replace(/\?/g, "")), part = ord.filter((x) => ANS[x] && Q[x].type === "tf" && /\?/.test(ANS[x].v) && ANS[x].v.replace(/\?/g, "")), fl = ord.filter((x) => flags.has(x));
+    const un = ord.filter((x) => !ANS[x] || !ANS[x].v.replace(/[?,]/g, "")), part = ord.filter((x) => ANS[x] && /^(tf|ghep)$/.test(Q[x].type) && /\?/.test(ANS[x].v) && ANS[x].v.replace(/[?,]/g, "")), fl = ord.filter((x) => flags.has(x));
     const ls = (a) => a.map((x) => `<button data-go="${ord.indexOf(x)}">${ord.indexOf(x) + 1}</button>`).join("");
-    const box = u.modal(`<h2>Rà soát trước khi nộp</h2>${un.length ? `<p class="ac-err">Còn ${un.length} câu chưa làm:</p><div class="ex-map">${ls(un)}</div>` : `<p>Em đã làm đủ ${M.n} câu.</p>`}${part.length ? `<p>Câu Đúng/Sai chưa chọn đủ ý:</p><div class="ex-map">${ls(part)}</div>` : ""}${fl.length ? `<p>Câu em đánh dấu xem lại:</p><div class="ex-map">${ls(fl)}</div>` : ""}<div class="row" style="margin-top:18px;justify-content:flex-end"><button class="ac-btn ghost" data-x>Làm tiếp</button><button class="ac-btn" data-ok>Nộp bài</button></div>`);
+    const box = u.modal(`<h2>Rà soát trước khi nộp</h2>${un.length ? `<p class="ac-err">Còn ${un.length} câu chưa làm:</p><div class="ex-map">${ls(un)}</div>` : `<p>Em đã làm đủ ${M.n} câu.</p>`}${part.length ? `<p>Câu chưa trả lời đủ ý:</p><div class="ex-map">${ls(part)}</div>` : ""}${fl.length ? `<p>Câu em đánh dấu xem lại:</p><div class="ex-map">${ls(fl)}</div>` : ""}<div class="row" style="margin-top:18px;justify-content:flex-end"><button class="ac-btn ghost" data-x>Làm tiếp</button><button class="ac-btn" data-ok>Nộp bài</button></div>`);
     const el = box.el, close = box.close;
     u.$("[data-x]", el).onclick = close;
     u.$("[data-ok]", el).onclick = () => (close(), finish());
