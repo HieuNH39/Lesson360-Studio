@@ -264,7 +264,7 @@
   }
 
   // Hết giờ mà không khoá câu: em vẫn làm tiếp, điểm thấp hơn
-  const late = () => {
+  const lateNote = () => {
     const b = u.$(".ac-tbar");
     if (b && !u.$(".ac-late")) b.insertAdjacentHTML("afterend", `<p class="ac-late" role="status">Hết giờ tính điểm nhanh. Em vẫn trả lời được, điểm thấp hơn.</p>`);
   };
@@ -416,7 +416,7 @@
     }, true);
     if (u.$("#send")) u.$("#send").onclick = () => full(q) && go(pick);
     if (u.$("#skip")) u.$("#skip").onclick = () => (skipped.push(i), draw());
-    clock(STT[i] || S.now(), lim, () => (cfg().lockQ ? go(full(q) ? pick : "") : late()));
+    clock(STT[i] || S.now(), lim, () => (cfg().lockQ ? go(full(q) ? pick : "") : lateNote()));
   }
   const streak = () => {
     const l = u.entries(ANS).filter(([i]) => K[i] && Q[i] && Q[i].type !== "essay").sort((a, b) => b[1].t - a[1].t);
@@ -466,7 +466,7 @@
     };
     bindPick(q, (now) => (u.$("#send") && (u.$("#send").disabled = !full(q)), now && go(pick)), true);
     if (u.$("#send")) u.$("#send").onclick = () => full(q) && go(pick);
-    clock((ST.at || {})[i] || S.now(), lim ? lim + (Number((ST.more || {})[i]) || 0) : 0, () => (cfg().lockQ ? go(full(q) ? pick : "") : late()));
+    clock((ST.at || {})[i] || S.now(), lim ? lim + (Number((ST.more || {})[i]) || 0) : 0, () => (cfg().lockQ ? go(full(q) ? pick : "") : lateNote()));
   }
   function gvFb(i) {
     fb = { i, snd: fb && fb.i === i && fb.snd };
