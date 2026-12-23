@@ -10,6 +10,14 @@ def db(path,b=None,m='GET'):
     u=f'http://127.0.0.1:9000/l360/{path}.json?ns=demo-l360-default-rtdb'
     r=urllib.request.Request(u,data=None if b is None else json.dumps(b).encode(),method=m,headers={'Authorization':'Bearer owner'});return json.loads(urllib.request.urlopen(r).read())
 N=30
+async def tiep(t):
+    """Sang câu tiếp: bỏ qua cảnh trận nếu có"""
+    await t.wait_for_function("(document.querySelector('#buoc')||{}).textContent!=='Công bố đáp án'",timeout=15000);await t.wait_for_timeout(500)
+    await t.click('#nx' if await t.locator('#nx').count() else '#buoc')
+async def vao(g):
+    """Trận trực tiếp không giám sát thì vào thẳng câu hỏi, không còn nút Bắt đầu trên máy học sinh"""
+    await g.wait_for_selector('#go,.play,.exam',timeout=20000)
+    if await g.locator('#go').count(): await g.click('#go')
 async def main():
     acc=post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake',{'email':'gv@fpt.edu.vn','password':'test-1234','emailVerified':True,'returnSecureToken':True});uid=acc['localId']
     post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-l360/accounts:update',{'localId':uid,'emailVerified':True})
@@ -53,10 +61,10 @@ async def main():
         await sh(t,'g1ct');await sh(pj,'g2lob');await sh(S[5],'g3hs')
         # chuyển đội
         await t.locator('[data-m]').first.click();await sh(t,'g4menu');await t.locator('[data-tm]:not([disabled])').first.click();await t.wait_for_timeout(700)
-        t0=time.time();await t.click('#start');await S[0].wait_for_selector('#go',timeout=15000);print('trễ bắt đầu',round(time.time()-t0,1),'s')
+        t0=time.time();await t.click('#start');await S[0].wait_for_selector('.ac-dem,.play',timeout=15000);print('trễ bắt đầu',round(time.time()-t0,1),'s')
         KEY=db(f'arena/s/{ma}/key');Q=db(f'arena/s/{ma}/q')
         async def play(k,g):
-            await g.click('#go',timeout=20000)
+            await vao(g)
             for n in range(6):
                 await g.wait_for_selector('.play:not(.fb)',timeout=20000)
                 tx=await g.inner_text('.ar-q');qi=int(re.search(r'số (\d+)',tx).group(1))-1
@@ -89,7 +97,7 @@ async def main():
         await t.evaluate("location.hash='#/'");await t.wait_for_timeout(900)
         await t.locator('button:has-text("Chơi")').first.click();await t.wait_for_selector('[data-v="qr"]');await t.click('[data-v="qr"]');await t.select_option('#cl','10a2');await t.select_option('[data-c="team"]','2');await t.wait_for_timeout(300);await sh(t,'h2tao');await t.click('#ok');await t.wait_for_selector('.ct-code',timeout=15000)
         m3=re.search(r'phien/(\d+)',t.url).group(1);print('phiên thẻ',m3,{k:v['name'] for k,v in db(f'arena/s/{m3}/p').items()})
-        await pj.goto(B+f'arenachieu.html?ma={m3}');await pj.wait_for_selector('.pj-hd');await pj.wait_for_timeout(1500);await sh(pj,'h3lob');await sh(t,'h4ct')
+        await pj.goto(B+f'arenachieu.html?ma={m3}');await pj.wait_for_selector('.bang.the');await pj.wait_for_timeout(1500);await sh(pj,'h3lob');await sh(t,'h4ct')
         sc=await T.new_page();watch(sc,'quét');await sc.set_viewport_size({'width':390,'height':780})
         await sc.add_init_script("""navigator.mediaDevices.getUserMedia=async()=>{const c=window.__c=document.createElement('canvas');c.width=1280;c.height=720;const x=c.getContext('2d');window.__v=[0,0,0,0];const im={};
           const go=async()=>{x.fillStyle='#777064';x.fillRect(0,0,1280,720);const D=window.L360AR&&new L360AR.Dictionary('ARUCO_MIP_25h7');if(D)window.__v.forEach((v,i)=>{if(v==null)return;const code=D.codeList[i],k=16;x.save();x.translate(170+i*310,340);x.rotate(-v*Math.PI/2+.12);x.fillStyle='#fff';x.fillRect(-80,-80,160,160);x.fillStyle='#111';x.fillRect(-56,-56,112,112);x.fillStyle='#fff';for(let r=0;r<5;r++)for(let q=0;q<5;q++)if(code[r*5+q]==='1')x.fillRect(-56+(q+1)*k,-56+(r+1)*k,k+.4,k+.4);x.restore()})};setInterval(go,100);go();return c.captureStream(10)}""")

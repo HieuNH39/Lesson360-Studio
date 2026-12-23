@@ -21,14 +21,18 @@
   const play = (n) => !mute && M && M.mode === "toc" && !cfg().calm && snd && snd[n] && snd[n]();
   const over = () => A.isOver(M) || M.status === "end";
   const fmt = (s) => `${Math.floor(Math.max(0, s) / 60)}:${u.pad(Math.floor(Math.max(0, s) % 60))}`;
+  // Vòng làm lại: chỉ gồm câu còn sai mang sang từ vòng trước (máy khác mở lại thì làm đủ, máy thầy cô vẫn giữ câu đã đúng)
+  let WR = null, AA = {};
+  const vaK = () => `l360:ar-va:${ma}:${uid}`;
   const order = () => {
-    const a = Array.from({ length: M.n }, (_, i) => i);
+    const a = Array.from({ length: M.n }, (_, i) => i).filter((i) => !WR || WR.includes(i));
     return cfg().shufQ && M.pace !== "gv" ? u.shuffle(a, `${uid}${ma}${tr}`) : a;
   };
   const optOrder = (i) => {
     const q = Q[i];
     const a = q.opts.map((_, k) => k);
-    return cfg().shufO && !q.fix && /^(mcq|multi)$/.test(q.type) ? u.shuffle(a, `${uid}${ma}${tr}o${i}`) : a;
+    // Giáo viên dẫn nhịp: chữ A, B, C, D trên máy phải trùng với màn chiếu
+    return cfg().shufO && !q.fix && !(M.pace === "gv" && M.kind === "live") && /^(mcq|multi)$/.test(q.type) ? u.shuffle(a, `${uid}${ma}${tr}o${i}`) : a;
   };
 
   /* ---------- Khung ---------- */
@@ -67,6 +71,7 @@
   };
   const wrap = (cls, inner, top = bar()) => {
     page = cls;
+    if (window.speechSynthesis && speechSynthesis.speaking) speechSynthesis.cancel();
     if (live) {
       if (live.at) (drop3d(), (stash = { e: live.at.e, code: live.at.code, l: live }), setTimeout(drop3d, 0));
       else live.stop();
@@ -197,6 +202,11 @@
         S.pull(/\/(meta|state)$|\/p\/|\/done\//);
       }
       if (S.light && (C.bd != null) !== (o.bd != null)) S.pull(/\/aw\//);
+      if (C.goi && C.goi !== o.goi && S.now() - C.goi < 25000) {
+        u.toast("🎯 Thầy cô mời em trả lời!", "ok", 7000);
+        play("award");
+        navigator.vibrate && navigator.vibrate([200, 90, 200]);
+      }
       const res = page === "res" && !C.kick && !C.lock === !o.lock;
       if (!res) tickView(true);
       else if (C.r !== o.r || C.bd !== o.bd) draw();
@@ -232,6 +242,13 @@
     tr = P.try || 1;
     const [a, s, d, g, w] = await Promise.all([`ans/${uid}`, `st/${uid}`, `done/${uid}`, `gr/${uid}`, `pw/${uid}`].map((x) => S.get(A.p(ma, x)).catch(() => null)));
     ANS = u.get(a || {}, String(tr)) || {};
+    AA = a || {};
+    WR = null;
+    if (A.va(M) && tr > 1)
+      try {
+        const x = JSON.parse(localStorage.getItem(vaK()) || "null");
+        if (x && x.tr === tr && x.w.length) WR = x.w;
+      } catch (e) {}
     STT = Object.assign({}, u.get(s || {}, String(tr)) || {});
     DONE = u.get(d || {}, String(tr)) || 0;
     GR = u.get(g || {}, String(tr)) || {};
@@ -277,13 +294,22 @@
   function draw() {
     if (!loaded || !M) return;
     if (C.kick) return msg("🚪", "Em đã được mời ra khỏi phòng", "Em gặp thầy cô để được vào lại nhé.");
-    if (!P) return over() ? msg("🏁", "Phiên này đã kết thúc", "Mã phòng không còn hiệu lực.", `<a class="ac-btn" href="arenachoi.html">Nhập mã khác</a>`) : joinForm();
+    if (!P) return over() ? msg("🏁", "Phiên này đã kết thúc", "Mã phòng không còn hiệu lực.", `<a class="ac-btn" href="arenachoi.html">Nhập mã khác</a>`) : page === "join" && u.$(".ac.join form") ? undefined : joinForm(); // đang gõ tên thì không vẽ lại, tránh mất chữ và đóng bàn phím
     if (DONE || over()) {
       guard.stop();
       return result();
     }
     const wait = M.status === "wait" || (M.start && S.now() < M.start);
     if (wait) return lobby();
+    // Đếm ngược cùng màn chiếu
+    const go = M.kind === "live" && M.status === "run" && ST.go ? ST.go - S.now() : 0;
+    if (go > 150 && go < 6000) {
+      const n = Math.ceil(go / 1000);
+      wrap("msg", `<section class="ac-card center"><p>Nhìn lên màn chiếu</p><div class="ac-dem ar-num">${n > 3 ? "Sẵn sàng" : n}</div></section>`);
+      return void setTimeout(draw, go - (n - 1) * 1000 + 30);
+    }
+    // Trận trực tiếp không giám sát màn hình thì vào thẳng câu hỏi, đỡ một lần bấm
+    if (!begun && M.kind === "live" && M.mode === "toc" && !cfg().guard) begun = true;
     if (!begun) return ready();
     if (M.status === "pause") return msg("⏸", "Tạm dừng", "Cả lớp nhìn lên bảng nghe thầy cô nhé.");
     if (M.pace === "gv" ? Object.keys(ST.open || {}).some((i) => !Q[i]) : !Object.keys(Q).length) {
@@ -321,7 +347,7 @@
   }
   function ready() {
     const g = cfg().guard;
-    wrap("ready", `<section class="ac-card center"><div class="ac-big">${A.MODES[M.mode].icon}</div><h1>${u.esc(M.title)}</h1><p>${M.n} câu${cfg().total ? ` · ${cfg().total} phút` : ""}${tr > 1 ? ` · lượt ${tr}` : ""}</p>
+    wrap("ready", `<section class="ac-card center"><div class="ac-big">${A.MODES[M.mode].icon}</div><h1>${u.esc(M.title)}</h1><p>${M.n} câu${cfg().total ? ` · ${cfg().total} phút` : ""}${WR ? ` · sửa ${WR.length} câu sai` : tr > 1 ? ` · lượt ${tr}` : ""}</p>
       ${g ? `<ul class="ac-rules"><li>Bài làm mở toàn màn hình.</li><li>Rời màn hình sẽ được ghi lại và báo ngay cho thầy cô.</li>${cfg().act === "nop" ? `<li>Rời ${cfg().nv || 3} lần: bài tự nộp.</li>` : cfg().act === "khoa" ? `<li>Rời ${cfg().nv || 3} lần: bài bị khoá chờ thầy cô mở.</li>` : ""}${guard.canFs() ? "" : `<li>Máy này không mở được toàn màn hình: em giữ nguyên trang, không chuyển ứng dụng.</li>`}</ul>` : ""}
       <button class="ac-btn" id="go">${Object.keys(ANS).length ? "Làm tiếp" : "Bắt đầu"}</button></section>`);
     u.$("#go").onclick = begin;
@@ -519,6 +545,8 @@
     }));
 
   /* ---------- Tốc Chiến, tự nhịp ---------- */
+  // Câu sắp xếp: thứ tự đang hiện cũng là một câu trả lời, em gửi được ngay mà không phải kéo thử
+  const dau = (q) => (q.type === "sapxep" ? q.opts.map((_, k) => k).join(",") : null);
   let raceI = -1;
   function race() {
     const ord = order();
@@ -528,11 +556,12 @@
     const main = left.filter((i) => !skipped.includes(i));
     cur = main.length ? main[0] : skipped.find((i) => !ANS[i]);
     const q = Q[cur];
-    if (raceI !== cur) (raceI = cur), (pick = null);
+    if (raceI !== cur) (raceI = cur), (pick = dau(q));
     seen(cur);
-    const lim = A.limitOf(q, cfg());
+    const lim = A.limitOf(q, cfg()) * (Number(C.x) || 1);
     const canSkip = cfg().skip && main.length > 1;
-    wrap("play", `<div class="ac-tbar"><span id="clkb"></span></div><article class="ac-qbox">${A.head(q)}</article>${A.answers(q, { order: optOrder(cur), v: pick })}${pwBar(cur)}<div class="ac-act">${canSkip ? `<button class="ac-btn ghost" id="skip">Để làm sau</button>` : ""}${q.type !== "mcq" ? `<button class="ac-btn" id="send" ${full(q) ? "" : "disabled"}>Gửi trả lời</button>` : ""}</div>`, head(M.n - left.length, M.n));
+    wrap("play", `<div class="ac-tbar"><span id="clkb"></span></div><article class="ac-qbox">${A.head(q)}</article>${A.answers(q, { order: optOrder(cur), v: pick })}${pwBar(cur)}<div class="ac-act">${canSkip ? `<button class="ac-btn ghost" id="skip">Để làm sau</button>` : ""}${q.type !== "mcq" ? `<button class="ac-btn" id="send" ${full(q) ? "" : "disabled"}>Gửi trả lời</button>` : ""}</div>`, head(ord.length - left.length, ord.length));
+    doc(q);
     const i = cur;
     bindPw(i);
     const go = async (v) => {
@@ -564,18 +593,57 @@
   function feedback() {
     const i = fb.i, q = Q[i], k = K[i], v = ANS[i].v;
     const r = A.ratio(q.type, k.k, v, cfg().tf);
-    const all = M.show === 2;
+    const va = A.va(M), all = M.show === 2 || (va > 0 && tr > 1 && M.show >= 1 && r !== 1);
     const n = streak();
     if (!fb.snd && r === 1 && n >= 3 && !cfg().calm) CD.burst(n >= 5 ? 90 : 45);
     if (!fb.snd) (fb.snd = 1), play(r === 1 ? "correct" : r === 0 ? "wrong" : "reveal");
     const ord = order();
     const nLeft = ord.filter((x) => !ANS[x]).length;
     const c = q.type === "tf" ? [...k.k].filter((x, j) => x === v[j]).length : 0;
-    const t = r == null ? ["wait", "Đã gửi", "Thầy cô sẽ chấm câu này."] : r === 1 ? ["ok", ["Chính xác!", "Tuyệt vời!", "Xuất sắc!"][i % 3], n > 1 ? `Chuỗi ${n} câu đúng liên tiếp` : "Tiếp tục nhé!"] : q.type === "tf" ? ["mid", `Đúng ${c}/${q.opts.length} ý`, "Xem lại các ý chưa đúng nhé."] : r > 0 ? ["mid", "Đúng một phần", `Được ${Math.round(r * 100)}% số điểm của câu.`] : v === "" ? ["no", "Hết giờ", "Câu sau nhanh tay hơn nhé."] : ["no", "Chưa đúng", "Không sao, câu sau cố lên!"];
+    const t = r == null ? ["wait", "Đã gửi", "Thầy cô sẽ chấm câu này."] : r === 1 ? ["ok", ["Chính xác!", "Tuyệt vời!", "Xuất sắc!"][i % 3], [gop(n), n > 1 ? `Chuỗi ${n} câu đúng liên tiếp` : ""].filter(Boolean).join(" · ") || "Tiếp tục nhé!"] : q.type === "tf" ? ["mid", `Đúng ${c}/${q.opts.length} ý`, "Xem lại các ý chưa đúng nhé."] : r > 0 ? ["mid", "Đúng một phần", `Được ${Math.round(r * 100)}% số điểm của câu.`] : v === "" ? ["no", "Hết giờ", "Câu sau nhanh tay hơn nhé."] : ["no", "Chưa đúng", "Không sao, câu sau cố lên!"];
+    if (va && tr === 1 && r != null && r < 1 && !all) t[2] = "Em sẽ được sửa câu này ở vòng sau.";
     const ex = cfg().exp !== false && A.plain(k.e);
-    wrap("play fb " + t[0], `<div class="ac-fb ${t[0]}" role="status"><div class="ac-fbn">${A.av(P.av, 84)}</div><b>${t[1]}</b><span>${t[2]}${PW[i] ? ` · ${A.PW[PW[i]][2]} ${A.PW[PW[i]][0]}` : ""}</span></div><article class="ac-qbox">${A.head(q, { open: false })}</article>${all && q.type !== "essay" ? A.answers(q, { order: optOrder(i), v, key: k.k, off: true, exps: cfg().exp !== false ? k.es : null }) : ""}${all && ex ? `<div class="ar-ex big"><b>Giải thích.</b> ${A.clean(k.e)}</div>` : ""}<div class="ac-act stick"><button class="ac-btn" id="next">${nLeft ? "Câu tiếp theo" : "Xem kết quả"}</button></div>`, head(M.n - nLeft, M.n));
+    wrap("play fb " + t[0], `<div class="ac-fb ${t[0]}" role="status"><div class="ac-fbn">${A.av(P.av, 84)}</div><b>${t[1]}</b><span>${t[2]}${PW[i] ? ` · ${A.PW[PW[i]][2]} ${A.PW[PW[i]][0]}` : ""}</span></div><article class="ac-qbox">${A.head(q, { open: false })}</article>${all && q.type !== "essay" ? A.answers(q, { order: optOrder(i), v, key: k.k, off: true, exps: cfg().exp !== false ? k.es : null }) : ""}${all && ex ? `<div class="ar-ex big"><b>Giải thích.</b> ${A.clean(k.e)}</div>` : ""}<div class="ac-act stick"><button class="ac-btn" id="next">${nLeft ? "Câu tiếp theo" : "Xem kết quả"}</button></div>`, M.pace === "gv" ? head(i, M.n) : head(ord.length - nLeft, ord.length));
     u.$("#next").onclick = () => ((fb = null), draw());
     u.$("#next").focus({ preventScroll: true });
+  }
+
+  // Câu đúng góp gì cho trận, theo kiểu chơi
+  const gop = (n) => ({ trum: n >= 3 ? "Đòn chí mạng, sát thương gấp rưỡi!" : "Trúng đòn, trùm mất máu!", dat: "Đội em tiến thêm một bước", dinh: "Em leo thêm một bậc", tranh: "Góp công lật mảnh ghép" })[A.kc(M)] || "";
+
+  /* ---------- Trợ giúp đọc: chữ to, đọc câu hỏi ---------- */
+  const CT = "l360:ar-chu";
+  try {
+    document.documentElement.classList.toggle("chu-to", localStorage.getItem(CT) === "1");
+  } catch (e) {}
+  const giong = (l) => {
+    const v = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    return v.find((x) => x.lang.replace("_", "-").toLowerCase().startsWith(l));
+  };
+  if (window.speechSynthesis) speechSynthesis.getVoices();
+  function doc(q) {
+    const box = u.$(".ac-qbox");
+    if (!box || M.mode === "thi") return;
+    const e = u.html(`<div class="ac-tro"><button type="button" data-to title="Chữ to" aria-label="Bật tắt chữ to">Aa</button><button type="button" data-doc title="Đọc câu hỏi" aria-label="Đọc câu hỏi">🔈</button></div>`);
+    box.prepend(e);
+    u.$("[data-to]", e).onclick = () => {
+      const on = document.documentElement.classList.toggle("chu-to");
+      try {
+        localStorage.setItem(CT, on ? "1" : "0");
+      } catch (er) {}
+    };
+    const txt = [A.plain(q.mat), A.plain(q.q), ...q.opts.map((o, i) => `${A.choice(q.type) ? u.letter(optOrder(Object.keys(Q).find((k) => Q[k] === q)).indexOf(i)) + ": " : ""}${A.plain(o)}`)].filter(Boolean).join(". ");
+    // Câu tiếng Anh thì đọc bằng giọng Anh
+    const en = !/[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i.test(txt) && /\b(the|is|are|was|were|what|which|who|to|of|and|he|she|they|have|has)\b/i.test(txt), b = u.$("[data-doc]", e), v = giong(en ? "en" : "vi");
+    if (!v) return b.remove();
+    b.onclick = () => {
+      if (speechSynthesis.speaking) return speechSynthesis.cancel();
+      const s = new SpeechSynthesisUtterance(txt);
+      s.voice = v;
+      s.lang = v.lang;
+      s.rate = 0.95;
+      speechSynthesis.speak(s);
+    };
   }
 
   /* ---------- GV dẫn nhịp ---------- */
@@ -584,15 +652,16 @@
     const i = ST.i;
     if (i == null || !Q[i]) return msg("🛰️", "Chuẩn bị", "Câu hỏi sắp hiện, em nhìn lên màn chiếu nhé.");
     const q = Q[i], op = (ST.open || {})[i];
-    if (gvI !== i) (gvI = i), (pick = null);
+    if (gvI !== i) (gvI = i), (pick = dau(q));
     if (op === 2) {
       if (!ANS[i]) return wrap("play", `<div class="ac-fb no"><b>Hết giờ</b><span>Em chưa trả lời câu này.</span></div><article class="ac-qbox">${A.head(q, { open: false })}</article>`, head(i, M.n));
       if (M.show >= 1 && !K[i]) return void getKey(i).then((k) => (k ? ((fb = { i }), gvFb(i)) : msg("✅", "Đã ghi nhận", "Em nhìn lên màn chiếu nhé.")));
       return M.show >= 1 ? gvFb(i) : msg("✅", "Đã ghi nhận", "Em nhìn lên màn chiếu nhé.");
     }
     if (ANS[i]) return msg("📨", "Đã gửi câu trả lời", "Chờ thầy cô công bố đáp án.");
-    const lim = A.limitOf(q, cfg());
+    const lim = A.limitOf(q, cfg()) * (Number(C.x) || 1);
     wrap("play", `<div class="ac-tbar"><span id="clkb"></span></div><article class="ac-qbox">${A.head(q)}</article>${A.answers(q, { order: optOrder(i), v: pick })}<div class="ac-act">${q.type !== "mcq" ? `<button class="ac-btn" id="send" ${full(q) ? "" : "disabled"}>Gửi trả lời</button>` : ""}</div>`, head(i, M.n));
+    doc(q);
     const go = async (v) => {
       if (busy || ANS[i]) return;
       u.$$(".ar-opt,[data-tf],.ar-essay,.ar-in,.ar-sx button,.ar-gh button,.ar-gr button,#send").forEach((x) => (x.disabled = true));
@@ -688,6 +757,11 @@
   }
 
   /* ---------- Kết quả ---------- */
+  // Câu trả lời gần nhất của em qua các vòng
+  const cuoi = (i) => {
+    if (ANS[i]) return ANS[i].v;
+    for (let t = tr - 1; t > 0; t--) { const x = u.get(AA, `${t}/${i}`); if (x) return x.v; }
+  };
   async function result() {
     clearInterval(clk);
     const can = M.review === 2 && over();
@@ -698,23 +772,31 @@
       GR = u.get((await S.get(A.p(ma, `gr/${uid}`)).catch(() => null)) || {}, String(tr)) || {};
     }
     if (M.show >= 1 && !M.edit && M.pace !== "gv") for (const i of Object.keys(ANS)) if (!K[i]) await getKey(i);
+    const vq = A.va(M);
+    if (vq && !over() && !Object.keys(Q).length) await loadQ0();
+    // Còn câu nào chưa đúng sau vòng này
+    const sai = vq ? order().filter((i) => (Q[i] || {}).type !== "essay" && (!ANS[i] || (K[i] && Q[i] && A.ratio(Q[i].type, K[i].k, ANS[i].v, cfg().tf) !== 1))) : [];
     const known = Object.keys(ANS).filter((i) => K[i] && Q[i]);
     const rs = known.map((i) => (Q[i].type === "essay" ? (GR[i] != null ? Number(GR[i]) : null) : A.ratio(Q[i].type, K[i].k, ANS[i].v, cfg().tf)));
     const ok = rs.filter((r) => r === 1).length, part = rs.filter((r) => r > 0 && r < 1).length;
     const cr = C.r ? String(C.r).split(",").map(Number) : null;
-    const row = cr ? { h: cr[0], s: cr[1], c: cr[2] } : LB && u.vals(LB).find((r) => r && r.u === uid);
+    const row = cr ? { h: cr[0], s: cr[1], c: cr[2], n: cr[4] || 0 } : LB && u.vals(LB).find((r) => r && r.u === uid);
     const tmR = cr && cr[3] && cfg().team ? cr[3] : 0, bds = String(C.bd || "").split(",").filter((x) => A.BD[x]);
-    const nTry = !over() && M.mode === "toc" && M.pace !== "gv" && (M.tries === 0 || tr < (M.tries || 1));
+    // Chỉ báo hạng cho nửa trên của lớp; các bạn còn lại thấy điểm và số câu đúng của mình
+    const hang = row && row.h && (row.h <= 3 || !row.n || row.h <= row.n / 2);
+    const vong = vq && !over() && sai.length && (M.tries === 0 || tr < (M.tries || 1));
+    const nTry = !vq && !over() && M.mode === "toc" && M.pace !== "gv" && (M.tries === 0 || tr < (M.tries || 1));
     const showQ = M.review >= 1 && over();
     if (showQ && !Object.keys(Q).length) await loadQ0();
-    wrap("res", `<section class="ac-card center"><div class="nv3 big" id="nv3"></div><h1>${u.esc(A.show(M, uid, P))}${A.star(tr - 1)}</h1><p>${DONE ? "Em đã nộp bài." : "Phiên đã kết thúc."}</p>
-      ${row && M.mode === "toc" ? `<div class="ac-stats"><div><b>${row.h}</b><span>Hạng</span></div><div><b>${row.s.toLocaleString("vi-VN")}</b><span>Điểm</span></div><div><b>${row.c}/${M.n}</b><span>Câu đúng</span></div></div>` : known.length && (M.show >= 1 || can) ? `<div class="ac-stats"><div><b>${ok}/${M.n}</b><span>Câu đúng</span></div>${part ? `<div><b>${part}</b><span>Đúng một phần</span></div>` : ""}<div><b>${Object.keys(ANS).length}</b><span>Đã làm</span></div></div>` : `<p class="ac-sub">Kết quả hiện khi thầy cô cho xem.</p>`}
+    wrap("res", `<section class="ac-card center"><div class="nv3 big" id="nv3"></div><h1>${u.esc(A.show(M, uid, P))}${A.star(vq ? 0 : tr - 1)}</h1><p>${DONE ? "Em đã nộp bài." : "Phiên đã kết thúc."}</p>
+      ${row && M.mode === "toc" ? `<div class="ac-stats">${hang ? `<div><b>${row.h}</b><span>Hạng</span></div>` : ""}<div><b>${row.s.toLocaleString("vi-VN")}</b><span>Điểm</span></div><div><b>${row.c}/${M.n}</b><span>Câu đúng</span></div></div>` : vq && DONE ? `<div class="ac-stats"><div><b>${M.n - sai.length}/${M.n}</b><span>Câu đúng</span></div>${tr > 1 ? `<div><b>${tr}</b><span>Vòng</span></div>` : ""}</div>` : known.length && (M.show >= 1 || can) ? `<div class="ac-stats"><div><b>${ok}/${M.n}</b><span>Câu đúng</span></div>${part ? `<div><b>${part}</b><span>Đúng một phần</span></div>` : ""}<div><b>${Object.keys(ANS).length}</b><span>Đã làm</span></div></div>` : `<p class="ac-sub">Kết quả hiện khi thầy cô cho xem.</p>`}
+      ${vong ? `<div class="ac-vong"><p>Còn <b>${sai.length}</b> câu chưa đúng. Sửa đúng câu nào, em được cộng nửa số điểm câu đó.</p><button class="ac-btn" id="again">Sửa ${sai.length} câu sai</button></div>` : vq && !over() && !sai.length ? `<p class="ac-vong"><b>Em đã nắm vững cả bài!</b></p>` : ""}
       ${C.tm != null && cfg().team ? `<p class="ac-tm">${A.team(C.tm)}${tmR ? (over() ? (tmR === 1 ? " về nhất!" : ` về thứ ${tmR}`) : ` đang thứ ${tmR}`) : ""}</p>` : ""}${bds.length ? `<div class="ac-bds"><p>Huy hiệu em đạt được</p><div>${bds.map((x) => `<figure>${A.badge(x, 74)}<figcaption>${A.BD[x].ten}</figcaption></figure>`).join("")}</div></div>` : ""}
       ${M.mode === "toc" ? (AW ? `<p class="ac-aw">${got || TD.cl[ma] ? `Em nhận được ${TD.xu(AW)}` : TD.member() ? `${TD.xu(AW)}` : `Em được ${TD.xu(AW)} nhưng chưa đăng nhập Google nên xu không được lưu.`}</p>` : M.kind === "home" ? `<p class="ac-sub">Xu được cộng khi thầy cô xem kết quả.</p>` : `<p class="ac-sub">Xu được cộng khi thầy cô kết thúc phiên.</p>`) : ""}
       ${M.mode === "toc" ? `${cfg().game !== false && !cfg().calm ? `<button class="ac-btn ghost sm" id="mini">🎮 Trò chơi trong lúc chờ</button> ` : ""}<button class="ac-btn ghost sm" data-td>👕 Tủ đồ</button>${over() ? "" : emBar()}` : ""}${nTry ? `<button class="ac-btn" id="again">↻ Làm lại (lượt ${tr + 1}${M.tries ? "/" + M.tries : ""})</button>` : ""}</section>
-      ${showQ ? `<section class="ac-rev">${Array.from({ length: M.n }, (_, i) => i).filter((i) => Q[i]).map((i) => `<article class="ac-card"><p class="ex-n">Câu ${i + 1}</p>${A.head(Q[i], { open: false })}${A.answers(Q[i], Object.assign({ v: (ANS[i] || {}).v, off: true }, can && K[i] ? { key: K[i].k, exps: K[i].es } : {}))}${can && K[i] && A.plain(K[i].e) ? `<div class="ar-ex big"><b>Giải thích.</b> ${A.clean(K[i].e)}</div>` : ""}${can && K[i] && Q[i].type === "essay" ? `<div class="ar-ex big">${GR[i] != null ? `<b>Điểm: ${u.round1(GR[i] * (Q[i].pt || 1))}/${Q[i].pt || 1}.</b> ` : ""}${A.clean(K[i].g)}</div>` : ""}</article>`).join("")}</section>` : ""}`);
+      ${showQ ? `<section class="ac-rev">${Array.from({ length: M.n }, (_, i) => i).filter((i) => Q[i]).map((i) => `<article class="ac-card"><p class="ex-n">Câu ${i + 1}</p>${A.head(Q[i], { open: false })}${A.answers(Q[i], Object.assign({ v: cuoi(i), off: true }, can && K[i] ? { key: K[i].k, exps: K[i].es } : {}))}${can && K[i] && A.plain(K[i].e) ? `<div class="ar-ex big"><b>Giải thích.</b> ${A.clean(K[i].e)}</div>` : ""}${can && K[i] && Q[i].type === "essay" ? `<div class="ar-ex big">${GR[i] != null ? `<b>Điểm: ${u.round1(GR[i] * (Q[i].pt || 1))}/${Q[i].pt || 1}.</b> ` : ""}${A.clean(K[i].g)}</div>` : ""}</article>`).join("")}</section>` : ""}`);
     show3d(P.av, "nhay");
-    if (row && row.h <= 3 && over() && !result.b) ((result.b = 1), CD.burst(120));
+    if (row && row.h && row.h <= 3 && over() && !result.b) ((result.b = 1), CD.burst(120));
     const td = u.$("[data-td]");
     if (td) td.onclick = () => TD.open({ onDone: () => {} });
     if (u.$("#mini")) u.$("#mini").onclick = () => L360.TC.open(P.av, () => !M || (M.kind === "live" && over()));
@@ -726,6 +808,10 @@
         begun = false;
         cur = 0;
         flags = new Set();
+        if (vq)
+          try {
+            localStorage.setItem(vaK(), JSON.stringify({ tr: tr + 1, w: sai }));
+          } catch (e) {}
         await S.update(A.p(ma, `p/${uid}`), { try: tr + 1 }).catch(() => u.toast("Chưa mở được lượt mới.", "bad"));
       };
   }

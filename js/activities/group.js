@@ -141,8 +141,11 @@
                 .join("")}
               <h3 style="margin-top:16px">Đóng góp của thành viên</h3><div data-live="contrib"></div>
               <button class="btn primary lg block" style="margin-top:14px" data-act="send">Nộp hồ sơ nhóm</button>`;
-            const save = u.debounce((k, v) => ctx.gworkSet(`draft/${k}`, v), 700);
-            u.$$("[data-f]", dEl).forEach((ta) => ta.addEventListener("input", () => save(ta.dataset.f, ta.value)));
+            // Mỗi mục một bộ hẹn lưu riêng: gõ mục A rồi sang ngay mục B thì mục A vẫn được lưu
+            u.$$("[data-f]", dEl).forEach((ta) => {
+              const save = u.debounce(() => ctx.gworkSet(`draft/${ta.dataset.f}`, ta.value), 700);
+              ta.addEventListener("input", save);
+            });
             u.$('[data-act="send"]', dEl).onclick = async () => {
               const fields = {};
               u.$$("[data-f]", dEl).forEach((ta) => (fields[ta.dataset.f] = ta.value.trim()));

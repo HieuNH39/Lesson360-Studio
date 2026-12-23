@@ -347,7 +347,7 @@
 
   /* ---------- Ảnh chụp dùng cho danh sách (một bộ dựng hình cho cả trang) ---------- */
   const cache = {}, q = [];
-  let shot = null, busy = false, dead = false;
+  let shot = null, shot2 = null, busy = false, dead = false;
   const put = (code) => u.$$(`[data-nv="${code}"]`).forEach((e) => (e.innerHTML = `<img src="${cache[code]}" alt="">`));
   function pump() {
     if (busy || !q.length || dead) return;
@@ -355,20 +355,24 @@
     NV.ready()
       .then(() => {
         const step = () => {
-          const code = q.shift();
-          if (!code) return void (busy = false);
+          // Dáng "vui" (giơ tay) chỉ chụp sau khi mọi dáng đứng đã xong
+          const at = q.findIndex((x) => !/!vui/.test(x)), key = q.splice(Math.max(0, at), 1)[0];
+          if (!key) return void (busy = false);
+          const [code, act] = key.split("!");
           try {
-            shot = shot || stage(200, 200, 1);
+            // "lon": ảnh nét gấp đôi cho bục vinh danh và lúc gọi tên
+            const big = act === "lon", k = big ? (shot2 = shot2 || stage(460, 460, 1)) : (shot = shot || stage(200, 200, 1));
             const o = NV.build(code);
             pose(o, 0.6);
-            shot.s.add(o);
+            if (act) o.userData.arms.forEach((a, i) => (a.rotation.z = i ? 2.05 : -2.05));
+            k.s.add(o);
             const wide = NV.parse(code)[NV.ID.thu] ? 0.32 : 0;
-            shot.c.position.set(wide * 0.6, 1.3, 9.9 + wide * 2);
-            shot.c.lookAt(wide, 1.14, 0);
-            shot.r.render(shot.s, shot.c);
-            shot.s.remove(o);
-            cache[code] = shot.r.domElement.toDataURL("image/png");
-            put(code);
+            k.c.position.set(wide * 0.6, 1.3, 9.9 + wide * 2);
+            k.c.lookAt(wide, 1.14, 0);
+            k.r.render(k.s, k.c);
+            k.s.remove(o);
+            cache[key] = k.r.domElement.toDataURL("image/png");
+            put(key);
           } catch (e) {
             console.warn(e);
             busy = false;
@@ -383,10 +387,10 @@
   // Máy không có WebGL: quay về nhân vật phẳng
   const die = () => {
     dead = NV.dead = true;
-    u.$$("[data-nv]").forEach((e) => (e.outerHTML = L360.Arena ? L360.Arena.av(e.dataset.nv, parseInt(e.style.width, 10) || 48) : ""));
+    u.$$("[data-nv]").forEach((e) => (e.outerHTML = L360.Arena ? L360.Arena.av(e.dataset.nv.split("!")[0], parseInt(e.style.width, 10) || 48) : ""));
   };
-  NV.html = (code, size = 48) => {
-    const c = NV.code(NV.parse(code));
+  NV.html = (code, size = 48, act = "") => {
+    const c = NV.code(NV.parse(code)) + (act ? "!" + act : "");
     if (!cache[c] && !q.includes(c)) (q.push(c), setTimeout(pump, 0));
     return `<span class="ar-av nv ${size <= 64 ? "nvh" : ""}" data-nv="${c}" style="width:${size}px;height:${size}px">${cache[c] ? `<img src="${cache[c]}" alt="">` : ""}</span>`;
   };

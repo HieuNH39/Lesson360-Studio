@@ -13,6 +13,19 @@
     toc: { ten: "Tốc Chiến", mo: "Đúng và nhanh được nhiều điểm, có bảng xếp hạng.", icon: "🚀" },
     thi: { ten: "Phòng Thi", mo: "Tối giản, chống gian lận, rà soát trước khi nộp.", icon: "🛡️" }
   };
+  /* ---------- Kiểu chơi: cùng một bộ câu trả lời, khác cách hiện lên màn chiếu và cách thắng ---------- */
+  A.KC = {
+    dua: { ten: "Đường đua", mo: "Cá nhân chạy đua, hoặc các đội đua thuyền rồng.", icon: "🏁" },
+    trum: { ten: "Đánh trùm", mo: "Cả lớp chung một phe, mỗi câu đúng là một đòn.", icon: "⚔️" },
+    dat: { ten: "Chiếm đất", mo: "2 đến 6 đội giành từng ô trên bản đồ.", icon: "🗺️" },
+    dinh: { ten: "Leo đỉnh", mo: "Không tính nhanh chậm, làm lại câu sai đến khi đạt mục tiêu.", icon: "⛰️" },
+    tranh: { ten: "Mảnh ghép", mo: "Câu đúng lật dần bức tranh bí ẩn của thầy cô.", icon: "🧩" }
+  };
+  A.kc = (m) => (m && m.mode === "toc" ? (A.KC[(m.cfg || {}).kc] ? m.cfg.kc : "dua") : "");
+  // Kiểu hợp tác: cả lớp cùng thắng, không xếp hạng cá nhân
+  A.coop = (m) => ["trum", "dinh", "tranh"].includes(A.kc(m));
+  A.TRUM = { vutru: "Quái Ba Mắt", tet: "Lân Quậy", noel: "Người Tuyết Khổng Lồ", fpt: "Siêu Bọ Bug", kinhbac: "Chằn Tinh", trungthu: "Quái Bánh Nướng", bien: "Bạch Tuộc Mực", rung: "Nấm Khổng Lồ", aicap: "Xác Ướp", neon: "Rô-bốt Nhiễu Sóng" };
+  A.KHO = { de: 0.45, vua: 0.6, kho: 0.75 };
   A.SHAPES = ["▲", "◆", "●", "■", "★", "⬢"];
 
   /* ---------- Làm sạch nội dung ---------- */
@@ -138,10 +151,103 @@
   A.teams = (rows, m) => {
     const c = m.cfg || {}, n = Number(c.team) || 0;
     if (!n) return [];
+    const land = A.kc(m) === "dat" ? A.land(rows, m) : null;
     return Array.from({ length: n }, (_, i) => {
       const r = rows.filter((x) => x.ctl.tm === i), sum = r.reduce((s, x) => s + x.game, 0);
-      return { i, r, n: r.length, ten: A.TEAMS[i][0], mau: A.TEAMS[i][1], icon: A.TEAMS[i][2], s: c.teamBy === "tb" ? (r.length ? Math.round(sum / r.length) : 0) : sum };
-    }).sort((a, b) => b.s - a.s || a.i - b.i);
+      const p = c.teamBy === "tb" ? (r.length ? Math.round(sum / r.length) : 0) : sum;
+      return { i, r, p, n: r.length, ten: A.TEAMS[i][0], mau: A.TEAMS[i][1], icon: A.TEAMS[i][2], s: land ? land.count[i] : p };
+    }).sort((a, b) => b.s - a.s || b.p - a.p || a.i - b.i);
+  };
+  A.unit = (m) => (A.kc(m) === "dat" ? " ô" : "");
+  /* ---------- Chiếm đất: bản đồ lục giác. Mọi máy tính ra cùng một bản đồ vì chỉ dựa vào thứ tự các câu trả lời đúng ---------- */
+  A.hex = (R) => {
+    const c = [];
+    for (let q = -R; q <= R; q++) for (let r = Math.max(-R, -q - R); r <= Math.min(R, -q + R); r++) c.push({ q, r, k: `${q},${r}` });
+    return c;
+  };
+  const lands = new WeakMap();
+  A.land = (rows, m) => {
+    if (lands.has(rows)) return lands.get(rows);
+    const n = Math.max(2, Number((m.cfg || {}).team) || 2), R = n > 3 ? 5 : 4, cells = A.hex(R);
+    const by = {}, own = {}, base = [], count = Array(n).fill(0), last = [];
+    cells.forEach((c) => (by[c.k] = c));
+    const xy = (c) => [c.q + c.r / 2, c.r * 0.866];
+    const D2 = (a, b) => { const [x, y] = xy(a), [z, w] = xy(b); return (x - z) ** 2 + (y - w) ** 2; };
+    const nb = (c) => [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]].map(([a, b]) => by[`${c.q + a},${c.r + b}`]).filter(Boolean);
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI + (i * 2 * Math.PI) / n, tx = Math.cos(a) * R * 0.86, ty = Math.sin(a) * R * 0.86;
+      const c = cells.filter((x) => own[x.k] == null).sort((p, q) => { const [a1, b1] = xy(p), [a2, b2] = xy(q); return (a1 - tx) ** 2 + (b1 - ty) ** 2 - (a2 - tx) ** 2 - (b2 - ty) ** 2; })[0];
+      base[i] = c;
+      own[c.k] = i;
+      count[i] = 1;
+    }
+    const sz = Array(n).fill(0);
+    rows.forEach((r) => r.ctl.tm != null && r.ctl.tm < n && sz[r.ctl.tm]++);
+    const avg = rows.length / n || 1, need = Math.max(0.2, (rows.length * m.n * 0.62) / cells.length), acc = Array(n).fill(0);
+    const ev = [];
+    rows.forEach((r) => r.ctl.tm != null && r.ctl.tm < n && (r.log || r.items).forEach((x) => x.r > 0 && ev.push([x.t, r.uid, r.ctl.tm, x.r])));
+    ev.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1));
+    ev.forEach(([t, id, k, w]) => {
+      acc[k] += w * (avg / sz[k]);
+      while (acc[k] >= need) {
+        acc[k] -= need;
+        const f = [], e = [];
+        cells.forEach((c) => {
+          if (own[c.k] === k || !nb(c).some((x) => own[x.k] === k)) return;
+          if (own[c.k] == null) f.push(c);
+          else if (base[own[c.k]] !== c) e.push(c);
+        });
+        const c = (f.length ? f : e).sort((a, b) => (f.length ? 0 : count[own[b.k]] - count[own[a.k]]) || D2(a, base[k]) - D2(b, base[k]) || (a.k < b.k ? -1 : 1))[0];
+        if (!c) break;
+        if (own[c.k] != null) count[own[c.k]]--;
+        own[c.k] = k;
+        count[k]++;
+        last.push([c.k, k, t]);
+      }
+    });
+    const o = { R, cells, own, base, count, last, need };
+    lands.set(rows, o);
+    return o;
+  };
+  /* ---------- Đánh trùm, leo đỉnh, mảnh ghép ---------- */
+  const hits = (r) => (r.log || r.items).reduce((s, x) => s + (x.r > 0 ? x.r * (x.r === 1 && x.st >= 3 ? 1.5 : 1) : 0), 0);
+  A.boss = (rows, m) => {
+    const hp = Math.max(1, rows.length * m.n * (A.KHO[(m.cfg || {}).kho] || 0.6)), dmg = rows.reduce((s, r) => s + hits(r), 0);
+    return { hp, dmg, left: Math.max(0, 1 - dmg / hp), dead: rows.length > 0 && dmg >= hp - 1e-6 };
+  };
+  A.hits = hits;
+  A.climb = (rows, m) => {
+    const g = (Number((m.cfg || {}).goal) || 80) / 100, me = (r) => r.items.reduce((s, x) => s + (x.r || 0), 0) / m.n;
+    const c = rows.length ? rows.reduce((s, r) => s + me(r), 0) / rows.length : 0;
+    return { goal: g, cls: c, me, top: rows.filter((r) => me(r) >= g - 1e-9).length, ok: rows.length > 0 && c >= g - 1e-9 };
+  };
+  A.puzzle = (rows, m, code) => {
+    const N = Number((m.cfg || {}).manh) || 20, sum = rows.reduce((s, r) => s + r.items.reduce((a, x) => a + (x.r || 0), 0), 0), need = Math.max(1, rows.length * m.n * 0.7) / N;
+    const k = Math.min(N, Math.floor(sum / need + 1e-6)), ord = u.shuffle(Array.from({ length: N }, (_, i) => i), `manh${code}`);
+    return { N, cols: { 12: 4, 20: 5, 30: 6 }[N] || 5, open: new Set(ord.slice(0, k)), k, left: k < N ? Math.max(1, Math.ceil((k + 1) * need - sum)) : 0 };
+  };
+  // Tên ngắn trên màn chiếu: hai từ cuối của họ tên
+  A.short = (n) => {
+    const s = String(n || "").trim();
+    return s.length <= 9 ? s : s.split(/\s+/).slice(-2).join(" ").slice(0, 14);
+  };
+  // Vinh danh ngoài ba bạn đứng đầu: mỗi em nhiều nhất một danh hiệu
+  A.awards = (rows, m) => {
+    const out = [], used = new Set(A.coop(m) || Number((m.cfg || {}).team) ? [] : rows.slice(0, 3).map((r) => r.uid));
+    const add = (icon, ten, f, tx, min) => {
+      const l = rows.filter((r) => r.done && !used.has(r.uid)).map((r) => [f(r), r]).filter((x) => x[0] != null && x[0] >= min).sort((a, b) => b[0] - a[0]);
+      if (l.length) (used.add(l[0][1].uid), out.push({ icon, ten, r: l[0][1], tx: tx(l[0][0], l[0][1]) }));
+    };
+    const half = (r) => {
+      const l = r.items.filter((x) => x.v != null && x.r != null).sort((a, b) => a.t - b.t), h = Math.floor(l.length / 2), av = (a) => a.reduce((s, x) => s + x.r, 0) / a.length;
+      return l.length >= 6 ? av(l.slice(h)) - av(l.slice(0, h)) : null;
+    };
+    add("🔥", "Chuỗi vàng", (r) => r.best, (v) => `${v} câu đúng liên tiếp`, 3);
+    add("🛠️", "Sửa sai giỏi", (r) => r.fix || 0, (v) => `sửa đúng ${v} câu`, 1);
+    add("🚀", "Bứt phá", half, () => "nửa sau làm tốt hơn hẳn", 0.3);
+    add("⚡", "Tia chớp", (r) => { const l = r.items.filter((x) => x.r === 1); return l.length >= 3 ? 1e6 / (l.reduce((s, x) => s + x.ms, 0) / l.length + 1) : null; }, (v, r) => { const l = r.items.filter((x) => x.r === 1); return `trung bình ${u.round1(l.reduce((s, x) => s + x.ms, 0) / l.length / 1000)} giây mỗi câu đúng`.replace(".", ","); }, 0);
+    add("🎯", "Chắc tay", (r) => (r.done >= m.n * 0.8 ? r.acc : null), (v) => `đúng ${v}%`, 70);
+    return out.slice(0, 5);
   };
   // Xếp người chưa có đội vào đội đang ít người nhất
   A.teamFill = (rows, n, all) => {
@@ -194,7 +300,7 @@
   };
   A.badgesOf = (d, rows) => {
     const t = A.teams(rows, d.meta), o = {};
-    rows.forEach((r, k) => (o[r.uid] = Object.keys(A.BD).filter((id) => A.BD[id].f && r.done && A.BD[id].f(r, k, d.meta, d, rows.length, t))));
+    rows.forEach((r, k) => (o[r.uid] = Object.keys(A.BD).filter((id) => A.BD[id].f && r.done && !(A.coop(d.meta) && /^(qq|bd)$/.test(id)) && A.BD[id].f(r, k, d.meta, d, rows.length, t))));
     return o;
   };
   // Thẻ QR: câu trả lời do máy giáo viên quét được, cất ở ctl/<thẻ>/a; đưa về chỗ của bài làm để dùng chung cách chấm
@@ -255,7 +361,7 @@
         const t0 = m.pace === "gv" ? u.get(D, `state/at/${i}`) || a.t : st[i] || a.t;
         it.ms = openMs(t0, a.t, u.get(D, "state/pz"));
         it.r = q.type === "essay" ? (gr[i] != null ? Number(gr[i]) : a.v.trim() ? null : 0) : A.ratio(q.type, k.k, a.v, cfg.tf);
-        const lim = A.limitOf(q, cfg);
+        const lim = A.limitOf(q, cfg) * (Number(u.get(D, `ctl/${uid}/x`)) || 1);
         const extra = Number(u.get(D, `state/more/${i}`)) || 0;
         if (cfg.lockQ && lim && m.mode === "toc" && it.ms > (lim + extra) * 1000 + 4000) it.r = 0;
         out.done++;
@@ -277,6 +383,7 @@
       if (p) (usedPw.push(p), (it.pw = p));
       out.streak = it.r === 1 ? out.streak + 1 : it.type === "essay" || p === "khien" ? out.streak : 0;
       out.best = Math.max(out.best, out.streak);
+      it.st = out.streak;
       it.pts = A.gamePts(it.r, p === "bang" ? 0 : it.ms, lim, pt, out.streak);
       if (p === "x2") it.pts *= 2;
       if (p === "lua" && it.r === 1) it.pts += 300;
@@ -287,17 +394,42 @@
     out.acc = graded ? Math.round((out.items.reduce((s, x) => s + (x.r || 0), 0) / graded) * 100) : 0;
     return out;
   };
+  /* ---------- Vòng làm lại câu sai (cfg.va: 1 = một vòng, 99 = đến khi đúng hết) ----------
+     Mỗi vòng là một lượt mới chỉ gồm câu còn sai. Câu đã đúng giữ nguyên; câu sửa đúng được nửa số điểm. */
+  A.va = (m) => (m && m.mode === "toc" && m.pace !== "gv" ? Number((m.cfg || {}).va) || 0 : 0);
+  A.merge = (a, b, m, D) => {
+    const o = Object.assign({}, b, { items: [], ok: 0, wrong: 0, done: 0, wait: 0, sum: 0, game: a.game, ms: a.ms, best: Math.max(a.best, b.best), fix: a.fix || 0, log: (a.log || a.items).slice() });
+    a.items.forEach((x, i) => {
+      const y = b.items[i], keep = x.r === 1 || y.v == null || x.type === "essay";
+      const it = keep ? x : Object.assign({}, y, { pts: Math.round(y.pts / 2) });
+      if (!keep) {
+        o.game += it.pts;
+        o.ms += it.ms;
+        if (it.r === 1) o.fix++;
+        o.log.push(it);
+      }
+      o.items.push(it);
+      if (it.v != null) (o.done++, it.r == null ? o.wait++ : it.r === 1 ? o.ok++ : o.wrong++);
+      o.sum += (it.r || 0) * (Number(u.get(D, `q/${i}/pt`)) || 1);
+    });
+    o.last = Math.max(a.last, b.last);
+    o.d10 = o.max ? Math.round((o.sum / o.max) * 100) / 10 : 0;
+    const g = o.done - o.wait;
+    o.acc = g ? Math.round((o.items.reduce((s, x) => s + (x.r || 0), 0) / g) * 100) : 0;
+    return o;
+  };
   // Mỗi học sinh một dòng: lượt tốt nhất (bài về nhà nhiều lượt) hoặc lượt đang làm.
   A.board = (D) => {
     const m = D.meta;
     const rows = u.entries(D.p).map(([uid, p]) => {
       const runs = [];
-      for (let t = 1; t <= (p.try || 1); t++) runs.push(A.run(D, uid, t));
+      const va = A.va(m);
+      for (let t = 1; t <= (p.try || 1); t++) runs.push(va && t > 1 ? A.merge(runs[t - 2], A.run(D, uid, t), m, D) : A.run(D, uid, t));
       const cur = runs[runs.length - 1];
       const best = runs.slice().sort((a, b) => b.d10 - a.d10 || b.done - a.done)[0];
       const vi = u.entries(u.get(D, `viol/${uid}`)).map(([id, x]) => Object.assign({ id, back: u.get(D, `back/${uid}/${id}`) }, x)).sort((a, b) => a.t - b.t);
-      const bg = m.mode === "toc" ? runs.slice().sort((a, b) => b.game - a.game)[0] : best;
-      return Object.assign({ again: (p.try || 1) - 1 }, bg, { p, runs, cur, viol: vi, on: ((x) => (x.h && S().now() - x.t > 70000 ? 0 : x.t || 0))(u.get(D, `on/${uid}`) || {}), ctl: u.get(D, `ctl/${uid}`) || {}, name: p.name, show: A.show(m, uid, p) });
+      const bg = va ? cur : m.mode === "toc" ? runs.slice().sort((a, b) => b.game - a.game)[0] : best;
+      return Object.assign({ again: va ? 0 : (p.try || 1) - 1 }, bg, va ? { first: runs[0] } : {}, { p, runs, cur, viol: vi, on: ((x) => (x.h && S().now() - x.t > 70000 ? 0 : x.t || 0))(u.get(D, `on/${uid}`) || {}), ctl: u.get(D, `ctl/${uid}`) || {}, name: p.name, show: A.show(m, uid, p) });
     });
     const by = m.mode === "toc" ? (a, b) => b.game - a.game || a.last - b.last : (a, b) => b.d10 - a.d10 || a.ms - b.ms;
     return rows.sort((a, b) => by(a, b) || a.name.localeCompare(b.name, "vi"));
@@ -306,10 +438,12 @@
     const out = [];
     for (let i = 0; i < D.meta.n; i++) {
       const q = A.norm(u.get(D, `q/${i}`) || {});
-      const c = { i, q, key: u.get(D, `key/${i}/k`) || "", n: 0, ok: 0, sum: 0, ms: 0, cnt: q.opts.map(() => 0) };
+      const c = { i, q, key: u.get(D, `key/${i}/k`) || "", n: 0, ok: 0, sum: 0, sum2: 0, ms: 0, cnt: q.opts.map(() => 0) };
       rows.forEach((r) => {
-        const it = r.items[i];
+        // Có vòng làm lại: thống kê theo lần trả lời đầu tiên để thấy đúng chỗ học sinh vướng; sum2 là sau khi sửa
+        const it = (r.first || r).items[i];
         if (!it || it.v == null) return;
+        c.sum2 += r.items[i].r || 0;
         c.n++;
         c.ms += it.ms;
         c.sum += it.r || 0;
@@ -366,8 +500,8 @@
   };
   A.AV = Object.keys(AV);
   A.avName = (k) => (AV[k] || AV.robot)[0];
-  A.av = (k, size = 48) => {
-    if (L360.NV && !L360.NV.dead) return L360.NV.html(k, size);
+  A.av = (k, size = 48, act) => {
+    if (L360.NV && !L360.NV.dead) return L360.NV.html(k, size, act);
     if (/^@/.test(k || "")) k = A.AV[u.hash(k) % A.AV.length];
     const a = AV[k] || AV.robot;
     return `<span class="ar-av" style="--av:${a[1]};width:${size}px;height:${size}px"><svg viewBox="0 0 64 64" aria-hidden="true">${a[2]}</svg></span>`;

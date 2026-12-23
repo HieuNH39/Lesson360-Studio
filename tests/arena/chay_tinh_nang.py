@@ -1,6 +1,6 @@
 import re,json,time,urllib.request,base64,sys,asyncio
 from playwright.async_api import async_playwright as P
-B='http://localhost:8391/';KEY='fake'
+B='http://localhost:8392/';KEY='fake'
 cfg=open('/home/claude/lesson360-studio/js/config.js',encoding='utf8').read()
 cfg=re.sub(r'(apiKey\s*:\s*)"[^"]*"',r'\1"fake"',cfg);cfg=re.sub(r'(databaseURL\s*:\s*)"[^"]*"',r'\1"http://127.0.0.1:9000/?ns=demo-l360-default-rtdb"',cfg);cfg=re.sub(r'(projectId\s*:\s*)"[^"]*"',r'\1"demo-l360"',cfg)
 cfg+='\ndocument.addEventListener("DOMContentLoaded",()=>document.head.insertAdjacentHTML("beforeend","<style>.firebase-emulator-warning{display:none!important}</style>"));\n(window.L360_CONFIG||(window.L360&&L360.cfg)||{}).emulator={host:"127.0.0.1",dbPort:9000,authPort:9099};'
@@ -10,6 +10,14 @@ def db(path,b=None,m='GET'):
     u=f'http://127.0.0.1:9000/l360/{path}.json?ns=demo-l360-default-rtdb'
     r=urllib.request.Request(u,data=None if b is None else json.dumps(b).encode(),method=m,headers={'Authorization':'Bearer owner'});return json.loads(urllib.request.urlopen(r).read())
 N=30
+async def tiep(t):
+    """Sang câu tiếp: bỏ qua cảnh trận nếu có"""
+    await t.wait_for_function("(document.querySelector('#buoc')||{}).textContent!=='Công bố đáp án'",timeout=15000);await t.wait_for_timeout(500)
+    await t.click('#nx' if await t.locator('#nx').count() else '#buoc')
+async def vao(g):
+    """Trận trực tiếp không giám sát thì vào thẳng câu hỏi, không còn nút Bắt đầu trên máy học sinh"""
+    await g.wait_for_selector('#go,.play,.exam',timeout=20000)
+    if await g.locator('#go').count(): await g.click('#go')
 async def main():
     acc=post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake',{'email':'gv@fpt.edu.vn','password':'test-1234','emailVerified':True,'returnSecureToken':True});uid=acc['localId']
     post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-l360/accounts:update',{'localId':uid,'emailVerified':True})
@@ -98,7 +106,7 @@ async def main():
             if ty!='mcq' and await g.locator('#send').count(): await g.click('#send')
             return ty
         for (g_,right,tag) in ((g,True,'p'),(h,False,'w')):
-            await g_.click('#go')
+            await vao(g_)
             for n in range(len(Q)):
                 await g_.wait_for_selector('.play:not(.fb)');await sh(g_,f'{tag}q{n}');pp=await g_.locator('[data-pw]').count();
                 if pp: await g_.locator('[data-pw]').first.click();await g_.wait_for_selector('.ac-pw .on');print('   dùng',(await g_.inner_text('.ac-pw')).replace('\n',' '))
@@ -116,7 +124,7 @@ async def main():
                 for z in range(9): await h.keyboard.press(' ');await h.wait_for_timeout(330)
             await h.wait_for_timeout(w_ if k_!='lat' else 420);await sh(h,f'g{k_}');await h.click('[data-b]')
         await h.click('[data-b]');await h.click('[data-em=vo]');await pj.wait_for_timeout(900);await sh(pj,'f5race')
-        await h.click('#again');await h.wait_for_selector('.ready');await h.click('#go')
+        await h.click('#again');await vao(h)
         for n in range(len(Q)):
             await h.wait_for_selector('.play:not(.fb)');await ans(h,n%2==0);await h.wait_for_selector('.fb');await h.click('#next')
         await h.wait_for_selector('.res');await t.wait_for_timeout(1500);await sh(pj,'f14star');print('BXH sau làm lại',[(x['n'],x['c'],x['s'],x['r']) for x in db(f'arena/s/{ma}/lb')]);await sh(t,'f15ct')
@@ -133,11 +141,11 @@ async def main():
         # GV dẫn nhịp, màn chiếu
         await t.goto(B+'arena.html#/');await t.reload();await t.wait_for_selector('[data-play]');await t.locator('[data-play]').first.click();await t.wait_for_selector('#cd h2');await t.click('[data-th=noel]');await t.click('[data-v=gv]');await t.click('#ok');await t.wait_for_selector('.ct-num');ma=(await t.inner_text('.ct-num')).replace(' ','')
         await c.close();c=await ctx(viewport={'width':390,'height':844});g=await c.new_page();watch(g,'HSgv');await join(g,ma,'Chi')
-        pj=await T.new_page();watch(pj,'chiếu');await pj.set_viewport_size({'width':1600,'height':900});await pj.goto(B+'arenachieu.html?ma='+ma);await t.click('#start');await g.click('#go')
+        pj=await T.new_page();watch(pj,'chiếu');await pj.set_viewport_size({'width':1600,'height':900});await pj.goto(B+'arenachieu.html?ma='+ma);await t.click('#start');await vao(g)
         Q=db(f'arena/s/{ma}/q');K=db(f'arena/s/{ma}/key')
         for i,q in enumerate(Q):
-            await g.wait_for_selector('.play .ac-qbox');await g.wait_for_timeout(300);await sh(pj,f'j{i}a');await ans(g,True);await g.wait_for_selector('.msg');await t.click('#rvl');await g.wait_for_selector('.fb');await pj.wait_for_timeout(500);await sh(pj,f'j{i}b');print('  gv',q['type'],(await g.inner_text('.ac-fb b')))
-            await t.click('#nx' if i+1<len(Q) else '#fin')
+            await g.wait_for_selector('.play .ac-qbox');await g.wait_for_timeout(300);await sh(pj,f'j{i}a');await ans(g,True);await g.wait_for_selector('.msg');await t.click('#buoc');await g.wait_for_selector('.fb');await pj.wait_for_timeout(500);await sh(pj,f'j{i}b');print('  gv',q['type'],(await g.inner_text('.ac-fb b')))
+            await tiep(t)
         await g.wait_for_selector('.res')
         print('LỖI:',er)
 asyncio.run(main())

@@ -82,7 +82,7 @@ async def main():
             if len(db(f'arena/s/{ma}/p') or {})>=N+1: break
         await t.wait_for_timeout(2500);print('vào phòng',len(db(f'arena/s/{ma}/p')),await t.inner_text('.ct-wait'))
         t0=time.time();await t.click('#start',timeout=60000)
-        await real.wait_for_selector('#go',timeout=60000);print('máy thật thấy bắt đầu sau',round(time.time()-t0,1))
+        await real.wait_for_selector('.ac-dem,.play',timeout=60000);print('máy thật thấy bắt đầu sau',round(time.time()-t0,1))
         await t.wait_for_timeout(20000)
         t1=time.time();await t.evaluate('1');print('trang GV phản hồi',round(time.time()-t1,2),'s');t1=time.time();await pj.evaluate('1');print('màn chiếu phản hồi',round(time.time()-t1,2),'s')
         t1=time.time();n0=len(lat);
