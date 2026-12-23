@@ -7,6 +7,8 @@
   const A = L360.Arena;
   const app = u.$("#app");
   const snd = L360.sound;
+  const { CD, TD, NV } = L360;
+  let PW = {}, pwOff = false, AW = null, got = 0, live = null;
   document.documentElement.classList.add("arena-dark");
   let uid = "", ma = (u.qs("ma") || "").replace(/\D/g, "").slice(0, 6);
   let M, ST = {}, P, C = {}, LB = null, DONE = 0, V = {}, GR = {};
@@ -32,8 +34,46 @@
   /* ---------- Khung ---------- */
   const bar = (mid = "", right = "") =>
     `<header class="ac-top"><span class="ac-brand"><img src="assets/img/logo-l360.svg" alt=""> 360° Arena</span><div class="ac-mid">${mid}</div>${right}${M && M.mode === "toc" ? `<button class="ac-ic" data-mute title="Bật/tắt âm thanh" aria-label="Bật/tắt âm thanh">${mute ? "🔇" : "🔊"}</button>` : ""}</header>`;
+  // Nhạc trên máy học sinh: bài về nhà, hoặc khi thầy cô bật
+  const music = () => {
+    const on = !mute && M && M.mode === "toc" && !cfg().calm && begun && !over() && !DONE && (M.kind === "home" || cfg().mh);
+    if (on && !CD.playing) CD.music(cfg().th || "vutru", 0.32);
+    if (!on && CD.playing) CD.stop();
+  };
+  // Sân khấu 3D dùng lại khi vẽ lại màn hình; không tạo mới mỗi lần bảng xếp hạng đổi
+  let stash = null, turn3 = 0;
+  const drop3d = () => (stash && stash.l.stop(), (stash = null));
+  const show3d = (code, act, opt) => {
+    const e = u.$("#nv3");
+    if (!e) return;
+    if (stash && stash.e.className === e.className) {
+      e.replaceWith(stash.e);
+      live = stash.l;
+      if (stash.code !== code) live.set(code);
+      live.at = { e: stash.e, code };
+      stash = null;
+      return;
+    }
+    drop3d();
+    const l = live, k = ++turn3;
+    live = null;
+    l && l.stop();
+    NV.live(e, code, opt).then((x) => {
+      if (k !== turn3 || !e.isConnected) return x.stop();
+      live = x;
+      x.at = { e, code };
+      act && x.act(act, 2.4);
+    }).catch((er) => ((e.innerHTML = A.av(code, 150)), console.warn(er)));
+  };
   const wrap = (cls, inner, top = bar()) => {
     page = cls;
+    if (live) {
+      if (live.at) (drop3d(), (stash = { e: live.at.e, code: live.at.code, l: live }), setTimeout(drop3d, 0));
+      else live.stop();
+      live = null;
+    }
+    turn3++;
+    setTimeout(music, 0);
     app.innerHTML = `<div class="ac ${cls} ${M && M.mode === "thi" ? "calm" : cfg().calm ? "calm" : ""}">${top}<main class="ac-main">${inner}</main></div>`;
     const m = u.$("[data-mute]");
     if (m)
@@ -43,6 +83,7 @@
           localStorage.setItem("l360:ar-mute", mute ? "1" : "0");
         } catch (e) {}
         m.textContent = mute ? "🔇" : "🔊";
+        music();
       };
   };
   const msg = (ic, t, d, btn = "") => wrap("msg", `<section class="ac-card center"><div class="ac-big">${ic}</div><h1>${t}</h1><p>${d}</p>${btn}</section>`);
@@ -50,7 +91,10 @@
   /* ---------- Vào phòng ---------- */
   function codeForm(e = "") {
     wrap("code", `<section class="ac-card center"><h1>Nhập mã phòng</h1><p>Mã gồm 6 chữ số trên màn chiếu hoặc do thầy cô gửi.</p>
-      <form id="f"><input id="ma" class="ac-code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" value="${u.esc(ma)}" aria-label="Mã phòng"><p class="ac-err" role="alert">${u.esc(e)}</p><button class="ac-btn">Vào phòng</button></form></section>`);
+      <form id="f"><input id="ma" class="ac-code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" value="${u.esc(ma)}" aria-label="Mã phòng"><p class="ac-err" role="alert">${u.esc(e)}</p><button class="ac-btn">Vào phòng</button></form></section><section class="ac-card ac-me"><div class="nv3" id="nv3"></div><div>${me()}</div></section>`);
+    CD.apply("vutru");
+    show3d(TD.look, "vay");
+    bindMe(() => codeForm());
     const el = u.$("#ma");
     el.focus();
     u.$("#f").onsubmit = (ev) => {
@@ -61,20 +105,31 @@
       connect();
     };
   }
-  let av = A.AV[Math.floor(Math.random() * A.AV.length)], nameV = "", sidV = "", claims = {};
+  // Khối nhân vật: ví xu, đăng nhập, mở tủ đồ
+  const me = () => `${TD.member() ? `<p class="ac-w">${TD.xu(TD.c)} <span>đã lưu vào tài khoản Google</span></p>` : `<p class="ac-sub">Đăng nhập Google để giữ xu và mua trang phục. Không đăng nhập vẫn chơi được, nhưng xu không được lưu.</p><button type="button" class="qe-bt td-gg" data-gg><img src="assets/img/google-g.svg" alt="" width="18" height="18"> Đăng nhập Google</button>`}<button type="button" class="ac-btn ghost sm" data-td>👕 Đổi nhân vật, trang phục</button>`;
+  const relog = async () => {
+    uid = S.auth.user.uid;
+    if (ma.length === 6 && M) await connect();
+  };
+  const bindMe = (re) => {
+    const g = u.$("[data-gg]"), t = u.$("[data-td]");
+    if (g) g.onclick = async () => (await TD.login()) && (M ? relog() : ((uid = S.auth.user.uid), re()));
+    if (t) t.onclick = () => TD.open({ onDone: () => re(), onLogin: relog });
+  };
+  let nameV = "", sidV = "", claims = {};
   try {
-    av = localStorage.getItem("l360:ar-av") || av;
     nameV = localStorage.getItem("l360:ar-name") || "";
   } catch (e) {}
   function joinForm(e = "") {
     const ls = M.ls && u.entries(M.ls).sort((a, b) => a[0].localeCompare(b[0]));
     wrap("join", `<section class="ac-card"><p class="ac-kick">${A.MODES[M.mode].icon} ${A.MODES[M.mode].ten}${M.cls ? " · Lớp " + u.esc(M.cls) : ""}</p><h1>${u.esc(M.title)}</h1>
       <form id="f">${ls ? `<p class="ac-lb">Chọn tên của em</p><div class="ac-names">${ls.map(([k, n]) => `<button type="button" data-sid="${k}" class="${sidV === k ? "on" : ""}" ${claims[k] && claims[k] !== uid ? "disabled" : ""}>${u.esc(n)}</button>`).join("")}</div>` : `<label class="ac-lb" for="nm">Tên của em</label><input id="nm" class="ac-in" maxlength="24" autocomplete="off" placeholder="Ví dụ: Minh Anh 10A2" value="${u.esc(nameV)}">`}
-      <p class="ac-lb">Chọn nhân vật</p><div class="ac-avs">${A.AV.map((k) => `<button type="button" data-av="${k}" class="${av === k ? "on" : ""}" title="${A.avName(k)}" aria-label="${A.avName(k)}">${A.av(k, 58)}</button>`).join("")}</div>
+      <div class="ac-me"><div class="nv3" id="nv3"></div><div>${me()}</div></div>
       <p class="ac-err" role="alert">${u.esc(e)}</p><button class="ac-btn" ${ls && !sidV ? "disabled" : ""}>Vào phòng chờ</button></form></section>`);
     const nm = u.$("#nm");
     if (nm) nm.oninput = () => (nameV = nm.value);
-    u.$$("[data-av]").forEach((b) => (b.onclick = () => ((av = b.dataset.av), u.$$("[data-av]").forEach((x) => x.classList.toggle("on", x === b)))));
+    show3d(TD.look, "vay");
+    bindMe(() => joinForm());
     u.$$("[data-sid]").forEach((b) => (b.onclick = () => ((sidV = b.dataset.sid), joinForm())));
     u.$("#f").onsubmit = async (ev) => {
       ev.preventDefault();
@@ -82,12 +137,11 @@
       if (!name) return joinForm(ls ? "Em chọn tên của mình nhé." : "Em nhập tên của mình nhé.");
       if (!ls && A.badName(name)) return joinForm("Tên này không phù hợp. Em dùng tên thật để thầy cô nhận ra nhé.");
       try {
-        localStorage.setItem("l360:ar-av", av);
         if (!ls) localStorage.setItem("l360:ar-name", name);
       } catch (e2) {}
       try {
         if (ls) await S.set(A.p(ma, `claims/${sidV}`), uid);
-        const v = { name, av, try: 1, at: S.TS, dev: device() };
+        const v = { name, av: TD.look, try: 1, at: S.TS, dev: device() };
         if (ls) v.sid = sidV;
         await S.set(A.p(ma, `p/${uid}`), v);
         play("join");
@@ -112,6 +166,7 @@
     const m0 = await S.get(A.p(ma, "meta")).catch(() => null);
     if (!m0) return codeForm("Không tìm thấy phòng này. Em kiểm tra lại mã nhé.");
     M = m0;
+    CD.apply(cfg().th || "vutru", { calm: M.mode === "thi" || cfg().calm });
     if (M.ls) claims = (await S.get(A.p(ma, "claims")).catch(() => null)) || {};
     P = await S.get(A.p(ma, `p/${uid}`)).catch(() => null);
     if (P) await loadMine();
@@ -128,7 +183,17 @@
     });
     on("state", (v) => ((ST = v || {}), tickView()));
     on(`ctl/${uid}`, (v) => ((C = v || {}), tickView(true)));
-    on("lb", (v) => ((LB = v), page === "res" && draw()));
+    on("lb", (v) => {
+      const mine = (x) => JSON.stringify((x && u.vals(x).find((r) => r && r.u === uid)) || 0);
+      const same = mine(LB) === mine(v);
+      LB = v;
+      if (page === "res" && !same) draw();
+    });
+    if (M.mode === "toc") on(`aw/${uid}`, async (v) => {
+      AW = v;
+      if (v && !got) got = await TD.claim(ma, v);
+      if (page === "res") draw();
+    });
     on(`viol/${uid}`, (v) => ((V = v || {}), guard.sync()));
     on(`p/${uid}`, async (v) => {
       const nt = v && P && v.try !== P.try;
@@ -143,12 +208,13 @@
   let presence = null;
   async function loadMine() {
     tr = P.try || 1;
-    const [a, s, d, g] = await Promise.all([`ans/${uid}`, `st/${uid}`, `done/${uid}`, `gr/${uid}`].map((x) => S.get(A.p(ma, x)).catch(() => null)));
+    const [a, s, d, g, w] = await Promise.all([`ans/${uid}`, `st/${uid}`, `done/${uid}`, `gr/${uid}`, `pw/${uid}`].map((x) => S.get(A.p(ma, x)).catch(() => null)));
     ANS = u.get(a || {}, String(tr)) || {};
     STT = Object.assign({}, u.get(s || {}, String(tr)) || {});
     DONE = u.get(d || {}, String(tr)) || 0;
     GR = u.get(g || {}, String(tr)) || {};
     ANS = Object.assign({}, ANS);
+    PW = Object.assign({}, u.get(w || {}, String(tr)) || {});
     K = {};
     keyAll = false;
     skipped = [];
@@ -207,11 +273,28 @@
     if (M.mode === "thi") return exam();
     return race();
   }
+  // Thả icon lên màn chiếu
+  const emBar = () => (M.kind === "live" && cfg().em ? `<div class="ac-em" role="group" aria-label="Thả icon">${u.entries(A.EM).map(([k, e]) => `<button type="button" data-em="${k}">${e}</button>`).join("")}</div>` : "");
+  let emT = 0;
+  const bindEm = () =>
+    u.$$("[data-em]").forEach((b) => (b.onclick = () => {
+      if (Date.now() - emT < 750) return;
+      emT = Date.now();
+      live && live.act({ tim: "nhay", vo: "nhay", lua: "xoay", sao: "xoay" }[b.dataset.em] || "vay");
+      const f = u.html(`<span class="ac-emf">${b.firstChild.textContent}</span>`);
+      b.appendChild(f);
+      setTimeout(() => f.remove(), 900);
+      S.set(A.p(ma, `em/${uid}`), { k: b.dataset.em, t: S.TS }).catch((e) => console.warn(e));
+    }));
   function lobby() {
     const w = M.start && S.now() < M.start;
-    wrap("lobby", `<section class="ac-card center">${A.av(P.av, 120)}<h1>${u.esc(A.show(M, uid, P))}</h1><p>${w ? `Bài mở lúc <b>${u.fmtDateTime(M.start)}</b>` : "Em đã vào phòng. Chờ thầy cô bắt đầu nhé!"}</p>${!begun && cfg().guard ? `<button class="ac-btn" id="go">Sẵn sàng</button><p class="ac-sub">Bấm để mở toàn màn hình trước khi bắt đầu.</p>` : `<div class="ac-dots"><i></i><i></i><i></i></div>`}</section>`);
+    wrap("lobby", `<section class="ac-card center"><div class="nv3 big" id="nv3"></div><h1>${u.esc(A.show(M, uid, P))}</h1><p>${w ? `Bài mở lúc <b>${u.fmtDateTime(M.start)}</b>` : "Em đã vào phòng. Chờ thầy cô bắt đầu nhé!"}</p>${!begun && cfg().guard ? `<button class="ac-btn" id="go">Sẵn sàng</button><p class="ac-sub">Bấm để mở toàn màn hình trước khi bắt đầu.</p>` : `<div class="ac-dots"><i></i><i></i><i></i></div>`}<button class="ac-btn ghost sm" data-td>👕 Đổi trang phục trong lúc chờ</button>${M.mode === "toc" ? emBar() : ""}</section>`);
+    show3d(P.av, "nhay");
+    bindEm();
     const g = u.$("#go");
     if (g) g.onclick = begin;
+    const td = u.$("[data-td]");
+    if (td) td.onclick = () => TD.open({ onDone: async (c) => { await S.set(A.p(ma, `p/${uid}/av`), c).catch(() => {}); P.av = c; draw(); }, onLogin: relog });
     if (w) setTimeout(() => page === "lobby" && draw(), Math.min(30000, M.start - S.now() + 500));
   }
   function ready() {
@@ -385,6 +468,29 @@
   }
   const full = (q) => (q.type === "tf" ? pick && !/\?/.test(pick) && pick.length === q.opts.length : q.type === "essay" || q.type === "dien" ? !!String(pick || "").trim() : q.type === "ghep" ? !!pick && !/\?/.test(pick) : pick != null && pick !== "");
 
+  /* ---------- Vật phẩm ---------- */
+  const pwInv = () => (cfg().pw && !pwOff && M.pace !== "gv" ? A.pwLeft(A.pwGrant(ma, uid, tr, Object.keys(ANS).length), Object.values(PW)) : []);
+  const pwBar = (i) => {
+    const inv = pwInv(), on = PW[i];
+    if (!cfg().pw || pwOff || M.pace === "gv") return "";
+    const nx = 3 - (Object.keys(ANS).length % 3);
+    return `<div class="ac-pw">${on ? `<span class="on"><i>${A.PW[on][2]}</i> Đang dùng: ${A.PW[on][0]}</span>` : inv.length ? [...new Set(inv)].map((k) => `<button type="button" data-pw="${k}" title="${A.PW[k][1]}"><i>${A.PW[k][2]}</i><span>${A.PW[k][0]}${inv.filter((x) => x === k).length > 1 ? " ×" + inv.filter((x) => x === k).length : ""}<small>${A.PW[k][1]}</small></span></button>`).join("") : `<span class="em">Thêm ${nx} câu nữa được 1 vật phẩm</span>`}</div>`;
+  };
+  const bindPw = (i) =>
+    u.$$("[data-pw]").forEach((b) => (b.onclick = async () => {
+      u.$$("[data-pw]").forEach((x) => (x.disabled = true));
+      try {
+        await S.set(A.p(ma, `pw/${uid}/${tr}/${i}`), b.dataset.pw);
+        PW[i] = b.dataset.pw;
+        play("reveal");
+      } catch (e) {
+        console.warn(e);
+        pwOff = true;
+      }
+      const o = u.$(".ac-pw");
+      if (o) o.outerHTML = pwBar(i);
+    }));
+
   /* ---------- Tốc Chiến, tự nhịp ---------- */
   let raceI = -1;
   function race() {
@@ -399,8 +505,9 @@
     seen(cur);
     const lim = A.limitOf(q, cfg());
     const canSkip = cfg().skip && main.length > 1;
-    wrap("play", `<div class="ac-tbar"><span id="clkb"></span></div><article class="ac-qbox">${A.head(q)}</article>${A.answers(q, { order: optOrder(cur), v: pick })}<div class="ac-act">${canSkip ? `<button class="ac-btn ghost" id="skip">Để làm sau</button>` : ""}${q.type !== "mcq" ? `<button class="ac-btn" id="send" ${full(q) ? "" : "disabled"}>Gửi trả lời</button>` : ""}</div>`, head(M.n - left.length, M.n));
+    wrap("play", `<div class="ac-tbar"><span id="clkb"></span></div><article class="ac-qbox">${A.head(q)}</article>${A.answers(q, { order: optOrder(cur), v: pick })}${pwBar(cur)}<div class="ac-act">${canSkip ? `<button class="ac-btn ghost" id="skip">Để làm sau</button>` : ""}${q.type !== "mcq" ? `<button class="ac-btn" id="send" ${full(q) ? "" : "disabled"}>Gửi trả lời</button>` : ""}</div>`, head(M.n - left.length, M.n));
     const i = cur;
+    bindPw(i);
     const go = async (v) => {
       if (busy || ANS[i]) return;
       u.$$(".ar-opt,[data-tf],.ar-essay,.ar-in,.ar-sx button,.ar-gh button,.ar-gr button,#send,#skip").forEach((x) => (x.disabled = true));
@@ -432,13 +539,14 @@
     const r = A.ratio(q.type, k.k, v, cfg().tf);
     const all = M.show === 2;
     const n = streak();
+    if (!fb.snd && r === 1 && n >= 3 && !cfg().calm) CD.burst(n >= 5 ? 90 : 45);
     if (!fb.snd) (fb.snd = 1), play(r === 1 ? "correct" : r === 0 ? "wrong" : "reveal");
     const ord = order();
     const nLeft = ord.filter((x) => !ANS[x]).length;
     const c = q.type === "tf" ? [...k.k].filter((x, j) => x === v[j]).length : 0;
     const t = r == null ? ["wait", "Đã gửi", "Thầy cô sẽ chấm câu này."] : r === 1 ? ["ok", ["Chính xác!", "Tuyệt vời!", "Xuất sắc!"][i % 3], n > 1 ? `Chuỗi ${n} câu đúng liên tiếp` : "Tiếp tục nhé!"] : q.type === "tf" ? ["mid", `Đúng ${c}/${q.opts.length} ý`, "Xem lại các ý chưa đúng nhé."] : r > 0 ? ["mid", "Đúng một phần", `Được ${Math.round(r * 100)}% số điểm của câu.`] : v === "" ? ["no", "Hết giờ", "Câu sau nhanh tay hơn nhé."] : ["no", "Chưa đúng", "Không sao, câu sau cố lên!"];
     const ex = cfg().exp !== false && A.plain(k.e);
-    wrap("play fb " + t[0], `<div class="ac-fb ${t[0]}" role="status"><b>${t[1]}</b><span>${t[2]}</span></div><article class="ac-qbox">${A.head(q, { open: false })}</article>${all && q.type !== "essay" ? A.answers(q, { order: optOrder(i), v, key: k.k, off: true, exps: cfg().exp !== false ? k.es : null }) : ""}${all && ex ? `<div class="ar-ex big"><b>Giải thích.</b> ${A.clean(k.e)}</div>` : ""}<div class="ac-act stick"><button class="ac-btn" id="next">${nLeft ? "Câu tiếp theo" : "Xem kết quả"}</button></div>`, head(M.n - nLeft, M.n));
+    wrap("play fb " + t[0], `<div class="ac-fb ${t[0]}" role="status"><div class="ac-fbn">${A.av(P.av, 84)}</div><b>${t[1]}</b><span>${t[2]}${PW[i] ? ` · ${A.PW[PW[i]][2]} ${A.PW[PW[i]][0]}` : ""}</span></div><article class="ac-qbox">${A.head(q, { open: false })}</article>${all && q.type !== "essay" ? A.answers(q, { order: optOrder(i), v, key: k.k, off: true, exps: cfg().exp !== false ? k.es : null }) : ""}${all && ex ? `<div class="ar-ex big"><b>Giải thích.</b> ${A.clean(k.e)}</div>` : ""}<div class="ac-act stick"><button class="ac-btn" id="next">${nLeft ? "Câu tiếp theo" : "Xem kết quả"}</button></div>`, head(M.n - nLeft, M.n));
     u.$("#next").onclick = () => ((fb = null), draw());
     u.$("#next").focus({ preventScroll: true });
   }
@@ -567,13 +675,20 @@
     const rs = known.map((i) => (Q[i].type === "essay" ? (GR[i] != null ? Number(GR[i]) : null) : A.ratio(Q[i].type, K[i].k, ANS[i].v, cfg().tf)));
     const ok = rs.filter((r) => r === 1).length, part = rs.filter((r) => r > 0 && r < 1).length;
     const row = LB && u.vals(LB).find((r) => r && r.u === uid);
-    const nTry = !over() && M.kind === "home" && (M.tries === 0 || tr < (M.tries || 1));
+    const nTry = !over() && M.mode === "toc" && M.pace !== "gv" && (M.tries === 0 || tr < (M.tries || 1));
     const showQ = M.review >= 1 && over();
     if (showQ && !Object.keys(Q).length) await loadQ0();
-    wrap("res", `<section class="ac-card center">${A.av(P.av, 110)}<h1>${u.esc(A.show(M, uid, P))}</h1><p>${DONE ? "Em đã nộp bài." : "Phiên đã kết thúc."}</p>
+    wrap("res", `<section class="ac-card center"><div class="nv3 big" id="nv3"></div><h1>${u.esc(A.show(M, uid, P))}${A.star(tr - 1)}</h1><p>${DONE ? "Em đã nộp bài." : "Phiên đã kết thúc."}</p>
       ${row && M.mode === "toc" ? `<div class="ac-stats"><div><b>${row.h}</b><span>Hạng</span></div><div><b>${row.s.toLocaleString("vi-VN")}</b><span>Điểm</span></div><div><b>${row.c}/${M.n}</b><span>Câu đúng</span></div></div>` : known.length && (M.show >= 1 || can) ? `<div class="ac-stats"><div><b>${ok}/${M.n}</b><span>Câu đúng</span></div>${part ? `<div><b>${part}</b><span>Đúng một phần</span></div>` : ""}<div><b>${Object.keys(ANS).length}</b><span>Đã làm</span></div></div>` : `<p class="ac-sub">Kết quả hiện khi thầy cô cho xem.</p>`}
-      ${nTry ? `<button class="ac-btn" id="again">Làm lại (lượt ${tr + 1}${M.tries ? "/" + M.tries : ""})</button>` : ""}</section>
+      ${M.mode === "toc" ? (AW ? `<p class="ac-aw">${got || TD.cl[ma] ? `Em nhận được ${TD.xu(AW)}` : TD.member() ? `${TD.xu(AW)}` : `Em được ${TD.xu(AW)} nhưng chưa đăng nhập Google nên xu không được lưu.`}</p>` : M.kind === "home" ? `<p class="ac-sub">Xu được cộng khi thầy cô xem kết quả.</p>` : `<p class="ac-sub">Xu được cộng khi thầy cô kết thúc phiên.</p>`) : ""}
+      ${M.mode === "toc" ? `${cfg().game !== false && !cfg().calm ? `<button class="ac-btn ghost sm" id="mini">🎮 Trò chơi trong lúc chờ</button> ` : ""}<button class="ac-btn ghost sm" data-td>👕 Tủ đồ</button>${over() ? "" : emBar()}` : ""}${nTry ? `<button class="ac-btn" id="again">↻ Làm lại (lượt ${tr + 1}${M.tries ? "/" + M.tries : ""})</button>` : ""}</section>
       ${showQ ? `<section class="ac-rev">${Array.from({ length: M.n }, (_, i) => i).filter((i) => Q[i]).map((i) => `<article class="ac-card"><p class="ex-n">Câu ${i + 1}</p>${A.head(Q[i], { open: false })}${A.answers(Q[i], Object.assign({ v: (ANS[i] || {}).v, off: true }, can && K[i] ? { key: K[i].k, exps: K[i].es } : {}))}${can && K[i] && A.plain(K[i].e) ? `<div class="ar-ex big"><b>Giải thích.</b> ${A.clean(K[i].e)}</div>` : ""}${can && K[i] && Q[i].type === "essay" ? `<div class="ar-ex big">${GR[i] != null ? `<b>Điểm: ${u.round1(GR[i] * (Q[i].pt || 1))}/${Q[i].pt || 1}.</b> ` : ""}${A.clean(K[i].g)}</div>` : ""}</article>`).join("")}</section>` : ""}`);
+    show3d(P.av, "nhay");
+    if (row && row.h <= 3 && over() && !result.b) ((result.b = 1), CD.burst(120));
+    const td = u.$("[data-td]");
+    if (td) td.onclick = () => TD.open({ onDone: () => {} });
+    if (u.$("#mini")) u.$("#mini").onclick = () => L360.TC.open(P.av, () => !M || (M.kind === "live" && over()));
+    bindEm();
     const a = u.$("#again");
     if (a)
       a.onclick = async () => {
@@ -696,6 +811,7 @@
       return msg("📡", "Chưa kết nối được", "Em kiểm tra mạng rồi tải lại trang.", `<button class="ac-btn" onclick="location.reload()">Tải lại</button>`);
     }
     uid = S.auth.user.uid;
+    await TD.load();
     ma.length === 6 ? connect() : codeForm();
   })();
 })();

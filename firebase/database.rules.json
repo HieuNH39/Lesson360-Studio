@@ -692,7 +692,86 @@
               "$uid": {
                 ".read": "auth != null && auth.uid === $uid && root.child('l360/arena/s/' + $code + '/meta/review').val() >= 1"
               }
+            },
+            "pw": {
+              "$uid": {
+                ".read": "auth != null && auth.uid === $uid",
+                "$try": {
+                  "$i": {
+                    ".write": "auth != null && auth.uid === $uid && root.child('l360/arena/s/' + $code + '/meta/status').val() === 'run' && (!root.child('l360/arena/s/' + $code + '/meta/start').exists() || root.child('l360/arena/s/' + $code + '/meta/start').val() <= now) && (!root.child('l360/arena/s/' + $code + '/meta/end').exists() || now <= root.child('l360/arena/s/' + $code + '/meta/end').val() + 5000 || root.child('l360/arena/s/' + $code + '/meta/late').val() === true) && (root.child('l360/arena/s/' + $code + '/p/' + auth.uid + '/try').val() + '') === $try && !root.child('l360/arena/s/' + $code + '/done/' + auth.uid + '/' + $try).exists() && root.child('l360/arena/s/' + $code + '/ctl/' + auth.uid + '/lock').val() !== true && root.child('l360/arena/s/' + $code + '/ctl/' + auth.uid + '/kick').val() !== true && !data.exists() && !root.child('l360/arena/s/' + $code + '/ans/' + auth.uid + '/' + $try + '/' + $i).exists()",
+                    ".validate": "newData.isString() && newData.val().matches(/^(x2|bang|khien|lua)$/) && $i.matches(/^[0-9]{1,3}$/)"
+                  }
+                }
+              }
+            },
+            "aw": {
+              ".write": "auth != null && root.child('l360/arena/s/' + $code + '/meta/uid').val() === auth.uid",
+              "$uid": {
+                ".read": "auth != null && auth.uid === $uid",
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 300"
+              }
+            },
+            "em": {
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid && root.child('l360/arena/s/' + $code + '/p/' + auth.uid).exists() && root.child('l360/arena/s/' + $code + '/ctl/' + auth.uid + '/kick').val() !== true && newData.exists() && (!data.exists() || data.child('t').val() < now - 600)",
+                ".validate": "newData.hasChildren(['k','t'])",
+                "k": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(tim|cuoi|vo|lua|wow|sao|hoa|co)$/)"
+                },
+                "t": {
+                  ".validate": "newData.val() === now"
+                },
+                "$k": {
+                  ".validate": false
+                }
+              }
             }
+          }
+        },
+        "w": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && auth.provider !== 'anonymous' && newData.exists()",
+            ".validate": "newData.hasChildren(['c','last']) && newData.child('c').isNumber() && newData.child('c').val() >= 0 && newData.child('last').isString() && ((newData.child('last').val().matches(/^[a-e]_[a-z]{2,6}[0-9]{1,2}$/) && !root.child('l360/arena/own/' + $uid + '/' + newData.child('last').val()).exists() && newData.parent().parent().child('own/' + $uid + '/' + newData.child('last').val()).val() === true && newData.child('c').val() === (data.child('c').exists() ? data.child('c').val() : 0) - (newData.child('last').val().beginsWith('a_') ? 50 : newData.child('last').val().beginsWith('b_') ? 100 : newData.child('last').val().beginsWith('c_') ? 200 : newData.child('last').val().beginsWith('d_') ? 400 : newData.child('last').val().beginsWith('e_') ? 800 : 999999)) || (newData.child('last').val().matches(/^[0-9]{6}$/) && !root.child('l360/arena/cl/' + $uid + '/' + newData.child('last').val()).exists() && newData.parent().parent().child('cl/' + $uid + '/' + newData.child('last').val()).val() === true && root.child('l360/arena/s/' + newData.child('last').val() + '/aw/' + $uid).exists() && newData.child('c').val() === (data.child('c').exists() ? data.child('c').val() : 0) + root.child('l360/arena/s/' + newData.child('last').val() + '/aw/' + $uid).val()))",
+            "$k": {
+              ".validate": "$k === 'c' || $k === 'last'"
+            }
+          }
+        },
+        "own": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            "$item": {
+              ".write": "auth != null && auth.uid === $uid && auth.provider !== 'anonymous' && !data.exists() && newData.val() === true && newData.parent().parent().parent().child('w/' + $uid + '/last').val() === $item"
+            }
+          }
+        },
+        "cl": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            "$c": {
+              ".write": "auth != null && auth.uid === $uid && auth.provider !== 'anonymous' && !data.exists() && newData.val() === true && newData.parent().parent().parent().child('w/' + $uid + '/last').val() === $c"
+            }
+          }
+        },
+        "look": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && auth.provider !== 'anonymous'",
+            ".validate": "newData.isString() && newData.val().matches(/^@[0-9a-z]{1,18}$/)"
+          }
+        },
+        "lib": {
+          ".read": "auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()",
+          "$id": {
+            ".write": "auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists() && ((!data.exists() || data.child('uid').val() === auth.uid) && (!newData.exists() || newData.child('uid').val() === auth.uid) || (root.child('l360/admins/' + auth.uid).val() === true && !newData.exists()))",
+            ".validate": "newData.hasChildren(['uid','title','n']) && newData.child('title').isString() && newData.child('title').val().length <= 200"
+          }
+        },
+        "libq": {
+          "$id": {
+            ".read": "auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()",
+            ".write": "auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists() && ((newData.exists() && newData.parent().parent().child('lib/' + $id + '/uid').val() === auth.uid) || (!newData.exists() && (root.child('l360/arena/lib/' + $id + '/uid').val() === auth.uid || root.child('l360/admins/' + auth.uid).val() === true)))"
           }
         }
       }

@@ -122,6 +122,15 @@
     if (q.type === "ghep") Object.assign(o, { key: "", rs: ks.map((i) => o.rs[i] || "") });
     return o;
   };
+  /* ---------- Vật phẩm trong trận: cứ trả lời 3 câu được 1 món, món nào do mã phiên quyết định nên hai máy tính ra như nhau ---------- */
+  A.PW = { x2: ["Nhân đôi", "Câu này được gấp đôi điểm", "✖2"], bang: ["Đóng băng", "Trọn điểm tốc độ, không lo đồng hồ", "❄"], khien: ["Khiên", "Trả lời sai không mất chuỗi", "🛡"], lua: ["Bứt phá", "Trả lời đúng thêm 300 điểm", "🔥"] };
+  A.pwGrant = (code, uid, tr, done) => Array.from({ length: Math.floor(done / 3) }, (_, n) => Object.keys(A.PW)[u.hash(`${code}|${uid}|${tr}|${n}`) % 4]);
+  A.pwLeft = (grant, used) => {
+    const l = grant.slice();
+    used.forEach((x) => { const i = l.indexOf(x); i >= 0 && l.splice(i, 1); });
+    return l;
+  };
+  A.coins = (r, rank, m) => (r.done ? Math.min(300, Math.round(r.items.reduce((s, x) => s + (x.r || 0) * 10, 0)) + (r.done === m.n ? 10 : 0) + (m.mode === "toc" ? [50, 30, 20][rank] || 0 : 0)) : 0);
   A.limitOf = (q, cfg) => (cfg || {}).tg === "khong" ? 0 : Number(q.time) || Number((cfg || {}).time) || 0;
   // Điểm trò chơi: 60% vì đúng + 40% vì nhanh; chuỗi đúng thưởng thêm.
   A.gamePts = (r, ms, limit, pt, streak) => {
@@ -167,10 +176,16 @@
       out.sum += (it.r || 0) * pt;
       out.items.push(it);
     }
-    seq.sort((x, y) => x[0].t - y[0].t).forEach(([it, lim, pt]) => {
-      out.streak = it.r === 1 ? out.streak + 1 : it.type === "essay" ? out.streak : 0;
+    const pw = cfg.pw && m.mode === "toc" ? u.get(D, `pw/${uid}/${tr}`) || {} : {}, usedPw = [];
+    seq.sort((x, y) => x[0].t - y[0].t).forEach(([it, lim, pt], idx) => {
+      let p = pw[it.i];
+      if (p && !A.pwLeft(A.pwGrant(D.code || "", uid, tr, idx), usedPw).includes(p)) p = "";
+      if (p) (usedPw.push(p), (it.pw = p));
+      out.streak = it.r === 1 ? out.streak + 1 : it.type === "essay" || p === "khien" ? out.streak : 0;
       out.best = Math.max(out.best, out.streak);
-      it.pts = A.gamePts(it.r, it.ms, lim, pt, out.streak);
+      it.pts = A.gamePts(it.r, p === "bang" ? 0 : it.ms, lim, pt, out.streak);
+      if (p === "x2") it.pts *= 2;
+      if (p === "lua" && it.r === 1) it.pts += 300;
       out.game += it.pts;
     });
     out.d10 = out.max ? Math.round((out.sum / out.max) * 100) / 10 : 0;
@@ -187,7 +202,8 @@
       const cur = runs[runs.length - 1];
       const best = runs.slice().sort((a, b) => b.d10 - a.d10 || b.done - a.done)[0];
       const vi = u.entries(u.get(D, `viol/${uid}`)).map(([id, x]) => Object.assign({ id, back: u.get(D, `back/${uid}/${id}`) }, x)).sort((a, b) => a.t - b.t);
-      return Object.assign({}, m.kind === "home" ? best : cur, { p, runs, cur, viol: vi, on: u.get(D, `on/${uid}/t`) || 0, ctl: u.get(D, `ctl/${uid}`) || {}, name: p.name, show: A.show(m, uid, p) });
+      const bg = m.mode === "toc" ? runs.slice().sort((a, b) => b.game - a.game)[0] : best;
+      return Object.assign({ again: (p.try || 1) - 1 }, bg, { p, runs, cur, viol: vi, on: u.get(D, `on/${uid}/t`) || 0, ctl: u.get(D, `ctl/${uid}`) || {}, name: p.name, show: A.show(m, uid, p) });
     });
     const by = m.mode === "toc" ? (a, b) => b.game - a.game || a.last - b.last : (a, b) => b.d10 - a.d10 || a.ms - b.ms;
     return rows.sort((a, b) => by(a, b) || a.name.localeCompare(b.name, "vi"));
@@ -229,6 +245,9 @@
     const n = typeof h === "number" ? Math.abs(h) : parseInt(String(h).slice(0, 7), 36) || 0;
     return `${T1[n % T1.length]} ${T2[Math.floor(n / 13) % T2.length]} ${(Math.floor(n / 101) % 90) + 10}`;
   };
+  // Làm lại lần thứ n: n sao cạnh tên
+  A.star = (n) => (n > 0 ? `<span class="ar-star" title="Làm lại ${n} lần">★${n > 1 ? n : ""}</span>` : "");
+  A.EM = { tim: "❤️", cuoi: "😂", vo: "👏", lua: "🔥", wow: "😮", sao: "🌟", hoa: "🌸", co: "🎉" };
   A.show = (m, uid, p) => ((m.cfg || {}).anon ? A.alias(uid) : (p || {}).name || "");
   const BAD = /(^|[^a-z])(dit me|ditme|du ?ma|dkm|dcm|vcl|vkl|clm|buoi|fuck\w*|shit|bitch|dick|sex|oc cho|khon nan|suc vat)([^a-z]|$)/;
   const BADVN = /(địt|đụ má|đéo|lồn|buồi|cặc|con đĩ|óc chó|khốn nạn|súc vật|chó chết|mẹ mày|bố mày)/i;
@@ -254,6 +273,8 @@
   A.AV = Object.keys(AV);
   A.avName = (k) => (AV[k] || AV.robot)[0];
   A.av = (k, size = 48) => {
+    if (L360.NV && !L360.NV.dead) return L360.NV.html(k, size);
+    if (/^@/.test(k || "")) k = A.AV[u.hash(k) % A.AV.length];
     const a = AV[k] || AV.robot;
     return `<span class="ar-av" style="--av:${a[1]};width:${size}px;height:${size}px"><svg viewBox="0 0 64 64" aria-hidden="true">${a[2]}</svg></span>`;
   };

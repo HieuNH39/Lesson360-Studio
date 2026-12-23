@@ -8,6 +8,7 @@
   const snd = L360.sound;
   document.documentElement.classList.add("arena-dark", "arena-proj");
   const ma = (u.qs("ma") || "").replace(/\D/g, "").slice(0, 6);
+  const CD = L360.CD;
   let D = null, sig = "", known = new Set(), sOn = false, prevRank = {};
   const fit = () => {
     const k = Math.min(innerWidth / 1600, innerHeight / 900);
@@ -27,25 +28,48 @@
     const link = A.link(ma);
     const host = new URL(link);
     put("lobby", `<div class="pj-join"><p>Vào <b>${host.host}${host.pathname}</b> hoặc quét mã</p><div class="pj-num ar-num">${num}</div></div><div class="pj-qr">${u.qr(link, 8)}</div>
-      <div class="pj-w"><h1>${u.esc(m.title)}</h1><p>${A.MODES[m.mode].icon} ${A.MODES[m.mode].ten} · ${m.n} câu · <b>${rows.length}${m.ls ? "/" + Object.keys(m.ls).length : ""}</b> bạn đã vào</p></div><div class="pj-avs n${rows.length > 32 ? 3 : rows.length > 16 ? 2 : 1}">${rows.slice().sort((a, b) => a.p.at - b.p.at).map((r) => `<div class="${known.has(r.uid) ? "" : "new"}">${A.av(r.p.av, 74)}<span>${u.esc(r.show)}</span></div>`).join("")}</div>`);
+      <div class="pj-w"><h1>${u.esc(m.title)}</h1><p>${A.MODES[m.mode].icon} ${A.MODES[m.mode].ten} · ${m.n} câu · <b>${rows.length}${m.ls ? "/" + Object.keys(m.ls).length : ""}</b> bạn đã vào</p></div><div class="pj-avs n${rows.length > 32 ? 3 : rows.length > 16 ? 2 : 1}">${rows.slice().sort((a, b) => a.p.at - b.p.at).map((r) => `<div class="${known.has(r.uid) ? "" : "new"}">${A.av(r.p.av, 96)}<span>${u.esc(r.show)}</span></div>`).join("")}</div>`);
     if (rows.some((r) => !known.has(r.uid))) play("join");
     known = new Set(rows.map((r) => r.uid));
   }
+  const music = () => {
+    if (!sOn || !D || !D.meta) return;
+    const m = D.meta, on = m.mode === "toc" && !(m.cfg || {}).calm && m.status !== "pause";
+    const v = m.status === "wait" ? 0.5 : A.isOver(m) ? 0.55 : 0.34;
+    if (on && !CD.playing) CD.music((m.cfg || {}).th || "vutru", v);
+    else if (on) CD.volume(v);
+    else CD.stop();
+  };
   const board = (m, rows, top = 8) => {
     const mx = Math.max(1, ...rows.map((r) => r.game));
-    const h = `<ol class="pj-lb">${rows.slice(0, top).map((r, i) => `<li class="r${i + 1} ${prevRank[r.uid] != null && prevRank[r.uid] > i ? "up" : ""}"><b class="ar-num">${i + 1}</b>${A.av(r.p.av, 52)}<span class="ellipsis">${u.esc(r.show)}</span><i style="width:${Math.round((r.game / mx) * 100)}%"></i><em class="ar-num">${r.game.toLocaleString("vi-VN")}</em>${r.streak > 2 ? `<small>🔥 ${r.streak}</small>` : ""}</li>`).join("")}</ol>`;
+    const h = `<ol class="pj-lb">${rows.slice(0, top).map((r, i) => `<li class="r${i + 1} ${prevRank[r.uid] != null && prevRank[r.uid] > i ? "up" : ""}"><b class="ar-num">${i + 1}</b>${A.av(r.p.av, 52)}<span class="ellipsis">${u.esc(r.show)}${A.star(r.again)}</span><i style="width:${Math.round((r.game / mx) * 100)}%"></i><em class="ar-num">${r.game.toLocaleString("vi-VN")}</em>${r.streak > 2 ? `<small>🔥 ${r.streak}</small>` : ""}</li>`).join("")}</ol>`;
     prevRank = Object.fromEntries(rows.map((r, i) => [r.uid, i]));
     return h;
   };
+  // Icon học sinh thả bay lên màn chiếu
+  const seenEm = {};
+  function floats() {
+    u.entries(D.em).forEach(([id, e]) => {
+      if (seenEm[id] === e.t) return;
+      const old = seenEm[id] == null && S.now() - e.t > 5000;
+      seenEm[id] = e.t;
+      if (old || !(D.p || {})[id]) return;
+      const x = u.html(`<div class="pj-em" style="left:${6 + Math.random() * 84}%"><b>${A.EM[e.k] || ""}</b><span>${u.esc(A.show(D.meta, id, D.p[id]))}</span></div>`);
+      document.body.appendChild(x);
+      setTimeout(() => x.remove(), 4200);
+    });
+  }
   function draw() {
     if (!D || !D.meta) return note("Không mở được phiên", "Mở màn chiếu từ trang điều khiển, trên máy đang đăng nhập tài khoản giáo viên.");
     const m = D.meta, rows = A.board(D), st = D.state || {}, cf = m.cfg || {};
+    CD.apply(cf.th || "vutru", { calm: m.mode === "thi" || cf.calm });
+    music();
     if (m.status === "wait") return lobby(m, rows);
     if (m.status === "pause") return put("mid", `<div class="pj-big">⏸</div><h1>Tạm dừng</h1><p>Nghe thầy cô hướng dẫn nhé.</p>`);
     if (A.isOver(m)) {
       if (m.mode === "thi" || !cf.lb) return put("mid", `${head(m)}<div class="pj-big">🏁</div><h1>Hết giờ</h1><p>${rows.length} bạn đã tham gia.</p>`);
       const p = [rows[1], rows[0], rows[2]];
-      return put("fin", `${head(m)}<h1>Về đích!</h1><div class="pj-pod">${p.map((r, k) => (r ? `<div class="p${[2, 1, 3][k]}">${A.av(r.p.av, 130)}<b>${u.esc(r.show)}</b><em class="ar-num">${r.game.toLocaleString("vi-VN")}</em><i class="ar-num">${[2, 1, 3][k]}</i></div>` : "<div></div>")).join("")}</div>`), void play("award");
+      return put("fin", `${head(m)}<h1>Về đích!</h1><div class="pj-pod">${p.map((r, k) => (r ? `<div class="p${[2, 1, 3][k]}">${A.av(r.p.av, 210)}<b>${u.esc(r.show)}${A.star(r.again)}</b><em class="ar-num">${r.game.toLocaleString("vi-VN")}</em><i class="ar-num">${[2, 1, 3][k]}</i></div>` : "<div></div>")).join("")}</div>`), void (play("award"), draw.b || ((draw.b = 1), CD.burst(160)));
     }
     if (m.pace === "gv") {
       const i = st.i || 0, op = (st.open || {})[i], q = A.norm((D.q || {})[i] || {}), c = A.byQuestion(D, rows)[i];
@@ -89,15 +113,16 @@
       const d = document.documentElement;
       (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d);
       b.remove();
+      music();
     };
     const paint = u.debounce(() => {
-      const s = JSON.stringify(D && [D.meta, D.state, D.p, D.ans, D.done, D.gr]);
+      const s = JSON.stringify(D && [D.meta, D.state, D.p, D.ans, D.done, D.gr, D.pw]);
       if (s === sig) return;
       sig = s;
       draw();
       tick();
     }, 200);
-    S.on(A.p(ma), (v) => ((D = v), paint()));
+    S.on(A.p(ma), (v) => ((D = v), v && ((v.code = ma), v.meta && floats()), paint()));
     setInterval(tick, 250);
   })();
 })();
