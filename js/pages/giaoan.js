@@ -133,21 +133,14 @@
     walk(d.getElementsByTagNameNS(W, "body")[0] || d.documentElement);
     return out.join("\n");
   }
+  let cut = ""; // đoạn cuối của câu trả lời bị cắt
+  let sua = "";
   function parseRaw(t) {
-    t = String(t || "").trim();
-    if (!t) throw new Error("Chưa dán kết quả của trợ lý AI.");
-    const m = t.match(/```(?:json)?\s*([\s\S]*?)```/);
-    let s = m ? m[1] : t;
-    const a = s.indexOf("{");
-    const z = s.lastIndexOf("}");
-    if (a < 0 || z < a) throw new Error("Không thấy khối JSON trong nội dung đã dán.");
-    s = s.slice(a, z + 1);
-    try {
-      return JSON.parse(s);
-    } catch (e) {
-      // Sửa lỗi hay gặp: dấu phẩy thừa trước } hoặc ].
-      return JSON.parse(s.replace(/,\s*([}\]])/g, "$1"));
-    }
+    const r = L360.DocAI.read(t);
+    cut = r.cut ? r.tail || " " : "";
+    sua = L360.DocAI.daSua(r.fixes);
+    // Dán nhầm gói tiết học (l360-pack): dựng giáo án từ gói đó.
+    return L360.DocAI.loai(r.value) === "pack" ? K.fromPacks([L360.Pack.normalize(r.value)]) : r.value;
   }
   function edoc() {
     const f = info();
@@ -244,7 +237,7 @@
           <button class="btn" id="gRead" style="width:100%;margin-top:8px">${ic("check")} Đọc giáo án</button>
           ${
             v
-              ? `<div class="small" style="margin-top:8px">${v.errors.map((e) => `<div class="bg-flag" style="color:#B1352C">✕ ${u.esc(e)}</div>`).join("")}${v.warnings
+              ? `${cut ? `<div class="bg-flag" style="color:#B1352C;margin-top:8px"><b>Câu trả lời bị cắt giữa chừng.</b> Gửi câu “viết tiếp” cho AI, dán phần trả lời mới <b>xuống dưới</b> nội dung trong ô này rồi bấm Đọc lại.<br><button class="btn sm primary" id="gTiep" style="margin-top:6px">${ic("copy")} Sao chép câu viết tiếp</button></div>` : ""}${sua ? `<p class="tiny muted" style="margin:6px 0 0">Đã tự sửa lỗi định dạng của AI: ${u.esc(sua)}.</p>` : ""}${built ? `<div class="ga-rp">${K.report(k, built.packs).map((x) => `<div class="${x.ok ? "ok" : x.ok === false ? "bad" : "warn"}">${x.ok ? "✓" : x.ok === false ? "✕" : "!"} ${u.esc(x.t)}</div>`).join("")}</div>` : ""}<div class="small" style="margin-top:8px">${v.errors.map((e) => `<div class="bg-flag" style="color:#B1352C">✕ ${u.esc(e)}</div>`).join("")}${v.warnings
                   .slice(0, 6)
                   .map((e) => `<div class="bg-flag">! ${u.esc(e)}</div>`)
                   .join("")}${!v.errors.length && !v.warnings.length ? `<div class="pill ok">Giáo án đúng cấu trúc</div>` : ""}</div>`
@@ -375,6 +368,7 @@
       drawView();
       fillImages();
       const v = K.validate(k);
+      if (cut) return u.toast("Câu trả lời của AI bị cắt giữa chừng: đã dựng phần nhận được. Bấm “Sao chép câu viết tiếp” ở ô 3.", "bad", 7000);
       u.toast(v.errors.length ? `Giáo án còn ${v.errors.length} lỗi cấu trúc – xem danh sách bên trái.` : "Đã đọc giáo án. Tải về Word, PDF hoặc PowerPoint ở bên phải.", v.errors.length ? "bad" : "ok", 4000);
     } catch (e) {
       u.toast("Không đọc được: " + (e.message || e), "bad", 5000);
@@ -463,6 +457,7 @@
       u.toast(ok ? "Đã sao chép lời nhắc – dán vào ChatGPT, Gemini hoặc Claude, rồi dán câu trả lời vào ô 3." : "Không sao chép được.", ok ? "ok" : "bad", 4500);
     });
     on("#gRead", "onclick", readRaw);
+    on("#gTiep", "onclick", async () => u.toast((await u.copy(L360.DocAI.vietTiep(cut))) ? "Đã sao chép – dán tiếp vào cuộc trò chuyện với AI." : "Không sao chép được.", "ok"));
     u.$$("[data-open]").forEach((x) => (x.onclick = () => openSaved(x.dataset.open)));
     [u.$("#gNew"), u.$("#gNew2")].forEach((b) => b && (b.onclick = newGa));
     if (!k) return;
@@ -491,6 +486,8 @@
       busy(e.currentTarget, async () => {
         const prog = u.$("#gProg");
         try {
+          // Có công thức Toán – Lí – Hoá: dùng bản in của trình duyệt để công thức đúng hình.
+          if (L360.Math && L360.Math.split(JSON.stringify(k)).some((x) => x.tex != null)) return K.pdf(k, name()), markDone("giáo án PDF");
           prog.textContent = "Đang tạo giáo án PDF…";
           await u.loadScript("js/core/word2pdf.js");
           const blob = await K.docxBlob(k);

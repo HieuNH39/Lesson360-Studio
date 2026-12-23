@@ -167,7 +167,7 @@
   }
   function wizard(pane) {
     const w = wizState();
-    const save = () => localStorage.setItem(WKEY, JSON.stringify(w));
+    const save = () => localStorage.setItem(WKEY, JSON.stringify(Object.assign({}, w, { _pb: undefined })));
     const PP = L360.Ppct;
     let pdoc = null, pkey = "";
     // Bài trong PPCT đang chọn (theo khoá SGK hoặc khoá riêng của PPCT).
@@ -207,7 +207,8 @@
         if (w.so > w.tong) w.so = 1;
       }
       const lesson = w.bai && !/^ppct:/.test(w.bai) ? C.lesson(w.bai) : null;
-      const allowed = A.allowedPhases({ so: w.so, tong: w.tong });
+      const caBai = w.pham !== "tiet" || w.tong <= 1; // mặc định soạn cả bài trong một lần
+      const allowed = A.allowedPhases(caBai ? { so: 1, tong: 1 } : { so: w.so, tong: w.tong });
       if (!w.style) Object.assign(w, L360.Design.suggest(subj.id === "lich-su" && Number(w.grade) <= 9 ? "lsdl-ls" : subj.id));
       const stepper = [
         [1, "Bài học"],
@@ -265,11 +266,12 @@
                 C.eduVideos(lesson).length ? `<span class="pill accent">${C.eduVideos(lesson).length} video EduHistory</span>` : ""
               }</div></div>` : ""}</section>
           <section class="card"><h2>Tiết học</h2>
+            ${w.tong > 1 ? `<div class="seg" style="margin-bottom:10px"><button data-pham="bai" class="${caBai ? "on" : ""}">Soạn cả bài (${w.tong} tiết)</button><button data-pham="tiet" class="${caBai ? "" : "on"}">Chỉ một tiết</button></div>` : ""}
             ${
               pb
-                ? `<p class="small muted" style="margin:0 0 8px">Theo Phụ lục 1 (${u.esc(PP.yearLabel(pdoc.nam))}): bài dạy <b>${PP.tietText(pb)}</b>. Chọn tiết cần soạn:</p>
+                ? `<p class="small muted" style="margin:0 0 8px">Theo Phụ lục 1 (${u.esc(PP.yearLabel(pdoc.nam))}): bài dạy <b>${PP.tietText(pb)}</b>.${caBai ? "" : " Chọn tiết cần soạn:"}</p>
               <div class="st-tiets">${pb.tiet
-                .map((t, i) => `<button class="st-tiet ${w.so === i + 1 ? "on" : ""}" data-thu="${i + 1}"><b>Tiết ${i + 1}/${pb.tiet.length}</b><span>Tiết ${t.so} theo PPCT${t.tuan ? ` · tuần ${t.tuan}` : ""}</span></button>`)
+                .map((t, i) => `<button class="st-tiet ${caBai || w.so === i + 1 ? "on" : ""}" data-thu="${i + 1}"><b>Tiết ${i + 1}/${pb.tiet.length}</b><span>Tiết ${t.so} theo PPCT${t.tuan ? ` · tuần ${t.tuan}` : ""}</span></button>`)
                 .join("")}</div>
               ${(() => {
                 const t = pb.tiet[w.so - 1] || pb.tiet[0];
@@ -280,10 +282,10 @@
                 : `<div class="grid g2"><label class="field">Tiết thứ<input type="number" min="1" id="so" value="${w.so}"></label><label class="field">Bài có tổng số tiết<input type="number" min="1" id="tong" value="${w.tong}"></label>
               <label class="field">Thời lượng (phút)<input type="number" id="dur" value="${w.duration}"></label><label class="field">Số nhóm<input type="number" min="2" max="6" id="grp" value="${w.groups}"></label></div>`
             }
-            <p class="small st-rule">Mỗi bài chỉ có <b>1 khởi động</b> (ở tiết đầu), <b>1 luyện tập</b> và <b>1 vận dụng</b> (ở tiết cuối). Tiết ${w.so}/${w.tong} dùng các pha: <b>${allowed.map((x) => L360.phase(x).name).join(" · ")}</b>.</p>
+            <p class="small st-rule">Mỗi bài chỉ có <b>1 khởi động</b> (ở tiết đầu), <b>1 luyện tập</b> và <b>1 vận dụng</b> (ở tiết cuối). ${caBai ? "Trợ lý AI tự chia các pha vào từng tiết." : `Tiết ${w.so}/${w.tong} dùng các pha: <b>${allowed.map((x) => L360.phase(x).name).join(" · ")}</b>.`}</p>
             <label class="field">${pb ? "Ghi chú thêm cho tiết này (không bắt buộc)" : "Nội dung tiết này (không bắt buộc)"}<textarea id="ct" rows="3" placeholder="${pb ? "Nội dung tiết đã lấy theo Phụ lục 1; ghi thêm trọng tâm, tư liệu muốn dùng…" : "Ví dụ: mục 1 và 2 của bài; trọng tâm…"}">${u.esc(w.content || "")}</textarea></label></section></div>`;
       } else if (w.step === 2) {
-        body = `<section class="card"><div class="row"><h2 class="grow" style="margin:0">Tích chọn hoạt động cho tiết ${w.so}/${w.tong}</h2><span class="small muted">Đã chọn ${w.acts.filter((id) => (A.ACTS.find((a) => a.id === id) || {}).phase && allowed.includes(A.ACTS.find((a) => a.id === id).phase)).length + (w.acts.includes("bai-giang") ? 0 : 1)} hoạt động</span></div>
+        body = `<section class="card"><div class="row"><h2 class="grow" style="margin:0">Tích chọn hoạt động ${caBai ? "cho cả bài" : `cho tiết ${w.so}/${w.tong}`}</h2><span class="small muted">Đã chọn ${w.acts.filter((id) => (A.ACTS.find((a) => a.id === id) || {}).phase && allowed.includes(A.ACTS.find((a) => a.id === id).phase)).length + (w.acts.includes("bai-giang") ? 0 : 1)} hoạt động</span></div>
           <p class="small muted">Trợ lý AI dựng đúng các hoạt động được chọn. Khởi động, luyện tập, vận dụng: chọn <b>1</b> hoạt động mỗi pha (nhiều câu hỏi gộp trong một hoạt động).</p>
           <div class="st-acts">${L360.PHASES.map((ph) => {
             const ok = allowed.includes(ph.id);
@@ -309,14 +311,16 @@
             .join("")}</div></section>`;
       } else {
         body = `<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px">
-          <section class="card"><h2>Gửi cho trợ lý AI</h2>
-            <ol class="small st-ol"><li>Bấm <b>Sao chép lời nhắc</b>.</li><li>Mở Claude / ChatGPT / Gemini, dán lời nhắc và gửi. Có giáo án thì <b>đính kèm</b> (Word/PDF) hoặc dán nội dung kèm theo; không có thì cứ gửi.</li><li>Sao chép toàn bộ câu trả lời, dán vào ô bên phải.</li></ol>
+          <section class="card"><h2>1. Gửi cho trợ lý AI</h2>
+            <div class="ml-ra"><div><b>${icon("doc")} Giáo án Word</b><span>đúng mẫu CV 5512</span></div><div><b>${icon("slides")} PowerPoint</b><span>có hiệu ứng, dạy offline</span></div><div><b>${icon("play")} Tiết học tương tác</b><span>học sinh làm trên máy</span></div></div>
+            <p class="small muted" style="margin:8px 0">Một lời nhắc, một câu trả lời: ra cả ba, khớp nhau từng hoạt động. Lời nhắc đã có đặc thù môn <b>${u.esc(C.subjectName(subj.id, w.grade))}</b>.</p>
+            <ol class="small st-ol"><li>Bấm <b>Sao chép lời nhắc</b>.</li><li>Dán vào Claude, ChatGPT hoặc Gemini rồi gửi. Nên đính kèm SGK của bài (PDF, ảnh) hoặc giáo án cũ; không có thì cứ gửi.</li><li>Sao chép toàn bộ câu trả lời, dán vào ô bên phải.</li></ol>
             <div class="row"><button class="btn primary" id="copyP">${icon("copy")} Sao chép lời nhắc</button>${AI_LINKS.map(([n, l]) => `<a class="btn sm" href="${l}" target="_blank" rel="noopener">${n} ↗</a>`).join("")}</div>
-            <p class="small muted" style="margin-top:10px">Có hay không có giáo án, trợ lý AI đều soạn ngay (không có giáo án thì soạn theo SGK) – thầy cô kiểm tra lại nội dung trước khi dạy.</p>
+            <label class="field" style="margin-top:12px">Yêu cầu thêm <span class="hint">không bắt buộc</span><textarea id="yc" rows="2" placeholder="Ví dụ: tăng trò chơi, dùng tư liệu địa phương Bắc Ninh, học sinh yếu môn này…">${u.esc(w.yc || "")}</textarea></label>
             <details style="margin-top:6px"><summary class="small">Xem lời nhắc</summary><pre id="pv" class="st-pre"></pre></details>
             <hr><button class="btn" id="blank">Không dùng AI – tạo khung từ các hoạt động đã chọn</button></section>
-          <section class="card"><h2>Dán kết quả</h2><textarea id="res" rows="14" placeholder="Dán câu trả lời của trợ lý AI (có khối \`\`\`json … \`\`\`) vào đây…"></textarea>
-            <div class="row" style="margin-top:10px"><button class="btn primary" id="check">Kiểm tra & mở trình soạn</button><span class="small muted" id="timer"></span></div><div id="out" style="margin-top:12px"></div></section></div>`;
+          <section class="card"><h2>2. Dán kết quả</h2><textarea id="res" rows="12" placeholder="Dán câu trả lời của trợ lý AI (có khối \`\`\`json … \`\`\`) vào đây…"></textarea>
+            <div class="row" style="margin-top:10px"><button class="btn primary" id="check">Dựng giáo án, PowerPoint, tiết học</button><span class="small muted" id="timer"></span></div><div id="out" style="margin-top:12px"></div></section></div>`;
       }
       pane.innerHTML = `<div class="wz">${stepper}</div>${body}<div class="row" style="margin-top:16px">${w.step > 1 ? `<button class="btn" id="prev">‹ Quay lại</button>` : ""}<span class="spacer"></span>${
         w.step < 4 ? `<button class="btn primary lg" id="next">Tiếp tục ›</button>` : ""
@@ -328,6 +332,7 @@
       const lesson = w.bai && !/^ppct:/.test(w.bai) ? C.lesson(w.bai) : null;
       const pb = ppBai();
       const pinfo = pb ? PP.infoFor(pdoc, pb, Number(w.so) || 1) : null;
+      w._pb = pb || null;
       return {
         subjectId: w.subject,
         subject: C.subjectName(w.subject, w.grade),
@@ -386,7 +391,8 @@
       const sel = u.$("#bai");
       if (sel) sel.onchange = () => ((w.bai = sel.value), (w.so = 1), draw());
       u.$$("[data-src]").forEach((b) => (b.onclick = () => ((w.src = b.dataset.src), draw())));
-      u.$$("[data-thu]").forEach((b) => (b.onclick = () => ((w.so = Number(b.dataset.thu)), draw())));
+      u.$$("[data-thu]").forEach((b) => (b.onclick = () => ((w.so = Number(b.dataset.thu)), (w.pham = "tiet"), draw())));
+      u.$$("[data-pham]").forEach((b) => (b.onclick = () => ((w.pham = b.dataset.pham), draw())));
       const bt = u.$("#baiTen");
       if (bt) bt.oninput = () => ((w.baiTen = bt.value), save());
       [
@@ -431,32 +437,16 @@
       if (sg) sg.onclick = () => ((w.style = ""), draw());
       if (w.step === 4) {
         const o = opts();
-        u.$("#pv").textContent = A.prompt(o);
+        const text = () => loiNhac(o, w);
+        u.$("#pv").textContent = text();
+        u.$("#yc").oninput = (e) => ((w.yc = e.target.value), save(), (u.$("#pv").textContent = text()));
         u.$("#copyP").onclick = async () => {
-          const ok = await u.copy(A.prompt(o));
+          const ok = await u.copy(text());
           localStorage.setItem("l360:aiStart", String(Date.now()));
-          u.toast(ok ? "Đã sao chép. Dán vào trợ lý AI cùng giáo án." : "Không sao chép được – mở “Xem lời nhắc” để chép tay.", ok ? "ok" : "bad");
+          u.toast(ok ? "Đã sao chép. Dán vào trợ lý AI (kèm SGK hoặc giáo án cũ nếu có)." : "Không sao chép được – mở “Xem lời nhắc” để chép tay.", ok ? "ok" : "bad");
         };
-        u.$("#blank").onclick = () => startPack(skeleton(o), o, false);
-        u.$("#check").onclick = () => {
-          const out = u.$("#out");
-          let raw;
-          try {
-            raw = Pack.parse(u.$("#res").value);
-          } catch (e) {
-            out.innerHTML = `<p class="pill bad" style="white-space:normal">Không tìm thấy JSON hợp lệ. Hãy sao chép cả khối \`\`\`json … \`\`\`.</p>`;
-            return;
-          }
-          const v = Pack.validate(raw);
-          if (v.errors.length) {
-            out.innerHTML = `<div class="card flat" style="border-color:var(--bad)"><b style="color:var(--bad)">${v.errors.length} lỗi cần sửa</b><ul class="small">${v.errors.map((e) => `<li>${u.esc(e)}</li>`).join("")}</ul>
-              <div class="row"><button class="btn sm primary" id="fix">${icon("copy")} Sao chép lời nhắc sửa lỗi</button><button class="btn sm" id="force">Vẫn mở để tự sửa</button></div></div>`;
-            u.$("#fix").onclick = async () => (await u.copy(A.fixPrompt(v.errors, v.warnings))) && u.toast("Đã sao chép – dán tiếp vào cuộc trò chuyện với trợ lý AI.", "ok");
-            u.$("#force").onclick = () => startPack(raw, o, true);
-            return;
-          }
-          startPack(raw, o, true);
-        };
+        u.$("#blank").onclick = () => startPack(skeleton(o), Object.assign(o, w.pham !== "tiet" && o.tiet.tong > 1 ? { tiet: { so: 1, tong: o.tiet.tong } } : {}), false);
+        u.$("#check").onclick = () => nhanKetQua(o, w);
       }
     };
     draw();
@@ -479,6 +469,160 @@
     const order = { "khoi-dong": 0, "hinh-thanh": 1, "luyen-tap": 2, "van-dung": 3 };
     steps.sort((a, b) => order[a.phase] - order[b.phase]);
     return { title: o.bai.ten || "Tiết học mới", steps };
+  }
+  /* ---------- Một lời nhắc → giáo án Word + PowerPoint + tiết học tương tác ---------- */
+  function loiNhac(o, w) {
+    const K = L360.Khbd;
+    const mot = w.pham === "tiet" && o.tiet.tong > 1;
+    const allowed = A.allowedPhases(mot ? o.tiet : { so: 1, tong: 1 });
+    const acts = A.ACTS.filter((a) => !a.always && (o.acts || []).includes(a.id) && allowed.includes(a.phase));
+    const co = new Set(["crossword", "match", "order", "flash", "wheel", "stance", "kwl", "poll2", "quiz"]); // đã có mẫu trong quy tắc chung
+    const them = [...new Set(acts.flatMap((a) => (a.id === "nhom" ? ["groupwork", "expo"] : a.id === "ghep-sap" ? [] : [a.type])))].filter((t) => !co.has(t));
+    const kinds = (o.qkinds || []).map((k) => (A.QKINDS.find((x) => x[0] === k) || [k, k])[1]);
+    const pd = o.ppct;
+    const noiDung = [mot ? "" : arrT(w._pb).filter(Boolean).join("; "), o.content].filter(Boolean).join(" – ");
+    return K.prompt({
+      slides: true,
+      subject: o.subject,
+      subjectId: o.subjectId,
+      grade: o.grade,
+      book: o.book,
+      bai: o.bai,
+      tong: o.tiet.tong,
+      tiet: o.tiet,
+      motTiet: mot,
+      duration: o.duration,
+      groups: o.groups,
+      size: o.size,
+      ppct: pd ? (mot ? String(pd.so) : (pd.cacTiet || []).join(", ")) : "",
+      tuan: pd && pd.tuan ? String(pd.tuan) : "",
+      giaoVien: teacher.name || "",
+      noiDung,
+      extra: [w.yc, o.firstOfTopic ? `Đây là bài mở đầu "${o.firstOfTopic}".` : "", (o.videos || []).length ? `Video EduHistory có sẵn của bài (dùng khối {"kind":"video","edu":"mã"}): ${o.videos.map((v) => `${v.ma} – ${v.ten}`).join("; ")}.` : ""].filter(Boolean).join(" "),
+      hoatDong:
+        acts.map((a) => `- ${L360.phase(a.phase).name}: ${a.ask}${a.kinds && kinds.length ? ` gồm các dạng: ${kinds.join(", ")}` : ""}.`).join("\n") +
+        (them.length ? `\nMẫu dữ liệu của các hoạt động trên (đặt trong "tuongTac", không cần "id"):\n${A.catalog(them)}` : "")
+    });
+  }
+  const arrT = (pb) => (pb && pb.tiet ? pb.tiet.map((t, i) => (t.noiDung ? `tiết ${i + 1}: ${t.noiDung}` : "")) : []);
+  let kqPacks = null;
+  function nhanKetQua(o, w) {
+    const K = L360.Khbd;
+    const out = u.$("#out");
+    let r;
+    try {
+      r = L360.DocAI.read(u.$("#res").value);
+    } catch (e) {
+      out.innerHTML = `<p class="pill bad" style="white-space:normal">${u.esc(e.message || "Không đọc được.")} Hãy sao chép cả khối \`\`\`json … \`\`\`.</p>`;
+      return;
+    }
+    const loai = L360.DocAI.loai(r.value);
+    const nut = (id, t) => `<button class="btn sm primary" id="${id}">${icon("copy")} ${t}</button>`;
+    const catGiua = r.cut ? `<div class="card flat" style="border-color:var(--bad)"><b style="color:var(--bad)">Câu trả lời bị cắt giữa chừng</b><p class="small" style="margin:4px 0 8px">Gửi câu “viết tiếp” cho AI, rồi dán phần trả lời mới xuống dưới nội dung đang có trong ô và bấm dựng lại.</p>${nut("tiep", "Sao chép câu viết tiếp")}</div>` : "";
+    const ganTiep = () => u.$("#tiep") && (u.$("#tiep").onclick = async () => (await u.copy(L360.DocAI.vietTiep(r.tail))) && u.toast("Đã sao chép – dán tiếp vào cuộc trò chuyện với AI.", "ok"));
+    if (loai === "pack") {
+      const v = Pack.validate(r.value);
+      if (!v.errors.length && !r.cut) return startPack(r.value, o, true);
+      out.innerHTML = `${catGiua}${v.errors.length ? `<div class="card flat" style="border-color:var(--bad)"><b style="color:var(--bad)">${v.errors.length} lỗi cần sửa</b><ul class="small">${v.errors.map((e) => `<li>${u.esc(e)}</li>`).join("")}</ul><div class="row">${nut("fix", "Sao chép lời nhắc sửa lỗi")}<button class="btn sm" id="force">Vẫn mở để tự sửa</button></div></div>` : ""}`;
+      ganTiep();
+      if (u.$("#fix")) u.$("#fix").onclick = async () => (await u.copy(A.fixPrompt(v.errors, v.warnings))) && u.toast("Đã sao chép – dán tiếp vào cuộc trò chuyện với trợ lý AI.", "ok");
+      if (u.$("#force")) u.$("#force").onclick = () => startPack(r.value, o, true);
+      return;
+    }
+    if (loai !== "khbd") {
+      out.innerHTML = `${catGiua}<p class="pill bad" style="white-space:normal">Đọc được JSON nhưng không phải giáo án của Lesson 360°. Hãy dùng đúng lời nhắc ở bên trái.</p>`;
+      return ganTiep();
+    }
+    // Bị cắt: chưa dựng, chưa lưu gì – chờ phần viết tiếp (hoặc thầy cô chọn dùng tạm phần đã nhận).
+    if (r.cut && !o.dungTam) {
+      out.innerHTML = catGiua + `<button class="btn sm ghost" id="tam">Vẫn dựng từ phần đã nhận</button>`;
+      u.$("#tam").onclick = () => nhanKetQua(Object.assign({}, o, { dungTam: true }), w);
+      return ganTiep();
+    }
+    const v = K.validate(r.value);
+    const mot = w.pham === "tiet" && o.tiet.tong > 1;
+    let built;
+    try {
+      built = K.toPacks(r.value, { subjectId: o.subjectId, subject: o.subject, grade: o.grade, bai: { key: o.bai.key || "", so: o.bai.so || "", ten: o.bai.ten || "" }, chude: o.firstOfTopic || "", ppct: o.ppct ? (mot ? [o.ppct.so] : o.ppct.cacTiet || []) : [], tuan: o.ppct && o.ppct.tuan ? [o.ppct.tuan] : [] });
+    } catch (e) {
+      out.innerHTML = `${catGiua}<p class="pill bad" style="white-space:normal">Không dựng được: ${u.esc(e.message || e)}</p>`;
+      return ganTiep();
+    }
+    const t0 = Number(localStorage.getItem("l360:aiStart"));
+    built.packs = built.packs.map((p, i) => {
+      if (mot) p.tiet = { so: o.tiet.so, tong: o.tiet.tong };
+      if (o.ppct && o.ppct.nam) p.ppct = Object.assign({}, o.ppct, { khac: undefined, so: mot ? o.ppct.so : (o.ppct.cacTiet || [])[i] });
+      if (p.ppct) delete p.ppct.khac;
+      p.duration = o.duration;
+      p.design = Object.assign({}, o.design);
+      p.meta = Object.assign({}, p.meta, { madeWithAI: true, authorUid: teacher.uid, authorName: teacher.name || "" }, t0 ? { prepMinutes: Math.max(1, Math.round((Date.now() - t0) / 60000)) } : {});
+      return p;
+    });
+    kqPacks = built.packs;
+    const rp = K.report(built.k, built.packs);
+    const slides = L360.Pptx.plan(built.packs).slides.length;
+    const loi = v.errors.concat(rp.filter((x) => x.ok === false).map((x) => x.t));
+    out.innerHTML = `${catGiua}<div class="ml-kq"><div class="ml-h">${icon("check")}<div><b>${u.esc(built.k.tenBai || o.bai.ten)}</b><span>${built.packs.length} tiết · ${slides} trang chiếu · ${built.packs.reduce((a, p) => a + p.steps.length, 0)} hoạt động</span></div></div>
+      <div class="ml-n"><button class="btn primary" id="mlW">${icon("download")} Giáo án Word</button><button class="btn primary" id="mlP" disabled>${icon("slides")} PowerPoint</button></div>
+      <div class="ml-t">${built.packs.map((p, i) => `<button class="btn" data-mo="${i}">${icon("play")} Mở tiết ${p.tiet.so}${p.tiet.tong > 1 ? "/" + p.tiet.tong : ""}: sửa, dạy tương tác</button>`).join("")}</div>
+      <div class="small muted" id="mlS">Đang lưu vào “Tiết của tôi”…</div>
+      <div class="ga-rp">${rp.map((x) => `<div class="${x.ok ? "ok" : x.ok === false ? "bad" : "warn"}">${x.ok ? "✓" : x.ok === false ? "✕" : "!"} ${u.esc(x.t)}</div>`).join("")}${v.errors.map((e) => `<div class="bad">✕ ${u.esc(e)}</div>`).join("")}${L360.DocAI.daSua(r.fixes) ? `<div class="ok">✓ Đã tự sửa lỗi định dạng của AI: ${u.esc(L360.DocAI.daSua(r.fixes))}</div>` : ""}</div>
+      ${loi.length ? `<div class="row">${nut("fix", "Sao chép lời nhắc sửa lỗi")}</div>` : ""}</div>`;
+    ganTiep();
+    if (u.$("#fix")) u.$("#fix").onclick = async () => (await u.copy(K.fixPrompt(loi))) && u.toast("Đã sao chép – dán tiếp vào cuộc trò chuyện với AI.", "ok");
+    const packs = kqPacks;
+    const moRoi = new Set(); // tiết đã mở trong trình soạn: không ghi đè
+    const tt = (t) => u.$("#mlS") && kqPacks === packs && (u.$("#mlS").textContent = t);
+    const luu = (async () => {
+      for (const p of packs) {
+        const s = await Lib.drafts.save(p, teacher);
+        p.id = s.id;
+      }
+    })().catch((e) => tt("Chưa lưu được vào “Tiết của tôi”: " + (e.message || e)));
+    const anh = luu.then(async () => {
+      let tim = 0, thieu = 0;
+      for (const p of packs) {
+        const k = await L360.Images.autoFill(p, (i, n) => tt(`Đang kiểm tra và tìm ảnh minh hoạ, tiết ${p.tiet.so}: ${i}/${n}…`)).catch(() => null);
+        if (k) (tim += (k.verified || 0) + (k.found || 0)), (thieu += k.missing || 0);
+        if (!moRoi.has(p.id)) await Lib.drafts.save(p, teacher).catch(() => null);
+      }
+      tt(`Đã lưu vào “Tiết của tôi”. ${tim} ảnh minh hoạ${thieu ? `, còn ${thieu} chỗ chưa có ảnh (chọn ảnh trong trình soạn)` : ""}.`);
+      if (u.$("#mlP")) u.$("#mlP").disabled = false;
+    });
+    const ten = (loai2) => {
+      const p0 = packs[0];
+      const t = K.edocName({ lop: p0.grade, mon: p0.subjectId, monTen: p0.subject, tuan: o.ppct && o.ppct.tuan ? String(o.ppct.tuan) : "", tiet: packs.map((p) => p.meta && p.meta.ppct).filter(Boolean).join(", "), tenBai: o.bai.ten || built.k.tenBai, gv: built.k.giaoVien || teacher.name || "", v: 1 });
+      return loai2 === "ppt" ? t.replace(/_KHBD_/, "_BaiGiang_") + ".pptx" : t + ".docx";
+    };
+    const ban = async (b, f) => {
+      b.disabled = true;
+      try {
+        await f();
+      } catch (e) {
+        u.toast(e.message || String(e), "bad", 6000);
+      }
+      b.disabled = false;
+    };
+    u.$("#mlW").onclick = (e) => ban(e.currentTarget, () => K.download(built.k, ten("w")));
+    u.$("#mlP").onclick = (e) => ban(e.currentTarget, async () => (await anh, tt("Đang dựng PowerPoint…"), await L360.Pptx.download(packs, { fileName: ten("ppt") }), tt("Đã tải PowerPoint.")));
+    u.$$("[data-mo]", out).forEach((b) => (b.onclick = async () => {
+      const p = packs[Number(b.dataset.mo)];
+      await luu;
+      moRoi.add(p.id);
+      openPack(p, "soan");
+      // Ảnh tìm xong sau khi đã mở trình soạn: chỉ điền vào chỗ còn trống, không đụng phần thầy cô đang sửa.
+      anh.then(() => {
+        if (!cur || cur.id !== p.id) return;
+        const co = L360.Images.slots(p).map((x) => x.block).filter((x) => x.src);
+        let n = 0;
+        L360.Images.slots(cur).forEach(({ block }) => {
+          const m = !block.src || !block.verified ? co.find((x) => (x.query || x.caption) === (block.query || block.caption) && (x.caption || "") === (block.caption || "")) : null;
+          if (m && m.src !== block.src) Object.assign(block, { src: m.src, credit: m.credit, page: m.page, verified: m.verified, auto: m.auto }), n++;
+        });
+        if (n) changed(), tab === "soan" && drawSteps();
+      });
+    }));
+    localStorage.removeItem("l360:aiStart");
   }
   async function startPack(raw, o, ai) {
     const p = Object.assign({}, raw);
@@ -712,6 +856,16 @@
     stats: [(b) => (b.items || []).map((x) => [x.value, x.label].join(" | ")).join("\n"), (t, b) => (b.items = rows(t).map((r) => ({ value: r[0], label: r[1] || "" }))), "Số liệu | Ý nghĩa (chỉ số liệu có trong SGK)"],
     keyterms: [(b) => (b.items || []).map((x) => [x.term, x.def].join(" | ")).join("\n"), (t, b) => (b.items = rows(t).map((r) => ({ term: r[0], def: r[1] || "" }))), "Thuật ngữ | Giải thích"],
     list: [(b) => (b.items || []).map((x) => (typeof x === "string" ? x : x.text)).join("\n"), (t, b) => (b.items = lines(t)), "Mỗi dòng một ý"],
+    formula: [(b) => [].concat(b.tex || b.text || []).join("\n"), (t, b) => (b.tex = lines(t)), "Mỗi dòng một công thức (kiểu LaTeX): \\frac{a}{b}, x^2, \\sqrt{x}, \\ce{2H2 + O2 -> 2H2O}"],
+    steps: [(b) => (b.items || []).map((x) => L360.blocks.str(x)).join("\n"), (t, b) => (b.items = lines(t)), "Mỗi dòng một bước giải; công thức đặt trong $…$"],
+    chart: [
+      (b) => { const c = L360.blocks.CHART(b); return [["Nhãn"].concat(c.series.map((x) => x.name)).join(" | ")].concat(c.labels.map((l, i) => [l].concat(c.series.map((x) => x.values[i])).join(" | "))).join("\n"); },
+      (t, b) => { const r = rows(t); const h = r[0] || []; b.labels = r.slice(1).map((x) => x[0]); b.series = h.slice(1).map((n, k) => ({ name: n, values: r.slice(1).map((x) => L360.blocks.num(x[k + 1])) })); },
+      "Dòng đầu: Nhãn | tên cột 1 | tên cột 2; mỗi dòng sau: năm/đối tượng | số | số"
+    ],
+    dialogue: [(b) => (b.lines || []).map((x) => `${x.who || ""}: ${x.text || ""}`).join("\n"), (t, b) => (b.lines = lines(t).map((l) => ({ who: l.split(":")[0].trim(), text: l.split(":").slice(1).join(":").trim() }))), "Người nói: lời thoại"],
+    vocab: [(b) => (b.items || []).map((x) => [x.word, x.ipa, x.pos, x.mean, x.ex].map((y) => y || "").join(" | ")).join("\n"), (t, b) => (b.items = rows(t).map((r) => ({ word: r[0], ipa: r[1] || "", pos: r[2] || "", mean: r[3] || "", ex: r[4] || "" }))), "Từ | phiên âm | loại từ | nghĩa | ví dụ"],
+    experiment: [(b) => `${(b.tools || []).map(L360.blocks.str).join("; ")}\n${(b.steps || []).map(L360.blocks.str).join("\n")}`, (t, b) => { const l = String(t || "").split("\n"); b.tools = (l[0] || "").split(";").map((x) => x.trim()).filter(Boolean); b.steps = lines(l.slice(1).join("\n")); }, "Dòng đầu: dụng cụ; hoá chất (cách nhau dấu ;) – các dòng sau: mỗi dòng một bước"],
     map: [(b) => (b.pins || []).map((x) => [x.x, x.y, x.label].join(" | ")).join("\n"), (t, b) => (b.pins = rows(t).map((r) => ({ x: Number(r[0]) || 0, y: Number(r[1]) || 0, label: r[2] || "" }))), "Ghim: x% | y% | tên địa danh"]
   };
   // Khối dạng hàng: hiện thành các ô nhập, không phải gõ dấu "|".
@@ -806,7 +960,11 @@
       const vids = cur.bai && cur.bai.key && C.lesson(cur.bai.key) ? C.eduVideos(C.lesson(cur.bai.key)) : [];
       body = `${vids.length ? `<label class="field">Video EduHistory của bài<select data-si="${i}" data-bp="${path}.edu"><option value="">–</option>${vids.map((v) => `<option value="${v.ma}" ${b.edu === v.ma ? "selected" : ""}>${u.esc(v.ma + " – " + v.ten)}</option>`).join("")}</select></label>` : ""}${f("edu", "Mã video EduHistory")}${f("url", "Hoặc đường dẫn YouTube/mp4")}${f("caption", "Tiêu đề")}`;
     } else if (COLS[k] || k === "compare") body = `${k === "mindmap" ? f("center", "Ở giữa sơ đồ") : ""}${gridEd(b, path, i)}`;
-    else if (LINES[k]) body = `${k === "mindmap" || k === "cycle" ? f("center", "Ở giữa") : ""}<label class="field">${LINES[k][2]}<textarea data-si="${i}" data-bl="${path}" data-lk="${k}" rows="4">${u.esc(LINES[k][0](b))}</textarea></label>`;
+    else if (LINES[k]) body = `${k === "mindmap" || k === "cycle" ? f("center", "Ở giữa") : ""}<label class="field">${LINES[k][2]}<textarea data-si="${i}" data-bl="${path}" data-lk="${k}" rows="4">${u.esc(LINES[k][0](b))}</textarea></label>${
+        k === "formula" ? f("note", "Chú thích (điều kiện, đơn vị…)") : k === "steps" ? f("de", "Đề bài", true, 2) + f("kq", "Kết luận / đáp số") : k === "chart" ? `<label class="field">Loại biểu đồ<select data-si="${i}" data-bp="${path}.type">${[["bar", "Cột"], ["line", "Đường"], ["pie", "Tròn"]].map(([v, l]) => `<option value="${v}" ${b.type === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>${f("unit", "Đơn vị")}${f("source", "Nguồn số liệu")}` : k === "experiment" ? f("observe", "Quan sát, trả lời", true, 2) + f("safety", "Lưu ý an toàn", true, 2) : ""
+      }`;
+    else if (k === "passage") body = f("text", "Ngữ liệu", true, 6) + f("source", "Nguồn");
+    else if (k === "code") body = f("lang", "Ngôn ngữ (Python, C++…)") + f("text", "Mã lệnh", true, 6) + f("out", "Kết quả chạy", true, 2);
     else if (k === "quote") body = f("text", "Tư liệu", true) + f("source", "Nguồn");
     else if (k === "text") body = f("md", "Nội dung (dòng bắt đầu bằng - là gạch đầu dòng; **đậm**)", true, 4);
     else if (k === "chude") body = `<div class="grid g2">${f("so", "Số chủ đề (ví dụ: Chủ đề 2)")}${f("ten", "Tên chủ đề")}</div>${f("mota", "Câu dẫn ngắn")}`;

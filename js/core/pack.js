@@ -300,13 +300,7 @@
     },
     // Đọc chuỗi JSON (chấp nhận cả khối ```json ... ``` do trợ lý AI trả về).
     parse(text) {
-      let s = String(text || "").trim();
-      const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
-      if (fence) s = fence[1].trim();
-      const a = s.indexOf("{");
-      const b = s.lastIndexOf("}");
-      if (a > 0 || (b >= 0 && b < s.length - 1)) s = s.slice(a, b + 1);
-      const o = JSON.parse(s);
+      const o = L360.DocAI.read(text).value;
       // Gói tiết học do AI soạn: rải đều đáp án đúng A/B/C/D.
       if (o && Array.isArray(o.steps)) L360.balanceMcq(L360.packQuestions(o), `${o.title || ""}|${(o.tiet && o.tiet.so) || 1}`);
       return o;

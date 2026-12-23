@@ -1,0 +1,18 @@
+global.window={L360:{}};require(__dirname+'/../../js/core/docai.js');const D=window.L360.DocAI;
+const T=(n,s,f)=>{try{const r=D.read(s);console.log(f(r.value,r)?'OK ':'SAI',n,JSON.stringify(r.fixes),f(r.value,r)?'':JSON.stringify(r.value).slice(0,300))}catch(e){console.log('LỖI',n,e.message)}};
+T('sạch','```json\n{"schema":"l360-khbd/1","tiet":[{"a":1}]}\n```',v=>v.tiet[0].a===1);
+T('\\frac đơn','{"steps":[{"q":"Tính $\\frac{1}{2}+\\times \\neq \\beta \\Delta$ nhé"}]}',v=>v.steps[0].q==='Tính $\\frac{1}{2}+\\times \\neq \\beta \\Delta$ nhé');
+T('\\\\frac đúng','{"steps":[{"q":"$\\\\frac{1}{2}$ và\\nxuống"}]}',v=>v.steps[0].q==='$\\frac{1}{2}$ và\nxuống');
+T('hệ pt','{"steps":[{"q":"$\\\\begin{cases}x=1\\\\\\\\y=2\\\\end{cases}$"}]}',v=>v.steps[0].q==='$\\begin{cases}x=1\\\\y=2\\end{cases}$');
+T('ngoặc kép trong câu','{"steps":[{"q":"Ai Cập là "tặng phẩm" của sông Nin, "đúng" không?","answer":1}]}',v=>v.steps[0].answer===1&&/“tặng phẩm”/.test(v.steps[0].q));
+T('ngoặc kép rồi phẩy','{"steps":[{"q":"nói "xin chào", rồi đi","a":["x","y "z"","t"]}]}',v=>v.steps[0].a.length===3&&/rồi đi/.test(v.steps[0].q));
+T('phẩy thừa','{"steps":[{"a":1,},],}',v=>v.steps[0].a===1);
+T('phẩy thiếu','{"steps":[{"a":"x"\n"b":"y"}\n{"a":"k"}]}',v=>v.steps[0].b==='y'&&v.steps.length===2);
+T('xuống dòng','{"steps":[{"a":"dòng 1\ndòng 2"}]}',v=>v.steps[0].a==='dòng 1\ndòng 2');
+T('ngoặc cong','{“steps”:[{“a”:“x”,“b”:2}]}',v=>v.steps[0].a==='x'&&v.steps[0].b===2);
+T('cắt','```json\n{"steps":[{"a":"x","b":[1,2,3],"c":"đang viết dở',(v,r)=>r.cut&&v.steps[0].b.length===3);
+T('nối','```json\n{"steps":[{"a":"x","b":[1,2,3],"c":"đang viết dở\n```\nViết tiếp:\n```json\nđang viết dở dang"},{"a":"z"}]}\n```',(v,r)=>!r.cut&&v.steps.length===2&&/dở dang/.test(v.steps[0].c));
+T('hai khối','```json\n{"steps":[1]}\n```\n```json\n{"schema":"l360-khbd/1","tiet":[{}]}\n```',(v,r)=>D.loai(v)==='khbd'&&r.all.length===2);
+T('chữ quanh','Đây ạ: {"steps":[{"a":1}]} Chúc thầy vui!',v=>v.steps[0].a===1);
+T('url','{"steps":[{"u":"https://a.b/c//d","n":null,"t":true}]}',v=>v.steps[0].u==='https://a.b/c//d'&&v.steps[0].t===true);
+T('python code','{"steps":[{"kind":"code","text":"for i in range(3):\\n    print(\\"a\\", i)\\n","out":"a 0"}]}',v=>v.steps[0].text.includes('print("a", i)\n')&&v.steps[0].out==='a 0');

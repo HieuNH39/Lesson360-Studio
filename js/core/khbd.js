@@ -188,6 +188,11 @@
       .replace(/\s*[–-]\s*\d+(?:\s*[-–]\s*\d+)?\s*phút\s*$/i, "");
   function runs(s, base) {
     base = base || {};
+    // Công thức $…$ → một đoạn riêng (Word: công thức gốc của Office; xem trước: MathML).
+    if (L360.Math && L360.Math.has(String(s == null ? "" : s))) {
+      const segs = L360.Math.split(s);
+      if (segs.some((x) => x.tex != null)) return segs.flatMap((x) => (x.tex != null ? [Object.assign({}, base, { text: L360.Math.text(x.tex) || " ", tex: x.tex })] : x.s ? runs(x.s, base) : []));
+    }
     const out = [];
     noMeta(s)
       .split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/)
@@ -361,7 +366,7 @@
   /* ---------- Xem trước HTML ---------- */
   const esc = u.esc;
   const runHtml = (r) => {
-    let s = esc(r.text).replace(/\n/g, "<br>");
+    let s = r.tex != null && L360.Math ? L360.Math.mathml(r.tex) : esc(r.text).replace(/\n/g, "<br>");
     const st = [];
     if (r.color) st.push(`color:#${r.color}`);
     if (r.size) st.push(`font-size:${r.size / 2}pt`);
@@ -415,6 +420,7 @@
     await u.loadScript("js/vendor/docx.umd.js");
     const D = window.docx;
     const { k, model } = build(raw);
+    const maths = [];
     const run = (r, base) =>
       new D.TextRun({
         text: r.text,
@@ -426,7 +432,7 @@
     const runsOf = (rs, base) => {
       const out = [];
       rs.forEach((r) =>
-        String(r.text)
+        (r.tex != null && L360.Math ? `\uE010${maths.push(r.tex) - 1}\uE011` : String(r.text))
           .split("\n")
           .forEach((line, i) => {
             if (i) out.push(new D.TextRun({ text: "", break: 1 }));
@@ -573,11 +579,11 @@
         }
       ]
     });
-    return tidyDocx(await D.Packer.toBlob(doc));
+    return tidyDocx(await D.Packer.toBlob(doc), maths);
   }
   // Làm sạch gói .docx: bỏ mục thư mục trong zip, nối bảng phông (fontTable) vào quan hệ tài liệu
   // để Word, Google Docs và Edoc mở không cảnh báo.
-  async function tidyDocx(blob) {
+  async function tidyDocx(blob, maths) {
     try {
       await u.loadScript("js/vendor/jszip.min.js");
       const zip = await window.JSZip.loadAsync(blob);
@@ -589,6 +595,13 @@
           rels = rels.replace("</Relationships>", '<Relationship Id="rIdL360Font" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/></Relationships>');
           zip.file(rp, rels);
         }
+      }
+      if (maths && maths.length) {
+        const dp = "word/document.xml";
+        let x = await zip.file(dp).async("string");
+        x = x.replace(/<w:r>(?:(?!<\/w:r>)[\s\S])*?\uE010(\d+)\uE011(?:(?!<\/w:r>)[\s\S])*?<\/w:r>/g, (m, i) => `<m:oMath>${L360.Math.omml(maths[Number(i)])}</m:oMath>`);
+        if (!/xmlns:m=/.test(x)) x = x.replace(/<w:document /, '<w:document xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" ');
+        zip.file(dp, x);
       }
       return await zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", compression: "DEFLATE" });
     } catch (e) {
@@ -611,7 +624,9 @@
   function edocName(o) {
     const lop = Number(o.lop) || 0;
     const cap = lop && lop <= 9 ? "THCS" : "THPT";
-    const to = squash(o.to || (L360.cfg && L360.cfg.toMa) || "XaHoi");
+    // Mã tổ theo môn (môn ngoài khối xã hội không mang mã tổ Khoa học xã hội).
+    const TO = { toan: "TuNhien", khtn: "TuNhien", "vat-li": "TuNhien", "hoa-hoc": "TuNhien", "sinh-hoc": "TuNhien", "tin-hoc": "TuNhien", "cong-nghe": "TuNhien", "tieng-anh": "NgoaiNgu" };
+    const to = squash(o.to || TO[o.mon] || (L360.cfg && L360.cfg.toMa) || "XaHoi");
     const mon = o.cd ? MON_CD[o.mon] || "Tuchon" + squash(o.monTen || "") : MON_MA[o.mon] || squash(o.monTen || o.mon || "").toUpperCase().slice(0, 6);
     const tu = nums(o.tuan);
     const ti = nums(o.tiet);
@@ -973,6 +988,11 @@
       )
       .join("\n");
     const cfg = L360.cfg || {};
+    const Mon = L360.Mon;
+    // Trang chiếu mẫu của môn; trang đầu có lời giảng để AI viết đủ.
+    const tr = o.slides && Mon && Mon.trang(subjId) ? Mon.trang(subjId).map((x) => ({ tieuDe: x.tieuDe, loiGiang: "Lời giảng, câu hỏi dẫn dắt, đáp án ngắn (2–4 câu).", blocks: x.blocks })) : null;
+    const tenMon = o.subject || p0.subject || (L360.Curr ? L360.Curr.subjectName(subjId, grade) : "");
+    const mot = o.tiet && o.tiet.so && o.motTiet ? Number(o.tiet.so) : 0;
     const ex = {
       schema: "l360-khbd/1",
       truong: String(cfg.school || "").replace(/^Trường\s*/i, ""),
@@ -1005,7 +1025,7 @@
               buoc: [["GV …"], ["HS …"], ["GV mời …"], ["GV nhận xét, dẫn vào bài: …"]],
               ...(o.slides
                 ? {
-                    trinhChieu: [{ tieuDe: "Khởi động", blocks: [{ kind: "image", commons: "File:Tên tệp.jpg", src: "https://upload.wikimedia.org/…", caption: "Tên ảnh ngắn", query: "từ khoá tìm ảnh" }, { kind: "question", text: "Câu hỏi khởi động cho HS" }] }],
+                    trinhChieu: [{ tieuDe: "Tiêu đề gợi tò mò, đúng nội dung", loiGiang: "Lời dẫn của GV cho trang này (2–4 câu, văn nói tự nhiên) và câu hỏi dẫn dắt.", blocks: [{ kind: "image", commons: "File:Tên tệp.jpg", src: "https://upload.wikimedia.org/…", caption: "Tên ảnh ngắn", query: "từ khoá tìm ảnh tiếng Anh" }, { kind: "question", text: "Câu hỏi khởi động cho HS" }] }],
                     cauHoi: [{ kind: "mcq", q: "…", options: ["…", "…", "…", "…"], answer: 0, explain: "…" }]
                   }
                 : {})
@@ -1024,10 +1044,10 @@
                       { ten: "Nhiệm vụ 1. …", phut: "8", buoc: [["…"], ["…"], ["…"], ["…"]], nls: [{ ma: `1.1.${lv}a`, nd: "HS …" }], ai: [] },
                       o.slides
                         ? {
-                            trinhChieu: [
-                              { tieuDe: "Nhiệm vụ 1", blocks: [{ kind: "text", md: "**Đọc mục 1 SGK trang …, trả lời:**\n- Câu hỏi 1 …\n- Câu hỏi 2 …" }, { kind: "image", commons: "File:….jpg", caption: "Tên ảnh", query: "…" }] },
+                            trinhChieu: (tr || []).concat(tr ? [] : [
+                              { tieuDe: "Tên nội dung", loiGiang: "…", blocks: [{ kind: "text", md: "**Đọc mục 1 SGK trang …, trả lời:**\n- Câu hỏi 1 …\n- Câu hỏi 2 …" }, { kind: "image", commons: "File:….jpg", caption: "Tên ảnh", query: "…" }] },
                               { tieuDe: "…", blocks: [{ kind: "mindmap", center: "…", branches: [{ label: "…", items: ["…"] }] }] }
-                            ]
+                            ])
                           }
                         : {}
                     )
@@ -1041,61 +1061,71 @@
       ],
       phuLuc: [{ ten: "Phụ lục 1. Phiếu học tập số 1", moTa: "…", bang: { cot: ["…", "…"], dong: [["…", ""]] }, dapAn: { cot: ["…", "…"], dong: [["…", "…"]] } }]
     };
-    return `Bạn là chuyên gia soạn Kế hoạch bài dạy (KHBD) cho giáo viên THCS/THPT Việt Nam.
+    return `Bạn là giáo viên giỏi môn ${tenMon || "học"} và chuyên gia thiết kế bài giảng ở trường phổ thông Việt Nam.
 
 NHIỆM VỤ
-Soạn KHBD hoàn chỉnh theo Phụ lục IV – Công văn 5512/BGDĐT-GDTrH cho bài dưới đây, tích hợp Năng lực số theo Thông tư 02/2025/TT-BGDĐT (hướng dẫn tại CV 3456/BGDĐT-GDPT) và Năng lực trí tuệ nhân tạo theo Quyết định 2422/QĐ-BGDĐT. Kết quả là MỘT khối JSON "l360-khbd/1"; ứng dụng Lesson 360° Studio sẽ dựng thành tệp Word đúng mẫu của trường.
+Soạn trọn vẹn ${mot ? `TIẾT ${mot} của` : ""} bài dưới đây trong MỘT khối JSON "l360-khbd/1". ${
+      o.slides
+        ? `Từ MỘT câu trả lời này, ứng dụng Lesson 360° Studio tự dựng ra cùng lúc: (1) giáo án Word theo Phụ lục IV – Công văn 5512; (2) bài giảng PowerPoint có hiệu ứng, dạy được khi không có mạng; (3) tiết học tương tác trên máy học sinh. Vì vậy mỗi hoạt động phải có ĐỦ hai phần: phần giáo án (mucTieu, noiDung, sanPham, buoc…) viết kĩ cho giáo viên, và phần trình chiếu (trinhChieu, cauHoi, tuongTac) viết ngắn cho học sinh. Hai phần phải khớp nhau từng hoạt động.`
+        : "Ứng dụng Lesson 360° Studio sẽ dựng thành tệp Word đúng mẫu của trường (Phụ lục IV – Công văn 5512)."
+    }
 
 THÔNG TIN BÀI
-- Môn: ${o.subject || p0.subject || "(theo SGK)"}; lớp ${grade}; ${o.book ? "sách: " + o.book + "; " : ""}bài: ${b.so ? (/^(CĐ|Chủ đề)/.test(b.so) ? b.so : "Bài " + b.so) + ". " : ""}${b.ten || p0.title || ""}${b.trang ? ` (SGK trang ${b.trang})` : ""}.
-- Số tiết (theo Phụ lục 1 – Kế hoạch dạy học môn của tổ): ${o.tong || Math.max(packs.length, (p0.tiet || {}).tong || 1)}${o.ppct ? `; tiết theo PPCT: ${o.ppct}` : ""}${o.tuan ? `; tuần: ${o.tuan}` : ""}.
-- Giáo viên: ${o.giaoVien || "(để trống)"}; ${cfg.school || ""}, ${cfg.unit || ""}.
-- Học sinh học trên laptop/iPad với Lesson 360° Studio (không dùng điện thoại); GV điều khiển, màn chiếu hiện kết quả cả lớp.
+- Môn: ${tenMon || "(theo SGK)"}; lớp ${grade}; ${o.book ? "sách: " + o.book + "; " : ""}bài: ${b.so ? (/^(CĐ|Chủ đề)/.test(b.so) ? b.so : "Bài " + b.so) + ". " : ""}${b.ten || p0.title || ""}${b.trang ? ` (SGK trang ${b.trang})` : ""}.
+- Số tiết (theo Phụ lục 1 – Kế hoạch dạy học môn của tổ): ${o.tong || Math.max(packs.length, (p0.tiet || {}).tong || 1)}${o.ppct ? `; tiết theo PPCT: ${o.ppct}` : ""}${o.tuan ? `; tuần: ${o.tuan}` : ""}. Mỗi tiết ${o.duration || 45} phút.
+${mot ? `- CHỈ soạn tiết ${mot}/${o.tong}: mảng "tiet" có đúng 1 phần tử. ${mot === 1 ? "Tiết này có Mở đầu và Hình thành kiến thức; Luyện tập, Vận dụng để ở tiết cuối." : mot === Number(o.tong) ? "Tiết này KHÔNG có Mở đầu (đã ở tiết 1); có Hình thành kiến thức còn lại, Luyện tập, Vận dụng." : "Tiết này chỉ có Hình thành kiến thức."}\n` : ""}${o.noiDung ? `- Nội dung từng tiết theo Phụ lục 1/yêu cầu của GV: ${o.noiDung}.\n` : ""}- Giáo viên: ${o.giaoVien || "(để trống)"}; ${cfg.school || ""}, ${cfg.unit || ""}.
+- Lớp khoảng ${o.size || 35} học sinh, ${o.groups || 4} nhóm, trình độ không đều; học trên laptop/iPad với Lesson 360° Studio (không dùng điện thoại); GV điều khiển, màn chiếu hiện kết quả cả lớp.
 
-${
-  acts
-    ? `TIẾN TRÌNH ĐÃ THIẾT KẾ TRÊN LESSON 360° (giữ đúng thứ tự, tên và thời lượng; mỗi hoạt động dưới đây là một "Nhiệm vụ")\n${acts}\n`
-    : "TIẾN TRÌNH: tự thiết kế theo đúng quy tắc dưới đây.\n"
-}
-QUY TẮC
-1. Cấu trúc đúng CV 5512: I. Mục tiêu (kiến thức; năng lực chung; ${dac.ten.toLowerCase()}${dac.items.length ? " (" + dac.items.join(", ") + ")" : ""}; năng lực số; năng lực AI; phẩm chất) – II. Thiết bị dạy học và học liệu – III. Tiến trình dạy học – IV. Phụ lục.
-2. Mỗi bài CHỈ có 1 hoạt động Mở đầu (khởi động, ở tiết đầu), 1 hoạt động Luyện tập và 1 hoạt động Vận dụng (ở tiết cuối; vận dụng có thể giao về nhà). Hình thành kiến thức chia mục 2.1, 2.2… Tối đa 1 nhiệm vụ nhóm cho cả bài.
-3. Mỗi hoạt động có a) Mục tiêu, b) Nội dung, c) Sản phẩm, d) Tổ chức thực hiện; mỗi nhiệm vụ đủ 4 bước: Chuyển giao – Thực hiện – Báo cáo, thảo luận – Kết luận, nhận định. KHÔNG ghi số slide, số phút trong nội dung giáo án (trường "phut" chỉ để ứng dụng đặt đồng hồ trên trang chiếu).
-4. Cuối mỗi mục hình thành kiến thức có "chot" (Chốt kiến thức – ghi bài) dạng bảng 2 cột: cột trái là ý, cột phải là nội dung HS ghi vở; "tieuDe" là tên mục.
-5. Năng lực số: XÁC ĐỊNH TỪ CHÍNH CÁC HOẠT ĐỘNG CỦA GIÁO ÁN NÀY (nội dung năng lực số ghi trong Phụ lục 1 của tổ chỉ để tham khảo, không chép lại). Chọn 3–5 năng lực thành phần thật sự có trong bài, mức ${LEVEL_NAME[lv]} (mã dạng "1.1.${lv}a" = năng lực thành phần + mức + chữ cái yêu cầu cần đạt). Mỗi mã khai báo ở mục tiêu phải có ít nhất một "Biểu hiện năng lực số" (trường "nls") ở nhiệm vụ cụ thể. Danh mục năng lực thành phần:
+${Mon ? Mon.prompt(subjId, grade, tenMon) + "\n\n" : ""}${
+      acts
+        ? `TIẾN TRÌNH ĐÃ THIẾT KẾ TRÊN LESSON 360° (giữ đúng thứ tự, tên và thời lượng; mỗi hoạt động dưới đây là một "Nhiệm vụ")\n${acts}\n`
+        : `TIẾN TRÌNH: tự thiết kế theo đặc thù môn và quy tắc dưới đây.${o.hoatDong ? `\nHoạt động giáo viên đã chọn (phải có đủ, đặt đúng pha):\n${o.hoatDong}` : ""}\n`
+    }
+QUY TẮC GIÁO ÁN (WORD)
+1. Cấu trúc đúng CV 5512: I. Mục tiêu (kiến thức; năng lực chung; ${dac.ten.toLowerCase()}${dac.items.length ? " (" + dac.items.join(", ") + ")" : ""}; năng lực số; năng lực AI; phẩm chất) – II. Thiết bị dạy học và học liệu – III. Tiến trình dạy học – IV. Phụ lục. Mục tiêu viết bằng động từ đo được, bám yêu cầu cần đạt của Chương trình GDPT 2018.
+2. Mỗi bài CHỈ có 1 hoạt động Mở đầu (khởi động, ở tiết đầu), 1 hoạt động Luyện tập và 1 hoạt động Vận dụng (ở tiết cuối; vận dụng có thể giao về nhà). Hình thành kiến thức chia mục 2.1, 2.2… Tối đa 1 nhiệm vụ nhóm cho cả bài; còn lại là hoạt động cá nhân, cặp đôi, trò chơi, tương tác.
+3. Mỗi hoạt động có a) Mục tiêu, b) Nội dung, c) Sản phẩm (nêu ĐÁP ÁN/sản phẩm dự kiến cụ thể, không ghi chung chung), d) Tổ chức thực hiện; mỗi nhiệm vụ đủ 4 bước: Chuyển giao – Thực hiện (GV quan sát, gỡ khó cho HS yếu, mở rộng cho HS khá) – Báo cáo, thảo luận – Kết luận, nhận định. Bước 4 viết KĨ: lời giảng giải, phân tích, mở rộng 4–8 câu, đủ để GV dùng dạy ngay. KHÔNG ghi số slide, số phút trong nội dung giáo án (trường "phut" chỉ để đặt đồng hồ trên trang chiếu).
+4. Cuối mỗi mục hình thành kiến thức có "chot" (Chốt kiến thức – ghi bài) dạng bảng 2 cột: cột trái là ý, cột phải là nội dung HS ghi vở (ngắn, tối đa 4 dòng, mỗi dòng ≤ 25 chữ); "tieuDe" là tên mục.
+5. Năng lực số (TT 02/2025/TT-BGDĐT, CV 3456/BGDĐT-GDPT): XÁC ĐỊNH TỪ CHÍNH CÁC HOẠT ĐỘNG CỦA GIÁO ÁN NÀY. Chọn 3–5 năng lực thành phần thật sự có trong bài, mức ${LEVEL_NAME[lv]} (mã dạng "1.1.${lv}a" = năng lực thành phần + mức + chữ cái yêu cầu cần đạt). Mỗi mã khai báo ở mục tiêu phải có ít nhất một biểu hiện (trường "nls") ở nhiệm vụ cụ thể. Danh mục năng lực thành phần:
 ${nlsCatalog()}
-6. Năng lực AI (QĐ 2422/QĐ-BGDĐT) – bốn miền: NLa Tư duy lấy con người làm trung tâm; NLb Đạo đức AI; NLc Các kĩ thuật và ứng dụng AI; NLd Thiết kế hệ thống AI. Giáo án luôn có mục năng lực AI, xác định từ hoạt động thật của tiết: tối thiểu NLb (HS tự học, không dùng AI làm hộ trong chế độ tự học; khi dùng AI ngoài giờ phải kiểm chứng với SGK, ghi nguồn) và NLa; nếu bài có hoạt động dùng/đánh giá sản phẩm AI thì thêm NLc. "code" là mã yêu cầu cần đạt theo QĐ 2422; nếu không chắc chắn mã, ghi "[GV điền mã]" – KHÔNG bịa mã.
-6b. Thiết bị dạy học và học liệu: liệt kê theo đúng giáo án này (máy chiếu, laptop/iPad HS, phiếu học tập số…, hình ảnh/video/trò chơi web cụ thể đã dùng, trang SGK), không chép từ Phụ lục 1.
-6c. Hướng dẫn về nhà: MỖI tiết có trường "veNha": { "tasks": [nhiệm vụ về nhà cụ thể, đo được], "prepare": "chuẩn bị cho tiết sau: nội dung cần đọc trước trong SGK (ghi trang), câu hỏi định hướng, sản phẩm cần mang" }. Nếu có phiếu học tập sau giờ học thì nêu tên phiếu trong tasks.
-6d. Phiếu học tập: mỗi phiếu dùng trong giờ, trước giờ hoặc sau giờ học đều thiết kế đầy đủ trong "phuLuc" (tên phiếu, thời điểm dùng, yêu cầu, bảng trống để HS điền, đáp án/gợi ý, tiêu chí đánh giá nếu có).
-7. Nội dung chính xác theo SGK; KHÔNG bịa số liệu, năm tháng, tên riêng, trích dẫn, đường link – chỗ chưa chắc ghi "[GV kiểm tra]". Nội dung khách quan, đúng chủ trương của Đảng, pháp luật Nhà nước và Chương trình GDPT 2018.
-8. Văn phong giáo án: câu ngắn, bắt đầu bằng chủ thể "GV …", "HS …"; có thể dùng **đậm** cho từ khoá. Phụ lục gồm phiếu học tập (bảng trống) kèm đáp án, tiêu chí đánh giá sản phẩm, câu hỏi trò chơi.
-9. Tiếng Việt chuẩn, chính tả theo SGK hiện hành.
-
+6. Năng lực AI (QĐ 2422/QĐ-BGDĐT) – bốn miền: NLa Tư duy lấy con người làm trung tâm; NLb Đạo đức AI; NLc Các kĩ thuật và ứng dụng AI; NLd Thiết kế hệ thống AI. Xác định từ hoạt động thật của tiết: tối thiểu NLb (khi dùng AI ngoài giờ phải kiểm chứng với SGK, ghi nguồn; không nhờ AI làm hộ) và NLa; có hoạt động dùng/đánh giá sản phẩm AI thì thêm NLc. "code" là mã yêu cầu cần đạt; không chắc thì ghi "[GV điền mã]" – KHÔNG bịa mã.
+7. Thiết bị và học liệu liệt kê đúng những gì giáo án dùng (tên ảnh, video, trò chơi, phiếu, trang SGK). MỖI tiết có "veNha": { "tasks": [nhiệm vụ cụ thể, đo được], "prepare": "đọc trước mục nào, trang nào; câu hỏi định hướng" }. Mỗi phiếu học tập thiết kế đầy đủ trong "phuLuc" (yêu cầu, bảng trống, đáp án/tiêu chí).
+8. Nội dung chính xác theo SGK; KHÔNG bịa số liệu, năm tháng, tên riêng, trích dẫn, đường link – chỗ chưa chắc ghi "[GV kiểm tra]". Khách quan, đúng chủ trương của Đảng, pháp luật Nhà nước. Tên tỉnh, xã theo đơn vị hành chính từ 01/7/2025. Trong bài gọi sách là "SGK ${tenMon || "môn học"} ${grade}", không nhắc tới AI đã soạn bài.
+9. Văn phong giáo án tự nhiên, câu ngắn, bắt đầu bằng "GV …", "HS …"; **đậm** cho từ khoá; chính tả theo SGK hiện hành.
+${o.slides ? slideRules(subjId, grade) : ""}${o.extra ? "\nYÊU CẦU THÊM CỦA GIÁO VIÊN (ưu tiên cao nhất): " + o.extra + "\n" : ""}
 ĐỊNH DẠNG TRẢ LỜI
-Trả về DUY NHẤT một khối \`\`\`json … \`\`\` hợp lệ theo khung sau (giữ đúng tên trường; "buoc" là mảng 4 phần tử, mỗi phần tử là mảng các ý; nhiệm vụ đặt trong "nhiemVu" hoặc trong "muc"[i]."nhiemVu"):
+Trả về DUY NHẤT một khối \`\`\`json … \`\`\` hợp lệ theo khung sau: giữ đúng tên trường; "buoc" là mảng 4 phần tử, mỗi phần tử là mảng các ý; nhiệm vụ đặt trong "nhiemVu" hoặc trong "muc"[i]."nhiemVu"; trường không dùng thì bỏ. Trong chuỗi dùng “ ” thay cho dấu ngoặc kép thẳng. Viết gọn, không giải thích ngoài khối JSON. Nếu câu trả lời dài quá giới hạn, cứ viết tới đâu dừng tới đó, tôi sẽ nhắn “viết tiếp”.
 \`\`\`json
 ${JSON.stringify(ex, null, 1)}
 \`\`\`
-${o.slides ? slideRules() : ""}${o.extra ? "\nYÊU CẦU THÊM CỦA GIÁO VIÊN: " + o.extra + "\n" : ""}
+
 ${
   o.source
     ? `GIÁO ÁN CÓ SẴN CỦA GIÁO VIÊN – chuyển ĐÚNG nội dung dưới đây sang khung JSON (giữ nguyên các hoạt động, câu hỏi, nội dung ghi bài; chỉ bổ sung phần còn thiếu theo quy tắc, ví dụ năng lực số, năng lực AI, hướng dẫn về nhà, phiếu học tập${o.slides ? ", trang chiếu" : ""}):\n"""\n${o.source}\n"""\n`
-    : "TÀI LIỆU: nếu có, tôi đính kèm giáo án cũ/SGK hoặc dán nội dung bên dưới. Nếu không có tài liệu nào kèm theo: soạn NGAY theo SGK và Chương trình GDPT 2018, không hỏi lại, không đề nghị đính kèm tệp; chỗ chưa chắc ghi \"[GV kiểm tra]\".\n"
-}`;
+    : "TÀI LIỆU: nếu có, tôi đính kèm SGK hoặc giáo án cũ, hãy bám theo. Nếu không có tài liệu nào kèm theo: soạn NGAY theo SGK và Chương trình GDPT 2018, không hỏi lại, không đề nghị đính kèm tệp; chỗ chưa chắc ghi \"[GV kiểm tra]\".\n"
+}
+TỰ KIỂM TRA TRƯỚC KHI GỬI: đủ 4 bước mỗi nhiệm vụ; đúng 1 Mở đầu – 1 Luyện tập – 1 Vận dụng cho cả bài; ${o.slides ? "mỗi nhiệm vụ có trinhChieu và ít nhất một khối hình ảnh/sơ đồ/khối đặc thù môn; đáp án đúng, phép tính đúng, không có hai phương án cùng đúng; " : ""}JSON đóng đủ ngoặc.`;
   }
-  // Quy tắc phần trình chiếu (dựng PowerPoint giảng dạy dùng offline từ chính giáo án).
-  function slideRules() {
+  // Quy tắc phần trình chiếu (dựng PowerPoint và tiết học tương tác từ chính giáo án).
+  function slideRules(subjId, grade) {
     const A = L360.Architect || {};
+    const Mon = L360.Mon;
+    const them = Mon ? Mon.khoi(subjId) : "";
+    // Trang chủ đề, tên bài, tên mục do ứng dụng tự dựng → không giới thiệu cho AI.
+    const BL = String(A.BLOCKS || "").split("\n").filter((x) => !/"kind":"(chude|tenbai|muc|note)"/.test(x)).join("\n");
     return `
-TRÌNH CHIẾU (ứng dụng dựng PowerPoint giảng dạy dùng offline khớp giáo án)
-10. Mỗi hoạt động hoặc nhiệm vụ có "trinhChieu": 1–3 trang chiếu dành cho HỌC SINH (không chép lời GV); mỗi trang {"tieuDe":"…","blocks":[…]}. Ngắn gọn: mỗi khối ≤ 4 ý, mỗi ý ≤ 25 chữ; mỗi nội dung chính có ảnh/lược đồ/sơ đồ minh hoạ đúng nội dung; khái quát kiến thức đa dạng (sơ đồ tư duy, dòng thời gian, bảng so sánh, quy trình…). Khối dùng được:
-${A.BLOCKS || "- text, image, cards, timeline, mindmap, compare, keyterms, stats, quote, question"}
+QUY TẮC TRÌNH CHIẾU (POWERPOINT + TIẾT HỌC TƯƠNG TÁC)
+10. Mỗi hoạt động, nhiệm vụ có "trinhChieu": 1–4 trang cho HỌC SINH nhìn. MỖI TRANG MỘT Ý, tối đa khoảng 45 chữ (chữ trên màn chiếu phải to từ 20 pt); nhiều hơn thì tách trang. Không chép lời giáo viên, không ghi hướng dẫn thao tác. "tieuDe" là một câu/ cụm từ có nội dung (“Vì sao sông Nin nuôi sống cả một nền văn minh?”), không đặt “Nhiệm vụ 1”, “Hoạt động 2”.
+11. TRANG NÀO CŨNG CÓ THỨ ĐỂ NHÌN: ảnh thật, lược đồ, sơ đồ, biểu đồ, bảng ngắn hoặc khối đặc thù môn. Ít nhất một nửa số trang có ảnh. Hai trang liền nhau không dùng cùng một kiểu khối; xen kẽ trang ảnh lớn – trang sơ đồ – trang câu hỏi. Khái quát kiến thức cuối mục bằng mindmap, compare, timeline hoặc flow tuỳ nội dung.
+12. "loiGiang" của mỗi trang: lời giảng văn nói 2–4 câu + câu hỏi dẫn dắt + đáp án ngắn; ứng dụng đưa vào phần Ghi chú (Notes) của PowerPoint, không hiện lên màn chiếu.
+13. Khối dùng được trong "blocks":
+${BL || "- text, image, cards, timeline, mindmap, compare, keyterms, stats, quote, question"}${them ? `\nKHỐI ĐẶC THÙ CỦA MÔN (ưu tiên dùng):\n${them}` : ""}
 ${A.MAPRULES || ""}
 ${A.MEDIA || ""}
-11. Câu hỏi tương tác (khởi động, củng cố, luyện tập, trò chơi) ghi trong "cauHoi" của hoạt động/nhiệm vụ đó, theo các dạng:
+14. Câu hỏi (khởi động, củng cố, luyện tập) ghi trong "cauHoi" của hoạt động/nhiệm vụ đó, theo các dạng:
 ${A.QUESTIONS || '- {"kind":"mcq","q":"…","options":["…","…","…","…"],"answer":0,"explain":"…"}'}
-13. TRÒ CHƠI, HOẠT ĐỘNG TƯƠNG TÁC – đa dạng hình thức, ưu tiên ở Mở đầu, Luyện tập, Vận dụng (mỗi bài 2–4 hoạt động, không lặp một kiểu; tổng thời gian vẫn đúng 45 phút/tiết). Đặt trong trường "tuongTac" (mảng) của hoạt động/nhiệm vụ; mỗi phần tử là một hoạt động:
+Luyện tập có 6–10 câu, tăng dần nhận biết → thông hiểu → vận dụng, phối hợp ít nhất 2 dạng; mọi câu có "explain".
+15. TRÒ CHƠI, HOẠT ĐỘNG TƯƠNG TÁC – mỗi bài 2–4 hoạt động khác kiểu nhau, hợp nội dung và đặc thù môn; tổng thời gian vẫn đúng thời lượng tiết. Đặt trong "tuongTac" (mảng) của hoạt động/nhiệm vụ:
 - Mảnh ghép bí ẩn: {"type":"quiz","mode":"puzzle","title":"…","keyword":"đáp án bức tranh","keyClue":"câu hỏi đoán bức tranh","query":"từ khoá tìm ảnh tiếng Anh","questions":[4–9 câu]}
 - Hộp quà bí mật: {"type":"quiz","mode":"gift","title":"…","questions":[4–8 câu]}
 - Rung chuông vàng: {"type":"quiz","mode":"rcv","title":"…","timer":20,"questions":[6–10 câu]}
@@ -1106,8 +1136,8 @@ ${A.QUESTIONS || '- {"kind":"mcq","q":"…","options":["…","…","…","…"],
 - Bày tỏ quan điểm: {"type":"stance","question":"Nhận định …","options":["Đồng ý","Phân vân","Không đồng ý"],"reasonPrompt":"Vì sao?","conclusion":"GV chốt …"}
 - Bảng KWL: {"type":"kwl","question":"Chủ đề …","stage":"kw"} ở Mở đầu và {"type":"kwl","question":"…","stage":"l"} ở Vận dụng/củng cố
 - Học từ bạn hai vòng: {"type":"poll2","question":"…","options":["…","…"],"answer":0,"explain":"…"}
-Câu hỏi trong "questions" theo đúng các dạng ở mục 11. Bốn bước của hoạt động mô tả rõ cách tổ chức trò chơi.
-12. KHÔNG cần tạo trang tên bài, tên chủ đề, tên mục, trang ghi vở, nhiệm vụ về nhà, trang kết: ứng dụng tự dựng từ "tenBai", "muc", "chot", "veNha". Giáo án Word không ghi số slide.
+Câu hỏi trong "questions" theo đúng các dạng ở mục 14. Bốn bước của hoạt động mô tả rõ cách tổ chức trò chơi.
+16. KHÔNG tạo trang tên bài, tên chủ đề, tên mục, trang ghi vở, nhiệm vụ về nhà, trang kết: ứng dụng tự dựng từ "tenBai", "muc", "chot", "veNha".
 `;
   }
   // Dựng các tiết học (gói bài học) từ giáo án: dùng để xuất PowerPoint offline và dạy tương tác.
@@ -1129,7 +1159,8 @@ Câu hỏi trong "questions" theo đúng các dạng ở mục 11. Bốn bước
       return low.replace(/\p{L}/u, (c) => c.toLocaleUpperCase("vi"));
     };
     const clean = (t) => sentence(md(t).replace(/^HOẠT ĐỘNG\s*\d+\s*[.:–-]?\s*/i, "").replace(/^Nhiệm vụ\s*\d+\s*[.:–-]\s*/i, ""));
-    const mucSo = (t, j) => (md(t).match(/^(\d+(?:\.\d+)*)/) || [])[1] || String(j + 1);
+    // "2.1" trong giáo án là mục 1 của phần hình thành kiến thức → học sinh ghi "1".
+    const mucSo = (t, j) => ((md(t).match(/^(\d+(?:\.\d+)*)/) || [])[1] || String(j + 1)).replace(/^2\.(\d+)$/, "$1");
     const mucTen = (t) => md(t).replace(/^\d+(?:\.\d+)*\.?\s*/, "").replace(/^[a-zđ]\)\s*/i, "");
     // Tên bài không lặp lại "Bài 5:" (số bài đã hiện riêng trên trang chiếu); tên viết hoa toàn bộ → viết thường đầu câu.
     const tenBai = md((o.bai && o.bai.ten) || k.tenBai).replace(/^(BÀI|CHỦ ĐỀ|CHUYÊN ĐỀ)\s*[\dIVX.]+\s*[.:–-]*\s*/i, "");
@@ -1151,7 +1182,7 @@ Câu hỏi trong "questions" theo đúng các dạng ở mục 11. Bốn bước
     };
     const pagesOf = (x, title) => {
       const tc = arr(x.trinhChieu)
-        .map((pg) => ({ title: md(pg.tieuDe || pg.title), blocks: arr(pg.blocks).filter((b) => b && b.kind) }))
+        .map((pg) => Object.assign({ title: md(pg.tieuDe || pg.title), blocks: arr(pg.blocks).filter((b) => b && b.kind) }, pg.loiGiang || pg.loi ? { loi: md(pg.loiGiang || pg.loi) } : {}))
         .filter((pg) => pg.blocks.length);
       if (tc.length) return tc;
       // Hoạt động chỉ gồm câu hỏi (trò chơi, luyện tập) thì trang câu hỏi đã đủ, không thêm trang nhiệm vụ.
@@ -1305,6 +1336,35 @@ Câu hỏi trong "questions" theo đúng các dạng ở mục 11. Bốn bước
     return { errors, warnings, khbd: k };
   }
 
-  L360.Khbd = { NLS, AI, NLS_LEVEL, LEVEL_NAME, DAC_THU, CHUNG, PHAM_CHAT, BUOC, normalize, build, html, docxBlob, download, pdf, edocName, worksheets, toPacks, fromPacks, describe, qLine, prompt, validate, parse: (t) => L360.Pack.parse(t) };
+  /* ---------- Soát chất lượng một lần soạn (giáo án + trang chiếu + câu hỏi) ----------
+     Trả về [{ ok: true|false|null, t }]: null = nhắc nhẹ. */
+  function report(k, packs) {
+    const out = [];
+    const add = (ok, t) => out.push({ ok, t });
+    const hds = k.tiet.flatMap((t) => t.hoatDong);
+    const nvs = hds.flatMap((h) => (h.muc.length ? h.muc.flatMap((m) => m.nhiemVu) : h.nhiemVu.length ? h.nhiemVu : [h]));
+    const thieu = nvs.filter((x) => !x.buoc || x.buoc.filter((b) => arr(b).length).length < 4);
+    add(!thieu.length, thieu.length ? `${thieu.length}/${nvs.length} nhiệm vụ chưa đủ 4 bước (${thieu.slice(0, 2).map((x) => (x.ten || "").slice(0, 40)).join("; ")}…)` : `${nvs.length} nhiệm vụ đủ 4 bước tổ chức thực hiện`);
+    const chot = hds.flatMap((h) => h.muc).filter((m) => m.nhiemVu.length);
+    if (chot.length) add(chot.every((m) => m.chot) ? true : null, chot.every((m) => m.chot) ? `${chot.length} mục đều có phần chốt – ghi bài` : `${chot.filter((m) => !m.chot).length} mục chưa có phần chốt – ghi bài`);
+    const pages = packs.flatMap((p) => p.steps.flatMap((s) => (s.pages || []).filter((pg) => !(pg.blocks || []).every((b) => ["chude", "tenbai", "muc", "note"].includes(b.kind)))));
+    const CHU = ["text", "list", "question", "conclusion", "note", "quote"];
+    const hinh = pages.filter((pg) => (pg.blocks || []).some((b) => !CHU.includes(b.kind)));
+    if (pages.length) add(hinh.length >= pages.length * 0.6 ? true : null, `${hinh.length}/${pages.length} trang nội dung có hình ảnh, sơ đồ hoặc khối đặc thù môn`);
+    const dai = pages.filter((pg) => (pg.blocks || []).map((b) => L360.blocks.plain(b)).join(" ").split(/\s+/).length > 95);
+    if (dai.length) add(null, `${dai.length} trang nhiều chữ: ứng dụng tự tách trang để chữ đủ lớn`);
+    const qs = packs.flatMap((p) => p.steps.flatMap((s) => arr(s.questions)));
+    const hong = qs.filter((q) => (q.kind || "mcq") === "mcq" && !q.opinion && (arr(q.options).length < 2 || !(Number(q.answer) >= 0 && Number(q.answer) < arr(q.options).length) || new Set(arr(q.options).map((o) => String(o).trim().toLowerCase())).size < arr(q.options).length));
+    if (qs.length) add(!hong.length, hong.length ? `${hong.length} câu hỏi có đáp án hoặc phương án chưa hợp lệ (${String(hong[0].q || "").slice(0, 50)}…)` : `${qs.length} câu hỏi có đáp án hợp lệ`);
+    const tro = packs.flatMap((p) => p.steps.filter((s) => !["slide", "quiz"].includes(s.type) || (s.type === "quiz" && s.mode)));
+    add(tro.length ? true : null, tro.length ? `${tro.length} trò chơi, hoạt động tương tác` : "Chưa có trò chơi, hoạt động tương tác riêng");
+    const js = JSON.stringify(k);
+    const kt = (js.match(/\[GV (kiểm tra|điền|vẽ)/g) || []).length;
+    if (kt) add(null, `${kt} chỗ ghi [GV kiểm tra]: thầy cô rà trước khi dùng`);
+    return out;
+  }
+  const fixPrompt = (list) => `Giáo án JSON vừa rồi còn các lỗi sau:\n${list.map((x) => "- " + x).join("\n")}\nHãy sửa đúng các lỗi này, giữ nguyên phần còn lại, trả về lại TOÀN BỘ khối \`\`\`json … \`\`\` "l360-khbd/1" hợp lệ, không giải thích.`;
+
+  L360.Khbd = { report, fixPrompt, NLS, AI, NLS_LEVEL, LEVEL_NAME, DAC_THU, CHUNG, PHAM_CHAT, BUOC, normalize, build, html, docxBlob, download, pdf, edocName, worksheets, toPacks, fromPacks, describe, qLine, prompt, validate, parse: (t) => L360.DocAI.read(t).value };
   L360.describeStep = describe;
 })();
