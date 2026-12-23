@@ -90,12 +90,12 @@
   const MASCOT = [["robot", "@04"], ["gau", "@02"], ["teu", "@07"]];
   const luat = (m) => {
     const k = A.kc(m), c = m.cfg || {}, l = [];
-    if (k === "trum") l.push(`Cả lớp cùng hạ <b>${A.TRUM[th()]}</b>. Mỗi câu đúng là một đòn đánh.`, "Đúng 3 câu liên tiếp trở lên: đòn chí mạng, sát thương gấp rưỡi.");
-    if (k === "dat") l.push("Trả lời đúng để đội em mở rộng lãnh thổ.", "Hết đất trống, đội mạnh sẽ giành ô của đội dẫn đầu.");
+    if (k === "trum") l.push(`Cả lớp cùng hạ <b>${A.TRUM[th()]}</b>!`, "Mỗi câu đúng là một đòn đánh.", "Đúng 3 câu liền: đòn chí mạng!");
+    if (k === "dat") l.push("Trả lời đúng để đội em mở rộng lãnh thổ.", "Hết đất trống thì giành ô của đội dẫn đầu.");
     if (k === "dinh") l.push(`Mục tiêu: cả lớp nắm vững <b>${c.goal || 80}%</b> nội dung.`, "Không tính nhanh chậm. Câu sai được làm lại.");
     if (k === "tranh") l.push("Mỗi câu đúng góp phần lật một mảnh ghép.", "Đoán xem bức tranh nói về điều gì?");
-    if (k === "dua") l.push(c.team ? "Đua thuyền rồng: điểm của cả đội đẩy thuyền đi." : c.tg === "khong" ? "Trả lời đúng để tiến về đích." : "Đúng và nhanh thì chạy xa hơn.");
-    if (A.va(m)) l.push("Làm xong, em được sửa các câu sai để lấy thêm điểm.");
+    if (k === "dua") l.push(c.team ? "Điểm của cả đội đẩy thuyền rồng đi xa." : c.tg === "khong" ? "Trả lời đúng để tiến về đích." : "Đúng và nhanh thì chạy xa hơn.");
+    if (A.va(m)) l.push("Làm xong được sửa câu sai để thêm điểm.");
     if (c.pw && m.pace !== "gv" && !c.paper) l.push("Cứ 3 câu trả lời, em nhận một vật phẩm.");
     return l;
   };
@@ -106,7 +106,7 @@
     const sign = c.paper
       ? `<section class="bang the"><h1>${u.esc(m.title)}</h1><div><p><b>1</b>Lấy thẻ đúng số của em.</p><p><b>2</b>Xoay để chữ em chọn (A, B, C, D) nằm trên cùng.</p><p><b>3</b>Giơ thẳng thẻ về phía thầy cô, tay không che ô đen.</p></div></section>`
       : `<section class="bang"><div class="bang-t"><h1 class="ellipsis">${u.esc(m.title)}</h1><p>Vào <b>${host.host}${host.pathname}</b> hoặc quét mã</p><div class="ma ar-num">${num}</div></div><div class="qr">${u.qr(link, 8)}</div></section>`;
-    const chips = `<div class="chips ${t.length ? "giua2" : ""}"><span class="chip to">${k ? `${A.KC[k].icon} ${A.KC[k].ten}` : A.MODES[m.mode].ten} · ${m.n} câu</span><span class="chip to so"><b class="ar-num">${N}${m.ls ? "/" + Object.keys(m.ls).length : ""}</b> bạn đã vào</span>${tip && !t.length ? `<span class="chip to mo" data-k="${u.hash(tip)}">${tip}</span>` : ""}</div>`;
+    const chips = `<div class="chips ${t.length ? "giua2" : ""}"><span class="chip to">${k ? `${A.KC[k].icon} ${A.KC[k].ten}` : A.MODES[m.mode].ten} · ${m.n} câu</span><span class="chip to so"><b class="ar-num">${N}${m.ls ? "/" + Object.keys(m.ls).length : ""}</b> bạn đã vào</span>${tip && !t.length ? `<span class="chip to mo" data-k="${u.hash(tip)}"><span>${tip}</span></span>` : ""}</div>`;
     let act = [], zone = "";
     if (t.length) {
       const w = 1520 / t.length;
@@ -262,7 +262,7 @@
       return actor(r, { x: x + sp * gx1, y: Math.min(890, y + 8 + row * gy1), s: few ? 0.56 : l.length > 34 ? 0.36 : 0.44, w: 120 }, { name: few, z: 100 + Math.round(y) + row, vui: t >= c.goal - 1e-9 });
     });
     const [gx, gy] = SK.trail(c.goal * 0.985, X, Y, W, Hh), sua = rows.reduce((s, r) => s + (r.fix || 0), 0), redo = rows.filter((r) => (r.p.try || 1) > 1 && !r.fin).length;
-    show("dinh", `${head(m, "", code(m) + state(m, rows) + clock())}<img class="nui" src="assets/arena/nui.webp" alt="" style="left:${X}px;top:${Y}px;width:${W}px"><div class="moc" style="left:${gx}px;top:${gy}px"><span>Mục tiêu ${Math.round(c.goal * 100)}%</span></div><section class="bang doc"><h2>Cả lớp nắm vững</h2>${ring(c)}<p>${c.ok ? "<b>Cả lớp đã chinh phục mục tiêu!</b>" : `Mục tiêu <b>${Math.round(c.goal * 100)}%</b>`}</p><ul><li><b class="ar-num">${c.top}</b> bạn đã vượt mốc</li><li><b class="ar-num">${sua}</b> câu sai đã sửa đúng</li>${redo ? `<li><b class="ar-num">${redo}</b> bạn đang làm lại câu sai</li>` : ""}</ul></section>`, act, { ms: 1300 });
+    show("dinh", `${head(m, "", code(m) + state(m, rows) + clock())}<img class="nui" src="assets/arena/nui.webp" alt="" style="left:${X}px;top:${Y}px;width:${W}px"><section class="bang doc"><h2>Cả lớp nắm vững</h2>${ring(c)}<p>${c.ok ? "<b>Cả lớp đã chinh phục mục tiêu!</b>" : `Mục tiêu <b>${Math.round(c.goal * 100)}%</b>`}</p><ul><li><b class="ar-num">${c.top}</b> bạn đã vượt mốc</li><li><b class="ar-num">${sua}</b> câu sai đã sửa đúng</li>${redo ? `<li><b class="ar-num">${redo}</b> bạn đang làm lại câu sai</li>` : ""}</ul></section>`, act, { ms: 1300, front: `<div class="moc" style="left:${gx}px;top:${gy}px"><span>Mục tiêu ${Math.round(c.goal * 100)}%</span></div>` });
     if (c.ok && !climbOk && dinh.on) (burst(160), play("award"));
     climbOk = c.ok;
     dinh.on = 1;
