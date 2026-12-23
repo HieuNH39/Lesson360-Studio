@@ -69,10 +69,11 @@
     nbButton(true);
   }
 
-  function watch(name, path, fn) {
+  // every: nhịp hỏi máy chủ khi máy ở chế độ tiết kiệm kết nối (không giữ kết nối thường trực)
+  function watch(name, path, fn, every) {
     if (watches[name] && watches[name].path === path) return;
     unwatch(name);
-    watches[name] = { path, off: S.on(path, fn) };
+    watches[name] = { path, off: S.on(path, fn, every) };
   }
   function unwatch(name) {
     if (watches[name]) {
@@ -151,11 +152,13 @@
     await S.auth.signInStudent();
     meta = await S.get(`rooms/${R}/meta`);
     if (!meta) return joinView(`Không tìm thấy phòng ${R}.`);
+    // Phòng đặt "kết nối tức thời": thử giữ kết nối thường trực; máy chủ hết suất thì vẫn dùng chế độ tiết kiệm
+    if (meta.live && S.live) await S.live();
     watch("roster", `rooms/${R}/roster`, (v) => {
       roster = v || {};
       if (!code) refreshCodes();
       else render();
-    });
+    }, () => (code ? 45000 : 4000));
     const saved = Room.Student.saved(R);
     const uid = S.auth.user && S.auth.user.uid;
     const cur = saved && (await S.get(`rooms/${R}/roster/${saved.code}`));
@@ -223,18 +226,35 @@
       if (v) L360.Design.apply(v);
       render();
     });
-    watch("meta", `rooms/${R}/meta`, (v) => ((meta = v || meta), render()));
-    watch("awards", `rooms/${R}/pub/awards`, (v) => ((live.awards = v || {}), render()));
+    watch("meta", `rooms/${R}/meta`, (v) => ((meta = v || meta), render()), 30000);
+    // Dòng của chính em trong danh sách lớp: đổi nhóm, giải phóng mã
+    if (S.light) watch("me", `rooms/${R}/roster/${code}`, (v) => {
+      const o = roster[code] || {};
+      if (JSON.stringify(o) === JSON.stringify(v || {})) return;
+      roster = Object.assign({}, roster, { [code]: v || {} });
+      rewire();
+      render();
+    }, 9000);
+    watch("awards", `rooms/${R}/pub/awards`, (v) => ((live.awards = v || {}), render()), 20000);
     watch("homework", `rooms/${R}/pub/homework`, (v) => ((live.homework = v || null), lastRender === "end" && ((lastRender = ""), render())));
     watch("notes", `rooms/${R}/pub/notes`, (v) => {
       u.entries(v).forEach(([k, n]) => n && addNote("n:" + k, n.t || "Ghi nhớ", n.x || ""));
     });
+    let vOld = null;
     watch("state", `rooms/${R}/state`, (v) => {
+      const o = state;
       state = v || { step: -1 };
       ui.timerState = state;
       rewire();
       render();
-    });
+      // Giáo viên vừa thao tác: lấy ngay phần nội dung liên quan
+      if (S.light && state.v !== vOld) {
+        vOld = state.v;
+        // Sang câu/bước mới thì nhánh nội dung đã tự tải ở rewire(); cùng câu thì tải lại đề, đáp án, bài của em
+        const cung = o && o.step === state.step && o.q === state.q && o.round === state.round;
+        S.pull(cung ? /\/pub\/(items|answers|featured|notes|expo)|\/subs\// : /\/pub\/(notes|awards|homework)/);
+      }
+    }, () => (state && state.phase === "open" && !live.sub ? 3000 : 1500));
     app.innerHTML = `<div class="ds-pat"></div><div class="topbar" style="gap:10px"><img src="assets/img/logo-l360.svg" alt="" style="height:32px"><div class="grow" style="min-width:0"><div style="font-weight:800" class="ellipsis" id="ttl"></div>
       <div class="small muted" id="who"></div></div><span id="conn"></span></div><main class="wrap" style="max-width:1040px;padding-top:16px;position:relative;z-index:1"><div id="stepHead"></div><div id="main"></div></main>`;
     nbButton(false);
@@ -273,17 +293,17 @@
       }
       render();
     });
-    watch("feat", `rooms/${R}/pub/featured/${key}/${code}`, (v) => ((live.featured = v), render()));
+    watch("feat", `rooms/${R}/pub/featured/${key}/${code}`, (v) => ((live.featured = v), render()), 12000);
     if (step.groupMode && g) {
-      watch("gsub", `rooms/${R}/gsubs/${key}/${g.id}`, (v) => ((live.gsub = v), render()));
-      watch("gwork", `rooms/${R}/gwork/${step.id}/${g.id}`, (v) => ((live.gwork = v || {}), render()));
+      watch("gsub", `rooms/${R}/gsubs/${key}/${g.id}`, (v) => ((live.gsub = v), render()), 3000);
+      watch("gwork", `rooms/${R}/gwork/${step.id}/${g.id}`, (v) => ((live.gwork = v || {}), render()), 2500);
     } else {
       unwatch("gsub");
       unwatch("gwork");
       live.gsub = null;
       live.gwork = null;
     }
-    if (step.type === "expo") watch("expo", `rooms/${R}/pub/expo/${step.id}`, (v) => ((live.expo = v), render()));
+    if (step.type === "expo") watch("expo", `rooms/${R}/pub/expo/${step.id}`, (v) => ((live.expo = v), render()), 4000);
     else unwatch("expo");
     if (key !== lastKey) {
       live.item = live.answer = live.sub = live.featured = null;

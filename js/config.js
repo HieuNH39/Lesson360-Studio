@@ -25,6 +25,6 @@ window.L360_CONFIG = {
 
   heritageLensUrl: "https://hieunh39.github.io/Kinh-Bac-ky-su/",
   defaultClassSize: 30,
-  maxClassSize: 45,
+  maxClassSize: 300,
   defaultGroupCount: 4
 };

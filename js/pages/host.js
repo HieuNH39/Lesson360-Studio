@@ -72,6 +72,7 @@
         <div style="margin-top:10px"><label class="field">Số nhóm<select id="gc">${[2, 3, 4, 5, 6].map((n) => `<option ${n === (Number(localStorage.getItem("l360:lastGroups")) || L360.cfg.defaultGroupCount) ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
         <label class="field" style="margin-top:10px">Mã phòng<span class="hint">Học sinh nhập mã này hoặc quét QR. Để trống để tạo ngẫu nhiên.</span><input id="rc" type="text" maxlength="12" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700" placeholder="Tự động"></label>
         <label class="row small" style="margin-top:10px"><input type="checkbox" id="lock" ${localStorage.getItem("l360:lock") === "0" ? "" : "checked"}> Chế độ tự học: máy học sinh mở toàn màn hình, chặn sao chép – dán, báo khi rời bài</label>
+        <label class="row small" style="margin-top:6px" title="Mặc định máy học sinh hỏi máy chủ 1–3 giây một lần, không giữ kết nối, nên nhiều lớp học cùng lúc được."><input type="checkbox" id="liveCk" ${localStorage.getItem("l360:live") === "1" ? "checked" : ""}> Kết nối tức thời (dùng khi trình diễn; cả trường chỉ được khoảng 90 máy như vậy cùng lúc)</label>
         <label class="row small" style="margin-top:6px"><input type="checkbox" id="wipe"> Xoá dữ liệu cũ nếu mã phòng đã dùng (chỉ với phòng của tôi)</label>
         <button class="btn primary lg block" style="margin-top:16px" id="open">Mở phòng</button>
         <p class="small muted" style="margin-top:10px">Mẹo: mở trước giờ 10–15 phút, bật màn chiếu ở chế độ mở rộng màn hình.</p></section></div>
@@ -407,7 +408,9 @@
         }
         const lockOn = !!(u.$("#lock") && u.$("#lock").checked);
         localStorage.setItem("l360:lock", lockOn ? "1" : "0");
-        await Room.create({ pack, room, className: cls, classSize: size, groupCount: gc, teacher, lock: lockOn, lop: lop ? { nam, id: lop.id, ten: lop.ten, hs: lop.hs } : null });
+        const liveOn = !!(u.$("#liveCk") && u.$("#liveCk").checked);
+        localStorage.setItem("l360:live", liveOn ? "1" : "0");
+        await Room.create({ pack, room, className: cls, classSize: size, groupCount: gc, teacher, lock: lockOn, live: liveOn, lop: lop ? { nam, id: lop.id, ten: lop.ten, hs: lop.hs } : null });
         recent.add({ room, title: pack.title, className: cls, at: Date.now(), packId: pack.id, mon: pack.subjectId, lop: Number(pack.grade), thu: Number(pack.tiet && pack.tiet.so) || 1, ppct: pack.ppct ? { doc: pack.ppct.doc, bai: pack.ppct.bai, so: pack.ppct.so } : null });
         history.replaceState(null, "", `?phong=${room}${L360.isLocal && /che-do=dien-tap/.test(location.search) ? "&che-do=dien-tap" : ""}`);
         liveView(room, pack);

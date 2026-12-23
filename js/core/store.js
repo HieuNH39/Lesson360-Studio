@@ -207,9 +207,9 @@
       auth.useEmulator(`http://${cfg.emulator.host || "localhost"}:${cfg.emulator.authPort || 9099}`);
     }
     let offset = 0;
-    /* Chế độ tiết kiệm kết nối (máy học sinh 360° Arena): đọc, ghi bằng REST thay cho kết nối thường trực,
+    /* Chế độ tiết kiệm kết nối (máy học sinh ở lớp học và 360° Arena): đọc, ghi bằng REST thay cho kết nối thường trực,
        nên không chiếm suất trong giới hạn kết nối đồng thời của gói miễn phí. Chuyển sang thời gian thực bằng api.live(). */
-    let light = /arenachoi/.test(location.pathname);
+    let light = /arenachoi|hocsinh/.test(location.pathname);
     if (light) db.goOffline();
     db.ref(".info/serverTimeOffset").on("value", (s) => (offset = s.val() || 0));
     const ref = (p) => db.ref(ROOT + "/" + p);
@@ -228,6 +228,9 @@
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const subs = new Set();
       let chain = Promise.resolve(), synced = false, plain = false;
+      let net = true;
+      const netCb = [];
+      const setNet = (v) => net !== v && ((net = v), netCb.forEach((f) => f(v)));
       async function call(method, path, body, o = {}) {
         // Gửi kiểu POST kèm x-http-method-override (Firebase REST hỗ trợ) để trình duyệt khỏi phải hỏi phép CORS trước mỗi lần ghi
         const j = body === undefined ? undefined : JSON.stringify(body);
@@ -238,8 +241,11 @@
             const q = new URLSearchParams(Object.assign({}, tk ? { auth: tk } : {}, em ? { ns } : {}, o.q || {}, !plain && !o.raw && /PUT|PATCH|DELETE/.test(method) ? { "x-http-method-override": method } : {}));
             r = await fetch(`${root}/${ROOT}/${path}.json?${q}`, { method: method === "GET" || plain || o.raw ? method : "POST", body: j, cache: "no-store", keepalive: !!o.bye });
           } catch (e) {
-            if (k >= (method === "GET" ? 2 : 4)) throw e;
+            setNet(false);
+            // Bài nộp được giữ lại và gửi tiếp chừng nửa phút khi mạng chập chờn
+            if (k >= (method === "GET" ? 2 : 8)) throw e;
           }
+          if (r) setNet(true);
           if (r) {
             if (r.ok && o.raw) plain = true;
             if (r.ok) return r.status === 204 ? null : r.json();
@@ -253,7 +259,7 @@
             } else if (r.status < 500 && r.status !== 429) throw Object.assign(new Error(t || "HTTP " + r.status), { code: r.status === 401 ? "PERMISSION_DENIED" : "HTTP_" + r.status });
             else if (k >= 4) throw new Error("HTTP " + r.status);
           }
-          await wait(400 * 2 ** k + Math.random() * 300);
+          await wait(Math.min(6000, 400 * 2 ** k) + Math.random() * 300);
         }
       }
       const pull = async (l) => {
@@ -271,7 +277,11 @@
         if (l.again) return (l.again = 0), pull(l);
         plan(l);
       };
-      const plan = (l) => l.every && (l.h = setTimeout(() => (document.hidden ? plan(l) : pull(l)), l.every * (0.85 + Math.random() * 0.3)));
+      // every: số mili giây giữa hai lần hỏi, hoặc hàm trả về số đó (lúc chờ thì hỏi dày, lúc đang làm bài thì hỏi thưa)
+      const plan = (l) => {
+        const t = typeof l.every === "function" ? l.every() : l.every;
+        if (t) l.h = setTimeout(() => (document.hidden ? plan(l) : pull(l)), t * (0.85 + Math.random() * 0.3));
+      };
       document.addEventListener("visibilitychange", () => light && !document.hidden && subs.forEach(pull));
       window.addEventListener("online", () => light && subs.forEach(pull));
       // Ghi lần lượt để giữ đúng thứ tự như kết nối thường trực
@@ -285,6 +295,7 @@
       };
       return {
         call,
+        onNet: (f) => (netCb.push(f), f(net)),
         get: (p) => call("GET", p),
         query: (p, c, v) => call("GET", p, undefined, { q: { orderBy: JSON.stringify(c), equalTo: JSON.stringify(v) } }).then((x) => x || {}),
         set: (p, v) => write(v == null ? "DELETE" : "PUT", p, v == null ? undefined : v, [p]).then(() => {}),
@@ -400,6 +411,7 @@
         };
       },
       onConnection(cb) {
+        if (light) return LT.onNet(cb);
         db.ref(".info/connected").on("value", (s) => cb(!!s.val()));
       },
       auth: {

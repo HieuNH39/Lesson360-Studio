@@ -15,7 +15,7 @@
     const k = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
     stage.style.transform = `translate(-50%,-50%) scale(${k})`;
   }
-  window.addEventListener("resize", fit);
+  window.addEventListener("resize", () => (fit(), (sigOld = ""), render()));
   fit();
 
   const joinUrl = () => {
@@ -242,14 +242,12 @@
       if (parseFloat(getComputedStyle(el).fontSize) < MIN_PX) (el.style.fontSize = MIN_PX + "px"), (el.dataset.minfs = "1");
     });
   }
-  new MutationObserver(() => {
-    if (minText._q) return;
-    minText._q = requestAnimationFrame(() => ((minText._q = 0), minText(stage.querySelector(".s-main"))));
-  }).observe(stage, { childList: true, subtree: true });
+  // Căn cỡ chữ ngay trong lượt vẽ (trước khi trình duyệt đưa hình lên màn), nên người xem không thấy chữ co giãn.
   function fitMain(box, inner) {
     if (!box || !inner) return;
-    minText(inner);
+    inner.querySelectorAll("[data-minfs]").forEach((e) => (e.style.removeProperty("font-size"), e.removeAttribute("data-minfs")));
     inner.style.zoom = 1;
+    minText(inner);
     const over = () => box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
     // Dài quá thì thu nhỏ vừa khung để hiện đủ nội dung; ngắn quá thì phóng to cho đầy màn, dễ đọc từ cuối lớp.
     if (over()) {
@@ -287,6 +285,44 @@
       el._h = html;
     }
   };
+  // Vẽ nội dung hoạt động: hoạt động thường thì dựng ra ngoài rồi ghép phần khác vào; video, vòng quay, trang web nhúng tự giữ trạng thái.
+  const LIVE = ["video", "wheel", "web"];
+  let sigOld = "";
+  function paint(box, main, T, ctx) {
+    const sig = JSON.stringify([ctx.step.id, ctx.key, ctx.mode, ctx.state.phase, ctx.state.page, ctx.state.q, ctx.state.round, ctx.state.wheel, ctx.state.flip, ctx.state.vcmd, ctx.item, ctx.answer, ctx.subs, ctx.gsubs, ctx.featured, ctx.joinedCodes, ctx.groups, ctx.step.type === "expo" || ctx.step.groupMode ? [data.pub && data.pub.expo, data.pub && data.pub.awards, data.gwork, data.roster] : 0, Object.assign({}, ctx.state, { v: 0, sound: 0, stepAt: 0, openedAt: 0, dur: 0 }), window.innerWidth]);
+    if (sig === sigOld && main.firstChild) return;
+    const moi = main.dataset.step !== ctx.step.id;
+    sigOld = sig;
+    if (LIVE.includes(ctx.step.type)) {
+      if (moi) main.innerHTML = "";
+      main.dataset.step = ctx.step.id;
+      T.screen(main, ctx);
+      if (ctx.step.type !== "video") fitMain(box, main);
+      return;
+    }
+    const tmp = document.createElement("div");
+    T.screen(tmp, ctx);
+    if (moi) main.replaceChildren(...tmp.childNodes);
+    else {
+      main.querySelectorAll("[data-minfs]").forEach((e) => (e.style.removeProperty("font-size"), e.removeAttribute("data-minfs"), e.getAttribute("style") === "" && e.removeAttribute("style")));
+      u.morph(main, tmp);
+    }
+    main.dataset.step = ctx.step.id;
+    fitMain(box, main);
+  }
+  // Màn chờ, tổng kết, xếp hạng: chỉ ghép khi nội dung khác
+  function flat(box, main, name, fn) {
+    const tmp = document.createElement("div");
+    fn(tmp);
+    if (main.dataset.step !== name) main.replaceChildren(...tmp.childNodes), (main._f = "");
+    else if (main._f === tmp.innerHTML) return;
+    const h = tmp.innerHTML;
+    if (tmp.childNodes.length) u.morph(main, tmp);
+    main._f = h || main._f;
+    main.dataset.step = name;
+    sigOld = "";
+    fitMain(box, main);
+  }
   let shown = "";
   const draw = () => {
     const meta = data.meta;
@@ -351,14 +387,15 @@
       clearTimeout(draw._t);
       draw._t = setTimeout(() => main.classList.remove("enter"), 1000);
     }
-    if (!step || step.type !== "video") main.style.zoom = 1;
-    requestAnimationFrame(() => step && step.type !== "video" && fitMain(mainBox, main));
-    if (st.step < 0) return lobby(main, meta, pm);
-    if (!step) return summary(main);
-    if (st.screen === "board") return board(main);
-    if (st.screen === "featured") return featured(main, key);
+    if (st.step < 0) return flat(mainBox, main, "~cho", (e) => lobby(e, meta, pm));
+    if (!step) {
+      if (main.dataset.step !== "~het" + (meta.sid || "")) ((main.dataset.step = "~het" + (meta.sid || "")), (sigOld = ""), (main.style.zoom = 1), summary(main));
+      return;
+    }
+    if (st.screen === "board") return flat(mainBox, main, "~hang", board);
+    if (st.screen === "featured") return flat(mainBox, main, "~noibat", (e) => featured(e, key));
     const T = L360.types[step.type];
-    if (!T || !T.screen) return (main.innerHTML = `<h1>${u.esc(step.title)}</h1>`);
+    if (!T || !T.screen) return flat(mainBox, main, "~" + step.id, (e) => (e.innerHTML = `<h1>${u.esc(step.title)}</h1>`));
     const ctx = {
       data: Object.assign({ subs: {}, gsubs: {}, roster: {}, pub: {} }, data),
       state: st,
@@ -375,11 +412,7 @@
       mode: st.screen === "live" ? "live" : "content",
       nameOf: (c) => (data.roster && data.roster[c] && data.roster[c].name) || c
     };
-    if (main.dataset.step !== step.id) {
-      main.innerHTML = "";
-      main.dataset.step = step.id;
-    }
-    T.screen(main, ctx);
+    paint(mainBox, main, T, ctx);
   };
   // Dựng xong là điền ngay giờ hiện tại (trước khi trình duyệt vẽ) – không lóe số tạm.
   const render = u.throttleRaf(() => {
@@ -425,13 +458,9 @@
       stage.innerHTML = `<div class="scr-center" style="grid-row:1/4"><h1>Thiếu mã phòng</h1></div>`;
       return;
     }
-    S.on(`rooms/${R}`, (v) => {
+    S.onSlow(`rooms/${R}`, (v) => {
       data = v || {};
       render();
-    });
-    setInterval(() => {
-      const st = data.state;
-      if (st && st.phase === "open") render();
-    }, 1000);
+    }, 120);
   })();
 })();

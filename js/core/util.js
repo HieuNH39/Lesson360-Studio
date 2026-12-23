@@ -110,6 +110,40 @@
       t = setTimeout(() => fn(...a), ms);
     };
   };
+  /* Cập nhật cây "to" cho giống "from" mà giữ lại các nút không đổi: ảnh không tải lại, thanh biểu đồ chuyển động liền mạch,
+     màn chiếu không chớp khi có học sinh nộp bài. */
+  u.morph = (to, from) => {
+    const attrs = (a, b) => {
+      for (const x of [...a.attributes]) if (!b.hasAttribute(x.name)) a.removeAttribute(x.name);
+      for (const x of b.attributes) if (a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value);
+    };
+    const same = (a, b) => a.nodeType === b.nodeType && a.nodeName === b.nodeName && (a.nodeType !== 1 || (a.id === b.id && a.getAttribute("data-k") === b.getAttribute("data-k") && (a.nodeName !== "IMG" || a.getAttribute("src") === b.getAttribute("src"))));
+    const kids = (a, b) => {
+      let x = a.firstChild;
+      for (const y of [...b.childNodes]) {
+        if (!x) {
+          a.appendChild(y);
+          continue;
+        }
+        if (!same(x, y)) {
+          const nx = x.nextSibling;
+          a.replaceChild(y, x);
+          x = nx;
+          continue;
+        }
+        if (x.nodeType === 1) {
+          if (!x.isEqualNode(y)) (attrs(x, y), kids(x, y));
+        } else if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue;
+        x = x.nextSibling;
+      }
+      while (x) {
+        const nx = x.nextSibling;
+        x.remove();
+        x = nx;
+      }
+    };
+    kids(to, from);
+  };
   u.throttleRaf = (fn) => {
     let queued = false;
     return () => {

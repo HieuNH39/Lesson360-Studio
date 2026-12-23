@@ -12,7 +12,7 @@
     async exists(room) {
       return !!(await S().get(R(room, "meta")));
     },
-    async create({ pack, room, className, classSize, groupCount, teacher, lock, lop }) {
+    async create({ pack, room, className, classSize, groupCount, teacher, lock, lop, live }) {
       const p = Pack.normalize(pack);
       // Lớp có danh sách (quản trị viên tải lên): sĩ số, mã S01… và tên hiển thị lấy từ danh sách.
       const ds = lop && lop.hs && lop.hs.length ? L360.Lop.roster(lop) : null;
@@ -36,6 +36,7 @@
         status: "open",
         mode: S().mode,
         lock: lock !== false,
+        live: live ? true : null,
         ppct: p.ppct ? { doc: p.ppct.doc, bai: p.ppct.bai, so: p.ppct.so } : null
       };
       await S().set(R(room, "meta"), meta);
@@ -57,7 +58,8 @@
       const p = room && room.presence && room.presence[code];
       if (!p) return false;
       if (L360.isLocal) return Date.now() - (p.t || 0) < 20000;
-      return true;
+      // Máy học sinh ở chế độ tiết kiệm kết nối báo nhịp mỗi 25 giây
+      return !p.h || S().now() - (p.t || 0) < 70000;
     },
     joined(room) {
       return u.entries(room && room.roster).filter(([, r]) => r && r.uid);
@@ -85,10 +87,10 @@
       this.pack = Pack.normalize(pack);
       this.data = {};
       this.onChange = onChange;
-      this.unsub = S().on(R(room), (v) => {
+      this.unsub = S().onSlow(R(room), (v) => {
         this.data = v || {};
         this.onChange && this.onChange(this.data);
-      });
+      }, 120);
       this.tickH = setInterval(() => this.tick(), 500);
     }
     destroy() {

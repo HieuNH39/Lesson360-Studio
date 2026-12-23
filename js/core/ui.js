@@ -219,8 +219,12 @@
   // Khi thẻ ẩn vẫn cập nhật chậm mỗi giây.
   const CLOCKS = "[data-timer],[data-hg],[data-clock],[data-left],[data-ribbon]";
   let rafId = 0, idleId = 0;
+  // Đồng hồ và dải tiến trình đổi rất chậm: cập nhật 5 lần/giây là đủ mượt, để máy yếu dành sức vẽ nội dung.
+  let lastTick = 0;
   const loop = () => {
     rafId = 0;
+    if (performance.now() - lastTick < 180) return void (rafId = requestAnimationFrame(loop));
+    lastTick = performance.now();
     if (!document.querySelector(CLOCKS)) {
       idleId = idleId || setTimeout(wake, 500);
       return;
