@@ -35,4 +35,4 @@ Mở `index.html` qua GitHub Pages hoặc máy chủ web tĩnh và đăng nhập
 
 ## Minh bạch về AI
 
-Mã nguồn được viết bằng phương pháp vibe coding với trợ lý AI Claude (Anthropic); giáo viên mô tả yêu cầu, kiểm thử và chỉnh sửa trên lớp thật. Ảnh minh hoạ dùng giấy phép mở (Wikimedia Commons, Heritage Lens) và ghi nguồn. Nhân vật trong 360° Arena dựng lại từ các mẫu VRoid giấy phép CC0 (madjin/vrm-samples, nhóm beta), được nắn lại tỉ lệ, vẽ lại tóc, trang phục và phụ kiện bằng mã trong `tools/nguoi/`. Thư viện bên thứ ba: Firebase JS SDK (Apache-2.0), qrcode-generator (MIT), three.js (MIT).
+Mã nguồn được viết bằng phương pháp vibe coding với trợ lý AI Claude (Anthropic); giáo viên mô tả yêu cầu, kiểm thử và chỉnh sửa trên lớp thật. Ảnh minh hoạ dùng giấy phép mở (Wikimedia Commons, Heritage Lens) và ghi nguồn. Nhân vật, trùm, cảnh nền, đạo cụ, huy hiệu và ảnh bìa của 360° Arena là hình phẳng do dự án tự vẽ bằng mã (`js/core/ve2d*.js`, `js/choi/hinh.js`, `tools/canh2d/`). Thư viện bên thứ ba: Firebase JS SDK (Apache-2.0), qrcode-generator (MIT).

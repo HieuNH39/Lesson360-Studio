@@ -25,8 +25,8 @@
   const cx = document.createElement("canvas").getContext("2d"), wd = {};
   const wide = (t) => {
     if (wd[t]) return wd[t];
-    cx.font = '700 18px "Nunito","Be Vietnam Pro",sans-serif';
-    return (wd[t] = cx.measureText(t).width + 19);
+    cx.font = '800 18px "Nunito","Be Vietnam Pro",sans-serif';
+    return (wd[t] = cx.measureText(t).width + 30);
   };
   SK.get = (id) => ac.get(id);
   // Ảnh dáng giơ tay chỉ chụp khi cần tới, để lúc cả lớp ùa vào phòng máy chỉ phải dựng mỗi bạn một ảnh
@@ -45,7 +45,7 @@
   };
 
   /* Đặt lại toàn bộ diễn viên. l: [{ id, av, ten, x, y, s, cls, tag, vui, name, lon, z, w }]; x, y là vị trí bàn chân */
-  SK.set = (l, { ms = 900, drop = true } = {}) => {
+  SK.set = (l, { ms = 900, drop = true, chu = 1 } = {}) => {
     if (!box) return;
     const seen = new Set();
     let k = 0;
@@ -57,6 +57,7 @@
         const e = u.html(`<div class="sk-a"><div class="sk-b"><i class="sk-sh"></i><div class="sk-p1"></div><div class="sk-p2"></div></div><div class="sk-n"><em></em><b></b></div></div>`);
         a = { e, b: e.firstElementChild, n: e.lastElementChild };
         ac.set(d.id, a);
+        if (d.du) e.dataset.hs = d.id;
         box.appendChild(e);
         if (drop && !still()) {
           const t = Math.min(900, k++ * 70);
@@ -87,15 +88,17 @@
         a.b.children[2].innerHTML = "";
       }
       if (d.vui && !d.lon) vui(a);
-      const nm = d.name === false ? "" : d.ten;
+      // Chỗ đứng hẹp thì chỉ ghi tên gọi (không trùng trong lớp); rê chuột vào hiện đủ họ tên
+      const nm = d.name === false ? "" : d.ten2 && wide(d.ten || "") * chu > (d.w || 150) * 1.12 ? d.ten2 : d.ten;
+      if (d.du && a.du !== d.du) a.n.dataset.du = a.du = d.du;
       if (a.ten !== nm) a.n.lastElementChild.textContent = a.ten = nm;
       const tag = d.tag || "";
       if (a.tag !== tag) a.n.firstElementChild.innerHTML = a.tag = tag;
       // Tên dài hơn chỗ đứng thì thu nhỏ chữ (tối đa 26%) trước khi phải cắt bớt
-      const w = Math.round(d.w || 150), kc = nm ? Math.max(0.74, Math.min(1, w / wide(nm))) : 1;
+      const w = Math.round(d.w || 150), kc = nm ? Math.max(0.74, Math.min(1, w / wide(nm) / chu)) * chu : 1;
       const ns = `translateX(-50%) scale(${Math.round((1000 / s) * kc) / 1000})`;
       if (a.ns !== ns) a.n.style.transform = a.ns = ns;
-      const mw = Math.round(w / kc) + "px";
+      const mw = Math.round((w * 1.24) / kc) + "px"; // tên ngắn được lấn nhẹ sang hai bên, còn hơn bị cắt
       if (a.w !== mw) a.n.style.maxWidth = a.w = mw;
     });
     ac.forEach((a, id) => {
@@ -149,8 +152,8 @@
     });
     return { pos: out, L, h };
   };
-  /* Đường mòn lên núi: 41 điểm (tỉ lệ theo ảnh nui.webp), do tools/canh/vatthe.py in ra */
-  const DM = [[0.027,0.912],[0.076,0.92],[0.14,0.922],[0.214,0.918],[0.297,0.908],[0.382,0.892],[0.467,0.87],[0.547,0.844],[0.619,0.815],[0.681,0.783],[0.733,0.751],[0.773,0.719],[0.804,0.687],[0.806,0.663],[0.76,0.652],[0.708,0.639],[0.655,0.623],[0.6,0.604],[0.547,0.584],[0.498,0.563],[0.453,0.541],[0.413,0.519],[0.379,0.497],[0.351,0.475],[0.33,0.453],[0.313,0.432],[0.328,0.414],[0.36,0.396],[0.393,0.378],[0.424,0.36],[0.452,0.341],[0.478,0.323],[0.501,0.305],[0.52,0.287],[0.536,0.269],[0.548,0.252],[0.557,0.235],[0.562,0.218],[0.564,0.202],[0.548,0.186],[0.533,0.169]];
+  /* Đường mòn lên núi: 41 điểm cách đều (tỉ lệ theo ảnh nui.svg), do tools/canh2d/xuatphang.py in ra */
+  const DM = [[0.038,0.925],[0.109,0.917],[0.173,0.911],[0.239,0.904],[0.304,0.899],[0.376,0.895],[0.436,0.891],[0.504,0.885],[0.578,0.877],[0.638,0.868],[0.709,0.857],[0.77,0.842],[0.832,0.815],[0.774,0.78],[0.71,0.769],[0.645,0.761],[0.579,0.752],[0.509,0.74],[0.446,0.727],[0.378,0.712],[0.316,0.693],[0.316,0.652],[0.382,0.633],[0.45,0.621],[0.511,0.61],[0.58,0.596],[0.645,0.578],[0.705,0.549],[0.654,0.512],[0.587,0.496],[0.524,0.482],[0.457,0.462],[0.397,0.433],[0.441,0.392],[0.508,0.373],[0.572,0.351],[0.625,0.312],[0.568,0.278],[0.504,0.25],[0.516,0.199],[0.533,0.139]];
   SK.trail = (t, x, y, w, h) => {
     const k = Math.max(0, Math.min(1, t)) * 40, i = Math.min(39, Math.floor(k)), f = k - i;
     return [x + w * (DM[i][0] + (DM[i + 1][0] - DM[i][0]) * f), y + h * (DM[i][1] + (DM[i + 1][1] - DM[i][1]) * f)];

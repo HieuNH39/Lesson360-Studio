@@ -356,7 +356,7 @@
   };
   A.badge = (id, size = 64, off) => {
     const b = A.BD[id];
-    return b ? `<span class="ar-bd ${off ? "off" : ""}" style="width:${size}px"><img src="assets/arena/hh-${id}.webp" alt="${b.ten}${off ? " (chưa đạt)" : ""}" loading="lazy" width="${size}">${off ? `<i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></svg></i>` : ""}</span>` : "";
+    return b ? `<span class="ar-bd ${off ? "off" : ""}" style="width:${size}px"><img src="assets/arena/hh-${id}.svg" alt="${b.ten}${off ? " (chưa đạt)" : ""}" loading="lazy" width="${size}">${off ? `<i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></svg></i>` : ""}</span>` : "";
   };
   A.badgesOf = (d, rows) => {
     const t = A.teams(rows, d.meta), o = {};
@@ -552,7 +552,7 @@
   // Làm lại lần thứ n: n sao cạnh tên
   A.star = (n) => (n > 0 ? `<span class="ar-star" title="Làm lại ${n} lần">★${n > 1 ? n : ""}</span>` : "");
   A.EM0 = { tim: "❤️", cuoi: "😂", vo: "👏", lua: "🔥", wow: "😮", sao: "🌟", hoa: "🌸", co: "🎉" };
-  A.EM = Object.fromEntries(Object.keys(A.EM0).map((k) => [k, `<img src="assets/arena/em-${k}.webp" alt="${{ tim: "Yêu thích", cuoi: "Cười", vo: "Vỗ tay", lua: "Bùng cháy", wow: "Ngạc nhiên", sao: "Ngôi sao", hoa: "Hoa đào", co: "Cổ vũ" }[k]}">`]));
+  A.EM = Object.fromEntries(Object.keys(A.EM0).map((k) => [k, `<img src="assets/arena/em-${k}.svg" alt="${{ tim: "Yêu thích", cuoi: "Cười", vo: "Vỗ tay", lua: "Bùng cháy", wow: "Ngạc nhiên", sao: "Ngôi sao", hoa: "Hoa đào", co: "Cổ vũ" }[k]}">`]));
   A.show = (m, uid, p) => ((m.cfg || {}).anon ? A.alias(uid) : (p || {}).name || "");
   const BAD = /(^|[^a-z])(dit me|ditme|du ?ma|dkm|dcm|vcl|vkl|clm|buoi|fuck\w*|shit|bitch|dick|sex|oc cho|khon nan|suc vat)([^a-z]|$)/;
   const BADVN = /(địt|đụ má|đéo|lồn|buồi|cặc|con đĩ|óc chó|khốn nạn|súc vật|chó chết|mẹ mày|bố mày)/i;
@@ -578,7 +578,7 @@
   A.AV = Object.keys(AV);
   A.avName = (k) => (AV[k] || AV.robot)[0];
   A.av = (k, size = 48, act) => {
-    if (L360.NV && !L360.NV.dead) return L360.NV.html(k, size, act);
+    if (L360.NV) return L360.NV.html(k, size, act);
     if (/^@/.test(k || "")) k = A.AV[u.hash(k) % A.AV.length];
     const a = AV[k] || AV.robot;
     return `<span class="ar-av" style="--av:${a[1]};width:${size}px;height:${size}px"><svg viewBox="0 0 64 64" aria-hidden="true">${a[2]}</svg></span>`;

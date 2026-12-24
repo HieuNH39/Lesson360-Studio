@@ -193,25 +193,54 @@
 
   /* ================= CHẾ ĐỘ PHIÊN: tranh, màu, cài đặt đi kèm ================= */
   // [tên, câu mô tả, tranh nhân vật, cảnh nền, màu 1, màu 2]
+  /* Hình vẽ phẳng cho từng chế độ: mảng màu gọn, không viền, không đổ bóng; khung chung 138 × 118 */
+  const HV = (() => {
+    const R = (x, y, w, h, c, r = 6, t = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${t}/>`;
+    const L = (d, c, w = 5) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const P = (d, c) => `<path d="${d}" fill="${c}"/>`, C = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+    const S = (x, y, r, c) => P(`M${Array.from({ length: 10 }, (_, i) => { const q = i % 2 ? r * 0.44 : r, g = (Math.PI / 5) * i - Math.PI / 2; return `${(x + q * Math.cos(g)).toFixed(1)} ${(y + q * Math.sin(g)).toFixed(1)}`; }).join("L")}Z`, c);
+    const G = (x, y, r, c) => P(`M${Array.from({ length: 6 }, (_, i) => `${(x + r * Math.cos((Math.PI / 3) * i - Math.PI / 6)).toFixed(1)} ${(y + r * Math.sin((Math.PI / 3) * i - Math.PI / 6)).toFixed(1)}`).join("L")}Z`, c);
+    const W = "#fff", K = "#2A1466", TI = "#5B34E6", CA = "#F9760F", XD = "#2F7BFF", XL = "#1FAE58", DO_ = "#E5325A", VA = "#FFC63A", HO = "#E0368C", NG = "#0D9A88";
+    return {
+      thidau: R(12, 72, 36, 38, W) + R(52, 50, 36, 60, TI) + R(92, 82, 34, 28, W) + P("M56 8h28v11a14 14 0 0 1-28 0z", VA) + L("M56 12h-7c0 7 3 11 9 12M84 12h7c0 7-3 11-9 12", VA, 4) + L("M70 33v6", VA, 5) + L("M62 41h16", VA, 5) + S(70, 72, 9, W),
+      dinh: P("M72 110l33-45a6 6 0 0 1 10 0l21 45z", "#8FD8CC") + P("M4 110 58 34a8 8 0 0 1 13 0l54 76z", NG) + P("M45 52 58 34a8 8 0 0 1 13 0l13 18-11 8-8.500-8-8.500 8z", W) + L("M64.500 30V7", K, 4) + P("M66 6h25l-7 8 7 8H66z", CA),
+      tro: P("M38 30h62a30 30 0 0 1 30 27l3 27a16 16 0 0 1-29 11l-9-13H43l-9 13A16 16 0 0 1 5 84l3-27a30 30 0 0 1 30-27z", W) + L("M39 46v20M29 56h20", CA, 8) + C(98, 45, 6, XL) + C(110, 57, 6, DO_) + C(98, 69, 6, XD) + C(86, 57, 6, VA),
+      thi: R(18, 8, 80, 102, W, 12) + [0, 1, 2].map((i) => R(30, 24 + i * 25, 15, 15, i === 1 ? "#D9DFF2" : XL, 4) + (i === 1 ? "" : L(`M34 ${32 + i * 25}l3 3 6-7`, W, 2.6)) + L(`M54 ${31.500 + i * 25}h${i === 2 ? 14 : 30}`, "#C9CFE8", 5)).join("") + C(102, 82, 25, XD) + L("M102 68v15l9 6", W, 5),
+      doi: P("M16 18h46v66l-23 16-23-16z", XL) + P("M76 18h46v66l-23 16-23-16z", CA) + S(39, 50, 15, W) + S(99, 50, 15, W) + L("M11 17h56M71 17h56", K, 6),
+      gv: R(10, 8, 118, 76, W, 11) + L("M26 26h70", K, 6) + R(24, 40, 41, 14, XD, 5) + R(73, 40, 41, 14, XL, 5) + R(24, 60, 41, 14, CA, 5) + R(73, 60, 41, 14, TI, 5) + L("M69 88v14M46 107h46", K, 6),
+      hs: R(8, 22, 88, 60, W, 10) + R(18, 32, 68, 9, "#DCD3FA", 4) + R(18, 48, 31, 11, XD, 4) + R(55, 48, 31, 11, XL, 4) + R(18, 64, 31, 11, CA, 4) + R(55, 64, 31, 11, HO, 4) + L("M4 92h92", K, 6) + R(88, 40, 42, 70, TI, 10) + R(95, 50, 28, 8, W, 4) + R(95, 64, 28, 12, VA, 4) + R(95, 81, 28, 12, W, 4),
+      qr: `<g transform="rotate(-7 69 59)">` + R(24, 8, 90, 102, W, 12) + [[36, 20], [80, 20], [36, 64]].map(([x, y]) => R(x, y, 24, 24, K, 5) + R(x + 7, y + 7, 10, 10, W, 2)).join("") + [[66, 24], [66, 38], [84, 52], [66, 58], [98, 58], [70, 74], [86, 70], [98, 80], [80, 86]].map(([x, y]) => R(x, y, 8, 8, K, 2)).join("") + "</g>",
+      nha: P("M61 10a12 12 0 0 1 16 0l52 45a6 6 0 0 1-4 11H13a6 6 0 0 1-4-11z", TI) + R(24, 56, 90, 54, W, 8) + L("M38 74h26M38 86h18", "#D5CBF5", 6) + R(76, 72, 24, 38, VA, 5) + C(94, 92, 2.6, K),
+      dua: L("M28 10v100", K, 6) + `<clipPath id="hvco"><rect x="30" y="12" width="92" height="60" rx="8"/></clipPath><g clip-path="url(#hvco)">` + R(30, 12, 92, 60, W, 0) + [0, 1, 2].flatMap((y) => [0, 1, 2, 3].filter((x) => (x + y) % 2).map((x) => R(30 + x * 23, 12 + y * 20, 23, 20, K, 0))).join("") + "</g>" + L("M50 104h72", CA, 6) + L("M62 90h36", CA, 6),
+      trum: P("M36 42 16 12q-3 30 20 44zM102 42l20-30q3 30-20 44z", VA) + P("M30 52a39 39 0 0 1 78 0v34a16 16 0 0 1-16 16H46a16 16 0 0 1-16-16z", HO) + C(54, 54, 9, W) + C(84, 54, 9, W) + C(56, 56, 4, K) + C(82, 56, 4, K) + L("M43 40l16 6M95 40l-16 6", K, 5) + R(46, 74, 46, 15, K, 7) + P("M52 74h8l-4 7zM65 74h8l-4 7zM78 74h8l-4 7z", W),
+      kho: P("M46 6l12 11-12 14-12-14z", XD) + P("M92 6l12 11-12 14-12-14z", HO) + P("M69 0l12 11-12 14-12-14z", VA) + P("M20 62V52a22 22 0 0 1 22-22h54a22 22 0 0 1 22 22v10z", "#F9A03A") + R(20, 60, 98, 48, "#DB6B0B", 9) + R(59, 50, 20, 28, VA, 6) + C(69, 63, 4, K),
+      keoco: L("M2 60h134", "#C98A4B", 11) + L("M69 26v14M69 82v14", W, 5) + P("M69 62l-13 34 13-7 13 7z", DO_) + R(63, 50, 12, 20, DO_, 5) + R(14, 42, 30, 36, XD, 11) + L("M23 50v20M33 50v20", W, 3.6) + R(94, 42, 30, 36, CA, 11) + L("M104 50v20M114 50v20", W, 3.6),
+      xay: [[8, 86, CA], [49, 86, VA], [90, 86, CA], [28, 60, VA], [70, 60, W], [49, 34, CA]].map(([x, y, c]) => R(x, y, 39, 24, c, 6)).join("") + L("M68.500 32V6", K, 4) + P("M70 5h22l-6 7 6 7H70z", XL),
+      dat: [[34, 30, XL], [69, 30, XL], [104, 30, CA], [51.500, 60, XL], [86.500, 60, CA], [34, 90, XD], [69, 90, XD], [104, 90, CA]].map(([x, y, c]) => G(x, y, 18.500, c)).join("") + S(69, 30, 8, W) + S(104, 90, 8, W),
+      tranh: R(14, 14, 50, 44, TI, 7) + C(64, 36, 9, TI) + R(68, 14, 48, 44, "#CDBBFA", 7) + C(64, 36, 0, W) + R(14, 62, 50, 44, "#CDBBFA", 7) + C(39, 60, 9, "#CDBBFA") + `<g transform="rotate(12 100 88) translate(5 5)">` + R(72, 64, 48, 44, CA, 7) + C(72, 86, 9, CA) + "</g>"
+    };
+  })();
+  // Ảnh bìa: cảnh trong trò chơi do dự án tự vẽ (tools/canh2d/bia.js)
+  const BIA = ["thidau", "tro", "dinh", "dua", "trum", "kho", "keoco", "xay", "dat", "tranh"];
+  T.bia = (k) => `<span class="bia"><img src="assets/arena/bia-${k}.webp" alt="" width="832" height="608" loading="lazy"></span>`;
+  T.hinh = (k) => `<svg class="hv" viewBox="0 0 138 118" aria-hidden="true">${HV[k] || HV.thidau}</svg>`;
+  // Chế độ: tên, mô tả, màu nền
   const DO = {
-    thidau: ["Thi đấu", "Mỗi em làm theo nhịp của mình. Đúng và nhanh thì lên hạng.", "thidau", "neon", "#7C3AED", "#D6249F"],
-    dinh: ["Leo đỉnh", "Câu sai được làm lại tới khi nắm chắc. Cả lớp cùng lên đỉnh núi.", "dinh", "noel", "#0891D1", "#0D7A6B"],
-    tro: ["Trò chơi", "Trả lời vài câu rồi điều khiển nhân vật chơi một lượt.", "dua", "fpt", "#FF9A1F", "#E3123F"],
-    thi: ["Phòng Thi", "Một đồng hồ chung, làm toàn màn hình, rà soát rồi mới nộp.", "thi", "vutru", "#2446C7", "#3A1B8F"],
-    doi: ["Thi đua đội", "Chia lớp thành 2 đến 6 đội, cộng điểm cho đội mình.", "doi", "rung", "#16A34A", "#0B7C74"],
-    gv: ["Giáo viên dẫn nhịp", "Cả lớp cùng một câu, xem kết quả rồi thầy cô giảng.", "gv", "fpt", "#0EA5A4", "#1D4ED8"],
-    qr: ["Thẻ QR", "Học sinh giơ thẻ giấy, thầy cô quét bằng điện thoại.", "gv", "aicap", "#D97706", "#9A3412"],
-    nha: ["Giao về nhà", "Đặt hạn nộp, học sinh vào bằng link hoặc mã.", "nha", "kinhbac", "#8B5CF6", "#DB2777"],
-    nhap: ["Tải tệp lên", "Word, PDF, Excel. Tự tách câu và nhận đáp án.", "nhap", "fpt", "#FF9A1F", "#E3123F"],
-    soan: ["Soạn từng câu", "Đủ dạng câu, nhìn như trên máy học sinh.", "soan", "kinhbac", "#7C3AED", "#C026A3"],
-    khotr: ["Kho của trường", "Bộ câu hỏi đồng nghiệp đã chia sẻ.", "khotr", "bien", "#0891D1", "#1D4ED8"],
-    dua: ["Đường đua", A.KC.dua.mo, "dua", "fpt", "#FF9A1F", "#E3123F"],
-    trum: ["Đánh trùm", A.KC.trum.mo, "trum", "trungthu", "#8B1FA9", "#C2185B"],
-    kho: ["Săn kho báu", A.KC.kho.mo, "kho", "bien", "#0EA5E9", "#0F5FC2"],
-    keoco: ["Kéo co", A.KC.keoco.mo, "keoco", "rung", "#F0479B", "#7C3AED"],
-    xay: ["Xây thành", A.KC.xay.mo, "xay", "kinhbac", "#F2741B", "#A83A10"],
-    dat: ["Chiếm đất", A.KC.dat.mo, "dat", "aicap", "#22B455", "#0B7FA8"],
-    tranh: ["Mảnh ghép", A.KC.tranh.mo, "tranh", "tet", "#A855F7", "#E0368C"]
+    thidau: ["Thi đấu", "Mỗi em làm theo nhịp của mình. Đúng và nhanh thì lên hạng.", "#5B34E6"],
+    dinh: ["Leo đỉnh", "Câu sai được làm lại tới khi nắm chắc. Cả lớp cùng lên đỉnh núi.", "#0D9A88"],
+    tro: ["Trò chơi", "Trả lời vài câu rồi điều khiển nhân vật chơi một lượt.", "#F9760F"],
+    thi: ["Phòng Thi", "Một đồng hồ chung, làm toàn màn hình, rà soát rồi mới nộp.", "#2F7BFF"],
+    doi: ["Thi đua đội", "Chia lớp thành 2 đến 6 đội, cộng điểm cho đội mình.", "#1FAE58"],
+    gv: ["Giáo viên dẫn nhịp", "Cả lớp cùng một câu, xem kết quả rồi thầy cô giảng.", "#0D9A88"],
+    qr: ["Thẻ QR", "Học sinh giơ thẻ giấy, thầy cô quét bằng điện thoại.", "#E08A00"],
+    nha: ["Giao về nhà", "Đặt hạn nộp, học sinh vào bằng link hoặc mã.", "#7B4DF0"],
+    dua: ["Đường đua", A.KC.dua.mo, "#F9760F"],
+    trum: ["Đánh trùm", A.KC.trum.mo, "#E0368C"],
+    kho: ["Săn kho báu", A.KC.kho.mo, "#2F7BFF"],
+    keoco: ["Kéo co", A.KC.keoco.mo, "#E5325A"],
+    xay: ["Xây thành", A.KC.xay.mo, "#E08A00"],
+    dat: ["Chiếm đất", A.KC.dat.mo, "#1FAE58"],
+    tranh: ["Mảnh ghép", A.KC.tranh.mo, "#5B34E6"]
   };
   // Trò chơi học sinh tự điều khiển nhân vật; các trò còn lại diễn ra trên màn chiếu theo số câu đúng
   const CHOI = ["dua", "trum", "dinh"];
@@ -226,13 +255,8 @@
     qr: [CACH.qr[4], { kc: "dua", gk: 0, team: 0 }]
   };
   const tenDo = () => (home() ? "nha" : thi() ? "thi" : qr() ? "qr" : gv() ? "gv" : X.c.kc === "dinh" ? "dinh" : X.c.kc !== "dua" ? X.c.kc : Number(X.c.gk) ? "dua" : Number(X.c.team) ? "doi" : "thidau");
-  // Một ô chế độ: khung nghiêng, cảnh nền, nhóm nhân vật đứng ở mép dưới
-  const oDo = (k, thuoc, o = {}) => {
-    const [ten, mo, tr, nen, n1, n2] = DO[k];
-    return `<button type="button" class="do ${o.cls || ""}" ${thuoc} style="--n1:${n1};--n2:${n2};--nen:url(../arena/${nen}.webp)"><span class="do-n"><span class="do-r"></span><span class="do-t">${o.logo ? `<img class="do-l" src="${A.LGO(k)}" alt="${ten}">` : `<b>${ten}</b>`}<span>${mo}</span>${o.nhan ? `<em>${o.nhan}</em>` : ""}</span><img class="do-p" src="assets/arena/tr-${tr}.webp" alt=""></span></button>`;
-  };
-
-  T.o = oDo;
+  // Một ô chế độ: thẻ phẳng, hình vẽ và chữ
+  const oDo = (k, thuoc, o = {}) => `<button type="button" class="do ${o.cls || ""} ${BIA.includes(k) ? "bi" : ""}" ${thuoc} style="--t:${DO[k][2]}">${BIA.includes(k) ? T.bia(k) : T.hinh(k)}<span class="do-t"><b>${DO[k][0]}</b><span>${DO[k][1]}</span>${o.nhan ? `<em>${o.nhan}</em>` : ""}</span></button>`;
 
   /* ---------- Thẻ mục của trang cài đặt ---------- */
   const TAB = {
@@ -250,12 +274,12 @@
     tabMo = "quan";
     const ve = () => {
       hopLuat(X.o, X.c);
-      const k = tenDo(), [ten, mo, tr, nen, n1, n2] = DO[k], N = pool().length;
+      const k = tenDo(), [ten, mo, mauT] = DO[k], N = pool().length;
       const tb = Object.keys(TAB).filter((x) => x === "mau" || TAB[x][1].some((y) => MUCS[y]()));
       if (!tb.includes(tabMo)) tabMo = tb[0];
       const nd = tabMo === "mau" ? mau() : `${tabMo === "quan" && dau ? dau() : ""}${ds(TAB[tabMo][1].filter((x) => !(tabMo === "quan" && dau && x === "title")))}`;
-      thay(el, `<div class="cd" style="--n1:${n1};--n2:${n2};--nen:url(../arena/${nen}.webp)">
-        <header class="cd-h"><a class="cd-v" href="${lui}" aria-label="${luiTen}">‹ ${luiTen}</a><div class="cd-t"><h1>${ten}</h1><p>${mo}</p><small>${esc(X.set.title)} · ${Math.min(X.o.n || N, N)} câu${X.bad ? ` · ${X.bad} câu chưa hoàn chỉnh không đưa vào` : ""}</small></div><img class="cd-p" src="assets/arena/tr-${tr}.webp" alt=""><button class="nut cd-ok" data-ok ${N ? "" : "disabled"}>${nut}</button></header>
+      thay(el, `<div class="cd" style="--t:${mauT}">
+        <header class="cd-h"><a class="cd-v" href="${lui}" aria-label="${luiTen}">‹ ${luiTen}</a><div class="cd-t"><h1>${ten}</h1><p>${mo}</p><small>${esc(X.set.title)} · ${Math.min(X.o.n || N, N)} câu${X.bad ? ` · ${X.bad} câu chưa hoàn chỉnh không đưa vào` : ""}</small></div>${BIA.includes(k) ? T.bia(k) : T.hinh(k)}<button class="nut cd-ok" data-ok ${N ? "" : "disabled"}>${nut}</button></header>
         <section class="cd-b"><nav class="cd-n" role="tablist">${tb.map((x) => `<button role="tab" aria-selected="${tabMo === x}" class="${tabMo === x ? "on" : ""}" data-t="${x}">${TAB[x][0]}</button>`).join("")}</nav><div class="cd-m">${qr() ? `<p class="ar-note">Dùng được <b>${N}</b>/${X.qs0.length} câu (câu một đáp án đúng, tối đa 4 phương án). <a href="#/the${X.o.cls ? "/" + X.o.cls : ""}" target="_blank">In bộ thẻ</a></p>` : ""}${nd}</div>
         <footer class="cd-f">${thi() || home() || qr() ? "<span></span>" : `<button class="btn ghost" data-luat>Xem luật chơi</button>`}<button class="nut" data-ok ${N ? "" : "disabled"}>${nut}</button></footer></section></div>`);
       u.$$("[data-t]", el).forEach((b) => (b.onclick = () => ((tabMo = b.dataset.t), ve())));
@@ -286,14 +310,14 @@
   }
   const luat = () => {
     const k = X.c.kc;
-    u.modal(`<div class="lu" style="--n1:${DO[k][4]};--n2:${DO[k][5]}"><img src="${A.LGO(k)}" alt=""><h2>Luật chơi ${A.KC[k].ten}</h2><ol>${A.KC[k].luat.map((x) => `<li>${x}</li>`).join("")}${CHOI.includes(k) && Number(X.c.gk) && !gv() ? `<li>Cứ ${X.c.gk} câu, em được chơi một lượt. Mỗi câu đúng cho thêm một mạng.</li>` : ""}</ol></div>`);
+    u.modal(`<div class="lu" style="--t:${DO[k][2]}">${BIA.includes(k) ? T.bia(k) : T.hinh(k)}<h2>Luật chơi ${A.KC[k].ten}</h2><ol>${A.KC[k].luat.map((x) => `<li>${x}</li>`).join("")}${CHOI.includes(k) && Number(X.c.gk) && !gv() ? `<li>Cứ ${X.c.gk} câu, em được chơi một lượt. Mỗi câu đúng cho thêm một mạng.</li>` : ""}</ol></div>`);
   };
 
   /* ================= BƯỚC 1: AI GIỮ NHỊP ================= */
   T.hop = async (set, all) => {
     if (!(await T.prep(set, all))) return;
     const m = u.modal(`<div class="tch"><h2>Bắt đầu ngay</h2><p class="muted">${esc(set.title)} · ${X.qs0.length} câu${X.bad ? ` · <span class="ar-bad">${X.bad} câu chưa hoàn chỉnh nên không đưa vào</span>` : ""}</p>
-      <div class="tch-2">${[["hs", "Học sinh tự làm", "Mỗi em một máy, làm theo nhịp riêng. Có thi đấu, trò chơi, thi đua đội, kiểm tra.", "thidau"], ["gv", "Giáo viên dẫn nhịp", "Cả lớp cùng một câu trên màn chiếu. Hợp dạy bài mới và chữa bài.", "gv"]].map(([k, t, d, tr]) => `<button data-k="${k}" style="--n1:${DO[tr][4]};--n2:${DO[tr][5]};--nen:url(../arena/${DO[tr][3]}.webp)"><span class="tch-i"><img src="assets/arena/tr-${tr}.webp" alt=""></span><b>${t}</b><span>${d}</span></button>`).join("")}</div>
+      <div class="tch-2">${[["hs", "Học sinh tự làm", "Mỗi em một máy, làm theo nhịp riêng. Có thi đấu, trò chơi, thi đua đội, kiểm tra.", "#5B34E6"], ["gv", "Giáo viên dẫn nhịp", "Cả lớp cùng một câu trên màn chiếu. Hợp dạy bài mới và chữa bài.", "#0D9A88"]].map(([k, t, d, c]) => `<button data-k="${k}" style="--t:${c}"><span class="tch-i">${T.hinh(k)}</span><b>${t}</b><span>${d}</span></button>`).join("")}</div>
       <div class="tch-g"><button data-k="qr">Lớp không có máy: dùng thẻ QR</button><button data-k="nha">Giao về nhà</button></div></div>`, { wide: true });
     const id = set.id || "tam";
     u.$$("[data-k]", m.el).forEach((b) => (b.onclick = () => {
@@ -321,7 +345,7 @@
     const el = E.root(), toi = (p, d) => (doi(p, d), E.go(`#/tochuc/${id}/cai`));
     if (buoc === "cai") return caiDat(el, { nut: "Bắt đầu", lui: gv() || qr() ? "#/" : TROS.includes(tenDo()) ? `#/tochuc/${id}/tro` : `#/tochuc/${id}`, luiTen: gv() || qr() ? "Thư viện" : "Đổi chế độ" });
     if (buoc === "tro") {
-      el.innerHTML = `<div class="cs-h"><a class="cd-v" href="#/tochuc/${id}">‹ Đổi chế độ</a><h1>Chọn một trò chơi</h1><p>${esc(X.set.title)}</p></div><div class="dos tros7">${TROS.map((k) => oDo(k, `data-tro="${k}"`, { logo: 1, nhan: CHOI.includes(k) ? "Học sinh điều khiển nhân vật" : "Cả lớp chơi trên màn chiếu" })).join("")}</div>`;
+      el.innerHTML = `<div class="cs-h"><a class="cd-v" href="#/tochuc/${id}">‹ Đổi chế độ</a><h1>Chọn một trò chơi</h1><p>${esc(X.set.title)}</p></div><div class="dos tros7">${TROS.map((k) => oDo(k, `data-tro="${k}"`, { nhan: CHOI.includes(k) ? "Học sinh điều khiển nhân vật" : "Cả lớp chơi trên màn chiếu" })).join("")}</div>`;
       u.$$("[data-tro]", el).forEach((b) => (b.onclick = () => {
         const k = b.dataset.tro;
         toi(LIVE, { kc: k, gk: CHOI.includes(k) ? 4 : 0, team: 0, teamBy: "tong", va: 0, tg: "nhanh", show: 2 });

@@ -36,9 +36,9 @@ PAGES = {
     "lich.html": ("Lịch & ghi chú – Lesson 360°", [], False, "js/pages/lich.js", ""),
     "ghichep.html": ("Ghi chép cuộc họp – Lesson 360°", ["js/core/ghichep.js"], False, "js/pages/ghichep.js", ""),
     "bieumau.html": ("Kho biểu mẫu – Lesson 360°", [], False, "js/pages/bieumau.js", ""),
-    "arena.html": ("360° Arena – Lesson 360° Studio", ["js/core/lophoc.js", "js/core/nhanvat.js", "js/core/trangphuc.js", "js/core/nguoi.js", "js/core/arena.js", "js/core/chude.js", "js/core/arenahost.js", "js/core/arenatao.js", "js/core/arenaedit.js", "js/core/arenaimport.js", "js/core/arenaquet.js"], False, "js/pages/arena.js", "arena"),
-    "arenachoi.html": ("360° Arena – Nhập mã phòng để vào trận", ["js/core/nhanvat.js", "js/core/trangphuc.js", "js/core/nguoi.js", "js/core/arena.js", "js/core/chude.js", "js/core/tudo.js", "js/core/trochoi.js", "js/choi/may.js", "js/choi/leo.js", "js/choi/dua.js", "js/choi/trum.js"], False, "js/pages/arenachoi.js", "arena"),
-    "arenachieu.html": ("Màn chiếu 360° Arena – Lesson 360°", ["js/core/nhanvat.js", "js/core/trangphuc.js", "js/core/nguoi.js", "js/core/arena.js", "js/core/chude.js", "js/core/arenahost.js", "js/core/sankhau.js"], False, "js/pages/arenachieu.js", "arena"),
+    "arena.html": ("360° Arena – Lesson 360° Studio", ["js/core/lophoc.js", "js/core/ve2d.js", "js/core/ve2dao.js", "js/core/ve2dtrum.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/chude.js", "js/core/arenahost.js", "js/core/arenatao.js", "js/core/arenaedit.js", "js/core/arenaimport.js", "js/core/arenaquet.js"], False, "js/pages/arena.js", "arena"),
+    "arenachoi.html": ("360° Arena – Nhập mã phòng để vào trận", ["js/core/ve2d.js", "js/core/ve2dao.js", "js/core/ve2dtrum.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/chude.js", "js/core/tudo.js", "js/core/trochoi.js", "js/choi/hinh.js", "js/choi/may.js", "js/choi/leo.js", "js/choi/dua.js", "js/choi/trum.js"], False, "js/pages/arenachoi.js", "arena"),
+    "arenachieu.html": ("Màn chiếu 360° Arena – Lesson 360°", ["js/core/ve2d.js", "js/core/ve2dao.js", "js/core/ve2dtrum.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/chude.js", "js/core/arenahost.js", "js/core/sankhau.js"], False, "js/pages/arenachieu.js", "arena"),
     "huongdan.html": ("Hướng dẫn sử dụng – Lesson 360° Studio", [], False, "js/pages/huongdan.js", ""),
 }
 # Khung trang hiện ngay khi mở (trước khi tải xong ~35 tệp mã và đăng nhập): dựng lại thanh trên + menu dọc từ ảnh chụp

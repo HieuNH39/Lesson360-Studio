@@ -1,11 +1,10 @@
-/* 360° Arena – bộ máy trò chơi chạy trên máy học sinh.
-   Lo phần chung cho mọi trò: sân khấu WebGL, chất liệu, bầu trời, hạt sáng, dáng chạy nhảy của nhân vật, máy quay, điều khiển chạm/chuột/phím, bảng thông tin, âm thanh.
-   Mỗi trò nằm ở một tệp riêng trong js/choi và đăng kí vào CHOI.TRO[mã kiểu chơi]. */
+/* 360° Arena – bộ máy trò chơi 2.5D chạy trên máy học sinh (canvas 2D, không cần WebGL).
+   Lo phần chung cho mọi trò: sân khấu, hình vẽ SVG đổi sẵn thành ảnh, hạt sáng, nhân vật cử động theo khớp, trùm, điều khiển chạm/chuột/phím, bảng thông tin, âm thanh.
+   Mỗi trò nằm ở một tệp riêng trong js/choi và đăng kí vào CHOI.TRO[mã kiểu chơi]. Hình cảnh vật ở js/choi/hinh.js. */
 (function () {
   const L360 = window.L360;
   const u = L360.u;
   const CH = (L360.CHOI = { TRO: {} });
-  let T = null;
   const kep = (x, a, b) => Math.max(a, Math.min(b, x));
   const tron = (a, b, t) => a + (b - a) * t;
   const muot = (x) => x * x * (3 - 2 * x);
@@ -15,221 +14,181 @@
   // Số ngẫu nhiên theo mã phòng: mọi máy trong phòng gặp cùng một bản đồ
   CH.xx = (s) => { let a = (typeof s === "number" ? s : u.hash(String(s))) >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
-  /* ---------- Khối 3D ---------- */
-  const KH = {}, CHO = {};
-  const taiK = (k) => CHO[k] || (CHO[k] = fetch(`assets/choi/${k}.bin?v=${CH.V || 1}`).then((x) => { if (!x.ok) throw new Error("Thiếu khối " + k); return x.arrayBuffer(); }).then((b) => (KH[k] = L360.NV.doc(b))).catch((e) => { delete CHO[k]; throw e; }));
-  CH.nap = (l) => L360.NV.ready().then(() => ((T = CH.T = window.THREE), Promise.all(l.map(taiK))));
-  CH.khoi = (k) => KH[k];
-  const ANH = {};
-  CH.anh = (url) => ANH[url] || (ANH[url] = new Promise((ok, no) => new T.TextureLoader().load(url, (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; ok(t); }, undefined, no)));
-
-  /* ---------- Chất liệu dùng chung: màu từng đỉnh, sáng trời – đất, nắng, ánh viền, sương ---------- */
-  // Một bộ biến chung cho cả cảnh nên đổi giờ trong ngày, đổi vùng trời chỉ cần đổi ở đây
-  CH.sang = () => ({
-    uTren: { value: new T.Color("#C7DBFF") }, uDuoi: { value: new T.Color("#8C7A6A") }, uNang: { value: new T.Color("#FFE6BF") }, uHuong: { value: new T.Vector3(0.45, 0.75, 0.6).normalize() },
-    uVien: { value: new T.Color("#FFFFFF") }, uSuong: { value: new T.Color("#DDE9F7") }, uXa: { value: new T.Vector2(18, 60) }, uGio: { value: 0 }
-  });
-  CH.chat = (S, o = {}) => { const m = CH.chat0(S, o); m.userData.net = o.net === 0 ? null : o.net || "#2B1846"; return m; };
-  CH.chat0 = (S, o) => new T.ShaderMaterial({
-    uniforms: Object.assign({ uMau: { value: new T.Color(o.mau || "#FFFFFF") }, uBong: { value: o.bong || 0 }, uChoi: { value: o.choi || 0 }, uMo: { value: o.mo == null ? 1 : o.mo }, uLoe: { value: 0 }, uV: { value: o.vien == null ? 0.32 : o.vien } }, S),
-    vertexColors: true, transparent: !!o.trong, side: o.hai ? T.DoubleSide : 0, depthWrite: o.ghi !== false,
-    vertexShader: `varying vec3 vC, vN, vP; uniform float uGio;
-      void main(){ vec3 p = position; mat4 m = modelMatrix;
-      #ifdef USE_INSTANCING
-        m = modelMatrix * instanceMatrix;
-      #endif
-        vC = color;
-      #ifdef USE_INSTANCING_COLOR
-        vC *= instanceColor;
-      #endif
-        vec4 w = m * vec4(p, 1.);
-        ${o.gio ? `w.x += sin(uGio * 1.7 + w.x * 1.3 + w.z) * ${o.gio.toFixed(3)} * max(0., p.y);` : ""}
-        vN = normalize(mat3(m) * normal); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `varying vec3 vC, vN, vP; uniform vec3 uTren, uDuoi, uNang, uHuong, uVien, uSuong, uMau; uniform vec2 uXa; uniform float uBong, uChoi, uMo, uLoe, uV;
-      void main(){ vec3 n = normalize(vN), v = normalize(cameraPosition - vP); if (!gl_FrontFacing) n = -n;
-        vec3 c0 = vC * uMau; float d = dot(n, uHuong);
-        vec3 toi = mix(uDuoi, uTren, smoothstep(-.5, .5, n.y)) * .62, sg = uTren * .42 + uNang * .72;
-        vec3 c = c0 * mix(toi, sg, smoothstep(.06, .16, d)) * (1. + .10 * smoothstep(.62, .70, d));
-        float f = 1. - max(dot(n, v), 0.); c += uVien * smoothstep(.62, .74, f * (.6 + .5 * max(n.y, 0.))) * uV * (c0 * .55 + .25);
-        c += uNang * smoothstep(.955, .975, dot(n, normalize(uHuong + v))) * uBong * .6;
-        c = mix(c, c0 * 1.35, uChoi); c = mix(c, vec3(1.25), uLoe);
-        c = mix(c, uSuong, smoothstep(uXa.x, uXa.y, distance(cameraPosition, vP)));
-        c = c / (1. + max(vec3(0.), c - .82) * .55);
-        gl_FragColor = vec4(c, uMo);
-        #include <colorspace_fragment>
-      }`
-  });
-  CH.vat = (k, m, s = 1) => { const x = new T.Mesh(typeof k === "string" ? KH[k] : k, m); x.scale.setScalar(s); return L360.NV.vien(x); };
-
-  /* ---------- Ảnh mềm vẽ sẵn: đốm sáng, khói, bóng đổ, tia ---------- */
-  const VE = {};
-  CH.dom = (k) => {
-    if (VE[k]) return VE[k];
-    const c = document.createElement("canvas"), x = c.getContext("2d"), n = (c.width = c.height = 128), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-    if (k === "bong") { g.addColorStop(0, "rgba(255,255,255,.9)"); g.addColorStop(0.45, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, n, n); }
-    if (k === "sang") { g.addColorStop(0, "#fff"); g.addColorStop(0.16, "rgba(255,255,255,.85)"); g.addColorStop(0.4, "rgba(255,255,255,.24)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, n, n); }
-    if (k === "khoi") { for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 10 + (i % 5) * 5, px = 64 + Math.cos(a) * r, py = 64 + Math.sin(a) * r * 0.8, q = x.createRadialGradient(px, py, 0, px, py, 26 + (i % 3) * 5); q.addColorStop(0, "rgba(255,255,255,.3)"); q.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = q; x.fillRect(0, 0, n, n); } }
-    if (k === "sao") { x.translate(64, 64); x.fillStyle = "#fff"; x.beginPath(); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, r = i % 2 ? 7 : 56; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.fill(); const q = x.createRadialGradient(0, 0, 0, 0, 0, 34); q.addColorStop(0, "rgba(255,255,255,.95)"); q.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = q; x.fillRect(-64, -64, 128, 128); }
-    if (k === "vong") { x.strokeStyle = "#fff"; x.lineWidth = 9; x.beginPath(); x.arc(64, 64, 52, 0, 7); x.stroke(); x.globalAlpha = 0.35; x.lineWidth = 18; x.beginPath(); x.arc(64, 64, 52, 0, 7); x.stroke(); }
-    if (k === "vuong") { x.fillStyle = "#fff"; x.fillRect(24, 40, 80, 48); }
-    if (k === "la") { x.fillStyle = "#fff"; x.beginPath(); x.moveTo(12, 64); x.quadraticCurveTo(64, 14, 116, 64); x.quadraticCurveTo(64, 114, 12, 64); x.fill(); }
-    if (k === "may") { const R = CH.xx(7); for (let i = 0; i < 46; i++) { const px = 22 + R() * 84, py = 58 + R() * 24 - Math.sin(((px - 22) / 84) * Math.PI) * 22, r = 10 + R() * 17, q = x.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, "rgba(255,255,255,.3)"); q.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = q; x.fillRect(0, 0, n, n); } }
-    const t = new T.CanvasTexture(c);
-    t.colorSpace = T.SRGBColorSpace;
-    return (VE[k] = t);
+  /* ---------- Hình ---------- */
+  const DPR = () => Math.min(2, window.devicePixelRatio || 1), ANH = {}, HV = {}, NET = { n: 1 }; // NET.n: số điểm ảnh thật cho một điểm màn hình
+  CH.anh = (url) => ANH[url] || (ANH[url] = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => (delete ANH[url], no(new Error("Không tải được " + url))); i.src = url; }));
+  // SVG → ảnh vẽ nhanh. h: [svg, rộng, cao, gốc x, gốc y]; n: số điểm ảnh cho một đơn vị vẽ
+  const doi = async (svg, w, h, n, vb) => {
+    const im = new Image(), url = URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(w * n)}" height="${Math.ceil(h * n)}" viewBox="${vb || `0 0 ${w} ${h}`}">${svg}</svg>`], { type: "image/svg+xml" })), c = document.createElement("canvas");
+    im.src = url;
+    await im.decode();
+    c.width = Math.ceil(w * n); c.height = Math.ceil(h * n);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    return c;
   };
-  CH.tam = (tex, o = {}) => { const m = new T.Mesh(CH._tam || (CH._tam = new T.PlaneGeometry(1, 1)), new T.MeshBasicMaterial({ map: typeof tex === "string" ? CH.dom(tex) : tex, color: o.mau || "#FFFFFF", transparent: true, opacity: o.mo == null ? 1 : o.mo, depthWrite: false, depthTest: o.sau !== false, blending: o.cong ? T.AdditiveBlending : T.NormalBlending, toneMapped: false, fog: false })); if (o.w) m.scale.set(o.w, o.h || o.w, 1); return m; };
-  // Tấm chữ trong cảnh 3D
-  CH.chu = (txt, o = {}) => {
-    const c = document.createElement("canvas"), x = c.getContext("2d"), f = `${o.dam || 800} 44px Montserrat, "Be Vietnam Pro", sans-serif`;
-    x.font = f;
-    const w = Math.ceil(x.measureText(txt).width) + (o.nen ? 52 : 20);
-    c.width = w; c.height = 72;
-    x.font = f; x.textBaseline = "middle"; x.textAlign = "center";
-    if (o.nen) { x.fillStyle = o.nen; x.beginPath(); x.roundRect(4, 6, w - 8, 60, 30); x.fill(); }
-    else { x.strokeStyle = "rgba(10,16,40,.55)"; x.lineWidth = 9; x.lineJoin = "round"; x.strokeText(txt, w / 2, 38); }
-    x.fillStyle = o.mau || "#FFFFFF"; x.fillText(txt, w / 2, 38);
-    const t = new T.CanvasTexture(c);
-    t.colorSpace = T.SRGBColorSpace;
-    const h = o.cao || 0.42;
-    return CH.tam(t, { w: (h * w) / 72, h, sau: o.sau });
+  // Bốn nấc cỡ, mỗi nấc nhỏ đi một nửa: vật ở xa vẽ bằng ảnh nhỏ nên nhẹ và không lấm tấm
+  const nac = (c) => { const m = [c]; for (let i = 0; i < 3 && c.width > 60; i++) { const t = document.createElement("canvas"); t.width = Math.ceil(c.width / 2); t.height = Math.ceil(c.height / 2); const x = t.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(c, 0, 0, t.width, t.height); m.push((c = t)); } return m; };
+  CH.hinh = (ten, a = [], n = 1) => {
+    const k = ten + "|" + a.join(",") + "|" + n;
+    return HV[k] || (HV[k] = (async () => { const [s, w, h, ax, ay] = L360.HINH[ten](...a); return { m: nac(await doi(s, w, h, n * DPR())), w, h, ax, ay }; })());
   };
+  // Vẽ một hình: gốc của hình đặt tại (X, Y) trên màn hình, k: điểm ảnh cho một đơn vị vẽ
+  CH.ve = (x, h, X, Y, k, { r = 0, sx = 1, sy = 1, mo = 1 } = {}) => {
+    if (mo <= 0 || !sx || !sy) return;
+    x.save();
+    x.translate(X, Y);
+    if (r) x.rotate(r);
+    x.scale(k * sx, k * sy);
+    if (mo < 1) x.globalAlpha *= mo;
+    const d = (h.m[0].width / h.w / (k * Math.max(Math.abs(sx), Math.abs(sy)) * NET.n)) || 1, i = d >= 6 ? 3 : d >= 3 ? 2 : d >= 1.5 ? 1 : 0;
+    x.drawImage(h.m[Math.min(i, h.m.length - 1)], -h.ax, -h.ay, h.w, h.h);
+    x.restore();
+  };
+  // Thẻ tên trong cảnh
+  CH.the = (x, txt, X, Y, co, { nen = "#7A33EA", mau = "#FFFFFF", giua = 1 } = {}) => {
+    x.save();
+    x.font = `800 ${co}px Montserrat, "Be Vietnam Pro", sans-serif`;
+    const w = x.measureText(txt).width + co * 1.2, X0 = giua ? X - w / 2 : X;
+    x.fillStyle = nen; x.beginPath(); x.roundRect(X0, Y - co * 0.8, w, co * 1.6, co * 0.8); x.fill();
+    x.fillStyle = mau; x.textBaseline = "middle"; x.textAlign = "center"; x.fillText(txt, X0 + w / 2, Y + co * 0.06);
+    x.restore();
+  };
+  // Trời và cảnh xa: mép dưới của tranh nằm ở Y, phủ kín bề ngang; lech: -1…1 trôi ngang
+  CH.troi = (x, im, W, Y, lech = 0) => { const k = Math.max((W.w * 1.16) / im.width, Y / im.height), w = im.width * k, h = im.height * k; x.drawImage(im, (W.w - w) / 2 + kep(lech, -1, 1) * (w - W.w) / 2, Y - h, w, h); };
+  CH.bong = (x, X, Y, rx, ry, mo = 0.3) => { x.fillStyle = `rgba(22,8,60,${mo})`; x.beginPath(); x.ellipse(X, Y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, 6.2832); x.fill(); };
 
-  /* ---------- Hạt: một lần vẽ cho tất cả ---------- */
-  function hat(N = 420) {
-    const g = new T.BufferGeometry(), P = new Float32Array(N * 3), C = new Float32Array(N * 4), Z = new Float32Array(N * 3), H = Array.from({ length: N }, () => ({ s: 0 }));
-    const at = (n, a, k) => { const b = new T.BufferAttribute(a, k); b.setUsage(T.DynamicDrawUsage); g.setAttribute(n, b); return b; };
-    const aP = at("position", P, 3), aC = at("mau", C, 4), aZ = at("co", Z, 3);
-    // Bốn hình trong một ảnh: sáng, sao, khói, giấy
-    const c = document.createElement("canvas"), x = c.getContext("2d");
-    c.width = 512; c.height = 128;
-    ["sang", "sao", "khoi", "la"].forEach((k, i) => x.drawImage(CH.dom(k).image, i * 128, 0));
-    const tex = new T.CanvasTexture(c);
-    const m = new T.ShaderMaterial({
-      uniforms: { t: { value: tex }, k: { value: 1 } }, transparent: true, depthWrite: false, blending: T.NormalBlending,
-      vertexShader: `attribute vec4 mau; attribute vec3 co; varying vec4 vC; varying vec2 vK; uniform float k; void main(){ vC = mau; vK = co.yz; vec4 p = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * p; gl_PointSize = min(co.x * k / -p.z, 240.); }`,
-      fragmentShader: `uniform sampler2D t; varying vec4 vC; varying vec2 vK; void main(){ vec2 q = gl_PointCoord - .5; float a = vK.y, c = cos(a), s = sin(a); q = mat2(c, -s, s, c) * q * 1.2 + .5; if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) discard; float al = texture2D(t, vec2((q.x + floor(vK.x + .5)) / 4., q.y)).a; float cong = step(vK.x, 1.5); gl_FragColor = vec4(vC.rgb * (1. + cong * .35 * al), al * vC.a);
-#include <colorspace_fragment>
-}`
-    });
-    const o = new T.Points(g, m);
-    o.frustumCulled = false; o.renderOrder = 20;
-    let i0 = 0, co = false;
-    const KI = { sang: 0, sao: 1, khoi: 2, la: 3 };
-    // Bắn n hạt từ p. o: mau, toc, goc, xoe, song, co, nang (trọng lực), can (cản), loai
+  /* ---------- Hạt: sao, giấy, khói, đốm sáng ---------- toạ độ cảnh, chiếu ra màn hình bằng W.chieu */
+  const hat = (W, N = 300) => {
+    const H = Array.from({ length: N }, () => ({ s: 0 }));
+    let i0 = 0;
+    // Bắn n hạt từ p. q: mau, toc, goc, xoe, song, co, nang (trọng lực), can (cản), loai, no (nở to dần), duoi (vẽ dưới nhân vật)
     const ban = (p, n, q = {}) => {
-      const ms = [].concat(q.mau || "#FFFFFF").map((z) => new T.Color(z));
+      const ms = [].concat(q.mau || "#FFFFFF");
       for (let k = 0; k < n; k++) {
-        const h = H[(i0 = (i0 + 1) % N)], a = (q.goc == null ? Math.random() * 6.283 : q.goc + (Math.random() - 0.5) * (q.xoe || 0)), v = (q.toc || 2) * (0.35 + Math.random() * 0.65), e = ms[k % ms.length];
-        Object.assign(h, { s: (q.song || 0.7) * (0.6 + Math.random() * 0.4), x: p.x + (Math.random() - 0.5) * (q.rong || 0), y: p.y + (Math.random() - 0.5) * (q.day || 0), z: (p.z || 0) + (Math.random() - 0.5) * (q.sau || 0.3), vx: Math.cos(a) * v + (q.vx || 0), vy: Math.sin(a) * v + (q.vy || 0), vz: (Math.random() - 0.5) * (q.vz || 0) + (q.vz0 || 0), g: q.nang || 0, d: q.can || 1.5, r: e.r, g2: e.g, b: e.b, c: (q.co || 0.3) * (0.6 + Math.random() * 0.8), l: KI[q.loai] || 0, a: Math.random() * 6.28, w: (Math.random() - 0.5) * (q.quay == null ? 5 : q.quay), mo: q.mo || 1, no: q.no || 0 });
+        const h = H[(i0 = (i0 + 1) % N)], a = q.goc == null ? Math.random() * 6.283 : q.goc + (Math.random() - 0.5) * (q.xoe || 0), v = (q.toc || 2) * (0.35 + Math.random() * 0.65);
+        Object.assign(h, { s: (q.song || 0.7) * (0.6 + Math.random() * 0.4), x: p.x + (Math.random() - 0.5) * (q.rong || 0), y: p.y + (Math.random() - 0.5) * (q.day || 0), z: p.z || 0, vx: Math.cos(a) * v + (q.vx || 0), vy: Math.sin(a) * v + (q.vy || 0), vz: (Math.random() - 0.5) * (q.vz || 0) + (q.vz0 || 0), g: q.nang == null ? (q.loai === "khoi" || q.loai === "sang" ? 0 : -9) : q.nang, d: q.can == null ? 2.2 : q.can, c: (q.co || 0.4) * (0.6 + Math.random() * 0.6), m: ms[k % ms.length], l: q.loai || "sang", a: Math.random() * 6.28, w: (Math.random() - 0.5) * 12, no: q.no || 0, mo: q.mo || 1, lop: q.duoi || 0 });
         h.s0 = h.s;
       }
-      co = true;
     };
-    const buoc = (dt) => {
-      if (!co) return;
-      co = false;
-      for (let i = 0; i < N; i++) {
-        const h = H[i];
-        if (h.s <= 0) { C[i * 4 + 3] = 0; Z[i * 3] = 0; continue; }
-        co = true;
-        h.s -= dt;
-        const e = Math.exp(-h.d * dt), q = kep(h.s / h.s0, 0, 1);
-        h.vx *= e; h.vy = h.vy * e + h.g * dt; h.vz *= e;
-        h.x += h.vx * dt; h.y += h.vy * dt; h.z += h.vz * dt; h.a += h.w * dt;
-        P[i * 3] = h.x; P[i * 3 + 1] = h.y; P[i * 3 + 2] = h.z;
-        C[i * 4] = h.r; C[i * 4 + 1] = h.g2; C[i * 4 + 2] = h.b; C[i * 4 + 3] = h.mo * Math.min(1, q * 2.2);
-        Z[i * 3] = h.c * (h.no ? 1 + (1 - q) * h.no : 0.35 + 0.65 * q); Z[i * 3 + 1] = h.l; Z[i * 3 + 2] = h.a;
+    const buoc = (dt) => { for (const h of H) if (h.s > 0) { h.s -= dt; const e = Math.exp(-h.d * dt); h.vx *= e; h.vy = h.vy * e + h.g * dt; h.vz *= e; h.x += h.vx * dt; h.y += h.vy * dt; h.z += h.vz * dt; h.a += h.w * dt; } };
+    const ve = (x, lop = 0) => {
+      for (const h of H) {
+        if (h.s <= 0 || h.lop !== lop) continue;
+        const [X, Y, k] = W.chieu(h.x, h.y, h.z), q = kep(h.s / h.s0, 0, 1), r = (h.c * k * (h.no ? 1 + (1 - q) * h.no : 0.35 + 0.65 * q)) / 2;
+        if (!(k > 0) || r < 0.4 || X < -60 || Y < -60 || X > W.w + 60 || Y > W.h + 60) continue;
+        x.globalAlpha = h.mo * Math.min(1, q * 2.2) * (h.l === "khoi" ? 0.6 : 1);
+        x.fillStyle = h.m;
+        x.beginPath();
+        if (h.l === "sao") for (let i = 0; i < 8; i++) { const a = h.a + (i * Math.PI) / 4, z = i % 2 ? r * 0.42 : r * 1.15; x[i ? "lineTo" : "moveTo"](X + Math.cos(a) * z, Y + Math.sin(a) * z); }
+        else if (h.l === "la") { const c = Math.cos(h.a) * r, s = Math.sin(h.a) * r, z = Math.abs(Math.cos(h.a * 1.7)) * 0.6 + 0.2; x.moveTo(X - c + s * z, Y - s - c * z); x.lineTo(X + c + s * z, Y + s - c * z); x.lineTo(X + c - s * z, Y + s + c * z); x.lineTo(X - c - s * z, Y - s + c * z); }
+        else x.arc(X, Y, r * (h.l === "sang" ? 0.62 : 1), 0, 6.2832);
+        x.fill();
       }
-      aP.needsUpdate = aC.needsUpdate = aZ.needsUpdate = true;
+      x.globalAlpha = 1;
     };
-    return { o, m, ban, buoc };
-  }
+    return { ban, buoc, ve };
+  };
 
-  /* ---------- Nhân vật trong trò chơi ---------- */
-  // Gốc đặt ở bàn chân. cao: chiều cao thật trong cảnh
-  CH.nhan = async (code, cao = 1.6) => {
-    await L360.NV.nap(code);
-    const o = L360.NV.build(code), d = o.userData, g = new T.Group(), nay = new T.Group();
-    o.position.y = 1.6;
-    nay.add(o);
-    g.add(nay);
-    nay.scale.setScalar(cao / 3.75);
-    o.traverse((m) => m.isMesh && (m.castShadow = m.receiveShadow = false));
-    const k0 = cao / 3.75, S = { ep: 0, ve: 0, vui: 0 };
-    // a, b: góc dang hai tay; x: đánh tay trước sau; k: gập khuỷu
-    const tay = (a, b, x = 0, k = 0.3) => { d.arms[0].rotation.set(x, 0, d.armZ[0] - a); d.arms[1].rotation.set(-x, 0, d.armZ[1] + b); d.kt[0].rotation.set(-k, 0, 0); d.kt[1].rotation.set(-k, 0, 0); };
-    const chan = (i, x, g, z = 0) => { d.legs[i].position.y = -0.5; d.legs[i].rotation.set(x, 0, z); d.dg[i].rotation.set(g, 0, 0); };
-    let vx = 0, vy0 = 0;
+  /* ---------- Con rối giấy: nhiều mảnh vẽ rời, mỗi mảnh xoay quanh khớp của nó ---------- */
+  // ds: [[tên, svg, cha, khớp x, khớp y]] theo thứ tự xếp lớp; toạ độ bản vẽ, mặt đất y = 242, tâm x = 100
+  const O = [292, 294, -46, -46];
+  const sat = (c) => { const x = c.getContext("2d", { willReadFrequently: true }), n = 6, w = Math.ceil(c.width / n), h = Math.ceil(c.height / n), t = document.createElement("canvas"); t.width = w; t.height = h; const y = t.getContext("2d"); y.drawImage(c, 0, 0, w, h); const d = y.getImageData(0, 0, w, h).data; let a = w, b = h, e = -1, f = -1; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 2) { if (i < a) a = i; if (i > e) e = i; if (j < b) b = j; if (j > f) f = j; } return e < 0 ? null : [Math.max(0, a - 1) * n, Math.max(0, b - 1) * n, Math.min(c.width, (e + 2) * n), Math.min(c.height, (f + 2) * n)]; };
+  const manh = async (svg, def, n) => { if (!svg) return null; const c = await doi((def || "") + svg, O[0], O[1], n, O[2] + " " + O[3] + " " + O[0] + " " + O[1]), k = sat(c); if (!k) return null; const t = document.createElement("canvas"); t.width = k[2] - k[0]; t.height = k[3] - k[1]; t.getContext("2d").drawImage(c, -k[0], -k[1]); const q = O[0] / c.width; return { c: t, x: O[2] + k[0] * q, y: O[3] + k[1] * q, w: t.width * q, h: t.height * q }; };
+  CH.roi = async (ds, { n = 1.4, def = "" } = {}) => {
+    const J = {}, D = [];
+    const A = await Promise.all(ds.map((d) => manh(d[1], def, n * DPR())));
+    ds.forEach(([ten, , cha, px, py], i) => { const j = { ten, cha: J[cha] || null, px, py, r: 0, dx: 0, dy: 0, sx: 1, sy: 1, an: 0, a: A[i] }; J[ten] = j; D.push(j); });
+    const theo = (x, j) => { if (j.cha) theo(x, j.cha); x.translate(j.px + j.dx, j.py + j.dy); if (j.r) x.rotate(j.r); if (j.sx !== 1 || j.sy !== 1) x.scale(j.sx, j.sy); x.translate(-j.px, -j.py); };
+    // k: điểm ảnh cho một đơn vị vẽ; r: nghiêng cả người; sx, sy: bẹp, giãn; loe: chớp trắng
+    const ve = (x, X, Y, k, { r = 0, sx = 1, sy = 1, mo = 1, loe = 0 } = {}) => {
+      x.save();
+      x.translate(X, Y);
+      if (r) x.rotate(r);
+      x.scale(k * sx, k * sy);
+      x.translate(-100, -242);
+      x.globalAlpha *= mo;
+      for (const j of D) { if (!j.a || j.an) continue; x.save(); theo(x, j); x.drawImage(j.a.c, j.a.x, j.a.y, j.a.w, j.a.h); if (loe > 0) { x.globalCompositeOperation = "lighter"; x.globalAlpha *= loe; x.drawImage(j.a.c, j.a.x, j.a.y, j.a.w, j.a.h); } x.restore(); }
+      x.restore();
+    };
+    return { J, D, ve };
+  };
+
+  /* ---------- Nhân vật của học sinh trong trò chơi ---------- cao: chiều cao trong cảnh; lung: nhìn từ phía sau */
+  CH.nhan = async (code, cao = 1.6, { lung = 0, ne = "" } = {}) => {
+    const V = L360.VE2, c0 = typeof code === "string" ? L360.NV.tach(code) : code, p = V.phan(c0, { lung, ne, id: "ch", dang: "thang" }), t0 = V.TILE, vx0 = (x) => x * t0.th + t0.x, vy0 = (y) => y * t0.th + t0.y;
+    const trong = (s) => `<g transform="matrix(${t0.th} 0 0 ${t0.th} ${t0.x} ${t0.y})">${s}</g>`, lat = (s) => `<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`, S0 = (a, i) => (i ? [200 - a[0], a[1]] : a);
+    const vai = [vx0(69), vy0(103)], khuyu = [vx0(60), vy0(131)], ban = [vx0(63), vy0(160)];
+    const than = [["than", p.than, "nguoi", 100, 210]], dau = [["tocSau", p.tocSau, "dau0", 100, 60], ["dau", p.dau, "dau0", 100, 148]], sau = [["dosau", p.sauThan + p.lung, "nguoi", 100, 160]];
+    const tay = [0, 1].flatMap((i) => [["tay" + i, i ? lat(trong(p.tay[0])) : trong(p.tay[0]), "nguoi", ...S0(vai, i)], ["cang" + i, "", "tay" + i, ...S0(khuyu, i)], ...(i && p.vat ? [["vat", `<g transform="translate(${200 - ban[0]} ${ban[1]}) scale(${-t0.th} ${t0.th})">${p.vat}</g>`, "cang1", ...S0(ban, 1)]] : []), ["ongtay" + i, i ? lat(trong(p.tay[1])) : trong(p.tay[1]), "cang" + i, ...S0(khuyu, i)]]);
+    const chan = [0, 1].map((i) => ["chan" + i, p.chan[i], "nguoi", i ? 115 : 85, 206]);
+    // Thứ tự xếp lớp như bản vẽ: nhìn trước thì tóc, đồ sau lưng nằm dưới; nhìn sau thì nằm trên
+    const goc = [["nguoi", "", "", 100, 242], ["dau0", "", "nguoi", 100, 148]];
+    const r = await CH.roi([...goc, ...(lung ? [...chan, ...than, ...tay, ...sau, ...dau] : [dau[0], ...sau, ...chan, ...than, dau[1], ...tay])], { def: p.def }), J = r.J, N = J.nguoi, S = { ep: 0, ve: 0 };
+    const R = Math.PI / 180, nghi = (V.gocTay(c0) || [0, 0, 0, 0]).slice(), dat = (j, dx = 0, dy = 0, sy = 1) => Object.assign(j, { dx, dy: -dy, sy });
+    // Góc tay: dương là đưa ra ngoài và lên; món đồ cầm tay luôn đứng gần thẳng
+    const dt = (i, v, k) => { const s = i ? -1 : 1; J["tay" + i].r = s * v * R; J["cang" + i].r = s * k * R; if (i && J.vat) J.vat.r = (v + k) * R * 0.8; };
+    const co = (y = 0, z = 0, sy = 1) => { N.dy = -y; N.r = z; N.sy = sy; }, xoay = (j, d) => (j.r = d * R);
+    let vx = 0, vy1 = 0, mo = 1;
     const c = {
-      g, o, d, S,
-      // Bẹp – giãn khi nhảy, chạm đất
-      nen: (v) => (S.ve += v),
-      gio: (x, y) => ((vx = x), (vy0 = y)), // gió thổi tóc, tà áo
-      buoc(t, dt) {
+      J, S, an: false, cao, r: 0,
+      ve(x, X, Y, k, o = {}) { if (c.an) return; r.ve(x, X, Y, (k * cao) / 226, Object.assign({ r: c.r, sx: 1 - S.ep * 0.55, sy: 1 + S.ep, mo }, o)); },
+      nen: (v) => (S.ve += v), mo: (v) => (mo = v),
+      gio: (x, y) => ((vx = x), (vy1 = y)),
+      buoc(t, dt2) {
         const f = -S.ep * 260 - S.ve * 17;
-        S.ve += f * dt; S.ep = kep(S.ep + S.ve * dt, -0.4, 0.5);
-        nay.scale.set(k0 * (1 - S.ep * 0.5), k0 * (1 + S.ep), k0 * (1 - S.ep * 0.5));
-        d.fx.forEach((x) => x(t));
-        d.v.x = duoi(d.v.x, vx, 7, dt); d.v.y = duoi(d.v.y, vy0, 7, dt);
-        L360.NV.dua(d, t, d.v.x, d.v.y);
+        S.ve += f * dt2; S.ep = kep(S.ep + S.ve * dt2, -0.3, 0.36);
+        J.tocSau.r = duoi(J.tocSau.r, kep(vx * 0.16, -0.3, 0.3) + Math.sin(t * 2.2) * 0.02, 8, dt2); J.tocSau.sy = duoi(J.tocSau.sy, 1 + kep(-vy1 * 0.05, -0.12, 0.16), 8, dt2);
+        J.dosau.r = J.tocSau.r * 0.6;
       },
-      dung: (t) => L360.NV.dung(d, t),
-      // Chạy: đùi đưa trước sau, gối gập khi chân thu về, khuỷu tay vuông góc
-      chay(p, k = 1) {
-        const s = Math.sin(p), co = Math.cos(p);
-        chan(0, s * 0.98 * k - 0.12 * k, (0.28 + 1.35 * Math.max(0, -Math.cos(p - 0.35))) * k); chan(1, -s * 0.98 * k - 0.12 * k, (0.28 + 1.35 * Math.max(0, Math.cos(p - 0.35))) * k);
-        tay(0.12, 0.12, -s * 1.1 * k, 1.45 * k);
-        d.body.position.y = Math.abs(co) * 0.15 * k - 0.04; d.body.rotation.set(0.17 * k, s * 0.16 * k, s * 0.03);
-        d.head.rotation.set(-0.12 * k, -s * 0.12 * k, -s * 0.03);
+      dung(t) { const h = Math.sin(t * 2.2); co(0, 0, 1 + h * 0.006); dat(J.dau0, 0, h * 0.8); xoay(J.dau0, Math.sin(t * 1.1) * 1.8); [0, 1].forEach((i) => (dat(J["chan" + i]), xoay(J["chan" + i], 0), dt(i, nghi[i * 2] + h * 2, nghi[i * 2 + 1]))); },
+      // Chạy: hai chân thay nhau co lên, tay đánh so le, người nhún theo nhịp
+      chay(q, k = 1) {
+        const s = Math.sin(q), n = Math.abs(Math.cos(q));
+        co(n * 10 * k, -s * 0.05 * k, 1 + (n - 0.5) * 0.03 * k);
+        [0, 1].forEach((i) => { const e = i ? -s : s, l = Math.max(0, e); dat(J["chan" + i], (i ? -1 : 1) * l * 3 * k, l * 17 * k, 1 - l * 0.3 * k); xoay(J["chan" + i], (i ? -1 : 1) * Math.max(0, -e) * 9 * k); dt(i, 20 + 34 * k * (0.5 - e * 0.5), 26 + 74 * k * (0.5 + e * 0.5)); });
+        dat(J.dau0, 0, -n * 2.5 * k); xoay(J.dau0, s * 3.2 * k);
       },
-      // vy > 0: vươn lên, một gối co; vy < 0: dang tay rơi
+      // vy > 0: vươn lên, một chân co; vy < 0: dang tay rơi
       bay(vy, t, nghieng = 0) {
-        const len = muot(kep(vy / 14 + 0.5, 0, 1)), w = Math.sin(t * 17) * 0.16 * (1 - len);
-        d.arms[0].rotation.set(tron(-0.2, 0.25, len), 0, -tron(1.75, 2.75, len) - w); d.arms[1].rotation.set(tron(-0.2, 0.25, len), 0, tron(1.75, 2.75, len) - w);
-        d.kt[0].rotation.set(0, 0, tron(-0.5, 0.35, len)); d.kt[1].rotation.set(0, 0, -tron(-0.5, 0.35, len));
-        chan(0, tron(-0.55, -1.05, len), tron(0.85, 1.55, len), -0.1); chan(1, tron(0.2, 0.38, len), tron(0.7, 0.45, len), 0.1);
-        d.body.position.y = 0; d.body.rotation.set(tron(0.12, -0.08, len), 0, 0);
-        d.head.rotation.set(tron(0.26, -0.26, len), 0, -nghieng * 0.12);
+        const len = muot(kep(vy / 14 + 0.5, 0, 1)), w = Math.sin(t * 17) * 10 * (1 - len);
+        co(0, 0, 1);
+        dt(0, tron(84, 116, len) + w, tron(6, 22, len)); dt(1, tron(84, 118, len) + w, tron(6, 22, len));
+        dat(J.chan0, 0, tron(4, 13, len), tron(0.92, 0.74, len)); dat(J.chan1, 0, tron(0, -3, len), tron(0.96, 1.08, len)); xoay(J.chan0, tron(16, 4, len)); xoay(J.chan1, -tron(16, 7, len));
+        dat(J.dau0, 0, tron(-3, 2, len)); xoay(J.dau0, nghieng * 7);
       },
-      truot(t) { chan(0, -1.5, 0.35, -0.1); chan(1, -1.05, 1.35, 0.12); d.body.rotation.set(-0.72, 0, 0); d.body.position.y = -0.62; tay(0.75, 0.75, 0.5, 0.3); d.head.rotation.set(0.5, 0, Math.sin(t * 9) * 0.03); },
+      truot(t) { co(-4, 0.05, 0.6); dt(0, 78, 10); dt(1, 78, 10); dat(J.chan0, -6, 0, 0.9); dat(J.chan1, 6, 0, 0.9); xoay(J.chan0, 26); xoay(J.chan1, -26); dat(J.dau0, 0, -5); xoay(J.dau0, Math.sin(t * 9) * 2); },
       // k: 0 lấy đà → 1 vung hết tay
-      nem(k) { const q = muot(kep(k, 0, 1)); d.arms[1].rotation.set(tron(-2.9, -0.55, q), 0, 0.25); d.kt[1].rotation.set(tron(-1.5, -0.1, q), 0, 0); d.arms[0].rotation.set(tron(-1.1, 0.5, q), 0, -0.3); d.kt[0].rotation.set(-0.7, 0, 0); d.body.rotation.set(tron(-0.1, 0.22, q), tron(-0.5, 0.4, q), 0); chan(0, tron(-0.35, -0.6, q), 0.5); chan(1, tron(0.3, 0.45, q), 0.3); },
-      keo(p, k) { const w = Math.sin(p); d.body.rotation.set(-0.3 - k * 0.32 - w * 0.05, 0, 0); d.body.position.y = -0.12 - k * 0.08; d.arms.forEach((a, i) => { a.rotation.set(-1.35 + k * 0.25, 0, i ? -0.12 : 0.12); d.kt[i].rotation.set(-0.15 - k * 0.6, 0, 0); }); chan(0, -0.75 - k * 0.2, 0.55 + k * 0.3, -0.08); chan(1, -0.25 + w * 0.08, 0.7, 0.08); d.head.rotation.set(0.25 + k * 0.1, 0, w * 0.05); },
-      vuiMung(t) { const y = Math.abs(Math.sin(t * 6.5)), s = Math.sin(t * 6.5); d.body.position.y = y * 0.5; d.body.rotation.set(0, 0, 0); d.arms[0].rotation.set(0, 0, -2.5 + s * 0.25); d.arms[1].rotation.set(0, 0, 2.5 + s * 0.25); d.kt[0].rotation.set(0, 0, 0.4); d.kt[1].rotation.set(0, 0, -0.4); chan(0, -0.7 * y, 1.3 * y); chan(1, 0.2 * y, 0.9 * y); d.head.rotation.set(-0.14, Math.sin(t * 3) * 0.2, 0); },
-      buon(t) { d.body.position.y = 0; d.body.rotation.set(0.1, 0, 0); tay(-0.12, -0.12, 0, 0.1); chan(0, 0, 0); chan(1, 0, 0); d.head.rotation.set(0.42, Math.sin(t * 5) * 0.12, 0); },
-      tay, chan
+      nem(k) { const q = muot(kep(k, 0, 1)); dt(1, tron(142, 30, q), tron(50, 6, q)); N.r = tron(-0.07, 0.05, q); },
+      vuiMung(t) { const y = Math.abs(Math.sin(t * 6.5)), s = Math.sin(t * 6.5); co(y * 26, 0, 1); dt(0, 108 + s * 10, 30); dt(1, 112 - s * 10, 30); [0, 1].forEach((i) => (dat(J["chan" + i], 0, y * 8, 1 - y * 0.2), xoay(J["chan" + i], (i ? -1 : 1) * y * 8))); dat(J.dau0); xoay(J.dau0, s * 4); },
+      buon(t) { co(0, 0, 0.97); dt(0, 0, 0); dt(1, 0, 0); [0, 1].forEach((i) => (dat(J["chan" + i]), xoay(J["chan" + i], 0))); dat(J.dau0, 0, -6); xoay(J.dau0, Math.sin(t * 5) * 4); }
     };
     c.dung(0.6);
     return c;
   };
+  /* ---------- Trùm ---------- */
+  CH.trum = async (th, cao = 6) => {
+    const V = L360.VE2, q = V.trum(th), lat = (s) => `<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`, [a, b] = q.vai;
+    const r = await CH.roi([["nguoi", "", "", 100, 242], ["lung", q.lung, "nguoi", 100, 60], ["tay0", q.tay, "nguoi", a, b], ["tay1", lat(q.tayP || q.tay), "nguoi", 200 - a, b], ["than", q.than, "nguoi", 100, 242], ...[0, 1, 2].map((k) => ["mat" + k, q.mat(k), "nguoi", 100, 110]), ["truoc", q.truoc, "nguoi", 100, 60]], { n: 2 }), J = r.J;
+    return { q, J, cao, mat: (k) => [0, 1, 2].forEach((i) => (J["mat" + i].an = i !== k)), ve: (x, X, Y, k, o) => r.ve(x, X, Y, (k * cao) / 236, o) };
+  };
 
   /* ---------- Sân khấu ---------- */
   CH.san = (el, o = {}) => {
-    const cv = document.createElement("canvas"), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cv = document.createElement("canvas"), x = cv.getContext("2d", { alpha: false });
     cv.className = "ch-cv";
     el.append(cv);
-    const r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: "high-performance", stencil: false });
-    let tl = dpr;
-    r.setPixelRatio(tl);
-    r.toneMapping = T.NeutralToneMapping;
-    r.toneMappingExposure = 1.1;
-    const s = new T.Scene(), c = new T.PerspectiveCamera(o.fov || 34, 1, 0.1, o.xa || 240), S = CH.sang();
-        const n1 = new T.DirectionalLight("#FFF1DF", 2.4), n2 = new T.DirectionalLight("#9DB8FF", 1.6);
-    n1.position.set(3, 5, 5); n2.position.set(-4, 3, -4);
-    s.add(n1, n2);
-    const H = hat(o.hat || 420);
-    s.add(H.o);
-    const W = { r, s, c, S, H, el, cv, n1, n2, w: 1, h: 1, t: 0, dung: false, rung: 0, cham: 1 };
+    let n = DPR();
+    const W = { x, el, cv, w: 1, h: 1, t: 0, dung: false, rung: 0, cham: 1, chieu: (a, b) => [a, b, 1] };
+    const H = (W.H = hat(W, o.hat || 300));
     const co = () => {
       const w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight;
-      if (w === W.w && h === W.h) return;
+      if (w === W.w && h === W.h && cv.width === Math.round(w * n)) return;
       W.w = w; W.h = h;
-      r.setSize(w, h, false);
-      c.aspect = w / h;
-      H.m.uniforms.k.value = (h * tl) / (2 * Math.tan((c.fov * Math.PI) / 360));
+      cv.width = Math.round(w * n); cv.height = Math.round(h * n);
+      NET.n = n;
+      x.imageSmoothingQuality = "medium";
       W.onco && W.onco();
-      c.updateProjectionMatrix();
     };
     co();
     const ro = window.ResizeObserver ? new ResizeObserver(co) : null;
@@ -245,8 +204,7 @@
       if (g < 200) {
         tb += g;
         if (++nk >= 45) {
-          const f = tb / nk;
-          if (f > 21 && tl > 0.8) { tl = Math.max(0.8, tl * 0.8); r.setPixelRatio(tl); W.w = 0; co(); }
+          if (tb / nk > 21 && n > 0.8) { n = Math.max(0.8, n * 0.8); co(); }
           tb = nk = 0;
         }
       }
@@ -255,33 +213,23 @@
     W.di = (dt0) => {
       const dt = dt0 * W.cham;
       W.t += dt;
-      S.uGio.value = W.t;
       W.buoc && W.buoc(dt, W.t, dt0);
       H.buoc(dt);
-      if (W.rung > 0.001) { c.position.x += (Math.random() - 0.5) * W.rung; c.position.y += (Math.random() - 0.5) * W.rung; W.rung = duoi(W.rung, 0, 9, dt0); }
-      r.render(s, c);
+      W.hien();
+      W.rung = W.rung > 0.001 ? duoi(W.rung, 0, 9, dt0) : 0;
+    };
+    W.hien = () => {
+      x.setTransform(n, 0, 0, n, 0, 0);
+      if (W.rung > 0.004) { const r = W.rung * Math.min(W.w, W.h) * 0.045; x.translate((Math.random() - 0.5) * r, (Math.random() - 0.5) * r); }
+      W.ve && W.ve(x, W.t);
+      H.ve(x);
+      W.vesau && W.vesau(x, W.t);
     };
     W.chay = () => (cancelAnimationFrame(raf), (raf = requestAnimationFrame(nhip)));
-    W.huy = () => { W.dung = true; cancelAnimationFrame(raf); ro && ro.disconnect(); r.dispose(); r.forceContextLoss && r.forceContextLoss(); cv.remove(); };
+    W.huy = () => { W.dung = true; cancelAnimationFrame(raf); ro && ro.disconnect(); cv.remove(); };
     // Toạ độ màn hình của một điểm trong cảnh
-    const v3 = new T.Vector3();
-    W.man = (x, y, z = 0) => { v3.set(x, y, z).project(c); return [(v3.x * 0.5 + 0.5) * W.w, (0.5 - v3.y * 0.5) * W.h]; };
+    W.man = (a, b, c = 0) => W.chieu(a, b, c);
     return W;
-  };
-
-  /* ---------- Phông tranh vẽ: một dãy ảnh, chuyển dần từ ảnh này sang ảnh kia ---------- */
-  CH.phong = async (W, urls, o = {}) => {
-    const A = await Promise.all(urls.map((x) => CH.anh(x)));
-    const U = { a: { value: A[0] }, b: { value: A[Math.min(1, A.length - 1)] }, k: { value: 0 }, r: { value: new T.Vector4(1, 1, 0, 0) }, r2: { value: new T.Vector4(1, 1, 0, 0) }, t: { value: new T.Color("#FFFFFF") } };
-    A.forEach((t) => ((t.wrapS = o.lap ? T.MirroredRepeatWrapping || T.RepeatWrapping : T.ClampToEdgeWrapping), (t.needsUpdate = true)));
-    const m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false, vertexShader: "varying vec2 v; void main(){ v = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }", fragmentShader: "varying vec2 v; uniform sampler2D a, b; uniform float k; uniform vec4 r, r2; uniform vec3 t; void main(){ vec3 c = texture2D(a, v * r.xy + r.zw).rgb, d = texture2D(b, v * r2.xy + r2.zw).rgb; gl_FragColor = vec4(mix(c, d, k) * t, 1.);\n#include <colorspace_fragment>\n}" }));
-    m.frustumCulled = false; m.renderOrder = -100;
-    W.s.add(m);
-    // Ảnh luôn phủ kín khung; phong: phần thừa để trôi. x, y từ 0 đến 1
-    const dat = (q, x, y) => { const s = W.w / W.h, i = 16 / 9, z = o.phong || 1.22, h = 1 / z, w = (h * s) / i, g = w > 1 ? 1 / w : 1; q.value.set(w * g, h * g, o.lap ? x : (1 - w * g) * x, (1 - h * g) * y); };
-    // Đặt tranh sao cho đường chân trời của tranh (yt, tính từ đáy ảnh) nằm đúng độ cao ys của màn hình (tính từ đáy)
-    const chan = (yt, ys, x = 0.5) => { const sm = W.w / W.h, i = 16 / 9, h = Math.min(1 / (o.phong || 1), (1 - yt) / Math.max(0.05, 1 - ys), i / sm), w = (h * sm) / i; U.k.value = 0; U.r.value.set(w, h, (1 - w) * x, yt - ys * h); };
-    return { U, m, so: A.length, chan, den(f, x = 0.5, yf = (n, k) => k) { const n = kep(Math.floor(f), 0, A.length - 1), k = f - n, e = 0.24; U.a.value = A[n]; U.b.value = A[Math.min(A.length - 1, n + 1)]; U.k.value = n >= A.length - 1 ? 0 : muot(kep((k - (1 - e)) / e, 0, 1)); dat(U.r, x, yf(n, k)); dat(U.r2, x, yf(n + 1, k - 1)); } };
   };
 
   /* ---------- Điều khiển: kéo ngón tay, di chuột, phím mũi tên ---------- */
@@ -344,7 +292,7 @@
   /* ---------- Bảng thông tin (DOM) ---------- */
   // Chữ nảy lên tại một điểm của cảnh
   CH.nay = (W, txt, x, y, cls = "", z = 0) => {
-    const [a, b] = W.man(x, y, z), e = u.html(`<b class="ch-nay ${cls}" style="left:${a.toFixed(0)}px;top:${b.toFixed(0)}px">${txt}</b>`);
+    const n = Math.min(3, u.$$(".ch-nay.to", W.lop).length), [a, b0] = W.man(x, y, z), b = b0 - (/\bto\b/.test(cls) && cls !== "vang to" ? n * 40 : 0), e = u.html(`<b class="ch-nay ${cls}" style="left:${a.toFixed(0)}px;top:${b.toFixed(0)}px">${txt}</b>`);
     W.lop.append(e);
     setTimeout(() => e.remove(), 1000);
   };
@@ -373,7 +321,7 @@
     let W = null, K = null, V = null;
     CH.tieng = o.tieng !== false;
     CH.dang = { dung: () => V && V.het && V.het("het") };
-    const nap = CH.nap(G.khoi || []).then(() => (G.truoc ? G.truoc(o) : 0));
+    const nap = Promise.resolve().then(() => (G.truoc ? G.truoc(o) : 0));
     nap.catch(() => {});
     await CH.chuyen(L360.Arena.LGO(o.kc), async () => {
       document.body.append(el);

@@ -334,11 +334,12 @@
   const gcK = () => `l360:ar-gc:${ma}:${uid}`;
   const gcTai = () => { GC = Object.assign({}, G00); try { const x = JSON.parse(localStorage.getItem(gcK()) || "null"); if (x) GC = Object.assign(GC, x, x.tr === tr ? {} : { n: 0, d: 0 }); } catch (e) {} if (GC.lan) PR.g = { s: GC.s, p: GC.p }; };
   const gcTro = () => (L360.CHOI && L360.CHOI.TRO[A.kc(M)]) || null;
+  let gcHong = false;
   const gcSo = () => Math.max(2, Number(cfg().gk) || 4);
   // Còn bao nhiêu giây của cả trận
   const conLai = () => { const t = Number(cfg().total) || 0, t0 = Math.max(ST.t0 || 0, ST.go || 0); return t && t0 && M.kind === "live" ? t * 60 + (Number(ST.moreAll) || 0) - (S.now() - t0) / 1000 : 9999; };
   const gcDen = (cuoi) => {
-    if (cfg().gm === 0 || L360.cfg.gm === 0 || M.mode !== "toc" || M.pace === "gv" || cfg().calm || !biet() || !gcTro() || NV.dead || conLai() < 14) return false;
+    if (cfg().gm === 0 || L360.cfg.gm === 0 || M.mode !== "toc" || M.pace === "gv" || cfg().calm || !biet() || !gcTro() || gcHong || conLai() < 14) return false;
     const n = order().filter((i) => xongCau(i)).length - GC.n;
     return n >= gcSo() || (cuoi && n >= 2);
   };
@@ -353,6 +354,7 @@
       kq = await L360.CHOI.mo({ kc, av: P.av, ten: A.show(M, uid, P), uid, seed: ma, ma, dung: Math.max(0, d - GC.d), cau: n - GC.n, luu: GC.luu, ban, doi: C.tm, th: cfg().th, lan: GC.lan, het: conLai, tieng: !mute, tiep: con > 0 ? "Trả lời tiếp" : "Xem kết quả" });
     } catch (e) {
       console.warn(e);
+      gcHong = true; // máy không dựng được trò chơi: từ câu sau chỉ trả lời, không mời chơi nữa
     }
     GC = Object.assign({}, GC, { tr, n, d, lan: GC.lan + 1 }, kq ? { s: kq.tong, luu: kq.luu || null, p: GC.p + Math.max(0, Math.min(1200, Math.round(kq.s * (gcTro().diem || 1)))) } : {});
     try {
@@ -456,7 +458,7 @@
     const w = M.start && S.now() < M.start;
     const k = M.kind === "live" ? A.kc(M) : "", vp = cfg().pw === 2 && M.pace !== "gv" ? u.entries(A.PW) : [];
     wrap("lobby", `<div class="cho-t">${M.mode === "thi" || k ? `<img src="${k ? A.LGO(k) : "assets/arena/lg-thi.webp"}" alt="${k ? A.KC[k].ten : "Phòng Thi"}">` : ""}<p>${u.esc(M.title)}</p><span>${M.n} câu${M.cls ? ` · Lớp ${u.esc(M.cls)}` : ""}</span></div>
-      <div class="cho-n"><img class="cho-b" src="assets/arena/do-be.webp" alt=""><div class="nv3 big" id="nv3"></div><div class="cho-v3" aria-hidden="true"><svg viewBox="-300 -300 600 600"><path id="vt" fill="none" d="M0 262A262 262 0 1 1 .1 262"/><text textLength="1630" lengthAdjust="spacing"><textPath href="#vt" textLength="1630">${tenVong(A.show(M, uid, P))}</textPath></text></svg></div></div>
+      <div class="cho-n"><img class="cho-b" src="assets/arena/do-be.svg" alt=""><div class="nv3 big" id="nv3"></div><div class="cho-v3" aria-hidden="true"><svg viewBox="-300 -300 600 600"><path id="vt" fill="none" d="M0 262A262 262 0 1 1 .1 262"/><text textLength="1630" lengthAdjust="spacing"><textPath href="#vt" textLength="1630">${tenVong(A.show(M, uid, P))}</textPath></text></svg></div></div>
       <div class="cho-g"><h1>${u.esc(A.show(M, uid, P))}</h1>${C.tm != null && cfg().team ? `<p class="ac-tm">${A.team(C.tm)}</p>` : ""}<p class="cho-w">${w ? `Bài mở lúc <b>${u.fmtDateTime(M.start)}</b>` : `Em đã vào phòng, chờ thầy cô bắt đầu <span class="ac-dots"><i></i><i></i><i></i></span>`}</p>
       ${!begun && cfg().guard ? `<button class="ac-btn" id="go">Sẵn sàng</button><p class="ac-sub">Bấm để mở toàn màn hình trước khi bắt đầu.</p>` : ""}
       <div class="cho-d"><button class="ac-btn ghost sm" data-td>${L360.icon("user")} Trang phục</button>${k ? `<button class="ac-btn ghost sm" id="luat">${L360.icon("info")} Luật chơi</button>` : ""}</div>
@@ -535,7 +537,7 @@
   const MEO = ["Đọc hết câu hỏi rồi mới chọn, đừng vội bấm theo từ đầu tiên em thấy.", "Loại dần phương án chắc chắn sai, phần còn lại sẽ dễ hơn.", "Để ý các chữ “không”, “chưa”, “duy nhất” trong câu hỏi.", "Đúng liên tiếp được cộng thêm điểm chuỗi.", "Trên máy tính, em bấm phím 1 đến 4 để chọn đáp án cho nhanh.", "Sai một câu không sao, đọc phần giải thích rồi làm tiếp."];
   const demNguoc = (n) => {
     wrap("msg dn", `<div class="dn-b"><b class="ar-num" data-k="${n}">${n}</b></div><div class="nv3 dn-n" id="nv3"></div><p class="dn-m"><b>Mẹo</b><span>${MEO[u.hash(ma + uid) % MEO.length]}</span></p>`);
-    if (!cfg().calm && M.mode === "toc") show3d(P.av, "nhay", { turn: false });
+    if (!cfg().calm && M.mode === "toc") show3d(P.av, "nhay");
   };
   // Cô bật tiếp sức cho cả lớp: thẻ nhân điểm ở góc trên cho tới khi hết giờ
   setInterval(() => {
@@ -842,7 +844,7 @@
     const tl = `t-${q.type} ${tr0 ? `o${coChu(dai, [16, 40, 90])} ${q.opts.length <= 5 && dai <= 90 ? "cot" : ""}` : ""}`;
     const ord = M.pace === "gv" ? Array.from({ length: M.n }, (_, x) => x) : order(), nv = innerWidth >= 900 && M.mode === "toc" && !cfg().calm;
     wrap(`play ${o.cls || ""}`, `<div class="ac-tbar ${o.lim ? "" : "an"}"><span id="clkb"></span></div><div class="sc-q"><span class="sc-cau">Câu <b class="ac-cnt">${ord.indexOf(i) + 1}/${ord.length}</b></span><article class="ac-qbox ${cls}">${A.head(q)}</article></div><section class="ac-tl ${tl}">${o.tl}</section><footer class="ac-dock ${o.dcls || ""}">${nv ? `<div class="sc-nv"><div class="nv3" id="nv3"></div></div>` : ""}${o.dock || ""}</footer>`, hd(i, o.lim));
-    if (nv) show3d(P.av, o.act, { zoom: 1.1, y: 0.4, turn: false });
+    if (nv) show3d(P.av, o.act, { zoom: 1 });
     doc(q);
     chayDiem();
   };
@@ -864,12 +866,46 @@
     draw();
     window.scrollTo(0, 0);
   };
+  /* ---------- Bảng xếp hạng hiện giữa các câu ---------- cứ ba câu một lần, hoặc khi em vừa vượt từ hai bạn; chạm để đi tiếp ngay */
+  let bhN = 0, bhH = 0;
+  const bhHang = () => {
+    if (!LB || cfg().lb === false || cfg().calm || M.mode !== "toc" || M.kind !== "live" || M.pace === "gv" || A.coop(M) || !biet()) return null;
+    const l = u.vals(LB).filter((x) => x && x.u).map((x) => ({ u: x.u, n: x.n, a: x.a, s: x.u === uid ? Math.max(Number(x.s) || 0, tong()) : Number(x.s) || 0, t: x.t }));
+    if (!l.some((x) => x.u === uid)) l.push({ u: uid, n: A.show(M, uid, P), a: P.av, s: tong(), t: C.tm });
+    l.sort((a, b) => b.s - a.s);
+    return l.length < 3 ? null : l;
+  };
+  const bhDen = () => {
+    const l = bhHang(), n = order().filter((i) => xongCau(i)).length, h = l ? l.findIndex((x) => x.u === uid) + 1 : 0;
+    if (!l || n >= order().length) return null;
+    if (!bhH) bhH = h;
+    return n - bhN >= 3 || (bhH - h >= 2 && n - bhN >= 2) ? { l, n, h } : null;
+  };
+  function bangHang({ l, n, h }) {
+    const cu = bhH, vuot = Math.max(0, cu - h);
+    // Năm dòng quanh em: vẽ theo thứ tự cũ rồi trượt về thứ tự mới
+    const d0 = Math.max(0, Math.min(l.length - 5, h - 3)), xem = l.slice(d0, d0 + 5), truoc = xem.filter((x) => x.u !== uid);
+    truoc.splice(Math.max(0, Math.min(truoc.length, h - 1 - d0 + vuot)), 0, xem.find((x) => x.u === uid));
+    const cao = 74, dong = (x) => { const i = l.indexOf(x), k = truoc.indexOf(x); return `<li class="${x.u === uid ? "em" : ""} ${i < 3 ? "h" + (i + 1) : ""}" data-y="${(i - d0) * cao}" style="transform:translateY(${k * cao}px)"><b class="ar-num">${i + 1}</b>${A.av(x.a || "robot", 54)}<span>${u.esc(x.u === uid ? "Em" : x.n)}</span><em class="ar-num">${Math.round(x.s).toLocaleString("vi-VN")}</em></li>`; };
+    bhN = n; bhH = h;
+    wrap("bh", `<div class="bh-k" id="bhk"><p>${vuot > 1 ? `Vượt ${vuot} bạn!` : vuot ? "Vượt một bạn!" : h === 1 ? "Em đang dẫn đầu!" : "Bảng xếp hạng"}</p><h1>Hạng <b class="ar-num" id="bhh">${cu}</b><small>/${l.length}</small></h1><ol style="height:${xem.length * cao}px">${xem.map(dong).join("")}</ol>${h > 1 ? `<p class="bh-c">Còn ${Math.max(1, Math.round(l[h - 2].s - l[h - 1].s)).toLocaleString("vi-VN")} điểm nữa để vượt ${u.esc(l[h - 2].n)}</p>` : `<p class="bh-c">Giữ vững nhé!</p>`}</div>`);
+    play(vuot ? "award" : "reveal");
+    const K0 = u.$("#bhk");
+    setTimeout(() => { if (!K0.isConnected) return; u.$$("li", K0).forEach((e) => (e.style.transform = `translateY(${e.dataset.y}px)`)); u.$("#bhh").textContent = h; vuot && u.$("#bhh").classList.add("nay"); }, 520);
+    let xong = 0;
+    const di = () => { if (xong) return; xong = 1; clearTimeout(hen); if (page === "bh") { page = ""; draw(); } }, hen = setTimeout(di, vuot ? 3000 : 2500);
+    // Đợi cú chạm vào nút “Câu tiếp” trôi qua rồi mới nhận chạm để bỏ qua
+    setTimeout(() => (app.onclick = () => page === "bh" && di()), 350);
+  }
   function race() {
     const ord = order();
     clearTimeout(fbT);
     if (fb) return feedback();
     const dang = ord.find((x) => chonLai(x));
-    if (dang == null && nav == null && gcDen(tiep(cur) == null)) return void choi();
+    if (dang == null && nav == null && gcDen(tiep(cur) == null)) return (bhN = ord.filter((x) => xongCau(x)).length), void choi();
+    if (page === "bh") return;
+    const bh = dang == null && nav == null && begun === 2 ? bhDen() : null;
+    if (bh) return bangHang(bh);
     if (dang != null) nav = dang;
     if (nav == null || !ord.includes(nav)) {
       const n = tiep(cur);
@@ -912,6 +948,8 @@
         if (!K[i]) fb = null;
       }
       nav = null;
+      // Chế độ tiết kiệm không giữ kết nối nên hỏi bảng xếp hạng một lần khi sắp hiện; lúc này em đang xem đáp án nên không phải chờ
+      if (S.light && order().filter((x) => xongCau(x)).length - bhN >= 2) S.get(A.p(ma, "lb")).then((v) => v && (LB = v)).catch(() => {});
       if (!fb) u.toast("Đã gửi câu trả lời.", "", 1200);
       draw();
     };

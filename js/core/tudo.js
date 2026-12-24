@@ -174,7 +174,7 @@
     };
     const conLai = (k) => NV.SLOTS.flatMap((s, si) => s[2].map((x, i) => [si, i]).filter(([a, i]) => bac(a, i) === k && !TD.has(a, i)));
     const hopQua = () => {
-      q("#tdG").innerHTML = `<p class="td-w td-hd">Mỗi hộp có một món em chưa có, đúng bằng giá của bậc đó. Không trúng trùng.</p>${HOP.map(([k, t, h]) => { const n = conLai(k).length; return `<div class="td-hop" style="--h:${h}deg;--m:${HIEM[k][1]}"><img src="assets/arena/do-ruong.webp" alt=""><b>${t}</b><small>${n ? `Còn ${n} món` : "Em đã có đủ"}</small><button class="ac-btn sm" data-hop="${k}" ${!n || (TD.member() && TD.c < NV.PRICE[k]) ? "disabled" : ""}>Mở ${xu(NV.PRICE[k])}</button></div>`; }).join("")}`;
+      q("#tdG").innerHTML = `<p class="td-w td-hd">Mỗi hộp có một món em chưa có, đúng bằng giá của bậc đó. Không trúng trùng.</p>${HOP.map(([k, t, h]) => { const n = conLai(k).length; return `<div class="td-hop" style="--h:${h}deg;--m:${HIEM[k][1]}"><img src="assets/arena/do-ruong.svg" alt=""><b>${t}</b><small>${n ? `Còn ${n} món` : "Em đã có đủ"}</small><button class="ac-btn sm" data-hop="${k}" ${!n || (TD.member() && TD.c < NV.PRICE[k]) ? "disabled" : ""}>Mở ${xu(NV.PRICE[k])}</button></div>`; }).join("")}`;
       u.$$("[data-hop]", el).forEach((b) => (b.onclick = () => moHop(b.dataset.hop, b)));
     };
     const moHop = async (k, b) => {
@@ -182,7 +182,7 @@
       const l = conLai(k), [s, i] = l[Math.floor(Math.random() * l.length)] || [];
       if (s == null) return;
       b.disabled = true;
-      const o = u.html(`<div class="td-mo" style="--m:${HIEM[k][1]}"><i class="tia"></i><div class="hop"><img src="assets/arena/do-ruong.webp" alt=""></div><div class="mon"></div></div>`);
+      const o = u.html(`<div class="td-mo" style="--m:${HIEM[k][1]}"><i class="tia"></i><div class="hop"><img src="assets/arena/do-ruong.svg" alt=""></div><div class="mon"></div></div>`);
       el.append(o);
       try {
         await Promise.all([TD.buy(s, i), new Promise((r) => setTimeout(r, 1350))]);
@@ -194,7 +194,7 @@
       }
       const ma = NV.code(cfg.map((v, x) => (x === s ? i : v))), n0 = NV.SLOTS[s][0];
       o.classList.add("ra");
-      u.$(".hop img", o).src = "assets/arena/do-ruongmo.webp";
+      u.$(".hop img", o).src = "assets/arena/do-ruongmo.svg";
       u.$(".mon", o).innerHTML = `<div class="mon-a">${SW[n0] ? `<i class="td-sw" style="background:${COL[n0][i]}"></i>` : NV.html(ma, 250, MAT.includes(n0) ? "dau" : "gan")}</div><em>${HIEM[k][0]}</em><h2>${u.esc(NV.SLOTS[s][2][i][0])}</h2><p>${NV.SLOTS[s][1]}</p><div><button class="ac-btn" data-m="1">Mặc ngay</button><button class="ac-btn ghost" data-m="0">Để sau</button></div>`;
       vui();
       u.$$("[data-m]", o).forEach((x) => (x.onclick = async () => {
@@ -258,13 +258,12 @@
       u.toast("Đã lưu bộ đồ.", "ok", 1800);
     };
     q("#tdA").onclick = async () => {
-      const c = q("#td3 canvas");
-      if (!c) return u.toast("Máy này chưa tải được ảnh nhân vật.", "", 2500);
-      c.toBlob((b) => b && u.downloadBlob("nhan-vat-360-arena.png", b), "image/png");
+      const b = await NV.png(NV.code(cfg)).catch(() => null);
+      b ? u.downloadBlob("nhan-vat-360-arena.png", b) : u.toast("Chưa tạo được ảnh. Em thử lại nhé.", "", 2500);
     };
     draw();
     try {
-      live = await NV.live(q("#td3"), NV.code(cfg), { zoom: 1.12, y: 0.42 });
+      live = await NV.live(q("#td3"), NV.code(cfg), { zoom: 1.04 });
     } catch (e) {
       console.warn(e);
     }

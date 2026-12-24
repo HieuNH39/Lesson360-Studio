@@ -212,12 +212,13 @@
   H.reviewAt = (i) => put({ "state/rv": i == null ? null : Math.max(0, H.hard().indexOf(i)) }).catch(fail);
 
   /* ---------- Gọi ngẫu nhiên một bạn (không gọi lại cho đến khi đủ vòng) ---------- */
-  H.pick = () => {
-    const rows = H.rows().filter((r) => cfg().paper || r.on || L360.isLocal), done = st().pkd || {};
+  // id: mời đích danh một bạn (bấm từ thẻ học sinh trên màn chiếu)
+  H.pick = (id) => {
+    const rows = H.rows().filter((r) => (id ? r.uid === id : cfg().paper || r.on || L360.isLocal)), done = st().pkd || {};
     if (!rows.length) return u.toast("Chưa có học sinh nào trong phòng.", "bad");
     let l = rows.filter((r) => !done[r.uid]);
-    const again = !l.length;
-    if (again) l = rows;
+    const again = !l.length && !id;
+    if (!l.length) l = rows;
     const r = l[Math.floor(Math.random() * l.length)];
     return put(Object.assign({ "state/pk": { u: r.uid, t: S.now() } }, again ? { "state/pkd": { [r.uid]: 1 } } : { [`state/pkd/${r.uid}`]: 1 }, cfg().paper ? {} : { [`ctl/${r.uid}/goi`]: S.now() })).catch(fail);
   };
