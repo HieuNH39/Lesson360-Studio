@@ -227,10 +227,10 @@
         x.fill();
         x.restore();
         x.fillStyle = "#fff";
-        x.font = "700 46px 'Space Grotesk',sans-serif";
+        x.font = "800 46px Montserrat,sans-serif";
         x.textAlign = "center";
         x.fillText(sc, W / 2, 70);
-        if (!on) ((x.font = "700 21px 'Be Vietnam Pro',sans-serif"), x.fillText("Chạm hoặc bấm phím cách để bay", W / 2, 380));
+        if (!on) ((x.font = "700 21px Nunito,sans-serif"), x.fillText("Chạm hoặc bấm phím cách để bay", W / 2, 380));
         for (const p of P) {
           if (!p.ok && p.x + 62 < 100) ((p.ok = true), Sc(String(++sc)), snd("reveal"));
           if (p.x < 136 && p.x + 62 > 90 && (y - 10 < p.g || y + 10 > p.g + p.h)) return over(k, sc), false;

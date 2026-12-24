@@ -54,7 +54,7 @@ async def main():
               return A.create(L360.store.auth.user.uid,{title:'Ôn tập Ai Cập'},Q,Object.assign({mode:'toc',kind:'live',status:'wait',review:2,edit:false},meta,{cfg:Object.assign({lb:true,exp:true,pw:true,em:true,game:true,tf:'bo'},cfg)}))}''',[n,meta,cfg])
             k=db(f'arena/s/{ma}/key');KEY[ma]=[G(k,i)['k'] for i in range(n)];await t.goto(B+f'arena.html#/phien/{ma}');await t.wait_for_selector('#ctl');return ma
         async def chieu(ma):
-            g=await T.new_page();watch(g,'chiếu');await g.set_viewport_size({'width':1600,'height':900});await g.goto(B+f'arenachieu.html?ma={ma}');await g.wait_for_selector('.bang');return g
+            g=await T.new_page();watch(g,'chiếu');await g.set_viewport_size({'width':1600,'height':900});await g.goto(B+f'arenachieu.html?ma={ma}');await g.wait_for_selector('.thd');return g
         async def hs(ma,ten):
             c=await br.new_context(service_workers='block',viewport={'width':390,'height':844});g=await c.new_page();watch(g,ten);await g.goto(B+f'arenachoi.html?ma={ma}');await g.wait_for_selector('#nm',timeout=20000);await g.fill('#nm',ten);await g.click('.ac-btn:not(.ghost)');await g.wait_for_selector('.lobby');return g
         def lop(ma,n,cham,vong=0): [threading.Thread(target=stu,args=(ma,k,.5+.45*random.Random(k).random(),cham,vong),daemon=True).start() for k in range(1,n+1)]
@@ -90,13 +90,13 @@ async def main():
             if q==0: await a.wait_for_selector('.msg,.play.xem');await sh(pj,'trum_hoi')
         end=time.time()+90
         while time.time()<end:
-            c=await pj.evaluate("document.querySelector('.pj').className.trim()+'|'+(document.querySelector('.pjh .chip.dam')||{}).innerText")
+            c=await pj.evaluate("document.querySelector('.pj').className.trim()+'|'+(document.querySelector('#ph .chip')||{}).innerText")
             if c!=old: log.append((round(time.time()-t0,1),c));old=c
             if ' fin' in c: break
             if 'trum' in c and 'trum' not in [x for x in log[:-1]]: await sh(pj,'trum')
             await pj.wait_for_timeout(300)
         print('tự chạy từng bước:',log);await pj.wait_for_timeout(4500);await sh(pj,'trum3');dung[ma]=1
-        await pj.keyboard.press('Space');await pj.wait_for_timeout(900);print('chữa bài:',await pj.evaluate("document.querySelector('.pj').className+' | '+document.querySelector('.pjh').innerText.replace(/\\n/g,' ')"));await a.context.close();await pj.close()
+        await pj.keyboard.press('Space');await pj.wait_for_timeout(900);print('chữa bài:',await pj.evaluate("document.querySelector('.pj').className+' | '+document.querySelector('#ph').innerText.replace(/\\n/g,' ')"));await a.context.close();await pj.close()
         # 3. Chiếm đất 4 đội: đo độ mượt của màn chiếu
         print('--- CHIẾM ĐẤT');ma=await phong(15,{'pace':'hs','show':2,'tries':1},{'th':'rung','kc':'dat','team':4,'time':30,'tg':'nhanh'});pj=await chieu(ma);lop(ma,NS,3)
         await pj.wait_for_function(f"document.querySelectorAll('.sk-a').length>={min(60,NS)}",timeout=30000);await pj.wait_for_timeout(2500);await sh(pj,'dat0');await pj.bring_to_front();await pj.evaluate(METER);await pj.keyboard.press('Space');await pj.wait_for_timeout(16000);print('16 giây đầu:',await pj.evaluate('({...__m})'));await sh(pj,'dat1')

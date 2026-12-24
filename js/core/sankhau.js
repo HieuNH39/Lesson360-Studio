@@ -25,7 +25,7 @@
   const cx = document.createElement("canvas").getContext("2d"), wd = {};
   const wide = (t) => {
     if (wd[t]) return wd[t];
-    cx.font = '700 19px "Be Vietnam Pro",sans-serif';
+    cx.font = '700 18px "Nunito","Be Vietnam Pro",sans-serif';
     return (wd[t] = cx.measureText(t).width + 19);
   };
   SK.get = (id) => ac.get(id);
@@ -135,7 +135,7 @@
   };
   // Đường đua: mỗi bạn một làn cố định, chỉ chạy ngang nên mắt dễ theo
   SK.race = (rows, m, x0, x1, y0, y1) => {
-    const n = rows.length, L = n <= 3 ? Math.max(1, n) : n <= 12 ? 3 : n <= 24 ? 4 : 5, h = (y1 - y0) / L, s = Math.min(1.05, (h - 40) / 126);
+    const n = rows.length, L = n <= 3 ? Math.max(1, n) : n <= 12 ? 3 : n <= 24 ? 4 : 5, h = (y1 - y0) / L, s = Math.min(1.3, (h - 38) / 128);
     const lead = Math.max(1, ...rows.map((r) => r.game)), did = rows.reduce((a, r) => a + r.done, 0) / (n * m.n || 1), W = x1 - x0, lx = W * Math.min(1, 0.06 + 0.94 * did);
     const out = {}, gap = Math.max(96, 108 * s), some = rows.some((r) => r.game > 0), ln = Array.from({ length: L }, () => []), k = {};
     rows.slice().sort((a, b) => (a.p.at || 0) - (b.p.at || 0) || (a.uid < b.uid ? -1 : 1)).forEach((r, i) => (k[r.uid] = i % L));

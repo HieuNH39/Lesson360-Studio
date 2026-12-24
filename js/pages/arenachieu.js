@@ -75,7 +75,8 @@
   const code = (m) => ((m.cfg || {}).paper || A.isOver(m) ? "" : `<span class="chip">Mã <b class="ar-num">${num}</b></span>`);
   const diem = (r) => (A.kc(D.meta) === "kho" ? `${r.gem || 0} viên` : vn(r.game));
   const bar = (p, cls = "") => `<div class="tien ${cls}"><i style="transform:scaleX(${Math.max(0, Math.min(1, p))})"></i></div>`;
-  const medal = ["🥇", "🥈", "🥉"];
+  const medal = [1, 2, 3].map((i) => `<img class="mdl" src="assets/arena/do-hc${i}.webp" alt="Hạng ${i}">`);
+  const HV = { "🔥": "em-lua", "🛠️": "hh-vm", "🚀": "hh-p10", "⚡": "hh-nh", "🎯": "hh-td" }; // hình của các danh hiệu
   let rankOld = {}, rankNew = {};
   const markRank = (rows) => ((rankOld = rankNew), (rankNew = Object.fromEntries(rows.map((r, i) => [r.uid, i]))));
   const top = (rows, n) => {
@@ -196,18 +197,18 @@
   function dua(m, rows) {
     markRank(rows);
     if (Number(cfg().team)) return thuyen(m, rows);
-    const x0 = 120, x1 = 1390, y0 = 312, y1 = 872, l = rows.length > 45 ? rows.slice(0, 45) : rows;
+    const x0 = 120, x1 = 1390, y0 = 212, y1 = 874, l = rows.length > 45 ? rows.slice(0, 45) : rows;
     const R = SK.race(l, m, x0, x1, y0, y1);
     show("dua", `${head(m, "", code(m) + state(m, rows) + clock())}<div class="dan">${rows.filter((r) => r.game > 0).slice(0, 5).map((r, i) => `<div data-k="${r.uid}" class="d${i + 1}"><b>${medal[i] || i + 1}</b>${A.av(r.p.av, 58)}<p><span class="ellipsis">${u.esc(names[r.uid])}${A.star(r.again)}</span><em class="ar-num">${diem(r)}</em></p></div>`).join("")}</div><div class="duong" style="top:${y0 - 6}px;height:${y1 - y0 + 12}px;--l:${R.h}px"></div><img class="cong" src="assets/arena/cong.webp" alt="">`,
-      l.map((r, i) => actor(r, R.pos[r.uid], { ten: (r.game > 0 && i < 3 ? medal[i] + " " : "") + names[r.uid], vui: !!r.fin && i < 3 })), { ms: 1200 });
+      l.map((r, i) => actor(r, R.pos[r.uid], { cls: r.game > 0 && i < 3 ? `hg${i + 1}` : "", vui: !!r.fin && i < 3 })), { ms: 1200 });
   }
   function thuyen(m, rows) {
     const t = A.teams(rows, m).sort((a, b) => a.i - b.i), n = t.length, y0 = 150, h = 720 / n, lead = Math.max(1, ...t.map((x) => x.s)), pr = prog(m, rows), rk = A.teams(rows, m).map((x) => x.i);
-    const W = Math.min(520, h * 2.35), H0 = W * 0.361;
+    const W = Math.min(620, h * 2.75), H0 = W * 0.361;
     const cho = (x) => joinOrder(x.r).slice(0, 8);
     show("thuyen", `${head(m, "", code(m) + state(m, rows) + clock())}<div class="song" style="top:${y0}px;height:${h * n}px;--l:${h}px"></div><img class="cong nho" src="assets/arena/cong.webp" alt="">${t.map((x, i) => {
-      const px = 30 + (1370 - W) * (0.05 + 0.95 * pr) * (x.s / lead);
-      return `<div class="th" data-k="th${x.i}" style="--tm:${x.mau};top:${y0 + h * (i + 1) - H0 - h * 0.1}px;width:${W}px;height:${H0}px;transform:translateX(${Math.round(px)}px)"><div class="th-n">${cho(x).map((r) => `<span data-k="${r.uid}">${A.av(r.p.av, Math.round(W * 0.17))}</span>`).join("")}</div><img src="assets/arena/thuyen${x.i}.webp" alt=""><p><b>${rk.indexOf(x.i) + 1}</b>${x.icon} ${x.ten}<em class="ar-num">${vn(x.s)}</em></p></div>`;
+      const px = 330 + (1070 - W) * (0.03 + 0.97 * pr) * (x.s / lead);
+      return `<div class="th-l" data-k="tl${x.i}" style="--tm:${x.mau};top:${y0 + h * i + h / 2 - 48}px"><b class="ar-num">${rk.indexOf(x.i) + 1}</b><p><span>${x.ten}</span><em class="ar-num">${vn(x.s)}</em></p></div><div class="th" data-k="th${x.i}" style="--tm:${x.mau};top:${y0 + h * (i + 1) - H0 - h * 0.1}px;width:${W}px;height:${H0}px;transform:translateX(${Math.round(px)}px)"><div class="th-n">${cho(x).map((r) => `<span data-k="${r.uid}">${A.av(r.p.av, Math.round(W * 0.17))}</span>`).join("")}</div><img src="assets/arena/thuyen${x.i}.webp" alt=""></div>`;
     }).join("")}`, []);
   }
   // Đánh trùm
@@ -303,7 +304,7 @@
       });
     });
     const lead = Math.abs(K.d) < 0.04 ? null : K.d < 0 ? t[0] : t[1];
-    show("keoco", `${head(m, "", code(m) + state(m, rows) + clock())}<div class="doi2">${t.map((x) => `<section style="--tm:${x.mau}"><span>${x.icon}</span><p><b>${x.ten}</b><small>${x.n} bạn</small></p><em class="ar-num">${vn(x.s)}</em></section>`).join("")}<div class="can"><i style="transform:scaleX(${(1 - K.d) / 2})"></i></div><p class="the-tran">${lead ? `${lead.icon} ${lead.ten} đang kéo thắng thế!` : "Hai đội đang giằng co!"}</p></div><div class="vach"></div><img class="day-t" src="assets/arena/do-day.webp" alt="" style="transform:translateX(${px}px)">`, act, { ms: 1200 });
+    show("keoco", `${head(m, "", code(m) + state(m, rows) + clock())}<div class="doi2">${t.map((x) => `<section style="--tm:${x.mau}"><span>${x.icon}</span><p><b>${x.ten}</b><small>${x.n} bạn</small></p><em class="ar-num">${vn(x.s)}</em></section>`).join("")}<div class="can" style="--a:${t[0].mau};--b:${t[1].mau}"><i style="transform:scaleX(${(1 - K.d) / 2})"></i></div><p class="the-tran">${lead ? `${lead.icon} ${lead.ten} đang kéo thắng thế!` : "Hai đội đang giằng co!"}</p></div><div class="vach"></div><img class="day-t" src="assets/arena/do-day.webp" alt="" style="transform:translateX(${px}px)">`, act, { ms: 1200 });
     if (keoOld != null && Math.sign(keoOld) !== Math.sign(K.d) && lead) play("reveal");
     keoOld = K.d;
   }
@@ -361,7 +362,7 @@
       }
     }
     const aw = A.awards(rows, m), acc = tiLe(rows), sua = rows.reduce((s, r) => s + (r.fix || 0), 0);
-    const right = fin >= 5 ? `<section class="vinh"><h2>Vinh danh</h2>${aw.map((x, i) => `<div style="animation-delay:${i * 0.28}s"><i>${x.icon}</i>${A.av(x.r.p.av, 60)}<p><b>${x.ten}</b><span><em>${u.esc(names[x.r.uid])}</em> ${x.tx}</span></p></div>`).join("")}<p class="lop">Cả lớp đúng <b class="ar-num">${acc}%</b>${sua ? `, sửa được <b class="ar-num">${sua}</b> câu sai` : ""}</p></section>` : "";
+    const right = fin >= 5 ? `<section class="vinh"><h2>Vinh danh</h2>${aw.map((x, i) => `<div style="animation-delay:${i * 0.28}s"><i><img src="assets/arena/${HV[x.icon] || "hh-td"}.webp" alt=""></i>${A.av(x.r.p.av, 60)}<p><b>${x.ten}</b><span><em>${u.esc(names[x.r.uid])}</em> ${x.tx}</span></p></div>`).join("")}<p class="lop">Cả lớp đúng <b class="ar-num">${acc}%</b>${sua ? `, sửa được <b class="ar-num">${sua}</b> câu sai` : ""}</p></section>` : "";
     if (A.coop(m)) {
       const ok = H.won(rows, m, ma), k = A.kc(m), l = stage(rows), p = SK.crowd(l.length, 40, 1000, 520, 846, 1.2);
       const t = k === "trum" ? (ok ? `Cả lớp đã hạ ${A.TRUM[th()]}!` : `${A.TRUM[th()]} còn ${Math.max(1, Math.round(A.boss(rows, m).left * 100))}% máu`) : k === "dinh" ? (ok ? "Cả lớp đã lên đỉnh!" : `Cả lớp nắm vững ${Math.round(A.climb(rows, m).cls * 100)}% nội dung`) : pic(m).kw ? u.esc(pic(m).kw) : "Bức tranh đã mở";
@@ -561,7 +562,7 @@
     nut("fs", "to", "Phóng to", "Toàn màn hình (phím F)");
     if (run && !(n && n.k === "end")) nut("end", "co", "Kết thúc", "Kết thúc trận cho cả lớp", "do");
     const chu = mo === "th" && cho ? `<div class="bang-th">${CD.LS.map((t) => `<button data-a="chu" data-i="${t.id}" class="${th() === t.id ? "on" : ""}"><img src="${CD.thumb(t.id)}" alt=""><b>${t.ten}</b></button>`).join("")}</div>` : "";
-    return `<header class="thd"><a class="thd-v" href="${NHA}#/" title="Về thư viện" aria-label="Về thư viện">${IC.ve}</a>${cho ? `<img class="thd-l" src="assets/arena/lg-arena.webp" alt="360° Arena">` : k ? `<img class="thd-l" src="${A.LGO(k)}" alt="${A.KC[k].ten}">` : ""}<b class="thd-t">${u.esc(m.title)}</b><div class="thd-g">${HD}${dung(m)}</div><nav>${l.join("")}</nav>${n && !cho ? `<button class="thd-m" data-a="step" ${n.off ? "disabled" : ""}>${n.ten}</button>` : ""}</header>${chu}`;
+    return `<header class="thd"><a class="thd-v" href="${NHA}#/" title="Về thư viện" aria-label="Về thư viện">${IC.ve}</a>${cho ? `<img class="thd-l lo" src="assets/img/logo-arena-toi.svg" alt="360° Arena">` : k ? `<img class="thd-l" src="${A.LGO(k)}" alt="${A.KC[k].ten}">` : ""}<b class="thd-t">${u.esc(m.title)}</b><div class="thd-g">${HD}${dung(m)}</div><nav>${l.join("")}</nav>${n && !cho ? `<button class="thd-m" data-a="step" ${n.off ? "disabled" : ""}>${n.ten}</button>` : ""}</header>${chu}`;
   }
   const rows0 = () => H.rows().length;
   const tiLe = (rows) => {

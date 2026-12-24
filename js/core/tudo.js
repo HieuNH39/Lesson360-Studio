@@ -89,8 +89,9 @@
   };
   const xu = (n) => `<span class="xu"><i aria-label="xu"></i>${Number(n).toLocaleString("vi-VN")}</span>`;
   TD.xu = xu;
+  const MAT = ["loai", "da", "toc", "mautoc", "mat", "mieng", "mu", "kinh"]; // món nằm trên đầu: ảnh chụp cận mặt cho dễ chọn
   const SW = { da: 1, mautoc: 1, mauao: 1 };
-  const COL = { da: ["#FFE3CF", "#FFD2C0", "#F9CFA0", "#EDB47C", "#D59660", "#A96B42", "#74452B", "#9FE07E", "#86CBFA", "#C5A4F6"], mautoc: ["#23202B", "#5A3825", "#8A4B2A", "#F0C04A", "#D8432F", "#F781B3", "#8D5CF0", "#3B82F6", "#36B56A", "#DDE3EC"], mauao: ["#F37021", "#2F6BE8", "#1FA35B", "#DE2F3B", "#F7C325", "#F472A8", "#8552E8", "#F4F6FA", "#2A2F3D", "#14B3A8"] };
+  const COL = NV.MAU;
   // Mở tủ đồ. onDone(code) khi bấm Xong; onLogin() sau khi đăng nhập Google.
   TD.open = async ({ onDone, onLogin } = {}) => {
     let cfg = NV.parse(TD.look), tab = 6, live = null;
@@ -101,7 +102,7 @@
     document.body.append(el);
     document.documentElement.style.overflow = "hidden";
     const lack = () => cfg.map((v, s) => (TD.has(s, v) ? null : [s, v])).filter(Boolean);
-    el.innerHTML = `<header class="td-h"><button class="qe-bt" id="tdX">‹ Đóng</button><b>Nhân vật của em</b><span class="grow"></span><span id="tdC"></span></header><div class="td-m"><section class="td-l"><div class="td-3d" id="td3"></div><div class="td-b"><button class="qe-bt" id="tdR">🎲 Ngẫu nhiên</button><button class="ac-btn sm" id="tdS">Dùng nhân vật này</button></div><div id="tdN"></div></section><section class="td-r"><nav class="td-t" id="tdT"></nav><div class="td-g" id="tdG"></div></section></div>`;
+    el.innerHTML = `<header class="td-h"><button class="qe-bt" id="tdX">‹ Đóng</button><b>Nhân vật của em</b><span class="grow"></span><span id="tdC"></span></header><div class="td-m"><section class="td-l"><div class="td-3d" id="td3"></div><div class="td-b"><button class="qe-bt" id="tdR">Ngẫu nhiên</button><button class="ac-btn sm" id="tdS">Dùng nhân vật này</button></div><div id="tdN"></div></section><section class="td-r"><nav class="td-t" id="tdT"></nav><div class="td-g" id="tdG"></div></section></div>`;
     const q = (s) => u.$(s, el);
     const head = () => {
       q("#tdC").innerHTML = TD.member() ? xu(TD.c) : `<button class="qe-bt td-gg" id="tdL"><img src="assets/img/google-g.svg" alt="" width="18" height="18"> Đăng nhập Google để lưu xu, mua đồ</button>`;
@@ -127,7 +128,7 @@
     const draw = () => {
       head();
       q("#tdT").innerHTML = NV.SLOTS.map((s, i) => `<button data-t="${i}" class="${i === tab ? "on" : ""}">${s[1]}</button>`).join("");
-      q("#tdT").insertAdjacentHTML("afterbegin", `<button data-t="-1" class="${tab < 0 ? "on" : ""}">🏅 Huy hiệu</button>`);
+      q("#tdT").insertAdjacentHTML("afterbegin", `<button data-t="-1" class="${tab < 0 ? "on" : ""}">Huy hiệu</button>`);
       u.$$("[data-t]", el).forEach((b) => (b.onclick = () => ((tab = Number(b.dataset.t)), draw())));
       if (tab < 0) {
         const A = L360.Arena, g = q("#tdG"), show = (n) => (g.innerHTML = `${TD.member() ? "" : `<p class="td-n td-w">Đăng nhập Google để giữ huy hiệu.</p>`}${Object.keys(A.BD).map((b) => `<div class="td-bd ${n[b] ? "" : "off"}" style="--bd:${A.BD[b].mau}">${A.badge(b, 84, !n[b])}<b>${A.BD[b].ten}${n[b] > 1 ? ` ×${n[b]}` : ""}</b><small>${A.BD[b].mo}</small><u>${n[b] ? "Đã đạt" : "Chưa đạt"}</u></div>`).join("")}`);
@@ -139,14 +140,15 @@
       q("#tdG").innerHTML = s[2]
         .map(([n], i) => {
           const h = TD.has(tab, i), on = cfg[tab] === i;
-          const pic = SW[s[0]] ? `<i class="td-sw" style="background:${COL[s[0]][i]}"></i>` : NV.html(NV.code(cfg.map((v, k) => (k === tab ? i : v))), 104);
+          const pic = SW[s[0]] ? `<i class="td-sw" style="background:${COL[s[0]][i]}"></i>` : NV.html(NV.code(cfg.map((v, k) => (k === tab ? i : v))), 128, MAT.includes(s[0]) ? "dau" : "");
           return `<button data-i="${i}" class="${on ? "on" : ""} ${h ? "" : "lk"}">${pic}<span>${u.esc(n)}</span>${h ? "" : xu(NV.price(tab, i))}</button>`;
         })
         .join("");
       u.$$("[data-t]", el).forEach((b) => (b.onclick = () => ((tab = Number(b.dataset.t)), draw())));
       u.$$("[data-i]", el).forEach((b) => (b.onclick = () => {
         cfg[tab] = Number(b.dataset.i);
-        live && (live.set(NV.code(cfg)), live.act("xoay", 0.9));
+        live && live.set(NV.code(cfg));
+        if (live && !MAT.includes(s[0])) live.act("xoay", 0.9);
         const y = q("#tdG").scrollTop;
         draw();
         q("#tdG").scrollTop = y;
@@ -172,7 +174,7 @@
     };
     draw();
     try {
-      live = await NV.live(q("#td3"), NV.code(cfg));
+      live = await NV.live(q("#td3"), NV.code(cfg), { zoom: 1.12, y: 0.42 });
     } catch (e) {
       console.warn(e);
     }

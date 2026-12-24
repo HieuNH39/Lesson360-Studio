@@ -30,7 +30,7 @@
   function shell() {
     document.documentElement.classList.add("gvien");
     document.documentElement.classList.toggle("nhung", nhung);
-    app.innerHTML = nhung ? `<main class="ar" id="ar"></main>` : `<div class="gv"><aside class="gv-r no-print"><a class="gv-l" href="#/" aria-label="360° Arena"><img src="assets/arena/lg-arena.webp" alt="360° Arena"></a><nav>${MENU.map(([k, h, i, t]) => `<a href="${h}" data-nav="${k}">${ic(i)}<span>${t}</span></a>`).join("")}</nav><div class="gv-c"><a class="gv-ve" href="index.html${dt}">${ic("home")}<span>Về Lesson 360°</span></a>${L360.shell.modeBadge()}${L360.shell.userMenu(me)}</div></aside><main class="ar" id="ar"></main></div>`;
+    app.innerHTML = nhung ? `<main class="ar" id="ar"></main>` : `<div class="gv"><aside class="gv-r no-print"><a class="gv-l" href="#/" aria-label="360° Arena"><img class="ls" src="assets/img/logo-arena-sang.svg" alt="360° Arena"><img class="lt" src="assets/img/logo-arena-toi.svg" alt=""></a><nav>${MENU.map(([k, h, i, t]) => `<a href="${h}" data-nav="${k}">${ic(i)}<span>${t}</span></a>`).join("")}</nav><div class="gv-c"><a class="gv-ve" href="index.html${dt}">${ic("home")}<span>Về Lesson 360°</span></a>${L360.shell.modeBadge()}${L360.shell.userMenu(me)}</div></aside><main class="ar" id="ar"></main></div>`;
     L360.shell.bindUserMenu(me);
   }
   const danhDau = (k) => {
@@ -143,7 +143,7 @@
     const info = (id) => Object.assign({ id }, v[id]);
     const draw = () => {
       if (LF.fd && LF.fd !== "*" && !fds().includes(LF.fd)) LF.fd = "";
-      el.innerHTML = `${bar(all)}<div class="ar-fds"><button data-fd="" class="${LF.fd ? "" : "on"}">Tất cả (${all.length})</button><button data-fd="*" class="${LF.fd === "*" ? "on" : ""}">★ Yêu thích</button>${fds().map((f) => `<button data-fd="${esc(f)}" class="${LF.fd === f ? "on" : ""}">📁 ${esc(f)} (${all.filter(([, x]) => x.fd === f).length})</button>`).join("")}</div><div class="bos" id="sg"></div>`;
+      el.innerHTML = `${bar(all)}<div class="ar-fds"><button data-fd="" class="${LF.fd ? "" : "on"}">Tất cả (${all.length})</button><button data-fd="*" class="${LF.fd === "*" ? "on" : ""}">★ Yêu thích</button>${fds().map((f) => `<button data-fd="${esc(f)}" class="${LF.fd === f ? "on" : ""}">${ic("folder")} ${esc(f)} (${all.filter(([, x]) => x.fd === f).length})</button>`).join("")}</div><div class="bos" id="sg"></div>`;
       bindBar(paint);
       u.$$("[data-fd]", el).forEach((b) => (b.onclick = () => ((LF.fd = b.dataset.fd), draw())));
       paint();
