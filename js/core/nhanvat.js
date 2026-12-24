@@ -789,10 +789,11 @@
             const big = act === "lon" || act === "to", mat0 = act === "dau", k = big ? (shot2 = shot2 || stage(460, 460, 1)) : (shot = shot || stage(200, 200, 1));
             const o = NV.build(code);
             pose(o, 0.6);
-            if (act && !mat0 && act !== "to") o.userData.arms.forEach((a, i) => { const g = i ? 1 : -1; a.rotation.set(-0.1, 0, g * 2.35); o.userData.kt[i].rotation.set(0, 0, g * 0.3); });
+            if (act && !mat0 && act !== "to" && act !== "gan") o.userData.arms.forEach((a, i) => { const g = i ? 1 : -1; a.rotation.set(-0.1, 0, g * 2.35); o.userData.kt[i].rotation.set(0, 0, g * 0.3); });
             k.s.add(o);
             const wide = NV.parse(code)[NV.ID.thu] ? 0.3 : 0;
             if (mat0) (k.c.position.set(0.5, 1.55, 5.6), k.c.lookAt(0, 1.4, 0));
+            else if (act === "gan") (k.c.position.set(wide * 0.6, 0.7, 7.7 + wide * 2.2), k.c.lookAt(wide, 0.52, 0));
             else (k.c.position.set(wide * 0.6, 0.75, 9.9 + wide * 1.4), k.c.lookAt(wide, 0.55, 0));
             k.r.render(k.s, k.c);
             k.s.remove(o);

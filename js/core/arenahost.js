@@ -149,6 +149,7 @@
     return i < D.meta.n ? H.upd({ "state/i": i, [`state/open/${i}`]: 1, [`state/at/${i}`]: S.TS, "state/bd": null }) : H.end();
   };
   H.more = (s) => H.upd({ [`state/more/${st().i || 0}`]: (Number((st().more || {})[st().i || 0]) || 0) + s });
+  H.boost = (k, d) => H.upd({ [`state/bo/${u.uid(6)}`]: { k, d, t: S.TS } });
   H.pause = () => {
     if (D.meta.status === "pause") {
       const k = Object.keys(st().pz || {}).find((x) => !st().pz[x].b);

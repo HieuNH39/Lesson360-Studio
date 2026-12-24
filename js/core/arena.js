@@ -383,6 +383,9 @@
     u.vals(pz).forEach((x) => (d -= Math.max(0, Math.min(b, x.b || b) - Math.max(a, x.a))));
     return Math.max(0, d);
   };
+  // Tiếp sức cả lớp (state/bo/<mã> = { k: hệ số, t: lúc bật, d: số giây }): câu trả lời trong khoảng đó được nhân điểm
+  A.boost = (D, t) => u.vals(u.get(D, "state/bo")).reduce((k, b) => (b && t >= b.t - 400 && t <= b.t + b.d * 1000 + 1500 ? Math.max(k, Number(b.k) || 1) : k), 1);
+  A.boostNow = (st, now) => u.vals((st || {}).bo).filter((b) => b && now < b.t + b.d * 1000).sort((a, b) => b.k - a.k)[0] || null;
   // Tính kết quả một lượt làm. D = dữ liệu phiên: máy giáo viên có đủ cả phòng, máy học sinh chỉ có phần của em.
   A.run = (D, uid, tr) => {
     const m = D.meta, cfg = m.cfg || {};
@@ -424,6 +427,8 @@
       it.st = out.streak;
       it.pts = A.gamePts(it.r, p === "bang" && cfg.pw !== 2 ? 0 : it.ms, it.lim, it.pt, out.streak);
       if (p === "x2") it.pts *= 2;
+      const bo = A.boost(D, it.t);
+      if (bo > 1) ((it.bo = bo), (it.pts = Math.round(it.pts * bo)));
       if (p === "lua" && it.r === 1) it.pts += 300;
       out.game += it.pts;
       out.done++;

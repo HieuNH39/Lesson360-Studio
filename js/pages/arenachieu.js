@@ -108,23 +108,23 @@
     const ls = luat(m), tip = ls.length ? ls[Math.floor(Date.now() / 6000) % ls.length] : "Vào phòng, đọc kĩ hướng dẫn rồi chờ hiệu lệnh.";
     const link = A.link(ma), host = new URL(link), quet = new URL(`arena.html#/quet/${ma}`, location.href.split("#")[0]).href;
     const moi = c.paper
-      ? `<section class="moi the"><ol><li><b>1</b>Lấy thẻ đúng số của em.</li><li><b>2</b>Xoay để chữ em chọn nằm trên cùng.</li><li><b>3</b>Giơ thẳng thẻ, tay không che ô đen.</li></ol><div class="qr">${u.qr(quet, 8)}<span>Thầy cô quét để mở máy ảnh</span></div></section>`
-      : `<section class="moi"><div class="moi-t"><p>Mở trang <b>${host.host}${host.pathname}</b><button data-a="cl">${IC.chep}Chép link</button></p><div class="ma ar-num">${num}</div><p>rồi nhập mã phòng<button data-a="cm">${IC.chep}Chép mã</button></p></div><div class="qr">${u.qr(link, 8)}<span>hoặc quét mã</span></div></section>`;
+      ? `<section class="treo the"><ol><li><b>1</b>Lấy thẻ đúng số của em.</li><li><b>2</b>Xoay để chữ em chọn nằm trên cùng.</li><li><b>3</b>Giơ thẳng thẻ, tay không che ô đen.</li></ol><div class="qr">${u.qr(quet, 8)}<span>Thầy cô quét để mở máy ảnh</span></div></section>`
+      : `<section class="treo"><div class="treo-1"><p><i>1</i>Mở trang</p><b>${host.host}<wbr>${host.pathname.replace(/arenachoi\.html$/, "")}<wbr>arenachoi.html</b><button data-a="cl">${IC.chep}Chép link</button></div><div class="treo-2"><p><i>2</i>Nhập mã phòng <button data-a="cm" aria-label="Chép mã" title="Chép mã">${IC.chep}</button></p><div class="ma ar-num">${num}</div></div><div class="qr">${u.qr(link, 8)}<span>hoặc quét mã</span></div></section>`;
     const s = H.nextStep() || {};
-    const hang = `<div class="vao"><div class="dem-n"><b class="ar-num">${N}${m.ls ? `<small>/${Object.keys(m.ls).length}</small>` : ""}</b><span>${c.paper ? "thẻ trong lớp" : "bạn đã vào"}</span></div><button class="nut-to" data-a="step" ${s.off ? "disabled" : ""}>BẮT ĐẦU<i id="hen"></i></button><p class="meo" data-k="${u.hash(tip)}"><span>${tip}</span></p></div>`;
-    const bien = `<div class="bien"><img src="${k ? A.LGO(k) : "assets/arena/lg-thi.webp"}" alt="${k ? A.KC[k].ten : "Phòng Thi"}"><p>${m.n} câu${Number(c.total) && m.pace !== "gv" ? ` · ${c.total} phút` : A.limitOf({}, c) ? ` · ${A.limitOf({}, c)} giây mỗi câu` : ""}</p></div>`;
+    const hang = `<div class="vao">${c.paper ? "<span></span>" : `<div class="tu-bd"><span>Hẹn giờ</span>${[1, 2, 3, 5].map((x) => `<button data-a="hen" data-i="${x}" title="Tự bắt đầu sau ${x} phút" class="${hen === x ? "on" : ""}">${x}</button>`).join("")}<span>phút</span></div>`}<button class="nut-to" data-a="step" ${s.off ? "disabled" : ""}>BẮT ĐẦU<i id="hen"></i></button><div class="dem-n"><b class="ar-num" data-n="${N}">${N}${m.ls ? `<small>/${Object.keys(m.ls).length}</small>` : ""}</b><span>${c.paper ? "thẻ trong lớp" : N ? "bạn đã vào" : "đang chờ học sinh"}</span></div></div>`;
+    const bien = `<div class="bien"><img src="${k ? ((c.gm === 0 || c.gk === 0) && k === "dua" ? "assets/arena/lg-arena.webp" : A.LGO(k)) : "assets/arena/lg-thi.webp"}" alt="${k ? A.KC[k].ten : "Phòng Thi"}"><p>${m.n} câu${Number(c.total) && m.pace !== "gv" ? ` · ${c.total} phút` : A.limitOf({}, c) ? ` · ${A.limitOf({}, c)} giây mỗi câu` : ""}</p></div><p class="meo" data-k="${u.hash(tip)}"><b>Mẹo</b><span>${tip}</span></p>`;
     let act = [], zone = "";
     if (t.length) {
       const w = 1520 / t.length;
       zone = `<div class="co">${t.map((x, i) => `<div style="left:${40 + w * i}px;width:${w}px;--tm:${x.mau}"><span>${x.icon} ${x.ten} <b class="ar-num">${x.n}</b></span></div>`).join("")}</div>`;
       t.forEach((x, i) => {
-        const l = joinOrder(x.r).slice(-Math.floor(MAX / t.length)), p = SK.crowd(l.length, 50 + w * i, 30 + w * (i + 1), 580, 856, 1);
+        const l = joinOrder(x.r).slice(-Math.floor(MAX / t.length)), p = SK.crowd(l.length, 50 + w * i, 30 + w * (i + 1), 590, 856, 1);
         l.forEach((r, j) => act.push(actor(r, p[j])));
       });
       const l = joinOrder(rows.filter((r) => r.ctl.tm == null)).slice(0, 6);
       l.forEach((r, j) => act.push(actor(r, { x: 800 + (j - (l.length - 1) / 2) * 130, y: 880, s: 0.8, w: 120 })));
     } else {
-      const l = stage(rows), p = SK.crowd(l.length, 50, 1550, 510, 856);
+      const l = stage(rows), p = SK.crowd(l.length, 50, 1550, 500, 856, 1.6);
       act = l.map((r, i) => actor(r, p[i]));
     }
     // Chưa có ai: ba nhân vật dẫn trò đứng chờ để màn hình không trống
@@ -345,6 +345,30 @@
   }
   const SCENE = { dua, keoco, trum, dat, xay, kho, dinh, tranh };
 
+  /* ================= THEO DÕI TRỰC TIẾP: bảng xếp hạng, từng câu ================= */
+  let xemV = "";
+  const thuong = (m) => A.kc(m) === "dua" && m.pace !== "gv" && ((m.cfg || {}).gm === 0 || (m.cfg || {}).gk === 0) && !Number((m.cfg || {}).team);
+  const xem = (m) => xemV || (thuong(m) ? "bxh" : "tran");
+  // Thanh độ chính xác cả lớp: xanh từ trái, đỏ từ phải, vòng số trượt theo ranh giới
+  const lopXac = (rows) => {
+    const p = tiLe(rows);
+    return `<div class="lx ${p == null ? "trong" : ""}"><i style="transform:scaleX(${(p == null ? 50 : p) / 100})"></i><b style="left:${Math.max(4, Math.min(96, p == null ? 50 : p))}%"><em class="ar-num">${p == null ? "–" : p + "%"}</em></b><span>Cả lớp trả lời đúng</span></div>`;
+  };
+  function bxh(m, rows) {
+    markRank(rows);
+    const N = rows.length, C = N <= 10 ? 1 : N <= 22 ? 2 : 3, R = Math.max(C === 1 ? 6 : 8, Math.ceil(N / C)), W = (1520 - (C - 1) * 20) / C, H0 = Math.min(72, 640 / R), g = Math.min(8, H0 * 0.12);
+    const kho = A.kc(m) === "kho", chung = A.coop(m);
+    show("bxh", `${head(m, "", code(m) + state(m, rows) + clock())}${lopXac(rows)}<div class="bx c${C}" style="--h:${H0 - g}px">${rows.map((r, i) => {
+      const x = Math.floor(i / R), y = i % R, len = rankOld[r.uid] > i;
+      return `<div class="bx-r ${i < 3 && r.game > 0 && !chung ? "h" + (i + 1) : ""} ${r.fin ? "xong" : ""}" data-k="${r.uid}" style="width:${W}px;transform:translate(${x * (W + 20)}px,${y * H0}px)"><b class="ar-num">${chung ? "" : i + 1}</b>${A.av(r.p.av, 56)}<span class="ellipsis">${u.esc(C === 1 ? r.show : names[r.uid])}${A.star(r.again)}</span><u class="${len ? "len" : ""}">▲</u><div class="ds">${r.items.map((q) => `<i class="${q.v == null ? "" : q.r === 1 ? "d" : q.r > 0 ? "m" : q.r === 0 ? "s" : "c"}"></i>`).join("")}</div><s class="${r.streak >= 3 ? "co" : ""}"><img src="assets/arena/em-lua.webp" alt="">${r.streak >= 3 ? r.streak : ""}</s><em class="ar-num">${kho ? `${r.gem || 0} viên` : vn(r.game)}</em></div>`;
+    }).join("")}</div>`, []);
+  }
+  // Từng câu: không hiện đáp án vì học sinh còn đang làm và nhìn thấy màn chiếu
+  function tungCau(m, rows) {
+    const qs = A.byQuestion(D, rows), N = qs.length, C = N <= 9 ? 1 : N <= 20 ? 2 : N <= 45 ? 3 : 5, R = Math.ceil(N / C), H0 = Math.min(74, 640 / R);
+    show("tcau", `${head(m, "", code(m) + state(m, rows) + clock())}${lopXac(rows)}<div class="tc-l c${C}" style="grid-template-columns:repeat(${C},minmax(0,1fr));grid-template-rows:repeat(${R},${H0 - 8}px)">${qs.map((c) => { const p = c.n ? Math.round((c.sum / c.n) * 100) : null; return `<div class="${p == null ? "trong" : p >= 70 ? "tot" : p >= 40 ? "vua2" : "kem"}"><b class="ar-num">${c.i + 1}</b>${C <= 2 ? `<span class="ellipsis">${u.esc(A.plain(c.q.q) || A.plain(c.q.mat) || "Câu có ảnh")}</span>` : ""}<small>${c.n ? `${c.n} bạn${C <= 2 && c.ms ? ` · ${Math.round(c.ms / c.n / 1000)} giây` : ""}` : "chưa ai làm"}</small><i><u style="transform:scaleX(${(p || 0) / 100})"></u></i><em class="ar-num">${p == null ? "–" : p + "%"}</em></div>`; }).join("")}</div>`, []);
+  }
+
   /* ================= TRAO GIẢI ================= */
   let fin = 0, finT = [];
   const finStep = (ms, k) => finT.push(setTimeout(() => ((fin = k), draw()), ms));
@@ -417,11 +441,13 @@
       if (st.bd === i && m.mode === "toc") return SCENE[A.kc(m)](m, rows);
       return (st.open || {})[i] === 2 ? (markRank(rows), answered(m, rows, i)) : ask(m, rows, i);
     }
+    if (rows.length && xemV === "cau") return tungCau(m, rows);
     if (m.mode === "thi" || cf.lb === false) {
       const dn = rows.filter((r) => r.fin).length;
       return show("mid", `${head(m, "", code(m))}<h1>${m.mode === "thi" ? "Đang làm bài" : "Đang chơi"}</h1><div class="ar-num gio-to" id="tx"></div><p><b>${dn}/${rows.length}</b> bạn đã nộp · cả lớp làm được ${Math.round(prog(m, rows) * 100)}%</p>`);
     }
     if (!rows.length) return show("mid", `${head(m, "", code(m))}<h1>Trận đang mở</h1><p>Chờ học sinh vào bằng mã ${num}.</p>`);
+    if (xem(m) === "bxh") return bxh(m, rows);
     SCENE[A.kc(m)](m, rows);
   }
 
@@ -443,6 +469,19 @@
     if (x && (m.cfg || {}).total && st.t0) {
       const l = Math.max(0, m.cfg.total * 60 + (Number(st.moreAll) || 0) - (now - Math.max(st.t0, st.go || 0)) / 1000);
       x.textContent = `${Math.floor(l / 60)}:${u.pad(Math.floor(l % 60))}`;
+    }
+    // Băng tiếp sức: hệ số và số giây còn lại
+    const bo = m.status === "run" ? A.boostNow(st, now) : null, kb = bo ? `x${String(bo.k).replace(".", ",")}|${Math.max(0, Math.ceil((bo.t + bo.d * 1000 - now) / 1000))}` : "";
+    if (kb !== tick.bo) {
+      tick.bo = kb;
+      let e = u.$(".bang-bo", pj);
+      if (!bo) e && e.remove();
+      else {
+        if (!e) ((e = u.html(`<div class="bang-bo"><b></b><span>Trả lời đúng lúc này được nhân điểm</span><em class="ar-num"></em></div>`)), pj.appendChild(e));
+        const [a1, b1] = kb.split("|");
+        e.firstElementChild.textContent = a1;
+        e.lastElementChild.textContent = b1;
+      }
     }
     // Đếm ngược vào trận
     const left = m.status === "run" && st.go ? Math.ceil((st.go - now) / 1000) : 0;
@@ -541,7 +580,7 @@
   const I = (p) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const IC = {
     ve: I('<path d="M15 5l-7 7 7 7"/>'), goi: I('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.500"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'), chay: I('<path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/>'), anh: I('<rect x="3" y="5" width="18" height="14" rx="2.500"/><circle cx="9" cy="10" r="1.600"/><path d="M4 17l5-4 3 2.500 4-4 4 4"/>'), dung: I('<path d="M8 5v14M16 5v14"/>'), choi: I('<path d="M7 5l12 7-12 7z"/>'), lop: I('<circle cx="9" cy="8" r="3.200"/><path d="M3 19c.6-3.400 3-5 6-5s5.400 1.600 6 5M16 5.500a3 3 0 0 1 0 5.500M18 14.500c1.700.7 2.700 2.200 3 4.500"/>'),
-    loa: I('<path d="M4 9v6h4l5 4V5L8 9zM16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/>'), cam: I('<path d="M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5"/>'), to: I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), co: I('<path d="M5 21V4h13l-2.500 4.500L18 13H5"/>'), cuoi: I('<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.700 2.400 2.500 4 2.500s3-.8 4-2.500M9 9.500h.01M15 9.500h.01"/>'), gio: I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9 2h6"/>'), bang: I('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'), lai: I('<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4"/>'), chep: I('<rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M16 8V5.500A1.500 1.500 0 0 0 14.500 4h-9A1.500 1.500 0 0 0 4 5.500v9A1.500 1.500 0 0 0 5.500 16H8"/>')
+    loa: I('<path d="M4 9v6h4l5 4V5L8 9zM16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/>'), cam: I('<path d="M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5"/>'), to: I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), co: I('<path d="M5 21V4h13l-2.500 4.500L18 13H5"/>'), lua: I('<path d="M13 3c4 0 7 1 8 0-1 5-2 9-6 12l-4 3-5-5 3-4c1-2 2-4 4-6zM6 14c-2 1-3 4-3 7 3 0 6-1 7-3M15.500 8.500h.01"/>'), cuoi: I('<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.700 2.400 2.500 4 2.500s3-.8 4-2.500M9 9.500h.01M15 9.500h.01"/>'), gio: I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9 2h6"/>'), bang: I('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'), lai: I('<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4"/>'), chep: I('<rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M16 8V5.500A1.500 1.500 0 0 0 14.500 4h-9A1.500 1.500 0 0 0 4 5.500v9A1.500 1.500 0 0 0 5.500 16H8"/>')
   };
   const NHA = `arena.html${/che-do=dien-tap/.test(location.search) ? "?che-do=dien-tap&dev=1" : ""}`;
   let mo = "", hen = 0, henT = 0;
@@ -549,7 +588,6 @@
     const m = D.meta, st = D.state || {}, cf = cfg(), over = A.isOver(m), cho = m.status === "wait", run = !cho && !over, toc = m.mode === "toc", n = H.nextStep(), k = A.kc(m), l = [];
     const nut = (a, i, t, tip, cls = "") => l.push(`<button data-a="${a}" class="${cls}" title="${tip}">${IC[i]}<span>${t}</span></button>`);
     if (cho && !cf.calm && toc) nut("th", "anh", "Chủ đề", "Đổi cảnh nền", mo === "th" ? "on" : "");
-    if (cho && !cf.paper) nut("hen", "gio", hen ? `${hen} phút` : "Hẹn giờ", "Tự bắt đầu sau vài phút", hen ? "on" : "");
     if (toc && !cf.paper) nut("em", "cuoi", cf.em ? "Biểu cảm" : "Đã tắt", cf.em ? "Học sinh đang được thả biểu cảm. Bấm để tắt (phím I)" : "Đang tắt biểu cảm. Bấm để bật (phím I)", cf.em ? "on" : "tat");
     if (toc && !cho) nut("pick", "goi", "Gọi bạn", "Gọi ngẫu nhiên một bạn (phím G)");
     if (run && m.pace === "gv" && toc && !cf.paper) nut("auto", "chay", "Tự chạy", "Tự công bố đáp án và sang câu (phím A)", st.auto ? "on" : "");
@@ -557,12 +595,16 @@
     if (run && m.kind === "live") nut("pause", m.status === "pause" ? "choi" : "dung", m.status === "pause" ? "Tiếp tục" : "Tạm dừng", "Phím P", m.status === "pause" ? "on" : "");
     if (over && rows0()) nut("tk", "bang", tk && st.rv == null ? "Vinh danh" : "Tổng kết", "Độ chính xác của cả lớp và từng câu", tk && st.rv == null ? "on" : "");
     if (over && m.set) nut("lai", "lai", "Chơi lại", "Tổ chức lại bộ câu hỏi này");
+    if (run && toc && m.pace === "gv" && !cf.paper && (st.open || {})[st.i || 0] !== 2 && A.limitOf((D.q || {})[st.i || 0] || {}, cf)) nut("them", "gio", "+15 giây", "Thêm 15 giây cho câu này (phím T)");
+    if (run && toc && !cf.paper && cf.lb !== false) nut("sk", "lua", "Tiếp sức", "Nhân điểm cho cả lớp trong ít giây", mo === "sk" || A.boostNow(st, S.now()) ? "on" : "");
     nut("ql", "lop", "Quản lí", "Danh sách học sinh, đội, từng câu, vi phạm (phím Q)", mo === "ql" ? "on" : "");
     if (toc && !cf.calm) nut("snd", sOn ? "loa" : "cam", "Âm thanh", "Phím M", sOn ? "on" : "");
     nut("fs", "to", "Phóng to", "Toàn màn hình (phím F)");
     if (run && !(n && n.k === "end")) nut("end", "co", "Kết thúc", "Kết thúc trận cho cả lớp", "do");
     const chu = mo === "th" && cho ? `<div class="bang-th">${CD.LS.map((t) => `<button data-a="chu" data-i="${t.id}" class="${th() === t.id ? "on" : ""}"><img src="${CD.thumb(t.id)}" alt=""><b>${t.ten}</b></button>`).join("")}</div>` : "";
-    return `<header class="thd"><a class="thd-v" href="${NHA}#/" title="Về thư viện" aria-label="Về thư viện">${IC.ve}</a>${cho ? `<img class="thd-l lo" src="assets/img/logo-arena-toi.svg" alt="360° Arena">` : k ? `<img class="thd-l" src="${A.LGO(k)}" alt="${A.KC[k].ten}">` : ""}<b class="thd-t">${u.esc(m.title)}</b><div class="thd-g">${HD}${dung(m)}</div><nav>${l.join("")}</nav>${n && !cho ? `<button class="thd-m" data-a="step" ${n.off ? "disabled" : ""}>${n.ten}</button>` : ""}</header>${chu}`;
+    const the = run && m.pace !== "gv" && rows0() && m.status !== "pause" ? `<div class="thd-x" role="tablist">${[...(thuong(m) || m.mode === "thi" || cf.lb === false ? [] : [["tran", "Trò chơi"]]), ...(m.mode === "thi" || cf.lb === false ? [["", "Tiến độ"]] : [["bxh", "Xếp hạng"]]), ["cau", "Từng câu"]].map(([x, t]) => `<button role="tab" data-a="xem" data-i="${x}" class="${(m.mode === "thi" || cf.lb === false ? xemV : xem(m)) === x ? "on" : ""}">${t}</button>`).join("")}</div>` : "";
+    const suc = mo === "sk" && run ? `<div class="bang-sk">${[[2, 30, "Nhân đôi điểm", "Trong 30 giây"], [1.5, 60, "Nhân rưỡi điểm", "Trong 60 giây"]].map(([k2, d, t, p]) => `<button data-a="suc" data-k2="${k2}" data-d="${d}"><i>x${String(k2).replace(".", ",")}</i><b>${t}</b><span>${p}</span></button>`).join("")}</div>` : "";
+    return `<header class="thd ${cho ? "cho" : ""}"><a class="thd-v" href="${NHA}#/" title="Về thư viện" aria-label="Về thư viện">${IC.ve}</a>${cho ? `<img class="thd-l lo" src="assets/img/logo-arena-toi.svg" alt="360° Arena">` : k && !thuong(m) ? `<img class="thd-l" src="${A.LGO(k)}" alt="${A.KC[k].ten}">` : `<img class="thd-l lo" src="assets/img/logo-arena-toi.svg" alt="360° Arena">`}${run ? `<b class="thd-t" title="${u.esc(m.title)}"></b>` : `<b class="thd-t">${u.esc(m.title)}</b>`}${the}<div class="thd-g">${HD}${xem(m) === "bxh" || xemV === "cau" ? "" : dung(m)}</div><nav>${l.join("")}</nav>${n && !cho ? `<button class="thd-m" data-a="step" ${n.off ? "disabled" : ""}>${n.ten}</button>` : ""}</header>${chu}${suc}`;
   }
   const rows0 = () => H.rows().length;
   const tiLe = (rows) => {
@@ -626,8 +668,12 @@
     em: () => H.upd({ "meta/cfg/em": !cfg().em }),
     th: () => ((mo = mo === "th" ? "" : "th"), draw()),
     chu: (b) => ((mo = ""), CD.playing && CD.stop(), H.upd({ "meta/cfg/th": b.dataset.i })),
-    hen: () => ((hen = { 0: 1, 1: 2, 2: 3, 3: 5, 5: 0 }[hen]), (henT = hen ? Date.now() + hen * 60000 : 0), draw()),
+    hen: (b) => ((hen = hen === Number(b.dataset.i) ? 0 : Number(b.dataset.i)), (henT = hen ? Date.now() + hen * 60000 : 0), draw()),
     ql: () => quanLi(),
+    xem: (b) => ((xemV = b.dataset.i), draw()),
+    sk: () => ((mo = mo === "sk" ? "" : "sk"), draw()),
+    suc: (b) => ((mo = ""), H.boost(Number(b.dataset.k2), Number(b.dataset.d)), play("award"), burst(80)),
+    them: () => H.more(15),
     tk: () => ((tk = (D.state || {}).rv != null || !tk), (D.state || {}).rv != null ? H.reviewAt(null) : draw()),
     cau: (b) => H.reviewAt(Number(b.dataset.i)),
     lai: () => (location.href = `${NHA}#/tochuc/${D.meta.set}`),
@@ -652,7 +698,7 @@
     document.addEventListener("mousemove", () => wake());
     document.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector(".modal")) return;
-      const k = { " ": "step", ArrowRight: "step", PageDown: "step", Enter: "step", ArrowLeft: "back", PageUp: "back", g: "pick", a: "auto", p: "pause", m: "snd", f: "fs", i: "em", q: "ql", Escape: ql ? "ql" : mo ? "th" : "" }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+      const k = { " ": "step", ArrowRight: "step", PageDown: "step", Enter: "step", ArrowLeft: "back", PageUp: "back", g: "pick", a: "auto", p: "pause", m: "snd", f: "fs", i: "em", q: "ql", t: "them", x: "sk", Escape: ql ? "ql" : mo === "sk" ? "sk" : mo ? "th" : "" }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
       if (!k) return;
       e.preventDefault();
       if (k !== "snd") first();

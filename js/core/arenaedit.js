@@ -108,6 +108,37 @@
     };
   };
 
+  /* ---------- Xem trước: mở đúng màn học sinh trong khung máy tính hoặc điện thoại ---------- */
+  X.xem = (qs, o = {}) => {
+    const ok = qs.filter((q) => !A.problem(q));
+    if (!ok.length) return u.toast("Chưa có câu nào đủ nội dung và đáp án.", "bad");
+    const el = document.createElement("div");
+    let may = "to";
+    el.className = "xt";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-label", "Xem trước");
+    el.innerHTML = `<header><b>Xem trước</b><span>Đây đúng là màn học sinh sẽ thấy${ok.length < qs.length ? `. Bỏ qua ${qs.length - ok.length} câu chưa hoàn chỉnh` : ""}</span><div class="vien"><button data-m="to" class="on">Máy tính</button><button data-m="nho">Điện thoại</button></div><button class="xt-x" aria-label="Đóng">✕</button></header><div class="xt-k to"><div class="xt-n"><iframe title="Màn học sinh" allow="autoplay"></iframe></div></div>`;
+    document.body.appendChild(el);
+    document.documentElement.style.overflow = "hidden";
+    const f = u.$("iframe", el), k = u.$(".xt-k", el), gui = JSON.parse(JSON.stringify(ok.map((q) => Object.assign({}, q, { warn: [], src: null, imgs: null, dup: null }))));
+    // Thu phóng khung cho vừa màn, giữ đúng cỡ máy thật bên trong
+    const co = () => {
+      const [w, h] = may === "to" ? [1366, 768] : [390, 780], n = u.$(".xt-n", el), r = k.getBoundingClientRect(), z = Math.min((r.width - 40) / w, (r.height - 36) / h, 1.35);
+      Object.assign(f.style, { width: w + "px", height: h + "px", transform: `scale(${z})` });
+      Object.assign(n.style, { width: w * z + "px", height: h * z + "px" });
+    };
+    const nap = () => (co(), (f.src = "arenachoi.html?xem=1"));
+    const nghe = (e) => e.source === f.contentWindow && e.data && e.data.xemSan && f.contentWindow.postMessage({ xemTruoc: 1, qs: gui, th: o.th, title: o.title || "Xem trước" }, location.origin);
+    const dong = () => (el.remove(), window.removeEventListener("message", nghe), window.removeEventListener("resize", co), document.removeEventListener("keydown", phim, true), (document.documentElement.style.overflow = u.$(".qe") ? "hidden" : ""));
+    const phim = (e) => e.key === "Escape" && (e.stopPropagation(), dong());
+    window.addEventListener("message", nghe);
+    window.addEventListener("resize", co);
+    document.addEventListener("keydown", phim, true);
+    u.$(".xt-x", el).onclick = dong;
+    u.$$("[data-m]", el).forEach((b) => (b.onclick = () => ((may = b.dataset.m), u.$$("[data-m]", el).forEach((x) => x.classList.toggle("on", x === b)), (k.className = `xt-k ${may}`), nap())));
+    nap();
+  };
+
   /* ---------- Khung soạn ---------- */
   // o: { list(): các câu, onChange(), onClose(q), onAdd(q sau câu này) }
   X.open = (q0, o) => {
@@ -207,11 +238,7 @@
       document.removeEventListener("keydown", kd);
       o.onClose(q);
     }
-    function preview() {
-      const pq = A.toPub(q).pub;
-      const m = u.modal(`<div class="arena-dark qe-pv"><article class="ac-qbox">${A.head(A.norm(pq))}</article><div class="play">${A.answers(A.norm(pq), {})}</div></div>`, { wide: true });
-      m.el.classList.add("qe-pm");
-    }
+    const preview = () => (A.problem(q) ? u.toast(A.problem(q) + ".", "bad", 2600) : X.xem([q], { th: o.th }));
     function bind(ls, at) {
       const on = (s, f) => { const e = u.$(s, el); if (e) e.onclick = f; };
       on("#qeX", () => leave(false));

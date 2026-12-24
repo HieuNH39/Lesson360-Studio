@@ -37,13 +37,16 @@
   const SERVER_TS = { ".sv": "timestamp" };
 
   /* ---------------- Chế độ Diễn tập ---------------- */
+  // Khung xem trước (trang con): dữ liệu chỉ nằm trong bộ nhớ của khung, không đụng máy chủ và bộ nhớ trình duyệt
+  const xem = /[?&]xem=1(&|$)/.test(location.search) && window.parent !== window;
   function LocalStore() {
     const KEY = "l360:db:" + ROOT;
+    let kho = "{}";
     const listeners = [];
     let tree = read();
     function read() {
       try {
-        return JSON.parse(localStorage.getItem(KEY) || "{}") || {};
+        return JSON.parse((xem ? kho : localStorage.getItem(KEY)) || "{}") || {};
       } catch (e) {
         return {};
       }
@@ -62,7 +65,7 @@
       tree = read();
       mutator(tree);
       try {
-        localStorage.setItem(KEY, JSON.stringify(tree));
+        xem ? (kho = JSON.stringify(tree)) : localStorage.setItem(KEY, JSON.stringify(tree));
       } catch (e) {
         u.toast("Bộ nhớ trình duyệt đã đầy – hãy xoá phòng cũ.", "bad");
       }
@@ -493,7 +496,8 @@
   const forcedRehearsal = askRehearsal && devOk;
   const hasFirebase =
     cfg.firebase && cfg.firebase.apiKey && cfg.firebase.databaseURL && typeof window.firebase !== "undefined";
-  L360.store = !forcedRehearsal && hasFirebase ? FirebaseStore() : LocalStore();
+  L360.xem = xem;
+  L360.store = !forcedRehearsal && !xem && hasFirebase ? FirebaseStore() : LocalStore();
   L360.isLocal = L360.store.mode === "local";
   L360.modeLabel = L360.isLocal ? "Diễn tập (1 máy)" : "Trực tuyến";
 })();

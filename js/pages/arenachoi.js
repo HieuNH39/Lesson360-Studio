@@ -366,12 +366,12 @@
     const go = M.kind === "live" && M.status === "run" && ST.go ? ST.go - S.now() : 0;
     if (!begun && go > 150 && go < 6000) { // đã vào câu hỏi thì không quay lại đếm ngược, kể cả khi đồng hồ được chỉnh lại
       const n = Math.ceil(go / 1000);
-      wrap("msg", `<section class="ac-card center"><p>Nhìn lên màn chiếu</p><div class="ac-dem ar-num">${n > 3 ? "Sẵn sàng" : n}</div></section>`);
+      demNguoc(n > 3 ? "Sẵn sàng" : n);
       return void setTimeout(draw, go - (n - 1) * 1000 + 30);
     }
     // Biết trận đã chạy nhưng giờ bắt đầu chưa kịp về máy: giữ màn chờ, đừng hiện câu hỏi rồi lại đếm ngược
     if (!begun && M.kind === "live" && M.mode === "toc" && !cfg().calm && !ST.t0 && Date.now() - (choGo || (choGo = Date.now())) < 5000) {
-      wrap("msg", `<section class="ac-card center"><p>Nhìn lên màn chiếu</p><div class="ac-dem ar-num">Sẵn sàng</div></section>`);
+      demNguoc("Sẵn sàng");
       return void setTimeout(draw, 1200);
     }
     // Trận trực tiếp không giám sát màn hình thì vào thẳng câu hỏi, đỡ một lần bấm
@@ -443,9 +443,10 @@
   }
   function ready() {
     const g = cfg().guard;
-    wrap("ready", `<section class="ac-card center"><div class="ac-big">${A.MODES[M.mode].icon}</div><h1>${u.esc(M.title)}</h1><p>${M.n} câu${cfg().total ? ` · ${cfg().total} phút` : ""}${WR ? ` · sửa ${WR.length} câu sai` : tr > 1 ? ` · lượt ${tr}` : ""}</p>
+    wrap("ready", `<section class="ac-card center san"><div class="nv3" id="nv3"></div><h1>${u.esc(M.title)}</h1><p>${M.n} câu${cfg().total ? ` · ${cfg().total} phút` : ""}${WR ? ` · sửa ${WR.length} câu sai` : tr > 1 ? ` · lượt ${tr}` : ""}</p>
       ${g ? `<ul class="ac-rules"><li>Bài làm mở toàn màn hình.</li><li>Rời màn hình sẽ được ghi lại và báo ngay cho thầy cô.</li>${cfg().act === "nop" ? `<li>Rời ${cfg().nv || 3} lần: bài tự nộp.</li>` : cfg().act === "khoa" ? `<li>Rời ${cfg().nv || 3} lần: bài bị khoá chờ thầy cô mở.</li>` : ""}${guard.canFs() ? "" : `<li>Máy này không mở được toàn màn hình: em giữ nguyên trang, không chuyển ứng dụng.</li>`}</ul>` : ""}
       <button class="ac-btn" id="go">${Object.keys(ANS).length ? "Làm tiếp" : "Bắt đầu"}</button></section>`);
+    show3d(P.av, "vay");
     u.$("#go").onclick = begin;
   }
   function begin() {
@@ -501,6 +502,26 @@
     const b = u.$(".ac-qbox");
     if (b && !u.$(".ac-late")) b.insertAdjacentHTML("beforeend", `<p class="ac-late" role="status">Hết giờ tính điểm nhanh. Em vẫn trả lời được, điểm thấp hơn.</p>`);
   };
+  // Đếm ngược: dải số ngang giữa màn, nhân vật nhảy chờ, một mẹo làm bài ở dưới
+  const MEO = ["Đọc hết câu hỏi rồi mới chọn, đừng vội bấm theo từ đầu tiên em thấy.", "Loại dần phương án chắc chắn sai, phần còn lại sẽ dễ hơn.", "Để ý các chữ “không”, “chưa”, “duy nhất” trong câu hỏi.", "Đúng liên tiếp được cộng thêm điểm chuỗi.", "Trên máy tính, em bấm phím 1 đến 4 để chọn đáp án cho nhanh.", "Sai một câu không sao, đọc phần giải thích rồi làm tiếp."];
+  const demNguoc = (n) => {
+    wrap("msg dn", `<div class="dn-b"><b class="ar-num" data-k="${n}">${n}</b></div><div class="nv3 dn-n" id="nv3"></div><p class="dn-m"><b>Mẹo</b><span>${MEO[u.hash(ma + uid) % MEO.length]}</span></p>`);
+    if (!cfg().calm && M.mode === "toc") show3d(P.av, "nhay", { turn: false });
+  };
+  // Cô bật tiếp sức cho cả lớp: thẻ nhân điểm ở góc trên cho tới khi hết giờ
+  setInterval(() => {
+    const b = M && M.status === "run" && /^play/.test(page) ? A.boostNow(ST, S.now()) : null;
+    let e = u.$(".ac-bo");
+    if (!b) return void (e && e.remove());
+    if (!e) {
+      e = u.html(`<div class="ac-bo" role="status"><b></b><span>cả lớp</span><em class="ar-num"></em></div>`);
+      document.body.appendChild(e);
+      play("award");
+    }
+    e.firstElementChild.textContent = `x${String(b.k).replace(".", ",")} điểm`;
+    e.lastElementChild.textContent = Math.max(0, Math.ceil((b.t + b.d * 1000 - S.now()) / 1000));
+  }, 400);
+
   /* ---------- Đồng hồ ---------- */
   let clk = 0;
   function clock(t0, lim, onEnd) {
@@ -1048,13 +1069,22 @@
     const nTry = !vq && !over() && M.mode === "toc" && M.pace !== "gv" && (M.tries === 0 || tr < (M.tries || 1));
     const showQ = M.review >= 1 && over();
     if (showQ && !Object.keys(Q).length) await loadQ0();
-    wrap("res", `<section class="ac-card center"><div class="nv3 big" id="nv3"></div><h1>${u.esc(A.show(M, uid, P))}${A.star(vq ? 0 : tr - 1)}</h1><p>${DONE ? "Em đã nộp bài." : "Phiên đã kết thúc."}</p>
-      ${row && M.mode === "toc" ? `<div class="ac-stats">${hang ? `<div><b>${row.h}</b><span>Hạng</span></div>` : ""}<div><b>${row.s.toLocaleString("vi-VN")}</b><span>Điểm</span></div><div><b>${row.c}/${M.n}</b><span>Câu đúng</span></div></div>` : vq && DONE ? `<div class="ac-stats">${biet() && G0 != null ? `<div><b>${tong().toLocaleString("vi-VN")}</b><span>Điểm</span></div>` : ""}<div><b>${M.n - sai.length}/${M.n}</b><span>Câu đúng</span></div>${tr > 1 ? `<div><b>${tr}</b><span>Vòng</span></div>` : ""}</div>` : known.length && (M.show >= 1 || can) ? `<div class="ac-stats">${biet() && M.pace !== "gv" ? `<div><b>${tong().toLocaleString("vi-VN")}</b><span>Điểm</span></div>` : ""}<div><b>${ok}/${M.n}</b><span>Câu đúng</span></div>${part ? `<div><b>${part}</b><span>Đúng một phần</span></div>` : ""}<div><b>${Object.keys(ANS).length}</b><span>Đã làm</span></div></div>` : `<p class="ac-sub">Kết quả hiện khi thầy cô cho xem.</p>`}
+    const r0 = tinh(), lam = Object.keys(ANS).length, duong = known.length ? rs.reduce((x, r) => x + (r || 0), 0) / Math.max(1, rs.filter((r) => r != null).length) : null;
+    const coDiem = known.length && (M.show >= 1 || can), dc = vq && DONE ? M.n - sai.length : row && M.mode === "toc" ? row.c : ok;
+    const pc = !coDiem && !(row && M.mode === "toc") ? null : vq && DONE ? Math.round((dc / M.n) * 100) : row && M.mode === "toc" ? Math.round((row.c / M.n) * 100) : Math.round((duong || 0) * 100);
+    const diemS = row && M.mode === "toc" ? row.s : biet() && M.pace !== "gv" && coDiem ? tong() : null;
+    const giay = lam && r0.ms ? Math.round(r0.ms / lam / 1000) : 0;
+    const khen = pc == null ? (DONE ? "Em đã nộp bài." : "Phiên đã kết thúc.") : pc >= 90 ? "Xuất sắc! Em nắm rất chắc bài này." : pc >= 70 ? "Làm tốt lắm! Chỉ còn vài chỗ cần xem lại." : pc >= 40 ? "Khá ổn! Xem lại câu sai rồi thử lần nữa nhé." : "Đừng lo, xem giải thích từng câu rồi làm lại nhé.";
+    const vienS = (x, t, c) => `<div class="${c}"><b>${x}</b><span>${t}</span></div>`;
+    wrap("res", `<section class="kq"><div class="kq-n"><div class="nv3 big" id="nv3"></div></div><div class="kq-t"><p class="kq-ten">${u.esc(M.title)}</p><h1>${u.esc(A.show(M, uid, P))}${A.star(vq ? 0 : tr - 1)}</h1><p class="kq-k">${khen}</p>
+      ${pc != null ? `<div class="kq-x"><i style="--p:${pc / 100}"></i><b style="--l:${Math.max(6, Math.min(94, pc))}%"><em class="ar-num">${pc}%</em></b><span>Độ chính xác</span></div>` : ""}
+      <div class="kq-h">${hang ? `<div class="to v"><span>Hạng</span><b class="ar-num">${row.h}${row.n ? `<small>/${row.n}</small>` : ""}</b></div>` : ""}${diemS != null ? `<div class="to"><span>Điểm</span><b class="ar-num">${diemS.toLocaleString("vi-VN")}</b></div>` : ""}</div>
+      ${coDiem ? `<div class="kq-s">${vienS(vq && DONE ? dc : ok, "Đúng", "d")}${part ? vienS(part, "Đúng một phần", "m") : ""}${vienS(vq && DONE ? sai.length : rs.filter((r) => r === 0).length, "Sai", "s")}${giay ? vienS(giay + "s", "Mỗi câu", "") : ""}${r0.best > 1 ? vienS(r0.best, "Chuỗi đúng", "l") : ""}${M.n - lam > 0 && !vq ? vienS(M.n - lam, "Chưa làm", "") : ""}</div>` : row && M.mode === "toc" ? "" : `<p class="ac-sub">Kết quả hiện khi thầy cô cho xem.</p>`}
       ${vong ? `<div class="ac-vong"><p>Còn <b>${sai.length}</b> câu chưa đúng. Sửa đúng câu nào, em được cộng nửa số điểm câu đó.</p><button class="ac-btn" id="again">Sửa ${sai.length} câu sai</button></div>` : vq && !over() && !sai.length ? `<p class="ac-vong"><b>Em đã nắm vững cả bài!</b></p>` : ""}
       ${C.tm != null && cfg().team ? `<p class="ac-tm">${A.team(C.tm)}${tmR ? (over() ? (tmR === 1 ? " về nhất!" : ` về thứ ${tmR}`) : ` đang thứ ${tmR}`) : ""}</p>` : ""}${bds.length ? `<div class="ac-bds"><p>Huy hiệu em đạt được</p><div>${bds.map((x) => `<figure>${A.badge(x, 74)}<figcaption>${A.BD[x].ten}</figcaption></figure>`).join("")}</div></div>` : ""}
-      ${M.mode === "toc" ? (AW ? `<p class="ac-aw">${got || TD.cl[ma] ? `Em nhận được ${TD.xu(AW)}` : TD.member() ? `${TD.xu(AW)}` : `Em được ${TD.xu(AW)} nhưng chưa đăng nhập Google nên xu không được lưu.`}</p>` : M.kind === "home" ? `<p class="ac-sub">Xu được cộng khi thầy cô xem kết quả.</p>` : `<p class="ac-sub">Xu được cộng khi thầy cô kết thúc phiên.</p>`) : ""}
-      ${M.mode === "toc" ? `${cfg().game !== false && !cfg().calm ? `<button class="ac-btn ghost sm" id="mini">Trò chơi trong lúc chờ</button> ` : ""}<button class="ac-btn ghost sm" data-td>${L360.icon("user")} Tủ đồ</button>${over() ? "" : emBar()}` : ""}${nTry ? `<button class="ac-btn" id="again">↻ Làm lại (lượt ${tr + 1}${M.tries ? "/" + M.tries : ""})</button>` : ""}</section>
-      ${showQ ? `<section class="ac-rev">${Array.from({ length: M.n }, (_, i) => i).filter((i) => Q[i]).map((i) => `<article class="ac-card"><p class="ex-n">Câu ${i + 1}</p>${A.head(Q[i], { open: false })}${A.answers(Q[i], Object.assign({ v: cuoi(i), off: true }, can && K[i] ? { key: K[i].k, exps: K[i].es } : {}))}${can && K[i] && A.plain(K[i].e) ? `<div class="ar-ex big"><b>Giải thích.</b> ${A.clean(K[i].e)}</div>` : ""}${can && K[i] && Q[i].type === "essay" ? `<div class="ar-ex big">${GR[i] != null ? `<b>Điểm: ${u.round1(GR[i] * (Q[i].pt || 1))}/${Q[i].pt || 1}.</b> ` : ""}${A.clean(K[i].g)}</div>` : ""}</article>`).join("")}</section>` : ""}`);
+      ${M.mode === "toc" && !L360.xem ? (AW ? `<p class="ac-aw">${got || TD.cl[ma] ? `Em nhận được ${TD.xu(AW)}` : TD.member() ? `${TD.xu(AW)}` : `Em được ${TD.xu(AW)} nhưng chưa đăng nhập Google nên xu không được lưu.`}</p>` : `<p class="ac-sub">${M.kind === "home" ? "Xu được cộng khi thầy cô xem kết quả." : "Xu được cộng khi thầy cô kết thúc phiên."}</p>`) : ""}
+      <div class="kq-b">${nTry ? `<button class="ac-btn" id="again">Làm lại${tr > 1 || M.tries ? ` (lượt ${tr + 1}${M.tries ? "/" + M.tries : ""})` : ""}</button>` : ""}${M.mode === "toc" && !L360.xem ? `${cfg().game !== false && !cfg().calm ? `<button class="ac-btn ghost sm" id="mini">Trò chơi trong lúc chờ</button>` : ""}<button class="ac-btn ghost sm" data-td>${L360.icon("user")} Tủ đồ</button>` : ""}</div>${M.mode === "toc" && !over() ? emBar() : ""}</div></section>
+      ${showQ ? `<section class="ac-rev"><h2>Xem lại từng câu</h2>${Array.from({ length: M.n }, (_, i) => i).filter((i) => Q[i]).map((i) => `<article class="ac-card"><p class="ex-n">Câu ${i + 1}</p>${A.head(Q[i], { open: false })}${A.answers(Q[i], Object.assign({ v: cuoi(i), off: true }, can && K[i] ? { key: K[i].k, exps: K[i].es } : {}))}${can && K[i] && A.plain(K[i].e) ? `<div class="ar-ex big"><b>Giải thích.</b> ${A.clean(K[i].e)}</div>` : ""}${can && K[i] && Q[i].type === "essay" ? `<div class="ar-ex big">${GR[i] != null ? `<b>Điểm: ${u.round1(GR[i] * (Q[i].pt || 1))}/${Q[i].pt || 1}.</b> ` : ""}${A.clean(K[i].g)}</div>` : ""}</article>`).join("")}</section>` : ""}`);
     show3d(P.av, "nhay");
     if (row && row.h && row.h <= 3 && over() && !result.b) ((result.b = 1), CD.burst(120));
     const td = u.$("[data-td]");
@@ -1193,6 +1223,20 @@
     }
     uid = S.auth.user.uid;
     await TD.load();
+    if (L360.xem) return xemTruoc();
     ma.length === 6 ? connect() : codeForm();
   })();
+  // Xem trước từ trang giáo viên: nhận câu hỏi của khung mẹ, dựng một bài trong bộ nhớ rồi làm như học sinh
+  function xemTruoc() {
+    document.documentElement.classList.add("xem-truoc");
+    window.addEventListener("message", async (e) => {
+      if (e.origin !== location.origin || !e.data || !e.data.xemTruoc || ma) return;
+      const { qs, th, title } = e.data;
+      ma = await A.create("xem", { title, id: "" }, qs, { mode: "toc", kind: "home", pace: "hs", title, status: "run", show: 2, review: 2, tries: 0, edit: false, cfg: { time: 0, th: th || "vutru", kc: "dua", gm: 0, gk: 0, tg: "khong", va: 0, exp: true, pw: qs.length > 1 ? 2 : false, em: false, game: false, team: 0, tf: "bo" } });
+      await S.set(A.p(ma, `p/${uid}`), { name: "Xem trước", av: TD.look, try: 1, at: Date.now() });
+      begun = true;
+      connect();
+    });
+    window.parent.postMessage({ xemSan: 1 }, location.origin);
+  }
 })();

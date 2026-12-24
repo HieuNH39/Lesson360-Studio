@@ -16,7 +16,7 @@
 
   /* ================= CÀI ĐẶT ================= */
   const DEF = {
-    toc: { time: 30, show: 2, review: 2, shufQ: true, shufO: true, tg: "nhanh", lockQ: false, skip: true, guard: false, nv: 3, act: "bao", anon: false, calm: false, lb: true, exp: true, tf: "bo", total: 0, tries: 0, kc: "dua", va: 0, goal: 80, kho: "vua", manh: 20, team: 0, teamBy: "tong", pw: true, game: true, em: true, mh: false },
+    toc: { time: 30, show: 2, review: 2, shufQ: true, shufO: true, tg: "nhanh", lockQ: false, skip: true, guard: false, nv: 3, act: "bao", anon: false, calm: false, lb: true, exp: true, tf: "bo", total: 0, tries: 0, kc: "dua", gk: 4, va: 0, goal: 80, kho: "vua", manh: 20, team: 0, teamBy: "tong", pw: true, game: true, em: true, mh: false },
     thi: { time: 0, show: 0, review: 0, shufQ: true, shufO: true, lockQ: false, skip: false, guard: true, nv: 3, act: "bao", anon: false, calm: true, lb: false, exp: true, tf: "bo", total: 45, tries: 1 }
   };
   const NHA = { va: 99, show: 1, tg: "khong" };
@@ -27,10 +27,10 @@
   };
   // Gợi ý theo hoạt động trong tiến trình bài dạy
   const MUC = {
-    khoi: ["Khởi động", "5 câu ngẫu nhiên, khoảng 5 phút", { mode: "toc", kind: "live", pace: "gv", n: 5 }, { kc: "dua", time: 20 }],
-    kt: ["Hình thành kiến thức", "Từng câu một rồi giảng, không tính nhanh chậm", { mode: "toc", kind: "live", pace: "gv", n: 0 }, { kc: "trum", tg: "khong", pw: false }],
-    ot: ["Luyện tập", "Làm lại câu sai đến khi cả lớp đạt mục tiêu", { mode: "toc", kind: "live", pace: "hs", n: 0 }, { kc: "dinh", va: 99, show: 1, tg: "khong" }],
-    doi: ["Thi đua đội", "4 đội giành đất trên bản đồ", { mode: "toc", kind: "live", pace: "hs", n: 0 }, { kc: "dat", team: 4 }]
+    khoi: ["Khởi động", "5 câu ngẫu nhiên, khoảng 5 phút", { mode: "toc", kind: "live", pace: "gv", n: 5 }, { kc: "dua", gk: 0, time: 20 }],
+    kt: ["Hình thành kiến thức", "Từng câu một rồi giảng, không tính nhanh chậm", { mode: "toc", kind: "live", pace: "gv", n: 0 }, { kc: "dua", gk: 0, tg: "khong", pw: false }],
+    ot: ["Luyện tập", "Làm lại câu sai đến khi cả lớp đạt mục tiêu", { mode: "toc", kind: "live", pace: "hs", n: 0 }, { kc: "dinh", gk: 4, va: 99, show: 1, tg: "khong" }],
+    doi: ["Thi đua đội", "4 đội giành đất trên bản đồ", { mode: "toc", kind: "live", pace: "hs", n: 0 }, { kc: "dat", gk: 0, team: 4 }]
   };
   // Mỗi trò chơi kéo theo vài cài đặt cho hợp luật
   const hopLuat = (o, c) => {
@@ -123,6 +123,8 @@
     tries: () => !gv() && !qr() && !(Number(X.c.va) && !thi()) && (home() || !thi()) && hang("Làm lại cả bài", chon("tries", home() ? [[1, "Chỉ 1 lần"], [2, "2 lần"], [3, "3 lần"], [0, "Không giới hạn"]] : [[0, "Không giới hạn"], [2, "Thêm 1 lần"], [3, "Thêm 2 lần"], [1, "Không"]])),
     th: () => !thi() && !X.c.calm && `<div class="gvs doc"><div class="gvs-l"><b>Chủ đề</b><small>${CD.get(X.o.th).ten}</small></div><div class="ths">${CD.LS.map((t) => `<button type="button" data-th="${t.id}" class="${X.o.th === t.id ? "on" : ""}" title="${t.ten}" aria-label="Chủ đề ${t.ten}" aria-pressed="${X.o.th === t.id}"><img src="${CD.thumb(t.id)}" alt="" loading="lazy"></button>`).join("")}</div><button type="button" class="nhac" id="nhac">${CD.playing ? "⏸ Dừng nhạc" : "♪ Nghe thử nhạc"}</button></div>`,
     // --- cài đặt thêm
+    gk: () => !thi() && !gv() && !qr() && (home() || CHOI.includes(X.c.kc)) && hang("Lượt chơi trò chơi", chon("gk", [[0, "Không, chỉ trả lời câu hỏi"], [3, "Sau mỗi 3 câu"], [4, "Sau mỗi 4 câu"], [5, "Sau mỗi 5 câu"], [6, "Sau mỗi 6 câu"], [8, "Sau mỗi 8 câu"]]), "Học sinh điều khiển nhân vật khoảng 40 giây rồi làm tiếp. Điểm trò chơi không tính vào điểm bài làm"),
+    canh: () => gv() && hang("Cảnh trên màn chiếu", chon("kc", Object.keys(A.KC).filter((k) => k !== "dinh").map((k) => [k, A.KC[k].ten])), "Hiện giữa các câu, chuyển động theo kết quả của lớp"),
     title: () => hang("Tên phiên", `<input id="tt" maxlength="120" value="${esc(X.o.title)}" aria-label="Tên phiên">`),
     pv: () => X.tags.length > 1 && `<div class="gvs doc"><div class="gvs-l"><b>Phạm vi câu hỏi</b><small>${X.o.tags.size}/${X.tags.length} phần, ${pool().length} câu</small></div><div class="pv">${X.tags.map((t, i) => `<label class="ar-ck"><input type="checkbox" data-tag="${i}" ${X.o.tags.has(t) ? "checked" : ""}><span>${esc(t || "Chưa gắn nhãn")} <small>${X.qs0.filter((q) => (q.tag || "") === t).length} câu</small></span></label>`).join("")}</div></div>`,
     shufQ: () => !gv() && !qr() && hang("Đảo thứ tự câu", gat("shufQ")),
@@ -149,7 +151,7 @@
   /** Gắn sự kiện cho các ô cài đặt trong el; ve() vẽ lại sau khi đổi. */
   function gan(el, ve) {
     const { o } = X;
-    u.$$("[data-c]", el).forEach((x) => (x.onchange = () => ((X.c[x.dataset.c] = ["act", "tf", "tg", "teamBy", "kho"].includes(x.dataset.c) ? x.value : Math.max(0, Number(x.value) || 0)), ve())));
+    u.$$("[data-c]", el).forEach((x) => (x.onchange = () => ((X.c[x.dataset.c] = ["act", "tf", "tg", "teamBy", "kho", "kc"].includes(x.dataset.c) ? x.value : Math.max(0, Number(x.value) || 0)), ve())));
     u.$$("[data-g]", el).forEach((b) => (b.onclick = () => ((X.c[b.dataset.g] = !X.c[b.dataset.g]), ve())));
     u.$$('[data-v="team"]', el).forEach((b) => (b.onclick = () => ((X.c.team = Number(b.dataset.x)), ve())));
     u.$$("[data-th]", el).forEach((b) => (b.onclick = () => {
@@ -189,58 +191,122 @@
     }));
   }
 
-  /* ---------- Hộp “Cài đặt thêm”: bốn thẻ mục và mẫu đã lưu ---------- */
-  const TAB = { cau: ["Câu hỏi", ["title", "pv", "shufQ", "shufO", "skip", "tf"]], diem: ["Điểm, phản hồi", ["tg", "show", "exp", "va", "tries", "total", "review"]], khi: ["Không khí lớp", ["pw", "em", "game", "mh", "lb", "anon", "calm"]], gian: ["Chống gian lận", ["guard", "nv", "act"]], mau: ["Mẫu của tôi", []] };
-  function them(ve) {
-    let t = "cau";
-    const m = u.modal(`<div class="them"></div>`, { wide: true, onClose: () => ve() }), el = u.$(".them", m.el);
-    const mau = () => `${X.tpls.length ? X.tpls.map(([k, x]) => `<div class="gvs"><div class="gvs-l"><b>${esc(x.ten)}</b><small>${x.mode === "thi" ? "Phòng Thi" : x.kind === "home" ? "Về nhà" : (A.KC[(x.c || {}).kc] || A.KC.dua).ten}</small></div><div class="gvs-c"><button class="btn sm" data-tpl="${k}">Áp dụng</button><button class="btn sm ghost" data-xoa="${k}" aria-label="Xoá mẫu">Xoá</button></div></div>`).join("") : `<p class="muted">Chưa có mẫu nào. Đặt tên rồi lưu cài đặt hiện tại để lần sau dùng lại.</p>`}<form class="mau-f"><input id="mten" maxlength="40" placeholder="Tên mẫu, ví dụ: Ôn cuối giờ" aria-label="Tên mẫu"><button class="btn primary">Lưu cài đặt hiện tại</button></form>`;
-    const draw = () => {
+  /* ================= CHẾ ĐỘ PHIÊN: tranh, màu, cài đặt đi kèm ================= */
+  // [tên, câu mô tả, tranh nhân vật, cảnh nền, màu 1, màu 2]
+  const DO = {
+    thidau: ["Thi đấu", "Mỗi em làm theo nhịp của mình. Đúng và nhanh thì lên hạng.", "thidau", "neon", "#7C3AED", "#D6249F"],
+    dinh: ["Leo đỉnh", "Câu sai được làm lại tới khi nắm chắc. Cả lớp cùng lên đỉnh núi.", "dinh", "noel", "#0891D1", "#0D7A6B"],
+    tro: ["Trò chơi", "Trả lời vài câu rồi điều khiển nhân vật chơi một lượt.", "dua", "fpt", "#FF9A1F", "#E3123F"],
+    thi: ["Phòng Thi", "Một đồng hồ chung, làm toàn màn hình, rà soát rồi mới nộp.", "thi", "vutru", "#2446C7", "#3A1B8F"],
+    doi: ["Thi đua đội", "Chia lớp thành 2 đến 6 đội, cộng điểm cho đội mình.", "doi", "rung", "#16A34A", "#0B7C74"],
+    gv: ["Giáo viên dẫn nhịp", "Cả lớp cùng một câu, xem kết quả rồi thầy cô giảng.", "gv", "fpt", "#0EA5A4", "#1D4ED8"],
+    qr: ["Thẻ QR", "Học sinh giơ thẻ giấy, thầy cô quét bằng điện thoại.", "gv", "aicap", "#D97706", "#9A3412"],
+    nha: ["Giao về nhà", "Đặt hạn nộp, học sinh vào bằng link hoặc mã.", "nha", "kinhbac", "#8B5CF6", "#DB2777"],
+    nhap: ["Tải tệp lên", "Word, PDF, Excel. Tự tách câu và nhận đáp án.", "nhap", "fpt", "#FF9A1F", "#E3123F"],
+    soan: ["Soạn từng câu", "Đủ dạng câu, nhìn như trên máy học sinh.", "soan", "kinhbac", "#7C3AED", "#C026A3"],
+    khotr: ["Kho của trường", "Bộ câu hỏi đồng nghiệp đã chia sẻ.", "khotr", "bien", "#0891D1", "#1D4ED8"],
+    dua: ["Đường đua", A.KC.dua.mo, "dua", "fpt", "#FF9A1F", "#E3123F"],
+    trum: ["Đánh trùm", A.KC.trum.mo, "trum", "trungthu", "#8B1FA9", "#C2185B"],
+    kho: ["Săn kho báu", A.KC.kho.mo, "kho", "bien", "#0EA5E9", "#0F5FC2"],
+    keoco: ["Kéo co", A.KC.keoco.mo, "keoco", "rung", "#F0479B", "#7C3AED"],
+    xay: ["Xây thành", A.KC.xay.mo, "xay", "kinhbac", "#F2741B", "#A83A10"],
+    dat: ["Chiếm đất", A.KC.dat.mo, "dat", "aicap", "#22B455", "#0B7FA8"],
+    tranh: ["Mảnh ghép", A.KC.tranh.mo, "tranh", "tet", "#A855F7", "#E0368C"]
+  };
+  // Trò chơi học sinh tự điều khiển nhân vật; các trò còn lại diễn ra trên màn chiếu theo số câu đúng
+  const CHOI = ["dua", "trum", "dinh"];
+  const TROS = ["dua", "trum", "kho", "keoco", "xay", "dat", "tranh"];
+  const LIVE = { mode: "toc", kind: "live", pace: "hs" };
+  const DI = {
+    thidau: [LIVE, { kc: "dua", gk: 0, team: 0, va: 0, tg: "nhanh", show: 2 }],
+    dinh: [LIVE, { kc: "dinh", gk: 4, va: 99, tg: "khong", show: 1 }],
+    doi: [LIVE, { kc: "dua", gk: 0, team: 4, va: 0, tg: "nhanh", show: 2 }],
+    thi: [{ mode: "thi", kind: "live", pace: "hs" }, {}],
+    gv: [CACH.gv[4], { kc: "dua", gk: 0, team: 0, va: 0, tg: "nhanh", show: 2 }],
+    qr: [CACH.qr[4], { kc: "dua", gk: 0, team: 0 }]
+  };
+  const tenDo = () => (home() ? "nha" : thi() ? "thi" : qr() ? "qr" : gv() ? "gv" : X.c.kc === "dinh" ? "dinh" : X.c.kc !== "dua" ? X.c.kc : Number(X.c.gk) ? "dua" : Number(X.c.team) ? "doi" : "thidau");
+  // Một ô chế độ: khung nghiêng, cảnh nền, nhóm nhân vật đứng ở mép dưới
+  const oDo = (k, thuoc, o = {}) => {
+    const [ten, mo, tr, nen, n1, n2] = DO[k];
+    return `<button type="button" class="do ${o.cls || ""}" ${thuoc} style="--n1:${n1};--n2:${n2};--nen:url(../arena/${nen}.webp)"><span class="do-n"><span class="do-r"></span><span class="do-t">${o.logo ? `<img class="do-l" src="${A.LGO(k)}" alt="${ten}">` : `<b>${ten}</b>`}<span>${mo}</span>${o.nhan ? `<em>${o.nhan}</em>` : ""}</span><img class="do-p" src="assets/arena/tr-${tr}.webp" alt=""></span></button>`;
+  };
+
+  T.o = oDo;
+
+  /* ---------- Thẻ mục của trang cài đặt ---------- */
+  const TAB = {
+    quan: ["Tổng quan", ["title", "cls", "the", "n", "pv", "time", "phut", "team", "teamBy", "canh", "kho", "goal", "anh", "total", "skip", "anon"]],
+    lam: ["Luyện chắc", ["va", "tries", "show", "exp", "tf", "review"]],
+    choi: ["Trò chơi hoá", ["gk", "th", "tg", "lb", "pw", "em", "game", "mh", "calm"]],
+    gian: ["Chống gian lận", ["guard", "nv", "act", "shufQ", "shufO"]],
+    mau: ["Mẫu của tôi", []]
+  };
+  const mau = () => `${X.tpls.length ? X.tpls.map(([k, x]) => `<div class="gvs"><div class="gvs-l"><b>${esc(x.ten)}</b><small>${x.mode === "thi" ? "Phòng Thi" : x.kind === "home" ? "Về nhà" : (A.KC[(x.c || {}).kc] || A.KC.dua).ten}</small></div><div class="gvs-c"><button class="btn sm" data-tpl="${k}">Áp dụng</button><button class="btn sm ghost" data-xoa="${k}" aria-label="Xoá mẫu">Xoá</button></div></div>`).join("") : `<p class="muted">Chưa có mẫu nào. Đặt tên rồi lưu cài đặt hiện tại để lần sau dùng lại.</p>`}<form class="mau-f"><input id="mten" maxlength="40" placeholder="Tên mẫu, ví dụ: Khởi động 5 phút" aria-label="Tên mẫu"><button class="btn primary">Lưu cài đặt này thành mẫu</button></form>`;
+
+  /** Trang cài đặt chung cho mọi chế độ. dau: phần đầu thẻ Tổng quan; nut: chữ trên nút chính. */
+  let tabMo = "quan";
+  function caiDat(el, { dau, nut, lui, luiTen, ganThem }) {
+    tabMo = "quan";
+    const ve = () => {
       hopLuat(X.o, X.c);
-      const tb = Object.keys(TAB).filter((k) => k === "mau" || TAB[k][1].some((x) => MUCS[x]()));
-      if (!tb.includes(t)) t = tb[0];
-      thay(el, `<h2>Cài đặt thêm</h2><div class="them-b"><nav role="tablist">${tb.map((k) => `<button role="tab" aria-selected="${t === k}" class="${t === k ? "on" : ""}" data-t="${k}">${TAB[k][0]}</button>`).join("")}</nav><div class="them-n">${t === "mau" ? mau() : ds(TAB[t][1])}</div></div><div class="them-f"><button class="btn primary" data-xong>Xong</button></div>`);
-      u.$$("[data-t]", el).forEach((b) => (b.onclick = () => ((t = b.dataset.t), draw())));
-      u.$("[data-xong]", el).onclick = m.close;
-      gan(el, draw);
+      const k = tenDo(), [ten, mo, tr, nen, n1, n2] = DO[k], N = pool().length;
+      const tb = Object.keys(TAB).filter((x) => x === "mau" || TAB[x][1].some((y) => MUCS[y]()));
+      if (!tb.includes(tabMo)) tabMo = tb[0];
+      const nd = tabMo === "mau" ? mau() : `${tabMo === "quan" && dau ? dau() : ""}${ds(TAB[tabMo][1].filter((x) => !(tabMo === "quan" && dau && x === "title")))}`;
+      thay(el, `<div class="cd" style="--n1:${n1};--n2:${n2};--nen:url(../arena/${nen}.webp)">
+        <header class="cd-h"><a class="cd-v" href="${lui}" aria-label="${luiTen}">‹ ${luiTen}</a><div class="cd-t"><h1>${ten}</h1><p>${mo}</p><small>${esc(X.set.title)} · ${Math.min(X.o.n || N, N)} câu${X.bad ? ` · ${X.bad} câu chưa hoàn chỉnh không đưa vào` : ""}</small></div><img class="cd-p" src="assets/arena/tr-${tr}.webp" alt=""><button class="nut cd-ok" data-ok ${N ? "" : "disabled"}>${nut}</button></header>
+        <section class="cd-b"><nav class="cd-n" role="tablist">${tb.map((x) => `<button role="tab" aria-selected="${tabMo === x}" class="${tabMo === x ? "on" : ""}" data-t="${x}">${TAB[x][0]}</button>`).join("")}</nav><div class="cd-m">${qr() ? `<p class="ar-note">Dùng được <b>${N}</b>/${X.qs0.length} câu (câu một đáp án đúng, tối đa 4 phương án). <a href="#/the${X.o.cls ? "/" + X.o.cls : ""}" target="_blank">In bộ thẻ</a></p>` : ""}${nd}</div>
+        <footer class="cd-f">${thi() || home() || qr() ? "<span></span>" : `<button class="btn ghost" data-luat>Xem luật chơi</button>`}<button class="nut" data-ok ${N ? "" : "disabled"}>${nut}</button></footer></section></div>`);
+      u.$$("[data-t]", el).forEach((b) => (b.onclick = () => ((tabMo = b.dataset.t), ve())));
+      u.$$("[data-ok]", el).forEach((b) => (b.onclick = (e) => tao(e.currentTarget, ve)));
+      if (u.$("[data-luat]", el)) u.$("[data-luat]", el).onclick = luat;
+      gan(el, ve);
+      if (ganThem) ganThem(el, ve);
       u.$$("[data-tpl]", el).forEach((b) => (b.onclick = () => {
-        const x = X.tpls.find(([k]) => k === b.dataset.tpl)[1];
+        const x = X.tpls.find(([z]) => z === b.dataset.tpl)[1];
+        if ((x.kind === "home") !== home()) return u.toast(home() ? "Mẫu này dùng cho phiên trên lớp." : "Mẫu này dùng cho bài về nhà.", "bad");
         Object.assign(X.o, { mode: x.mode, kind: x.kind, pace: x.pace });
         X.c = Object.assign({}, DEF[x.mode], x.c);
-        m.close();
+        tabMo = "quan";
+        ve();
         u.toast(`Đã áp dụng mẫu ${x.ten}.`, "ok");
       }));
-      u.$$("[data-xoa]", el).forEach((b) => (b.onclick = () => S.remove(`arena/tpl/${E.uid}/${b.dataset.xoa}`).then(() => ((X.tpls = X.tpls.filter(([k]) => k !== b.dataset.xoa)), draw())).catch(E.fail)));
+      u.$$("[data-xoa]", el).forEach((b) => (b.onclick = () => S.remove(`arena/tpl/${E.uid}/${b.dataset.xoa}`).then(() => ((X.tpls = X.tpls.filter(([z]) => z !== b.dataset.xoa)), ve())).catch(E.fail)));
       const f = u.$(".mau-f", el);
       if (f) f.onsubmit = async (e) => {
         e.preventDefault();
-        const ten = u.$("#mten", el).value.trim();
-        if (!ten) return u.$("#mten", el).focus();
-        const v = { ten, mode: X.o.mode, kind: X.o.kind, pace: X.o.pace, c: X.c }, k = u.uid(10);
-        await S.set(`arena/tpl/${E.uid}/${k}`, JSON.parse(JSON.stringify(v))).then(() => (X.tpls.push([k, v]), draw())).catch(E.fail);
+        const t = u.$("#mten", el).value.trim();
+        if (!t) return u.$("#mten", el).focus();
+        const v = { ten: t, mode: X.o.mode, kind: X.o.kind, pace: X.o.pace, c: X.c }, z = u.uid(10);
+        await S.set(`arena/tpl/${E.uid}/${z}`, JSON.parse(JSON.stringify(v))).then(() => (X.tpls.push([z, v]), ve())).catch(E.fail);
       };
     };
-    draw();
+    ve();
   }
-
-  /* ================= BƯỚC 1: CHỌN CÁCH TỔ CHỨC ================= */
-  T.hop = async (set, all) => {
-    if (!(await T.prep(set, all))) return;
-    const m = u.modal(`<div class="tch"><h2>Thầy cô muốn tổ chức thế nào?</h2><p class="muted">${esc(set.title)} · ${X.qs0.length} câu${X.bad ? ` · <span class="ar-bad">${X.bad} câu chưa hoàn chỉnh nên không đưa vào</span>` : ""}</p>
-      <div class="tch-3">${Object.keys(CACH).map((k) => `<button data-k="${k}"><span class="tch-i"><img src="assets/arena/${CACH[k][2]}.webp" alt=""></span><b>${CACH[k][0]}</b><span>${CACH[k][1]}</span><em>${CACH[k][3]}</em></button>`).join("")}</div>
-      <div class="tch-2"><button data-k="thi"><img src="assets/arena/lg-thi.webp" alt=""><span><b>Kiểm tra trong Phòng Thi</b><small>Giám sát màn hình, tính giờ cả bài, rà soát trước khi nộp</small></span>${ic("arrow")}</button><button data-k="nha"><img src="assets/arena/mh-nha.webp" alt=""><span><b>Giao về nhà</b><small>Đặt hạn nộp, học sinh vào bằng link hoặc mã</small></span>${ic("arrow")}</button></div>
-      <div class="tch-g"><span>Theo hoạt động của bài dạy</span>${Object.keys(MUC).map((k) => `<button data-muc="${k}" title="${MUC[k][1]}">${MUC[k][0]}</button>`).join("")}</div></div>`, { wide: true });
-    const di = (p, d) => (doi(p, d), m.close(), E.go(`#/tochuc/${set.id || "tam"}`));
-    u.$$("[data-k]", m.el).forEach((b) => (b.onclick = () => {
-      const k = b.dataset.k;
-      if (k === "nha") return m.close(), E.go(`#/giao/${set.id || "tam"}`);
-      di(k === "thi" ? { mode: "thi", kind: "live", pace: "hs" } : CACH[k][4]);
-    }));
-    u.$$("[data-muc]", m.el).forEach((b) => (b.onclick = () => di(MUC[b.dataset.muc][2], MUC[b.dataset.muc][3])));
+  const luat = () => {
+    const k = X.c.kc;
+    u.modal(`<div class="lu" style="--n1:${DO[k][4]};--n2:${DO[k][5]}"><img src="${A.LGO(k)}" alt=""><h2>Luật chơi ${A.KC[k].ten}</h2><ol>${A.KC[k].luat.map((x) => `<li>${x}</li>`).join("")}${CHOI.includes(k) && Number(X.c.gk) && !gv() ? `<li>Cứ ${X.c.gk} câu, em được chơi một lượt. Mỗi câu đúng cho thêm một mạng.</li>` : ""}</ol></div>`);
   };
 
-  /* ================= BƯỚC 2: CHỌN TRÒ CHƠI ================= */
-  const cach = () => (thi() ? "thi" : qr() ? "qr" : gv() ? "gv" : "hs");
+  /* ================= BƯỚC 1: AI GIỮ NHỊP ================= */
+  T.hop = async (set, all) => {
+    if (!(await T.prep(set, all))) return;
+    const m = u.modal(`<div class="tch"><h2>Bắt đầu ngay</h2><p class="muted">${esc(set.title)} · ${X.qs0.length} câu${X.bad ? ` · <span class="ar-bad">${X.bad} câu chưa hoàn chỉnh nên không đưa vào</span>` : ""}</p>
+      <div class="tch-2">${[["hs", "Học sinh tự làm", "Mỗi em một máy, làm theo nhịp riêng. Có thi đấu, trò chơi, thi đua đội, kiểm tra.", "thidau"], ["gv", "Giáo viên dẫn nhịp", "Cả lớp cùng một câu trên màn chiếu. Hợp dạy bài mới và chữa bài.", "gv"]].map(([k, t, d, tr]) => `<button data-k="${k}" style="--n1:${DO[tr][4]};--n2:${DO[tr][5]};--nen:url(../arena/${DO[tr][3]}.webp)"><span class="tch-i"><img src="assets/arena/tr-${tr}.webp" alt=""></span><b>${t}</b><span>${d}</span></button>`).join("")}</div>
+      <div class="tch-g"><button data-k="qr">Lớp không có máy: dùng thẻ QR</button><button data-k="nha">Giao về nhà</button></div></div>`, { wide: true });
+    const id = set.id || "tam";
+    u.$$("[data-k]", m.el).forEach((b) => (b.onclick = () => {
+      const k = b.dataset.k;
+      m.close();
+      if (k === "nha") return E.go(`#/giao/${id}`);
+      if (k === "hs") return E.go(`#/tochuc/${id}`);
+      doi(...DI[k]);
+      E.go(`#/tochuc/${id}/cai`);
+    }));
+  };
+
+  /* ================= BƯỚC 2: CHỌN CHẾ ĐỘ, BƯỚC 3: CÀI ĐẶT ================= */
   // Mở trang: nếu vừa tải lại trang thì đọc lại bộ câu hỏi theo mã
   async function mo(id, nha) {
     if (X && (X.set.id || "tam") === id) return (X.o.kind === "home") === nha || (nha ? doi({ mode: "toc", kind: "home", pace: "hs" }, NHA) : doi({ kind: "live" }, { va: 0, show: 2, tg: "nhanh" })), true;
@@ -249,69 +315,49 @@
     if (!info || !(await T.prep(Object.assign({ id }, info), u.vals(qs).map(A.norm), nha ? { kind: "home" } : null))) return E.go("#/"), false;
     return true;
   }
-  // Đổi trò chơi: trả lại các cài đặt mà trò trước đã ép theo luật của nó
-  const chonTro = (k) => {
-    const c = X.c;
-    if (c.kc === "dinh" && k !== "dinh") Object.assign(c, { va: 0, tg: "nhanh", show: 2 });
-    if (c.kc === "keoco" && k !== "keoco") c.teamBy = "tong";
-    if (k === "dua") c.team = 0;
-    c.kc = k;
-  };
-  T.trang = async (id) => {
+  T.trang = async (id, buoc) => {
     E.root().innerHTML = "";
     if (!(await mo(id, false))) return;
-    const el = E.root();
-    const luat = () => {
-      const k = X.c.kc, m = u.modal(thi() ? `<div class="lu"><img src="assets/arena/lg-thi.webp" alt=""><h2>Phòng Thi</h2><ol><li>Học sinh vào toàn màn hình, làm bài trong thời gian chung của cả lớp.</li><li>Rời màn hình thì thầy cô thấy ngay trong nhật kí.</li><li>Học sinh rà soát, đánh dấu câu phân vân rồi mới nộp.</li></ol></div>` : `<div class="lu" style="--n1:${A.KC[k].nen[0]};--n2:${A.KC[k].nen[1]}"><img src="${A.LGO(k)}" alt=""><h2>Luật chơi ${A.KC[k].ten}</h2><ol>${A.KC[k].luat.map((x) => `<li>${x}</li>`).join("")}</ol><p class="muted">Luật này cũng hiện trên màn chiếu lúc chờ.</p></div>`);
-      return m;
-    };
-    const ve = () => {
-      hopLuat(X.o, X.c);
-      const k = cach(), kc = X.c.kc, N = pool().length, K = A.KC[kc];
-      const ks = Object.keys(A.KC).filter((x) => !(qr() && x === "dinh"));
-      const the = (x) => `<button class="tro ${!thi() && kc === x ? "on" : ""}" data-kc="${x}" aria-pressed="${!thi() && kc === x}" style="--n1:${A.KC[x].nen[0]};--n2:${A.KC[x].nen[1]}"><span class="tro-a"><img src="${A.LGO(x)}" alt=""></span><span class="tro-t"><b>${A.KC[x].ten}</b><span>${A.KC[x].mo}</span><em>${A.KC[x].the.map((z) => `<i>${z}</i>`).join("")}</em></span></button>`;
-      const h = `<div class="cg-h"><a class="gv-ic" href="#/" title="Về thư viện" aria-label="Về thư viện">‹</a><div class="grow"><h1>${thi() ? "Phòng Thi" : "Chọn một trò chơi"}</h1><p>${esc(X.set.title)}</p></div><div class="vien lon" role="group" aria-label="Cách tổ chức">${[...Object.keys(CACH).map((x) => [x, CACH[x][0]]), ["thi", "Phòng Thi"]].map(([x, t]) => `<button data-cach="${x}" class="${k === x ? "on" : ""}">${t}</button>`).join("")}</div></div>
-        ${qr() ? `<p class="ar-note">Dùng được <b>${N}</b>/${X.qs0.length} câu (câu một đáp án đúng, tối đa 4 phương án). <a href="#/the${X.o.cls ? "/" + X.o.cls : ""}" target="_blank">In bộ thẻ</a></p>` : ""}
-        <div class="cg"><section class="cg-l">${thi() ? `<div class="thi-g"><img src="assets/arena/lg-thi.webp" alt=""><div><h2>Bài kiểm tra nghiêm túc</h2><ul><li>Một đồng hồ chung cho cả lớp, tự thu bài khi hết giờ.</li><li>Học sinh làm toàn màn hình; rời màn hình là thầy cô thấy ngay.</li><li>Đánh dấu câu phân vân, rà soát rồi mới nộp.</li><li>Điểm quy về thang 10, xuất bảng điểm Excel sau giờ thi.</li></ul></div></div>` : `<div class="tros">${ks.map(the).join("")}</div>`}</section>
-        <aside class="cg-r"><div class="cg-s"><figure>${thi() ? `<img src="assets/arena/mh-gv.webp" alt="">` : `<img src="assets/arena/kc-${kc}.webp" alt="Hình trong trận ${K.ten}">`}</figure><div class="cg-m"><h2>${thi() ? "Cài đặt bài thi" : K.ten}</h2>${ds(["cls", "the", "n", "time", "phut", "team", "teamBy", "kho", "goal", "anh", "va", "th"])}</div></div>
-          <div class="cg-f"><div><button class="btn ghost" id="luat">Xem luật chơi</button><button class="btn ghost" id="them">Cài đặt thêm</button></div><button class="nut" id="ok" ${N ? "" : "disabled"}>${ic("play")} Bắt đầu</button></div></aside></div>`;
-      thay(el, h);
-      u.$$("[data-kc]", el).forEach((b) => (b.onclick = () => (chonTro(b.dataset.kc), ve(), innerWidth < 960 && u.$(".cg-r", el).scrollIntoView({ behavior: "smooth", block: "start" }))));
-      u.$$("[data-cach]", el).forEach((b) => (b.onclick = () => (b.dataset.cach === "thi" ? doi({ mode: "thi", kind: "live", pace: "hs" }) : doi(CACH[b.dataset.cach][4]), b.dataset.cach === "gv" && X.c.kc === "dinh" && chonTro("dua"), ve())));
-      gan(el, ve);
-      u.$("#luat", el).onclick = luat;
-      u.$("#them", el).onclick = () => them(ve);
-      u.$("#ok", el).onclick = (e) => tao(e.currentTarget, ve);
-    };
-    ve();
+    const el = E.root(), toi = (p, d) => (doi(p, d), E.go(`#/tochuc/${id}/cai`));
+    if (buoc === "cai") return caiDat(el, { nut: "Bắt đầu", lui: gv() || qr() ? "#/" : TROS.includes(tenDo()) ? `#/tochuc/${id}/tro` : `#/tochuc/${id}`, luiTen: gv() || qr() ? "Thư viện" : "Đổi chế độ" });
+    if (buoc === "tro") {
+      el.innerHTML = `<div class="cs-h"><a class="cd-v" href="#/tochuc/${id}">‹ Đổi chế độ</a><h1>Chọn một trò chơi</h1><p>${esc(X.set.title)}</p></div><div class="dos tros7">${TROS.map((k) => oDo(k, `data-tro="${k}"`, { logo: 1, nhan: CHOI.includes(k) ? "Học sinh điều khiển nhân vật" : "Cả lớp chơi trên màn chiếu" })).join("")}</div>`;
+      u.$$("[data-tro]", el).forEach((b) => (b.onclick = () => {
+        const k = b.dataset.tro;
+        toi(LIVE, { kc: k, gk: CHOI.includes(k) ? 4 : 0, team: 0, teamBy: "tong", va: 0, tg: "nhanh", show: 2 });
+      }));
+      return;
+    }
+    el.innerHTML = `<div class="cs-h"><a class="cd-v" href="#/">‹ Thư viện</a><h1>Chọn chế độ phiên</h1><p>${esc(X.set.title)} · ${X.qs0.length} câu</p></div>
+      <div class="dos">${["thidau", "dinh", "tro"].map((k) => oDo(k, `data-do="${k}"`, { cls: "cao" })).join("")}${["thi", "doi"].map((k) => oDo(k, `data-do="${k}"`, { cls: "det" })).join("")}</div>
+      <div class="tch-g"><span>Theo hoạt động của bài dạy</span>${Object.keys(MUC).map((k) => `<button data-muc="${k}" title="${MUC[k][1]}">${MUC[k][0]}</button>`).join("")}</div>`;
+    u.$$("[data-do]", el).forEach((b) => (b.onclick = () => (b.dataset.do === "tro" ? E.go(`#/tochuc/${id}/tro`) : toi(...DI[b.dataset.do]))));
+    u.$$("[data-muc]", el).forEach((b) => (b.onclick = () => toi(MUC[b.dataset.muc][2], MUC[b.dataset.muc][3])));
   };
 
   /* ================= GIAO BÀI VỀ NHÀ ================= */
-  const KIEU = { luyen: ["Luyện tập", "Câu sai được làm lại đến khi đúng hết.", { mode: "toc" }, NHA], diem: ["Trò chơi tính điểm", "Làm một lượt, có điểm, vật phẩm và xu thưởng.", { mode: "toc" }, { va: 0, show: 2, tg: "nhanh", tries: 1 }], thi: ["Bài kiểm tra", "Tính giờ cả bài, không báo đúng sai khi làm.", { mode: "thi" }, {}] };
+  const KIEU = { luyen: ["Luyện tập", "Câu sai được làm lại đến khi đúng hết.", { mode: "toc" }, NHA], diem: ["Tính điểm", "Làm một lượt, có điểm, vật phẩm và xu thưởng.", { mode: "toc" }, { va: 0, show: 2, tg: "nhanh", tries: 1 }], thi: ["Bài kiểm tra", "Tính giờ cả bài, không báo đúng sai khi làm.", { mode: "thi" }, {}] };
   T.giao = async (id) => {
     E.root().innerHTML = "";
     if (!(await mo(id, true))) return;
-    const el = E.root(), HAN = [["0", "Tối nay", 0], ["1", "Tối mai", 1], ["3", "3 ngày", 3], ["7", "1 tuần", 7]].filter(([, , d]) => han(d).ok);
+    const HAN = [["0", "Tối nay", 0], ["1", "Tối mai", 1], ["3", "3 ngày", 3], ["7", "1 tuần", 7], ["14", "2 tuần", 14]].filter(([, , d]) => han(d).ok);
     if (!X.o.kieu) X.o.kieu = thi() ? "thi" : Number(X.c.va) ? "luyen" : "diem";
-    const ve = () => {
-      hopLuat(X.o, X.c);
-      const o = X.o, N = pool().length, l = X.lops.find((x) => x.id === o.cls), t = new Date(o.end);
-      const h = `<div class="cg-h"><a class="gv-ic" href="#/" title="Về thư viện" aria-label="Về thư viện">‹</a><div class="grow"><h1>Giao bài về nhà</h1><p>${esc(X.set.title)}</p></div></div>
-        <div class="gb"><section><div class="kieu">${Object.keys(KIEU).map((k) => `<button data-kieu="${k}" class="${o.kieu === k ? "on" : ""}" aria-pressed="${o.kieu === k}"><b>${KIEU[k][0]}</b><span>${KIEU[k][1]}</span></button>`).join("")}</div>
-          <div class="cg-m the">${MUCS.title()}${MUCS.cls()}${hang("Hạn nộp", `<div class="vien">${HAN.map(([k, x]) => `<button type="button" data-han="${k}" class="${o.hen === k ? "on" : ""}">${x}</button>`).join("")}<button type="button" data-han="khac" class="${o.hen === "khac" ? "on" : ""}">Chọn ngày</button></div>`, o.hen === "khac" ? "" : `${u.fmtDateTime(t.getTime())}`)}${o.hen === "khac" ? hang("Ngày giờ hết hạn", `<input type="datetime-local" id="de" value="${o.end}" aria-label="Hạn nộp">`) : ""}${hang("Bắt đầu", `<div class="vien"><button type="button" data-bd="0" class="${o.start ? "" : "on"}">Ngay bây giờ</button><button type="button" data-bd="1" class="${o.start ? "on" : ""}">Hẹn giờ</button></div>${o.start ? `<input type="datetime-local" id="ds" value="${o.start}" aria-label="Giờ bắt đầu">` : ""}`)}${hang("Cho nộp muộn", gat("late"))}${ds(["n", "phut", "time", "tries", "th"])}</div></section>
-          <aside class="cg-r"><div class="cg-s"><figure><img src="assets/arena/mh-nha.webp" alt=""></figure><div class="cg-m"><h2>${esc(o.title || X.set.title)}</h2><ul class="tomtat"><li><b>${Math.min(o.n || N, N)}</b> câu, ${KIEU[o.kieu][0].toLowerCase()}</li><li>${l ? `Lớp <b>${esc(l.ten)}</b>, ${l.hs.length} em` : "Ai có link hoặc mã đều vào được"}</li><li>Hạn <b>${u.fmtDateTime(t.getTime())}</b></li></ul></div></div><div class="cg-f"><div><button class="btn ghost" id="them">Cài đặt thêm</button></div><button class="nut" id="ok" ${N ? "" : "disabled"}>Giao bài</button></div></aside></div>`;
-      thay(el, h);
-      u.$$("[data-kieu]", el).forEach((b) => (b.onclick = () => ((o.kieu = b.dataset.kieu), doi(KIEU[o.kieu][2], KIEU[o.kieu][3]), ve())));
-      u.$$("[data-han]", el).forEach((b) => (b.onclick = () => ((o.hen = b.dataset.han), o.hen !== "khac" && (o.end = han(Number(o.hen)).v), ve())));
-      u.$$("[data-bd]", el).forEach((b) => (b.onclick = () => ((o.start = b.dataset.bd === "1" ? iso(Date.now() + 36e5) : ""), ve())));
-      gan(el, ve);
-      if (u.$("#de", el)) u.$("#de", el).onchange = (e) => e.target.value && ((o.end = e.target.value), ve());
-      if (u.$("#ds", el)) u.$("#ds", el).onchange = (e) => ((o.start = e.target.value), ve());
-      if (u.$("#tt", el)) u.$("#tt", el).onchange = ve;
-      u.$("#them", el).onclick = () => them(ve);
-      u.$("#ok", el).onclick = (e) => tao(e.currentTarget, ve);
+    const dau = () => {
+      const o = X.o, t = new Date(o.end);
+      return `<div class="kieu">${Object.keys(KIEU).map((k) => `<button type="button" data-kieu="${k}" class="${o.kieu === k ? "on" : ""}" aria-pressed="${o.kieu === k}"><b>${KIEU[k][0]}</b><span>${KIEU[k][1]}</span></button>`).join("")}</div>${hang("Hạn nộp", `<div class="vien">${HAN.map(([k, x]) => `<button type="button" data-han="${k}" class="${o.hen === k ? "on" : ""}">${x}</button>`).join("")}<button type="button" data-han="khac" class="${o.hen === "khac" ? "on" : ""}">Chọn ngày</button></div>`, o.hen === "khac" ? "" : `${u.fmtDateTime(t.getTime())}`)}${o.hen === "khac" ? hang("Ngày giờ hết hạn", `<input type="datetime-local" id="de" value="${o.end}" aria-label="Hạn nộp">`) : ""}${hang("Bắt đầu", `<div class="vien"><button type="button" data-bd="0" class="${o.start ? "" : "on"}">Ngay bây giờ</button><button type="button" data-bd="1" class="${o.start ? "on" : ""}">Hẹn giờ</button></div>${o.start ? `<input type="datetime-local" id="ds" value="${o.start}" aria-label="Giờ bắt đầu">` : ""}`)}${hang("Cho nộp muộn", gat("late"), "Bài nộp sau hạn vẫn được nhận và ghi chú")}${MUCS.title()}`;
     };
-    ve();
+    caiDat(E.root(), {
+      dau, nut: "Giao bài", lui: "#/", luiTen: "Thư viện",
+      ganThem: (el, ve) => {
+        const o = X.o;
+        u.$$("[data-kieu]", el).forEach((b) => (b.onclick = () => ((o.kieu = b.dataset.kieu), doi(KIEU[o.kieu][2], KIEU[o.kieu][3]), ve())));
+        u.$$("[data-han]", el).forEach((b) => (b.onclick = () => ((o.hen = b.dataset.han), o.hen !== "khac" && (o.end = han(Number(o.hen)).v), ve())));
+        u.$$("[data-bd]", el).forEach((b) => (b.onclick = () => ((o.start = b.dataset.bd === "1" ? iso(Date.now() + 36e5) : ""), ve())));
+        if (u.$("#de", el)) u.$("#de", el).onchange = (e) => e.target.value && ((o.end = e.target.value), ve());
+        if (u.$("#ds", el)) u.$("#ds", el).onchange = (e) => ((o.start = e.target.value), ve());
+        if (u.$("#tt", el)) u.$("#tt", el).onchange = ve;
+      }
+    });
   };
 
   /* ================= TẠO PHIÊN ================= */
@@ -336,6 +382,7 @@
     const meta = { mode: o.mode, kind: o.kind, title: o.title.trim() || set.title, pace: !h && !t ? o.pace : "hs", status: h ? "run" : "wait", show: t ? 0 : c.show, review: c.review, edit: t, tries: !t && Number(c.va) && (h || o.pace === "hs") ? (Number(c.va) === 1 ? 2 : 0) : h || (!t && o.pace === "hs") ? c.tries : 1, cfg: Object.assign({}, c, { tries: null, show: null, review: null, late: null }) };
     if (set.id) meta.set = set.id;
     if (h || t) Object.assign(meta.cfg, { kc: "dua", team: 0 });
+    meta.cfg.gm = Number(c.gk) ? 1 : 0;
     meta.cfg.pw = !t && c.pw && Number(meta.show) >= 1 ? 2 : false;
     if (h || (!t && o.pace === "gv")) meta.cfg.total = 0;
     if (h) Object.assign(meta, { start: ts(o.start), end: ts(o.end), late: !!c.late });
