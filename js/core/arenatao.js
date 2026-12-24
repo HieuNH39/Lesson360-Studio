@@ -30,7 +30,7 @@
     khoi: ["Khởi động", "5 câu ngẫu nhiên, khoảng 5 phút", { mode: "toc", kind: "live", pace: "gv", n: 5 }, { kc: "dua", gk: 0, time: 20 }],
     kt: ["Hình thành kiến thức", "Từng câu một rồi giảng, không tính nhanh chậm", { mode: "toc", kind: "live", pace: "gv", n: 0 }, { kc: "dua", gk: 0, tg: "khong", pw: false }],
     ot: ["Luyện tập", "Làm lại câu sai đến khi cả lớp đạt mục tiêu", { mode: "toc", kind: "live", pace: "hs", n: 0 }, { kc: "dinh", gk: 4, va: 99, show: 1, tg: "khong" }],
-    doi: ["Thi đua đội", "4 đội giành đất trên bản đồ", { mode: "toc", kind: "live", pace: "hs", n: 0 }, { kc: "dat", gk: 0, team: 4 }]
+    doi: ["Thi đua đội", "4 đội giành đất trên bản đồ", { mode: "toc", kind: "live", pace: "hs", n: 0 }, { kc: "dat", gk: 4, team: 4 }]
   };
   // Mỗi trò chơi kéo theo vài cài đặt cho hợp luật
   const hopLuat = (o, c) => {

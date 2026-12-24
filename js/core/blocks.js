@@ -9,6 +9,9 @@
   /* Biểu tượng nét mảnh (24×24). */
   const P = (d, extra = "") => `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
   const icons = {
+    dung: P('<path d="M8 5v14M16 5v14" stroke-width="3.2"/>'),
+    nham: P('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><path d="M12 1.8v4M12 18.2v4M1.8 12h4M18.2 12h4"/>'),
+    tua: P('<path d="M4 6l7 6-7 6zM12.5 6l7 6-7 6z"/>'),
     ghiBai: P('<path d="M5 4h10a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h10"/><path d="M9 8h5M9 11h4"/><path d="M19.5 3.5l1 1-5.5 5.5-1.6.5.5-1.6z"/>'),
     ketLuan: P('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.7V16h5.6v-.5c0-.7.3-1.3.8-1.7A6 6 0 0 0 12 3z"/>'),
     cauHoi: P('<path d="M4 5h16v11H9l-4 4z"/><path d="M10 9.2a2 2 0 1 1 2.8 1.8c-.5.2-.8.7-.8 1.2"/><path d="M12 14h.01"/>'),

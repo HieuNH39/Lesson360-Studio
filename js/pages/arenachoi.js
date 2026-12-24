@@ -97,7 +97,12 @@
         music();
       };
   };
-  const msg = (ic, t, d, btn = "") => wrap("msg", `<section class="ac-card center"><div class="ac-big">${ic}</div><h1>${t}</h1><p>${d}</p>${btn}</section>`);
+  const hinhB = (k) => `<img class="ac-hinh" src="assets/arena/tb-${k}.svg" alt="">`; // hình báo trạng thái (tools/canh2d/vatphang.js)
+  const msg = (ic, t, d, btn = "") => {
+    const h = `<section class="ac-card center">${hinhB(ic)}<h1>${t}</h1><p>${d}</p>${btn}</section>`;
+    if (page === "msg" && app._m === h && u.$(".ac-hinh", app)) return; // đang hiện đúng thông báo này: không vẽ lại
+    wrap("msg", h); app._m = h;
+  };
 
   /* ---------- Vào phòng ---------- */
   /* Phòng em đã vào trên máy này: bài về nhà còn dở hiện lên trước, phòng cũ để xem lại */
@@ -222,7 +227,7 @@
     on("meta", (v) => {
       const was = M && M.status;
       M = v;
-      if (!v) return msg("🛰️", "Phòng đã đóng", "Thầy cô đã đóng phòng này.");
+      if (!v) return msg("vetinh", "Phòng đã đóng", "Thầy cô đã đóng phòng này.");
       if (was !== v.status && v.status === "run") play("start");
       tickView(true);
     }, fast ? T : T * 8);
@@ -237,7 +242,7 @@
       }
       if (S.light && (C.bd != null) !== (o.bd != null)) S.pull(/\/aw\//);
       if (C.goi && C.goi !== o.goi && S.now() - C.goi < 25000) {
-        u.toast("🎯 Thầy cô mời em trả lời!", "ok", 7000);
+        u.toast("Thầy cô mời em trả lời!", "ok", 7000);
         play("award");
         navigator.vibrate && navigator.vibrate([200, 90, 200]);
       }
@@ -384,9 +389,9 @@
       if (over() || C.kick || M.status === "pause" || !P) L360.CHOI.dang && L360.CHOI.dang.dung();
       return;
     }
-    if (C.kick) return msg("🚪", "Em đã được mời ra khỏi phòng", "Em gặp thầy cô để được vào lại nhé.");
+    if (C.kick) return msg("cua", "Em đã được mời ra khỏi phòng", "Em gặp thầy cô để được vào lại nhé.");
     nhoPhong();
-    if (!P) return over() ? msg("🏁", "Phiên này đã kết thúc", "Mã phòng không còn hiệu lực.", `<a class="ac-btn" href="arenachoi.html">Nhập mã khác</a>`) : page === "join" && u.$(".ac.join form") ? undefined : joinForm(); // đang gõ tên thì không vẽ lại, tránh mất chữ và đóng bàn phím
+    if (!P) return over() ? msg("co", "Phiên này đã kết thúc", "Mã phòng không còn hiệu lực.", `<a class="ac-btn" href="arenachoi.html">Nhập mã khác</a>`) : page === "join" && u.$(".ac.join form") ? undefined : joinForm(); // đang gõ tên thì không vẽ lại, tránh mất chữ và đóng bàn phím
     if (DONE || over()) {
       guard.stop();
       return result();
@@ -408,9 +413,9 @@
     // Trận trực tiếp không giám sát màn hình thì vào thẳng câu hỏi, đỡ một lần bấm
     if (!begun && M.kind === "live" && M.mode === "toc" && !cfg().guard) begun = true;
     if (!begun) return ready();
-    if (M.status === "pause") return msg("⏸", "Tạm dừng", "Cả lớp nhìn lên bảng nghe thầy cô nhé.");
+    if (M.status === "pause") return msg("nghi", "Tạm dừng", "Cả lớp nhìn lên bảng nghe thầy cô nhé.");
     if (M.pace === "gv" ? Object.keys(ST.open || {}).some((i) => !Q[i]) : !Object.keys(Q).length) {
-      if (err) return msg("📡", "Chưa tải được", err, `<button class="ac-btn" onclick="location.reload()">Thử lại</button>`);
+      if (err) return msg("song", "Chưa tải được", err, `<button class="ac-btn" onclick="location.reload()">Thử lại</button>`);
       wrap("msg", `<section class="ac-card center"><p>Đang tải câu hỏi…</p></section>`);
       return void loadQ();
     }
@@ -459,15 +464,15 @@
     const k = M.kind === "live" ? A.kc(M) : "", vp = cfg().pw === 2 && M.pace !== "gv" ? u.entries(A.PW) : [];
     wrap("lobby", `<div class="cho-t">${M.mode === "thi" || k ? `<img src="${k ? A.LGO(k) : "assets/arena/lg-thi.webp"}" alt="${k ? A.KC[k].ten : "Phòng Thi"}">` : ""}<p>${u.esc(M.title)}</p><span>${M.n} câu${M.cls ? ` · Lớp ${u.esc(M.cls)}` : ""}</span></div>
       <div class="cho-n"><img class="cho-b" src="assets/arena/do-be.svg" alt=""><div class="nv3 big" id="nv3"></div><div class="cho-v3" aria-hidden="true"><svg viewBox="-300 -300 600 600"><path id="vt" fill="none" d="M0 262A262 262 0 1 1 .1 262"/><text textLength="1630" lengthAdjust="spacing"><textPath href="#vt" textLength="1630">${tenVong(A.show(M, uid, P))}</textPath></text></svg></div></div>
-      <div class="cho-g"><h1>${u.esc(A.show(M, uid, P))}</h1>${C.tm != null && cfg().team ? `<p class="ac-tm">${A.team(C.tm)}</p>` : ""}<p class="cho-w">${w ? `Bài mở lúc <b>${u.fmtDateTime(M.start)}</b>` : `Em đã vào phòng, chờ thầy cô bắt đầu <span class="ac-dots"><i></i><i></i><i></i></span>`}</p>
+      <div class="cho-g"><h1>${u.esc(A.show(M, uid, P))}</h1>${C.tm != null && cfg().team ? `<p class="ac-tm">${A.team(C.tm)}</p>` : ""}<p class="cho-w">${w ? `Bài mở lúc <b>${u.fmtDateTime(M.start)}</b>` : `Chờ thầy cô bắt đầu <span class="ac-dots"><i></i><i></i><i></i></span>`}</p>
       ${!begun && cfg().guard ? `<button class="ac-btn" id="go">Sẵn sàng</button><p class="ac-sub">Bấm để mở toàn màn hình trước khi bắt đầu.</p>` : ""}
       <div class="cho-d"><button class="ac-btn ghost sm" data-td>${L360.icon("user")} Trang phục</button>${k ? `<button class="ac-btn ghost sm" id="luat">${L360.icon("info")} Luật chơi</button>` : ""}</div>
-      ${vp.length ? `<div class="cho-v"><p>Đúng ${A.PWN} câu, em nhận một món</p><div>${vp.map(([x, p]) => `<figure title="${p[1]}"><img src="assets/arena/vp-${x}.webp" alt=""><figcaption>${p[0]}</figcaption></figure>`).join("")}</div></div>` : ""}</div>${M.mode === "toc" ? emBar() : ""}`);
+      ${vp.length ? `<div class="cho-v"><p>Đúng ${A.PWN} câu, em nhận một món</p><div>${vp.map(([x, p]) => `<figure title="${p[1]}"><img src="assets/arena/vp-${x}.svg" alt=""><figcaption>${p[0]}</figcaption></figure>`).join("")}</div></div>` : ""}</div>${M.mode === "toc" ? emBar() : ""}`);
     show3d(P.av, "nhay");
     bindEm();
     const g = u.$("#go");
     if (g) g.onclick = begin;
-    if (u.$("#luat")) u.$("#luat").onclick = () => u.modal(`<div class="ac-luat"><img src="${A.LGO(k)}" alt=""><h2>Luật chơi ${A.KC[k].ten}</h2><ol>${A.KC[k].luat.map((x) => `<li>${x}</li>`).join("")}</ol></div>`);
+    if (u.$("#luat")) u.$("#luat").onclick = () => u.modal(`<div class="ac-luat"><img src="${A.LGO(k)}" alt=""><h2>Luật chơi ${A.KC[k].ten}</h2><ol>${A.KC[k].luat.map((x) => `<li>${x}</li>`).join("")}${cfg().gm !== 0 && L360.cfg.gm !== 0 && M.mode === "toc" && M.pace !== "gv" && !cfg().calm && gcTro() ? `<li>Sau mỗi ${gcSo()} câu, em tự điều khiển nhân vật chơi một lượt để ghi thêm.</li>` : ""}</ol>${vp.length ? `<h3>Vật phẩm: đúng ${A.PWN} câu được một món</h3><div class="ac-lvp">${vp.map(([x, p]) => `<div><img src="assets/arena/vp-${x}.svg" alt=""><p><b>${p[0]}</b>${p[1]}</p></div>`).join("")}</div>` : ""}</div>`);
     const td = u.$("[data-td]");
     if (td) td.onclick = () => TD.open({ onDone: async (c) => { await S.set(A.p(ma, `p/${uid}/av`), c).catch(() => {}); P.av = c; draw(); }, onLogin: relog });
     if (w) setTimeout(() => page === "lobby" && draw(), Math.min(30000, M.start - S.now() + 500));
@@ -818,7 +823,7 @@
   // Đang được chọn lại: đã dùng vật phẩm, lần đầu chưa đúng, chưa chọn lần hai
   const chonLai = (i) => cfg().pw === 2 && PW[i] === "khien" && !!ANS[i] && !AN2[i] && !!K[i] && ANS[i].v !== "" && A.ratio(Q[i].type, K[i].k, ANS[i].v, cfg().tf) < 1;
   const xongCau = (i) => !!ANS[i] && !chonLai(i);
-  const hinhVp = (k) => (cfg().pw === 2 ? `<img class="vpi" src="assets/arena/vp-${k}.webp" alt="">` : `<i class="v-${k}">${A.pwSet(M)[k][2]}</i>`);
+  const hinhVp = (k) => (cfg().pw === 2 ? `<img class="vpi" src="assets/arena/vp-${k}.svg" alt="">` : `<i class="v-${k}">${A.pwSet(M)[k][2]}</i>`);
   const pwBar = (i) => {
     if (!pwCo()) return "";
     const P5 = A.pwSet(M), inv = pwInv(), on = PW[i], b = cfg().pw === 2 ? A.PWN : 3;
@@ -1091,13 +1096,13 @@
   let gvI = -1;
   function gvView() {
     const i = ST.i;
-    if (i == null || !Q[i]) return msg("🛰️", "Chuẩn bị", "Câu hỏi sắp hiện, em nhìn lên màn chiếu nhé.");
+    if (i == null || !Q[i]) return msg("vetinh", "Chuẩn bị", "Câu hỏi sắp hiện, em nhìn lên màn chiếu nhé.");
     const q = Q[i], op = (ST.open || {})[i];
     if (gvI !== i) (gvI = i), (pick = dau(q));
     if (op === 2) {
       if (!ANS[i]) return khung(i, { cls: "fb no", dcls: "no", tl: "", dock: `<div class="ac-kq" role="status"><b>Hết giờ</b><span>Em chưa trả lời câu này.</span></div><p class="ac-sub">Chờ thầy cô chuyển câu…</p>` });
-      if (M.show >= 1 && !K[i]) return void Promise.all([getKey(i), S.get(A.p(ma, `ans/${uid}/${tr}/${i}`)).then((a) => a && ghi(i, a)).catch(() => {})]).then(([k]) => (k ? gvFb(i) : msg("✅", "Đã ghi nhận", "Em nhìn lên màn chiếu nhé.")));
-      return M.show >= 1 ? gvFb(i) : msg("✅", "Đã ghi nhận", "Em nhìn lên màn chiếu nhé.");
+      if (M.show >= 1 && !K[i]) return void Promise.all([getKey(i), S.get(A.p(ma, `ans/${uid}/${tr}/${i}`)).then((a) => a && ghi(i, a)).catch(() => {})]).then(([k]) => (k ? gvFb(i) : msg("xong", "Đã ghi nhận", "Em nhìn lên màn chiếu nhé.")));
+      return M.show >= 1 ? gvFb(i) : msg("xong", "Đã ghi nhận", "Em nhìn lên màn chiếu nhé.");
     }
     if (ANS[i]) return khung(i, { cls: "xem", tl: A.answers(q, { order: optOrder(i), v: ANS[i].v, off: true }), dock: `<div class="ac-giua"><p class="ac-xem">Đã gửi. Chờ thầy cô công bố đáp án.</p></div>` });
     const lim0 = A.limitOf(q, cfg()) * (Number(C.x) || 1), lim = lim0 ? lim0 + (Number((ST.more || {})[i]) || 0) : 0;
@@ -1361,8 +1366,8 @@
       const n = Math.max(eff(), away ? away.n - (Number(C.free) || 0) : 0, 1);
       const lk = locked();
       veil.innerHTML = lk
-        ? `<div class="ac-card center"><div class="ac-big">🔒</div><h1>Bài làm đang bị khoá</h1><p>Em đã rời màn hình ${cnt()} lần. Em giơ tay báo thầy cô để được mở lại.</p></div>`
-        : `<div class="ac-card center"><div class="ac-big">⚠️</div><h1>Em vừa rời màn hình làm bài</h1><p class="ac-warnn">Lần ${n}${cfg().act === "bao" ? "" : "/" + N()}</p><p>${away ? `Hệ thống ghi nhận: ${NAME[away.k]}. ` : ""}Thầy cô đã được thông báo.</p><button class="ac-btn" id="vback">Quay lại bài làm</button></div>`;
+        ? `<div class="ac-card center">${hinhB("khoa")}<h1>Bài làm đang bị khoá</h1><p>Em đã rời màn hình ${cnt()} lần. Em giơ tay báo thầy cô để được mở lại.</p></div>`
+        : `<div class="ac-card center">${hinhB("canh")}<h1>Em vừa rời màn hình làm bài</h1><p class="ac-warnn">Lần ${n}${cfg().act === "bao" ? "" : "/" + N()}</p><p>${away ? `Hệ thống ghi nhận: ${NAME[away.k]}. ` : ""}Thầy cô đã được thông báo.</p><button class="ac-btn" id="vback">Quay lại bài làm</button></div>`;
       const b = veil.querySelector("#vback");
       if (b)
         b.onclick = () => {
@@ -1415,7 +1420,7 @@
       await S.auth.signInStudent();
     } catch (e) {
       console.warn(e);
-      return msg("📡", "Chưa kết nối được", "Em kiểm tra mạng rồi tải lại trang.", `<button class="ac-btn" onclick="location.reload()">Tải lại</button>`);
+      return msg("song", "Chưa kết nối được", "Em kiểm tra mạng rồi tải lại trang.", `<button class="ac-btn" onclick="location.reload()">Tải lại</button>`);
     }
     uid = S.auth.user.uid;
     await TD.load();
