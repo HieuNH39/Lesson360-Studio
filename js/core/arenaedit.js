@@ -22,7 +22,9 @@
     ghep: [0, 1, 2].map((i) => O(30, 10 + i * 25, 48, 18, "#fff", 1, 6) + O(120, 10 + i * 25, 48, 18, "#fff", 0.55, 6)).join("") + `<path d="M78 19C98 19 100 44 120 44M78 44C98 44 100 19 120 19M78 69h42" fill="none" stroke="#FFD84A" stroke-width="3.500" stroke-linecap="round"/>`,
     phanloai: O(30, 30, 64, 50, "#fff", 0.28, 11) + O(104, 30, 64, 50, "#fff", 0.28, 11) + O(38, 40, 47, 14, "#fff", 1, 5) + O(38, 59, 34, 14, "#fff", 1, 5) + O(112, 40, 40, 14, "#fff", 1, 5) + `<g transform="rotate(-9 120 16)">${O(94, 7, 50, 17, "#FFD84A", 1, 6)}</g>`,
     sapxep: [0, 1, 2].map((i) => O(40 + i * 8, 10 + i * 25, 106, 19, "#fff", i === 1 ? 1 : 0.5, 7) + `<text x="${52 + i * 8}" y="${24.5 + i * 25}" font-size="14" font-weight="900" fill="#2C1478">${i + 1}</text>` + T(66 + i * 8, 17 + i * 25, 62, "#2C1478", 0.55)).join(""),
-    essay: O(44, 8, 98, 74, "#fff", 1, 9) + [0, 1, 2, 3].map((i) => T(56, 21 + i * 13, i === 3 ? 34 : 72, "#2C1478", 0.3)).join("") + `<path d="M104 72l44-46 10 10-44 46-14 4z" fill="#FFD84A"/>`
+    essay: O(44, 8, 98, 74, "#fff", 1, 9) + [0, 1, 2, 3].map((i) => T(56, 21 + i * 13, i === 3 ? 34 : 72, "#2C1478", 0.3)).join("") + `<path d="M104 72l44-46 10 10-44 46-14 4z" fill="#FFD84A"/>`,
+    khaosat: [0, 1, 2].map((i) => O(34, 12 + i * 24, 130, 17, "#fff", 0.28, 8.5) + O(34, 12 + i * 24, [104, 58, 30][i], 17, i ? "#fff" : "#FFD84A", 1, 8.5)).join(""),
+    maytu: `<g font-weight="900" fill="#fff" text-anchor="middle"><text x="99" y="52" font-size="30">ý kiến</text><text x="52" y="26" font-size="15" opacity=".8">sáng tạo</text><text x="146" y="25" font-size="17" fill="#FFD84A">của em</text><text x="54" y="76" font-size="14" opacity=".65">vui</text><text x="142" y="76" font-size="16" opacity=".85">cả lớp</text></g>`
   };
   X.KINDS = [
     ["mcq", "Trắc nghiệm", "Một đáp án đúng", "#2F7BFF", "#1748D8"],
@@ -34,7 +36,9 @@
     ["ghep", "Ghép cặp", "Nối hai cột", "#FF77B0", "#D42474"],
     ["phanloai", "Phân loại", "Kéo thẻ vào từng nhóm", "#33CDB0", "#0A8A7C"],
     ["sapxep", "Sắp xếp", "Đặt đúng thứ tự", "#35B4F2", "#0B6FC4"],
-    ["essay", "Tự luận", "Giáo viên chấm", "#8C86B8", "#524A85"]
+    ["essay", "Tự luận", "Giáo viên chấm", "#8C86B8", "#524A85"],
+    ["khaosat", "Khảo sát", "Hỏi ý kiến, không tính điểm", "#FF9D5C", "#D9541E"],
+    ["maytu", "Đám mây từ", "Mỗi em gõ vài từ, không tính điểm", "#5AC8F5", "#1B7FC4"]
   ];
   X.make = (k) => {
     const q = A.blank(k === "tf1" ? "mcq" : k);
@@ -184,6 +188,9 @@
       if (t === "mcq" || t === "multi")
         return `<div class="qe-os n${q.opts.length}">${q.opts.map((x, i) => `<div class="qe-o c${i} ${keys().includes(String(i)) ? "ok" : ""}"><header>${del(i, 2)}${imgBtn(i)}<span class="grow"></span><button class="qe-c ${t === "multi" ? "sq" : ""}" data-mk="${i}" aria-pressed="${keys().includes(String(i))}" title="Đánh dấu đáp án đúng" aria-label="Phương án ${u.letter(i)} đúng">✓</button></header>${rt("opt", x, "Gõ phương án", i)}</div>`).join("")}${q.opts.length < 6 ? `<button class="qe-plus" data-ao title="Thêm phương án" aria-label="Thêm phương án">+</button>` : ""}</div>
           <div class="qe-tg"><button data-mm="mcq" class="${t === "mcq" ? "on" : ""}">Một đáp án đúng</button><button data-mm="multi" class="${t === "multi" ? "on" : ""}">Nhiều đáp án đúng</button></div>`;
+      if (t === "maytu") return `<p class="qe-h">Mỗi em gõ tối đa ba từ hoặc cụm từ ngắn. Từ nhiều em cùng gõ hiện chữ to trên màn chiếu. Câu này không có đáp án và không tính điểm.</p>`;
+      if (t === "khaosat")
+        return `<p class="qe-h">Không có đáp án đúng, không tính điểm. Màn chiếu hiện số em chọn từng phương án.</p><div class="qe-os n${q.opts.length}">${q.opts.map((x, i) => `<div class="qe-o c${i}"><header>${del(i, 2)}${imgBtn(i)}<span class="grow"></span></header>${rt("opt", x, "Gõ phương án", i)}</div>`).join("")}${q.opts.length < 6 ? `<button class="qe-plus" data-ao title="Thêm phương án" aria-label="Thêm phương án">+</button>` : ""}</div>`;
       if (t === "tf")
         return `<div class="qe-ls">${q.opts.map((x, i) => `<div><b>${L[i]})</b>${rt("opt", x, "Gõ nhận định", i)}<span class="qe-ds"><button data-tk="${i}" data-x="1" class="y ${q.key[i] === "1" ? "on" : ""}">✓ Đúng</button><button data-tk="${i}" data-x="0" class="n ${q.key[i] === "0" ? "on" : ""}">✕ Sai</button></span>${del(i, 2)}</div>`).join("")}${q.opts.length < 8 ? `<button class="qe-add" data-ao>+ Thêm ý</button>` : ""}</div>`;
       if (t === "dien")
@@ -245,14 +252,14 @@
     function toType(t) {
       const was = q.type;
       if (t === was) return;
-      const two = (x) => (x === "mcq" || x === "multi");
+      const two = (x) => x === "mcq" || x === "multi";
       const ok = was === "tf" ? [...q.key].map((c, i) => (c === "1" ? String(i) : "")).filter(Boolean) : two(was) ? keys() : [];
       q.type = t;
       delete q.fix;
-      if (t === "essay") q.key = "";
+      if (t === "essay" || t === "maytu") (q.key = ""), t === "maytu" && (q.opts = []);
       else {
         if (was === "dien" && t !== "dien") q.opts = [];
-        while (q.opts.length < (t === "dien" ? 1 : 4) && (t === "dien" || was === "essay" || was === "dien" || q.opts.length < 2)) q.opts.push("");
+        while (q.opts.length < (t === "dien" ? 1 : 4) && (t === "dien" || was === "essay" || was === "maytu" || was === "dien" || q.opts.length < 2)) q.opts.push("");
         if (t === "dien" && was !== "dien") q.opts = ok.length ? ok.map((i) => q.opts[i]) : [""];
         if (t === "phanloai") q.rs = ["", ""];
         if (t === "chotrong") q.opts = [];

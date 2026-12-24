@@ -32,6 +32,10 @@ html.ch-mo, html.ch-mo body { overflow: hidden; overscroll-behavior: none; }
 .ch-thanh img { position: absolute; left: -17px; top: -9px; width: 33px; height: 33px; }
 .ch-nay { position: absolute; transform: translate(-50%, -50%); font-size: 21px; font-weight: 800; white-space: nowrap; color: #fff; text-shadow: 0 2px 0 rgba(20, 24, 60, .55), 0 4px 14px rgba(5, 8, 30, .5); animation: chNay 1s cubic-bezier(.2, .9, .3, 1) both; }
 .ch-nay.vang { color: #FFE07A; } .ch-nay.xanh { color: #7CF5B4; } .ch-nay.do { color: #FF8C8F; } .ch-nay.to { font-size: 32px; }
+.ch-vuot { position: absolute; right: max(12px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 72px); max-width: 62vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 7px 15px; border-radius: 14px; background: #22C55E; color: #06321A; font-size: 15px; font-weight: 800; }
+.ch-vuot.nhap { animation: chVuot 1.5s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes chVuot { 0% { opacity: 0; transform: translateX(40px); } 14% { opacity: 1; transform: none; } 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(16px); } }
+.ch-nay small { display: block; font-size: .5em; font-weight: 700; color: #FFE9A8; text-align: center; }
 @keyframes chNay { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.4); } 22% { opacity: 1; transform: translate(-50%, -70%) scale(1.14); } 60% { opacity: 1; transform: translate(-50%, -110%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -190%) scale(1); } }
 .ch-lon { position: absolute; left: 0; right: 0; top: 27%; text-align: center; padding: 0 18px; font-size: clamp(30px, 8.6vw, 54px); line-height: 1.1; font-weight: 900; color: #fff; text-shadow: 0 3px 0 rgba(20, 24, 60, .5), 0 10px 30px rgba(5, 8, 30, .5); animation: chLon 1.1s cubic-bezier(.2, .9, .3, 1) both; }
 .ch-lon small { display: block; font-size: .42em; font-weight: 700; opacity: .92; }
@@ -82,6 +86,7 @@ html.ch-mo, html.ch-mo body { overflow: hidden; overscroll-behavior: none; }
   .ch-gio { width: 82px; height: 82px; } .ch-gio b { font-size: 31px; }
   .ch-mang { left: 30px; top: 122px; gap: 7px; } .ch-mang i { width: 42px; height: 38px; }
   .ch-day { bottom: 24px; } .ch-day > span { font-size: 15px; } .ch-thanh { width: 340px; height: 20px; } .ch-thanh img { width: 44px; height: 44px; left: -24px; top: -12px; }
+  .ch-vuot { font-size: 20px; padding: 10px 20px; border-radius: 17px; top: calc(max(10px, env(safe-area-inset-top)) + 122px); }
   .ch-nay { font-size: 30px; } .ch-nay.to { font-size: 46px; } .ch-lon { font-size: 74px; top: 24%; } .ch-tay { max-width: 520px; font-size: 22px; padding: 16px 28px; }
   .ch-kqb { width: 620px; } .ch-kq1 { font-size: 24px; } .ch-kq2 { font-size: 128px; } .ch-kq3 span { font-size: 15px; } .ch-kq3 b { font-size: 26px; } .ch-kq3 p { padding: 13px 24px; border-radius: 20px; } .ch-kq4 { font-size: 19px; }
 }

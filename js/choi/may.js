@@ -14,6 +14,12 @@
   // Số ngẫu nhiên theo mã phòng: mọi máy trong phòng gặp cùng một bản đồ
   CH.xx = (s) => { let a = (typeof s === "number" ? s : u.hash(String(s))) >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
+  // Safari trước bản 16 chưa có roundRect
+  const RR = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
+  if (RR && !RR.roundRect) RR.roundRect = function (x, y, w, h, r) {
+    const l = [].concat(r == null ? 0 : r), g = Math.min(Math.abs(w), Math.abs(h)) / 2, [a, b, c, d] = (l.length === 1 ? [l[0], l[0], l[0], l[0]] : l.length === 2 ? [l[0], l[1], l[0], l[1]] : l.length === 3 ? [l[0], l[1], l[2], l[1]] : l).map((v) => Math.min(Math.max(0, v), g));
+    this.moveTo(x + a, y); this.arcTo(x + w, y, x + w, y + h, b); this.arcTo(x + w, y + h, x, y + h, c); this.arcTo(x, y + h, x, y, d); this.arcTo(x, y, x + w, y, a); this.closePath();
+  };
   /* ---------- Hình ---------- */
   const DPR = () => Math.min(2, window.devicePixelRatio || 1), ANH = {}, HV = {}, NET = { n: 1 }; // NET.n: số điểm ảnh thật cho một điểm màn hình
   CH.anh = (url) => ANH[url] || (ANH[url] = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => (delete ANH[url], no(new Error("Không tải được " + url))); i.src = url; }));
@@ -290,9 +296,21 @@
   CH.rung = (x) => CH.tieng !== null && navigator.vibrate && navigator.vibrate(x);
 
   /* ---------- Bảng thông tin (DOM) ---------- */
+  // "Vượt ai đó": một thẻ duy nhất ở phía trên, gộp nhiều bạn để không chồng chữ lên cảnh
+  const vuot = (W, ten) => {
+    const V = W.vuot || (W.vuot = { n: 0 });
+    clearTimeout(V.h); V.n++;
+    if (!V.e || !V.e.isConnected) { V.n = 1; V.e = u.html(`<b class="ch-vuot"></b>`); W.lop.append(V.e); }
+    V.e.innerHTML = V.n > 1 ? `Vượt ${ten} và ${V.n - 1} bạn` : `Vượt ${ten}!`;
+    V.e.classList.remove("nhap"); void V.e.offsetWidth; V.e.classList.add("nhap");
+    V.h = setTimeout(() => V.e.remove(), 1500);
+  };
   // Chữ nảy lên tại một điểm của cảnh
   CH.nay = (W, txt, x, y, cls = "", z = 0) => {
+    const vq = /^Vượt (.+)!$/.exec(txt); if (vq) return vuot(W, vq[1]);
+    const dau = String(txt).split(/[ !]/)[0]; u.$$(".ch-nay.to", W.lop).forEach((e) => e.dataset.d === dau && e.remove());
     const n = Math.min(3, u.$$(".ch-nay.to", W.lop).length), [a, b0] = W.man(x, y, z), b = b0 - (/\bto\b/.test(cls) && cls !== "vang to" ? n * 40 : 0), e = u.html(`<b class="ch-nay ${cls}" style="left:${a.toFixed(0)}px;top:${b.toFixed(0)}px">${txt}</b>`);
+    e.dataset.d = dau;
     W.lop.append(e);
     const nua = e.offsetWidth / 2 + 10;
     e.style.left = kep(a, nua, Math.max(nua, W.w - nua)).toFixed(0) + "px"; // không để chữ tràn khỏi mép màn hình

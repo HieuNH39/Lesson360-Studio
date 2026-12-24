@@ -6,8 +6,10 @@
   const u = L360.u;
   const S = () => L360.store;
   const A = {};
-  A.TYPES = { mcq: "Trắc nghiệm 1 đáp án", multi: "Trắc nghiệm nhiều đáp án", tf: "Đúng/Sai 4 ý", dien: "Điền khuyết", ghep: "Ghép cặp", sapxep: "Sắp xếp", phanloai: "Phân loại", chotrong: "Kéo từ vào chỗ trống", essay: "Tự luận" };
-  A.choice = (t) => t === "mcq" || t === "multi";
+  A.TYPES = { mcq: "Trắc nghiệm 1 đáp án", multi: "Trắc nghiệm nhiều đáp án", tf: "Đúng/Sai 4 ý", dien: "Điền khuyết", ghep: "Ghép cặp", sapxep: "Sắp xếp", phanloai: "Phân loại", chotrong: "Kéo từ vào chỗ trống", essay: "Tự luận", khaosat: "Khảo sát", maytu: "Đám mây từ" };
+  // Dạng lấy ý kiến: không có đáp án đúng, không tính điểm, không ảnh hưởng tỉ lệ đúng
+  A.ks = (t) => t === "khaosat" || t === "maytu";
+  A.choice = (t) => t === "mcq" || t === "multi" || t === "khaosat";
   A.LV = { B: "Biết", H: "Hiểu", V: "Vận dụng" };
   A.MODES = {
     toc: { ten: "Tốc Chiến", mo: "Đúng và nhanh được nhiều điểm, có bảng xếp hạng.", icon: "🚀" },
@@ -67,7 +69,7 @@
   const safeUrl = (x) => (/^(https:\/\/|data:image\/(png|jpe?g|gif|webp|bmp);base64,)/i.test(String(x || "")) ? String(x) : "");
   A.LO = /\[\[(.+?)\]\]/g; // chỗ trống trong câu: [[từ đúng]] ở bản của giáo viên, [[số]] ở bản học sinh
   A.lo = (h) => [...String(h || "").matchAll(A.LO)].map((m) => A.plain(m[1]));
-  A.blank = (type = "mcq") => ({ id: u.uid(8), type, q: "", mat: "", opts: type === "essay" || type === "chotrong" ? [] : type === "dien" ? [""] : ["", "", "", ""], rs: type === "ghep" ? ["", "", "", ""] : type === "phanloai" ? ["", ""] : [], key: type === "tf" ? "????" : type === "phanloai" ? "?,?,?,?" : "", exp: "", lv: "", tag: "", pt: 1, time: 0, img: "", media: "" });
+  A.blank = (type = "mcq") => ({ id: u.uid(8), type, q: "", mat: "", opts: type === "essay" || type === "chotrong" || type === "maytu" ? [] : type === "dien" ? [""] : ["", "", "", ""], rs: type === "ghep" ? ["", "", "", ""] : type === "phanloai" ? ["", ""] : [], key: type === "tf" ? "????" : type === "phanloai" ? "?,?,?,?" : "", exp: "", lv: "", tag: "", pt: 1, time: 0, img: "", media: "" });
   A.norm = (q) => {
     const o = Object.assign(A.blank(q.type), q);
     o.opts = Array.isArray(q.opts) ? q.opts.map((x) => x || "") : q.opts ? Object.values(q.opts) : [];
@@ -80,7 +82,7 @@
   // Lỗi khiến câu chưa dùng được
   A.problem = (q) => {
     if (!A.plain(q.q) && !A.plain(q.mat) && !q.img) return "Chưa có nội dung câu hỏi";
-    if (q.type === "essay") return "";
+    if (q.type === "essay" || q.type === "maytu") return "";
     const has = (o) => A.plain(o) || /<img /.test(o);
     if (q.type === "dien") return q.opts.some((o) => A.plain(o)) ? "" : "Chưa có đáp án";
     if (q.type === "ghep" && q.rs.some((o) => !has(o))) return "Có vế phải còn trống";
@@ -91,7 +93,7 @@
     if (q.type === "phanloai") return q.rs.length < 2 || q.rs.some((o) => !has(o)) ? "Có nhóm chưa đặt tên" : q.opts.length < 2 || q.opts.some((o) => !has(o)) ? "Có thẻ còn trống" : String(q.key).split(",").length !== q.opts.length || /\?/.test(q.key) ? "Có thẻ chưa chọn nhóm" : "";
     if (q.opts.length < 2 || q.opts.some((o) => !has(o))) return q.type === "tf" ? "Có ý còn trống" : "Có phương án còn trống";
     if (q.type === "tf") return /\?/.test(q.key) ? "Chưa chọn đủ Đúng/Sai cho các ý" : "";
-    if (!A.choice(q.type)) return "";
+    if (!A.choice(q.type) || q.type === "khaosat") return "";
     const n = String(q.key || "").split(",").filter((x) => x !== "").length;
     return !n ? "Chưa chọn đáp án đúng" : q.type === "mcq" && n > 1 ? "Dạng 1 đáp án nhưng đang chọn nhiều" : "";
   };
@@ -100,7 +102,7 @@
   const BO = [0, 0.1, 0.25, 0.5, 1];
   // → tỉ lệ đúng 0…1; null = chưa trả lời / chờ chấm tay
   A.ratio = (type, key, v, tfMode) => {
-    if (v == null || type === "essay") return null;
+    if (v == null || type === "essay" || A.ks(type)) return null;
     if (type === "dien") {
       const nd = /^~/.test(key), f = (x) => A.fold(x, nd);
       return f(v) !== "" && String(key).replace(/^~/, "").split("|").some((k) => f(k) === f(v)) ? 1 : 0;
@@ -127,7 +129,8 @@
   A.toPub = (q) => {
     const c = q.opts.map(A.clean), pub = { type: q.type, q: A.clean(q.q), mat: A.clean(q.mat), opts: c, img: q.img || "", media: q.media || "", pt: Number(q.pt) || 1, time: Number(q.time) || 0 };
     if (q.fix) pub.fix = 1;
-    if (q.type === "essay") return { pub, k: "" };
+    if (q.type === "essay" || q.type === "khaosat") return { pub, k: "" };
+    if (q.type === "maytu") return (pub.opts = []), { pub, k: "" };
     if (q.type === "dien") return (pub.opts = []), { pub, k: (q.nodau ? "~" : "") + q.opts.map((x) => A.plain(x).replace(/\|/g, "/").replace(/^~/, "")).filter(Boolean).join("|") };
     if (q.type === "phanloai") {
       const p = u.shuffle(c.map((_, i) => i), Math.random() * 1e9), g = String(q.key).split(",");
@@ -200,7 +203,8 @@
   A.coins = (r, rank, m, win) => (r.done ? Math.min(300, (win ? 20 : 0) + Math.round(r.items.reduce((s, x) => s + (x.r || 0) * 10, 0)) + (r.done === m.n ? 10 : 0) + (m.mode === "toc" ? [50, 30, 20][rank] || 0 : 0)) : 0);
   /* ---------- Đội ---------- */
   A.TEAMS = [["Rồng Lửa", "#F43F5E", "🐉"], ["Chim Lạc", "#F59E0B", "🪶"], ["Rùa Vàng", "#22C55E", "🐢"], ["Lân Sao", "#3B82F6", "🦁"], ["Hổ Núi", "#8B5CF6", "🐯"], ["Phượng Hoàng", "#EC4899", "🦚"]];
-  A.team = (i) => (i != null && A.TEAMS[i] ? `<span class="ar-tm" style="--tm:${A.TEAMS[i][1]}">${A.TEAMS[i][2]} ${A.TEAMS[i][0]}</span>` : "");
+  A.tIcon = (i) => `<img class="tmi" src="assets/arena/doi-${i}.svg" alt="">`; // phù hiệu đội (tools/canh2d/vatphang.js)
+  A.team = (i) => (i != null && A.TEAMS[i] ? `<span class="ar-tm" style="--tm:${A.TEAMS[i][1]}">${A.tIcon(i)} ${A.TEAMS[i][0]}</span>` : "");
   // Bảng điểm đội: cộng điểm mọi thành viên, hoặc lấy trung bình khi các đội lệch người
   A.teams = (rows, m) => {
     const c = m.cfg || {}, n = Number(c.team) || 0;
@@ -209,14 +213,16 @@
     return Array.from({ length: n }, (_, i) => {
       const r = rows.filter((x) => x.ctl.tm === i), sum = r.reduce((s, x) => s + x.game, 0);
       const p = c.teamBy === "tb" ? (r.length ? Math.round(sum / r.length) : 0) : sum;
-      return { i, r, p, n: r.length, ten: A.TEAMS[i][0], mau: A.TEAMS[i][1], icon: A.TEAMS[i][2], s: land ? land.count[i] : xay ? A.tang(r, m).k : p };
+      return { i, r, p, n: r.length, ten: A.TEAMS[i][0], mau: A.TEAMS[i][1], icon: A.tIcon(i), s: land ? land.count[i] : xay ? A.tang(r, m).k : p };
     }).sort((a, b) => b.s - a.s || b.p - a.p || a.i - b.i);
   };
   A.unit = (m) => ({ dat: " ô", xay: " tầng", kho: " viên" })[A.kc(m)] || "";
   /* ---------- Xây thành: mỗi đội 10 tầng, số gạch cần cho một tầng tính theo sĩ số đội nên đội đông, đội ít vẫn ngang nhau ---------- */
   A.TANG = 10;
+  // Số câu có tính điểm (bỏ câu khảo sát, đám mây từ)
+  A.nTinh = (rows, m) => (rows[0] && rows[0].items ? rows[0].items.filter((x) => !A.ks(x.type)).length || 1 : m.n);
   A.tang = (r, m) => {
-    const need = Math.max(0.5, (r.length * m.n * 0.8) / A.TANG), g = r.reduce((s, x) => s + (x.log || x.items).reduce((a, y) => a + (y.r || 0), 0), 0), x = g / need;
+    const need = Math.max(0.5, (r.length * A.nTinh(r, m) * 0.8) / A.TANG), g = r.reduce((s, x) => s + (x.log || x.items).reduce((a, y) => a + (y.r || 0), 0), 0), x = g / need;
     return { k: Math.min(A.TANG, Math.floor(x + 1e-6)), du: x >= A.TANG ? 1 : x - Math.floor(x + 1e-6), xong: x >= A.TANG - 1e-6 };
   };
   /* ---------- Kéo co: -1 dây về hẳn đội đầu, 1 về hẳn đội sau ---------- */
@@ -286,17 +292,17 @@
   /* ---------- Đánh trùm, leo đỉnh, mảnh ghép ---------- */
   const hits = (r) => (r.log || r.items).reduce((s, x) => s + (x.r > 0 ? x.r * (x.r === 1 && x.st >= 3 ? 1.5 : 1) : 0), 0);
   A.boss = (rows, m) => {
-    const hp = Math.max(1, rows.length * m.n * (A.KHO[(m.cfg || {}).kho] || 0.6)), dmg = rows.reduce((s, r) => s + hits(r), 0);
+    const hp = Math.max(1, rows.length * A.nTinh(rows, m) * (A.KHO[(m.cfg || {}).kho] || 0.6)), dmg = rows.reduce((s, r) => s + hits(r), 0);
     return { hp, dmg, left: Math.max(0, 1 - dmg / hp), dead: rows.length > 0 && dmg >= hp - 1e-6 };
   };
   A.hits = hits;
   A.climb = (rows, m) => {
-    const g = (Number((m.cfg || {}).goal) || 80) / 100, me = (r) => r.items.reduce((s, x) => s + (x.r || 0), 0) / m.n;
+    const g = (Number((m.cfg || {}).goal) || 80) / 100, me = (r) => r.items.reduce((s, x) => s + (x.r || 0), 0) / A.nTinh([r], m);
     const c = rows.length ? rows.reduce((s, r) => s + me(r), 0) / rows.length : 0;
     return { goal: g, cls: c, me, top: rows.filter((r) => me(r) >= g - 1e-9).length, ok: rows.length > 0 && c >= g - 1e-9 };
   };
   A.puzzle = (rows, m, code) => {
-    const N = Number((m.cfg || {}).manh) || 20, sum = rows.reduce((s, r) => s + r.items.reduce((a, x) => a + (x.r || 0), 0), 0), need = Math.max(1, rows.length * m.n * 0.7) / N;
+    const N = Number((m.cfg || {}).manh) || 20, sum = rows.reduce((s, r) => s + r.items.reduce((a, x) => a + (x.r || 0), 0), 0), need = Math.max(1, rows.length * A.nTinh(rows, m) * 0.7) / N;
     const k = Math.min(N, Math.floor(sum / need + 1e-6)), ord = u.shuffle(Array.from({ length: N }, (_, i) => i), `manh${code}`);
     return { N, cols: { 12: 4, 20: 5, 30: 6 }[N] || 5, open: new Set(ord.slice(0, k)), k, left: k < N ? Math.max(1, Math.ceil((k + 1) * need - sum)) : 0 };
   };
@@ -413,7 +419,7 @@
     const an = u.get(D, `ans/${uid}/${tr}`) || {};
     const st = u.get(D, `st/${uid}/${tr}`) || {};
     const gr = u.get(D, `gr/${uid}/${tr}`) || {};
-    const out = { uid, tr, items: [], ok: 0, wrong: 0, done: 0, wait: 0, game: 0, streak: 0, best: 0, sum: 0, max: 0, ms: 0, fin: u.get(D, `done/${uid}/${tr}`) || 0, last: 0 };
+    const out = { uid, tr, items: [], ok: 0, wrong: 0, done: 0, wait: 0, ks: 0, game: 0, streak: 0, best: 0, sum: 0, max: 0, ms: 0, fin: u.get(D, `done/${uid}/${tr}`) || 0, last: 0 };
     const seq = [];
     let co = false;
     const cham = (it, q, k, a) => {
@@ -424,13 +430,13 @@
       it.r = q.type === "essay" ? (gr[it.i] != null ? Number(gr[it.i]) : a.v.trim() ? null : 0) : A.ratio(q.type, k.k, a.v, cfg.tf);
       it.lim = A.limitOf(q, cfg) * (Number(u.get(D, `ctl/${uid}/x`)) || 1);
       const extra = Number(u.get(D, `state/more/${it.i}`)) || 0;
-      if (cfg.lockQ && it.lim && m.mode === "toc" && it.ms > (it.lim + extra) * 1000 + 4000) it.r = 0;
+      if (cfg.lockQ && it.lim && !A.ks(q.type) && m.mode === "toc" && it.ms > (it.lim + extra) * 1000 + 4000) it.r = 0;
     };
     for (let i = 0; i < m.n; i++) {
       const q = u.get(D, `q/${i}`) || {}, k = u.get(D, `key/${i}`) || {};
       const a = an[i];
       if (q.h != null) co = true;
-      const it = { i, type: q.type, v: null, t: 0, ms: 0, r: null, pts: 0, pt: Number(q.pt) || 1 };
+      const it = { i, type: q.type, v: null, t: 0, ms: 0, r: null, pts: 0, pt: A.ks(q.type) ? 0 : Number(q.pt) || 1 };
       if (a) (cham(it, q, k, a), seq.push([it, q, k]));
       out.items.push(it);
     }
@@ -443,7 +449,7 @@
       const lai = cfg.pw === 2 && p === "khien" && it.r != null && it.r < 1 ? an[A.L2 + it.i] : null;
       if (lai) ((it.v0 = it.v), cham(it, q, k, lai));
       if (it.r === 1 && it.type !== "essay") dung++;
-      out.streak = it.r === 1 ? out.streak + 1 : it.type === "essay" || (p === "khien" && cfg.pw !== 2) ? out.streak : 0;
+      out.streak = it.r === 1 ? out.streak + 1 : it.type === "essay" || A.ks(it.type) || (p === "khien" && cfg.pw !== 2) ? out.streak : 0;
       out.best = Math.max(out.best, out.streak);
       it.st = out.streak;
       it.pts = A.gamePts(it.r, p === "bang" && cfg.pw !== 2 ? 0 : it.ms, it.lim, it.pt, out.streak);
@@ -455,7 +461,7 @@
       out.done++;
       out.ms += it.ms;
       out.last = Math.max(out.last, it.t);
-      if (it.r == null) out.wait++;
+      if (it.r == null) A.ks(it.type) ? out.ks++ : out.wait++;
       else if (it.r === 1) out.ok++;
       else out.wrong++;
     });
@@ -463,7 +469,7 @@
     out.used = used;
     out.items.forEach((it) => ((out.max += it.pt), (out.sum += (it.r || 0) * it.pt)));
     out.d10 = out.max ? Math.round((out.sum / out.max) * 100) / 10 : 0;
-    const graded = out.done - out.wait;
+    const graded = out.done - out.wait - out.ks;
     out.acc = graded ? Math.round((out.items.reduce((s, x) => s + (x.r || 0), 0) / graded) * 100) : 0;
     return out;
   };
@@ -473,7 +479,7 @@
   A.merge = (a, b, m, D) => {
     const o = Object.assign({}, b, { items: [], ok: 0, wrong: 0, done: 0, wait: 0, sum: 0, game: a.game, ms: a.ms, best: Math.max(a.best, b.best), fix: a.fix || 0, log: (a.log || a.items).slice() });
     a.items.forEach((x, i) => {
-      const y = b.items[i], keep = x.r === 1 || y.v == null || x.type === "essay";
+      const y = b.items[i], keep = x.r === 1 || y.v == null || x.type === "essay" || A.ks(x.type);
       const it = keep ? x : Object.assign({}, y, { pts: Math.round(y.pts / 2) });
       if (!keep) {
         o.game += it.pts;
@@ -514,11 +520,17 @@
     const out = [];
     for (let i = 0; i < D.meta.n; i++) {
       const q = A.norm(u.get(D, `q/${i}`) || {});
-      const c = { i, q, key: u.get(D, `key/${i}/k`) || "", n: 0, ok: 0, sum: 0, sum2: 0, ms: 0, cnt: q.opts.map(() => 0) };
+      const c = { i, q, key: u.get(D, `key/${i}/k`) || "", n: 0, tl: 0, ks: A.ks(q.type), ok: 0, sum: 0, sum2: 0, ms: 0, cnt: q.opts.map(() => 0) }; // tl: số em đã trả lời; n: số bài có chấm đúng sai
       rows.forEach((r) => {
         // Có vòng làm lại: thống kê theo lần trả lời đầu tiên để thấy đúng chỗ học sinh vướng; sum2 là sau khi sửa
         const it = (r.first || r).items[i];
         if (!it || it.v == null) return;
+        c.tl++;
+        if (c.ks) {
+          if (q.type === "khaosat") it.v !== "" && c.cnt[it.v]++;
+          else [...new Set(String(it.v).split("|").map((x) => x.normalize("NFC").replace(/\s+/g, " ").trim()).filter(Boolean))].forEach((x) => { const k = x.toLowerCase(), g = (c.goc = c.goc || {}); if (A.badName(x)) return; if (!g[k]) g[k] = { w: x, n: 0 }; else if (g[k].w === k && x !== k) g[k].w = x; g[k].n++; }); // cùng một từ dù viết hoa hay thường; giữ cách viết có chữ hoa
+          return;
+        }
         c.sum2 += r.items[i].r || 0;
         c.n++;
         c.ms += it.ms;
@@ -600,7 +612,8 @@
   A.dien = (h, ds, kq) => h.replace(/\[\[(\d+)\]\]/g, (_, n) => `<span class="lo ${ds && ds[n - 1] ? "co" : ""} ${kq ? kq[n - 1] : ""}" data-lo="${n - 1}">${(ds && ds[n - 1]) || `<i>${n}</i>`}</span>`);
   // Phần trả lời. o: { v (giá trị đang chọn), order, key (khi công bố), off (khoá), cnt, total }
   A.answers = (q, o = {}) => {
-    const shown = o.key != null;
+    const shown = o.key != null && !A.ks(q.type);
+    if (q.type === "maytu") { const a = String(o.v || "").split("|"); return o.off && !o.v ? "" : `${o.off ? "" : `<p class="ar-hint">Gõ tối đa ba từ hoặc cụm từ ngắn, không có đáp án đúng sai</p>`}<div class="ar-tu">${[0, 1, 2].map((i) => (o.off && !a[i] ? "" : `<input class="ar-tu1" data-tu="${i}" type="text" autocomplete="off" spellcheck="false" maxlength="30" placeholder="${o.off ? "" : `Ý thứ ${i + 1}${i ? " (không bắt buộc)" : ""}`}" value="${u.esc(a[i] || "")}" ${o.off ? "disabled" : ""} aria-label="Ý thứ ${i + 1}">`)).join("")}</div>`; }
     if (q.type === "essay") return `<textarea class="ar-essay" ${o.off ? "disabled" : ""} maxlength="5000" placeholder="Viết câu trả lời của em…">${u.esc(o.v || "")}</textarea>`;
     if (q.type === "tf")
       return `<div class="ar-tf">${q.opts
@@ -635,7 +648,7 @@
     const sel = String(o.v == null ? "" : o.v).split(",").filter((x) => x !== "").map(Number);
     const ks = shown ? String(o.key).split(",").filter((x) => x !== "").map(Number) : [];
     const ord = o.order || q.opts.map((_, i) => i);
-    return `${q.type === "multi" ? `<p class="ar-hint">Chọn tất cả phương án đúng</p>` : ""}<div class="ar-opts n${q.opts.length}">${ord
+    return `${q.type === "multi" ? `<p class="ar-hint">Chọn tất cả phương án đúng</p>` : q.type === "khaosat" && !o.off ? `<p class="ar-hint">Hỏi ý kiến, không có đáp án đúng sai</p>` : ""}<div class="ar-opts n${q.opts.length}">${ord
       .map((i, pos) => {
         const on = sel.includes(i);
         const pc = o.cnt ? u.pct(o.cnt[i] || 0, o.total || 0) : null;
@@ -643,11 +656,18 @@
       })
       .join("")}</div>`;
   };
+  // Đám mây từ: từ nhiều em cùng gõ thì chữ to hơn
+  A.may = (tx, max = 40) => {
+    const l = u.vals(tx || {}).map((x) => [x.w, x.n]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "vi")).slice(0, max), t = (l[0] || [0, 1])[1], xep = [];
+    l.forEach((x, i) => (i % 2 ? xep.push(x) : xep.unshift(x))); // từ to đứng giữa
+    return l.length ? `<div class="ar-may">${xep.map(([w, n], i) => `<span class="m${[...w].reduce((s, x) => s + x.charCodeAt(0), 0) % 6}" style="--s:${(0.9 + (t > 1 ? (n - 1) / (t - 1) : 0.45) * 1.9).toFixed(2)};--i:${i}">${u.esc(w)}${n > 1 ? `<sup>${n}</sup>` : ""}</span>`).join("")}</div>` : `<p class="ar-may-0">Chưa có từ nào</p>`;
+  };
   A.vText = (q, v) => {
     if (v == null) return "–";
     if (q.type === "tf") return [...v].map((x) => (x === "1" ? "Đ" : x === "0" ? "S" : "–")).join(" ");
     if (q.type === "essay") return v;
-    if (v === "") return "(hết giờ)";
+    if (v === "") return A.ks(q.type) ? "" : "(hết giờ)";
+    if (q.type === "maytu") return v.split("|").filter(Boolean).join(", ");
     const pl = (x) => A.plain(x) || "[ảnh]";
     if (q.type === "dien") return String(v).replace(/^~/, "").split("|").join(" / ");
     if (q.type === "sapxep") return v.split(",").map((i, p) => `${p + 1}. ${pl(q.opts[i])}`).join("; ");

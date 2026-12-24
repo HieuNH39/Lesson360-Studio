@@ -733,7 +733,7 @@
   };
 
   /* ================= EXCEL MẪU ================= */
-  const TYPES = { "trắc nghiệm": "mcq", "1 đáp án": "mcq", "nhiều đáp án": "multi", "đúng/sai": "tf", "đúng sai": "tf", "tự luận": "essay" };
+  const TYPES = { "trắc nghiệm": "mcq", "1 đáp án": "mcq", "nhiều đáp án": "multi", "đúng/sai": "tf", "đúng sai": "tf", "tự luận": "essay", "khảo sát": "khaosat", "thăm dò": "khaosat", "đám mây": "maytu" };
   async function readXlsx(buf) {
     if (!window.XLSX) await u.loadScript("js/vendor/xlsx.full.min.js");
     const wb = window.XLSX.read(buf, { type: "array" });
@@ -749,11 +749,13 @@
       const t0 = String(r[C.t] || "").trim().toLowerCase();
       let type = Object.keys(TYPES).find((k) => t0.includes(k));
       type = type ? TYPES[type] : /^[đs\s,;-]+$/i.test(key) && opts.length ? "tf" : !opts.length ? "essay" : /[,;]/.test(key) ? "multi" : "mcq";
-      const q = { id: u.uid(8), type, q: u.esc(String(r[C.q]).trim()).replace(/\n/g, "<br>"), mat: "", opts: type === "essay" ? [] : opts, key: "", exp: C.e >= 0 ? u.esc(String(r[C.e] || "")) : "", lv: C.l >= 0 ? LV(r[C.l]) : "", tag: "", part: "", sec: "", pt: 1, time: C.s >= 0 ? Number(r[C.s]) || 0 : 0, img: "", no: i + 1, src: [{ t: r.join(" | "), r: "" }], warn: [] };
+      const q = { id: u.uid(8), type, q: u.esc(String(r[C.q]).trim()).replace(/\n/g, "<br>"), mat: "", opts: type === "essay" || type === "maytu" ? [] : opts, key: "", exp: C.e >= 0 ? u.esc(String(r[C.e] || "")) : "", lv: C.l >= 0 ? LV(r[C.l]) : "", tag: "", part: "", sec: "", pt: 1, time: C.s >= 0 ? Number(r[C.s]) || 0 : 0, img: "", no: i + 1, src: [{ t: r.join(" | "), r: "" }], warn: [] };
       if (type === "tf") {
         const v = key.match(/đúng|sai|đ|s/gi) || [];
         q.key = opts.map((_, k) => (v[k] ? (/^đ/i.test(v[k]) ? "1" : "0") : "?")).join("");
         if (q.key.includes("?")) q.warn.push("khong-do");
+      } else if (A.ks(type)) {
+        if (type === "khaosat" && opts.length < 2) q.warn.push("thieu-pa");
       } else if (type !== "essay") {
         q.key = (key.toUpperCase().match(/[A-F1-6]/g) || []).map((x) => (/\d/.test(x) ? x - 1 : x.charCodeAt(0) - 65)).filter((x) => x < opts.length).join(",");
         if (!q.key) q.warn.push("khong-do");

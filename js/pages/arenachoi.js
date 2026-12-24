@@ -589,7 +589,7 @@
           pick = o;
           u.$$(".ar-opt").forEach((x) => x.classList.toggle("on", x === b));
         }
-        onChange(single && q.type === "mcq");
+        onChange(single && (q.type === "mcq" || q.type === "khaosat"));
       };
     });
     u.$$("[data-tf]").forEach((b) => {
@@ -601,6 +601,13 @@
         onChange(false);
       };
     });
+    // Đám mây từ: ba ô, ghép bằng dấu gạch đứng
+    const tu = u.$$("[data-tu]");
+    tu.forEach((e, k) => {
+      e.oninput = () => ((pick = tu.map((x) => x.value.replace(/\|/g, " ").trim()).filter(Boolean).join("|")), onChange(false));
+      e.onkeydown = (ev) => ev.key === "Enter" && (tu[k + 1] && !tu[k + 1].value && e.value.trim() && k < 2 ? tu[k + 1].focus() : u.$("#send") && !u.$("#send").disabled && u.$("#send").click());
+    });
+    if (tu[0] && single && !("ontouchstart" in window)) tu[0].focus({ preventScroll: true });
     const inp = u.$(".ar-in");
     if (inp) {
       inp.oninput = () => ((pick = inp.value), onChange(false));
@@ -751,7 +758,7 @@
     };
     ve(false);
   }
-  const full = (q) => (q.type === "tf" ? pick && !/\?/.test(pick) && pick.length === q.opts.length : q.type === "essay" || q.type === "dien" ? !!String(pick || "").trim() : /^(ghep|phanloai|chotrong)$/.test(q.type) ? !!pick && !/\?/.test(pick) : pick != null && pick !== "");
+  const full = (q) => (q.type === "tf" ? pick && !/\?/.test(pick) && pick.length === q.opts.length : q.type === "essay" || q.type === "dien" || q.type === "maytu" ? !!String(pick || "").trim() : /^(ghep|phanloai|chotrong)$/.test(q.type) ? !!pick && !/\?/.test(pick) : pick != null && pick !== "");
 
   /* ---------- Điểm đang có ---------- */
   const biet = () => M.show >= 1 && !M.edit && M.mode === "toc";
@@ -806,7 +813,7 @@
   const pwInv = () => (pwCo() ? A.pwLeft(A.pwGrant(ma, uid, tr, pwN(), M, co5()), Object.values(PW)) : []);
   // Chìa mở 50:50 nằm trong đáp án của những câu em đã trả lời
   const chia = () => (u.vals(K).find((k) => k && k.x) || {}).x;
-  const dung = (k, q) => q.type !== "essay" && (k !== "bang" || cfg().pw !== 2 || (q.h != null && !!chia()));
+  const dung = (k, q) => q.type !== "essay" && !A.ks(q.type) && (k !== "bang" || cfg().pw !== 2 || (q.h != null && !!chia()));
   const bo5 = (i) => (cfg().pw === 2 && PW[i] === "bang" && Q[i].h != null && chia() ? A.mo5(Q[i], chia(), i) : []);
   // Đang được chọn lại: đã dùng vật phẩm, lần đầu chưa đúng, chưa chọn lần hai
   const chonLai = (i) => cfg().pw === 2 && PW[i] === "khien" && !!ANS[i] && !AN2[i] && !!K[i] && ANS[i].v !== "" && A.ratio(Q[i].type, K[i].k, ANS[i].v, cfg().tf) < 1;
@@ -835,7 +842,7 @@
     }));
 
   /* ---------- Khung một câu: câu hỏi ở trên, đáp án phủ kín phần dưới, thanh việc ở đáy ---------- */
-  const NHAN = ".ar-opt,[data-tf],.ar-essay,.ar-in,.ar-sx button,.ar-gh button,.ar-gr button,.pl-c,.ct-w button,#send,[data-pw]";
+  const NHAN = ".ar-opt,[data-tf],.ar-essay,.ar-in,.ar-tu1,.ar-sx button,.ar-gh button,.ar-gr button,.pl-c,.ct-w button,#send,[data-pw]";
   const coChu = (n, a) => a.findIndex((x) => n <= x) + 1 || a.length + 1;
   const khung = (i, o) => {
     const q = Q[i], tr0 = A.choice(q.type);
@@ -929,7 +936,7 @@
     khung(i, {
       lim, cls: lai ? "lai" : "",
       tl: `${lai ? `<p class="ac-lai" role="status"><b>Chưa đúng.</b> Em được chọn lại một lần.</p>` : ""}${A.answers(q, { order: optOrder(i), v: pick, bo: bo5(i), sai: lai && q.type === "mcq" ? Number(ANS[i].v) : null })}`,
-      dock: `${pv}<div class="ac-giua">${pwBar(i)}</div>${q.type !== "mcq" ? `<button class="ac-btn" id="send" ${full(q) ? "" : "disabled"}>Gửi trả lời</button>` : ""}${nx}`
+      dock: `${pv}<div class="ac-giua">${pwBar(i)}</div>${q.type !== "mcq" && q.type !== "khaosat" ? `<button class="ac-btn" id="send" ${full(q) ? "" : "disabled"}>Gửi trả lời</button>` : ""}${nx}`
     });
     bindPw(i);
     gan();
@@ -983,7 +990,7 @@
     if (!fb.snd) play(r === 1 ? "correct" : r === 0 ? "wrong" : "reveal");
     const nLeft = order().filter((k) => !xongCau(k)).length;
     const c = q.type === "tf" && K[i] ? [...K[i].k].filter((y, j) => y === v[j]).length : 0;
-    const t = r == null ? ["wait", "Đã gửi", "Thầy cô sẽ chấm câu này."] : r === 1 ? ["ok", ["Chính xác!", "Tuyệt vời!", "Xuất sắc!"][i % 3], [n > 1 ? `Chuỗi ${n} câu đúng` : "", gop(n)].filter(Boolean).join(" · ")] : q.type === "tf" ? ["mid", `Đúng ${c}/${q.opts.length} ý`, "Xem lại các ý chưa đúng nhé."] : r > 0 ? ["mid", "Đúng một phần", `Được ${Math.round(r * 100)}% số điểm của câu.`] : v === "" ? ["no", "Hết giờ", "Câu sau nhanh tay hơn nhé."] : ["no", "Chưa đúng", "Không sao, câu sau cố lên!"];
+    const t = A.ks(q.type) ? ["wait", "Đã gửi ý kiến", "Câu này không tính điểm."] : r == null ? ["wait", "Đã gửi", "Thầy cô sẽ chấm câu này."] : r === 1 ? ["ok", ["Chính xác!", "Tuyệt vời!", "Xuất sắc!"][i % 3], [n > 1 ? `Chuỗi ${n} câu đúng` : "", gop(n)].filter(Boolean).join(" · ")] : q.type === "tf" ? ["mid", `Đúng ${c}/${q.opts.length} ý`, "Xem lại các ý chưa đúng nhé."] : r > 0 ? ["mid", "Đúng một phần", `Được ${Math.round(r * 100)}% số điểm của câu.`] : v === "" ? ["no", "Hết giờ", "Câu sau nhanh tay hơn nhé."] : ["no", "Chưa đúng", "Không sao, câu sau cố lên!"];
     if (A.va(M) && tr === 1 && r != null && r < 1 && !x.all) t[2] = "Em sẽ được sửa câu này ở vòng sau.";
     if (PW[i] && r === 1 && /^(x2|lua)$/.test(PW[i])) t[2] = [A.pwSet(M)[PW[i]][0], t[2]].filter(Boolean).join(" · ");
     const qua = fb.moi ? A.pwSet(M)[fb.moi] : null;
@@ -1094,7 +1101,7 @@
     }
     if (ANS[i]) return khung(i, { cls: "xem", tl: A.answers(q, { order: optOrder(i), v: ANS[i].v, off: true }), dock: `<div class="ac-giua"><p class="ac-xem">Đã gửi. Chờ thầy cô công bố đáp án.</p></div>` });
     const lim0 = A.limitOf(q, cfg()) * (Number(C.x) || 1), lim = lim0 ? lim0 + (Number((ST.more || {})[i]) || 0) : 0;
-    khung(i, { lim, tl: A.answers(q, { order: optOrder(i), v: pick }), dock: q.type !== "mcq" ? `<div class="ac-giua"></div><button class="ac-btn" id="send" ${full(q) ? "" : "disabled"}>Gửi trả lời</button>` : "" });
+    khung(i, { lim, tl: A.answers(q, { order: optOrder(i), v: pick }), dock: q.type !== "mcq" && q.type !== "khaosat" ? `<div class="ac-giua"></div><button class="ac-btn" id="send" ${full(q) ? "" : "disabled"}>Gửi trả lời</button>` : "" });
     const go = async (v) => {
       if (busy || ANS[i]) return;
       u.$$(NHAN).forEach((x) => (x.disabled = true));
@@ -1156,7 +1163,7 @@
         if (e) e.textContent = ok ? "Đã lưu" : "Chưa lưu được";
         const b = u.$(`[data-go="${ord.indexOf(s.i)}"]`);
         if (b && ok) b.classList.add("done");
-      }, q.type === "essay" || q.type === "dien" ? 900 : 150);
+      }, q.type === "essay" || q.type === "dien" || q.type === "maytu" ? 900 : 150);
     }, false);
     u.$("#flag").onclick = () => {
       flags.has(i) ? flags.delete(i) : flags.add(i);
@@ -1242,8 +1249,8 @@
     const vq = A.va(M);
     if (vq && !over() && !Object.keys(Q).length) await loadQ0();
     // Còn câu nào chưa đúng sau vòng này
-    const sai = vq ? order().filter((i) => (Q[i] || {}).type !== "essay" && (!ANS[i] || (K[i] && Q[i] && cham(i) !== 1))) : [];
-    const known = Object.keys(ANS).filter((i) => K[i] && Q[i]);
+    const sai = vq ? order().filter((i) => (Q[i] || {}).type !== "essay" && !A.ks((Q[i] || {}).type) && (!ANS[i] || (K[i] && Q[i] && cham(i) !== 1))) : [];
+    const known = Object.keys(ANS).filter((i) => K[i] && Q[i] && !A.ks(Q[i].type)), nT = Math.max(1, M.n - u.vals(Q).filter((q) => q && A.ks(q.type)).length); // nT: số câu có tính điểm
     const rs = known.map((i) => (Q[i].type === "essay" ? (GR[i] != null ? Number(GR[i]) : null) : cham(i)));
     const ok = rs.filter((r) => r === 1).length, part = rs.filter((r) => r > 0 && r < 1).length;
     const cr = C.r ? String(C.r).split(",").map(Number) : null;
@@ -1256,10 +1263,10 @@
     const showQ = M.review >= 1 && over();
     if (showQ && !Object.keys(Q).length) await loadQ0();
     // Thẻ ghi nhớ: chỉ khi thầy cô cho xem đáp án; câu sai xếp trước
-    const thuoc = can ? Object.keys(Q).filter((i) => K[i] && Q[i].type !== "essay").sort((a, b) => (ANS[a] ? cham(a) : 0) - (ANS[b] ? cham(b) : 0) || a - b) : [];
+    const thuoc = can ? Object.keys(Q).filter((i) => K[i] && Q[i].type !== "essay" && !A.ks(Q[i].type)).sort((a, b) => (ANS[a] ? cham(a) : 0) - (ANS[b] ? cham(b) : 0) || a - b) : [];
     const r0 = tinh(), lam = Object.keys(ANS).length, duong = known.length ? rs.reduce((x, r) => x + (r || 0), 0) / Math.max(1, rs.filter((r) => r != null).length) : null;
-    const coDiem = known.length && (M.show >= 1 || can), dc = vq && DONE ? M.n - sai.length : row && M.mode === "toc" ? row.c : ok;
-    const pc = !coDiem && !(row && M.mode === "toc") ? null : vq && DONE ? Math.round((dc / M.n) * 100) : row && M.mode === "toc" ? Math.round((row.c / M.n) * 100) : Math.round((duong || 0) * 100);
+    const coDiem = known.length && (M.show >= 1 || can), dc = vq && DONE ? nT - sai.length : row && M.mode === "toc" ? row.c : ok;
+    const pc = !coDiem && !(row && M.mode === "toc") ? null : vq && DONE ? Math.round((dc / nT) * 100) : row && M.mode === "toc" ? Math.round((row.c / nT) * 100) : Math.round((duong || 0) * 100);
     const diemS = row && M.mode === "toc" ? row.s : biet() && M.pace !== "gv" && coDiem ? tong() : null;
     const giay = lam && r0.ms ? Math.round(r0.ms / lam / 1000) : 0;
     const khen = pc == null ? (DONE ? "Em đã nộp bài." : "Phiên đã kết thúc.") : pc >= 90 ? "Xuất sắc! Em nắm rất chắc bài này." : pc >= 70 ? "Làm tốt lắm! Chỉ còn vài chỗ cần xem lại." : pc >= 40 ? "Khá ổn! Xem lại câu sai rồi thử lần nữa nhé." : "Đừng lo, xem giải thích từng câu rồi làm lại nhé.";

@@ -10,8 +10,10 @@
       const th = DAT[o.th] ? o.th : "kinhbac";
       const [nv, TR, M0, M1, CO] = await Promise.all([CH.nhan(o.av, 1.5, { ne: "vui" }), CH.anh(`assets/arena/${th}-xa.webp`), CH.hinh("may", [0]), CH.hinh("may", [1]), CH.hinh("co")]);
       const goc = (o.luu || {}).t || 0, HU = CH.hud(W, o, { nhan: "Thành cao", dv: " tầng", T0: 40, mang: 1 + (o.dung || 0), goc });
+      // Màu ở mép trên của tranh nền, để phần trời phía trên nối liền khi thành lên cao
+      const TROI = (() => { try { const c = document.createElement("canvas"), y = c.getContext("2d"); c.width = c.height = 1; y.drawImage(TR, 0, 0, TR.width, 3, 0, 0, 1, 1); return [].slice.call(y.getImageData(0, 0, 1, 1).data, 0, 3).join(","); } catch (e) { return "95,168,240"; } })();
       let KK = 80, cy = 2.4, dang = 0, het = 0, tt = 0;
-      W.onco = () => { KK = Math.min(W.h / 9.4, W.w / 6.6); };
+      W.onco = () => { KK = Math.min(W.h / (W.w > W.h ? 10.7 : 9.4), W.w / 6.6); };
       W.onco();
       W.chieu = (x, y) => [W.w / 2 + x * KK, W.h * 0.84 - (y - cy + 2.4) * KK, KK];
       const T = [{ x: 0, w: DAY, m: 0 }], rac = [], P = { chuoi: 0, tot: 0 };
@@ -34,10 +36,10 @@
         nv.nen(-7);
         if (Math.abs(lech) < 0.13) {
           P.chuoi++; P.tot++; D.x = tr.x;
-          let w = tr.w; if (P.chuoi % 3 === 0 && w < DAY) (w = Math.min(DAY, w + 0.5)), CH.nay(W, "Rộng thêm!", tr.x, y - 0.9, "vang");
+          let w = tr.w, rg = 0; if (P.chuoi % 3 === 0 && w < DAY) (w = Math.min(DAY, w + 0.5)), (rg = 1);
           T.push({ x: tr.x, w, m: D.m }); tt = 1;
           CH.am("chuan", P.chuoi); CH.rung(20);
-          CH.nay(W, P.chuoi > 1 ? `Khớp ${P.chuoi} lần!` : "Khớp!", tr.x + (tr.x > 0 ? -1 : 1) * (tr.w / 2 + 1.1), y + 0.5, "xanh to");
+          CH.nay(W, (P.chuoi > 1 ? `Khớp ${P.chuoi} lần!` : "Khớp!") + (rg ? "<small>Tầng rộng thêm</small>" : ""), tr.x + (tr.x > 0 ? -1 : 1) * (tr.w / 2 + 1.1), y + 0.5, "xanh to");
           W.H.ban({ x: tr.x, y: y + 0.05 }, 20, { mau: ["#FFD84A", "#FFFFFF", MAU[D.m]], rong: w, goc: 1.57, xoe: 2.6, toc: 4.6, co: 0.3, loai: "sao", song: 0.6 });
         } else {
           P.chuoi = 0;
@@ -49,7 +51,7 @@
         }
         const v = HU.hang(goc + T.length - 1, " tầng");
         if (v) CH.nay(W, `Vượt ${u.esc(v)}!`, 0, y + 3, "xanh to");
-        if ((T.length - 1) % 10 === 0) { CH.nay(W, `${T.length - 1} tầng!`, T[T.length - 1].x, y - 1.6, "vang to"); CH.am("thuong"); }
+        if ((T.length - 1) % 10 === 0) { CH.lon(W, `${T.length - 1} tầng!`, "vang", 1200); CH.am("thuong"); }
         moi();
       };
       W._xay = { get D() { return D; }, T, get dang() { return dang; } };
@@ -86,7 +88,12 @@
         const g = x.createLinearGradient(0, 0, 0, W.h); g.addColorStop(0, V.mix("#5FA8F0", "#16124A", xa)); g.addColorStop(1, V.mix("#CDE9FF", "#5B3FA6", xa)); x.fillStyle = g; x.fillRect(0, 0, W.w, W.h);
         const Y0 = W.h * 0.84 - KK * 0.1 + (cy - 2.4) * KK * 0.3, kt = Math.max((W.w * 1.05) / TR.width, (W.h * 0.86) / TR.height);
         if (Y0 < W.h) { x.fillStyle = V.toi(DAT[th], 0.1); x.fillRect(0, Y0 - 1, W.w, W.h); }
-        if (Y0 - TR.height * kt < W.h) { x.globalAlpha = kep(1.4 - (cy - 2.4) / 16, 0, 1); x.drawImage(TR, (W.w - TR.width * kt) / 2, Y0 - TR.height * kt, TR.width * kt, TR.height * kt); x.globalAlpha = 1; }
+        const yT = Y0 - TR.height * kt, mT = kep(1.4 - (cy - 2.4) / 16, 0, 1);
+        if (yT < W.h && mT > 0) {
+          x.globalAlpha = mT;
+          if (yT > 0) { const g2 = x.createLinearGradient(0, yT, 0, yT - W.h); g2.addColorStop(0, `rgb(${TROI})`); g2.addColorStop(1, `rgba(${TROI},0)`); x.fillStyle = g2; x.fillRect(0, 0, W.w, yT + 1); }
+          x.drawImage(TR, (W.w - TR.width * kt) / 2, yT, TR.width * kt, TR.height * kt); x.globalAlpha = 1;
+        }
         for (let i = 0; i < 7; i++) { const H = W.h * 1.5, y = ((((i * 0.37 * H + (cy - 2.4) * KK * (0.35 + (i % 3) * 0.12)) % H) + H) % H) - W.h * 0.25, X = ((((i * 0.29 + t * 0.006 * (i % 2 ? 1 : -1)) % 1.4) + 1.4) % 1.4) - 0.2; if (cy > 5 || y < W.h * 0.4) CH.ve(x, i % 2 ? M1 : M0, X * W.w, y, (KK / 100) * (0.5 + (i % 3) * 0.22), { mo: 0.55 }); }
         if (dat < W.h + 10) { x.fillStyle = DAT[th]; x.fillRect(0, dat - KK * 0.12, W.w, W.h); x.fillStyle = V.toi(DAT[th], 0.16); x.beginPath(); x.ellipse(W.w / 2, dat + KK * 0.18, KK * 3.6, KK * 0.42, 0, 0, 6.2832); x.fill(); }
         const lo = Math.max(0, Math.floor((cy - 6) / H0));

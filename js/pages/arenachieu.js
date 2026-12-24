@@ -149,7 +149,7 @@
       let k = 1;
       for (; k > 0.42; k -= 0.06) {
         e.style.setProperty("--z", k.toFixed(2));
-        if (e.scrollHeight <= e.clientHeight + 1 && ![...e.querySelectorAll(".ar-opt .tx")].some((x) => x.scrollWidth > x.clientWidth + 2)) break;
+        if (e.scrollHeight <= e.clientHeight + 1 && ![...e.querySelectorAll(".ar-opt .tx")].some((x) => x.scrollWidth > x.clientWidth + 2) && ![...e.querySelectorAll(".qc")].some((x) => x.scrollHeight > x.clientHeight + 2)) break;
       }
       e._z = k;
     };
@@ -161,7 +161,7 @@
   const qnum = (m, i) => `<span class="chip dam">Câu <b class="ar-num">${i + 1}/${m.n}</b></span>`;
   function ask(m, rows, i) {
     const cf = m.cfg || {}, q = A.norm((D.q || {})[i] || {}), n = rows.filter((r) => r.items[i].v != null).length;
-    const own = q.type === "essay" || q.type === "dien";
+    const own = q.type === "essay" || q.type === "dien" || q.type === "maytu";
     const body = own ? `<p class="tren">Trả lời trên máy của em</p>` : q.type === "tf" ? `<div class="ys">${q.opts.map((o, k) => `<p><b>${"abcdefgh"[k]})</b> ${A.clean(o)}</p>`).join("")}</div>` : A.answers(q, { off: true });
     const the = cf.paper ? `<div class="the-so">${rows.slice().sort((a, b) => a.uid.localeCompare(b.uid)).map((r) => `<span class="${r.items[i].v != null ? "on" : ""}">${Number(r.uid.slice(2))}</span>`).join("")}</div>` : "";
     show("ask", `${head(m, "", `${qnum(m, i)}<span class="chip dam"><b class="ar-num">${n}/${rows.length}</b> ${cf.paper ? "thẻ đã quét" : "đã trả lời"}</span>${A.limitOf(q, cf) ? `<div class="dong"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle id="tb" cx="22" cy="22" r="19" pathLength="100"/></svg><b class="ar-num" id="tm"></b></div>` : ""}`)}<div class="qs"><div class="qc">${A.head(q)}</div>${body}</div>${the}`,
@@ -170,10 +170,10 @@
   }
   function answered(m, rows, i, rv) {
     const cf = m.cfg || {}, q = A.norm((D.q || {})[i] || {}), c = A.byQuestion(D, rows)[i], K = (D.key || {})[i] || {};
-    const side = rv ? "" : m.mode === "toc" && cf.lb !== false ? mini(m, rows) : "";
+    const side = rv || c.ks ? "" : m.mode === "toc" && cf.lb !== false ? mini(m, rows) : "";
     const pc = c.n ? u.pct(c.sum, c.n) : 0;
-    const ans = q.type === "essay" ? "" : rv && anDa ? A.answers(q, { off: true }) : A.answers(q, { key: c.key, off: true, cnt: A.choice(q.type) ? c.cnt : null, total: c.n, exps: null });
-    show((rv && anDa ? "ask" : "ask done") + (side ? " co-ben" : ""), `${head(m, "", `${rv ? `<span class="chip dam">Chữa bài ${rv}</span>` : ""}${qnum(m, i)}${q.type === "essay" ? "" : `<span class="chip dam ${pc >= 70 ? "tot" : pc < 50 ? "kem" : ""}"><b class="ar-num">${pc}%</b> trả lời đúng</span>`}`)}<div class="qs"><div class="qc">${A.head(q, { open: false })}</div>${ans}${q.type === "tf" && !(rv && anDa) ? `<p class="tfs">${q.opts.map((_, k) => `<span>${"abcdefgh"[k]}) <b>${u.pct(c.key[k] === "1" ? c.cnt[k] : c.n - c.cnt[k], c.n)}%</b> đúng</span>`).join("")}</p>` : ""}${cf.exp !== false && A.plain(K.e) && !(rv && anDa) ? `<div class="gt"><b>Giải thích.</b> ${A.clean(K.e)}</div>` : ""}</div>${side ? `<aside class="ben">${side}</aside>` : ""}`,
+    const ans = q.type === "essay" ? "" : q.type === "maytu" ? A.may(c.goc) : q.type === "khaosat" ? A.answers(q, { off: true, cnt: c.cnt, total: c.tl }) : rv && anDa ? A.answers(q, { off: true }) : A.answers(q, { key: c.key, off: true, cnt: A.choice(q.type) ? c.cnt : null, total: c.n, exps: null });
+    show((rv && anDa ? "ask" : "ask done") + (side ? " co-ben" : ""), `${head(m, "", `${rv ? `<span class="chip dam">Chữa bài ${rv}</span>` : ""}${qnum(m, i)}${c.ks ? `<span class="chip dam"><b class="ar-num">${c.tl}</b> bạn trả lời</span>` : q.type === "essay" ? "" : `<span class="chip dam ${pc >= 70 ? "tot" : pc < 50 ? "kem" : ""}"><b class="ar-num">${pc}%</b> trả lời đúng</span>`}`)}<div class="qs"><div class="qc">${A.head(q, { open: false })}</div>${ans}${q.type === "tf" && !(rv && anDa) ? `<p class="tfs">${q.opts.map((_, k) => `<span>${"abcdefgh"[k]}) <b>${u.pct(c.key[k] === "1" ? c.cnt[k] : c.n - c.cnt[k], c.n)}%</b> đúng</span>`).join("")}</p>` : ""}${cf.exp !== false && A.plain(K.e) && !(rv && anDa) ? `<div class="gt"><b>Giải thích.</b> ${A.clean(K.e)}</div>` : ""}</div>${side ? `<aside class="ben">${side}</aside>` : ""}`,
       cf.paper || rv ? [] : strip(rows), { ms: 600, drop: false });
     fitText((rv ? (anDa ? "h" : "r") : "b") + i);
   }
@@ -254,7 +254,7 @@
     const hot = new Set(L.last.slice(-3).map((x) => x[0]));
     return `<svg class="bd" viewBox="${-w / 2} ${-h / 2} ${w} ${h}" width="${w}" height="${h}">${L.cells.slice().sort((p, q) => p.r - q.r).map((c) => {
       const x = W * (c.q + c.r / 2), y = a * 1.5 * cy * c.r - d / 2, o = L.own[c.k], p = pt(x, y), bs = L.base[o] === c, col = o == null ? ["#CFE3B4", "#8DAF6B"][0] : A.TEAMS[o][1];
-      return `<g data-k="${c.k}" class="o ${o == null ? "tr" : ""} ${hot.has(c.k) ? "moi" : ""}"><polygon points="${s([p[0], p[1], p[2], p[3], [p[3][0], p[3][1] + d], [p[2][0], p[2][1] + d], [p[1][0], p[1][1] + d], [p[0][0], p[0][1] + d]])}" style="fill:color-mix(in srgb,${col} 62%,#1B2440)"/><polygon class="m" points="${s(p)}" style="fill:${col}"/>${bs ? `<text x="${x}" y="${y + a * 0.34}" font-size="${a * 1.05}" text-anchor="middle">${A.TEAMS[o][2]}</text>` : o == null && u.hash(c.k) % 5 === 0 ? `<circle cx="${x}" cy="${y - a * 0.14}" r="${a * 0.3}" fill="#5E9E4A"/><circle cx="${x + a * 0.24}" cy="${y + a * 0.06}" r="${a * 0.2}" fill="#73B45A"/>` : ""}</g>`;
+      return `<g data-k="${c.k}" class="o ${o == null ? "tr" : ""} ${hot.has(c.k) ? "moi" : ""}"><polygon points="${s([p[0], p[1], p[2], p[3], [p[3][0], p[3][1] + d], [p[2][0], p[2][1] + d], [p[1][0], p[1][1] + d], [p[0][0], p[0][1] + d]])}" style="fill:color-mix(in srgb,${col} 62%,#1B2440)"/><polygon class="m" points="${s(p)}" style="fill:${col}"/>${bs ? `<image href="assets/arena/doi-${o}.svg" x="${x - a * 0.78}" y="${y - a * 0.86}" width="${a * 1.56}" height="${a * 1.56}"/>` : o == null && u.hash(c.k) % 5 === 0 ? `<circle cx="${x}" cy="${y - a * 0.14}" r="${a * 0.3}" fill="#5E9E4A"/><circle cx="${x + a * 0.24}" cy="${y + a * 0.06}" r="${a * 0.2}" fill="#73B45A"/>` : ""}</g>`;
     }).join("")}</svg>`;
   }
   let landOld = null;
@@ -329,7 +329,7 @@
         const c = Math.min(x.r.length, n > 4 ? 6 : 10), q = SK.strip(c, cx - W * 0.47, cx + W * 0.47, 884, 0.62)[j];
         act.push(actor(r, q, { name: false, z: 700 + j, vui: g.xong }));
       });
-      return `<div class="toa" style="--tm:${x.mau};left:${cx - w / 2}px;width:${w}px;--h:${h}px">${Array.from({ length: g.k }, (_, j) => `<img data-k="t${x.i}-${j}" src="assets/arena/do-tang${x.i}.svg" alt="" style="bottom:${j * h}px;z-index:${j}">`).join("")}${g.xong ? `<img class="mai" data-k="m${x.i}" src="assets/arena/do-dinh${x.i}.svg" alt="" style="bottom:${g.k * h - 6}px">` : `<div class="gach" style="bottom:${g.k * h}px"><i style="transform:scaleY(${g.du.toFixed(2)})"></i></div>`}</div><div class="ten-doi" style="--tm:${x.mau};left:${cx - W / 2 + 8}px;width:${W - 16}px"><b>${medal[k1] || k1 + 1} ${x.ten}</b><span><em class="ar-num">${g.k}</em>/${A.TANG} tầng</span></div>`;
+      return `<div class="toa" style="--tm:${x.mau};left:${cx - w / 2}px;width:${w}px;--h:${h}px">${Array.from({ length: g.k }, (_, j) => `<img data-k="t${x.i}-${j}" src="assets/arena/do-tang${x.i}.svg" alt="" style="bottom:${j * h}px;z-index:${j}">`).join("")}${g.xong ? `<img class="mai" data-k="m${x.i}" src="assets/arena/do-dinh${x.i}.svg" alt="" style="bottom:${g.k * h - 6}px">` : `<div class="gach" style="bottom:${g.k * h}px"><i style="transform:scaleY(${g.du.toFixed(2)})"></i></div>`}</div><div class="ten-doi" style="--tm:${x.mau};left:${cx - W / 2 + 8}px;width:${W - 16}px">${x.icon}<p><b>${x.ten}</b><span><em class="ar-num">${g.k}</em>/${A.TANG} tầng</span></p><i class="hg">${medal[k1] || `<u>${k1 + 1}</u>`}</i></div>`;
     }).join("");
     show("xay", `${head(m, "", code(m) + state(m, rows) + clock())}<div class="nen-xay"></div>${o}`, act, { ms: 700, drop: false });
     if (tangOld && Object.keys(now).some((i) => now[i] > (tangOld[i] || 0))) play("page");
@@ -434,7 +434,7 @@
     const a1 = nn ? Math.round((S1 / nn) * 100) : 0, a2 = nn ? Math.round((S2 / nn) * 100) : 0, ms = nn ? qs.reduce((s, c) => s + c.ms, 0) / nn : 0, hd = H.hard(), kin = m.mode === "thi" || cfg().lb === false, tab = kin ? "cau" : tkT;
     const khen = a2 >= 85 ? "Tuyệt vời! Cả lớp nắm rất chắc bài này." : a2 >= 65 ? "Cả lớp làm tốt! Chữa thêm vài câu khó là trọn vẹn." : a2 >= 40 ? "Lớp mình đã nắm phần cơ bản, cùng chữa các câu sai nhiều nhé." : "Bài này còn khó với lớp mình, ôn lại từng câu rồi thử lần nữa nhé.";
     const pq = (c) => (c.n ? Math.round((c.sum / c.n) * 100) : null), o = (x) => (x.v == null ? "" : x.r === 1 ? "d" : x.r > 0 ? "m" : x.r === 0 ? "s" : "c"), kyh = { d: "✓", m: "~", s: "✕", c: "…" };
-    const saiN = qs.filter((c) => c.q.type !== "essay" && c.n && c.sum / c.n < 0.7).length;
+    const saiN = qs.filter((c) => c.q.type !== "essay" && !c.ks && c.n && c.sum / c.n < 0.7).length;
     const tq = () => `<table class="mtx" style="--w:${m.n <= 12 ? 72 : m.n <= 20 ? 52 : 42}px"><thead><tr><th class="t">${tkN ? "Học sinh" : "Vị trí"}</th><th>Điểm</th><th>Đúng</th>${qs.map((c) => `<th class="${mauP(pq(c))}"><button data-a="cau" data-i="${c.i}" ${hd.includes(c.i) ? "" : "disabled"} title="Câu ${c.i + 1}: lớp đúng ${pq(c) == null ? "–" : pq(c)}%">${c.i + 1}</button></th>`).join("")}</tr></thead><tbody>${rows.map((r, i) => `<tr><td class="t">${tkN ? `${A.av(r.p.av, 44)}<b>${u.esc(names[r.uid])}</b>` : `<b>${i + 1}</b>`}</td><td class="ar-num">${diem(r)}</td><td class="ar-num">${r.done ? Math.round(((r.ok || 0) / m.n) * 100) : 0}%</td>${r.items.map((x) => `<td><i class="${o(x)}">${x.v == null ? "" : tkG ? Math.round(x.ms / 1000) + "s" : kyh[o(x)] || ""}</i></td>`).join("")}</tr>`).join("")}</tbody></table>`;
     const ls = tkX === "kho" ? qs.slice().sort((x, y) => (pq(x) == null ? 999 : pq(x)) - (pq(y) == null ? 999 : pq(y)) || x.i - y.i) : qs;
     const cau = () => `<div class="tk-l">${ls.map((c) => { const p = pq(c); return `<button data-a="cau" data-i="${c.i}" class="${mauP(p)}" ${hd.includes(c.i) ? "" : "disabled"}><b>${c.i + 1}</b><span>${u.esc(A.plain(c.q.q)) || "(câu có hình)"}</span><small>${c.n ? `${c.ok}/${c.n} bạn đúng · ${giayS(c.ms / c.n)} giây` : "chưa có bài"}</small><u><s style="transform:scaleX(${(p || 0) / 100})"></s></u><em class="ar-num">${p == null ? "–" : p + "%"}</em></button>`; }).join("")}</div>`;
