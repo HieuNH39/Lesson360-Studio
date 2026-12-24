@@ -475,8 +475,10 @@
       const cur = runs[runs.length - 1];
       const best = runs.slice().sort((a, b) => b.d10 - a.d10 || b.done - a.done)[0];
       const vi = u.entries(u.get(D, `viol/${uid}`)).map(([id, x]) => Object.assign({ id, back: u.get(D, `back/${uid}/${id}`) }, x)).sort((a, b) => a.t - b.t);
+      // Điểm chơi giữa các câu: máy em gửi, có trần theo số câu đã làm
+      const gc = ((x, y) => (x && (!y || x.p >= y.p) ? { s: Number(x.s) || 0, p: Number(x.p) || 0 } : y))(u.get(D, `on/${uid}/g`), ((v) => (v ? { s: Number(v.split(",")[0]) || 0, p: Number(v.split(",")[1]) || 0 } : null))(String(u.get(D, `ctl/${uid}/d`) || "")));
       const bg = va ? cur : m.mode === "toc" ? runs.slice().sort((a, b) => b.game - a.game)[0] : best;
-      return Object.assign({ again: va ? 0 : (p.try || 1) - 1 }, bg, va ? { first: runs[0] } : {}, { p, runs, cur, viol: vi, on: ((x) => (x.h && S().now() - x.t > 70000 ? 0 : x.t || 0))(u.get(D, `on/${uid}`) || {}), ctl: u.get(D, `ctl/${uid}`) || {}, name: p.name, show: A.show(m, uid, p) });
+      return Object.assign({ again: va ? 0 : (p.try || 1) - 1 }, bg, gc ? { gs: gc.s, gp: Math.min(gc.p, 600 * Math.ceil((bg.done + 1) / 2)), game: bg.game + Math.min(gc.p, 600 * Math.ceil((bg.done + 1) / 2)) } : {}, va ? { first: runs[0] } : {}, { p, runs, cur, viol: vi, on: ((x) => (x.h && S().now() - x.t > 70000 ? 0 : x.t || 0))(u.get(D, `on/${uid}`) || {}), ctl: u.get(D, `ctl/${uid}`) || {}, name: p.name, show: A.show(m, uid, p) });
     });
     if (A.kc(m) === "kho") rows.forEach((r) => (r.gem = A.ngoc(r, D.code || "")));
     const by = m.mode === "toc" ? (a, b) => (b.gem || 0) - (a.gem || 0) || b.game - a.game || a.last - b.last : (a, b) => b.d10 - a.d10 || a.ms - b.ms;

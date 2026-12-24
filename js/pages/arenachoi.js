@@ -61,6 +61,7 @@
       if (stash.code !== code) live.set(code);
       live.at = { e: stash.e, code };
       stash = null;
+      act && live.act(act, 1.5);
       return;
     }
     drop3d();
@@ -215,7 +216,7 @@
       // Dấu là giờ gửi: vào phòng sau hoặc tải lại trang thì bỏ qua biểu cảm đã cũ
       if (C.e && C.e !== o.e && S.now() - parseInt(C.e, 36) < 9000) nhanEm(C.e);
       // Chỉ có biểu cảm mới thì không cần vẽ lại màn hình
-      if (o.e !== C.e && JSON.stringify(Object.assign({}, o, { e: 0 })) === JSON.stringify(Object.assign({}, C, { e: 0 }))) return;
+      if ((o.e !== C.e || o.d !== C.d) && JSON.stringify(Object.assign({}, o, { e: 0, d: 0 })) === JSON.stringify(Object.assign({}, C, { e: 0, d: 0 }))) return;
       const res = page === "res" && !C.kick && !C.lock === !o.lock;
       if (!res) tickView(true);
       else if (C.r !== o.r || C.bd !== o.bd) draw();
@@ -274,7 +275,8 @@
     kTr = 0;
     diemCu = null;
     pick = null;
-    if (!presence && !over()) presence = S.presence(A.p(ma, `on/${uid}`), { d: 1 });
+    gcTai();
+    if (!presence && !over()) presence = S.presence(A.p(ma, `on/${uid}`), PR);
   }
   async function loadQ() {
     if (qLoading) return;
@@ -295,6 +297,45 @@
     draw();
   }
 
+  /* ---------- Lượt chơi xen giữa các câu ----------
+     Cứ trả lời vài câu, em được chơi một lượt; đúng nhiều thì có nhiều mạng. Điểm chơi cộng vào điểm trận, không tính vào điểm bài.
+     GC: n – số câu đã làm ở lượt gần nhất, d – số câu đúng khi đó, s – thành tích (mét, khối…), p – điểm cộng, luu – chỗ đang chơi dở */
+  const G00 = { n: 0, d: 0, s: 0, p: 0, lan: 0, luu: null };
+  let GC = Object.assign({}, G00), gcDang = false;
+  const PR = { d: 1 };
+  const gcK = () => `l360:ar-gc:${ma}:${uid}`;
+  const gcTai = () => { GC = Object.assign({}, G00); try { const x = JSON.parse(localStorage.getItem(gcK()) || "null"); if (x) GC = Object.assign(GC, x, x.tr === tr ? {} : { n: 0, d: 0 }); } catch (e) {} if (GC.lan) PR.g = { s: GC.s, p: GC.p }; };
+  const gcTro = () => (L360.CHOI && L360.CHOI.TRO[A.kc(M)]) || null;
+  const gcSo = () => Math.max(2, Number(cfg().gk) || 4);
+  // Còn bao nhiêu giây của cả trận
+  const conLai = () => { const t = Number(cfg().total) || 0, t0 = Math.max(ST.t0 || 0, ST.go || 0); return t && t0 && M.kind === "live" ? t * 60 + (Number(ST.moreAll) || 0) - (S.now() - t0) / 1000 : 9999; };
+  const gcDen = (cuoi) => {
+    if (cfg().gm === 0 || L360.cfg.gm === 0 || M.mode !== "toc" || M.pace === "gv" || cfg().calm || !biet() || !gcTro() || NV.dead || conLai() < 14) return false;
+    const n = order().filter((i) => xongCau(i)).length - GC.n;
+    return n >= gcSo() || (cuoi && n >= 2);
+  };
+  async function choi() {
+    gcDang = true;
+    const n = order().filter((i) => xongCau(i)).length, d = tinh().dung, kc = A.kc(M);
+    let kq = null;
+    try {
+      const v = await S.get(A.p(ma, "lb")).catch(() => null);
+      const ban = u.vals(v || {}).filter((x) => x && x.u !== uid && x.g != null).map((x) => ({ u: x.u, n: x.n, a: x.a, s: Number(x.g) || 0, t: x.t }));
+      const con = order().length - n;
+      kq = await L360.CHOI.mo({ kc, av: P.av, ten: A.show(M, uid, P), uid, seed: ma, ma, dung: Math.max(0, d - GC.d), cau: n - GC.n, luu: GC.luu, ban, doi: C.tm, th: cfg().th, lan: GC.lan, het: conLai, tieng: !mute, tiep: con > 0 ? "Trả lời tiếp" : "Xem kết quả" });
+    } catch (e) {
+      console.warn(e);
+    }
+    GC = Object.assign({}, GC, { tr, n, d, lan: GC.lan + 1 }, kq ? { s: kq.tong, luu: kq.luu || null, p: GC.p + Math.max(0, Math.min(1200, Math.round(kq.s * (gcTro().diem || 1)))) } : {});
+    try {
+      localStorage.setItem(gcK(), JSON.stringify(GC));
+    } catch (e) {}
+    PR.g = { s: GC.s, p: GC.p };
+    S.set(A.p(ma, `on/${uid}/g`), PR.g).catch(() => {});
+    gcDang = false;
+    draw();
+  }
+
   /* ---------- Vẽ theo trạng thái ---------- */
   let sigOld = "";
   // Chỉ vẽ lại khi trạng thái chung đổi, để không mất chữ học sinh đang gõ.
@@ -308,6 +349,11 @@
   }
   function draw() {
     if (!loaded || !M) return;
+    // Đang trong lượt chơi: hết trận, tạm dừng hoặc bị mời ra thì kết thúc lượt trước rồi mới vẽ màn mới
+    if (gcDang) {
+      if (over() || C.kick || M.status === "pause" || !P) L360.CHOI.dang && L360.CHOI.dang.dung();
+      return;
+    }
     if (C.kick) return msg("🚪", "Em đã được mời ra khỏi phòng", "Em gặp thầy cô để được vào lại nhé.");
     if (!P) return over() ? msg("🏁", "Phiên này đã kết thúc", "Mã phòng không còn hiệu lực.", `<a class="ac-btn" href="arenachoi.html">Nhập mã khác</a>`) : page === "join" && u.$(".ac.join form") ? undefined : joinForm(); // đang gõ tên thì không vẽ lại, tránh mất chữ và đóng bàn phím
     if (DONE || over()) {
@@ -375,11 +421,13 @@
       navigator.vibrate && navigator.vibrate(12);
       S.set(A.p(ma, `em/${uid}`), { k: b.dataset.em, t: S.TS }).catch((er) => console.warn(er));
     }));
+  // Tên lặp lại cho kín vòng tròn dưới chân nhân vật
+  const tenVong = (n) => { const m = u.esc(n), k = Math.max(1, Math.floor(60 / (n.length + 3))); return Array(k).fill(m + " ✦ ").join(""); };
   function lobby() {
     const w = M.start && S.now() < M.start;
     const k = M.kind === "live" ? A.kc(M) : "", vp = cfg().pw === 2 && M.pace !== "gv" ? u.entries(A.PW) : [];
     wrap("lobby", `<div class="cho-t">${M.mode === "thi" || k ? `<img src="${k ? A.LGO(k) : "assets/arena/lg-thi.webp"}" alt="${k ? A.KC[k].ten : "Phòng Thi"}">` : ""}<p>${u.esc(M.title)}</p><span>${M.n} câu${M.cls ? ` · Lớp ${u.esc(M.cls)}` : ""}</span></div>
-      <div class="cho-n"><img class="cho-b" src="assets/arena/do-be.webp" alt=""><div class="nv3 big" id="nv3"></div></div>
+      <div class="cho-n"><img class="cho-b" src="assets/arena/do-be.webp" alt=""><div class="nv3 big" id="nv3"></div><div class="cho-v3" aria-hidden="true"><svg viewBox="-300 -300 600 600"><path id="vt" fill="none" d="M0 262A262 262 0 1 1 .1 262"/><text textLength="1630" lengthAdjust="spacing"><textPath href="#vt" textLength="1630">${tenVong(A.show(M, uid, P))}</textPath></text></svg></div></div>
       <div class="cho-g"><h1>${u.esc(A.show(M, uid, P))}</h1>${C.tm != null && cfg().team ? `<p class="ac-tm">${A.team(C.tm)}</p>` : ""}<p class="cho-w">${w ? `Bài mở lúc <b>${u.fmtDateTime(M.start)}</b>` : `Em đã vào phòng, chờ thầy cô bắt đầu <span class="ac-dots"><i></i><i></i><i></i></span>`}</p>
       ${!begun && cfg().guard ? `<button class="ac-btn" id="go">Sẵn sàng</button><p class="ac-sub">Bấm để mở toàn màn hình trước khi bắt đầu.</p>` : ""}
       <div class="cho-d"><button class="ac-btn ghost sm" data-td>${L360.icon("user")} Trang phục</button>${k ? `<button class="ac-btn ghost sm" id="luat">${L360.icon("info")} Luật chơi</button>` : ""}</div>
@@ -585,7 +633,7 @@
   // Vòng sửa câu sai: câu sửa đúng được nửa số điểm, cộng vào điểm vòng trước
   const lamLai = () => A.va(M) && tr > 1;
   const diemCau = (r, i) => (r.items[i] ? (lamLai() ? Math.round(r.items[i].pts / 2) : r.items[i].pts) : 0);
-  const tong = (r = tinh()) => (G0 || 0) + r.items.reduce((s, _, i) => s + diemCau(r, i), 0);
+  const tong = (r = tinh()) => (G0 || 0) + (GC.p || 0) + r.items.reduce((s, _, i) => s + diemCau(r, i), 0);
   let diemCu = null;
   // Thanh trên cùng: từng câu đúng sai, số câu, điểm tổng, đồng hồ
   const hd = (i, lim) => {
@@ -594,7 +642,7 @@
       ? `<div class="ac-seg" aria-hidden="true">${ord.map((x) => { const it = r && r.items[x]; return `<i class="${!ANS[x] ? "" : !it || it.r == null ? "da" : it.r === 1 ? "ok" : it.r > 0 ? "mid" : "no"}${x === i ? " cur" : ""}"></i>`; }).join("")}</div>`
       : `<div class="ac-prog"><span style="width:${u.pct(ord.filter((x) => ANS[x]).length, ord.length)}%"></span></div>`;
     const d = r ? tong(r) : 0;
-    return bar(`${seg}<b class="ac-cnt">${ord.indexOf(i) + 1}/${ord.length}</b>`, `${r ? `<span class="ac-diem" title="Điểm của em"><i aria-hidden="true">★</i><b id="diem" data-d="${d}" aria-label="${d} điểm">${(diemCu == null ? d : diemCu).toLocaleString("vi-VN")}</b></span>` : ""}${lim ? `<span class="ac-clk" id="clk"></span>` : ""}`);
+    return bar(`${r ? `<span class="ac-diem" title="Điểm của em"><i aria-hidden="true">★</i><b id="diem" data-d="${d}" aria-label="${d} điểm">${(diemCu == null ? d : diemCu).toLocaleString("vi-VN")}</b></span>` : ""}${seg}`, lim ? `<span class="ac-clk" id="clk"></span>` : "");
   };
   const chayDiem = () => {
     const e = u.$("#diem");
@@ -657,7 +705,9 @@
     const dai = tr0 ? Math.max(...q.opts.map((x) => A.plain(x).length)) : 0, kem = !!(A.plain(q.mat) || q.img || q.media);
     const cls = `q${coChu(A.plain(q.q).length, [60, 130, 260])} ${kem ? "kem" : ""}`;
     const tl = `t-${q.type} ${tr0 ? `o${coChu(dai, [16, 40, 90])} ${q.opts.length <= 5 && dai <= 90 ? "cot" : ""}` : ""}`;
-    wrap(`play ${o.cls || ""}`, `<div class="ac-tbar ${o.lim ? "" : "an"}"><span id="clkb"></span></div><article class="ac-qbox ${cls}">${A.head(q)}</article><section class="ac-tl ${tl}">${o.tl}</section><footer class="ac-dock ${o.dcls || ""}">${o.dock || ""}</footer>`, hd(i, o.lim));
+    const ord = M.pace === "gv" ? Array.from({ length: M.n }, (_, x) => x) : order(), nv = innerWidth >= 900 && M.mode === "toc" && !cfg().calm;
+    wrap(`play ${o.cls || ""}`, `<div class="ac-tbar ${o.lim ? "" : "an"}"><span id="clkb"></span></div><div class="sc-q"><span class="sc-cau">Câu <b class="ac-cnt">${ord.indexOf(i) + 1}/${ord.length}</b></span><article class="ac-qbox ${cls}">${A.head(q)}</article></div><section class="ac-tl ${tl}">${o.tl}</section><footer class="ac-dock ${o.dcls || ""}">${nv ? `<div class="sc-nv"><div class="nv3" id="nv3"></div></div>` : ""}${o.dock || ""}</footer>`, hd(i, o.lim));
+    if (nv) show3d(P.av, o.act, { zoom: 1.1, y: 0.4, turn: false });
     doc(q);
     chayDiem();
   };
@@ -684,6 +734,7 @@
     clearTimeout(fbT);
     if (fb) return feedback();
     const dang = ord.find((x) => chonLai(x));
+    if (dang == null && nav == null && gcDen(tiep(cur) == null)) return void choi();
     if (dang != null) nav = dang;
     if (nav == null || !ord.includes(nav)) {
       const n = tiep(cur);
@@ -755,7 +806,7 @@
   function feedback() {
     const i = fb.i, q = Q[i], gv = M.pace === "gv", x = daLam(i), r = x.r, v = cauV(i);
     const R = tinh(), n = (R.items[i] || {}).st || 0, d = diemCau(R, i);
-    if (!fb.snd && r === 1 && n >= 3 && !cfg().calm) CD.burst(n >= 5 ? 90 : 45);
+    if (!fb.snd && r === 1 && !cfg().calm) setTimeout(() => { const e = u.$(".sc-nv") || u.$(".ar-opt.ok"), b = e && e.getBoundingClientRect(); b && CD.no(b.left + b.width / 2, b.top + b.height * 0.2, n >= 5 ? 120 : n >= 3 ? 80 : 46); }, 60);
     if (!fb.snd) play(r === 1 ? "correct" : r === 0 ? "wrong" : "reveal");
     const nLeft = order().filter((k) => !xongCau(k)).length;
     const c = q.type === "tf" && K[i] ? [...K[i].k].filter((y, j) => y === v[j]).length : 0;
@@ -764,13 +815,15 @@
     if (PW[i] && r === 1 && /^(x2|lua)$/.test(PW[i])) t[2] = [A.pwSet(M)[PW[i]][0], t[2]].filter(Boolean).join(" · ");
     const qua = fb.moi ? A.pwSet(M)[fb.moi] : null;
     khung(i, {
-      cls: `fb ${t[0]}`, dcls: t[0], tl: x.h,
-      dock: `<div class="ac-fbn">${A.av(P.av, 66)}</div><div class="ac-kq" role="status"><b>${t[1]}${d ? ` <em>+${d.toLocaleString("vi-VN")}</em>` : ""}</b>${t[2] ? `<span>${t[2]}</span>` : ""}</div>${qua ? `<div class="ac-qua">${hinhVp(fb.moi)}<span>Vật phẩm mới<b>${qua[0]}</b></span></div>` : ""}${gv ? `<p class="ac-sub">Chờ thầy cô chuyển câu…</p>` : `${r != null && r < 1 || x.ex ? `<button class="ac-btn ghost" id="giu">Dừng lại xem</button>` : ""}<button class="ac-btn" id="next"><span>${nLeft ? "Câu tiếp" : "Xem kết quả"}</span></button>`}`
+      cls: `fb ${t[0]}`, dcls: t[0], tl: x.h, act: fb.snd ? "" : r === 1 ? "nhay" : r === 0 ? "buon" : "vay",
+      dock: `<div class="ac-kq" role="status"><b>${t[1]}${d ? ` <em>+${d.toLocaleString("vi-VN")}</em>` : ""}</b>${t[2] ? `<span>${t[2]}</span>` : ""}</div>${qua ? `<div class="ac-qua">${hinhVp(fb.moi)}<span>Vật phẩm mới<b>${qua[0]}</b></span></div>` : ""}${gv ? `<p class="ac-sub">Chờ thầy cô chuyển câu…</p>` : `${r != null && r < 1 || x.ex ? `<button class="ac-btn ghost" id="giu">Dừng lại xem</button>` : ""}<button class="ac-btn" id="next"><span>${nLeft ? "Câu tiếp" : "Xem kết quả"}</span></button>`}`
     });
+    // Điểm bật lên từ ô đã chọn rồi bay vào ô điểm ở góc trên
     if (!fb.snd && d && !cfg().calm) {
-      const o = u.$(".ar-opt.on") || u.$(".ac-tl"), e = u.html(`<span class="ac-bay" aria-hidden="true">+${d.toLocaleString("vi-VN")}</span>`);
-      o.append(e);
-      setTimeout(() => e.remove(), 1300);
+      const a = (u.$(".ar-opt.on") || u.$(".ac-tl")).getBoundingClientRect(), b = (u.$("#diem") || app).getBoundingClientRect(), x0 = a.left + a.width / 2, y0 = a.top + a.height / 2;
+      const e = u.html(`<span class="sc-diem" aria-hidden="true" style="left:${x0}px;top:${y0}px;--x:${b.left + b.width / 2 - x0}px;--y:${b.top + b.height / 2 - y0}px">+${d.toLocaleString("vi-VN")}</span>`);
+      document.body.append(e);
+      setTimeout(() => e.remove(), 1400);
     }
     fb.snd = 1;
     if (gv) return;
@@ -1046,7 +1099,10 @@
     const active = () => on && begun && P && !DONE && !over() && M.status === "run";
     const NAME = { tab: "chuyển tab hoặc thu nhỏ", blur: "rời cửa sổ làm bài", fs: "thoát toàn màn hình", size: "chia đôi hoặc thu nhỏ cửa sổ" };
     async function hit(k) {
-      if (!active() || away || Date.now() - last < 1500) return;
+      if (!active() || away) return;
+      const cho = 1500 - (Date.now() - last);
+      // Vừa quay lại đã rời ngay: đợi hết 1,5 giây rồi nhìn lại, vẫn chưa trở về thì mới tính
+      if (cho > 0) return void setTimeout(() => !away && !visible() && hit(k), cho + 60);
       last = Date.now();
       away = { k, t: Date.now(), id: null, n: cnt() + 1 };
       show();

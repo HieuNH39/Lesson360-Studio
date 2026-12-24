@@ -102,5 +102,6 @@
     for (let i = 0; i < n; i++) noise({ t: i * 0.06, dur: 0.05, vol: 0.08 + (i / n) * 0.12, hp: 400 });
     [880, 1318.5].forEach((f, i) => tone(f, { t: sec + i * 0.08, dur: 0.6, type: "sine", vol: 0.3 }));
   };
+  Object.assign(snd, { tone, noise });
   L360.sound = snd;
 })();

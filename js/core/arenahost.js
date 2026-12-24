@@ -80,6 +80,8 @@
     const m = D.meta, cf = cfg(), o = {}, n = Number(cf.team) || 0;
     if (n && !A.isOver(m)) u.entries(A.teamFill(rows, n)).forEach(([x, k]) => (o[`ctl/${x}/tm`] = k));
     if (!cf.paper) {
+      // Giữ thành tích chơi ở nhánh của giáo viên, vì nhánh có mặt bị xoá khi học sinh đóng trang
+      rows.forEach((r) => { const v = r.gs == null ? null : `${r.gs},${r.gp}`; if (v && r.ctl.d !== v) o[`ctl/${r.uid}/d`] = v; });
       if (m.pace !== "gv") rows.forEach((r) => r.ctl.v == null && (o[`ctl/${r.uid}/v`] = vNow));
       if (m.mode === "toc" && cf.lb) {
         const t = A.teams(rows, m), hang = !A.coop(m);
@@ -97,9 +99,10 @@
   }
   let lbSig = "", lbT = 0, lbH = 0;
   function pushLb(rows) {
-    if (D.meta.mode !== "toc" || !cfg().lb || A.coop(D.meta) || !rows.length) return;
+    if (D.meta.mode !== "toc" || (!cfg().lb && !rows.some((r) => r.gs != null)) || !rows.length) return;
+    const chung = A.coop(D.meta) || !cfg().lb; // không xếp hạng cá nhân, chỉ gửi thành tích chơi
     if (Date.now() - lbT < 1200) return void (clearTimeout(lbH), (lbH = setTimeout(() => D && H.work(H.rows()), 1300)));
-    const lb = rows.slice(0, 100).map((r, i) => ({ u: r.uid, n: r.show, a: r.p.av || "robot", s: r.game, c: r.ok, h: i + 1, k: r.streak, r: r.again }));
+    const lb = rows.slice(0, 100).map((r, i) => ({ u: r.uid, n: r.show, a: r.p.av || "robot", s: r.game, c: r.ok, h: chung ? 0 : i + 1, k: r.streak, r: r.again, g: r.gs == null ? null : r.gs, t: r.ctl.tm == null ? null : r.ctl.tm }));
     const s = JSON.stringify(lb);
     if (s === lbSig) return;
     lbSig = s;

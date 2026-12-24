@@ -89,6 +89,49 @@
     };
     raf = requestAnimationFrame(loop);
   }
+  // Pháo giấy nổ từ một điểm trên màn hình
+  CD.no = (px, py, n = 50, cs) => {
+    if (calm()) return;
+    const c = document.createElement("canvas"), d = Math.min(1.5, devicePixelRatio || 1);
+    c.className = "cd-bst";
+    c.style.cssText = "width:100%;height:100%";
+    document.body.append(c);
+    const x = c.getContext("2d"), W = innerWidth, H = innerHeight, cl = cs || ["#FFD84A", "#FF7A2E", "#4C97FF", "#33DDB9", "#FF82B4", "#B47BFF", "#FFFFFF"];
+    c.width = W * d;
+    c.height = H * d;
+    x.scale(d, d);
+    const P = Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.9, v = H * (0.55 + Math.random() * 0.95); return { x: px, y: py, vx: Math.cos(a) * v * 0.8 + W * 0.06, vy: Math.sin(a) * v, a: Math.random() * 6, w: 4 + Math.random() * 9, c: cl[i % cl.length], r: 6 + Math.random() * 8, k: i % 4 }; });
+    const t0 = performance.now();
+    let l = t0;
+    const f = (t) => {
+      const q = Math.min(0.04, (t - l) / 1000), s = (t - t0) / 1000;
+      l = t;
+      x.clearRect(0, 0, W, H);
+      x.globalAlpha = Math.max(0, Math.min(1, (2.2 - s) * 2));
+      P.forEach((p) => {
+        p.vy += H * 1.5 * q;
+        const k = Math.pow(0.22, q);
+        p.vx *= k;
+        if (p.vy > H * 0.34) p.vy = H * 0.34;
+        p.x += (p.vx + Math.sin(s * 5 + p.a) * 26) * q;
+        p.y += p.vy * q;
+        p.a += p.w * q;
+        x.save();
+        x.translate(p.x, p.y);
+        x.rotate(p.a);
+        x.scale(1, Math.cos(p.a * 1.7));
+        x.fillStyle = p.c;
+        x.beginPath();
+        if (p.k === 0) x.arc(0, 0, p.r * 0.5, 0, 6.3);
+        else if (p.k === 1) for (let i = 0; i < 10; i++) { const b = (i * Math.PI) / 5, g = i % 2 ? p.r * 0.34 : p.r * 0.8; x.lineTo(Math.cos(b) * g, Math.sin(b) * g); }
+        else x.roundRect ? x.roundRect(-p.r / 2, -p.r * 0.32, p.r, p.r * 0.64, 2) : x.rect(-p.r / 2, -p.r * 0.32, p.r, p.r * 0.64);
+        x.fill();
+        x.restore();
+      });
+      s < 2.2 ? requestAnimationFrame(f) : c.remove();
+    };
+    requestAnimationFrame(f);
+  };
   // Pháo giấy mừng (đúng, về đích)
   CD.burst = (n = 60, cs) => {
     if (calm()) return;
