@@ -130,7 +130,7 @@
       q("#tdT").insertAdjacentHTML("afterbegin", `<button data-t="-1" class="${tab < 0 ? "on" : ""}">🏅 Huy hiệu</button>`);
       u.$$("[data-t]", el).forEach((b) => (b.onclick = () => ((tab = Number(b.dataset.t)), draw())));
       if (tab < 0) {
-        const A = L360.Arena, g = q("#tdG"), show = (n) => (g.innerHTML = `${TD.member() ? "" : `<p class="td-n td-w">Đăng nhập Google để giữ huy hiệu.</p>`}${Object.keys(A.BD).map((b) => `<div class="td-bd ${n[b] ? "" : "off"}">${A.badge(b, 76, !n[b])}<b>${A.BD[b].ten}${n[b] > 1 ? ` ×${n[b]}` : ""}</b><small>${A.BD[b].mo}</small></div>`).join("")}`);
+        const A = L360.Arena, g = q("#tdG"), show = (n) => (g.innerHTML = `${TD.member() ? "" : `<p class="td-n td-w">Đăng nhập Google để giữ huy hiệu.</p>`}${Object.keys(A.BD).map((b) => `<div class="td-bd ${n[b] ? "" : "off"}" style="--bd:${A.BD[b].mau}">${A.badge(b, 84, !n[b])}<b>${A.BD[b].ten}${n[b] > 1 ? ` ×${n[b]}` : ""}</b><small>${A.BD[b].mo}</small><u>${n[b] ? "Đã đạt" : "Chưa đạt"}</u></div>`).join("")}`);
         show({});
         if (TD.member()) TD.badges().then((n) => tab < 0 && show(n));
         return;

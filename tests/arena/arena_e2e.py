@@ -65,6 +65,7 @@ async def main():
                 for n in range(6):
                     await g.wait_for_selector('.play:not(.fb)',timeout=60000)
                     if i==0 and n==0: await sh(g,'08hsq')
+                    so=await g.inner_text('.ac-cnt')
                     # lấy câu đang hiện theo nội dung
                     if await g.locator('.ar-opt').count():
                         await g.locator('.ar-opt').nth((i+n)%4).click()
@@ -72,10 +73,11 @@ async def main():
                         for r in range(4): await g.locator('.ar-tf-r').nth(r).locator('button').nth((i+r)%2).click()
                         if i==0: await sh(g,'09hstf')
                         await g.click('#send')
-                    await g.wait_for_selector('.fb',timeout=60000)
+                    # máy chậm có thể đã tự sang câu sau trước khi kịp nhìn thấy khung kết quả
+                    await g.wait_for_function("n=>document.querySelector('.fb,.res')||document.querySelector('.ac-cnt').textContent!==n",arg=so,timeout=60000)
                     if i in(0,1) and n==i: await sh(g,f'10fb{i}')
                     if n==2 and i==0: await sh(pj,'11race')
-                    await g.click('#next')
+                    await g.evaluate("()=>{const b=document.querySelector('#next');b&&b.click()}")
                 await g.wait_for_selector('.res',timeout=120000)
             except Exception as e: er.append((f'chơi{i}',str(e)[:200]))
         t0=time.time();await asyncio.gather(*[play(i,g) for i,g in enumerate(S)]);print('30 HS chơi xong sau',round(time.time()-t0),'s')
@@ -114,7 +116,7 @@ async def main():
                 else:
                     for r in range(4): await g.locator('.ar-tf-r').nth(r).locator('button').nth(r%2).click()
                     await g.click('#send')
-            await g1.wait_for_selector('.msg');await t.wait_for_timeout(500)
+            await g1.wait_for_selector('.msg,.play.xem');await t.wait_for_timeout(500)
             if q==0: await sh(t,'19gvct')
             await t.click('#buoc');await g1.wait_for_selector('.fb',timeout=10000);await g2.wait_for_selector('.fb',timeout=10000)
             if q==0: await t.wait_for_timeout(500);await sh(pj,'20gvrev')
@@ -153,7 +155,7 @@ async def main():
                 else:
                     for r in range(4): await g.locator('.ar-tf-r').nth(r).locator('button').first.click()
                     await g.click('#send')
-                await g.click('#next')
+                await g.evaluate("()=>{const b=document.querySelector('#next');b&&b.click()}")
             await g.wait_for_selector('.res');print('lượt',L,'nút làm lại:',await g.locator('#again').count())
             if L==1: await g.click('#again');await g.wait_for_selector('.ready')
         print('LỖI:',er)

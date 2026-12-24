@@ -96,7 +96,7 @@
     if (k === "tranh") l.push("Mỗi câu đúng góp phần lật một mảnh ghép.", "Đoán xem bức tranh nói về điều gì?");
     if (k === "dua") l.push(c.team ? "Điểm của cả đội đẩy thuyền rồng đi xa." : c.tg === "khong" ? "Trả lời đúng để tiến về đích." : "Đúng và nhanh thì chạy xa hơn.");
     if (A.va(m)) l.push("Làm xong được sửa câu sai để thêm điểm.");
-    if (c.pw && m.pace !== "gv" && !c.paper) l.push("Cứ 3 câu trả lời, em nhận một vật phẩm.");
+    if (c.pw && m.pace !== "gv" && !c.paper) l.push(c.pw === 2 ? `Cứ đúng ${A.PWN} câu, em nhận một vật phẩm.` : "Cứ 3 câu trả lời, em nhận một vật phẩm.");
     return l;
   };
   function lobby(m, rows) {

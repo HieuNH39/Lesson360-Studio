@@ -26,7 +26,6 @@
   A.coop = (m) => ["trum", "dinh", "tranh"].includes(A.kc(m));
   A.TRUM = { vutru: "Quái Ba Mắt", tet: "Lân Quậy", noel: "Người Tuyết Khổng Lồ", fpt: "Siêu Bọ Bug", kinhbac: "Chằn Tinh", trungthu: "Quái Bánh Nướng", bien: "Bạch Tuộc Mực", rung: "Nấm Khổng Lồ", aicap: "Xác Ướp", neon: "Rô-bốt Nhiễu Sóng" };
   A.KHO = { de: 0.45, vua: 0.6, kho: 0.75 };
-  A.SHAPES = ["▲", "◆", "●", "■", "★", "⬢"];
 
   /* ---------- Làm sạch nội dung ---------- */
   // Chỉ giữ b, i, u, br – không thuộc tính, không thẻ lạ.
@@ -133,11 +132,40 @@
     if (q.type === "dien") Object.assign(o, { key: "", nodau: /^~/.test(k) ? 1 : 0, opts: String(k).replace(/^~/, "").split("|").map(u.esc) });
     if (q.type === "sapxep") Object.assign(o, { key: "", opts: ks.map((i) => o.opts[i] || "") });
     if (q.type === "ghep") Object.assign(o, { key: "", rs: ks.map((i) => o.rs[i] || "") });
+    delete o.h;
     return o;
   };
-  /* ---------- Vật phẩm trong trận: cứ trả lời 3 câu được 1 món, món nào do mã phiên quyết định nên hai máy tính ra như nhau ---------- */
-  A.PW = { x2: ["Nhân đôi", "Câu này được gấp đôi điểm", "✖2"], bang: ["Đóng băng", "Trọn điểm tốc độ, không lo đồng hồ", "❄"], khien: ["Khiên", "Trả lời sai không mất chuỗi", "🛡"], lua: ["Bứt phá", "Trả lời đúng thêm 300 điểm", "🔥"] };
-  A.pwGrant = (code, uid, tr, done) => Array.from({ length: Math.floor(done / 3) }, (_, n) => Object.keys(A.PW)[u.hash(`${code}|${uid}|${tr}|${n}`) % 4]);
+  /* ---------- Vật phẩm trong trận ----------
+     Cứ đúng 2 câu được 1 món; món nào do mã phiên quyết định nên máy học sinh và máy giáo viên tính ra như nhau.
+     cfg.pw === 2: luật này. cfg.pw === true: phiên cũ (3 câu trả lời được 1 món, bộ vật phẩm PW1), giữ để điểm các phiên đã chơi không đổi. */
+  A.PW = {
+    x2: ["Nhân đôi", "Gấp đôi điểm câu này", "×2"],
+    bang: ["50:50", "Bỏ bớt phương án sai", "½"],
+    khien: ["Sai được chọn lại", "Chọn sai một lần không sao", "↻"],
+    lua: ["Cộng 300 điểm", "Đúng câu này được thêm 300 điểm", "+"]
+  };
+  A.PW1 = { x2: ["Nhân đôi", "Câu này được gấp đôi điểm", "×2"], bang: ["Đóng băng", "Trọn điểm tốc độ, không lo đồng hồ", "❄"], khien: ["Khiên", "Trả lời sai không mất chuỗi", "🛡"], lua: ["Bứt phá", "Trả lời đúng thêm 300 điểm", "+"] };
+  A.pwSet = (m) => ((m.cfg || {}).pw === 2 ? A.PW : A.PW1);
+  A.PWN = 2; // số câu đúng để được một món
+  A.L2 = 500; // lần chọn thứ hai của câu i nằm ở ô 500 + i
+  const pw1 = (code, uid, tr, done) => Array.from({ length: Math.floor(done / 3) }, (_, n) => ["x2", "bang", "khien", "lua"][u.hash(`${code}|${uid}|${tr}|${n}`) % 4]);
+  // Bốn món đầu là bốn loại khác nhau rồi mới lặp lại; bộ câu không có câu dùng được 50:50 thì không phát món đó
+  A.pwGrant = (code, uid, tr, n, m, co) => {
+    if ((m.cfg || {}).pw !== 2) return pw1(code, uid, tr, n);
+    const ks = co ? ["x2", "bang", "khien", "lua"] : ["x2", "khien", "lua"];
+    return Array.from({ length: Math.floor(n / A.PWN) }, (_, i) => u.shuffle(ks, `${code}|${uid}|${tr}|${Math.floor(i / ks.length)}`)[i % ks.length]);
+  };
+  // 50:50: phương án cần bỏ được khoá lại; chìa nằm chung với đáp án nên em chưa trả lời câu nào thì không đọc được gì
+  const pad = (x, i) => u.hash(`${x}|${i}`) & 63;
+  A.goi5 = (q, k, x, i) => {
+    if (q.type !== "mcq" || q.opts.length < 3 || q.opts.length > 6) return null;
+    const sai = u.shuffle(q.opts.map((_, j) => j).filter((j) => String(j) !== String(k)), Math.random() * 1e9).slice(0, Math.floor(q.opts.length / 2));
+    return sai.reduce((s, j) => s | (1 << j), 0) ^ pad(x, i);
+  };
+  A.mo5 = (q, x, i) => {
+    const b = q.h ^ pad(x, i);
+    return q.opts.map((_, j) => j).filter((j) => b & (1 << j));
+  };
   A.pwLeft = (grant, used) => {
     const l = grant.slice();
     used.forEach((x) => { const i = l.indexOf(x); i >= 0 && l.splice(i, 1); });
@@ -277,26 +305,26 @@
   };
   // Mỗi huy hiệu: tên, màu, hình, cách đạt; f = điều kiện tính ở máy giáo viên khi thưởng xu; t = điều kiện theo tài khoản (đã được máy chủ xác nhận)
   A.BD = {
-    td: { ten: "Điểm tuyệt đối", mau: "#F59E0B", g: "sao", mo: "Đúng mọi câu trong một phiên từ 5 câu", f: (r, k, m) => m.n >= 5 && r.ok === m.n },
-    c5: { ten: "Chuỗi 5", mau: "#F97316", g: "lua", mo: "Đúng 5 câu liên tiếp", f: (r) => r.best >= 5 && r.best < 10 },
-    c10: { ten: "Chuỗi 10", mau: "#DC2626", g: "lua", mo: "Đúng 10 câu liên tiếp", f: (r) => r.best >= 10 },
-    nh: { ten: "Tia chớp", mau: "#0EA5E9", g: "chop", mo: "Đúng 5 câu, mỗi câu dùng chưa tới 1/3 thời gian", f: (r, k, m, d) => r.items.filter((x) => x.r === 1 && x.ms && A.limitOf(u.get(d, `q/${x.i}`) || {}, m.cfg) * 1000 > x.ms * 3).length >= 5 },
-    qq: { ten: "Quán quân", mau: "#EAB308", g: "cup", mo: "Hạng nhất trong phiên từ 5 bạn", f: (r, k, m, d, n) => m.kind !== "home" && k === 0 && n >= 5 && r.game > 0 },
-    bd: { ten: "Bục danh dự", mau: "#A16207", g: "buc", mo: "Hạng nhì hoặc ba trong phiên từ 8 bạn", f: (r, k, m, d, n) => m.kind !== "home" && (k === 1 || k === 2) && n >= 8 && r.game > 0 },
-    vm: { ten: "Vượt chính mình", mau: "#10B981", g: "len", mo: "Làm lại và đạt điểm cao hơn lượt đầu", f: (r) => r.runs.length > 1 && r.runs.slice(1).some((x) => x.fin && x.d10 > r.runs[0].d10) },
-    dd: { ten: "Đồng đội", mau: "#8B5CF6", g: "doi", mo: "Đội của em về nhất", f: (r, k, m, d, n, t) => !!t[0] && t.length > 1 && t[0].s > (t[1] || {}).s && t[0].i === r.ctl.tm },
-    ns: { ten: "Nộp sớm", mau: "#14B8A6", g: "gio", mo: "Nộp bài về nhà trước hạn ít nhất 1 ngày", f: (r, k, m) => m.kind === "home" && m.end && r.runs[0].fin && m.end - r.runs[0].fin >= 864e5 },
-    p1: { ten: "Khởi hành", mau: "#3B82F6", g: "ten", mo: "Nhận xu từ phiên đầu tiên", t: (x) => x.phien >= 1 },
-    p10: { ten: "Bền bỉ", mau: "#6366F1", g: "ten", mo: "Nhận xu từ 10 phiên", t: (x) => x.phien >= 10 },
-    p50: { ten: "Kỳ cựu", mau: "#9333EA", g: "ten", mo: "Nhận xu từ 50 phiên", t: (x) => x.phien >= 50 },
-    d5: { ten: "Biết chọn đồ", mau: "#EC4899", g: "ao", mo: "Có 5 món trong tủ đồ", t: (x) => x.do >= 5 },
-    d20: { ten: "Nhà sưu tầm", mau: "#BE185D", g: "ao", mo: "Có 20 món trong tủ đồ", t: (x) => x.do >= 20 }
+    td: { ten: "Điểm tuyệt đối", mau: "#F59E0B", m2: "#FDE047", g: "sao", mo: "Đúng mọi câu trong một phiên từ 5 câu", f: (r, k, m) => m.n >= 5 && r.ok === m.n },
+    c5: { ten: "Chuỗi 5", mau: "#F97316", m2: "#FDBA74", g: "lua", mo: "Đúng 5 câu liên tiếp", f: (r) => r.best >= 5 && r.best < 10 },
+    c10: { ten: "Chuỗi 10", mau: "#DC2626", m2: "#FB7185", g: "lua", mo: "Đúng 10 câu liên tiếp", f: (r) => r.best >= 10 },
+    nh: { ten: "Tia chớp", mau: "#0EA5E9", m2: "#67E8F9", g: "chop", mo: "Đúng 5 câu, mỗi câu dùng chưa tới 1/3 thời gian", f: (r, k, m, d) => r.items.filter((x) => x.r === 1 && x.ms && A.limitOf(u.get(d, `q/${x.i}`) || {}, m.cfg) * 1000 > x.ms * 3).length >= 5 },
+    qq: { ten: "Quán quân", mau: "#EAB308", m2: "#FEF08A", g: "cup", mo: "Hạng nhất trong phiên từ 5 bạn", f: (r, k, m, d, n) => m.kind !== "home" && k === 0 && n >= 5 && r.game > 0 },
+    bd: { ten: "Bục danh dự", mau: "#A16207", m2: "#FCD9A0", g: "buc", mo: "Hạng nhì hoặc ba trong phiên từ 8 bạn", f: (r, k, m, d, n) => m.kind !== "home" && (k === 1 || k === 2) && n >= 8 && r.game > 0 },
+    vm: { ten: "Vượt chính mình", mau: "#10B981", m2: "#86EFAC", g: "len", mo: "Làm lại và đạt điểm cao hơn lượt đầu", f: (r) => r.runs.length > 1 && r.runs.slice(1).some((x) => x.fin && x.d10 > r.runs[0].d10) },
+    dd: { ten: "Đồng đội", mau: "#8B5CF6", m2: "#C4B5FD", g: "doi", mo: "Đội của em về nhất", f: (r, k, m, d, n, t) => !!t[0] && t.length > 1 && t[0].s > (t[1] || {}).s && t[0].i === r.ctl.tm },
+    ns: { ten: "Nộp sớm", mau: "#14B8A6", m2: "#99F6E4", g: "gio", mo: "Nộp bài về nhà trước hạn ít nhất 1 ngày", f: (r, k, m) => m.kind === "home" && m.end && r.runs[0].fin && m.end - r.runs[0].fin >= 864e5 },
+    p1: { ten: "Khởi hành", mau: "#3B82F6", m2: "#93C5FD", g: "ten", mo: "Nhận xu từ phiên đầu tiên", t: (x) => x.phien >= 1 },
+    p10: { ten: "Bền bỉ", mau: "#6366F1", m2: "#A5B4FC", g: "ten", mo: "Nhận xu từ 10 phiên", t: (x) => x.phien >= 10 },
+    p50: { ten: "Kỳ cựu", mau: "#9333EA", m2: "#E9A8FF", g: "ten", mo: "Nhận xu từ 50 phiên", t: (x) => x.phien >= 50 },
+    d5: { ten: "Biết chọn đồ", mau: "#EC4899", m2: "#FBCFE8", g: "ao", mo: "Có 5 món trong tủ đồ", t: (x) => x.do >= 5 },
+    d20: { ten: "Nhà sưu tầm", mau: "#BE185D", m2: "#FDA4AF", g: "ao", mo: "Có 20 món trong tủ đồ", t: (x) => x.do >= 20 }
   };
   A.badge = (id, size = 64, off) => {
     const b = A.BD[id];
     if (!b) return "";
-    const c = off ? "#64748B" : b.mau, pet = Array.from({ length: 12 }, (_, i) => `<circle cx="${(Math.cos((i * Math.PI) / 6) * 23).toFixed(1)}" cy="${(Math.sin((i * Math.PI) / 6) * 23).toFixed(1)}" r="6.500"/>`).join("");
-    return `<svg class="ar-bd ${off ? "off" : ""}" width="${size}" height="${size}" viewBox="-32 -32 64 68" role="img" aria-label="${b.ten}"><path d="M-14 14-20 34l8-3 5 5 5-18zM14 14l6 20-8-3-5 5-5-18z" fill="${c}" opacity=".75"/><g fill="${c}">${pet}<circle r="24"/></g><circle r="20.500" fill="#fff" opacity=".22"/><circle r="18" fill="${c}"/><path d="${G[b.g]}" fill="#fff" transform="scale(.86)" fill-rule="evenodd"/></svg>`;
+    const g = `bd${id}${off ? "o" : ""}`, m2 = b.m2 || "#fff", pet = Array.from({ length: 12 }, (_, i) => `<circle cx="${(Math.cos((i * Math.PI) / 6) * 23).toFixed(1)}" cy="${(Math.sin((i * Math.PI) / 6) * 23).toFixed(1)}" r="6.500"/>`).join("");
+    return `<svg class="ar-bd ${off ? "off" : ""}" width="${size}" height="${size}" viewBox="-32 -32 64 68" role="img" aria-label="${b.ten}${off ? " (chưa đạt)" : ""}"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m2}"/><stop offset="1" stop-color="${b.mau}"/></linearGradient></defs><path d="M-14 14-20 34l8-3 5 5 5-18z" fill="${b.mau}"/><path d="M14 14l6 20-8-3-5 5-5-18z" fill="${m2}"/><g fill="url(#${g})">${pet}<circle r="24"/></g><circle r="20.500" fill="#fff" opacity=".55"/><circle r="18" fill="${b.mau}"/><path d="M-16.500-7A18 18 0 0 1 16.500-7 26 26 0 0 0-16.500-7z" fill="#fff" opacity=".3"/><path d="${G[b.g]}" fill="#fff" transform="scale(.86)" fill-rule="evenodd"/>${off ? `<g transform="translate(20 -18)"><circle r="10.500" fill="#0B1020" stroke="#fff" stroke-width="1.600"/><path d="M-4.500-.5h9v6.500h-9zM-2.700-.5v-2a2.700 2.700 0 0 1 5.400 0v2" fill="none" stroke="#fff" stroke-width="1.700" stroke-linejoin="round"/></g>` : ""}</svg>`;
   };
   A.badgesOf = (d, rows) => {
     const t = A.teams(rows, d.meta), o = {};
@@ -344,7 +372,7 @@
     u.vals(pz).forEach((x) => (d -= Math.max(0, Math.min(b, x.b || b) - Math.max(a, x.a))));
     return Math.max(0, d);
   };
-  // Tính kết quả một lượt làm. D = toàn bộ dữ liệu phiên (máy giáo viên).
+  // Tính kết quả một lượt làm. D = dữ liệu phiên: máy giáo viên có đủ cả phòng, máy học sinh chỉ có phần của em.
   A.run = (D, uid, tr) => {
     const m = D.meta, cfg = m.cfg || {};
     const an = u.get(D, `ans/${uid}/${tr}`) || {};
@@ -352,43 +380,51 @@
     const gr = u.get(D, `gr/${uid}/${tr}`) || {};
     const out = { uid, tr, items: [], ok: 0, wrong: 0, done: 0, wait: 0, game: 0, streak: 0, best: 0, sum: 0, max: 0, ms: 0, fin: u.get(D, `done/${uid}/${tr}`) || 0, last: 0 };
     const seq = [];
+    let co = false;
+    const cham = (it, q, k, a) => {
+      const t0 = m.pace === "gv" ? u.get(D, `state/at/${it.i}`) || a.t : st[it.i] || a.t;
+      it.v = a.v;
+      it.t = a.t;
+      it.ms = openMs(t0, a.t, u.get(D, "state/pz"));
+      it.r = q.type === "essay" ? (gr[it.i] != null ? Number(gr[it.i]) : a.v.trim() ? null : 0) : A.ratio(q.type, k.k, a.v, cfg.tf);
+      it.lim = A.limitOf(q, cfg) * (Number(u.get(D, `ctl/${uid}/x`)) || 1);
+      const extra = Number(u.get(D, `state/more/${it.i}`)) || 0;
+      if (cfg.lockQ && it.lim && m.mode === "toc" && it.ms > (it.lim + extra) * 1000 + 4000) it.r = 0;
+    };
     for (let i = 0; i < m.n; i++) {
       const q = u.get(D, `q/${i}`) || {}, k = u.get(D, `key/${i}`) || {};
       const a = an[i];
-      const pt = Number(q.pt) || 1;
-      const it = { i, type: q.type, v: a ? a.v : null, t: a ? a.t : 0, ms: 0, r: null, pts: 0 };
-      if (a) {
-        const t0 = m.pace === "gv" ? u.get(D, `state/at/${i}`) || a.t : st[i] || a.t;
-        it.ms = openMs(t0, a.t, u.get(D, "state/pz"));
-        it.r = q.type === "essay" ? (gr[i] != null ? Number(gr[i]) : a.v.trim() ? null : 0) : A.ratio(q.type, k.k, a.v, cfg.tf);
-        const lim = A.limitOf(q, cfg) * (Number(u.get(D, `ctl/${uid}/x`)) || 1);
-        const extra = Number(u.get(D, `state/more/${i}`)) || 0;
-        if (cfg.lockQ && lim && m.mode === "toc" && it.ms > (lim + extra) * 1000 + 4000) it.r = 0;
-        out.done++;
-        out.ms += it.ms;
-        out.last = Math.max(out.last, a.t);
-        if (it.r == null) out.wait++;
-        else if (it.r === 1) out.ok++;
-        else out.wrong++;
-        seq.push([it, lim, pt]);
-      }
-      out.max += pt;
-      out.sum += (it.r || 0) * pt;
+      if (q.h != null) co = true;
+      const it = { i, type: q.type, v: null, t: 0, ms: 0, r: null, pts: 0, pt: Number(q.pt) || 1 };
+      if (a) (cham(it, q, k, a), seq.push([it, q, k]));
       out.items.push(it);
     }
-    const pw = cfg.pw && m.mode === "toc" ? u.get(D, `pw/${uid}/${tr}`) || {} : {}, usedPw = [];
-    seq.sort((x, y) => x[0].t - y[0].t).forEach(([it, lim, pt], idx) => {
+    const pw = cfg.pw && m.mode === "toc" ? u.get(D, `pw/${uid}/${tr}`) || {} : {}, used = [];
+    let dung = 0;
+    seq.sort((x, y) => x[0].t - y[0].t).forEach(([it, q, k], idx) => {
       let p = pw[it.i];
-      if (p && !A.pwLeft(A.pwGrant(D.code || "", uid, tr, idx), usedPw).includes(p)) p = "";
-      if (p) (usedPw.push(p), (it.pw = p));
-      out.streak = it.r === 1 ? out.streak + 1 : it.type === "essay" || p === "khien" ? out.streak : 0;
+      if (p && !A.pwLeft(A.pwGrant(D.code || "", uid, tr, cfg.pw === 2 ? dung : idx, m, co), used).includes(p)) p = "";
+      if (p) (used.push(p), (it.pw = p));
+      const lai = cfg.pw === 2 && p === "khien" && it.r != null && it.r < 1 ? an[A.L2 + it.i] : null;
+      if (lai) ((it.v0 = it.v), cham(it, q, k, lai));
+      if (it.r === 1 && it.type !== "essay") dung++;
+      out.streak = it.r === 1 ? out.streak + 1 : it.type === "essay" || (p === "khien" && cfg.pw !== 2) ? out.streak : 0;
       out.best = Math.max(out.best, out.streak);
       it.st = out.streak;
-      it.pts = A.gamePts(it.r, p === "bang" ? 0 : it.ms, lim, pt, out.streak);
+      it.pts = A.gamePts(it.r, p === "bang" && cfg.pw !== 2 ? 0 : it.ms, it.lim, it.pt, out.streak);
       if (p === "x2") it.pts *= 2;
       if (p === "lua" && it.r === 1) it.pts += 300;
       out.game += it.pts;
+      out.done++;
+      out.ms += it.ms;
+      out.last = Math.max(out.last, it.t);
+      if (it.r == null) out.wait++;
+      else if (it.r === 1) out.ok++;
+      else out.wrong++;
     });
+    out.dung = dung;
+    out.used = used;
+    out.items.forEach((it) => ((out.max += it.pt), (out.sum += (it.r || 0) * it.pt)));
     out.d10 = out.max ? Math.round((out.sum / out.max) * 100) / 10 : 0;
     const graded = out.done - out.wait;
     out.acc = graded ? Math.round((out.items.reduce((s, x) => s + (x.r || 0), 0) / graded) * 100) : 0;
@@ -549,7 +585,7 @@
       .map((i, pos) => {
         const on = sel.includes(i);
         const pc = o.cnt ? u.pct(o.cnt[i] || 0, o.total || 0) : null;
-        return `<button type="button" class="ar-opt c${pos} ${on ? "on" : ""} ${shown ? (ks.includes(i) ? "ok" : on ? "no" : "dim") : ""}" data-o="${i}" ${o.off ? "disabled" : ""} aria-pressed="${on}"><span class="sh">${A.SHAPES[pos]}<b>${u.letter(pos)}</b></span><span class="tx">${A.clean(q.opts[i])}</span>${pc != null ? `<span class="pc" style="--p:${pc}%">${o.cnt[i] || 0}</span>` : ""}</button>`;
+        return `<button type="button" class="ar-opt c${pos} ${(o.bo || []).includes(i) ? "bo" : ""} ${o.sai === i ? "sai" : ""} ${on ? "on" : ""} ${shown ? (ks.includes(i) ? "ok" : on ? "no" : "dim") : ""}" data-o="${i}" ${o.off || (o.bo || []).includes(i) || o.sai === i ? "disabled" : ""} aria-pressed="${on}"><span class="sh"><b>${u.letter(pos)}</b></span><span class="tx">${A.clean(q.opts[i])}</span>${pc != null ? `<span class="pc" style="--p:${pc}%">${o.cnt[i] || 0}</span>` : ""}</button>`;
       })
       .join("")}</div>`;
   };
@@ -580,12 +616,17 @@
     const code = await A.newCode();
     const list = qs.map(A.norm);
     const meta = Object.assign({ uid, title: set.title || "Bộ câu hỏi", n: list.length, at: S().TS }, o);
-    const pub = {}, key = {};
+    const pub = {}, key = {}, kh = (o.cfg || {}).pw === 2 ? u.uid(12) : "";
     list.forEach((q, i) => {
       const x = A.toPub(q);
       pub[i] = x.pub;
       key[i] = { k: x.k, e: A.clean(q.exp), g: A.clean(q.guide || ""), lv: q.lv || "", tag: q.tag || "" };
       if (q.exps.length) key[i].es = q.exps.map(A.clean);
+      if (kh) {
+        key[i].x = kh;
+        const h = A.goi5(x.pub, x.k, kh, i);
+        if (h != null) pub[i].h = h;
+      }
     });
     await S().set(A.p(code, "meta"), meta);
     await S().update(A.p(code), { q: pub, key });

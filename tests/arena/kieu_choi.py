@@ -69,11 +69,11 @@ async def main():
             i=await tl(a,ma,q not in(1,3));
             if q in(1,3): wrong.append(i)
             await a.wait_for_selector('.fb');
-            if q==1: print('phản hồi câu sai vòng 1:',(await a.locator('.ac-fb').inner_text()).replace('\n',' | '),'| lộ đáp án:',await a.locator('.ar-opt.ok').count());await sh(a,'hs_sai')
-            await a.click('#next')
+            if q==1: print('phản hồi câu sai vòng 1:',(await a.locator('.ac-kq').inner_text()).replace('\n',' | '),'| lộ đáp án:',await a.locator('.ar-opt.ok').count());await sh(a,'hs_sai')
+            await a.evaluate("()=>{const b=document.querySelector('#next');b&&b.click()}")
         await a.wait_for_selector('.ac-vong');print('sau vòng 1:',(await a.locator('.ac-vong').inner_text()).replace('\n',' | '));await a.wait_for_timeout(900);await sh(a,'hs_vong');await sh(pj,'dinh1')
         await a.click('#again');got=[]
-        for q in range(2): got.append(await tl(a,ma,True));await a.wait_for_selector('.fb');await a.click('#next')
+        for q in range(2): got.append(await tl(a,ma,True));await a.wait_for_selector('.fb');await a.evaluate("()=>{const b=document.querySelector('#next');b&&b.click()}")
         await a.wait_for_function("/nắm vững/.test(document.body.innerText)",timeout=15000);print('vòng 2 chỉ gồm câu sai:',sorted(got)==sorted(wrong))
         r=await t.evaluate("async m=>{const d=await L360.store.get('arena/s/'+m);d.code=m;const r=L360.Arena.board(d).find(x=>x.name==='Minh Anh');return [r.ok,r.fix,r.first.ok,r.first.d10,r.d10,r.game,r.done]}",ma);print('máy thầy cô tính (đúng, sửa đúng, đúng lần đầu, điểm đầu, điểm sau, điểm trò chơi, đã làm):',r)
         await pj.wait_for_timeout(6000);await sh(pj,'dinh2');await sh(t,'dinh_gv');dung[ma]=1;await pj.keyboard.press('g');await a.wait_for_timeout(1000);await pj.wait_for_timeout(3500);await sh(pj,'goi')
@@ -87,7 +87,7 @@ async def main():
         for q in range(3):
             if q==0: await a.wait_for_selector('.play:not(.fb) #clk');print('thời gian riêng ×2 (cả lớp 20 giây), đồng hồ máy em:',await a.evaluate("document.querySelector('#clk').textContent"))
             await tl(a,ma,True,300)
-            if q==0: await a.wait_for_selector('.msg');await sh(pj,'trum_hoi')
+            if q==0: await a.wait_for_selector('.msg,.play.xem');await sh(pj,'trum_hoi')
         end=time.time()+90
         while time.time()<end:
             c=await pj.evaluate("document.querySelector('.pj').className.trim()+'|'+(document.querySelector('.pjh .chip.dam')||{}).innerText")

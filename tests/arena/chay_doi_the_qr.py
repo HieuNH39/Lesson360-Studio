@@ -71,7 +71,7 @@ async def main():
                 want=int(KEY[qi]['k']) if (k==0 or n<6-k) else (int(KEY[qi]['k'])+1)%4
                 await g.click(f'.ar-opt[data-o="{want}"]');await g.wait_for_selector('.fb',timeout=20000)
                 if k==5 and n==2: await pj.wait_for_timeout(500);await sh(pj,'g5race')
-                await g.click('#next')
+                await g.evaluate("()=>{const b=document.querySelector('#next');b&&b.click()}")
             await g.wait_for_selector('.res',timeout=20000)
         await asyncio.gather(*[play(k,g) for k,g in enumerate(S)])
         await S[0].wait_for_function("document.querySelectorAll('.ac-stats b').length>0",timeout=15000);await sh(S[0],'g6res')

@@ -110,9 +110,9 @@ async def main():
             for n in range(len(Q)):
                 await g_.wait_for_selector('.play:not(.fb)');await sh(g_,f'{tag}q{n}');pp=await g_.locator('[data-pw]').count();
                 if pp: await g_.locator('[data-pw]').first.click();await g_.wait_for_selector('.ac-pw .on');print('   dùng',(await g_.inner_text('.ac-pw')).replace('\n',' '))
-                ty_=await ans(g_,right,tag);await g_.wait_for_selector('.fb');r=(await g_.inner_text('.ac-fb')).replace('\n',' ');print('  ',tag,ty_,'→',r)
+                ty_=await ans(g_,right,tag);await g_.wait_for_selector('.fb');r=(await g_.inner_text('.ac-kq')).replace('\n',' ');print('  ',tag,ty_,'→',r)
                 if ty_ in('ghep','sapxep','dien'): await sh(g_,f'{tag}f{ty_}')
-                await g_.click('#next')
+                await g_.evaluate("()=>{const b=document.querySelector('#next');b&&b.click()}")
             await g_.wait_for_selector('.res')
         await t.wait_for_timeout(1000);D=db(f'arena/s/{ma}');print('BXH',[(x['n'],x['c'],x['s']) for x in D['lb']])
         
@@ -126,7 +126,7 @@ async def main():
         await h.click('[data-b]');await h.click('[data-em=vo]');await pj.wait_for_timeout(900);await sh(pj,'f5race')
         await h.click('#again');await vao(h)
         for n in range(len(Q)):
-            await h.wait_for_selector('.play:not(.fb)');await ans(h,n%2==0);await h.wait_for_selector('.fb');await h.click('#next')
+            await h.wait_for_selector('.play:not(.fb)');await ans(h,n%2==0);await h.wait_for_selector('.fb');await h.evaluate("()=>{const b=document.querySelector('#next');b&&b.click()}")
         await h.wait_for_selector('.res');await t.wait_for_timeout(1500);await sh(pj,'f14star');print('BXH sau làm lại',[(x['n'],x['c'],x['s'],x['r']) for x in db(f'arena/s/{ma}/lb')]);await sh(t,'f15ct')
         await t.click('#end');await t.wait_for_timeout(500)
         if await t.locator('[data-ok]').count(): await t.click('[data-ok]')
@@ -144,7 +144,7 @@ async def main():
         pj=await T.new_page();watch(pj,'chiếu');await pj.set_viewport_size({'width':1600,'height':900});await pj.goto(B+'arenachieu.html?ma='+ma);await t.click('#start');await vao(g)
         Q=db(f'arena/s/{ma}/q');K=db(f'arena/s/{ma}/key')
         for i,q in enumerate(Q):
-            await g.wait_for_selector('.play .ac-qbox');await g.wait_for_timeout(300);await sh(pj,f'j{i}a');await ans(g,True);await g.wait_for_selector('.msg');await t.click('#buoc');await g.wait_for_selector('.fb');await pj.wait_for_timeout(500);await sh(pj,f'j{i}b');print('  gv',q['type'],(await g.inner_text('.ac-fb b')))
+            await g.wait_for_selector('.play .ac-qbox');await g.wait_for_timeout(300);await sh(pj,f'j{i}a');await ans(g,True);await g.wait_for_selector('.msg,.play.xem');await t.click('#buoc');await g.wait_for_selector('.fb');await pj.wait_for_timeout(500);await sh(pj,f'j{i}b');print('  gv',q['type'],(await g.inner_text('.ac-kq b')))
             await tiep(t)
         await g.wait_for_selector('.res')
         print('LỖI:',er)
