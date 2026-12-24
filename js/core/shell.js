@@ -87,6 +87,8 @@
     watchKeyFrame();
     keepShell();
     const item = ([id, href, label, ic], on) => `<a href="${href}${dt()}" class="${on ? "on" : ""}" title="${label}"${on ? ' aria-current="page"' : ""}><span class="sb-ic">${L360.icon(ic)}</span><span class="nl">${label}</span></a>`;
+    // 360° Arena mang logo riêng, nổi hơn các mục khác
+    const arena = `<a href="arena.html${dt()}" class="sb-arena" title="360° Arena" aria-label="360° Arena"><span class="sb-ic"><img src="assets/img/logo-arena.svg" alt=""></span><span class="nl"><img src="assets/img/logo-arena-toi.svg" alt=""></span></a>`;
     const byId = Object.fromEntries(NAV.map((n) => [n[0], n]));
     return `<header class="topbar sb-top no-print">
         <button class="sb-menu" id="sbMenu" title="Mở menu" aria-label="Mở menu">${L360.icon("menu")}</button>
@@ -96,7 +98,7 @@
       </header>
       <aside class="sidenav no-print" aria-label="Menu chính">
         <nav class="sb-nav">${item(["home", "index.html", "Trang chủ", "home"], isHome)}
-          ${GROUPS.map(([gn, ids, col]) => `<div class="sb-grp" data-tone="${col}"><div class="sb-g"><i></i><span>${u.esc(gn)}</span></div>${ids.map((id) => item(byId[id], cur === id)).join("")}</div>`).join("")}</nav>
+          ${GROUPS.map(([gn, ids, col]) => `<div class="sb-grp" data-tone="${col}"><div class="sb-g"><i></i><span>${u.esc(gn)}</span></div>${ids.map((id) => (id === "arena" ? arena : item(byId[id], cur === id))).join("")}</div>`).join("")}</nav>
         <div class="sb-foot"><a class="sb-tog sb-guide${/huongdan\.html$/.test(location.pathname) ? " on" : ""}" href="huongdan.html${dt()}" title="Hướng dẫn sử dụng">${L360.icon("book")}<span class="nl">Hướng dẫn sử dụng</span></a>${themeBtn()}
         <button class="sb-tog" id="sbTog" title="${mini ? "Mở rộng menu" : "Thu gọn menu"}">${L360.icon("panel")}<span class="nl">${mini ? "Mở rộng menu" : "Thu gọn menu"}</span></button></div>
       </aside><div class="sb-scrim no-print" id="sbScrim"></div>`;
