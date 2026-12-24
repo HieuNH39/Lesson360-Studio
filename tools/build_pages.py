@@ -6,6 +6,8 @@ CORE = ["js/config.js", "js/vendor/qrcode.js", "js/vendor/firebase/firebase-app-
         "js/core/util.js", "js/core/congthuc.js", "js/core/store.js", "js/core/design.js", "js/core/sound.js", "js/core/ui.js", "js/core/blocks.js", "js/core/khoimon.js", "js/core/docai.js",
         "js/data/sgk.js", "js/data/sgkkhac.js", "js/data/eduhistory.js", "js/core/curriculum.js", "js/core/pack.js", "js/core/room.js", "js/core/shell.js", "js/core/lich.js", "js/core/help.js", "js/core/auth.js", "js/core/library.js", "js/core/ppct.js",
         "js/data/heritage-sites.js", "js/activities/basic.js", "js/activities/game.js", "js/activities/interactive.js", "js/activities/group.js", "js/activities/explore.js", "js/activities/web.js", "js/activities/fun.js"]
+LOI_HS = {"js/config.js", "js/vendor/firebase/firebase-app-compat.js", "js/vendor/firebase/firebase-auth-compat.js", "js/vendor/firebase/firebase-database-compat.js",
+          "js/core/util.js", "js/core/congthuc.js", "js/core/store.js", "js/core/sound.js", "js/core/ui.js", "js/core/blocks.js"}
 PACKS = sorted(os.path.relpath(p, root) for p in glob.glob(os.path.join(root, "packs/*.js")))
 NH = ["js/core/nh.js", "js/core/nhxuat.js", "js/core/nhai.js", "js/core/nhedit.js", "js/core/nhde.js"]
 STUDIO = ["js/core/monhoc.js", "js/core/architect.js", "js/core/images.js", "js/core/khbd.js", "js/core/pptmau.js", "js/core/pptx.js"]
@@ -73,7 +75,9 @@ BT = """<link rel="icon" href="assets/img/logo-l360.svg" type="image/svg+xml">
 BT_ARENA = """<link rel="icon" href="assets/img/logo-arena.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/arena-512m.png">"""
 for name, (title, extra, packs, page, kind) in PAGES.items():
-    scripts = CORE + (PACKS if packs else []) + extra + [page]
+    # Máy học sinh trong Arena chỉ cần phần loi: cả lớp vào cùng lúc nên tải càng ít càng nhanh
+    loi = [x for x in CORE if x in LOI_HS] if name == "arenachoi.html" else CORE
+    scripts = loi + (PACKS if packs else []) + extra + [page]
     css = f'<link rel="stylesheet" href="{V("assets/css/l360.css")}">' + (f'\n<link rel="stylesheet" href="{V("assets/css/screen.css")}">' if kind == "screen" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/san.css" if name == "arenachoi.html" else "assets/css/arena.css")}">' if kind == "arena" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/choi.css")}">' if name == "arenachoi.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenachieu.css")}">' if name == "arenachieu.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenagv.css")}">' if name == "arena.html" else "")
     body = '<div class="stage" id="stage"></div>' if kind == "screen" else '<div id="app"></div>'
     stage = name in ("manchieu.html", "hocsinh.html", "arenachoi.html", "arenachieu.html")
