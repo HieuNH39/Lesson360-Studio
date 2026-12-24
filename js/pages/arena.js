@@ -26,7 +26,7 @@
 
   // Arena có khung riêng, không dùng menu của Lesson 360°. nhung=1: mở trong ngăn “Quản lí lớp” của màn chiếu, chỉ còn nội dung.
   const nhung = u.qs("nhung") === "1", dt = /che-do=dien-tap/.test(location.search) ? "?che-do=dien-tap&dev=1" : "";
-  const MENU = [["bo", "#/", "folder", "Thư viện"], ["ph", "#/lichsu", "chart", "Phiên và báo cáo"], ["kho", "#/kho", "globe", "Kho của trường"], ["the", "#/the", "grid", "Thẻ QR"]];
+  const MENU = [["bo", "#/", "folder", "Thư viện"], ["ph", "#/lichsu", "chart", "Phiên và báo cáo"], ["kho", "#/kho", "globe", "Kho của trường"], ["the", "#/the", "grid", "Thẻ QR"], ["vao", "#/vao", "pin", "Cách vào phòng"]];
   function shell() {
     document.documentElement.classList.add("gvien");
     document.documentElement.classList.toggle("nhung", nhung);
@@ -46,14 +46,15 @@
     await saveNow();
     const [, v, id, buoc] = (location.hash || "#/").split("/");
     window.scrollTo(0, 0);
-    danhDau({ soan: "bo", baocao: "ph", the: "the", kho: "kho", lichsu: "ph" }[v] || (v ? "" : "bo"));
+    danhDau({ soan: "bo", baocao: "ph", the: "the", kho: "kho", lichsu: "ph", vao: "vao" }[v] || (v ? "" : "bo"));
     if (v === "tochuc" && id) return L360.ArenaTao.trang(id, buoc);
     if (v === "giao" && id) return L360.ArenaTao.giao(id);
     if (v === "soan" && id) return editor(id);
     if (v === "phien" && id) return control(id);
-    if (v === "baocao" && id) return report(id);
+    if (v === "baocao" && id) return report(id, buoc);
     if (v === "quet" && id) return L360.Quet.scan(id, root(), { listen, upd, tick: (h) => (tick = h) });
     if (v === "the") return L360.Quet.cards(root(), id ? decodeURIComponent(id) : "");
+    if (v === "vao") return vao();
     home(v === "kho" ? "kho" : v === "lichsu" ? "ph" : "bo");
   }
 
@@ -79,7 +80,7 @@
     const ix = u.entries(await S.get(`arena/idx/${uid}`).catch(() => null)).filter(([, x]) => x.kind === "home" && x.mode === "toc" && x.at > Date.now() - 21 * 864e5).sort((a, b) => b[1].at - a[1].at).slice(0, 10);
     for (const [ma] of ix) {
       const d = await S.get(A.p(ma)).catch(() => null);
-      if (d && d.meta) H.award(null, A.hyd(Object.assign(d, { code: ma })), ma);
+      if (d && d.meta) (H.award(null, A.hyd(Object.assign(d, { code: ma })), ma), H.ghi(null, d, ma));
     }
   }
   async function newSet(info, qs) {
@@ -222,23 +223,96 @@
     bindBar(paint);
     paint();
   }
+  /* ---------- Phiên và báo cáo ---------- */
+  const PF = { t: "", q: "" };
+  const PT = [["", "Tất cả"], ["chay", "Đang mở"], ["hen", "Đã hẹn"], ["xong", "Đã kết thúc"]];
+  const loaiP = (x) => (x.mode === "thi" ? "Kiểm tra" : x.kind === "home" ? "Bài về nhà" : x.pace === "gv" ? "Giáo viên dẫn" : x.kc && x.gm !== 0 && A.KC[x.kc] ? A.KC[x.kc].ten : "Trực tiếp");
   async function sessions() {
-    const v = await S.get(`arena/idx/${uid}`).catch((e) => (fail(e, "Chưa tải được danh sách."), null));
-    const ls = u.entries(v).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+    const v = (await S.get(`arena/idx/${uid}`).catch((e) => (fail(e, "Chưa tải được danh sách."), null))) || {};
+    const all = u.entries(v).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
     const el = u.$("#ls");
     if (!el || tab !== "ph") return;
-    el.innerHTML = ls.length
-      ? `<div class="card ar-tbw"><table class="ar-tb"><thead><tr><th>Phiên</th><th>Chế độ</th><th>Lớp</th><th>Tạo lúc</th><th>Hạn</th><th></th></tr></thead><tbody>${ls.map(([c, s]) => `<tr><td><b>${esc(s.title)}</b><br><span class="ar-num small">${c}</span> · ${s.n} câu</td><td>${A.MODES[s.mode].icon} ${A.MODES[s.mode].ten}<br><span class="small muted">${s.kind === "home" ? "Về nhà" : "Trực tiếp"}</span></td><td>${esc(s.cls || "–")}</td><td>${u.fmtDateTime(s.at)}</td><td>${s.end ? u.fmtDateTime(s.end) : "–"}</td><td class="row nowrap"><a class="btn sm" href="#/phien/${c}">Điều khiển</a><a class="btn sm primary" href="#/baocao/${c}">Báo cáo</a><button class="btn sm ghost" data-del="${c}" title="Xoá phiên">✕</button></td></tr>`).join("")}</tbody></table></div>`
-      : `<div class="card ar-empty"><h2>Chưa có phiên nào</h2><p>Mở một bộ câu hỏi và bấm “Tổ chức chơi”.</p></div>`;
-    u.$$("[data-del]", el).forEach((b) => (b.onclick = async () => {
-      if (!(await u.confirm("Xoá phiên này cùng **toàn bộ bài làm và báo cáo**? Không khôi phục được.", "Xoá phiên"))) return;
-      try {
-        await S.remove(A.p(b.dataset.del));
-        await S.remove(`arena/idx/${uid}/${b.dataset.del}`);
-      } catch (e) {
-        fail(e);
-      }
-      sessions();
+    if (!all.length) return void (el.innerHTML = `<div class="card ar-empty"><h2>Chưa có phiên nào</h2><p>Mở một bộ câu hỏi trong Thư viện và bấm “Bắt đầu ngay” hoặc “Giao bài”.</p></div>`);
+    const nay = S.now(), tt = (x) => (x.st === "end" || (x.end && nay > x.end) ? "xong" : x.start && x.start > nay ? "hen" : "chay");
+    el.innerHTML = `<div class="phi-t"><div class="tabs" role="tablist"></div><input type="text" id="pq" placeholder="Tìm theo tên, lớp, mã phòng" value="${esc(PF.q)}" aria-label="Tìm phiên"></div><div class="phs"></div>`;
+    const lui = (k) => (k === "chay" ? "on" : k === "hen" ? "hen" : "");
+    const draw = () => {
+      const dem = { "": all.filter(([c]) => v[c]).length };
+      all.forEach(([c, x]) => v[c] && (dem[tt(x)] = (dem[tt(x)] || 0) + 1));
+      u.$(".phi-t .tabs", el).innerHTML = PT.map(([k, t]) => `<button role="tab" data-pt="${k}" class="${PF.t === k ? "on" : ""}">${t}${dem[k] ? ` <small>${dem[k]}</small>` : ""}</button>`).join("");
+      u.$$("[data-pt]", el).forEach((b) => (b.onclick = () => ((PF.t = b.dataset.pt), draw())));
+      const ls = all.filter(([c, x]) => v[c] && (!PF.t || tt(x) === PF.t) && (!PF.q || u.fold(`${x.title} ${x.cls || ""} ${c}`).includes(u.fold(PF.q)))).slice(0, 200), g = u.$(".phs", el);
+      g.innerHTML = ls.length ? ls.map(([c, x]) => { const k = tt(x), di = k === "xong" ? `#/baocao/${c}` : `#/phien/${c}`; return `<article class="phi"><a class="phi-a" href="${di}" tabindex="-1" aria-hidden="true"><img src="${cover(x, x.setId || c)}" alt="" loading="lazy"></a><div class="phi-n"><h2><a href="${di}">${esc(x.title)}</a></h2><p><span class="bc-s ${lui(k)}">${PT.find((z) => z[0] === k)[1]}</span>${loaiP(x)}<i></i>${x.n} câu${x.cls ? `<i></i>Lớp ${esc(x.cls)}` : ""}</p></div>
+        <div class="phi-d"><b>${u.fmtDateTime(x.at)}</b><small>${k === "hen" ? "Mở " + u.fmtDateTime(x.start) : x.end ? "Hạn " + u.fmtDateTime(x.end) : `Mã <span class="ar-num">${c.slice(0, 3)} ${c.slice(3)}</span>`}</small></div>
+        <div class="phi-s"><b class="ar-num">${x.hs == null ? "–" : x.hs}</b><small>học sinh</small></div><div class="phi-x">${x.ac == null ? `<b>–</b>` : `<b class="ar-num">${x.ac}%</b><i><u class="${x.ac >= 70 ? "tot" : x.ac >= 40 ? "vua" : "kem"}" style="transform:scaleX(${x.ac / 100})"></u></i>`}<small>trả lời đúng</small></div>
+        <div class="phi-b">${k === "xong" ? `<a class="btn primary" href="#/baocao/${c}">${ic("chart")} Báo cáo</a>` : `<a class="btn primary" href="#/phien/${c}">${ic("play")} ${x.kind === "home" ? "Theo dõi" : "Điều khiển"}</a>`}${x.setId ? `<button class="btn" data-gn="${x.setId}">${ic("home")} Giao về nhà</button>` : ""}<button class="gv-ic" data-pm="${c}" aria-label="Thêm lựa chọn cho phiên">⋯</button></div></article>`; }).join("") : `<div class="card ar-empty"><h2>Không có phiên nào ở mục này</h2></div>`;
+      u.$$("[data-gn]", g).forEach((b) => (b.onclick = () => go(`#/giao/${b.dataset.gn}`)));
+      u.$$("[data-pm]", g).forEach((b) => (b.onclick = () => them(b.dataset.pm)));
+    };
+    const them = (c) => {
+      const x = v[c], k = tt(x);
+      const m = u.modal(`<h2>${esc(x.title)}</h2><p class="muted">Mã phòng ${c}</p><div class="col" style="gap:8px">${x.setId ? `<button class="btn" data-x="bo">${ic("eye")} Xem bộ câu hỏi</button>` : ""}<button class="btn" data-x="ten">${ic("edit")} Đổi tên phiên</button><button class="btn" data-x="xl">${ic("table")} Tải Excel kết quả</button>${x.kind !== "home" ? `<button class="btn" data-x="mc">${ic("panel")} ${k === "xong" ? "Mở lại màn tổng kết" : "Mở màn chiếu"}</button>` : ""}${k === "xong" ? `<button class="btn" data-x="dk">${ic("gear")} Trang điều khiển</button>` : `<button class="btn" data-x="bc">${ic("chart")} Báo cáo tạm thời</button>`}<button class="btn ghost" data-x="rm">${ic("trash")} Xoá phiên</button></div>`);
+      u.$$("[data-x]", m.el).forEach((b) => (b.onclick = async () => {
+        const w = b.dataset.x;
+        m.close();
+        if (w === "bo") go(`#/soan/${x.setId}`);
+        if (w === "xl") go(`#/baocao/${c}/excel`);
+        if (w === "bc") go(`#/baocao/${c}`);
+        if (w === "dk") go(`#/phien/${c}`);
+        if (w === "mc") window.open(`arenachieu.html${A.qs(c)}`, "_blank");
+        if (w === "ten") {
+          const f = u.modal(`<h2>Đổi tên phiên</h2><form class="col" style="gap:12px"><input type="text" maxlength="120" value="${esc(x.title)}" aria-label="Tên phiên"><button class="btn primary">Lưu</button></form>`), i = u.$("input", f.el);
+          i.focus();
+          u.$("form", f.el).onsubmit = async (e) => {
+            e.preventDefault();
+            const t = i.value.trim();
+            if (!t) return;
+            f.close();
+            await S.update("arena", { [`idx/${uid}/${c}/title`]: t, [`s/${c}/meta/title`]: t }).then(() => ((x.title = t), draw())).catch(fail);
+          };
+        }
+        if (w === "rm" && (await u.confirm(`Xoá phiên **${x.title}** cùng toàn bộ bài làm và báo cáo? Không khôi phục được.`, "Xoá phiên"))) {
+          try {
+            await S.remove(A.p(c));
+            await S.remove(`arena/idx/${uid}/${c}`);
+            delete v[c];
+          } catch (e) {
+            fail(e);
+          }
+          draw();
+        }
+      }));
+    };
+    u.$("#pq", el).oninput = u.debounce((e) => ((PF.q = e.target.value.trim()), draw()), 200);
+    draw();
+    // Phiên tạo từ bản cũ chưa ghi trạng thái: hỏi lại một lần rồi ghi nhớ
+    const cu = all.filter(([, x]) => x.kind !== "home" && !x.st && x.at < nay - 36e5).slice(0, 25);
+    if (!cu.length) return;
+    const o = {};
+    await Promise.all(cu.map(async ([c, x]) => {
+      const t = await S.get(A.p(c, "meta/status")).catch(() => 0);
+      if (t === "end" || t === null || (t && x.at < nay - 864e5)) (x.st = "end"), (o[`${c}/st`] = "end");
+    }));
+    if (Object.keys(o).length) S.update(`arena/idx/${uid}`, o).catch(() => {});
+    if (tab === "ph" && u.$(".phs")) draw();
+  }
+
+  /* ---------- Cách vào phòng: địa chỉ ngắn, tờ dán lớp có mã QR cố định, lời nhắn cho lớp ---------- */
+  function vao() {
+    const dc = A.diaChi(), lk = A.linkVao(), qr = u.qr(lk, 8), loi = `Để vào 360° Arena, các em mở ${dc} rồi nhập mã 6 chữ số trên màn chiếu. Mở được rồi thì bấm “Thêm biểu tượng 360° Arena vào máy” để lần sau vào nhanh.`;
+    root().innerHTML = `<header class="gv-h no-print"><div class="grow"><h1>Cách vào phòng</h1><p>Học sinh tự tới trang nhập mã, không cần thầy cô gửi link.</p></div></header>
+      <div class="vp no-print"><section class="vp-o"><h2>Gõ địa chỉ</h2><p class="vp-d">${esc(dc)}</p><p>Mở trình duyệt, gõ địa chỉ này rồi nhập mã phòng. Ở trang chủ Lesson 360° cũng có ô nhập mã.</p><button class="btn" data-v="dc">${ic("copy")} Sao chép</button></section>
+        <section class="vp-o"><h2>Quét mã dán ở lớp</h2><div class="vp-q">${qr}</div><p>Mã này dùng mãi, không đổi theo phiên. In một lần, dán ở bảng hoặc trên bàn.</p><div class="row"><button class="btn primary" data-v="to">${ic("print")} In tờ A4</button><button class="btn" data-v="nhan">${ic("print")} In 8 nhãn nhỏ</button></div></section>
+        <section class="vp-o"><h2>Bấm biểu tượng trên máy</h2><img src="assets/img/arena-192.png" alt="" width="96" height="96"><p>Ở trang nhập mã, học sinh bấm “Thêm biểu tượng 360° Arena vào máy”. Lần sau bấm biểu tượng là tới thẳng ô nhập mã.</p><button class="btn" data-v="loi">${ic("copy")} Sao chép lời nhắn cho lớp</button></section></div>
+      <div class="vp-in"><article class="vp-a"><img class="vp-l" src="assets/arena/lg-arena.webp" alt="360 Arena"><h2>Vào phòng chơi, ôn tập</h2><div class="vp-m">${qr}</div><p class="vp-u">hoặc gõ <b>${esc(dc)}</b></p><ol><li><b>1</b>Quét mã hoặc gõ địa chỉ</li><li><b>2</b>Nhập mã 6 chữ số trên màn chiếu</li><li><b>3</b>Ghi họ tên rồi vào phòng</li></ol><img class="vp-n" src="assets/arena/tr-thidau.webp" alt=""></article>
+        <div class="vp-s">${Array(8).fill(`<div><span>${qr}</span><p><b>360° Arena</b>Quét mã, nhập mã phòng trên màn chiếu<em>${esc(dc)}</em></p></div>`).join("")}</div></div>`;
+    const chep = (t, m) => u.copy(t).then(() => u.toast(m, "ok"));
+    u.$$("[data-v]").forEach((b) => (b.onclick = () => {
+      const k = b.dataset.v;
+      if (k === "dc") return chep(lk, "Đã sao chép địa chỉ.");
+      if (k === "loi") return chep(loi, "Đã sao chép lời nhắn, dán vào nhóm lớp.");
+      u.$(".vp-in").dataset.in = k;
+      window.print();
     }));
   }
 
@@ -776,7 +850,7 @@
 
   /* ================= BÁO CÁO ================= */
   let rtab = "tq";
-  async function report(ma) {
+  async function report(ma, viec) {
     root().innerHTML = `<p class="muted">Đang tổng hợp…</p>`;
     D = await S.get(A.p(ma)).catch((e) => (fail(e, "Chưa tải được báo cáo."), null));
     if (!D || !D.meta) return missing();
@@ -784,6 +858,7 @@
     A.hyd(D);
     const m = D.meta, nTm = Number((m.cfg || {}).team) || 0;
     H.award(null, D, ma);
+    H.ghi(null, D, ma);
     const va = A.va(m);
     const full = m.classId ? await L360.Lop.get(...m.classId.split("/")).catch(() => null) : null;
     const fn = (r) => (full && r.p.sid ? full.hs[Number(r.p.sid.slice(1)) - 1] || r.name : r.name);
@@ -844,6 +919,9 @@
       u.$("#pr").onclick = () => window.print();
       u.$("#xl").onclick = () => xlsx(ma, rows, qs, fn, abs).catch(fail);
       u.$("#re").onclick = () => again(rows, qs, fn);
+      // Từ màn tổng kết bấm “Giao luyện tập”: lấy luôn các câu lớp sai nhiều
+      if (viec === "sai") (viec = ""), history.replaceState(null, "", `#/baocao/${ma}`), again(rows, qs, fn);
+      if (viec === "excel") (viec = ""), history.replaceState(null, "", `#/baocao/${ma}`), xlsx(ma, rows, qs, fn, abs).catch(fail);
     };
     draw();
   }

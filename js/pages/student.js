@@ -146,6 +146,7 @@
 
   async function openRoom(r) {
     if (!r) return;
+    if (/^\d{6}$/.test(r)) return void (location.href = `arenachoi.html?ma=${r}`); // mã phòng 360° Arena
     R = r;
     history.replaceState(null, "", `?phong=${encodeURIComponent(R)}${/che-do=dien-tap/.test(location.search) ? "&che-do=dien-tap" : ""}`);
     loadLocal();

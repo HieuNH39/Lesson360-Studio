@@ -61,6 +61,7 @@
     if (!lead || !D || !D.meta) return;
     pushLb(rows);
     H.award(rows);
+    H.ghi(rows);
     sync(rows);
   };
 
@@ -109,6 +110,19 @@
     lbT = Date.now();
     S.set(A.p(ma, "lb"), lb).catch((e) => console.warn(e));
   }
+  // Ghi vài số chính vào danh sách phiên của giáo viên: trạng thái, số học sinh, tỉ lệ đúng
+  let ghiSig = "";
+  H.ghi = (rows, d = D, code = ma) => {
+    const m = d.meta, me = S.auth.user && S.auth.user.uid;
+    if (!me || m.uid !== me || (!A.isOver(m) && m.kind !== "home")) return;
+    let a = 0, b = 0;
+    const rs = rows || A.board(d);
+    rs.forEach((r) => r.items.forEach((x) => x.r != null && ((a += x.r), b++)));
+    const o = { st: A.isOver(m) ? "end" : null, hs: rs.length, ac: b ? Math.round((a / b) * 100) : null }, s = code + JSON.stringify(o);
+    if (s === ghiSig) return;
+    ghiSig = s;
+    S.update(`arena/idx/${me}/${code}`, o).catch((e) => console.warn(e));
+  };
   // Thưởng xu: khi phiên kết thúc; bài về nhà thì khi học sinh đã nộp
   let awSig = "";
   H.award = (rows, d = D, code = ma) => {
@@ -163,7 +177,7 @@
   H.nextStep = () => {
     if (!D || !D.meta) return null;
     const m = D.meta, s = st(), i = s.i || 0, n = Object.keys(D.p || {}).length;
-    if (A.isOver(m)) return m.mode === "toc" ? { k: "rv", ten: s.rv == null ? "Chữa bài" : H.hard()[s.rv + 1] ? "Câu tiếp theo" : "Về bảng vinh danh" } : null;
+    if (A.isOver(m)) return m.mode === "toc" ? { k: "rv", ten: s.rv == null ? "Xem lại câu hỏi" : H.hard()[s.rv + 1] != null ? "Câu tiếp theo" : "Về màn tổng kết" } : null;
     if (m.status === "wait") return { k: "start", ten: "Bắt đầu", off: !n };
     if (m.status === "pause") return { k: "pause", ten: "Tiếp tục" };
     if (m.pace !== "gv") return { k: "end", ten: "Kết thúc trận", hoi: 1 };
@@ -188,11 +202,11 @@
   /* ---------- Chữa bài: các câu lớp sai nhiều nhất lên trước ---------- */
   H.hard = () => {
     const rows = H.rows();
-    return A.byQuestion(D, rows).filter((c) => c.q.type !== "essay" && c.n && c.sum / c.n < 0.995).sort((a, b) => a.sum / a.n - b.sum / b.n).map((c) => c.i);
+    return A.byQuestion(D, rows).filter((c) => c.q.type !== "essay" && c.n).sort((a, b) => a.sum / a.n - b.sum / b.n).map((c) => c.i);
   };
   H.review = (d) => {
     const l = H.hard(), k = st().rv == null ? (d > 0 ? 0 : l.length - 1) : st().rv + d;
-    if (!l.length) return u.toast("Cả lớp đúng hết, không có câu nào cần chữa.", "ok", 3000);
+    if (!l.length) return u.toast("Chưa có câu nào có bài trả lời để chữa.", "ok", 3000);
     return put({ "state/rv": l[k] == null ? null : k }).catch(fail);
   };
   H.reviewAt = (i) => put({ "state/rv": i == null ? null : Math.max(0, H.hard().indexOf(i)) }).catch(fail);

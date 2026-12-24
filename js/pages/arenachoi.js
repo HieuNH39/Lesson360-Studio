@@ -100,21 +100,49 @@
   const msg = (ic, t, d, btn = "") => wrap("msg", `<section class="ac-card center"><div class="ac-big">${ic}</div><h1>${t}</h1><p>${d}</p>${btn}</section>`);
 
   /* ---------- Vào phòng ---------- */
+  /* Phòng em đã vào trên máy này: bài về nhà còn dở hiện lên trước, phòng cũ để xem lại */
+  const KGAN = "l360:ar-gan";
+  const gan = () => { try { return JSON.parse(localStorage.getItem(KGAN) || "[]").filter((x) => x && /^\d{6}$/.test(x.ma)); } catch (e) { return []; } };
+  const nhoPhong = () => {
+    if (!M || !P || L360.xem) return;
+    const x = { ma, t: M.title, n: M.n, k: M.kind, e: M.end || 0, th: cfg().th || "vutru", d: Object.keys(ANS).length, x: DONE || over() ? 1 : 0, at: S.now() }, l = gan(), o = l.find((y) => y.ma === ma);
+    if (o && o.d === x.d && o.x === x.x && o.t === x.t) return;
+    try { localStorage.setItem(KGAN, JSON.stringify([x, ...l.filter((y) => y.ma !== ma)].slice(0, 12))); } catch (e) {}
+  };
+  // Cài thành biểu tượng trên máy: lần sau mở là tới thẳng ô nhập mã
+  let caiDc = null;
+  const daCai = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  window.addEventListener("beforeinstallprompt", (e) => (e.preventDefault(), (caiDc = e), page === "code" && u.$(".nm-cai") && (u.$(".nm-cai").hidden = false)));
+  const iosCai = () => /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   function codeForm(e = "") {
-    wrap("code", `<section class="ac-card center"><h1>Nhập mã phòng</h1><p>Mã gồm 6 chữ số trên màn chiếu hoặc do thầy cô gửi.</p>
-      <form id="f"><input id="ma" class="ac-code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" value="${u.esc(ma)}" aria-label="Mã phòng"><p class="ac-err" role="alert">${u.esc(e)}</p><button class="ac-btn">Vào phòng</button></form></section><section class="ac-card ac-me"><div class="nv3" id="nv3"></div><div>${me()}</div></section>`);
+    const l = gan().filter((x) => S.now() - x.at < 60 * 864e5), con = (x) => x.k === "home" && !x.x && (!x.e || x.e > S.now()), giao = l.filter(con), cu = l.filter((x) => !con(x)).slice(0, 8);
+    const the = (x) => `<a class="nm-t" href="arenachoi.html${A.qs(x.ma)}"><img src="${CD.thumb(CD.get(x.th).id)}" alt=""><b>${u.esc(x.t)}</b><span>${con(x) ? (x.e ? `Hạn ${u.fmtDateTime(x.e)}` : "Chưa nộp") : x.x ? "Xem lại kết quả" : `Mã ${x.ma.slice(0, 3)} ${x.ma.slice(3)}`}</span>${con(x) ? `<i><u style="transform:scaleX(${x.n ? x.d / x.n : 0})"></u></i><small>Còn ${Math.max(0, x.n - x.d)} câu</small>` : `<small>${x.n} câu</small>`}</a>`;
+    wrap("code", `<section class="nm"><img class="nm-l" src="assets/arena/lg-arena.webp" alt="360 Arena"><form class="nm-o" id="f"><input id="ma" class="nm-i" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="Nhập mã phòng" value="${u.esc(ma)}" aria-label="Mã phòng"><button class="ac-btn">Vào phòng</button></form><p class="ac-err" role="alert">${u.esc(e)}</p><p class="nm-g">Mã 6 chữ số ở trên màn chiếu hoặc do thầy cô gửi.</p></section>
+      <aside class="nm-n"><div class="nv3" id="nv3"></div>${me()}</aside>
+      ${giao.length ? `<section class="nm-d"><h2>Bài em đang làm dở</h2><div>${giao.map(the).join("")}</div></section>` : ""}${cu.length ? `<section class="nm-d"><h2>Phòng em đã vào</h2><div>${cu.map(the).join("")}</div></section>` : ""}
+      ${daCai() ? "" : `<button class="nm-cai" ${caiDc || iosCai() ? "" : "hidden"}>${L360.icon("download")} Thêm biểu tượng 360° Arena vào máy, lần sau mở là nhập mã ngay</button>`}`);
     CD.apply("vutru");
     show3d(TD.look, "vay");
     bindMe(() => codeForm());
     const el = u.$("#ma");
-    el.focus();
+    if (innerWidth > 700) el.focus();
+    // Gõ đủ 6 số thì tự tách 3–3 cho dễ nhìn
+    el.oninput = () => { const v = el.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); el.value = /[A-Z]/.test(v) ? v.slice(0, 5) : v.length > 3 ? `${v.slice(0, 3)} ${v.slice(3)}` : v; };
     u.$("#f").onsubmit = (ev) => {
       ev.preventDefault();
-      ma = el.value.replace(/\D/g, "");
+      const v = el.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (/^[A-Z0-9]{5}$/.test(v) && /[A-Z]/.test(v)) return void (location.href = `hocsinh.html?phong=${v}`); // mã lớp học của Lesson 360°
+      ma = v.replace(/\D/g, "");
       if (ma.length !== 6) return codeForm("Mã phòng gồm đúng 6 chữ số.");
       history.replaceState(null, "", "arenachoi.html" + A.qs(ma));
       connect();
     };
+    const c = u.$(".nm-cai");
+    if (c)
+      c.onclick = async () => {
+        if (caiDc) return caiDc.prompt(), (caiDc = null), void (c.hidden = true);
+        u.modal(`<h2>Thêm 360° Arena vào màn hình chính</h2><ol class="nm-ios"><li>Bấm nút <b>Chia sẻ</b> của Safari (ô vuông có mũi tên lên).</li><li>Chọn <b>Thêm vào Màn hình chính</b>.</li><li>Lần sau bấm biểu tượng 360° Arena là tới thẳng ô nhập mã.</li></ol>`);
+      };
   }
   // Khối nhân vật: ví xu, đăng nhập, mở tủ đồ
   const me = () => `${TD.member() ? `<p class="ac-w">${TD.xu(TD.c)} <span>đã lưu vào tài khoản Google</span></p>` : `<p class="ac-sub">Đăng nhập Google để giữ xu và mua trang phục. Không đăng nhập vẫn chơi được, nhưng xu không được lưu.</p><button type="button" class="qe-bt td-gg" data-gg><img src="assets/img/google-g.svg" alt="" width="18" height="18"> Đăng nhập Google</button>`}<button type="button" class="ac-btn ghost sm" data-td>${L360.icon("user")} Đổi nhân vật, trang phục</button>`;
@@ -355,6 +383,7 @@
       return;
     }
     if (C.kick) return msg("🚪", "Em đã được mời ra khỏi phòng", "Em gặp thầy cô để được vào lại nhé.");
+    nhoPhong();
     if (!P) return over() ? msg("🏁", "Phiên này đã kết thúc", "Mã phòng không còn hiệu lực.", `<a class="ac-btn" href="arenachoi.html">Nhập mã khác</a>`) : page === "join" && u.$(".ac.join form") ? undefined : joinForm(); // đang gõ tên thì không vẽ lại, tránh mất chữ và đóng bàn phím
     if (DONE || over()) {
       guard.stop();
@@ -1043,6 +1072,40 @@
     if (ANS[i]) return cauV(i);
     for (let t = tr - 1; t > 0; t--) { const x = u.get(AA, `${t}/${A.L2 + i}`) || u.get(AA, `${t}/${i}`); if (x) return x.v; }
   };
+  /* Thẻ ghi nhớ: mặt trước là câu hỏi, lật ra đáp án. Câu chưa thuộc quay lại cuối chồng cho đến khi thuộc hết */
+  function theNho(ds) {
+    let q = ds.slice(), xong = 0, lat = false;
+    const el = u.html(`<div class="tn" role="dialog" aria-modal="true" aria-label="Thẻ ghi nhớ"></div>`), sau = (i) => {
+      const x = Q[i], k = K[i].k, ks = String(k).split(",").map(Number);
+      return `${x.type === "tf" ? `<ul class="tn-tf">${x.opts.map((t, j) => `<li><b class="${String(k)[j] === "1" ? "d" : "s"}">${String(k)[j] === "1" ? "Đúng" : "Sai"}</b><span>${A.clean(t)}</span></li>`).join("")}</ul>` : A.choice(x.type) ? ks.map((j) => `<p class="tn-da">${A.clean(x.opts[j])}</p>`).join("") : `<p class="tn-da nho">${u.esc(A.vText(x, k))}</p>`}${A.plain(K[i].e) ? `<div class="tn-gt">${A.clean(K[i].e)}</div>` : ""}`;
+    };
+    const dong = () => (document.removeEventListener("keydown", phim), el.remove());
+    const ke = (ok) => {
+      if (!lat) return ((lat = true), ve());
+      const i = q.shift();
+      ok ? xong++ : q.push(i);
+      lat = false;
+      ve(ok ? "ok" : "no");
+    };
+    const phim = (e) => {
+      if (e.key === "Escape") dong();
+      else if (e.key === " " || e.key === "Enter") (e.preventDefault(), q.length ? ((lat = !lat), ve()) : dong());
+      else if (e.key === "ArrowRight") ke(true);
+      else if (e.key === "ArrowLeft") ke(false);
+    };
+    const ve = (vao = "") => {
+      const cu = u.$(".tn-c", el);
+      if (cu && !vao && q.length) return cu.classList.toggle("lat", lat), u.$(".tn-f", el).classList.toggle("lat", lat);
+      el.innerHTML = `<header><b class="ar-num">${xong}/${ds.length} đã thuộc</b><i><u style="transform:scaleX(${xong / ds.length})"></u></i><button aria-label="Đóng">✕</button></header>${q.length ? `<div class="tn-c ${vao}" role="button" tabindex="0" aria-label="Lật thẻ"><div class="tn-m"><small>Câu ${Number(q[0]) + 1}</small>${A.head(Q[q[0]], { open: true })}${Q[q[0]].type === "tf" ? `<ul class="tn-tf">${Q[q[0]].opts.map((t, j) => `<li><b>${"abcdefgh"[j]}</b><span>${A.clean(t)}</span></li>`).join("")}</ul>` : ""}<em>Chạm để xem đáp án</em></div><div class="tn-m sau"><small>Đáp án câu ${Number(q[0]) + 1}</small>${sau(q[0])}</div></div><footer class="tn-f"><button class="ac-btn no">Chưa thuộc</button><button class="ac-btn ok">Đã thuộc</button></footer>` : `<div class="tn-x"><h2>Em đã thuộc cả ${ds.length} thẻ</h2><button class="ac-btn" data-l>Học lại từ đầu</button><button class="ac-btn ghost" data-d>Đóng</button></div>`}`;
+      u.$("header button", el).onclick = dong;
+      const c = u.$(".tn-c", el);
+      if (c) ((c.onclick = () => ((lat = !lat), ve())), (u.$(".no", u.$(".tn-f", el)).onclick = () => ke(false)), (u.$(".ok", u.$(".tn-f", el)).onclick = () => ke(true)));
+      else ((u.$("[data-l]", el).onclick = () => ((q = ds.slice()), (xong = 0), (lat = false), ve())), (u.$("[data-d]", el).onclick = dong), !cfg().calm && CD.burst(120));
+    };
+    document.addEventListener("keydown", phim);
+    document.body.appendChild(el);
+    ve();
+  }
   async function result() {
     clearInterval(clk);
     const can = M.review === 2 && over();
@@ -1069,6 +1132,8 @@
     const nTry = !vq && !over() && M.mode === "toc" && M.pace !== "gv" && (M.tries === 0 || tr < (M.tries || 1));
     const showQ = M.review >= 1 && over();
     if (showQ && !Object.keys(Q).length) await loadQ0();
+    // Thẻ ghi nhớ: chỉ khi thầy cô cho xem đáp án; câu sai xếp trước
+    const thuoc = can ? Object.keys(Q).filter((i) => K[i] && Q[i].type !== "essay").sort((a, b) => (ANS[a] ? cham(a) : 0) - (ANS[b] ? cham(b) : 0) || a - b) : [];
     const r0 = tinh(), lam = Object.keys(ANS).length, duong = known.length ? rs.reduce((x, r) => x + (r || 0), 0) / Math.max(1, rs.filter((r) => r != null).length) : null;
     const coDiem = known.length && (M.show >= 1 || can), dc = vq && DONE ? M.n - sai.length : row && M.mode === "toc" ? row.c : ok;
     const pc = !coDiem && !(row && M.mode === "toc") ? null : vq && DONE ? Math.round((dc / M.n) * 100) : row && M.mode === "toc" ? Math.round((row.c / M.n) * 100) : Math.round((duong || 0) * 100);
@@ -1083,12 +1148,13 @@
       ${vong ? `<div class="ac-vong"><p>Còn <b>${sai.length}</b> câu chưa đúng. Sửa đúng câu nào, em được cộng nửa số điểm câu đó.</p><button class="ac-btn" id="again">Sửa ${sai.length} câu sai</button></div>` : vq && !over() && !sai.length ? `<p class="ac-vong"><b>Em đã nắm vững cả bài!</b></p>` : ""}
       ${C.tm != null && cfg().team ? `<p class="ac-tm">${A.team(C.tm)}${tmR ? (over() ? (tmR === 1 ? " về nhất!" : ` về thứ ${tmR}`) : ` đang thứ ${tmR}`) : ""}</p>` : ""}${bds.length ? `<div class="ac-bds"><p>Huy hiệu em đạt được</p><div>${bds.map((x) => `<figure>${A.badge(x, 74)}<figcaption>${A.BD[x].ten}</figcaption></figure>`).join("")}</div></div>` : ""}
       ${M.mode === "toc" && !L360.xem ? (AW ? `<p class="ac-aw">${got || TD.cl[ma] ? `Em nhận được ${TD.xu(AW)}` : TD.member() ? `${TD.xu(AW)}` : `Em được ${TD.xu(AW)} nhưng chưa đăng nhập Google nên xu không được lưu.`}</p>` : `<p class="ac-sub">${M.kind === "home" ? "Xu được cộng khi thầy cô xem kết quả." : "Xu được cộng khi thầy cô kết thúc phiên."}</p>`) : ""}
-      <div class="kq-b">${nTry ? `<button class="ac-btn" id="again">Làm lại${tr > 1 || M.tries ? ` (lượt ${tr + 1}${M.tries ? "/" + M.tries : ""})` : ""}</button>` : ""}${M.mode === "toc" && !L360.xem ? `${cfg().game !== false && !cfg().calm ? `<button class="ac-btn ghost sm" id="mini">Trò chơi trong lúc chờ</button>` : ""}<button class="ac-btn ghost sm" data-td>${L360.icon("user")} Tủ đồ</button>` : ""}</div>${M.mode === "toc" && !over() ? emBar() : ""}</div></section>
+      <div class="kq-b">${nTry ? `<button class="ac-btn" id="again">Làm lại${tr > 1 || M.tries ? ` (lượt ${tr + 1}${M.tries ? "/" + M.tries : ""})` : ""}</button>` : ""}${M.mode === "toc" && !L360.xem ? `${cfg().game !== false && !cfg().calm ? `<button class="ac-btn ghost sm" id="mini">Trò chơi trong lúc chờ</button>` : ""}<button class="ac-btn ghost sm" data-td>${L360.icon("user")} Tủ đồ</button>` : ""}${thuoc.length ? `<button class="ac-btn ghost sm" id="tn">${L360.icon("layers")} Thẻ ghi nhớ</button>` : ""}${over() && !L360.xem ? `<a class="ac-btn ghost sm" href="arenachoi.html${/che-do=dien-tap/.test(location.search) ? "?che-do=dien-tap&dev=1" : ""}">${L360.icon("home")} Nhập mã khác</a>` : ""}</div>${M.mode === "toc" && !over() ? emBar() : ""}</div></section>
       ${showQ ? `<section class="ac-rev"><h2>Xem lại từng câu</h2>${Array.from({ length: M.n }, (_, i) => i).filter((i) => Q[i]).map((i) => `<article class="ac-card"><p class="ex-n">Câu ${i + 1}</p>${A.head(Q[i], { open: false })}${A.answers(Q[i], Object.assign({ v: cuoi(i), off: true }, can && K[i] ? { key: K[i].k, exps: K[i].es } : {}))}${can && K[i] && A.plain(K[i].e) ? `<div class="ar-ex big"><b>Giải thích.</b> ${A.clean(K[i].e)}</div>` : ""}${can && K[i] && Q[i].type === "essay" ? `<div class="ar-ex big">${GR[i] != null ? `<b>Điểm: ${u.round1(GR[i] * (Q[i].pt || 1))}/${Q[i].pt || 1}.</b> ` : ""}${A.clean(K[i].g)}</div>` : ""}</article>`).join("")}</section>` : ""}`);
     show3d(P.av, "nhay");
     if (row && row.h && row.h <= 3 && over() && !result.b) ((result.b = 1), CD.burst(120));
     const td = u.$("[data-td]");
     if (td) td.onclick = () => TD.open({ onDone: () => {} });
+    if (u.$("#tn")) u.$("#tn").onclick = () => theNho(thuoc);
     if (u.$("#mini")) u.$("#mini").onclick = () => L360.TC.open(P.av, () => !M || (M.kind === "live" && over()));
     bindEm();
     const a = u.$("#again");

@@ -14,6 +14,9 @@ window.L360_CONFIG = {
   // Giáo viên chỉ đăng nhập được bằng email công ty (quản trị viên được dùng email riêng).
   emailDomain: "fpt.edu.vn",
 
+  // Địa chỉ ngắn để học sinh gõ tay vào phòng 360° Arena, ví dụ "360arena.vercel.app". Để trống thì dùng đường dẫn của trang.
+  diaChi: "",
+
   firebase: {
     apiKey: "AIzaSyC8ipSHqxF6i5_u23O9OzLJaXHsD-lQiYU",
     authDomain: "lesson360-studio.firebaseapp.com",

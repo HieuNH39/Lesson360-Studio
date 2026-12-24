@@ -1,0 +1,16 @@
+{
+  "name": "360° Arena – Vào phòng",
+  "short_name": "360° Arena",
+  "lang": "vi",
+  "start_url": "arenachoi.html",
+  "scope": "./",
+  "id": "arenachoi.html",
+  "display": "standalone",
+  "background_color": "#2C1478",
+  "theme_color": "#2C1478",
+  "icons": [
+    { "src": "assets/img/arena-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/img/arena-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/img/arena-512m.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

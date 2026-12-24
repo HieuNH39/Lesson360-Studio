@@ -37,7 +37,7 @@ PAGES = {
     "ghichep.html": ("Ghi chép cuộc họp – Lesson 360°", ["js/core/ghichep.js"], False, "js/pages/ghichep.js", ""),
     "bieumau.html": ("Kho biểu mẫu – Lesson 360°", [], False, "js/pages/bieumau.js", ""),
     "arena.html": ("360° Arena – Lesson 360° Studio", ["js/core/lophoc.js", "js/core/nhanvat.js", "js/core/trangphuc.js", "js/core/nguoi.js", "js/core/arena.js", "js/core/chude.js", "js/core/arenahost.js", "js/core/arenatao.js", "js/core/arenaedit.js", "js/core/arenaimport.js", "js/core/arenaquet.js"], False, "js/pages/arena.js", "arena"),
-    "arenachoi.html": ("Vào 360° Arena – Lesson 360°", ["js/core/nhanvat.js", "js/core/trangphuc.js", "js/core/nguoi.js", "js/core/arena.js", "js/core/chude.js", "js/core/tudo.js", "js/core/trochoi.js", "js/choi/may.js", "js/choi/leo.js", "js/choi/dua.js", "js/choi/trum.js"], False, "js/pages/arenachoi.js", "arena"),
+    "arenachoi.html": ("360° Arena – Nhập mã phòng để vào trận", ["js/core/nhanvat.js", "js/core/trangphuc.js", "js/core/nguoi.js", "js/core/arena.js", "js/core/chude.js", "js/core/tudo.js", "js/core/trochoi.js", "js/choi/may.js", "js/choi/leo.js", "js/choi/dua.js", "js/choi/trum.js"], False, "js/pages/arenachoi.js", "arena"),
     "arenachieu.html": ("Màn chiếu 360° Arena – Lesson 360°", ["js/core/nhanvat.js", "js/core/trangphuc.js", "js/core/nguoi.js", "js/core/arena.js", "js/core/chude.js", "js/core/arenahost.js", "js/core/sankhau.js"], False, "js/pages/arenachieu.js", "arena"),
     "huongdan.html": ("Hướng dẫn sử dụng – Lesson 360° Studio", [], False, "js/pages/huongdan.js", ""),
 }
@@ -64,6 +64,14 @@ def V(path):
         return path + "?v=" + hashlib.md5(open(os.path.join(root, path), "rb").read()).hexdigest()[:8]
     except OSError:
         return path
+GOC = "https://hieunh39.github.io/Lesson360-Studio/"
+MO_TA = {"arenachoi.html": "360° Arena: học sinh nhập mã phòng 6 chữ số để vào trận ôn tập, không cần tài khoản. Trường TH, THCS & THPT FPT Bắc Giang.", "arena.html": "360° Arena: giáo viên tải câu hỏi từ Word, PDF, Excel, tổ chức thi đấu, trò chơi, kiểm tra và giao bài về nhà."}
+THEM = {"arenachoi.html": f'\n<link rel="canonical" href="{GOC}arenachoi.html">\n<link rel="manifest" href="arena.webmanifest">\n<meta name="apple-mobile-web-app-title" content="360° Arena">\n<meta property="og:title" content="Vào phòng 360° Arena">\n<meta property="og:description" content="Nhập mã phòng 6 chữ số để vào trận.">\n<meta property="og:image" content="{GOC}assets/arena/vutru.webp">', "index.html": f'\n<link rel="canonical" href="{GOC}">'}
+BT = """<link rel="icon" href="assets/img/logo-l360.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">"""
+BT_ARENA = """<link rel="icon" href="assets/img/logo-arena.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/arena-512m.png">"""
 for name, (title, extra, packs, page, kind) in PAGES.items():
     scripts = CORE + (PACKS if packs else []) + extra + [page]
     css = f'<link rel="stylesheet" href="{V("assets/css/l360.css")}">' + (f'\n<link rel="stylesheet" href="{V("assets/css/screen.css")}">' if kind == "screen" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/san.css" if name == "arenachoi.html" else "assets/css/arena.css")}">' if kind == "arena" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/choi.css")}">' if name == "arenachoi.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenachieu.css")}">' if name == "arenachieu.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenagv.css")}">' if name == "arena.html" else "")
@@ -82,12 +90,10 @@ for name, (title, extra, packs, page, kind) in PAGES.items():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title>
-<meta name="description" content="Lesson 360° Studio – Xưởng AI kiến tạo bài học số từ giáo án. Trường TH, THCS & THPT FPT Bắc Giang.">
-<meta name="theme-color" content="#F4F7FA">
+<meta name="description" content="{MO_TA.get(name, 'Lesson 360° Studio – Xưởng AI kiến tạo bài học số từ giáo án. Trường TH, THCS & THPT FPT Bắc Giang.')}">
+<meta name="theme-color" content="{'#2C1478' if name == 'arenachoi.html' else '#F4F7FA'}">{THEM.get(name, '')}
 {head_js}
-<link rel="icon" href="assets/img/logo-l360.svg" type="image/svg+xml">
-<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+{BT_ARENA if name in ("arenachoi.html", "arena.html", "arenachieu.html") else BT}
 <link rel="preload" href="assets/fonts/be-vietnam-pro-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/be-vietnam-pro-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 {css}

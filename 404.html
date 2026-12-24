@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đang chuyển trang…</title>
+<meta name="robots" content="noindex">
+<script>
+/* Gõ thẳng mã phòng sau địa chỉ (…/881479) thì vào phòng Arena; mã lớp học 5 kí tự thì vào Lớp học 360; còn lại về trang chủ */
+(function () {
+  var p = location.pathname.split("/"), g = "/" + p[1] + "/", s = decodeURIComponent(p.slice(2).join("/")).replace(/[\s\-./]/g, "");
+  if (/^\d{6}$/.test(s)) return location.replace(g + "arenachoi.html?ma=" + s);
+  if (/^[A-Za-z2-9]{5}$/.test(s) && /\d/.test(s)) return location.replace(g + "hocsinh.html?phong=" + s.toUpperCase());
+  if (/^(vao|arena|v|play|join)$/i.test(s)) return location.replace(g + "arenachoi.html");
+  location.replace(g);
+})();
+</script>
+</head>
+<body></body>
+</html>

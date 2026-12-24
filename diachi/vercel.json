@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/", "destination": "https://hieunh39.github.io/Lesson360-Studio/arenachoi.html", "permanent": false },
+    { "source": "/:ma(\\d{6})", "destination": "https://hieunh39.github.io/Lesson360-Studio/arenachoi.html?ma=:ma", "permanent": false },
+    { "source": "/gv", "destination": "https://hieunh39.github.io/Lesson360-Studio/arena.html", "permanent": false }
+  ]
+}

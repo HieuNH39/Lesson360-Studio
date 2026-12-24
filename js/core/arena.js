@@ -624,6 +624,9 @@
   /* ---------- Phiên ---------- */
   A.p = (code, sub) => `arena/s/${code}${sub ? "/" + sub : ""}`;
   A.link = (code) => new URL(`arenachoi.html?ma=${code}`, location.href.split("#")[0].split("?")[0]).href + (L360.isLocal && /che-do=dien-tap/.test(location.search) ? "&che-do=dien-tap&dev=1" : "");
+  // Địa chỉ học sinh gõ tay để tới trang nhập mã: tên miền ngắn nếu đã có, không thì đường tắt /v của trang
+  A.diaChi = () => ((L360.cfg || window.L360_CONFIG || {}).diaChi || new URL("v", location.href.split("#")[0].split("?")[0]).href).replace(/^https?:\/\//, "").replace(/\/$/, "");
+  A.linkVao = () => { const d = (L360.cfg || window.L360_CONFIG || {}).diaChi; return d ? `https://${d}` : new URL("arenachoi.html", location.href.split("#")[0].split("?")[0]).href; };
   A.qs = (ma, extra = "") => `?ma=${ma}${extra}${/che-do=dien-tap/.test(location.search) ? "&che-do=dien-tap&dev=1" : ""}`;
   A.newCode = async () => {
     for (let k = 0; k < 8; k++) {
@@ -650,7 +653,7 @@
     });
     await S().set(A.p(code, "meta"), meta);
     await S().update(A.p(code), { q: pub, key });
-    await S().set(`arena/idx/${uid}/${code}`, { title: meta.title, mode: meta.mode, kind: meta.kind, n: meta.n, cls: meta.cls || "", at: S().TS, end: meta.end || null, setId: set.id || "" });
+    await S().set(`arena/idx/${uid}/${code}`, { title: meta.title, mode: meta.mode, kind: meta.kind, n: meta.n, cls: meta.cls || "", at: S().TS, start: meta.start || null, end: meta.end || null, setId: set.id || meta.set || "", th: (o.cfg || {}).th || null, kc: (o.cfg || {}).kc || null, gm: (o.cfg || {}).gm == null ? null : o.cfg.gm, pace: meta.pace || null });
     return code;
   };
   A.isOver = (m) => !m || m.status === "end" || (m.end && !m.late && S().now() > m.end);
