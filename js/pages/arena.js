@@ -61,9 +61,15 @@
   /* ================= DANH SÁCH ================= */
   let tab = "bo", askKind = false;
   const DAU = { bo: ["Thư viện của tôi", "Chọn một bộ câu hỏi để chơi trên lớp hoặc giao về nhà."], kho: ["Kho của trường", "Bộ câu hỏi đồng nghiệp đã chia sẻ, dùng ngay hoặc lưu về để sửa."], ph: ["Phiên và báo cáo", "Các trận, bài thi và bài về nhà đã tạo."] };
+  // Ba lối bắt đầu ở đầu thư viện: thẻ phẳng, mỗi thẻ một hình vẽ gọn đúng việc nó làm
+  const BA = [
+    ["imp", "Tải tệp lên", "Word, PDF, Excel. Tự tách câu và nhận đáp án.", "tim", `<rect x="26" y="10" width="78" height="98" rx="12" fill="#fff"/><path d="M40 32h50M40 46h36M40 74h50M40 88h28" stroke="#C9C2E6" stroke-width="6" stroke-linecap="round"/><path d="M40 60h42" stroke="#E5325A" stroke-width="6" stroke-linecap="round"/><circle cx="106" cy="86" r="23" fill="#5B34E6"/><path d="M106 97V76m-9 8.500 9-9 9 9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`],
+    ["new", "Soạn từng câu", "Mười dạng câu, nhìn đúng như trên máy học sinh.", "cam", `<rect x="10" y="12" width="118" height="42" rx="12" fill="#fff"/><path d="M28 28h82M28 40h50" stroke="#E3CDBB" stroke-width="6" stroke-linecap="round"/><rect x="10" y="62" width="55" height="21" rx="8" fill="#2F7BFF"/><rect x="73" y="62" width="55" height="21" rx="8" fill="#1FAE58"/><rect x="10" y="90" width="55" height="21" rx="8" fill="#F9760F"/><rect x="73" y="90" width="55" height="21" rx="8" fill="#8A3DF0"/><path d="m93 72.500 5 5 10-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`],
+    ["khotr", "Kho của trường", "Bộ câu hỏi đồng nghiệp đã chia sẻ, lấy về dùng ngay.", "lam2", `<rect x="34" y="10" width="72" height="46" rx="10" fill="#8CC3F5"/><rect x="24" y="22" width="92" height="50" rx="10" fill="#fff"/><path d="M38 38h44M38 50h28" stroke="#BBD6EE" stroke-width="6" stroke-linecap="round"/><path d="M12 54a10 10 0 0 1 10-10h24l10 11h62a10 10 0 0 1 10 10v35a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10z" fill="#1F7FE0"/><path d="M58 83h24m-9-9 9 9-9 9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`]
+  ];
   function home(t) {
     tab = t || tab;
-    root().innerHTML = `<header class="gv-h"><div class="grow"><h1>${DAU[tab][0]}</h1><p>${DAU[tab][1]}</p></div></header>${tab === "bo" ? `<div class="lam">${Tao.o("nhap", 'id="imp"')}${Tao.o("soan", 'id="new"')}${Tao.o("khotr", 'id="khotr"')}</div>` : ""}<div id="ls"><div class="cho-tai" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>`;
+    root().innerHTML = `<header class="gv-h"><div class="grow"><h1>${DAU[tab][0]}</h1><p>${DAU[tab][1]}</p></div></header>${tab === "bo" ? `<div class="ba">${BA.map(([id, t, d, c, h]) => `<button id="${id}" class="${c}"><span><b>${t}</b><small>${d}</small></span><svg viewBox="0 0 138 118" aria-hidden="true">${h}</svg></button>`).join("")}</div>` : ""}<div id="ls"><div class="cho-tai" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>`;
     if (tab === "bo") {
       u.$("#imp").onclick = () => importDlg();
       u.$("#new").onclick = () => ((askKind = true), newSet({ title: "Bộ câu hỏi mới" }, []));
@@ -578,13 +584,13 @@
   }
   function card(q) {
     const no = E.qs.indexOf(q) + 1, w = warnOf(q);
-    const top = `<header><span class="ar-grip" draggable="true" title="Kéo để đổi thứ tự">⠿</span><b class="so">Câu ${no}</b><span class="loai">${q.fix ? "Đúng/Sai" : q.type === "mcq" ? "Trắc nghiệm" : q.type === "multi" ? "Nhiều đáp án" : A.TYPES[q.type]}</span><select data-f="time" aria-label="Thời gian">${Ed.timeOpts(q.time)}</select><select data-f="pt" aria-label="Điểm">${Ed.ptOpts(q.pt)}</select><select data-f="lv" aria-label="Mức độ">${Ed.lvOpts(q.lv)}</select><span class="grow"></span><span class="nowrap"><button class="btn sm primary" data-a="edit">${ic("edit")} Sửa</button><button class="btn sm ghost" data-a="dup" title="Nhân bản" aria-label="Nhân bản">${ic("copy")}</button><button class="btn sm ghost" data-a="rm" title="Xoá câu" aria-label="Xoá câu">${ic("trash")}</button></span></header>${w.length ? `<p class="ar-w">${w.map((x) => `<span class="pill warn">${esc(wText(q, x))}</span>`).join("")}${A.problem(q) ? "" : `<button class="btn sm" data-a="ok">Đã xem, đúng rồi</button>`}</p>` : ""}`;
+    const top = `<header><span class="ar-grip" draggable="true" title="Kéo để đổi thứ tự">⠿</span><b class="so">Câu ${no}</b><span class="loai">${q.fix ? "Đúng/Sai" : q.type === "mcq" ? "Trắc nghiệm" : q.type === "multi" ? "Nhiều đáp án" : q.type === "chotrong" ? "Kéo từ" : A.TYPES[q.type]}</span><select data-f="time" aria-label="Thời gian">${Ed.timeOpts(q.time)}</select><select data-f="pt" aria-label="Điểm">${Ed.ptOpts(q.pt)}</select><select data-f="lv" aria-label="Mức độ">${Ed.lvOpts(q.lv)}</select><span class="grow"></span><span class="nowrap"><button class="btn sm primary" data-a="edit">${ic("edit")} Sửa</button><button class="btn sm ghost" data-a="dup" title="Nhân bản" aria-label="Nhân bản">${ic("copy")}</button><button class="btn sm ghost" data-a="rm" title="Xoá câu" aria-label="Xoá câu">${ic("trash")}</button></span></header>${w.length ? `<p class="ar-w">${w.map((x) => `<span class="pill warn">${esc(wText(q, x))}</span>`).join("")}${A.problem(q) ? "" : `<button class="btn sm" data-a="ok">Đã xem, đúng rồi</button>`}</p>` : ""}`;
     return `<article class="card ar-qc ${w.length ? "w" : ""}" data-q="${q.id}"><button class="ar-ins" data-a="ins" title="Chèn câu vào đây" aria-label="Chèn câu trước câu ${no}">+</button>${top}${E.review && q.src ? `<div class="ar-two"><div class="ar-src"><p class="ar-cap">Trong tệp gốc</p>${srcHtml(q)}</div><div>${view(q)}</div></div>` : view(q)}</article>`;
   }
   // Bản xem gọn: bấm thẳng vào phương án để đổi đáp án
   function view(q) {
     const ks = String(q.key).split(",");
-    return `${A.plain(q.mat) ? `<details class="ar-mat"><summary>Tư liệu</summary><div>${A.clean(q.mat)}</div></details>` : ""}${q.img ? `<img class="ar-img sm" src="${esc(q.img)}" alt="">` : ""}<div class="ar-vq">${A.clean(q.q) || "<i>Chưa có nội dung</i>"}</div>${
+    return `${A.plain(q.mat) ? `<details class="ar-mat"><summary>Tư liệu</summary><div>${A.clean(q.mat)}</div></details>` : ""}${q.img ? `<img class="ar-img sm" src="${esc(q.img)}" alt="">` : ""}<div class="ar-vq">${(q.type === "chotrong" ? A.clean(q.q).replace(A.LO, '<span class="ok">$1</span>') : A.clean(q.q)) || "<i>Chưa có nội dung</i>"}</div>${
       q.type === "tf"
         ? `<div class="ar-vt">${q.opts.map((o, i) => `<div><span>${"abcdefgh"[i]}) ${A.clean(o)}</span><span class="seg"><button data-tk="${i}" data-x="1" class="${q.key[i] === "1" ? "on y" : ""}">Đúng</button><button data-tk="${i}" data-x="0" class="${q.key[i] === "0" ? "on n" : ""}">Sai</button></span></div>`).join("")}</div>`
         : q.type === "dien"
@@ -593,6 +599,10 @@
           ? `<div class="ar-vk col">${q.opts.map((o, i) => `<div><span>${A.clean(o)}</span> ↔ <span class="ok">${A.clean(q.rs[i])}</span></div>`).join("")}</div>`
         : q.type === "sapxep"
           ? `<ol class="ar-vk col">${q.opts.map((o) => `<li>${A.clean(o)}</li>`).join("")}</ol>`
+        : q.type === "phanloai"
+          ? `<div class="ar-vk col">${q.rs.map((g, j) => `<div><b>${A.clean(g) || "(chưa đặt tên)"}</b> ${q.opts.map((o, i) => (String(q.key).split(",")[i] === String(j) ? `<span class="ok">${A.clean(o)}</span>` : "")).join(" ")}</div>`).join("")}</div>`
+        : q.type === "chotrong"
+          ? q.opts.length ? `<div class="ar-vk"><b>Từ gây nhiễu</b> ${q.opts.map((o) => `<span>${A.clean(o)}</span>`).join(" ")}</div>` : ""
         : q.type === "essay"
           ? q.guide ? `<details class="ar-mat"><summary>Hướng dẫn chấm</summary><div>${A.clean(q.guide)}</div></details>` : ""
           : `<div class="ar-vo">${q.opts.map((o, i) => `<button data-mk="${i}" class="${ks.includes(String(i)) ? "on" : ""}" title="Bấm để chọn làm đáp án đúng"><b>${u.letter(i)}</b> ${A.clean(o)}</button>`).join("")}</div>`
@@ -876,14 +886,14 @@
         hs: () => `<div class="card ar-tbw"><table class="ar-tb"><thead><tr><th>#</th><th>Học sinh</th><th class="no-print">Từng câu</th>${nTm ? "<th>Đội</th>" : ""}${va ? "<th>Lần đầu /10</th><th>Sau khi sửa /10</th><th>Sửa đúng</th>" : "<th>Điểm /10</th>"}${m.mode === "toc" ? "<th>Điểm trò chơi</th>" : ""}<th>Đúng</th><th>Sai, một phần</th><th>Đã làm</th><th>Thời gian</th>${m.kind === "home" ? "<th>Số lượt</th>" : ""}<th>Vi phạm</th><th>Nộp bài</th></tr></thead><tbody>${rows.map((r, i) => `<tr data-row="${r.uid}"><td>${i + 1}</td><td class="hs-t">${A.av(r.p.av, 36)}<b>${esc(fn(r))}</b>${A.star(r.again)}</td><td class="no-print"><div class="dsb">${r.items.map((x) => `<i class="${o(x)}"></i>`).join("")}</div></td>${nTm ? `<td>${A.team(r.ctl.tm)}</td>` : ""}${va ? `<td>${n1(r.first.d10)}</td>` : ""}<td><b>${n1(r.d10)}</b>${r.wait ? ` <span class="pill warn">chờ chấm</span>` : ""}</td>${va ? `<td>${r.fix || "–"}</td>` : ""}${m.mode === "toc" ? `<td>${r.game.toLocaleString("vi-VN")}</td>` : ""}<td>${r.ok}</td><td>${r.wrong}</td><td>${r.done}/${m.n}</td><td>${dur(r.ms)}</td>${m.kind === "home" ? `<td>${r.runs.length}</td>` : ""}<td>${r.viol.length || "–"}</td><td>${r.fin ? u.fmtDateTime(r.fin) + (m.end && r.fin > m.end ? ` <span class="pill warn">muộn</span>` : "") : "Chưa nộp"}</td></tr>`).join("")}</tbody></table></div><p class="small muted no-print">Bấm vào một học sinh để xem từng câu.${abs.length ? ` <b>Chưa tham gia (${abs.length}):</b> ${esc(abs.join(", "))}.` : ""}</p>`,
         cau: () => qs.map((c) => {
           const d = A.distractor(c);
-          return `<article class="card ar-rq"><header><b>Câu ${c.i + 1}</b><span class="pill">${A.TYPES[c.q.type]}</span><span class="grow"></span><span class="ar-rate ${c.n && c.sum / c.n < 0.5 ? "lo" : ""}">${c.n ? u.pct(c.sum, c.n) + (va ? `% đúng lần đầu, ${u.pct(c.sum2, c.n)}% sau khi sửa` : "% đúng") : "chưa có bài"}</span><span class="small muted">${c.n ? "trung bình " + dur(c.ms / c.n) : ""}</span></header><div class="ar-vq">${A.clean(c.q.q)}</div>${c.q.type === "essay" ? "" : !A.choice(c.q.type) && c.q.type !== "tf" ? `<p>Đáp án: <b>${esc(A.vText(c.q, c.key))}</b></p>${txBars(c)}` : `<div class="ct-bars">${c.q.opts.map((o, k) => {
+          return `<article class="card ar-rq"><header><b>Câu ${c.i + 1}</b><span class="pill">${A.TYPES[c.q.type]}</span><span class="grow"></span><span class="ar-rate ${c.n && c.sum / c.n < 0.5 ? "lo" : ""}">${c.n ? u.pct(c.sum, c.n) + (va ? `% đúng lần đầu, ${u.pct(c.sum2, c.n)}% sau khi sửa` : "% đúng") : "chưa có bài"}</span><span class="small muted">${c.n ? "trung bình " + dur(c.ms / c.n) : ""}</span></header><div class="ar-vq">${A.dien(A.clean(c.q.q))}</div>${c.q.type === "essay" ? "" : !A.choice(c.q.type) && c.q.type !== "tf" ? `<p>Đáp án: <b>${esc(A.vText(c.q, c.key))}</b></p>${txBars(c)}` : `<div class="ct-bars">${c.q.opts.map((o, k) => {
             const ok = c.q.type === "tf" ? c.key[k] === "1" : c.key.split(",").includes(String(k));
             return `<div class="${ok ? "ok" : k === d ? "bad" : ""}"><span>${c.q.type === "tf" ? "abcdefgh"[k] + ")" : u.letter(k) + "."} ${A.clean(o)}${c.q.type === "tf" ? ` <em>(${ok ? "Đúng" : "Sai"})</em>` : ""}</span><i style="--p:${u.pct(c.cnt[k], c.n)}%"></i><b>${c.cnt[k]}${c.q.type === "tf" ? " chọn Đúng" : ""}</b></div>`;
           }).join("")}</div>${d >= 0 ? `<p class="small muted">Phương án nhiễu bị chọn nhiều nhất: <b>${u.letter(d)}</b> (${c.cnt[d]} em).</p>` : ""}`}</article>`;
         }).join(""),
         cham: () => es.map((c) => {
           const g = (D.key[c.i] || {}).g;
-          return `<article class="card"><h3>Câu ${c.i + 1}</h3><div class="ar-vq">${A.clean(c.q.q)}</div>${A.plain(g) ? `<details class="ar-mat"><summary>Hướng dẫn chấm</summary><div>${A.clean(g)}</div></details>` : ""}${rows.filter((r) => r.items[c.i].v != null).map((r) => {
+          return `<article class="card"><h3>Câu ${c.i + 1}</h3><div class="ar-vq">${A.dien(A.clean(c.q.q))}</div>${A.plain(g) ? `<details class="ar-mat"><summary>Hướng dẫn chấm</summary><div>${A.clean(g)}</div></details>` : ""}${rows.filter((r) => r.items[c.i].v != null).map((r) => {
             const pt = Number(c.q.pt) || 1, v = u.get(D, `gr/${r.uid}/${r.tr}/${c.i}`);
             return `<div class="ar-ch"><div><b>${esc(fn(r))}</b><p>${esc(r.items[c.i].v).replace(/\n/g, "<br>") || "<i>Bỏ trống</i>"}</p></div><label>Điểm<input type="number" min="0" max="${pt}" step="0.25" value="${v != null ? u.round1(v * pt * 100) / 100 : ""}" data-gr="${r.uid}/${r.tr}/${c.i}" data-pt="${pt}"><small>/ ${n1(pt)}</small></label></div>`;
           }).join("") || `<p class="muted">Chưa có bài trả lời câu này.</p>`}</article>`;
@@ -928,7 +938,7 @@
   function detail(r, fn) {
     u.modal(`<h2>${esc(fn(r))}</h2><p class="muted">${n1(r.d10)}/10 điểm · đúng ${r.ok}/${D.meta.n} câu${r.runs.length > 1 ? ` · lượt tốt nhất: ${r.tr}/${r.runs.length}` : ""}</p>${r.items.map((it) => {
       const q = A.norm(D.q[it.i]), k = (D.key[it.i] || {}).k;
-      return `<div class="ar-dl ${it.v == null ? "" : it.r === 1 ? "ok" : it.r == null ? "wt" : "no"}"><b>Câu ${it.i + 1}</b><div>${A.clean(q.q)}<p class="small">Trả lời: <b>${esc(A.vText(q, it.v))}</b>${q.type !== "essay" ? ` · Đáp án: <b>${esc(A.vText(q, k))}</b>` : ""}${it.v != null ? ` · ${dur(it.ms)}` : ""}</p></div></div>`;
+      return `<div class="ar-dl ${it.v == null ? "" : it.r === 1 ? "ok" : it.r == null ? "wt" : "no"}"><b>Câu ${it.i + 1}</b><div>${A.dien(A.clean(q.q))}<p class="small">Trả lời: <b>${esc(A.vText(q, it.v))}</b>${q.type !== "essay" ? ` · Đáp án: <b>${esc(A.vText(q, k))}</b>` : ""}${it.v != null ? ` · ${dur(it.ms)}` : ""}</p></div></div>`;
     }).join("")}`, { wide: true });
   }
   async function xlsx(ma, rows, qs, fn, abs) {

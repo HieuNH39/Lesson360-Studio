@@ -6,7 +6,7 @@
   const u = L360.u;
   const S = () => L360.store;
   const A = {};
-  A.TYPES = { mcq: "Trắc nghiệm 1 đáp án", multi: "Trắc nghiệm nhiều đáp án", tf: "Đúng/Sai 4 ý", dien: "Điền khuyết", ghep: "Ghép cặp", sapxep: "Sắp xếp", essay: "Tự luận" };
+  A.TYPES = { mcq: "Trắc nghiệm 1 đáp án", multi: "Trắc nghiệm nhiều đáp án", tf: "Đúng/Sai 4 ý", dien: "Điền khuyết", ghep: "Ghép cặp", sapxep: "Sắp xếp", phanloai: "Phân loại", chotrong: "Kéo từ vào chỗ trống", essay: "Tự luận" };
   A.choice = (t) => t === "mcq" || t === "multi";
   A.LV = { B: "Biết", H: "Hiểu", V: "Vận dụng" };
   A.MODES = {
@@ -61,11 +61,13 @@
     return walk(d.body).replace(/^(<br>)+|(<br>)+$/g, "").trim();
   };
   A.plain = (h) => {
-    const d = new DOMParser().parseFromString(String(h || "").replace(/<br>/g, " "), "text/html");
+    const d = new DOMParser().parseFromString(String(h || "").replace(/<br>/g, " ").replace(/\[\[\d+\]\]/g, "____"), "text/html");
     return (d.body.textContent || "").replace(/\s+/g, " ").trim();
   };
   const safeUrl = (x) => (/^(https:\/\/|data:image\/(png|jpe?g|gif|webp|bmp);base64,)/i.test(String(x || "")) ? String(x) : "");
-  A.blank = (type = "mcq") => ({ id: u.uid(8), type, q: "", mat: "", opts: type === "essay" ? [] : type === "dien" ? [""] : ["", "", "", ""], rs: type === "ghep" ? ["", "", "", ""] : [], key: type === "tf" ? "????" : "", exp: "", lv: "", tag: "", pt: 1, time: 0, img: "", media: "" });
+  A.LO = /\[\[(.+?)\]\]/g; // chỗ trống trong câu: [[từ đúng]] ở bản của giáo viên, [[số]] ở bản học sinh
+  A.lo = (h) => [...String(h || "").matchAll(A.LO)].map((m) => A.plain(m[1]));
+  A.blank = (type = "mcq") => ({ id: u.uid(8), type, q: "", mat: "", opts: type === "essay" || type === "chotrong" ? [] : type === "dien" ? [""] : ["", "", "", ""], rs: type === "ghep" ? ["", "", "", ""] : type === "phanloai" ? ["", ""] : [], key: type === "tf" ? "????" : type === "phanloai" ? "?,?,?,?" : "", exp: "", lv: "", tag: "", pt: 1, time: 0, img: "", media: "" });
   A.norm = (q) => {
     const o = Object.assign(A.blank(q.type), q);
     o.opts = Array.isArray(q.opts) ? q.opts.map((x) => x || "") : q.opts ? Object.values(q.opts) : [];
@@ -82,6 +84,11 @@
     const has = (o) => A.plain(o) || /<img /.test(o);
     if (q.type === "dien") return q.opts.some((o) => A.plain(o)) ? "" : "Chưa có đáp án";
     if (q.type === "ghep" && q.rs.some((o) => !has(o))) return "Có vế phải còn trống";
+    if (q.type === "chotrong") {
+      const l = A.lo(q.q);
+      return !l.length ? "Chưa đánh dấu chỗ trống nào" : l.some((x) => !x) ? "Có chỗ trống chưa có từ" : new Set(l.concat(q.opts.map(A.plain).filter(Boolean))).size < 2 ? "Cần ít nhất 2 từ để kéo, thầy cô thêm từ gây nhiễu" : "";
+    }
+    if (q.type === "phanloai") return q.rs.length < 2 || q.rs.some((o) => !has(o)) ? "Có nhóm chưa đặt tên" : q.opts.length < 2 || q.opts.some((o) => !has(o)) ? "Có thẻ còn trống" : String(q.key).split(",").length !== q.opts.length || /\?/.test(q.key) ? "Có thẻ chưa chọn nhóm" : "";
     if (q.opts.length < 2 || q.opts.some((o) => !has(o))) return q.type === "tf" ? "Có ý còn trống" : "Có phương án còn trống";
     if (q.type === "tf") return /\?/.test(q.key) ? "Chưa chọn đủ Đúng/Sai cho các ý" : "";
     if (!A.choice(q.type)) return "";
@@ -98,7 +105,7 @@
       const nd = /^~/.test(key), f = (x) => A.fold(x, nd);
       return f(v) !== "" && String(key).replace(/^~/, "").split("|").some((k) => f(k) === f(v)) ? 1 : 0;
     }
-    if (type === "ghep" || type === "sapxep") {
+    if (/^(ghep|sapxep|phanloai|chotrong)$/.test(type)) {
       const k = String(key).split(","), a = String(v).split(",");
       return k.filter((x, i) => x === a[i]).length / k.length;
     }
@@ -122,6 +129,18 @@
     if (q.fix) pub.fix = 1;
     if (q.type === "essay") return { pub, k: "" };
     if (q.type === "dien") return (pub.opts = []), { pub, k: (q.nodau ? "~" : "") + q.opts.map((x) => A.plain(x).replace(/\|/g, "/").replace(/^~/, "")).filter(Boolean).join("|") };
+    if (q.type === "phanloai") {
+      const p = u.shuffle(c.map((_, i) => i), Math.random() * 1e9), g = String(q.key).split(",");
+      return (pub.opts = p.map((i) => c[i])), (pub.rs = q.rs.map(A.clean)), { pub, k: p.map((i) => g[i]).join(",") };
+    }
+    if (q.type === "chotrong") {
+      const l = A.lo(q.q), kho = u.shuffle([...new Set(l.concat(q.opts.map(A.plain).filter(Boolean)))], Math.random() * 1e9);
+      let n = 0;
+      pub.q = A.clean(q.q).replace(A.LO, () => `[[${++n}]]`);
+      pub.opts = kho.map(u.esc);
+      if (new Set(l).size < l.length) pub.dup = 1; // có từ điền ở nhiều chỗ: thẻ từ dùng lại được
+      return { pub, k: l.map((x) => kho.indexOf(x)).join(",") };
+    }
     if (q.type !== "ghep" && q.type !== "sapxep") return { pub, k: String(q.key) };
     const n = c.length, id = c.map((_, i) => i);
     let p = id, g = 0;
@@ -137,6 +156,8 @@
     if (q.type === "dien") Object.assign(o, { key: "", nodau: /^~/.test(k) ? 1 : 0, opts: String(k).replace(/^~/, "").split("|").map(u.esc) });
     if (q.type === "sapxep") Object.assign(o, { key: "", opts: ks.map((i) => o.opts[i] || "") });
     if (q.type === "ghep") Object.assign(o, { key: "", rs: ks.map((i) => o.rs[i] || "") });
+    if (q.type === "chotrong") Object.assign(o, { key: "", q: String(o.q).replace(A.LO, (_, n) => `[[${o.opts[ks[n - 1]] || ""}]]`), opts: o.opts.filter((_, i) => !ks.includes(i)) });
+    delete o.dup;
     delete o.h;
     return o;
   };
@@ -574,7 +595,9 @@
     return "";
   };
   A.head = (q, { open = true } = {}) =>
-    `${A.plain(q.mat) ? `<details class="ar-mat" ${open ? "open" : ""}><summary>Tư liệu</summary><div>${A.clean(q.mat)}</div></details>` : ""}${safeUrl(q.img) ? `<img class="ar-img" src="${u.esc(safeUrl(q.img))}" alt="Hình trong câu hỏi">` : ""}${A.media(q)}<div class="ar-q">${A.clean(q.q)}</div>`;
+    `${A.plain(q.mat) ? `<details class="ar-mat" ${open ? "open" : ""}><summary>Tư liệu</summary><div>${A.clean(q.mat)}</div></details>` : ""}${safeUrl(q.img) ? `<img class="ar-img" src="${u.esc(safeUrl(q.img))}" alt="Hình trong câu hỏi">` : ""}${A.media(q)}<div class="ar-q">${A.dien(A.clean(q.q))}</div>`;
+  // Chỗ trống trong câu; ds: chữ đã điền, k: đáp án để tô xanh đỏ
+  A.dien = (h, ds, kq) => h.replace(/\[\[(\d+)\]\]/g, (_, n) => `<span class="lo ${ds && ds[n - 1] ? "co" : ""} ${kq ? kq[n - 1] : ""}" data-lo="${n - 1}">${(ds && ds[n - 1]) || `<i>${n}</i>`}</span>`);
   // Phần trả lời. o: { v (giá trị đang chọn), order, key (khi công bố), off (khoá), cnt, total }
   A.answers = (q, o = {}) => {
     const shown = o.key != null;
@@ -598,6 +621,17 @@
       const nx = a.indexOf("?");
       return `${o.off ? "" : `<p class="ar-hint">Chạm một ô bên trái, rồi chạm vế phải tương ứng</p>`}<div class="ar-gh">${q.opts.map((t, i) => `<button type="button" class="gl ${!o.off && (o.cur != null ? o.cur : nx) === i ? "cur" : ""} ${k ? (o.v == null || a[i] === k[i] ? "ok" : "no") : ""}" data-gl="${i}" ${o.off ? "disabled" : ""}><span class="tx">${A.clean(t)}</span><span class="gs">${k ? A.clean(q.rs[k[i]]) : a[i] !== "?" ? A.clean(q.rs[a[i]]) : "…"}</span></button>`).join("")}</div>${k ? "" : `<div class="ar-gr">${q.rs.map((t, j) => `<button type="button" data-gr2="${j}" class="${a.includes(String(j)) ? "used" : ""}" ${o.off ? "disabled" : ""}>${A.clean(t)}</button>`).join("")}</div>`}`;
     }
+    if (q.type === "phanloai") {
+      const k = shown ? String(o.key).split(",") : null, a = o.v ? String(o.v).split(",") : k || q.opts.map(() => "?"), id = q.opts.map((_, i) => i);
+      const the = (i) => `<button type="button" class="pl-c ${o.cur === i ? "cur" : ""} ${k ? (a[i] === k[i] ? "ok" : "no") : ""}" data-pl="${i}" ${o.off ? "disabled" : ""}><span>${A.clean(q.opts[i])}</span>${k && a[i] !== k[i] ? `<small>đúng: ${A.clean(q.rs[k[i]])}</small>` : ""}</button>`;
+      const cho = id.filter((i) => a[i] == null || a[i] === "?");
+      return `${o.off ? "" : `<p class="ar-hint">Kéo thẻ vào nhóm đúng, hoặc chạm thẻ rồi chạm nhóm</p>`}<div class="pl"><div class="pl-k ${cho.length ? "" : "het"}" data-nh="?">${cho.map(the).join("")}</div><div class="pl-g n${q.rs.length}">${q.rs.map((g, j) => `<section class="c${j}" data-nh="${j}"><h4>${A.clean(g)}</h4><div>${id.filter((i) => a[i] === String(j)).map(the).join("")}</div></section>`).join("")}</div></div>`;
+    }
+    if (q.type === "chotrong") {
+      const k = shown ? String(o.key).split(",") : null, n = (String(q.q).match(/\[\[\d+\]\]/g) || []).length, a = o.v ? String(o.v).split(",") : Array(n).fill("?"), chu = (l) => l.map((j) => (j === "?" || j == null ? "" : A.clean(q.opts[j])));
+      if (k) return `<div class="ct-d">${A.dien(A.clean(q.q), chu(o.v ? a : k), k.map((x, i) => (!o.v || a[i] === x ? "ok" : "no")))}</div>${o.v && String(o.v) !== String(o.key) ? `<p class="ar-da">Đáp án: <b>${chu(k).map((x, i) => `(${i + 1}) ${x}`).join("  ")}</b></p>` : ""}`;
+      return `${o.off ? "" : `<p class="ar-hint">Kéo từ vào chỗ trống, hoặc chạm từ để điền lần lượt</p>`}<div class="ct-w">${q.opts.map((t, j) => `<button type="button" data-ct="${j}" class="${!q.dup && a.includes(String(j)) ? "used" : ""}" ${o.off ? "disabled" : ""}>${A.clean(t)}</button>`).join("")}</div>${o.off && o.v ? `<div class="ct-d">${A.dien(A.clean(q.q), chu(a))}</div>` : ""}`;
+    }
     const sel = String(o.v == null ? "" : o.v).split(",").filter((x) => x !== "").map(Number);
     const ks = shown ? String(o.key).split(",").filter((x) => x !== "").map(Number) : [];
     const ord = o.order || q.opts.map((_, i) => i);
@@ -618,6 +652,8 @@
     if (q.type === "dien") return String(v).replace(/^~/, "").split("|").join(" / ");
     if (q.type === "sapxep") return v.split(",").map((i, p) => `${p + 1}. ${pl(q.opts[i])}`).join("; ");
     if (q.type === "ghep") return v.split(",").map((j, i) => `${pl(q.opts[i])} – ${j === "?" ? "…" : pl(q.rs[j])}`).join("; ");
+    if (q.type === "phanloai") return q.rs.map((g, j) => `${pl(g)}: ${v.split(",").map((x, i) => (x === String(j) ? pl(q.opts[i]) : "")).filter(Boolean).join(", ") || "–"}`).join("; ");
+    if (q.type === "chotrong") return v.split(",").map((j, i) => `(${i + 1}) ${j === "?" ? "…" : pl(q.opts[j])}`).join("; ");
     return v === "" ? "(hết giờ)" : v.split(",").map((x) => u.letter(Number(x))).join(", ");
   };
 

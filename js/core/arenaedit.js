@@ -7,15 +7,34 @@
   const esc = u.esc;
   const X = {};
   /* ---------- Dạng câu ---------- */
+  // Hình nhỏ cho từng dạng: vẽ đúng cách học sinh trả lời
+  const O = (x, y, w, h, c = "#fff", o = 1, r = 7) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" opacity="${o}"/>`;
+  const V = (x, y, c = "#fff", k = 1) => `<path d="M${x} ${y}l${4 * k} ${4 * k} ${8 * k}-${9 * k}" fill="none" stroke="${c}" stroke-width="${3.4 * k}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const N = (x, y, c = "#fff") => `<path d="M${x} ${y}l9 9m0-9l-9 9" stroke="${c}" stroke-width="3.400" stroke-linecap="round"/>`;
+  const T = (x, y, w, c = "#fff", o = 0.9) => `<rect x="${x}" y="${y}" width="${w}" height="5" rx="2.500" fill="${c}" opacity="${o}"/>`;
+  const H = {
+    mcq: O(34, 14, 60, 26, "#fff", 1) + V(42, 27, "#1FAE58") + T(62, 24.5, 22, "#2C1478") + O(104, 14, 60, 26, "#fff", 0.32) + O(34, 48, 60, 26, "#fff", 0.32) + O(104, 48, 60, 26, "#fff", 0.32),
+    multi: [0, 1, 2].map((i) => O(44, 12 + i * 23, 17, 17, "#fff", i === 1 ? 0.35 : 1, 5) + (i === 1 ? "" : V(47, 20 + i * 23, "#1FAE58", 0.9)) + T(70, 18 + i * 23, i === 1 ? 62 : 84, "#fff", i === 1 ? 0.5 : 0.95)).join(""),
+    tf1: O(30, 22, 64, 44, "#1FC465", 1, 13) + V(55, 45) + O(104, 22, 64, 44, "#EF3E66", 1, 13) + N(131, 39.5),
+    tf: [0, 1, 2, 3].map((i) => T(34, 15 + i * 18, 72, "#fff", 0.85) + `<circle cx="130" cy="${17.5 + i * 18}" r="7" fill="${i % 3 ? "#fff" : "#1FC465"}" opacity="${i % 3 ? 0.35 : 1}"/><circle cx="152" cy="${17.5 + i * 18}" r="7" fill="${i % 3 ? "#EF3E66" : "#fff"}" opacity="${i % 3 ? 1 : 0.35}"/>`).join(""),
+    dien: T(32, 22, 134, "#fff", 0.8) + O(48, 40, 102, 30, "#fff", 1, 9) + T(60, 52.5, 44, "#2C1478") + O(109, 46, 3, 18, "#F9660B", 1, 1.5),
+    chotrong: T(32, 17, 38) + O(76, 8, 46, 22, "#fff", 1, 7) + T(86, 17, 26, "#2C1478") + T(128, 17, 38) + T(32, 39, 60) + `<rect x="99" y="31" width="42" height="20" rx="7" fill="none" stroke="#fff" stroke-width="2.500" stroke-dasharray="5 4"/>` + O(46, 60, 44, 20, "#FFD84A", 1, 7) + O(104, 60, 44, 20, "#fff", 0.4, 7),
+    ghep: [0, 1, 2].map((i) => O(30, 10 + i * 25, 48, 18, "#fff", 1, 6) + O(120, 10 + i * 25, 48, 18, "#fff", 0.55, 6)).join("") + `<path d="M78 19C98 19 100 44 120 44M78 44C98 44 100 19 120 19M78 69h42" fill="none" stroke="#FFD84A" stroke-width="3.500" stroke-linecap="round"/>`,
+    phanloai: O(30, 30, 64, 50, "#fff", 0.28, 11) + O(104, 30, 64, 50, "#fff", 0.28, 11) + O(38, 40, 47, 14, "#fff", 1, 5) + O(38, 59, 34, 14, "#fff", 1, 5) + O(112, 40, 40, 14, "#fff", 1, 5) + `<g transform="rotate(-9 120 16)">${O(94, 7, 50, 17, "#FFD84A", 1, 6)}</g>`,
+    sapxep: [0, 1, 2].map((i) => O(40 + i * 8, 10 + i * 25, 106, 19, "#fff", i === 1 ? 1 : 0.5, 7) + `<text x="${52 + i * 8}" y="${24.5 + i * 25}" font-size="14" font-weight="900" fill="#2C1478">${i + 1}</text>` + T(66 + i * 8, 17 + i * 25, 62, "#2C1478", 0.55)).join(""),
+    essay: O(44, 8, 98, 74, "#fff", 1, 9) + [0, 1, 2, 3].map((i) => T(56, 21 + i * 13, i === 3 ? 34 : 72, "#2C1478", 0.3)).join("") + `<path d="M104 72l44-46 10 10-44 46-14 4z" fill="#FFD84A"/>`
+  };
   X.KINDS = [
-    ["mcq", "Trắc nghiệm", "Một đáp án đúng", "A B<br>C D", "#3B82F6"],
-    ["multi", "Nhiều đáp án", "Chọn tất cả đáp án đúng", "☑ ☑<br>☐ ☑", "#8B5CF6"],
-    ["tf1", "Đúng / Sai", "Một nhận định", "✓ ✕", "#22C55E"],
-    ["tf", "Đúng / Sai 4 ý", "Theo cấu trúc đề mới", "a ✓ b ✕<br>c ✓ d ✓", "#14B8A6"],
-    ["dien", "Điền khuyết", "Gõ câu trả lời ngắn", "a b c ▁", "#F59E0B"],
-    ["ghep", "Ghép cặp", "Nối hai cột", "● — ■<br>▲ — ★", "#EC4899"],
-    ["sapxep", "Sắp xếp", "Đặt đúng thứ tự", "1 2 3", "#F43F5E"],
-    ["essay", "Tự luận", "Giáo viên chấm", "✎ ▁▁▁", "#64748B"]
+    ["mcq", "Trắc nghiệm", "Một đáp án đúng", "#2F7BFF", "#1748D8"],
+    ["multi", "Nhiều đáp án", "Chọn tất cả đáp án đúng", "#A56BFF", "#6A1FE0"],
+    ["tf1", "Đúng / Sai", "Một nhận định", "#7B5CF0", "#3E1FA8"],
+    ["tf", "Đúng / Sai 4 ý", "Theo cấu trúc đề mới", "#5B6CF5", "#2B36B8"],
+    ["dien", "Điền khuyết", "Gõ câu trả lời ngắn", "#FFA53D", "#EE6408"],
+    ["chotrong", "Kéo từ vào chỗ trống", "Hoàn thành đoạn văn", "#FF7F6B", "#DB2F4F"],
+    ["ghep", "Ghép cặp", "Nối hai cột", "#FF77B0", "#D42474"],
+    ["phanloai", "Phân loại", "Kéo thẻ vào từng nhóm", "#33CDB0", "#0A8A7C"],
+    ["sapxep", "Sắp xếp", "Đặt đúng thứ tự", "#35B4F2", "#0B6FC4"],
+    ["essay", "Tự luận", "Giáo viên chấm", "#8C86B8", "#524A85"]
   ];
   X.make = (k) => {
     const q = A.blank(k === "tf1" ? "mcq" : k);
@@ -23,7 +42,7 @@
     return q;
   };
   X.pick = (cb, extra = "") => {
-    const m = u.modal(`<h2>Thêm câu hỏi</h2><div class="qk">${X.KINDS.map(([k, t, d, g, c]) => `<button data-k="${k}" style="--k:${c}"><i>${g}</i><b>${t}</b><span>${d}</span></button>`).join("")}</div>${extra}`, { wide: true });
+    const m = u.modal(`<h2>Thêm câu hỏi</h2><div class="qk">${X.KINDS.map(([k, t, d, c1, c2]) => `<button data-k="${k}" style="--k:${c1};--k2:${c2}"><i><svg viewBox="0 0 198 88" aria-hidden="true">${H[k]}</svg></i><b>${t}</b><span>${d}</span></button>`).join("")}</div>${extra}`, { wide: true });
     u.$$("[data-k]", m.el).forEach((b) => (b.onclick = () => (m.close(), cb(X.make(b.dataset.k)))));
     return m;
   };
@@ -173,6 +192,16 @@
         return `<p class="qe-h">Gõ các cặp đúng trên cùng một hàng. Khi chơi, cột phải được đảo thứ tự.</p><div class="qe-ls pr">${q.opts.map((x, i) => `<div>${rt("opt", x, "Vế trái", i)}<b>↔</b>${rt("rs", q.rs[i] || "", "Vế phải", i)}${del(i, 2)}</div>`).join("")}${q.opts.length < 6 ? `<button class="qe-add" data-ao>+ Thêm cặp</button>` : ""}</div>`;
       if (t === "sapxep")
         return `<p class="qe-h">Gõ theo thứ tự đúng từ trên xuống. Khi chơi, các mục được xáo trộn.</p><div class="qe-ls">${q.opts.map((x, i) => `<div><b>${i + 1}</b>${rt("opt", x, "Gõ nội dung", i)}<button class="qe-x" data-up="${i}" ${i ? "" : "disabled"} aria-label="Đưa lên">▲</button><button class="qe-x" data-dn="${i}" ${i + 1 < q.opts.length ? "" : "disabled"} aria-label="Đưa xuống">▼</button>${del(i, 2)}</div>`).join("")}${q.opts.length < 8 ? `<button class="qe-add" data-ao>+ Thêm mục</button>` : ""}</div>`;
+      if (t === "phanloai") {
+        const g = String(q.key).split(",");
+        return `<p class="qe-h">Đặt tên nhóm, gõ các thẻ rồi chọn nhóm đúng cho từng thẻ. Khi chơi, các thẻ được xáo trộn.</p><div class="qe-nh">${q.rs.map((x, j) => `<div class="c${j}"><b>${j + 1}</b>${rt("rs", x, "Tên nhóm", j)}${q.rs.length > 2 ? `<button class="qe-x" data-xn="${j}" title="Xoá nhóm" aria-label="Xoá nhóm">✕</button>` : ""}</div>`).join("")}${q.rs.length < 4 ? `<button class="qe-add" id="qeNh">+ Thêm nhóm</button>` : ""}</div>
+          <div class="qe-ls">${q.opts.map((x, i) => `<div>${rt("opt", x, "Gõ nội dung thẻ", i)}<span class="qe-pk" role="group" aria-label="Nhóm của thẻ ${i + 1}">${q.rs.map((y, j) => `<button data-pk="${i}" data-x="${j}" class="c${j} ${g[i] === String(j) ? "on" : ""}" title="${esc(A.plain(y) || "Nhóm " + (j + 1))}">${j + 1}</button>`).join("")}</span>${del(i, 2)}</div>`).join("")}${q.opts.length < 12 ? `<button class="qe-add" data-ao>+ Thêm thẻ</button>` : ""}</div>`;
+      }
+      if (t === "chotrong") {
+        const l = A.lo(q.q);
+        return `<p class="qe-h">Gõ cả đoạn vào ô câu hỏi, bôi đen từ cần bỏ trống rồi bấm nút dưới đây. Từ trong dấu [[ ]] là chỗ trống.</p><div class="qe-lo"><button class="qe-bt" id="qeLo">Đánh dấu chỗ trống</button>${l.map((x, i) => `<span><b>${i + 1}</b>${esc(x)}</span>`).join("")}</div>
+          <p class="qe-h">Từ gây nhiễu (không bắt buộc)</p><div class="qe-ls">${q.opts.map((x, i) => `<div>${rt("opt", x, "Gõ từ gây nhiễu", i)}${del(i, 0)}</div>`).join("")}${q.opts.length < 6 ? `<button class="qe-add" data-ao>+ Thêm từ gây nhiễu</button>` : ""}</div>`;
+      }
       return `<div class="qe-ls"><div><b>Hướng dẫn chấm</b>${rt("guide", q.guide || "", "Ý cần có và biểu điểm (học sinh không thấy)")}</div></div>`;
     }
     function draw() {
@@ -225,8 +254,10 @@
         if (was === "dien" && t !== "dien") q.opts = [];
         while (q.opts.length < (t === "dien" ? 1 : 4) && (t === "dien" || was === "essay" || was === "dien" || q.opts.length < 2)) q.opts.push("");
         if (t === "dien" && was !== "dien") q.opts = ok.length ? ok.map((i) => q.opts[i]) : [""];
+        if (t === "phanloai") q.rs = ["", ""];
+        if (t === "chotrong") q.opts = [];
         if (t === "ghep") q.rs = q.opts.map((_, i) => (q.rs || [])[i] || "");
-        q.key = t === "tf" ? q.opts.map((_, i) => (ok.includes(String(i)) ? "1" : "?")).join("") : t === "multi" ? ok.join(",") : t === "mcq" ? ok[0] || "" : "";
+        q.key = t === "tf" ? q.opts.map((_, i) => (ok.includes(String(i)) ? "1" : "?")).join("") : t === "multi" ? ok.join(",") : t === "mcq" ? ok[0] || "" : t === "phanloai" ? q.opts.map(() => "?").join(",") : "";
       }
       redraw();
     }
@@ -262,16 +293,28 @@
       u.$$("[data-tk]", el).forEach((b) => (b.onclick = () => { const a = [...(q.key + "????????").slice(0, q.opts.length)]; a[b.dataset.tk] = b.dataset.x; q.key = a.join(""); redraw(); }));
       u.$$("[data-up]", el).forEach((b) => (b.onclick = () => swap(+b.dataset.up, +b.dataset.up - 1)));
       u.$$("[data-dn]", el).forEach((b) => (b.onclick = () => swap(+b.dataset.dn, +b.dataset.dn + 1)));
-      on("[data-ao]", () => { q.opts.push(""); if (q.type === "ghep") q.rs.push(""); if (q.type === "tf") q.key += "?"; redraw(); const r = u.$$('.rt[data-k="opt"]', el); r[r.length - 1].focus(); });
+      on("[data-ao]", () => { q.opts.push(""); if (q.type === "ghep") q.rs.push(""); if (q.type === "tf") q.key += "?"; if (q.type === "phanloai") q.key = String(q.key).split(",").concat("?").join(","); redraw(); const r = u.$$('.rt[data-k="opt"]', el); r[r.length - 1].focus(); });
       u.$$("[data-xo]", el).forEach((b) => (b.onclick = () => {
         const i = Number(b.dataset.xo);
         q.opts.splice(i, 1);
         if (q.exps) q.exps.splice(i, 1);
         if (q.type === "ghep") q.rs.splice(i, 1);
-        q.key = q.type === "tf" ? q.key.slice(0, i) + q.key.slice(i + 1) : keys().filter((x) => Number(x) !== i).map((x) => (x > i ? x - 1 : x)).join(",");
+        q.key = q.type === "phanloai" ? String(q.key).split(",").filter((_, j) => j !== i).join(",") : q.type === "tf" ? q.key.slice(0, i) + q.key.slice(i + 1) : keys().filter((x) => Number(x) !== i).map((x) => (x > i ? x - 1 : x)).join(",");
         redraw();
       }));
       u.$$("[data-oimg]", el).forEach((f) => (f.onchange = async () => { const x = await pic(f.files[0], 480); if (x) (q.opts[f.dataset.oimg] = A.plain(q.opts[f.dataset.oimg]) + `<img src="${x}">`), redraw(); }));
+      u.$$("[data-pk]", el).forEach((b) => (b.onclick = () => { const l = q.opts.map((_, i) => String(q.key).split(",")[i] || "?"); l[b.dataset.pk] = b.dataset.x; q.key = l.join(","); redraw(); }));
+      on("#qeNh", () => (q.rs.push(""), redraw()));
+      u.$$("[data-xn]", el).forEach((b) => (b.onclick = () => { const j = Number(b.dataset.xn); q.rs.splice(j, 1); q.key = String(q.key).split(",").map((x) => (x === "?" || Number(x) === j ? "?" : Number(x) > j ? String(x - 1) : x)).join(","); redraw(); }));
+      const lo = u.$("#qeLo", el);
+      if (lo) (lo.onpointerdown = (e) => e.preventDefault()), (lo.onclick = () => {
+        const s = getSelection(), r = u.$('.rt[data-k="q"]', el), t = String(s);
+        if (!t.trim() || !r.contains(s.anchorNode) || !r.contains(s.focusNode)) return u.toast("Bôi đen từ cần bỏ trống trong ô câu hỏi trước.", "", 2600);
+        if (/\[\[|\]\]/.test(t)) return u.toast("Từ này đã là chỗ trống.", "", 2200);
+        document.execCommand("insertText", false, `${/^\s/.test(t) ? " " : ""}[[${t.trim()}]]${/\s$/.test(t) ? " " : ""}`);
+        store(r);
+        redraw();
+      });
       const nd = u.$("#nd", el);
       if (nd) nd.onchange = () => ((q.nodau = nd.checked ? 1 : 0), ch());
       u.$$(".rt", el).forEach((r) => {

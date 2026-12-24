@@ -661,10 +661,95 @@
       };
       on();
     }
+    if (q.type === "phanloai" || q.type === "chotrong") keoTha(q, onChange);
     const t = u.$(".ar-essay");
     if (t) t.oninput = () => ((pick = t.value), onChange(false));
   }
-  const full = (q) => (q.type === "tf" ? pick && !/\?/.test(pick) && pick.length === q.opts.length : q.type === "essay" || q.type === "dien" ? !!String(pick || "").trim() : q.type === "ghep" ? !!pick && !/\?/.test(pick) : pick != null && pick !== "");
+  /* Kéo thả thẻ: phân loại vào nhóm, kéo từ vào chỗ trống. Chạm cũng được: chạm thẻ rồi chạm đích */
+  function keoTha(q, onChange) {
+    const pl = q.type === "phanloai", dau = u.$(pl ? ".pl" : ".ct-w"), box = document.createElement("div");
+    if (!dau) return;
+    const h = dau.previousElementSibling;
+    box.className = "ktha";
+    (h && h.matches(".ar-hint") ? h : dau).before(box);
+    while (box.nextElementSibling && box.nextElementSibling.matches(".ar-hint,.pl,.ct-w")) box.append(box.nextElementSibling);
+    const n = pl ? q.opts.length : (String(q.q).match(/\[\[\d+\]\]/g) || []).length;
+    let gc = null; // thẻ hoặc chỗ trống đang chọn
+    const cur0 = () => (pick ? String(pick).split(",") : Array(n).fill("?"));
+    const dat = (l) => ((pick = l.every((x) => x === "?") ? "" : l.join(",")), (gc = null), ve(true));
+    // i: thẻ, dich: nhóm hoặc chỗ trống ("?" là trả về)
+    const tha = (i, dich) => {
+      const l = cur0();
+      if (pl) l[i] = String(dich);
+      else {
+        if (!q.dup) l.forEach((x, k) => x === String(i) && (l[k] = "?"));
+        if (dich !== "?") l[dich] = String(i);
+      }
+      dat(l);
+    };
+    const ve = (now) => {
+      box.innerHTML = A.answers(q, { v: pick || null, cur: gc });
+      if (!pl) {
+        const l = cur0(), nx = gc != null ? gc : l.indexOf("?");
+        u.$$(".ar-q .lo").forEach((e, k) => {
+          const j = l[k];
+          e.className = `lo ${j !== "?" ? "co" : ""} ${k === nx ? "cur" : ""}`;
+          e.innerHTML = j === "?" ? `<i>${k + 1}</i>` : A.clean(q.opts[j]);
+          e.onclick = () => (j !== "?" ? ((l[k] = "?"), dat(l), (gc = k), ve(false)) : ((gc = k), ve(false)));
+        });
+      }
+      gan();
+      now && onChange(false);
+    };
+    const gan = () => {
+      u.$$("[data-pl],[data-ct]", box).forEach((b) => {
+        const i = Number(b.dataset.pl != null ? b.dataset.pl : b.dataset.ct);
+        b.onpointerdown = (ev) => {
+          if (ev.button || b.classList.contains("used")) return;
+          const x0 = ev.clientX, y0 = ev.clientY, r = b.getBoundingClientRect();
+          let ma = null, toi = null;
+          const tim = (e) => { const d = document.elementFromPoint(e.clientX, e.clientY); return d && d.closest(pl ? "[data-nh]" : ".ar-q .lo"); };
+          const di = (e) => {
+            if (!ma && Math.hypot(e.clientX - x0, e.clientY - y0) < 7) return;
+            if (!ma) {
+              ma = b.cloneNode(true);
+              ma.className += " bay";
+              Object.assign(ma.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", font: getComputedStyle(b).font });
+              document.body.appendChild(ma);
+              b.classList.add("di");
+            }
+            ma.style.transform = `translate(${e.clientX - x0}px,${e.clientY - y0}px) rotate(3deg) scale(1.06)`;
+            const t = tim(e);
+            if (t !== toi) (toi && toi.classList.remove("vao"), (toi = t) && toi.classList.add("vao"));
+          };
+          const xong = (e) => {
+            b.removeEventListener("pointermove", di);
+            b.onpointerup = b.onpointercancel = null;
+            if (!ma) return;
+            ma.remove();
+            b.classList.remove("di");
+            toi && toi.classList.remove("vao");
+            b.dataset.keo = 1;
+            setTimeout(() => delete b.dataset.keo, 60);
+            if (e.type === "pointerup" && toi) tha(i, pl ? toi.dataset.nh : Number(toi.dataset.lo));
+          };
+          b.setPointerCapture(ev.pointerId);
+          b.addEventListener("pointermove", di);
+          b.onpointerup = b.onpointercancel = xong;
+        };
+        b.onclick = (e) => {
+          e.stopPropagation();
+          if (b.dataset.keo) return;
+          if (pl) return (gc = gc === i ? null : i), ve(false);
+          const l = cur0(), at = gc != null ? gc : l.indexOf("?");
+          if (at >= 0 && !b.classList.contains("used")) tha(i, at);
+        };
+      });
+      if (pl) u.$$("[data-nh]", box).forEach((s) => (s.onclick = () => gc != null && tha(gc, s.dataset.nh)));
+    };
+    ve(false);
+  }
+  const full = (q) => (q.type === "tf" ? pick && !/\?/.test(pick) && pick.length === q.opts.length : q.type === "essay" || q.type === "dien" ? !!String(pick || "").trim() : /^(ghep|phanloai|chotrong)$/.test(q.type) ? !!pick && !/\?/.test(pick) : pick != null && pick !== "");
 
   /* ---------- Điểm đang có ---------- */
   const biet = () => M.show >= 1 && !M.edit && M.mode === "toc";
@@ -748,7 +833,7 @@
     }));
 
   /* ---------- Khung một câu: câu hỏi ở trên, đáp án phủ kín phần dưới, thanh việc ở đáy ---------- */
-  const NHAN = ".ar-opt,[data-tf],.ar-essay,.ar-in,.ar-sx button,.ar-gh button,.ar-gr button,#send,[data-pw]";
+  const NHAN = ".ar-opt,[data-tf],.ar-essay,.ar-in,.ar-sx button,.ar-gh button,.ar-gr button,.pl-c,.ct-w button,#send,[data-pw]";
   const coChu = (n, a) => a.findIndex((x) => n <= x) + 1 || a.length + 1;
   const khung = (i, o) => {
     const q = Q[i], tr0 = A.choice(q.type);
@@ -1057,7 +1142,7 @@
   async function review() {
     await flush();
     const ord = order();
-    const un = ord.filter((x) => !ANS[x] || !ANS[x].v.replace(/[?,]/g, "")), part = ord.filter((x) => ANS[x] && /^(tf|ghep)$/.test(Q[x].type) && /\?/.test(ANS[x].v) && ANS[x].v.replace(/[?,]/g, "")), fl = ord.filter((x) => flags.has(x));
+    const un = ord.filter((x) => !ANS[x] || !ANS[x].v.replace(/[?,]/g, "")), part = ord.filter((x) => ANS[x] && /^(tf|ghep|phanloai|chotrong)$/.test(Q[x].type) && /\?/.test(ANS[x].v) && ANS[x].v.replace(/[?,]/g, "")), fl = ord.filter((x) => flags.has(x));
     const ls = (a) => a.map((x) => `<button data-go="${ord.indexOf(x)}">${ord.indexOf(x) + 1}</button>`).join("");
     const box = u.modal(`<h2>Rà soát trước khi nộp</h2>${un.length ? `<p class="ac-err">Còn ${un.length} câu chưa làm:</p><div class="ex-map">${ls(un)}</div>` : `<p>Em đã làm đủ ${M.n} câu.</p>`}${part.length ? `<p>Câu chưa trả lời đủ ý:</p><div class="ex-map">${ls(part)}</div>` : ""}${fl.length ? `<p>Câu em đánh dấu xem lại:</p><div class="ex-map">${ls(fl)}</div>` : ""}<div class="row" style="margin-top:18px;justify-content:flex-end"><button class="ac-btn ghost" data-x>Làm tiếp</button><button class="ac-btn" data-ok>Nộp bài</button></div>`);
     const el = box.el, close = box.close;
