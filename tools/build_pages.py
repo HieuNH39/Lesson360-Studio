@@ -36,7 +36,7 @@ PAGES = {
     "lich.html": ("Lịch & ghi chú – Lesson 360°", [], False, "js/pages/lich.js", ""),
     "ghichep.html": ("Ghi chép cuộc họp – Lesson 360°", ["js/core/ghichep.js"], False, "js/pages/ghichep.js", ""),
     "bieumau.html": ("Kho biểu mẫu – Lesson 360°", [], False, "js/pages/bieumau.js", ""),
-    "arena.html": ("360° Arena – Lesson 360° Studio", ["js/core/lophoc.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/chude.js", "js/core/arenahost.js", "js/core/arenaedit.js", "js/core/arenaimport.js", "js/core/arenaquet.js"], False, "js/pages/arena.js", "arena"),
+    "arena.html": ("360° Arena – Lesson 360° Studio", ["js/core/lophoc.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/chude.js", "js/core/arenahost.js", "js/core/arenatao.js", "js/core/arenaedit.js", "js/core/arenaimport.js", "js/core/arenaquet.js"], False, "js/pages/arena.js", "arena"),
     "arenachoi.html": ("Vào 360° Arena – Lesson 360°", ["js/core/nhanvat.js", "js/core/arena.js", "js/core/chude.js", "js/core/tudo.js", "js/core/trochoi.js"], False, "js/pages/arenachoi.js", "arena"),
     "arenachieu.html": ("Màn chiếu 360° Arena – Lesson 360°", ["js/core/nhanvat.js", "js/core/arena.js", "js/core/chude.js", "js/core/arenahost.js", "js/core/sankhau.js"], False, "js/pages/arenachieu.js", "arena"),
     "huongdan.html": ("Hướng dẫn sử dụng – Lesson 360° Studio", [], False, "js/pages/huongdan.js", ""),
@@ -66,10 +66,11 @@ def V(path):
         return path
 for name, (title, extra, packs, page, kind) in PAGES.items():
     scripts = CORE + (PACKS if packs else []) + extra + [page]
-    css = f'<link rel="stylesheet" href="{V("assets/css/l360.css")}">' + (f'\n<link rel="stylesheet" href="{V("assets/css/screen.css")}">' if kind == "screen" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arena.css")}">' if kind == "arena" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenachieu.css")}">' if name == "arenachieu.html" else "")
+    css = f'<link rel="stylesheet" href="{V("assets/css/l360.css")}">' + (f'\n<link rel="stylesheet" href="{V("assets/css/screen.css")}">' if kind == "screen" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arena.css")}">' if kind == "arena" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenachieu.css")}">' if name == "arenachieu.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenagv.css")}">' if name == "arena.html" else "")
     body = '<div class="stage" id="stage"></div>' if kind == "screen" else '<div id="app"></div>'
     stage = name in ("manchieu.html", "hocsinh.html", "arenachoi.html", "arenachieu.html")
-    if not stage and kind != "screen":
+    # 360° Arena có khung riêng nên không dựng lại menu của Lesson 360° lúc tải
+    if not stage and kind != "screen" and name != "arena.html":
         m = re.search(r'sub: "([^"]+)"', open(os.path.join(root, page), encoding="utf-8").read())
         body += "\n<script>" + BOOT.replace("__SUB__", json.dumps(m.group(1) if m else "", ensure_ascii=False)) + "</script>"
     # Trang của giáo viên: lớp "app" + chọn sáng/tối ngay khi tải (tránh nháy màu); màn chiếu, máy học sinh giữ cỡ chữ gốc.

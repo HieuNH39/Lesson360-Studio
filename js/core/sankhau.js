@@ -166,6 +166,14 @@
     SK.cheer(a, 1);
     e.animate(Array.from({ length: 9 }, (_, i) => { const t = i / 8, q = 1 - t; return { transform: `translate3d(${q * q * x0 + 2 * q * t * mx + t * t * x}px,${q * q * y0 + 2 * q * t * my + t * t * y}px,0) scale(${0.6 + t * 0.7})` }; }), { duration: 620, easing: "ease-in" }).onfinish = () => (e.remove(), done && done());
   };
+  // Một món đồ bay từ (x, y) tới tay nhân vật rồi hiện chữ
+  SK.bay = (src, x, y, id, chu, big) => {
+    const a = ac.get(id);
+    if (!a || still() || !box) return;
+    const e = u.html(`<img class="sk-do ${big ? "big" : ""}" src="${src}" alt="">`), x1 = a.x, y1 = a.y - 90 * a.s, mx = (x + x1) / 2, my = Math.min(y, y1) - 130;
+    box.appendChild(e);
+    e.animate(Array.from({ length: 9 }, (_, i) => { const t = i / 8, q = 1 - t; return { transform: `translate3d(${q * q * x + 2 * q * t * mx + t * t * x1}px,${q * q * y + 2 * q * t * my + t * t * y1}px,0) rotate(${t * 360}deg) scale(${1.1 - t * 0.35})` }; }), { duration: 900, easing: "ease-in-out" }).onfinish = () => (e.remove(), SK.cheer(a, 1), SK.pop(x1 - 26, y1 - 70, chu, big ? "chi" : ""));
+  };
   SK.pop = (x, y, t, cls = "") => {
     if (!box || still()) return;
     const e = u.html(`<b class="sk-pop ${cls}" style="left:${x}px;top:${y}px">${t}</b>`);

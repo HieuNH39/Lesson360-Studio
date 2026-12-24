@@ -1,3 +1,5 @@
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from uimoi import tao
 import re,json,time,urllib.request,base64,sys,asyncio
 from playwright.async_api import async_playwright as P
 B='http://localhost:8392/';KEY='fake'
@@ -16,7 +18,7 @@ async def tiep(t):
     await t.click('#nx' if await t.locator('#nx').count() else '#buoc')
 async def vao(g):
     """Trận trực tiếp không giám sát thì vào thẳng câu hỏi, không còn nút Bắt đầu trên máy học sinh"""
-    await g.wait_for_selector('#go,.play,.exam',timeout=20000)
+    await g.wait_for_selector('#go,.play,.exam',timeout=60000)
     if await g.locator('#go').count(): await g.click('#go')
 async def main():
     acc=post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake',{'email':'gv@fpt.edu.vn','password':'test-1234','emailVerified':True,'returnSecureToken':True});uid=acc['localId']
@@ -24,128 +26,137 @@ async def main():
     db('teachers/'+uid,{'name':'GV Thử','acc':'gv','subjects':['lich-su'],'dept':'khxh'},'PUT');db('admins/'+uid,True,'PUT')
     db('classes/2026-2027/10a2',{'ten':'10A2','khoi':10,'hs':[f'Nguyễn Văn {x}' for x in 'An Bình Chi Dũng'.split()],'n':4},'PUT')
     async with P() as p:
-        br=await p.chromium.launch(args=['--mute-audio']);wk=await p.webkit.launch()
+        br=await p.chromium.launch(args=['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1','--mute-audio']);wk=await p.webkit.launch()
         er=[]
         async def ctx(b=br,**k):
             c=await b.new_context(service_workers='block',**k)
-            await c.route('**/js/config.js*',lambda r:r.fulfill(content_type='text/javascript',body=cfg))
-            await c.route(lambda u:not re.match(r'https?://(localhost|127\.0\.0\.1)',u) and not u.startswith(('data:','blob:')),lambda r:r.abort())
             return c
         def watch(g,n): g.on('pageerror',lambda e:er.append((n,str(e)[:300])))
         T=await ctx(viewport={'width':1366,'height':850},accept_downloads=True);t=await T.new_page();watch(t,'GV')
         await t.goto(B+'arena.html');await t.wait_for_timeout(1500)
         await t.evaluate("L360.store.auth.signInTeacher('gv@fpt.edu.vn','test-1234')");await t.wait_for_timeout(800);await t.goto(B+'arena.html');await t.wait_for_timeout(2000)
-        sh=lambda g,n:g.screenshot(path=f'/tmp/v/ar-{n}.jpg',type='jpeg',quality=82)
+        
+        async def sh(g,n):
+            try: await g.screenshot(path=f'/tmp/v/ar-{n}.jpg',type='jpeg',quality=82,timeout=15000)
+            except Exception: print('bỏ ảnh',n)
         await sh(t,'01list')
-
-        await t.click('#new');await t.wait_for_selector('.qk');await t.wait_for_timeout(300);await sh(t,'e1pick')
-        ty=lambda sel,x:t.locator(sel).first.click()
-        async def rt(k,x,i=None):
-            l=t.locator(f'.qe .rt[data-k="{k}"]'+(f'[data-i="{i}"]' if i is not None else ''));await l.click();await t.keyboard.type(x)
-        await t.click('[data-k=mcq]');await t.wait_for_selector('.qe');await sh(t,'e2blank')
-        # dán cả câu
-        await t.evaluate(r"""()=>{const r=document.querySelector('.qe .rt[data-k="q"]');const d=new DataTransfer();d.setData('text/plain','Câu 5. Thủ đô của Việt Nam là\nA. Huế.\nB. Hà Nội.\nC. Đà Nẵng.\nD. Cần Thơ.\nĐáp án: B');r.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}))}""");await t.wait_for_timeout(300);await t.select_option('.qe [data-f=time]','20');await t.select_option('.qe [data-f=lv]','B');await sh(t,'e3mcq')
-        await t.set_input_files('#qeI','/home/claude/lesson360-studio/assets/img/'+__import__('os').environ['IMG']);await t.wait_for_timeout(600);await t.set_input_files('.qe [data-oimg="0"]','/home/claude/lesson360-studio/assets/img/'+__import__('os').environ['IMG']);await t.wait_for_timeout(500);await sh(t,'e4img')
-        await t.click('#qeV');await t.wait_for_timeout(400);await sh(t,'e5prev');await t.keyboard.press('Escape');await t.wait_for_timeout(200)
-        if await t.locator('.modal').count(): await t.locator('.modal-x').click()
-        async def add(k): await t.click('#qeAd');await t.click(f'.qk [data-k={k}]');await t.wait_for_timeout(200)
-        await add('dien');await rt('q','Chiến thắng Điện Biên Phủ diễn ra năm nào?');await rt('opt','1954',0);await t.click('.qe [data-ao]');await t.keyboard.type('năm 1954');await t.click('#nd');await sh(t,'e6dien')
-        await add('ghep');await rt('q','Nối sự kiện với năm')
-        for i,(x,y) in enumerate([('Cách mạng tháng Tám','1945'),('Điện Biên Phủ','1954'),('Thống nhất đất nước','1975')]): await rt('opt',x,i);await rt('rs',y,i)
-        await t.click('.qe [data-xo="3"]');await sh(t,'e7ghep')
-        await add('sapxep');await rt('q','Xếp các triều đại theo thời gian')
-        for i,x in enumerate(['Nhà Lý','Nhà Trần','Nhà Lê sơ','Nhà Nguyễn']): await rt('opt',x,i)
-        await sh(t,'e8sx')
-        await add('tf');await rt('q','Xét các nhận định')
-        for i in range(4): await rt('opt',f'Nhận định {i+1}',i);await t.click(f'.qe [data-tk="{i}"][data-x="{1-i%2}"]')
-        await sh(t,'e9tf')
-        await add('mcq');await rt('q','Nghiệm dương của ');await t.click('#qeM');await t.fill('#mi','x^2 = (a+1)/4 + sqrt(2)');await t.wait_for_timeout(200);await sh(t,'e10math');await t.click('#mk');await t.wait_for_timeout(200)
-        for i in range(4): await rt('opt',str(i),i)
-        await t.click('.qe [data-mk="2"]');await sh(t,'e11mathq')
-        await add('essay');await t.click('#qeX');await t.wait_for_timeout(1800);await sh(t,'e12list');print('số câu sau khi đóng (bỏ câu trống):',await t.locator('[data-q]').count(),'|',(await t.inner_text('#st')).replace('\n',' '),'|',await t.inner_text('#sum'),'|',await t.inner_text('#svd'))
-        await t.locator('[data-a=rm]').first.click();await t.click('.ar-undo button');print('hoàn tác xoá:',await t.locator('[data-q]').count())
-        await t.reload();await t.wait_for_selector('[data-q]');print('tải lại còn',await t.locator('[data-q]').count(),'câu')
-        T0=None
-        S=__import__('random')
-        async def sess(*clicks,opts=()):
-            await t.click('#pl');await t.wait_for_selector('#cd h2')
-            for c in clicks: await t.click(c)
-            await t.click('#ok');await t.wait_for_selector('.ct-num',timeout=15000);return (await t.inner_text('.ct-num')).replace(' ','')
-        await t.click('#pl');await t.wait_for_selector('.ar-ths');await t.click('[data-th=tet]');await t.wait_for_timeout(600);await sh(t,'f1create');await t.click('#ok');await t.wait_for_selector('.ct-num');ma=(await t.inner_text('.ct-num')).replace(' ','')
-        c=await ctx(viewport={'width':390,'height':844},has_touch=True,is_mobile=True);g=await c.new_page();watch(g,'HS')
-        c2=await ctx(wk,viewport={'width':1024,'height':768});h=await c2.new_page();watch(h,'HSwk')
-        async def join(g,m,n): await g.goto(B+f'arenachoi.html?ma={m}');await g.wait_for_selector('#nm');await g.fill('#nm',n);await g.click('form .ac-btn:not(.ghost)');await g.wait_for_selector('.lobby,.ready')
-        
-        await g.goto(B+'arenachoi.html');await g.wait_for_timeout(1500);acc2=post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake',{'email':'hs@gmail.com','password':'test-1234','returnSecureToken':True})
-        await g.evaluate("L360.store.auth.signOut().then(()=>L360.store.auth.signInTeacher('hs@gmail.com','test-1234'))");await g.goto(B+f'arenachoi.html?ma={ma}');await g.wait_for_selector('#nm');await g.wait_for_timeout(1500);await sh(g,'f2join')
-        await join(g,ma,'An');await join(h,ma,'Bình');await g.wait_for_timeout(1200);await g.click('[data-em=tim]');await sh(g,'f3lobby')
-        pj=await T.new_page();watch(pj,'chiếu0');await pj.set_viewport_size({'width':1600,'height':900});await pj.goto(B+'arenachieu.html?ma='+ma);await pj.wait_for_timeout(2500);await sh(pj,'f4pj');await t.bring_to_front();await t.click('#start')
-        Q=db(f'arena/s/{ma}/q');K=db(f'arena/s/{ma}/key');print('đề công khai của câu điền:',[q.get('opts') for q in Q if q['type']=='dien'],'| khoá',[(q['type'],k['k']) for q,k in zip(Q,K)])
-        async def ans(g,right,tag=''):
-            await g.wait_for_timeout(250)
-            txt=await g.inner_text('.ar-q');i=next(i for i,q in enumerate(Q) if re.sub(r'<[^>]+>','',q['q'])[:12]==re.sub(r'\s+',' ',txt).strip()[:12]);ty=Q[i]['type'];k=K[i]['k']
-            if ty=='mcq': await g.click(f'.ar-opt[data-o="{k if right else (int(k)+1)%4}"]')
-            elif ty=='tf':
-                for r in range(4): await g.click(f'[data-tf="{r}"][data-x="{k[r] if right else 1-int(k[r])}"]')
-            elif ty=='dien': await g.fill('.ar-in','NAM  1954. ' if right else '1955')
-            elif ty=='ghep':
-                ks=k.split(',');
-                if not right: ks=[ks[0],ks[2],ks[1]]
-                for j in ks: await g.click(f'[data-gr2="{j}"]')
-            elif ty=='sapxep':
-                want=k.split(',')
-                if not right: want[0],want[1]=want[1],want[0]
-                for p,w in enumerate(want):
-                    while True:
-                        l=await g.locator('.ar-sx li').evaluate_all('a=>a.map(x=>x.dataset.it)')
-                        at=l.index(w)
-                        if at==p: break
-                        await g.locator('.ar-sx li').nth(at).locator('[data-mv]').first.click()
-                if right and l==[str(z) for z in range(4)]: pass
-            if tag and ty in('dien','ghep','sapxep'): await sh(g,f'{tag}{ty}')
-            if ty!='mcq' and await g.locator('#send').count(): await g.click('#send')
-            return ty
-        for (g_,right,tag) in ((g,True,'p'),(h,False,'w')):
-            await vao(g_)
-            for n in range(len(Q)):
-                await g_.wait_for_selector('.play:not(.fb)');await sh(g_,f'{tag}q{n}');pp=await g_.locator('[data-pw]').count();
-                if pp: await g_.locator('[data-pw]').first.click();await g_.wait_for_selector('.ac-pw .on');print('   dùng',(await g_.inner_text('.ac-pw')).replace('\n',' '))
-                ty_=await ans(g_,right,tag);await g_.wait_for_selector('.fb');r=(await g_.inner_text('.ac-kq')).replace('\n',' ');print('  ',tag,ty_,'→',r)
-                if ty_ in('ghep','sapxep','dien'): await sh(g_,f'{tag}f{ty_}')
-                await g_.evaluate("()=>{const b=document.querySelector('#next');b&&b.click()}")
-            await g_.wait_for_selector('.res')
-        await t.wait_for_timeout(1000);D=db(f'arena/s/{ma}');print('BXH',[(x['n'],x['c'],x['s']) for x in D['lb']])
-        
-        print('nút làm lại',await h.locator('#again').inner_text());await h.click('#mini');await h.wait_for_timeout(400);await sh(h,'f13mini')
-        for k_,w_ in (('lat',900),('chim',300),('hung',2600),('rong',900)):
-            await h.click(f'[data-g={k_}]')
-            if k_=='lat': await h.wait_for_timeout(1500);await h.locator('.tc-g button').nth(0).click();await h.locator('.tc-g button').nth(5).click()
-            if k_=='chim':
-                for z in range(9): await h.keyboard.press(' ');await h.wait_for_timeout(330)
-            await h.wait_for_timeout(w_ if k_!='lat' else 420);await sh(h,f'g{k_}');await h.click('[data-b]')
-        await h.click('[data-b]');await h.click('[data-em=vo]');await pj.wait_for_timeout(900);await sh(pj,'f5race')
-        await h.click('#again');await vao(h)
-        for n in range(len(Q)):
-            await h.wait_for_selector('.play:not(.fb)');await ans(h,n%2==0);await h.wait_for_selector('.fb');await h.evaluate("()=>{const b=document.querySelector('#next');b&&b.click()}")
-        await h.wait_for_selector('.res');await t.wait_for_timeout(1500);await sh(pj,'f14star');print('BXH sau làm lại',[(x['n'],x['c'],x['s'],x['r']) for x in db(f'arena/s/{ma}/lb')]);await sh(t,'f15ct')
-        await t.click('#end');await t.wait_for_timeout(500)
+        await t.click('#imp');await t.set_input_files('#fi','/home/claude/ar/l12.docx');await t.wait_for_selector('#sv',timeout=30000);await t.wait_for_timeout(500);await sh(t,'02review');print('thống kê:',await t.inner_text('#st'))
+        await t.click('[data-ft=tf]');await t.wait_for_timeout(300);await sh(t,'03reviewtf')
+        await t.click('#sv');await t.wait_for_selector('#pl',timeout=15000);await t.wait_for_timeout(500);await t.locator('[data-a=edit]').first.click();await t.wait_for_selector('.qe');await sh(t,'04edit');await t.click('#qeX')
+        await t.click('#pl');await t.wait_for_selector('.tch')
+        await sh(t,'05create')
+        # Phiên 1: Tốc Chiến tự nhịp, 6 câu, 30 học sinh
+        ma=await tao(t,B,'hs',n=6);print('mã',ma)
+        pj=await T.new_page();watch(pj,'chiếu');await pj.set_viewport_size({'width':1600,'height':900});await pj.goto(B+'arenachieu.html?ma='+ma)
+        S=[]
+        names=['An','Bình','Chi','Dũng','Giang','Hà','Khánh','Lan','Minh','Nam']
+        async def join(i,b=br,m=ma,vp=(390,844)):
+            c=await ctx(b,viewport={'width':vp[0],'height':vp[1]},has_touch=True,is_mobile=True) if b is br and vp[0]<500 else await ctx(b,viewport={'width':vp[0],'height':vp[1]})
+            g=await c.new_page();watch(g,f'HS{i}');await g.goto(B+f'arenachoi.html?ma={m}')
+            await g.wait_for_selector('#nm',timeout=40000);await g.fill('#nm',f'{names[i%10]} {i+1}');await g.click('form .ac-btn:not(.ghost)');await g.wait_for_selector('.lobby,.ready',timeout=70000);return g
+        for k in range(0,N,5): S+=await asyncio.gather(*[join(i,wk if i==2 else br) for i in range(k,min(N,k+5))])
+        await t.wait_for_timeout(1200);await sh(pj,'06lobby');await sh(S[0],'07hslobby');print('phòng chờ',await t.inner_text('.ct-wait'))
+        await t.click('#start')
+        KEY=db(f'arena/s/{ma}/key');Q=db(f'arena/s/{ma}/q')
+        KEY=KEY if isinstance(KEY,list) else [KEY[str(i)] for i in range(len(KEY))]
+        async def play(i,g):
+            ok=0
+            try:
+                await vao(g)
+                for n in range(6):
+                    await g.wait_for_selector('.play:not(.fb)',timeout=60000)
+                    if i==0 and n==0: await sh(g,'08hsq')
+                    so=await g.inner_text('.ac-cnt')
+                    # lấy câu đang hiện theo nội dung
+                    if await g.locator('.ar-opt').count():
+                        await g.locator('.ar-opt').nth((i+n)%4).click()
+                    else:
+                        for r in range(4): await g.locator('.ar-tf-r').nth(r).locator('button').nth((i+r)%2).click()
+                        if i==0: await sh(g,'09hstf')
+                        await g.click('#send')
+                    # máy chậm có thể đã tự sang câu sau trước khi kịp nhìn thấy khung kết quả
+                    await g.wait_for_function("n=>document.querySelector('.fb,.res')||document.querySelector('.ac-cnt').textContent!==n",arg=so,timeout=60000)
+                    if i in(0,1) and n==i: await sh(g,f'10fb{i}')
+                    if n==2 and i==0: await sh(pj,'11race')
+                    await g.evaluate("()=>{const b=document.querySelector('#next');b&&b.click()}")
+                await g.wait_for_selector('.res',timeout=120000)
+            except Exception as e: er.append((f'chơi{i}',str(e)[:200]))
+        t0=time.time();await asyncio.gather(*[play(i,g) for i,g in enumerate(S)]);print('30 HS chơi xong sau',round(time.time()-t0),'s')
+        await t.wait_for_timeout(1500);await sh(t,'12control');await sh(S[0],'13res')
+        D=db(f'arena/s/{ma}');n=sum(len([x for x in (a['1'] if isinstance(a,dict) else a[1]) if x]) for a in D['ans'].values());print('câu trả lời ghi được',n,'/',N*6,'| nộp',len(D['done']),'| BXH',len(D['lb']))
+        # chấm độc lập
+        def ratio(k,v): return 1.0 if len(k)!=4 and k==v else ([0,.1,.25,.5,1][sum(a==b for a,b in zip(k,v))] if len(k)==4 and set(k)<=set('01') else 0.0)
+        ex={};
+        for u_,a in D['ans'].items():
+            a=a['1'] if isinstance(a,dict) else a[1];it=a.items() if isinstance(a,dict) else enumerate(a)
+            ex[D['p'][u_]['name']]=sum(1 for i,x in it if x and ratio(KEY[int(i)]['k'],x['v'])==1)
+        lb={x['n']:x['c'] for x in D['lb']};print('đúng khớp chấm độc lập:',lb==ex)
+        await t.click('#end');await t.wait_for_timeout(300)
         if await t.locator('[data-ok]').count(): await t.click('[data-ok]')
-        await t.wait_for_timeout(1500);await sh(pj,'f6fin');await sh(g,'f7res');D=db(f'arena/s/{ma}');print('xu thưởng',D.get('aw'),'| ví',db('arena/w'),'| vật phẩm',D.get('pw'))
-        await g.locator('[data-td]').click();await g.wait_for_selector('.td');await g.wait_for_timeout(2500);await sh(g,'f8td')
-        n8=await g.locator('.td-g button').count();print('món trang phục:',n8);await g.locator('.td-g [data-i="12"]').click();await g.wait_for_timeout(300);await g.click('#tdB');await g.wait_for_timeout(1500);print('sau mua: ví',db('arena/w'),'| kho',db('arena/own'));await sh(g,'f9buy')
-        await h.locator('[data-td]').click();await h.wait_for_selector('.td');await h.locator('[data-t="8"]').click();await h.wait_for_timeout(2500);await h.locator('.td-g [data-i="12"]').click();await h.wait_for_timeout(1200);await sh(h,'f10tdw');await pj.close()
-        await t.goto(B+f'arena.html#/baocao/{ma}');await t.wait_for_selector('.ar-kpi');await t.click('[data-rt=cau]');await t.wait_for_timeout(300);await t.screenshot(path='/tmp/v/ar-e13rep.jpg',type='jpeg',full_page=True)
-        await t.click('#re');await t.wait_for_selector('#cd h2');await t.click('#ok');await t.wait_for_selector('.ct-num');m2=(await t.inner_text('.ct-num')).replace(' ','');await t.wait_for_timeout(500);print('giao lại:',[(q['type'],k['k']) for q,k in zip(db(f'arena/s/{m2}/q'),db(f'arena/s/{m2}/key'))])
-        await t.goto(B+'arena.html#/');await t.reload();await t.wait_for_selector('[data-more]');await t.click('[data-fav]');await t.locator('[data-more]').first.click();await t.fill('#mf','Ôn giữa kì');await t.keyboard.press('Tab');await t.wait_for_timeout(300);await t.click('[data-x=sh]');await t.wait_for_timeout(300);await t.click('[data-ok]');await t.wait_for_timeout(700);await sh(t,'f11lib');print('kho trường',list((db('arena/lib') or {}).values()))
-        await t.click('[data-t=kho]');await t.click('[data-see]');await t.wait_for_timeout(300);await sh(t,'f12kho');await t.click('[data-k=sv]');await t.wait_for_selector('.ar-qc');print('lưu về:',await t.locator('[data-q]').count(),'câu')
-        # GV dẫn nhịp, màn chiếu
-        await t.goto(B+'arena.html#/');await t.reload();await t.wait_for_selector('[data-play]');await t.locator('[data-play]').first.click();await t.wait_for_selector('#cd h2');await t.click('[data-th=noel]');await t.click('[data-v=gv]');await t.click('#ok');await t.wait_for_selector('.ct-num');ma=(await t.inner_text('.ct-num')).replace(' ','')
-        await c.close();c=await ctx(viewport={'width':390,'height':844});g=await c.new_page();watch(g,'HSgv');await join(g,ma,'Chi')
-        pj=await T.new_page();watch(pj,'chiếu');await pj.set_viewport_size({'width':1600,'height':900});await pj.goto(B+'arenachieu.html?ma='+ma);await t.click('#start');await vao(g)
-        Q=db(f'arena/s/{ma}/q');K=db(f'arena/s/{ma}/key')
-        for i,q in enumerate(Q):
-            await g.wait_for_selector('.play .ac-qbox');await g.wait_for_timeout(300);await sh(pj,f'j{i}a');await ans(g,True);await g.wait_for_selector('.msg,.play.xem');await t.click('#buoc');await g.wait_for_selector('.fb');await pj.wait_for_timeout(500);await sh(pj,f'j{i}b');print('  gv',q['type'],(await g.inner_text('.ac-kq b')))
-            await tiep(t)
-        await g.wait_for_selector('.res')
+        await t.wait_for_timeout(1500);await sh(pj,'14fin');await sh(S[1],'15rev')
+        await t.goto(B+f'arena.html#/baocao/{ma}');await t.wait_for_selector('.ar-kpi',timeout=15000);await sh(t,'16report');await t.click('[data-rt=cau]');await sh(t,'17cau')
+        async with t.expect_download() as d: await t.click('#xl')
+        await (await d.value).save_as('/home/claude/ar/bc.xlsx')
+        for g in S[4:]: await g.context.close()
+        # Phiên 2: GV dẫn nhịp
+        async def mk(cach,n='3',**k):
+            await t.goto(B+'arena.html#/');await t.reload();await t.wait_for_selector('[data-play]',timeout=15000);await t.locator('[data-play]').first.click();return await tao(t,B,cach,n=n,**k)
+            for c in ():
+                if c.startswith('sel:'): _,s,v=c.split(':');await t.select_option(s,v)
+                elif c.startswith('open'): await t.locator('.ar-dt summary').last.click()
+                else: await t.click(c)
+        ma=await mk('gv');g1=await join(0,m=ma);g2=await join(1,wk,ma)
+        await pj.goto(B+'arenachieu.html?ma='+ma);await t.wait_for_timeout(800);await t.click('#start')
+        for g in(g1,g2): await vao(g)
+        await g1.wait_for_selector('.play');await sh(pj,'18gvask')
+        for q in range(3):
+            for g in(g1,g2):
+                await g.wait_for_selector('.ar-opt,.ar-tf',timeout=15000)
+                if await g.locator('.ar-opt').count(): await g.locator('.ar-opt').nth(q).click()
+                else:
+                    for r in range(4): await g.locator('.ar-tf-r').nth(r).locator('button').nth(r%2).click()
+                    await g.click('#send')
+            await g1.wait_for_selector('.msg,.play.xem');await t.wait_for_timeout(500)
+            if q==0: await sh(t,'19gvct')
+            await t.click('#buoc');await g1.wait_for_selector('.fb',timeout=10000);await g2.wait_for_selector('.fb',timeout=10000)
+            if q==0: await t.wait_for_timeout(500);await sh(pj,'20gvrev')
+            await tiep(t);await t.wait_for_timeout(500)
+        await g1.wait_for_selector('.res',timeout=10000);print('GV dẫn nhịp: xong')
+        # Phiên 3: Phòng Thi, lớp 10A2, khoá khi rời 3 lần
+        ma=await mk('thi',n='5',lop='10a2',them=[('gian','[data-c=act]','khoa')])
+        c=await ctx(viewport={'width':1280,'height':800});g=await c.new_page();watch(g,'thi');await g.goto(B+'arenachoi.html?ma='+ma);await g.wait_for_selector('[data-sid]');await g.click('[data-sid=S01]');await g.wait_for_timeout(800);await sh(g,'21join');await g.click('form .ac-btn:not(.ghost)');await g.wait_for_selector('.lobby')
+        c2=await ctx(viewport={'width':390,'height':844});h=await c2.new_page();await h.goto(B+'arenachoi.html?ma='+ma);await h.wait_for_selector('[data-sid]');print('tên đã nhận bị khoá:',await h.locator('[data-sid=S01]').is_disabled())
+        await t.wait_for_timeout(500);await t.click('#start');await vao(g);await g.wait_for_selector('.exam')
+        print('toàn màn hình:',await g.evaluate('!!document.fullscreenElement'));await g.wait_for_timeout(500)
+        await g.locator('.ar-opt,[data-tf]').first.click();await g.wait_for_timeout(700);await g.click('#flag');await sh(g,'22exam')
+        ans=lambda:db(f'arena/s/{ma}/ans')
+        print('đã lưu',ans());await g.locator('.ar-opt,[data-tf]').nth(1).click();await g.wait_for_timeout(600);print('sửa được',ans())
+        print('đọc trộm đáp án:',await g.evaluate(f"L360.store.get('arena/s/{ma}/key').then(x=>'LỘ',e=>'bị chặn')"))
+        for k in range(3):
+            await g.wait_for_timeout(1700);await g.evaluate('document.exitFullscreen()');await g.wait_for_selector('.ac-veil',timeout=5000);await g.wait_for_timeout(700)
+            if k==0: await sh(g,'23veil')
+            print('  ',(await g.inner_text('.ac-veil')).replace('\n',' | ')[:110])
+            if k<2: await g.click('#vback')
+        await t.wait_for_timeout(500);await sh(t,'24viol');print('khoá:',await g.locator('.ac-veil h1').inner_text(),'| ghi khi khoá:',await g.evaluate(f"L360.store.set('arena/s/{ma}/ans/'+L360.store.auth.user.uid+'/1/2',{{v:'1',t:L360.store.TS}}).then(x=>'GHI ĐƯỢC',e=>'bị chặn')"))
+        await t.click('[data-ul]');await g.wait_for_timeout(4200);print('sau mở khoá còn màn che:',await g.locator('.ac-veil').count())
+        if await g.locator('#vback').count(): await g.click('#vback')
+        await g.wait_for_timeout(600);await g.click('#sub');await g.wait_for_selector('[data-ok]');await sh(g,'25sub');await g.click('[data-ok]');await g.wait_for_selector('.res');print('kết quả HS thấy:',(await g.inner_text('.ac-card')).replace('\n',' | '))
+        await t.wait_for_timeout(500);await t.click('#end');await t.wait_for_timeout(300)
+        if await t.locator('[data-ok]').count(): await t.click('[data-ok]')
+        await t.wait_for_selector('#rv');await t.select_option('#rv','2');await g.wait_for_selector('.ac-rev .ok',timeout=10000);print('GV cho xem: HS thấy đáp án')
+        # Phiên 4: về nhà, 2 lượt
+        ma=await mk('nha',n='2',truoc='diem',sel=[('[data-c=tries]','2')])
+        g=await join(3,m=ma)
+        for L in(1,2):
+            await vao(g)
+            for q in range(2):
+                await g.wait_for_selector('.play:not(.fb)')
+                if await g.locator('.ar-opt').count(): await g.locator('.ar-opt').first.click()
+                else:
+                    for r in range(4): await g.locator('.ar-tf-r').nth(r).locator('button').first.click()
+                    await g.click('#send')
+                await g.evaluate("()=>{const b=document.querySelector('#next');b&&b.click()}")
+            await g.wait_for_selector('.res');print('lượt',L,'nút làm lại:',await g.locator('#again').count())
+            if L==1: await g.click('#again');await g.wait_for_selector('.ready')
         print('LỖI:',er)
 asyncio.run(main())

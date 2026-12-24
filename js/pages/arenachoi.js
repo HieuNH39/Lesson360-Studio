@@ -211,6 +211,10 @@
         play("award");
         navigator.vibrate && navigator.vibrate([200, 90, 200]);
       }
+      // Dấu là giờ gửi: vào phòng sau hoặc tải lại trang thì bỏ qua biểu cảm đã cũ
+      if (C.e && C.e !== o.e && S.now() - parseInt(C.e, 36) < 9000) nhanEm(C.e);
+      // Chỉ có biểu cảm mới thì không cần vẽ lại màn hình
+      if (o.e !== C.e && JSON.stringify(Object.assign({}, o, { e: 0 })) === JSON.stringify(Object.assign({}, C, { e: 0 }))) return;
       const res = page === "res" && !C.kick && !C.lock === !o.lock;
       if (!res) tickView(true);
       else if (C.r !== o.r || C.bd !== o.bd) draw();
@@ -337,26 +341,48 @@
     if (M.mode === "thi") return exam();
     return race();
   }
-  // Thả icon lên màn chiếu
-  const emBar = () => (M.kind === "live" && cfg().em ? `<div class="ac-em" role="group" aria-label="Thả icon">${u.entries(A.EM).map(([k, e]) => `<button type="button" data-em="${k}">${e}</button>`).join("")}</div>` : "");
-  let emT = 0;
+  // Thả biểu cảm: bay trên máy mình ngay, màn chiếu nhận rồi gửi tiếp tới máy các bạn (nhánh ctl/<em>/e)
+  const emBar = () => (M.kind === "live" && cfg().em ? `<div class="ac-em" role="group" aria-label="Thả biểu cảm">${u.entries(A.EM).map(([k, e]) => `<button type="button" data-em="${k}">${e}</button>`).join("")}</div>` : "");
+  let emT = 0, emN = 0;
+  const bay = (k, ten, x, tre = 0) => {
+    if (!A.EM[k] || emN > 40) return;
+    emN++;
+    const e = u.html(`<div class="ac-bay" style="left:${x == null ? 8 + Math.random() * 84 : x}vw;--d:${((Math.random() - 0.5) * 90).toFixed(0)}px;--c:${(46 + Math.random() * 30).toFixed(0)}vh;animation-delay:${tre}ms">${A.EM[k]}${ten ? `<span>${u.esc(ten)}</span>` : ""}</div>`);
+    document.body.appendChild(e);
+    setTimeout(() => (e.remove(), emN--), 3300 + tre);
+  };
+  // Nhận biểu cảm của các bạn: "dấu|loại~em~tên,…". Chỉ hiện ở phòng chờ và màn kết quả để không che câu hỏi.
+  const nhanEm = (v) => {
+    if (!cfg().em || document.hidden || !/^(lobby|res|msg)$/.test(page)) return;
+    String(v).split("|")[1].split(",").forEach((x, i) => {
+      const [k, id, ten] = x.split("~");
+      if (id !== uid.slice(-6)) bay(k, ten, null, i * 160);
+    });
+  };
   const bindEm = () =>
     u.$$("[data-em]").forEach((b) => (b.onclick = () => {
       if (Date.now() - emT < 750) return;
       emT = Date.now();
       live && live.act({ tim: "nhay", vo: "nhay", lua: "xoay", sao: "xoay" }[b.dataset.em] || "vay");
-      const f = u.html(`<span class="ac-emf">${b.firstChild.textContent}</span>`);
-      b.appendChild(f);
-      setTimeout(() => f.remove(), 900);
-      S.set(A.p(ma, `em/${uid}`), { k: b.dataset.em, t: S.TS }).catch((e) => console.warn(e));
+      const r = b.getBoundingClientRect(), x = ((r.left + r.width / 2) / innerWidth) * 100;
+      [0, 1, 2].forEach((i) => bay(b.dataset.em, "", Math.max(6, Math.min(94, x + (i - 1) * 5)), i * 110));
+      navigator.vibrate && navigator.vibrate(12);
+      S.set(A.p(ma, `em/${uid}`), { k: b.dataset.em, t: S.TS }).catch((er) => console.warn(er));
     }));
   function lobby() {
     const w = M.start && S.now() < M.start;
-    wrap("lobby", `<section class="ac-card center"><div class="nv3 big" id="nv3"></div><h1>${u.esc(A.show(M, uid, P))}</h1>${C.tm != null && cfg().team ? `<p class="ac-tm">Em thuộc ${A.team(C.tm)}</p>` : ""}<p>${w ? `Bài mở lúc <b>${u.fmtDateTime(M.start)}</b>` : "Em đã vào phòng. Chờ thầy cô bắt đầu nhé!"}</p>${!begun && cfg().guard ? `<button class="ac-btn" id="go">Sẵn sàng</button><p class="ac-sub">Bấm để mở toàn màn hình trước khi bắt đầu.</p>` : `<div class="ac-dots"><i></i><i></i><i></i></div>`}<button class="ac-btn ghost sm" data-td>👕 Đổi trang phục trong lúc chờ</button>${M.mode === "toc" ? emBar() : ""}</section>`);
+    const k = M.kind === "live" ? A.kc(M) : "", vp = cfg().pw === 2 && M.pace !== "gv" ? u.entries(A.PW) : [];
+    wrap("lobby", `<div class="cho-t">${M.mode === "thi" || k ? `<img src="${k ? A.LGO(k) : "assets/arena/lg-thi.webp"}" alt="${k ? A.KC[k].ten : "Phòng Thi"}">` : ""}<p>${u.esc(M.title)}</p><span>${M.n} câu${M.cls ? ` · Lớp ${u.esc(M.cls)}` : ""}</span></div>
+      <div class="cho-n"><img class="cho-b" src="assets/arena/do-be.webp" alt=""><div class="nv3 big" id="nv3"></div></div>
+      <div class="cho-g"><h1>${u.esc(A.show(M, uid, P))}</h1>${C.tm != null && cfg().team ? `<p class="ac-tm">${A.team(C.tm)}</p>` : ""}<p class="cho-w">${w ? `Bài mở lúc <b>${u.fmtDateTime(M.start)}</b>` : `Em đã vào phòng, chờ thầy cô bắt đầu <span class="ac-dots"><i></i><i></i><i></i></span>`}</p>
+      ${!begun && cfg().guard ? `<button class="ac-btn" id="go">Sẵn sàng</button><p class="ac-sub">Bấm để mở toàn màn hình trước khi bắt đầu.</p>` : ""}
+      <div class="cho-d"><button class="ac-btn ghost sm" data-td>${L360.icon("user")} Trang phục</button>${k ? `<button class="ac-btn ghost sm" id="luat">${L360.icon("info")} Luật chơi</button>` : ""}</div>
+      ${vp.length ? `<div class="cho-v"><p>Đúng ${A.PWN} câu, em nhận một món</p><div>${vp.map(([x, p]) => `<figure title="${p[1]}"><img src="assets/arena/vp-${x}.webp" alt=""><figcaption>${p[0]}</figcaption></figure>`).join("")}</div></div>` : ""}</div>${M.mode === "toc" ? emBar() : ""}`);
     show3d(P.av, "nhay");
     bindEm();
     const g = u.$("#go");
     if (g) g.onclick = begin;
+    if (u.$("#luat")) u.$("#luat").onclick = () => u.modal(`<div class="ac-luat"><img src="${A.LGO(k)}" alt=""><h2>Luật chơi ${A.KC[k].ten}</h2><ol>${A.KC[k].luat.map((x) => `<li>${x}</li>`).join("")}</ol></div>`);
     const td = u.$("[data-td]");
     if (td) td.onclick = () => TD.open({ onDone: async (c) => { await S.set(A.p(ma, `p/${uid}/av`), c).catch(() => {}); P.av = c; draw(); }, onLogin: relog });
     if (w) setTimeout(() => page === "lobby" && draw(), Math.min(30000, M.start - S.now() + 500));
@@ -594,12 +620,13 @@
   // Đang được chọn lại: đã dùng vật phẩm, lần đầu chưa đúng, chưa chọn lần hai
   const chonLai = (i) => cfg().pw === 2 && PW[i] === "khien" && !!ANS[i] && !AN2[i] && !!K[i] && ANS[i].v !== "" && A.ratio(Q[i].type, K[i].k, ANS[i].v, cfg().tf) < 1;
   const xongCau = (i) => !!ANS[i] && !chonLai(i);
+  const hinhVp = (k) => (cfg().pw === 2 ? `<img class="vpi" src="assets/arena/vp-${k}.webp" alt="">` : `<i class="v-${k}">${A.pwSet(M)[k][2]}</i>`);
   const pwBar = (i) => {
     if (!pwCo()) return "";
     const P5 = A.pwSet(M), inv = pwInv(), on = PW[i], b = cfg().pw === 2 ? A.PWN : 3;
-    if (on) return `<div class="ac-pw"><span class="on"><i class="v-${on}">${P5[on][2]}</i>Đang dùng: ${P5[on][0]}</span></div>`;
+    if (on) return `<div class="ac-pw"><span class="on">${hinhVp(on)}Đang dùng: ${P5[on][0]}</span></div>`;
     const ks = [...new Set(inv)];
-    return `<div class="ac-pw">${ks.length ? ks.map((k) => { const n = inv.filter((x) => x === k).length; return `<button type="button" data-pw="${k}" ${dung(k, Q[i]) ? "" : "disabled"} title="${P5[k][1]}"><i class="v-${k}">${P5[k][2]}</i><span>${P5[k][0]}<small>${dung(k, Q[i]) ? P5[k][1] : "Câu này không dùng được"}</small></span>${n > 1 ? `<em>${n}</em>` : ""}</button>`; }).join("") : `<span class="em">${cfg().pw === 2 ? `Đúng thêm <b>${b - (pwN() % b)}</b> câu: 1 vật phẩm` : `Thêm ${b - (pwN() % b)} câu nữa được 1 vật phẩm`}</span>`}</div>`;
+    return `<div class="ac-pw">${ks.length ? ks.map((k) => { const n = inv.filter((x) => x === k).length; return `<button type="button" data-pw="${k}" ${dung(k, Q[i]) ? "" : "disabled"} title="${P5[k][1]}">${hinhVp(k)}<span>${P5[k][0]}<small>${dung(k, Q[i]) ? P5[k][1] : "Câu này không dùng được"}</small></span>${n > 1 ? `<em>${n}</em>` : ""}</button>`; }).join("") : `<span class="em">${cfg().pw === 2 ? `Đúng thêm <b>${b - (pwN() % b)}</b> câu: 1 vật phẩm` : `Thêm ${b - (pwN() % b)} câu nữa được 1 vật phẩm`}</span>`}</div>`;
   };
   const bindPw = (i) =>
     u.$$("[data-pw]").forEach((b) => (b.onclick = async () => {
@@ -732,7 +759,7 @@
     const qua = fb.moi ? A.pwSet(M)[fb.moi] : null;
     khung(i, {
       cls: `fb ${t[0]}`, dcls: t[0], tl: x.h,
-      dock: `<div class="ac-fbn">${A.av(P.av, 66)}</div><div class="ac-kq" role="status"><b>${t[1]}${d ? ` <em>+${d.toLocaleString("vi-VN")}</em>` : ""}</b>${t[2] ? `<span>${t[2]}</span>` : ""}</div>${qua ? `<div class="ac-qua"><i class="v-${fb.moi}">${qua[2]}</i><span>Vật phẩm mới<b>${qua[0]}</b></span></div>` : ""}${gv ? `<p class="ac-sub">Chờ thầy cô chuyển câu…</p>` : `${r != null && r < 1 || x.ex ? `<button class="ac-btn ghost" id="giu">Dừng lại xem</button>` : ""}<button class="ac-btn" id="next"><span>${nLeft ? "Câu tiếp" : "Xem kết quả"}</span></button>`}`
+      dock: `<div class="ac-fbn">${A.av(P.av, 66)}</div><div class="ac-kq" role="status"><b>${t[1]}${d ? ` <em>+${d.toLocaleString("vi-VN")}</em>` : ""}</b>${t[2] ? `<span>${t[2]}</span>` : ""}</div>${qua ? `<div class="ac-qua">${hinhVp(fb.moi)}<span>Vật phẩm mới<b>${qua[0]}</b></span></div>` : ""}${gv ? `<p class="ac-sub">Chờ thầy cô chuyển câu…</p>` : `${r != null && r < 1 || x.ex ? `<button class="ac-btn ghost" id="giu">Dừng lại xem</button>` : ""}<button class="ac-btn" id="next"><span>${nLeft ? "Câu tiếp" : "Xem kết quả"}</span></button>`}`
     });
     if (!fb.snd && d && !cfg().calm) {
       const o = u.$(".ar-opt.on") || u.$(".ac-tl"), e = u.html(`<span class="ac-bay" aria-hidden="true">+${d.toLocaleString("vi-VN")}</span>`);

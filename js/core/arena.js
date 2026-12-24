@@ -14,13 +14,18 @@
     thi: { ten: "Phòng Thi", mo: "Tối giản, chống gian lận, rà soát trước khi nộp.", icon: "🛡️" }
   };
   /* ---------- Kiểu chơi: cùng một bộ câu trả lời, khác cách hiện lên màn chiếu và cách thắng ---------- */
+  // the: nhãn ngắn trên thẻ chọn; nen: nền sau logo; luat: luật chơi đọc cho học sinh
   A.KC = {
-    dua: { ten: "Đường đua", mo: "Cá nhân chạy đua, hoặc các đội đua thuyền rồng.", icon: "🏁" },
-    trum: { ten: "Đánh trùm", mo: "Cả lớp chung một phe, mỗi câu đúng là một đòn.", icon: "⚔️" },
-    dat: { ten: "Chiếm đất", mo: "2 đến 6 đội giành từng ô trên bản đồ.", icon: "🗺️" },
-    dinh: { ten: "Leo đỉnh", mo: "Không tính nhanh chậm, làm lại câu sai đến khi đạt mục tiêu.", icon: "⛰️" },
-    tranh: { ten: "Mảnh ghép", mo: "Câu đúng lật dần bức tranh bí ẩn của thầy cô.", icon: "🧩" }
+    dua: { ten: "Đường đua", mo: "Trả lời đúng và nhanh để bứt lên. Chơi cá nhân, hoặc theo đội trên thuyền rồng.", icon: "🏁", the: ["Cá nhân, đội", "Tốc độ"], nen: ["#FFF3DC", "#FFD9A8"], luat: ["Mỗi câu đúng đưa nhân vật của em tiến lên.", "Trả lời càng nhanh, em chạy càng xa.", "Đúng liên tiếp được thưởng thêm."] },
+    keoco: { ten: "Kéo co", mo: "Hai đội so sức trên một sợi dây. Đội nào trả lời tốt hơn, dây nghiêng về đội đó.", icon: "🪢", the: ["2 đội", "Đối đầu"], nen: ["#FCE7F3", "#E9D5FF"], luat: ["Lớp chia thành hai đội.", "Mỗi câu đúng là một lần kéo. Đội ít bạn hơn vẫn công bằng vì tính trung bình.", "Hết giờ, dây ở bên nào thì bên đó thắng."] },
+    dat: { ten: "Chiếm đất", mo: "2 đến 6 đội mở rộng lãnh thổ từng ô trên bản đồ.", icon: "🗺️", the: ["Đội", "Chiến lược"], nen: ["#DCFCE7", "#BFDBFE"], luat: ["Mỗi câu đúng góp sức để đội em chiếm thêm ô.", "Hết đất trống thì giành ô của đội đang dẫn đầu.", "Đội có nhiều ô nhất thắng."] },
+    xay: { ten: "Xây thành", mo: "Mỗi đội dựng một toà thành. Câu đúng là gạch, thành cao nhất thắng.", icon: "🏯", the: ["Đội", "Bền bỉ"], nen: ["#FFEDD5", "#FED7AA"], luat: ["Mỗi câu đúng là gạch để đội em xây thành.", "Đủ gạch thì thành cao thêm một tầng.", "Đội nào dựng xong mái thành trước, hoặc cao hơn khi hết giờ, đội đó thắng."] },
+    trum: { ten: "Đánh trùm", mo: "Cả lớp chung một phe. Mỗi câu đúng là một đòn vào trùm.", icon: "⚔️", the: ["Hợp tác", "Kịch tính"], nen: ["#3B1244", "#7A1F4B"], luat: ["Cả lớp cùng một phe, không ai bị loại.", "Mỗi câu đúng là một đòn đánh.", "Đúng ba câu liền được đòn chí mạng, sát thương gấp rưỡi."] },
+    kho: { ten: "Săn kho báu", mo: "Câu đúng mở được rương, trong rương là đá quý lớn nhỏ bất ngờ.", icon: "💎", the: ["Cá nhân", "Bất ngờ"], nen: ["#E0F2FE", "#FEF3C7"], luat: ["Mỗi câu đúng em mở được một rương.", "Trong rương có từ 1 đến 8 viên đá quý.", "Đúng ba câu liền trở lên, mỗi rương thêm 1 viên. Ai nhiều đá quý nhất thắng."] },
+    dinh: { ten: "Leo đỉnh", mo: "Không tính nhanh chậm. Làm lại câu sai đến khi cả lớp đạt mục tiêu.", icon: "⛰️", the: ["Hợp tác", "Nắm vững"], nen: ["#CFFAFE", "#A7F3D0"], luat: ["Không tính nhanh chậm, em cứ đọc kĩ.", "Câu sai được làm lại. Sửa đúng thì leo tiếp.", "Cả lớp đạt mục tiêu là chinh phục đỉnh núi."] },
+    tranh: { ten: "Mảnh ghép", mo: "Câu đúng lật dần bức tranh bí ẩn do thầy cô chọn.", icon: "🧩", the: ["Hợp tác", "Khám phá"], nen: ["#F3E8FF", "#FBCFE8"], luat: ["Mỗi câu đúng góp phần lật một mảnh ghép.", "Cả lớp cùng đoán bức tranh nói về điều gì."] }
   };
+  A.LGO = (k) => `assets/arena/lg-${k}.webp`;
   A.kc = (m) => (m && m.mode === "toc" ? (A.KC[(m.cfg || {}).kc] ? m.cfg.kc : "dua") : "");
   // Kiểu hợp tác: cả lớp cùng thắng, không xếp hạng cá nhân
   A.coop = (m) => ["trum", "dinh", "tranh"].includes(A.kc(m));
@@ -179,14 +184,34 @@
   A.teams = (rows, m) => {
     const c = m.cfg || {}, n = Number(c.team) || 0;
     if (!n) return [];
-    const land = A.kc(m) === "dat" ? A.land(rows, m) : null;
+    const land = A.kc(m) === "dat" ? A.land(rows, m) : null, xay = A.kc(m) === "xay";
     return Array.from({ length: n }, (_, i) => {
       const r = rows.filter((x) => x.ctl.tm === i), sum = r.reduce((s, x) => s + x.game, 0);
       const p = c.teamBy === "tb" ? (r.length ? Math.round(sum / r.length) : 0) : sum;
-      return { i, r, p, n: r.length, ten: A.TEAMS[i][0], mau: A.TEAMS[i][1], icon: A.TEAMS[i][2], s: land ? land.count[i] : p };
+      return { i, r, p, n: r.length, ten: A.TEAMS[i][0], mau: A.TEAMS[i][1], icon: A.TEAMS[i][2], s: land ? land.count[i] : xay ? A.tang(r, m).k : p };
     }).sort((a, b) => b.s - a.s || b.p - a.p || a.i - b.i);
   };
-  A.unit = (m) => (A.kc(m) === "dat" ? " ô" : "");
+  A.unit = (m) => ({ dat: " ô", xay: " tầng", kho: " viên" })[A.kc(m)] || "";
+  /* ---------- Xây thành: mỗi đội 10 tầng, số gạch cần cho một tầng tính theo sĩ số đội nên đội đông, đội ít vẫn ngang nhau ---------- */
+  A.TANG = 10;
+  A.tang = (r, m) => {
+    const need = Math.max(0.5, (r.length * m.n * 0.8) / A.TANG), g = r.reduce((s, x) => s + (x.log || x.items).reduce((a, y) => a + (y.r || 0), 0), 0), x = g / need;
+    return { k: Math.min(A.TANG, Math.floor(x + 1e-6)), du: x >= A.TANG ? 1 : x - Math.floor(x + 1e-6), xong: x >= A.TANG - 1e-6 };
+  };
+  /* ---------- Kéo co: -1 dây về hẳn đội đầu, 1 về hẳn đội sau ---------- */
+  A.day = (rows, m) => {
+    const t = A.teams(rows, m).sort((a, b) => a.i - b.i), [a, b] = [t[0], t[1]].map((x) => (x ? (x.n ? x.r.reduce((s, r) => s + r.game, 0) / x.n : 0) : 0));
+    const did = rows.reduce((s, r) => s + r.done, 0) / (rows.length * m.n || 1);
+    return { t, d: a + b ? Math.max(-1, Math.min(1, ((b - a) / (a + b)) * (0.8 + 1.7 * did))) : 0 };
+  };
+  /* ---------- Săn kho báu: rương của mỗi câu đúng có mấy viên do mã phiên quyết định, máy nào tính cũng ra như nhau ---------- */
+  A.NGOC = [[1, "Lam ngọc"], [2, "Lục ngọc"], [3, "Hổ phách"], [5, "Thạch anh tím"], [8, "Hồng ngọc"]];
+  A.ruong = (code, uid, it) => {
+    if (!it || it.r !== 1) return null;
+    const h = u.hash(`ruong|${code}|${uid}|${it.i}`) % 100, k = h < 42 ? 0 : h < 70 ? 1 : h < 86 ? 2 : h < 95 ? 3 : 4;
+    return { k, n: A.NGOC[k][0] + (it.st >= 3 ? 1 : 0) };
+  };
+  A.ngoc = (r, code) => (r.log || r.items).reduce((s, x) => { const g = A.ruong(code, r.uid, x); return s + (g ? g.n : 0); }, 0);
   /* ---------- Chiếm đất: bản đồ lục giác. Mọi máy tính ra cùng một bản đồ vì chỉ dựa vào thứ tự các câu trả lời đúng ---------- */
   A.hex = (R) => {
     const c = [];
@@ -291,40 +316,26 @@
   };
 
   /* ---------- Huy hiệu ---------- */
-  const G = {
-    sao: "M0-13 3.800-4.600 13-3.800 6 2.200 8.200 11.200 0 6.400-8.200 11.200-6 2.200-13-3.800-3.800-4.600z",
-    chop: "M3-14-9 2h7l-3 12L9-3H1z",
-    lua: "M1-14c1 6 9 8 9 17a10 10 0 0 1-20 0c0-4 2-6 4-8 0 3 1 4 3 5 0-6 1-10 4-14z",
-    cup: "M-7-12H7v6A7 7 0 0 1 2 .8V6h4v5H-6V6h4V.8A7 7 0 0 1-7-6zM-9-10h-4c0 6 2 8 5 8zM9-10h4c0 6-2 8-5 8z",
-    buc: "M-4-10h8v20h-8zM-13-2h8v12h-8zM5 2h8v8H5z",
-    len: "M0-13 11 0H5v5H-5V0h-6zM-5 7H5v5H-5z",
-    doi: "M-6-5a4 4 0 1 1 .1 0zM6-5a4 4 0 1 1 .1 0zM-13 10c0-8 3-12 7-12 3 0 5 1 6 3 1-2 3-3 6-3 4 0 7 4 7 12z",
-    gio: "M0-13a13 13 0 1 0 .1 0zM-1.800-8h3.600v7l5 3-1.800 3-6.800-4z",
-    ten: "M0-14c6 5 7 11 6 17l4 5v5l-6-3h-8l-6 3V8l4-5c-1-6 0-12 6-17zM0-6a3 3 0 1 0 .1 0z",
-    ao: "M-5-12-13-7l3 6 3-1v14H7V-2l3 1 3-6-8-5c-1 3-9 3-10 0z"
-  };
   // Mỗi huy hiệu: tên, màu, hình, cách đạt; f = điều kiện tính ở máy giáo viên khi thưởng xu; t = điều kiện theo tài khoản (đã được máy chủ xác nhận)
   A.BD = {
-    td: { ten: "Điểm tuyệt đối", mau: "#F59E0B", m2: "#FDE047", g: "sao", mo: "Đúng mọi câu trong một phiên từ 5 câu", f: (r, k, m) => m.n >= 5 && r.ok === m.n },
-    c5: { ten: "Chuỗi 5", mau: "#F97316", m2: "#FDBA74", g: "lua", mo: "Đúng 5 câu liên tiếp", f: (r) => r.best >= 5 && r.best < 10 },
-    c10: { ten: "Chuỗi 10", mau: "#DC2626", m2: "#FB7185", g: "lua", mo: "Đúng 10 câu liên tiếp", f: (r) => r.best >= 10 },
-    nh: { ten: "Tia chớp", mau: "#0EA5E9", m2: "#67E8F9", g: "chop", mo: "Đúng 5 câu, mỗi câu dùng chưa tới 1/3 thời gian", f: (r, k, m, d) => r.items.filter((x) => x.r === 1 && x.ms && A.limitOf(u.get(d, `q/${x.i}`) || {}, m.cfg) * 1000 > x.ms * 3).length >= 5 },
-    qq: { ten: "Quán quân", mau: "#EAB308", m2: "#FEF08A", g: "cup", mo: "Hạng nhất trong phiên từ 5 bạn", f: (r, k, m, d, n) => m.kind !== "home" && k === 0 && n >= 5 && r.game > 0 },
-    bd: { ten: "Bục danh dự", mau: "#A16207", m2: "#FCD9A0", g: "buc", mo: "Hạng nhì hoặc ba trong phiên từ 8 bạn", f: (r, k, m, d, n) => m.kind !== "home" && (k === 1 || k === 2) && n >= 8 && r.game > 0 },
-    vm: { ten: "Vượt chính mình", mau: "#10B981", m2: "#86EFAC", g: "len", mo: "Làm lại và đạt điểm cao hơn lượt đầu", f: (r) => r.runs.length > 1 && r.runs.slice(1).some((x) => x.fin && x.d10 > r.runs[0].d10) },
-    dd: { ten: "Đồng đội", mau: "#8B5CF6", m2: "#C4B5FD", g: "doi", mo: "Đội của em về nhất", f: (r, k, m, d, n, t) => !!t[0] && t.length > 1 && t[0].s > (t[1] || {}).s && t[0].i === r.ctl.tm },
-    ns: { ten: "Nộp sớm", mau: "#14B8A6", m2: "#99F6E4", g: "gio", mo: "Nộp bài về nhà trước hạn ít nhất 1 ngày", f: (r, k, m) => m.kind === "home" && m.end && r.runs[0].fin && m.end - r.runs[0].fin >= 864e5 },
-    p1: { ten: "Khởi hành", mau: "#3B82F6", m2: "#93C5FD", g: "ten", mo: "Nhận xu từ phiên đầu tiên", t: (x) => x.phien >= 1 },
-    p10: { ten: "Bền bỉ", mau: "#6366F1", m2: "#A5B4FC", g: "ten", mo: "Nhận xu từ 10 phiên", t: (x) => x.phien >= 10 },
-    p50: { ten: "Kỳ cựu", mau: "#9333EA", m2: "#E9A8FF", g: "ten", mo: "Nhận xu từ 50 phiên", t: (x) => x.phien >= 50 },
-    d5: { ten: "Biết chọn đồ", mau: "#EC4899", m2: "#FBCFE8", g: "ao", mo: "Có 5 món trong tủ đồ", t: (x) => x.do >= 5 },
-    d20: { ten: "Nhà sưu tầm", mau: "#BE185D", m2: "#FDA4AF", g: "ao", mo: "Có 20 món trong tủ đồ", t: (x) => x.do >= 20 }
+    td: { ten: "Điểm tuyệt đối", mau: "#F59E0B", mo: "Đúng mọi câu trong một phiên từ 5 câu", f: (r, k, m) => m.n >= 5 && r.ok === m.n },
+    c5: { ten: "Chuỗi 5", mau: "#F97316", mo: "Đúng 5 câu liên tiếp", f: (r) => r.best >= 5 && r.best < 10 },
+    c10: { ten: "Chuỗi 10", mau: "#DC2626", mo: "Đúng 10 câu liên tiếp", f: (r) => r.best >= 10 },
+    nh: { ten: "Tia chớp", mau: "#0EA5E9", mo: "Đúng 5 câu, mỗi câu dùng chưa tới 1/3 thời gian", f: (r, k, m, d) => r.items.filter((x) => x.r === 1 && x.ms && A.limitOf(u.get(d, `q/${x.i}`) || {}, m.cfg) * 1000 > x.ms * 3).length >= 5 },
+    qq: { ten: "Quán quân", mau: "#EAB308", mo: "Hạng nhất trong phiên từ 5 bạn", f: (r, k, m, d, n) => m.kind !== "home" && k === 0 && n >= 5 && r.game > 0 },
+    bd: { ten: "Bục danh dự", mau: "#A16207", mo: "Hạng nhì hoặc ba trong phiên từ 8 bạn", f: (r, k, m, d, n) => m.kind !== "home" && (k === 1 || k === 2) && n >= 8 && r.game > 0 },
+    vm: { ten: "Vượt chính mình", mau: "#10B981", mo: "Làm lại và đạt điểm cao hơn lượt đầu", f: (r) => r.runs.length > 1 && r.runs.slice(1).some((x) => x.fin && x.d10 > r.runs[0].d10) },
+    dd: { ten: "Đồng đội", mau: "#8B5CF6", mo: "Đội của em về nhất", f: (r, k, m, d, n, t) => !!t[0] && t.length > 1 && t[0].s > (t[1] || {}).s && t[0].i === r.ctl.tm },
+    ns: { ten: "Nộp sớm", mau: "#14B8A6", mo: "Nộp bài về nhà trước hạn ít nhất 1 ngày", f: (r, k, m) => m.kind === "home" && m.end && r.runs[0].fin && m.end - r.runs[0].fin >= 864e5 },
+    p1: { ten: "Khởi hành", mau: "#3B82F6", mo: "Nhận xu từ phiên đầu tiên", t: (x) => x.phien >= 1 },
+    p10: { ten: "Bền bỉ", mau: "#6366F1", mo: "Nhận xu từ 10 phiên", t: (x) => x.phien >= 10 },
+    p50: { ten: "Kỳ cựu", mau: "#9333EA", mo: "Nhận xu từ 50 phiên", t: (x) => x.phien >= 50 },
+    d5: { ten: "Biết chọn đồ", mau: "#EC4899", mo: "Có 5 món trong tủ đồ", t: (x) => x.do >= 5 },
+    d20: { ten: "Nhà sưu tầm", mau: "#BE185D", mo: "Có 20 món trong tủ đồ", t: (x) => x.do >= 20 }
   };
   A.badge = (id, size = 64, off) => {
     const b = A.BD[id];
-    if (!b) return "";
-    const g = `bd${id}${off ? "o" : ""}`, m2 = b.m2 || "#fff", pet = Array.from({ length: 12 }, (_, i) => `<circle cx="${(Math.cos((i * Math.PI) / 6) * 23).toFixed(1)}" cy="${(Math.sin((i * Math.PI) / 6) * 23).toFixed(1)}" r="6.500"/>`).join("");
-    return `<svg class="ar-bd ${off ? "off" : ""}" width="${size}" height="${size}" viewBox="-32 -32 64 68" role="img" aria-label="${b.ten}${off ? " (chưa đạt)" : ""}"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m2}"/><stop offset="1" stop-color="${b.mau}"/></linearGradient></defs><path d="M-14 14-20 34l8-3 5 5 5-18z" fill="${b.mau}"/><path d="M14 14l6 20-8-3-5 5-5-18z" fill="${m2}"/><g fill="url(#${g})">${pet}<circle r="24"/></g><circle r="20.500" fill="#fff" opacity=".55"/><circle r="18" fill="${b.mau}"/><path d="M-16.500-7A18 18 0 0 1 16.500-7 26 26 0 0 0-16.500-7z" fill="#fff" opacity=".3"/><path d="${G[b.g]}" fill="#fff" transform="scale(.86)" fill-rule="evenodd"/>${off ? `<g transform="translate(20 -18)"><circle r="10.500" fill="#0B1020" stroke="#fff" stroke-width="1.600"/><path d="M-4.500-.5h9v6.500h-9zM-2.700-.5v-2a2.700 2.700 0 0 1 5.400 0v2" fill="none" stroke="#fff" stroke-width="1.700" stroke-linejoin="round"/></g>` : ""}</svg>`;
+    return b ? `<span class="ar-bd ${off ? "off" : ""}" style="width:${size}px"><img src="assets/arena/hh-${id}.webp" alt="${b.ten}${off ? " (chưa đạt)" : ""}" loading="lazy" width="${size}">${off ? `<i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></svg></i>` : ""}</span>` : "";
   };
   A.badgesOf = (d, rows) => {
     const t = A.teams(rows, d.meta), o = {};
@@ -467,7 +478,8 @@
       const bg = va ? cur : m.mode === "toc" ? runs.slice().sort((a, b) => b.game - a.game)[0] : best;
       return Object.assign({ again: va ? 0 : (p.try || 1) - 1 }, bg, va ? { first: runs[0] } : {}, { p, runs, cur, viol: vi, on: ((x) => (x.h && S().now() - x.t > 70000 ? 0 : x.t || 0))(u.get(D, `on/${uid}`) || {}), ctl: u.get(D, `ctl/${uid}`) || {}, name: p.name, show: A.show(m, uid, p) });
     });
-    const by = m.mode === "toc" ? (a, b) => b.game - a.game || a.last - b.last : (a, b) => b.d10 - a.d10 || a.ms - b.ms;
+    if (A.kc(m) === "kho") rows.forEach((r) => (r.gem = A.ngoc(r, D.code || "")));
+    const by = m.mode === "toc" ? (a, b) => (b.gem || 0) - (a.gem || 0) || b.game - a.game || a.last - b.last : (a, b) => b.d10 - a.d10 || a.ms - b.ms;
     return rows.sort((a, b) => by(a, b) || a.name.localeCompare(b.name, "vi"));
   };
   A.byQuestion = (D, rows) => {
@@ -511,7 +523,8 @@
   };
   // Làm lại lần thứ n: n sao cạnh tên
   A.star = (n) => (n > 0 ? `<span class="ar-star" title="Làm lại ${n} lần">★${n > 1 ? n : ""}</span>` : "");
-  A.EM = { tim: "❤️", cuoi: "😂", vo: "👏", lua: "🔥", wow: "😮", sao: "🌟", hoa: "🌸", co: "🎉" };
+  A.EM0 = { tim: "❤️", cuoi: "😂", vo: "👏", lua: "🔥", wow: "😮", sao: "🌟", hoa: "🌸", co: "🎉" };
+  A.EM = Object.fromEntries(Object.keys(A.EM0).map((k) => [k, `<img src="assets/arena/em-${k}.webp" alt="${{ tim: "Yêu thích", cuoi: "Cười", vo: "Vỗ tay", lua: "Bùng cháy", wow: "Ngạc nhiên", sao: "Ngôi sao", hoa: "Hoa đào", co: "Cổ vũ" }[k]}">`]));
   A.show = (m, uid, p) => ((m.cfg || {}).anon ? A.alias(uid) : (p || {}).name || "");
   const BAD = /(^|[^a-z])(dit me|ditme|du ?ma|dkm|dcm|vcl|vkl|clm|buoi|fuck\w*|shit|bitch|dick|sex|oc cho|khon nan|suc vat)([^a-z]|$)/;
   const BADVN = /(địt|đụ má|đéo|lồn|buồi|cặc|con đĩ|óc chó|khốn nạn|súc vật|chó chết|mẹ mày|bố mày)/i;

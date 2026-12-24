@@ -427,7 +427,7 @@
           if (W.lech) say("warn", "Syllabus ghi kiểu tiết GVCN khác thứ tự 1, 4, 7…: thầy cô kiểm tra lại");
           if (mon && kind !== "GVCN" && kind !== "all") say("warn", `Tiết 1 sáng thứ Hai mặc định là tiết GVCN (${L.rows[W.cn][0]}) nhưng đang chọn ${kind}`);
           if (i !== open[0]) say("warn", `Tiết ${L.rows[open[0]][0]} của tuần này đã báo ở ${bao(tuanCu(L, open[0]))} nên lấy tiết kế tiếp`);
-          if (moved && !nt && L.role === "auto") say("warn", `Tuần này lớp không có HĐTN ở tiết 1 thứ Hai. Thầy cô là chủ nhiệm nên tính là tiết GVCN; nếu là tiết GVBM thì chọn ${W.bm.map((x) => L.rows[x][0]).join(" hoặc ")}`);
+          if (moved && !nt && L.role === "auto") say("info", `Tuần này tiết chào cờ dời khỏi sáng thứ Hai: vẫn là tiết GVCN, tiết thứ ${W.cn + 1} của năm học${String(L.rows[W.cn][0]) === String(W.cn + 1) ? "" : ` (Syllabus ghi mã ${L.rows[W.cn][0]} vì tiết kiểm tra không đánh số)`}`);
           if (L.home && !hdMon[L.key] && n > 1 && !full && L.role === "auto") say("warn", "Thầy cô là chủ nhiệm lớp này nhưng tuần này không có tiết 1 thứ Hai: kiểm tra xem tiết nào là GVCN");
           const con = kind === "GVBM" ? W.bm.filter((x) => L.st[x].s === "GVBM") : [];
           if (con.length > 1 && n - (hdMon[L.key] ? 1 : 0) === 1) say("warn", `Tuần ${cur} có ${con.length} tiết GVBM (${con.map((x) => L.rows[x][0]).join(", ")}) mà lịch chỉ có 1 tiết: chọn đúng tiết thầy cô dạy`);
@@ -700,26 +700,51 @@
       await S().set(`baogiang/progress/${uid}/${nam}/_opts`, { v: 3, roles: enc(roles), th: enc(th), at: Date.now() });
       return dec;
     },
-    // Sổ báo giảng cả năm của giáo viên: {tuần: {rows, src, at}}
-    async loadLedger(uid, nam) {
-      const out = {};
+    /* Sổ báo giảng cả năm: {tuần: {rows, src, at, gv, ma}}. Một tài khoản có thể làm giúp đồng nghiệp, nên sổ tách theo giáo viên ghi trong template:
+       chủ tài khoản ở ô T<tuần>, người khác ở ô T<tuần>_<mã giáo viên>. Ô cũ không ghi tên thì nhận theo môn – lớp: tuần nào có dưới 40% số cặp
+       môn – lớp trùng với template đang làm là sổ của người khác. */
+    cap: (rows) => new Set(rows.filter((o) => o && o.mon && o.lop && !THAY.test(norm(o.kieu))).map((o) => `${norm(o.mon)}|${lopOf(o.lop)}`)),
+    cuaMinh(rec, tpl, them) {
+      if (rec.ma && tpl.maGv) return String(rec.ma) === String(tpl.maGv);
+      if (rec.gv && tpl.gv) return norm(rec.gv) === norm(tpl.gv);
+      const a = BG.cap(rec.rows || []), b = new Set([...BG.cap(tpl.rows), ...(them || [])]);
+      return !a.size || !b.size || [...a].filter((x) => b.has(x)).length >= 0.4 * a.size;
+    },
+    oSo: (w, chu, tpl) => (chu || !tpl.maGv ? `T${w}` : `T${w}_${String(tpl.maGv).replace(/\W/g, "")}`),
+    // Trả về { so: sổ của giáo viên trong template, la: [tuần thuộc người khác] }
+    async loadLedger(uid, nam, tpl) {
+      const cu = {}, rieng = {}, la = [];
       try {
         await S().ready;
         u.entries((await S().get(`baogiang/reports/${uid}/${nam}`)) || {}).forEach(([k, x]) => {
-          const w = Number(String(k).replace(/\D/g, ""));
-          if (w && x) out[w] = Object.assign({}, x, { tuan: w, rows: u.vals(x.rows || {}) });
+          const m = String(k).match(/^T(\d+)(?:_(\w+))?$/);
+          if (!m || !Number(m[1]) || !x) return;
+          const rec = Object.assign({}, x, { tuan: Number(m[1]), rows: u.vals(x.rows || {}) });
+          if (!m[2]) cu[m[1]] = rec;
+          else if (m[2] === String(tpl.maGv || "").replace(/\W/g, "")) rieng[m[1]] = rec;
         });
       } catch (e) {}
-      return out;
+      const so = {}, chac = new Set();
+      Object.values(cu).forEach((r) => (r.ma || r.gv) && BG.cuaMinh(r, tpl) && BG.cap(r.rows).forEach((x) => chac.add(x)));
+      Object.entries(cu).forEach(([w, r]) => (BG.cuaMinh(r, tpl, chac) ? (so[w] = r) : la.push(Number(w))));
+      return { so: Object.assign(so, rieng), la: la.filter((w) => !rieng[w]) };
     },
-    async saveLedger(uid, nam, w, rec) {
-      await S().set(`baogiang/reports/${uid}/${nam}/T${w}`, rec);
+    // Template có phải của chính chủ tài khoản không
+    laChu(tpl, teacher, ma) {
+      if (!tpl.gv) return true;
+      const a = norm(teacher.name), b = norm(tpl.gv);
+      return a === b || (ma ? String(ma) === String(tpl.maGv) : a.split(" ").length < 2);
     },
-    async saveProgress(uid, nam, tuan, last, rows) {
+    async saveLedger(uid, nam, w, rec, chu, tpl) {
+      await S().set(`baogiang/reports/${uid}/${nam}/${BG.oSo(w, chu, tpl)}`, Object.assign({ gv: tpl.gv || "", ma: tpl.maGv || "" }, rec));
+    },
+    async saveProgress(uid, nam, tuan, last, rows, chu, tpl) {
       const upd = {};
       Object.entries(last).forEach(([k, code]) => (upd[fbKey(k)] = { key: k, code, tuan, at: Date.now() }));
       await S().update(`baogiang/progress/${uid}/${nam}`, upd);
-      await S().set(`baogiang/reports/${uid}/${nam}/T${tuan || 0}`, {
+      await S().set(`baogiang/reports/${uid}/${nam}/${BG.oSo(tuan || 0, chu, tpl)}`, {
+        gv: tpl.gv || "",
+        ma: tpl.maGv || "",
         tuan,
         at: Date.now(),
         rows: rows.filter((o) => o.mon && o.lop).map((o) => ({ thu: o.thu, buoi: o.buoi, tkb: o.tkb, mon: o.mon, lop: o.lop, ppct: o.out || "", kieu: o.kieuOut || "" }))

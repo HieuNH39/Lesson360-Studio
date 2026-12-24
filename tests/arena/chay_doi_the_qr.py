@@ -1,3 +1,5 @@
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from uimoi import tao
 import re,json,time,urllib.request,base64,sys,asyncio
 from playwright.async_api import async_playwright as P
 B='http://localhost:8391/';KEY='fake'
@@ -95,9 +97,9 @@ async def main():
         await t.evaluate("location.hash='#/the/10a2'");await t.wait_for_selector('.qt-c');await sh(t,'h1the')
         await t.pdf(path='/tmp/v/the.pdf',prefer_css_page_size=True,format='A4') 
         await t.evaluate("location.hash='#/'");await t.wait_for_timeout(900)
-        await t.locator('button:has-text("Chơi")').first.click();await t.wait_for_selector('[data-v="qr"]');await t.click('[data-v="qr"]');await t.select_option('#cl','10a2');await t.select_option('[data-c="team"]','2');await t.wait_for_timeout(300);await sh(t,'h2tao');await t.click('#ok');await t.wait_for_selector('.ct-code',timeout=15000)
+        await t.locator('button:has-text("Chơi")').first.click();await tao(t,B,'qr',kc='keoco',lop='10a2')
         m3=re.search(r'phien/(\d+)',t.url).group(1);print('phiên thẻ',m3,{k:v['name'] for k,v in db(f'arena/s/{m3}/p').items()})
-        await pj.goto(B+f'arenachieu.html?ma={m3}');await pj.wait_for_selector('.bang.the');await pj.wait_for_timeout(1500);await sh(pj,'h3lob');await sh(t,'h4ct')
+        await pj.goto(B+f'arenachieu.html?ma={m3}');await pj.wait_for_selector('.moi.the');await pj.wait_for_timeout(1500);await sh(pj,'h3lob');await sh(t,'h4ct')
         sc=await T.new_page();watch(sc,'quét');await sc.set_viewport_size({'width':390,'height':780})
         await sc.add_init_script("""navigator.mediaDevices.getUserMedia=async()=>{const c=window.__c=document.createElement('canvas');c.width=1280;c.height=720;const x=c.getContext('2d');window.__v=[0,0,0,0];const im={};
           const go=async()=>{x.fillStyle='#777064';x.fillRect(0,0,1280,720);const D=window.L360AR&&new L360AR.Dictionary('ARUCO_MIP_25h7');if(D)window.__v.forEach((v,i)=>{if(v==null)return;const code=D.codeList[i],k=16;x.save();x.translate(170+i*310,340);x.rotate(-v*Math.PI/2+.12);x.fillStyle='#fff';x.fillRect(-80,-80,160,160);x.fillStyle='#111';x.fillRect(-56,-56,112,112);x.fillStyle='#fff';for(let r=0;r<5;r++)for(let q=0;q<5;q++)if(code[r*5+q]==='1')x.fillRect(-56+(q+1)*k,-56+(r+1)*k,k+.4,k+.4);x.restore()})};setInterval(go,100);go();return c.captureStream(10)}""")

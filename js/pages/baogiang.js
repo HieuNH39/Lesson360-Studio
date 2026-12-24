@@ -152,7 +152,7 @@
                 })
                 .join("")}</div></section>
             <section class="card"><h2>3. Sổ báo giảng và tiết đã báo</h2>
-              <p class="small muted" style="margin-top:-4px">Mỗi tuần làm trên hệ thống hoặc nạp từ tệp được ghi vào sổ. Tiết đã có trong sổ sẽ không bị báo lại.</p>
+              <p class="small muted" style="margin-top:-4px">Mỗi tuần làm trên hệ thống hoặc nạp từ tệp được ghi vào sổ. Tiết đã có trong sổ sẽ không bị báo lại.${st.la && st.la.length ? ` Tuần ${st.la.join(", ")} trong tài khoản này là tệp của giáo viên khác nên không tính vào sổ của ${u.esc(st.tpl.gv || "thầy cô")}.` : ""}</p>
               ${strip()}${gapBox()}${soat()}
               ${drop("prevDrop", "Nạp báo giảng các tuần trước (chọn được nhiều tệp)", "Dùng tệp đã điền: tệp tải từ hệ thống hoặc tệp “Lịch báo giảng” xuất từ CSDL.", true)}
               <div class="tbl-wrap" style="margin-top:10px"><table class="t bg-tbl"><tr><th>Môn</th><th>Lớp</th><th>Số tiết tuần này</th><th>Đã báo đến tiết</th><th>Tuỳ chọn</th></tr>${ks
@@ -228,11 +228,19 @@
     st.idx = await BG.syllabusIndex(st.nam);
     st.prog = await BG.loadProgress(teacher.uid, st.nam);
     // Sổ trên máy chủ là chính; phần vừa nạp mà chưa lưu được thì giữ lại trong phiên này
-    if (st.ledgerNam !== st.nam) st.loc = {};
-    st.ledger = Object.assign({}, st.ledgerNam === st.nam ? st.ledger : {}, await BG.loadLedger(teacher.uid, st.nam), st.loc);
+    // Đổi sang tệp của giáo viên khác thì mở sổ của người đó, không trộn hai sổ
+    const ai = `${st.nam}|${t.maGv || BG.norm(t.gv || "")}`;
+    if (st.ledgerAi !== ai) Object.assign(st, { loc: {}, ledger: {}, roles: {}, th: {} });
+    const L = await BG.loadLedger(teacher.uid, st.nam, t);
+    st.la = L.la;
+    st.ledger = Object.assign({}, st.ledger, L.so, st.loc);
+    // Tiến độ kiểu cũ: chỉ giữ các lớp – môn của giáo viên này
+    const cap = new Set([...BG.cap(t.rows), ...Object.values(st.ledger).flatMap((x) => [...BG.cap(x.rows)])]);
+    Object.keys(st.prog).forEach((k) => { const [, m, l] = k.split("|"); if (!cap.has(`${BG.norm(m)}|${l}`)) delete st.prog[k]; });
     for (const x of Object.values(st.ledger)) for (const r of x.rows) { const k = BG.khoiOf(r.lop); if (k && st.syl[k] === undefined) st.syl[k] = await BG.syllabus(st.nam, k); }
-    st.ledgerNam = st.nam;
+    st.ledgerAi = ai;
     const op = await BG.loadOpts(teacher.uid, st.nam);
+    st.chu = BG.laChu(t, teacher);
     st.roles = Object.assign({}, op.roles, st.roles);
     st.th = Object.assign({}, op.th, st.th);
     keys().forEach((k) => BG.isHDTN(k.mon) && !st.roles[k.key] && (st.roles[k.key] = "auto"));
@@ -277,7 +285,7 @@
         render();
         if (ok.length) u.toast(`Đã ghi vào sổ: ${ok.sort((x, y) => x - y).map((w) => "tuần " + w).join(", ")}.`, "ok", 3500);
         if (msg.length) u.toast(msg.join(" "), "bad", 7000);
-        for (const w of ok) await BG.saveLedger(teacher.uid, st.nam, w, st.ledger[w]).then(() => delete st.loc[w], (e) => console.warn("Chưa lưu được sổ tuần", w, e));
+        for (const w of ok) await BG.saveLedger(teacher.uid, st.nam, w, st.ledger[w], st.chu, st.tpl).then(() => delete st.loc[w], (e) => console.warn("Chưa lưu được sổ tuần", w, e));
       } catch (e) {
         u.toast(e.message || "Không đọc được tệp.", "bad", 5000);
       }
@@ -382,7 +390,7 @@
           let kept = true;
           st.ledger[st.tpl.tuan] = st.loc[st.tpl.tuan] = { tuan: st.tpl.tuan, src: "web", rows: st.res.rows.filter((o) => o.mon && o.lop).map((o) => ({ thu: o.thu, buoi: o.buoi, tkb: o.tkb, mon: o.mon, lop: o.lop, ppct: o.out || "", kieu: o.kieuOut || "" })) };
           try {
-            await BG.saveProgress(teacher.uid, st.nam, st.tpl.tuan, st.res.last, st.res.rows);
+            await BG.saveProgress(teacher.uid, st.nam, st.tpl.tuan, st.res.last, st.res.rows, st.chu, st.tpl);
             await BG.saveOpts(teacher.uid, st.nam, st.roles, st.th);
             delete st.loc[st.tpl.tuan];
           } catch (e) {

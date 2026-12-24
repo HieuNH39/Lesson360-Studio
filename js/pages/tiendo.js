@@ -63,7 +63,7 @@
       .map(([uid, t]) => {
         const mine = d.meta.filter((m) => m.by === uid);
         const ses = d.sessions.filter((s) => s.teacherUid === uid);
-        const rep = u.vals(d.reports[uid] && d.reports[uid][nam]).filter(Boolean);
+        const rep = u.entries(d.reports[uid] && d.reports[uid][nam]).filter(([k, r]) => r && /^T\d+$/.test(k)).map(([, r]) => r); // ô T<tuần>_<mã> là sổ làm giúp đồng nghiệp
         const weeks = rep.map((r) => Number(r.tuan) || 0).filter(Boolean);
         const part = ses.map((s) => s.participation).filter((v) => v != null);
         return {
