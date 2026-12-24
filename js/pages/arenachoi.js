@@ -326,7 +326,7 @@
   }
 
   /* ---------- Lượt chơi xen giữa các câu ----------
-     Cứ trả lời vài câu, em được chơi một lượt; đúng nhiều thì có nhiều mạng. Điểm chơi cộng vào điểm trận, không tính vào điểm bài.
+     Cứ trả lời vài câu, em được chơi một lượt; đúng nhiều thì có nhiều mạng (hoặc mìn phá đá, gợi ý ghép tranh). Điểm chơi cộng vào điểm trận, không tính vào điểm bài.
      GC: n – số câu đã làm ở lượt gần nhất, d – số câu đúng khi đó, s – thành tích (mét, khối…), p – điểm cộng, luu – chỗ đang chơi dở */
   const G00 = { n: 0, d: 0, s: 0, p: 0, lan: 0, luu: null };
   let GC = Object.assign({}, G00), gcDang = false;

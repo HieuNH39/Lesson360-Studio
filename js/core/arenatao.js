@@ -242,8 +242,9 @@
     dat: ["Chiếm đất", A.KC.dat.mo, "#1FAE58"],
     tranh: ["Mảnh ghép", A.KC.tranh.mo, "#5B34E6"]
   };
-  // Trò chơi học sinh tự điều khiển nhân vật; các trò còn lại diễn ra trên màn chiếu theo số câu đúng
-  const CHOI = ["dua", "trum", "dinh"];
+  // Trò nào học sinh cũng tự điều khiển trên máy mình (js/choi); màn chiếu tổng hợp kết quả cả lớp. Chữ ngắn: em làm gì trong lượt chơi
+  const VIEC = { dua: "Chạy, nhảy, né vật cản", trum: "Né đòn, ném sao vào trùm", dinh: "Nhảy từng bệ lên cao", kho: "Thả móc kéo đá quý", keoco: "Canh đúng nhịp để kéo", xay: "Thả tầng cho thật khớp", dat: "Vẽ vòng khép kín để chiếm ô", tranh: "Đổi chỗ mảnh để ghép tranh" }, CHOI = Object.keys(VIEC);
+  const THUONG = { kho: "Mỗi câu đúng cho thêm một quả mìn để phá đá.", tranh: "Mỗi câu đúng cho thêm một gợi ý." };
   const TROS = ["dua", "trum", "kho", "keoco", "xay", "dat", "tranh"];
   const LIVE = { mode: "toc", kind: "live", pace: "hs" };
   const DI = {
@@ -310,7 +311,7 @@
   }
   const luat = () => {
     const k = X.c.kc;
-    u.modal(`<div class="lu" style="--t:${DO[k][2]}">${BIA.includes(k) ? T.bia(k) : T.hinh(k)}<h2>Luật chơi ${A.KC[k].ten}</h2><ol>${A.KC[k].luat.map((x) => `<li>${x}</li>`).join("")}${CHOI.includes(k) && Number(X.c.gk) && !gv() ? `<li>Cứ ${X.c.gk} câu, em được chơi một lượt. Mỗi câu đúng cho thêm một mạng.</li>` : ""}</ol></div>`);
+    u.modal(`<div class="lu" style="--t:${DO[k][2]}">${BIA.includes(k) ? T.bia(k) : T.hinh(k)}<h2>Luật chơi ${A.KC[k].ten}</h2><ol>${A.KC[k].luat.map((x) => `<li>${x}</li>`).join("")}${CHOI.includes(k) && Number(X.c.gk) && !gv() ? `<li>Cứ ${X.c.gk} câu, em được chơi một lượt: ${VIEC[k].toLowerCase()}. ${THUONG[k] || "Mỗi câu đúng cho thêm một mạng."}</li>` : ""}</ol></div>`);
   };
 
   /* ================= BƯỚC 1: AI GIỮ NHỊP ================= */
@@ -345,7 +346,7 @@
     const el = E.root(), toi = (p, d) => (doi(p, d), E.go(`#/tochuc/${id}/cai`));
     if (buoc === "cai") return caiDat(el, { nut: "Bắt đầu", lui: gv() || qr() ? "#/" : TROS.includes(tenDo()) ? `#/tochuc/${id}/tro` : `#/tochuc/${id}`, luiTen: gv() || qr() ? "Thư viện" : "Đổi chế độ" });
     if (buoc === "tro") {
-      el.innerHTML = `<div class="cs-h"><a class="cd-v" href="#/tochuc/${id}">‹ Đổi chế độ</a><h1>Chọn một trò chơi</h1><p>${esc(X.set.title)}</p></div><div class="dos tros7">${TROS.map((k) => oDo(k, `data-tro="${k}"`, { nhan: CHOI.includes(k) ? "Học sinh điều khiển nhân vật" : "Cả lớp chơi trên màn chiếu" })).join("")}</div>`;
+      el.innerHTML = `<div class="cs-h"><a class="cd-v" href="#/tochuc/${id}">‹ Đổi chế độ</a><h1>Chọn một trò chơi</h1><p>${esc(X.set.title)}</p></div><div class="dos tros7">${TROS.map((k) => oDo(k, `data-tro="${k}"`, { nhan: VIEC[k] })).join("")}</div>`;
       u.$$("[data-tro]", el).forEach((b) => (b.onclick = () => {
         const k = b.dataset.tro;
         toi(LIVE, { kc: k, gk: CHOI.includes(k) ? 4 : 0, team: 0, teamBy: "tong", va: 0, tg: "nhanh", show: 2 });

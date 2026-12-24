@@ -348,7 +348,7 @@
     if (khoOld) Object.keys(now).filter((k) => !khoOld[k]).slice(0, 10).forEach((k, i) => setTimeout(() => {
       const [id, g] = now[k], e = u.$("#rg");
       e && e.animate([{ transform: "none" }, { transform: "scale(1.06,.94)" }, { transform: "scale(.98,1.03)" }, { transform: "none" }], { duration: 300 });
-      SK.bay(`assets/arena/do-ngoc${NG[g.k]}.webp`, 1070, 300, id, `+${g.n}`, g.k > 2);
+      SK.bay(`assets/arena/do-ngoc${NG[g.k]}.svg`, 1070, 300, id, `+${g.n}`, g.k > 2);
       play(g.k > 2 ? "reveal" : "tick");
     }, i * 160));
     khoOld = now;
@@ -383,7 +383,7 @@
   let fin = 0, finT = [], tuSang = 0;
   const TU_SANG = 20000; // sau khi vinh danh xong, chờ từng này rồi tự sang màn tổng kết
   // Ba bục tròn: [tâm x, mặt bục y, nửa rộng], đáy chung
-  const BUC = [[510, 548, 158, "#FFD84A", "#F39A12"], [196, 618, 146, "#EEF3FF", "#9FB0D4"], [824, 668, 146, "#F9BE8E", "#C0652A"]], DAY = 806;
+  const BUC = [[510, 548, 158, "#FFD84A", "#F39A12"], [196, 608, 146, "#EEF3FF", "#9FB0D4"], [824, 642, 146, "#F9BE8E", "#C0652A"]], DAY = 806;
   const bucSvg = () => `<svg class="buc3" viewBox="0 500 1020 340" aria-hidden="true"><defs><linearGradient id="bt" x1="0" x2="1"><stop offset="0" stop-color="#150842"/><stop offset=".3" stop-color="#4B2BA6"/><stop offset=".46" stop-color="#5D3AC0"/><stop offset=".75" stop-color="#2C1573"/><stop offset="1" stop-color="#110636"/></linearGradient><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C58E0"/><stop offset="1" stop-color="#33187F"/></linearGradient>${BUC.map(([, , , c1, c2], k) => `<linearGradient id="bv${k}" x1="0" x2="1"><stop offset="0" stop-color="${c2}"/><stop offset=".42" stop-color="#fff"/><stop offset=".56" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`).join("")}</defs>${[1, 2, 0].map((k) => { const [x, y, r] = BUC[k], e = 25, L = x - r, R = x + r; return `<ellipse cx="${x}" cy="${DAY + 6}" rx="${r + 16}" ry="${e + 3}" fill="#0A0326" opacity=".45"/><path d="M${L} ${y}V${DAY}A${r} ${e} 0 0 0 ${R} ${DAY}V${y}Z" fill="url(#bt)"/><path d="M${L} ${y}v14A${r} ${e} 0 0 0 ${R} ${y + 14}v-14Z" fill="url(#bv${k})"/><path d="M${L} ${DAY - 9}v9A${r} ${e} 0 0 0 ${R} ${DAY}v-9A${r} ${e} 0 0 1 ${L} ${DAY - 9}Z" fill="url(#bv${k})" opacity=".85"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${e}" fill="url(#bm)"/><ellipse cx="${x}" cy="${y}" rx="${r - 15}" ry="${e - 5}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>`; }).join("")}</svg>`;
   const dungFin = () => (finT.forEach(clearTimeout), (finT = []), (tuSang = 0));
   const finStep = (ms, k) => finT.push(setTimeout(() => ((fin = k), draw()), ms));
@@ -404,7 +404,7 @@
       }
     }
     const aw = A.awards(rows, m), acc = tiLe(rows), sua = rows.reduce((s, r) => s + (r.fix || 0), 0);
-    const right = fin >= 5 ? `<section class="vinh"><h2>Vinh danh</h2>${aw.map((x, i) => `<div style="animation-delay:${i * 0.28}s"><i><img src="assets/arena/${HV[x.icon] || "hh-td"}.webp" alt=""></i>${A.av(x.r.p.av, 60)}<p><b>${x.ten}</b><span><em>${u.esc(names[x.r.uid])}</em> ${x.tx}</span></p></div>`).join("")}<p class="lop">Cả lớp đúng <b class="ar-num">${acc}%</b>${sua ? `, sửa được <b class="ar-num">${sua}</b> câu sai` : ""}</p></section>` : "";
+    const right = fin >= 5 ? `<section class="vinh"><h2>Vinh danh</h2>${aw.map((x, i) => `<div style="animation-delay:${i * 0.28}s"><i><img src="assets/arena/${HV[x.icon] || "hh-td"}.svg" alt=""></i>${A.av(x.r.p.av, 60)}<p><b>${x.ten}</b><span><em>${u.esc(names[x.r.uid])}</em> ${x.tx}</span></p></div>`).join("")}<p class="lop">Cả lớp đúng <b class="ar-num">${acc}%</b>${sua ? `, sửa được <b class="ar-num">${sua}</b> câu sai` : ""}</p></section>` : "";
     if (A.coop(m)) {
       const ok = H.won(rows, m, ma), k = A.kc(m), l = stage(rows), p = SK.crowd(l.length, 40, 1000, 520, 846, 1.2);
       const t = k === "trum" ? (ok ? `Cả lớp đã hạ ${A.TRUM[th()]}!` : `${A.TRUM[th()]} còn ${Math.max(1, Math.round(A.boss(rows, m).left * 100))}% máu`) : k === "dinh" ? (ok ? "Cả lớp đã lên đỉnh!" : `Cả lớp nắm vững ${Math.round(A.climb(rows, m).cls * 100)}% nội dung`) : pic(m).kw ? u.esc(pic(m).kw) : "Bức tranh đã mở";

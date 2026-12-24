@@ -294,6 +294,8 @@
   CH.nay = (W, txt, x, y, cls = "", z = 0) => {
     const n = Math.min(3, u.$$(".ch-nay.to", W.lop).length), [a, b0] = W.man(x, y, z), b = b0 - (/\bto\b/.test(cls) && cls !== "vang to" ? n * 40 : 0), e = u.html(`<b class="ch-nay ${cls}" style="left:${a.toFixed(0)}px;top:${b.toFixed(0)}px">${txt}</b>`);
     W.lop.append(e);
+    const nua = e.offsetWidth / 2 + 10;
+    e.style.left = kep(a, nua, Math.max(nua, W.w - nua)).toFixed(0) + "px"; // không để chữ tràn khỏi mép màn hình
     setTimeout(() => e.remove(), 1000);
   };
   // Chữ lớn giữa màn hình
@@ -312,6 +314,42 @@
     document.body.append(e);
     setTimeout(() => Promise.resolve(giua && giua()).catch((er) => console.warn(er)).then(() => setTimeout(() => { e.classList.add("ra"); ok(); setTimeout(() => e.remove(), 520); }, ms - 460)), 430);
   });
+
+  /* ---------- Khung thông tin dùng chung: ô điểm, đồng hồ, hạng, số mạng, thanh đếm ----------
+     nhan: chữ trên ô điểm; dv: đơn vị; T0: số giây một lượt; mang: số mạng; tim: mã hình thay trái tim; day: chữ dưới thanh đếm (bỏ trống thì không có thanh) */
+  CH.hud = (W, o, { nhan, dv = "", T0 = 40, mang = 0, tim = "", day = "", goc = 0 }) => {
+    const L = W.lop, ban = (o.ban || []).filter((x) => x.u !== o.uid).sort((a, b) => a.s - b.s);
+    L.innerHTML = `<div class="ch-tren"><div class="ch-o to"><span>${nhan}</span><b><i id="cC">0</i>${dv}</b></div><div class="ch-gio"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle id="cG" cx="22" cy="22" r="19"/></svg><b id="cS">${T0}</b></div><div class="ch-o phai" id="cH"></div></div><div class="ch-mang ${tim}" id="cM"></div>${day ? `<div class="ch-day"><div class="ch-thanh"><i id="cX"></i><img src="assets/arena/do-xu.svg" alt=""></div><span>${day}</span></div>` : ""}`;
+    const E = (k) => u.$("#" + k, L), eM = E("cM"), eC = E("cC"), eG = E("cG"), eS = E("cS"), eH = E("cH"), eX = E("cX");
+    const H = {
+      m: mang, con: T0, vuot: [],
+      tim() { eM.innerHTML = Array.from({ length: Math.max(mang, H.m) }, (_, i) => `<i class="${i < H.m ? "" : "het"}"></i>`).join(""); },
+      mat() { H.m--; H.tim(); eM.classList.remove("rung"); void eM.offsetWidth; eM.classList.add("rung"); return H.m; },
+      so: (v) => CH.so(eC, Math.floor(v)),
+      thanh: (k) => eX && (eX.style.width = kep(k, 0, 1) * 100 + "%"),
+      // tong: thành tích cả trận; trả về tên bạn vừa bị vượt (nếu có)
+      hang(tong, dem = "") {
+        const l = ban.filter((x) => x.s > tong), v = ban.filter((x) => x.s > goc && x.s <= tong && !H.vuot.includes(x.n)).map((x) => x.n);
+        eH.innerHTML = ban.length ? `<span>Hạng</span><b>${l.length + 1}</b><em>${l.length ? `${u.esc(l[0].n)} hơn em ${Math.max(1, Math.round(l[0].s - tong)).toLocaleString("vi-VN")}${dem}` : "Em đang dẫn đầu"}</em>` : "";
+        H.vuot.push(...v);
+        return v[0] || "";
+      },
+      // Trôi thời gian; trả về "gio" khi hết lượt, "het" khi cả trận hết giờ
+      gio(dt) { H.con -= dt; if (o.het) H.con = Math.min(H.con, o.het()); eG.style.strokeDashoffset = 119.4 * (1 - kep(H.con / T0, 0, 1)); CH.so(eS, Math.max(0, Math.ceil(H.con))); eS.parentNode.classList.toggle("gap", H.con < 6); return H.con <= 0 ? (o.het && o.het() <= 0.5 ? "het" : "gio") : ""; },
+      them(s) { H.con = Math.min(T0, H.con + s); }
+    };
+    H.tim();
+    H.hang(goc);
+    return H;
+  };
+  // Lời dẫn đầu lượt rồi bắt đầu
+  CH.mao = (W, hd, chay, dem = 1) => {
+    CH.lon(W, `<span class="ch-tay">${"ontouchstart" in window && innerWidth < 900 ? hd[0] : hd[1]}</span>`, "huong", 1700);
+    if (!dem) return void setTimeout(chay, 1300);
+    [3, 2, 1].forEach((n, i) => setTimeout(() => !W.dung && (CH.lon(W, n, "", 620), CH.am("dem")), 500 + i * 620));
+    setTimeout(() => { if (W.dung) return; chay(); CH.lon(W, "Bắt đầu!", "vang", 800); CH.am("vao"); }, 2360);
+  };
+  CH.loi = { nga: "Em đã hết mạng", het: "Hết giờ trận đấu", gio: "Hết lượt chơi" };
 
   /* ---------- Mở một lượt chơi ----------
      o: { kc, el, av, ten, seed, dung (số câu đúng của lượt), cau (số câu), luu (tiến độ các lượt trước), ban ([{u,n,a,s}] điểm của các bạn), hang, ma, th, het() → số giây còn lại của trận }
