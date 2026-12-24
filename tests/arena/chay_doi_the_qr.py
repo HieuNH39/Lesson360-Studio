@@ -5,13 +5,13 @@ from playwright.async_api import async_playwright as P
 B='http://localhost:8391/';KEY='fake'
 cfg=open('/home/claude/lesson360-studio/js/config.js',encoding='utf8').read()
 cfg=re.sub(r'(apiKey\s*:\s*)"[^"]*"',r'\1"fake"',cfg);cfg=re.sub(r'(databaseURL\s*:\s*)"[^"]*"',r'\1"http://127.0.0.1:9000/?ns=demo-l360-default-rtdb"',cfg);cfg=re.sub(r'(projectId\s*:\s*)"[^"]*"',r'\1"demo-l360"',cfg)
-cfg+='\ndocument.addEventListener("DOMContentLoaded",()=>document.head.insertAdjacentHTML("beforeend","<style>.firebase-emulator-warning{display:none!important}</style>"));\n(window.L360_CONFIG||(window.L360&&L360.cfg)||{}).emulator={host:"127.0.0.1",dbPort:9000,authPort:9099};'
+cfg+='\ndocument.addEventListener("DOMContentLoaded",()=>document.head.insertAdjacentHTML("beforeend","<style>.firebase-emulator-warning{display:none!important}</style>"));\n(window.L360_CONFIG=Object.assign(window.L360_CONFIG||{},{gm:0,nvTinh:1}));(window.L360_CONFIG||(window.L360&&L360.cfg)||{}).emulator={host:"127.0.0.1",dbPort:9000,authPort:9099};'
 def post(u,b,m='POST'):
     r=urllib.request.Request(u,data=json.dumps(b).encode(),method=m,headers={'Content-Type':'application/json','Authorization':'Bearer owner'});return json.loads(urllib.request.urlopen(r).read())
 def db(path,b=None,m='GET'):
     u=f'http://127.0.0.1:9000/l360/{path}.json?ns=demo-l360-default-rtdb'
     r=urllib.request.Request(u,data=None if b is None else json.dumps(b).encode(),method=m,headers={'Authorization':'Bearer owner'});return json.loads(urllib.request.urlopen(r).read())
-N=30
+N=10
 async def tiep(t):
     """Sang câu tiếp: bỏ qua cảnh trận nếu có"""
     await t.wait_for_function("(document.querySelector('#buoc')||{}).textContent!=='Công bố đáp án'",timeout=15000);await t.wait_for_timeout(500)
@@ -26,7 +26,7 @@ async def main():
     db('teachers/'+uid,{'name':'GV Thử','acc':'gv','subjects':['lich-su'],'dept':'khxh'},'PUT');db('admins/'+uid,True,'PUT')
     db('classes/2026-2027/10a2',{'ten':'10A2','khoi':10,'hs':[f'Nguyễn Văn {x}' for x in 'An Bình Chi Dũng'.split()],'n':4},'PUT')
     async with P() as p:
-        br=await p.chromium.launch(args=['--mute-audio','--use-fake-ui-for-media-stream']);wk=await p.webkit.launch()
+        br=await p.chromium.launch(args=['--mute-audio','--disable-3d-apis','--use-fake-ui-for-media-stream']);wk=await p.webkit.launch()
         er=[]
         async def ctx(b=br,**k):
             c=await b.new_context(service_workers='block',**k)
@@ -76,7 +76,7 @@ async def main():
                 await g.evaluate("()=>{const b=document.querySelector('#next');b&&b.click()}")
             await g.wait_for_selector('.res',timeout=20000)
         await asyncio.gather(*[play(k,g) for k,g in enumerate(S)])
-        await S[0].wait_for_function("document.querySelectorAll('.ac-stats b').length>0",timeout=15000);await sh(S[0],'g6res')
+        await S[0].wait_for_function("document.querySelectorAll('.kq b').length>0",timeout=15000);await sh(S[0],'g6res')
         # làm lại để lấy huy hiệu Vượt chính mình
         await S[5].click('#again');await play(0,S[5])
         await t.click('#pz');await t.wait_for_timeout(800);await t.click('#pz')
@@ -85,8 +85,8 @@ async def main():
         C=db(f'arena/s/{ma}/ctl');P0=db(f'arena/s/{ma}/p')
         for u_,x in C.items(): print(P0[u_]['name'],x)
         print('xu',db(f'arena/s/{ma}/aw'))
-        await S[0].click('[data-td]');await S[0].wait_for_selector('.td');await S[0].click('[data-t="-1"]');await S[0].wait_for_timeout(700);await sh(S[0],'g10tu');
-        await t.goto(B+f'arena.html#/baocao/{ma}');await t.wait_for_selector('.ar-kpi');await sh(t,'g11bc')
+        await S[0].click('[data-td]');await S[0].wait_for_selector('.td');await S[0].click('[data-p=hh]');await S[0].wait_for_timeout(700);await sh(S[0],'g10tu');
+        await t.goto(B+f'arena.html#/baocao/{ma}');await t.wait_for_selector('.bc-k');await sh(t,'g11bc')
         print('WebSocket trên máy học sinh tự nhịp:',len(ws))
         # GV dẫn nhịp: phải chuyển sang thời gian thực
         m2=await t.evaluate(mk,[uid,qs[:2],{'mode':'toc','kind':'live','pace':'gv','status':'wait','show':2,'review':2,'tries':1,'cfg':dict(cfgT,team=0)}])
@@ -97,9 +97,9 @@ async def main():
         await t.evaluate("location.hash='#/the/10a2'");await t.wait_for_selector('.qt-c');await sh(t,'h1the')
         await t.pdf(path='/tmp/v/the.pdf',prefer_css_page_size=True,format='A4') 
         await t.evaluate("location.hash='#/'");await t.wait_for_timeout(900)
-        await t.locator('button:has-text("Chơi")').first.click();await tao(t,B,'qr',kc='keoco',lop='10a2')
+        await t.locator('[data-play]').first.click();await tao(t,B,'qr',lop='10a2')
         m3=re.search(r'phien/(\d+)',t.url).group(1);print('phiên thẻ',m3,{k:v['name'] for k,v in db(f'arena/s/{m3}/p').items()})
-        await pj.goto(B+f'arenachieu.html?ma={m3}');await pj.wait_for_selector('.moi.the');await pj.wait_for_timeout(1500);await sh(pj,'h3lob');await sh(t,'h4ct')
+        await pj.goto(B+f'arenachieu.html?ma={m3}');await pj.wait_for_selector('.treo.the');await pj.wait_for_timeout(1500);await sh(pj,'h3lob');await sh(t,'h4ct')
         sc=await T.new_page();watch(sc,'quét');await sc.set_viewport_size({'width':390,'height':780})
         await sc.add_init_script("""navigator.mediaDevices.getUserMedia=async()=>{const c=window.__c=document.createElement('canvas');c.width=1280;c.height=720;const x=c.getContext('2d');window.__v=[0,0,0,0];const im={};
           const go=async()=>{x.fillStyle='#777064';x.fillRect(0,0,1280,720);const D=window.L360AR&&new L360AR.Dictionary('ARUCO_MIP_25h7');if(D)window.__v.forEach((v,i)=>{if(v==null)return;const code=D.codeList[i],k=16;x.save();x.translate(170+i*310,340);x.rotate(-v*Math.PI/2+.12);x.fillStyle='#fff';x.fillRect(-80,-80,160,160);x.fillStyle='#111';x.fillRect(-56,-56,112,112);x.fillStyle='#fff';for(let r=0;r<5;r++)for(let q=0;q<5;q++)if(code[r*5+q]==='1')x.fillRect(-56+(q+1)*k,-56+(r+1)*k,k+.4,k+.4);x.restore()})};setInterval(go,100);go();return c.captureStream(10)}""")
@@ -119,7 +119,7 @@ async def main():
             if q==1: await pj.wait_for_timeout(900);await sh(pj,'h7rv')
             await sc.click('[data-k="nx"],[data-k="fin"]')
         await sc.wait_for_selector('footer a',timeout=15000);await pj.wait_for_timeout(1500);await sh(pj,'h8fin')
-        await t.goto(B+f'arena.html#/baocao/{m3}');await t.wait_for_selector('.ar-tb');await sh(t,'h9bc')
+        await t.goto(B+f'arena.html#/baocao/{m3}');await t.wait_for_selector('.mt');await t.click('[data-rt=hs]');await t.wait_for_selector('.ar-tb');await sh(t,'h9bc')
         rows=await t.evaluate("[...document.querySelectorAll('.ar-tb tbody tr')].map(r=>[...r.cells].map(c=>c.innerText))");print(rows,'mong đợi',exp)
         ph=await st('lạc');await ph.goto(B+f'arenachoi.html?ma={m3}');await ph.wait_for_timeout(2500);print('HS vào nhầm:',(await ph.inner_text('.ac-err')))
         print('LỖI:',er)

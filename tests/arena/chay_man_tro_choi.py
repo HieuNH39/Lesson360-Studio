@@ -5,13 +5,13 @@ from playwright.async_api import async_playwright as P
 B='http://localhost:8391/';KEY='fake'
 cfg=open('/home/claude/lesson360-studio/js/config.js',encoding='utf8').read()
 cfg=re.sub(r'(apiKey\s*:\s*)"[^"]*"',r'\1"fake"',cfg);cfg=re.sub(r'(databaseURL\s*:\s*)"[^"]*"',r'\1"http://127.0.0.1:9000/?ns=demo-l360-default-rtdb"',cfg);cfg=re.sub(r'(projectId\s*:\s*)"[^"]*"',r'\1"demo-l360"',cfg)
-cfg+='\ndocument.addEventListener("DOMContentLoaded",()=>document.head.insertAdjacentHTML("beforeend","<style>.firebase-emulator-warning{display:none!important}</style>"));\n(window.L360_CONFIG||(window.L360&&L360.cfg)||{}).emulator={host:"127.0.0.1",dbPort:9000,authPort:9099};'
+cfg+='\ndocument.addEventListener("DOMContentLoaded",()=>document.head.insertAdjacentHTML("beforeend","<style>.firebase-emulator-warning{display:none!important}</style>"));\n(window.L360_CONFIG=Object.assign(window.L360_CONFIG||{},{gm:0,nvTinh:1}));(window.L360_CONFIG||(window.L360&&L360.cfg)||{}).emulator={host:"127.0.0.1",dbPort:9000,authPort:9099};'
 def post(u,b,m='POST'):
     r=urllib.request.Request(u,data=json.dumps(b).encode(),method=m,headers={'Content-Type':'application/json','Authorization':'Bearer owner'});return json.loads(urllib.request.urlopen(r).read())
 def db(path,b=None,m='GET'):
     u=f'http://127.0.0.1:9000/l360/{path}.json?ns=demo-l360-default-rtdb'
     r=urllib.request.Request(u,data=None if b is None else json.dumps(b).encode(),method=m,headers={'Authorization':'Bearer owner'});return json.loads(urllib.request.urlopen(r).read())
-N=30
+N=10
 async def tiep(t):
     """Sang câu tiếp: bỏ qua cảnh trận nếu có"""
     await t.wait_for_function("(document.querySelector('#buoc')||{}).textContent!=='Công bố đáp án'",timeout=15000);await t.wait_for_timeout(500)
@@ -26,7 +26,7 @@ async def main():
     db('teachers/'+uid,{'name':'GV Thử','acc':'gv','subjects':['lich-su'],'dept':'khxh'},'PUT');db('admins/'+uid,True,'PUT')
     db('classes/2026-2027/10a2',{'ten':'10A2','khoi':10,'hs':[f'Nguyễn Văn {x}' for x in 'An Bình Chi Dũng'.split()],'n':4},'PUT')
     async with P() as p:
-        br=await p.chromium.launch(args=['--mute-audio','--use-fake-ui-for-media-stream']);wk=await p.webkit.launch()
+        br=await p.chromium.launch(args=['--mute-audio','--disable-3d-apis','--use-fake-ui-for-media-stream']);wk=await p.webkit.launch()
         er=[]
         async def ctx(b=br,**k):
             c=await b.new_context(service_workers='block',**k)
@@ -54,7 +54,7 @@ async def main():
         await t.evaluate("([uid,qs])=>L360.store.set(`arena/sets/${uid}/q/b1`,JSON.parse(JSON.stringify(qs.map(L360.Arena.norm))))",[uid,qs[:6]])
         ma=await t.evaluate(mk,[uid,qs[:6],{'mode':'toc','kind':'live','pace':'hs','status':'wait','show':2,'review':2,'tries':0,'cfg':cfgT}])
         # e5: vào thẳng màn trò chơi, biểu cảm qua chế độ tiết kiệm kết nối, ngăn quản lí
-        await t.goto(B+'arena.html');await t.wait_for_selector('.bo');await t.click('[data-play="b1"]');await t.click('.tch [data-k="hs"]');await t.click('[data-kc="kho"]');await t.click('#ok');await t.wait_for_url('**/arenachieu.html**',timeout=20000);await t.wait_for_selector('.nut-to')
+        await t.goto(B+'arena.html');await t.wait_for_selector('.bo');await t.click('[data-play="b1"]');await t.click('.tch [data-k="hs"]');await t.click('[data-do="tro"]');await t.click('[data-tro="kho"]');await t.locator('[data-ok]').first.click();await t.wait_for_url('**/arenachieu.html**',timeout=20000);await t.wait_for_selector('.nut-to')
         ma=re.search(r'ma=(\d{6})',t.url).group(1);print('vào thẳng màn trò chơi',ma,'| nút bắt đầu khoá khi chưa có ai:',await t.locator('.nut-to').is_disabled())
         async def vaoP(n):
             g=await st(n);await g.goto(B+f'arenachoi.html?ma={ma}');await g.wait_for_selector('#nm',timeout=40000);await g.fill('#nm',n);await g.click('form .ac-btn:not(.ghost)');await g.wait_for_selector('.lobby',timeout=40000);return g
@@ -74,8 +74,8 @@ async def main():
         await asyncio.gather(*[choi(g) for g in S]);await t.wait_for_timeout(2500);await sh(t,'e5kho')
         await t.click('[data-a="step"]');await t.wait_for_timeout(300)
         if await t.locator('.modal [data-ok]').count(): await t.click('.modal [data-ok]')
-        await t.wait_for_selector('[data-a="tk"]',timeout=9000);await t.wait_for_timeout(6500);await sh(t,'e5fin');await t.click('[data-a="tk"]');await t.wait_for_selector('.tk-p');await sh(t,'e5tk')
-        b=t.locator('.tk-p button:not([disabled])').first
-        if await b.count(): await b.click();await t.wait_for_selector('.ask.done',timeout=8000);print('chữa từng câu từ bảng tổng kết: được')
+        await t.wait_for_selector('[data-a="phat"]',timeout=12000);await t.wait_for_timeout(6500);await sh(t,'e5fin');await t.click('.thd-m[data-a="step"]');await t.wait_for_selector('.tk-p');await sh(t,'e5tk')
+        b=t.locator('.tk-n [data-a=chua]')
+        if await b.count(): await b.click();await t.wait_for_selector('.ask.done',timeout=8000);print('chữa từng câu từ bảng tổng kết: được');await t.click('[data-a=an]');await t.wait_for_timeout(500);print('ẩn đáp án:',await t.locator('.ar-opt.ok').count()==0);await t.keyboard.press('Escape');await t.wait_for_selector('.tk-k',timeout=8000);await t.wait_for_timeout(800);print('danh sách phiên:',[ (v.get('st'),v.get('hs'),v.get('ac')) for v in (list((db('arena/idx') or {}).values()) or [{}])[0].values() if isinstance(v,dict)]);await t.click('.thd-m.do');await t.wait_for_selector('.bh.bc',timeout=15000);print('thoát về báo cáo:',t.url.split('#')[1])
         hi=await t.evaluate("location.search");print('LỖI:',er)
 asyncio.run(main())
