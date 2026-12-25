@@ -186,5 +186,12 @@ expect("GV khác sửa bộ chung", False, "PATCH", "arena", "g2", {"lib/x1/titl
 expect("GV khác sửa câu", False, "PUT", "arena/libq/x1", "g2", [{"q": "b"}])
 expect("GV mạo danh", False, "PATCH", "arena", "g2", {"lib/x2": L, "libq/x2": [{"q": "a"}]})
 expect("GV gỡ bộ của mình", True, "PATCH", "arena", "g", {"lib/x1": None, "libq/x1": None})
+# Đếm suất kết nối thường trực của học sinh
+NOW = {".sv": "timestamp"}
+expect("HS ghi suất của mình", True, "PUT", "net/h1", "h1", NOW)
+expect("HS ghi suất của bạn", False, "PUT", "net/h2", "h1", NOW)
+expect("HS ghi số tuỳ ý", False, "PUT", "net/h1", "h1", 5)
+expect("HS đếm suất", True, "GET", "net", "h2")
+expect("HS trả suất", True, "DELETE", "net/h1", "h1")
 print("KẾT QUẢ:", total - fails, "/", total)
 sys.exit(1 if fails else 0)

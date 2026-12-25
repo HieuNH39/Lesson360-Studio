@@ -7,7 +7,7 @@
   const A = L360.Arena;
   const S = L360.store;
   const H = (L360.AHost = {});
-  let D = null, ma = "", ctl = false, onDraw = () => {}, vNow = "0", timers = [], id = "", lead = false;
+  let D = null, ma = "", ctl = false, onDraw = () => {}, vNow = "0.0", timers = [], id = "", lead = false;
   const cfg = () => (D && D.meta && D.meta.cfg) || {};
   const fail = (e) => (console.warn(e), u.toast("Chưa ghi được lên máy chủ. Thầy cô kiểm tra mạng.", "bad", 3500));
   const put = (o) => S.update(A.p(ma), o);
@@ -66,10 +66,12 @@
   };
 
   /* ---------- Ghi trạng thái chung ---------- */
-  // Đổi trạng thái chung thì đóng thêm dấu mới vào ctl/<em>/v: máy học sinh ở chế độ tiết kiệm kết nối chỉ hỏi nhánh nhỏ này
+  /* Đổi trạng thái chung thì đóng thêm dấu mới vào ctl/<em>/v: máy học sinh ở chế độ tiết kiệm kết nối chỉ hỏi nhánh nhỏ này.
+     Dấu có hai phần “lần đổi . lần đổi meta gần nhất”, để máy học sinh chỉ tải lại đúng nhánh vừa đổi. */
   H.upd = (o) => {
     if (D && D.meta && !cfg().paper && Object.keys(o).some((k) => /^(meta|state)\//.test(k))) {
-      const v = Date.now().toString(36);
+      const t = Date.now().toString(36), cu = u.vals(D.ctl || {}).map((x) => String((x || {}).v || "")).find((x) => x.includes(".")) || vNow;
+      const v = `${t}.${Object.keys(o).some((k) => /^meta\//.test(k)) ? t : cu.split(".")[1]}`;
       Object.keys(D.p || {}).forEach((x) => (o[`ctl/${x}/v`] = v));
       vNow = v;
     }
@@ -102,13 +104,16 @@
   function pushLb(rows) {
     if (D.meta.mode !== "toc" || (!cfg().lb && !rows.some((r) => r.gs != null)) || !rows.length) return;
     const chung = A.coop(D.meta) || !cfg().lb; // không xếp hạng cá nhân, chỉ gửi thành tích chơi
-    if (Date.now() - lbT < 1200) return void (clearTimeout(lbH), (lbH = setTimeout(() => D && H.work(H.rows()), 1300)));
-    const lb = rows.slice(0, 100).map((r, i) => ({ u: r.uid, n: r.show, a: r.p.av || "robot", s: r.game, c: r.ok, h: chung ? 0 : i + 1, k: r.streak, r: r.again, g: r.gs == null ? null : r.gs, t: r.ctl.tm == null ? null : r.ctl.tm }));
-    const s = JSON.stringify(lb);
+    // Trang giáo viên và màn chiếu tự tính thứ hạng; bản này chỉ để máy học sinh xem giữa các câu, nên gửi thưa.
+    // Giáo viên dẫn nhịp thì học sinh nhìn màn chiếu, chỉ cần gửi một lần lúc kết thúc.
+    if (D.meta.pace === "gv" && !A.isOver(D.meta)) return;
+    const gian = A.isOver(D.meta) ? 1200 : 6000;
+    if (Date.now() - lbT < gian) return void (clearTimeout(lbH), (lbH = setTimeout(() => D && H.work(H.rows()), gian + 100 - (Date.now() - lbT))));
+    const s = A.lbGoi(rows.slice(0, 100).map((r, i) => ({ u: r.uid, n: r.show, a: r.p.av || "robot", s: r.game, c: r.ok, h: chung ? 0 : i + 1, g: r.gs, t: r.ctl.tm })));
     if (s === lbSig) return;
     lbSig = s;
     lbT = Date.now();
-    S.set(A.p(ma, "lb"), lb).catch((e) => console.warn(e));
+    S.set(A.p(ma, "lb"), s).catch((e) => console.warn(e));
   }
   // Ghi vài số chính vào danh sách phiên của giáo viên: trạng thái, số học sinh, tỉ lệ đúng
   let ghiSig = "";

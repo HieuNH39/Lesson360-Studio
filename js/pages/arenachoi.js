@@ -210,10 +210,20 @@
     const m0 = await S.get(A.p(ma, "meta")).catch(() => null);
     if (!m0) return codeForm("Không tìm thấy phòng này. Em kiểm tra lại mã nhé.");
     if ((m0.cfg || {}).paper) return codeForm("Phiên này trả lời bằng thẻ QR, em không cần vào bằng máy.");
-    // Giáo viên dẫn nhịp cần đồng bộ từng giây nên dùng kết nối thường trực; hết suất thì hỏi máy chủ dày hơn.
-    // Học sinh tự nhịp chỉ hỏi định kì, không chiếm suất kết nối.
-    const fast = m0.pace === "gv" && !A.isOver(m0) && S.live ? !(await S.live()) : false;
-    const T = m0.pace === "gv" && fast ? 1300 : m0.kind === "home" ? 30000 : 2500;
+    // Còn suất thì dùng kết nối thường trực (tức thời và nhẹ nhất), hết suất thì hỏi máy chủ định kì theo nhịp T bên dưới.
+    if (S.live && !A.isOver(m0) && m0.kind !== "home") await S.live(m0.pace !== "gv");
+    // Nhịp hỏi thay đổi theo lúc: chờ bắt đầu thì dày, đang làm bài thì thưa, xong rồi thì rất thưa. Đây là phần tốn dung lượng nhất của cả trận.
+    let het = 0;
+    const T = () => {
+      if (!M || C.lock || M.status === "pause") return 2500;
+      if (over()) return (het = het || Date.now()), Date.now() - het < 45000 ? 3000 : 90000;
+      if (M.kind === "home") return 90000;
+      if (M.status === "wait") return 2500;
+      if (M.pace === "gv") return (ST.open || {})[ST.i] === 1 && !ANS[ST.i] ? 2600 : 1200;
+      return DONE ? 7000 : 5000;
+    };
+    // Trạng thái chung thường tới qua dấu v; hai nhánh này chỉ hỏi lại thưa để phòng khi sót dấu
+    const T2 = () => (M && M.kind === "home" ? 240000 : M && M.pace === "gv" ? 20000 : 75000);
     M = m0;
     CD.apply(cfg().th || "vutru", { calm: M.mode === "thi" || cfg().calm });
     if (M.ls) claims = (await S.get(A.p(ma, "claims")).catch(() => null)) || {};
@@ -230,15 +240,17 @@
       if (!v) return msg("vetinh", "Phòng đã đóng", "Thầy cô đã đóng phòng này.");
       if (was !== v.status && v.status === "run") play("start");
       tickView(true);
-    }, fast ? T : T * 8);
-    on("state", (v) => ((ST = v || {}), tickView()), fast ? T : T * 8);
+    }, T2);
+    on("state", (v) => ((ST = v || {}), tickView()), T2);
     on(`ctl/${uid}`, (v) => {
       const o = C;
       C = v || {};
       // Dấu v đổi: trạng thái chung vừa đổi, tải lại các nhánh liên quan
       if (S.light && C.v !== vOld) {
+        const a = String(vOld || "").split("."), b = String(C.v || "").split(".");
         vOld = C.v;
-        S.pull(/\/(meta|state)$|\/p\/|\/done\//);
+        // Dấu riêng cho một em (nộp hộ, mời ra) không có dấu chấm: tải lại tất cả
+        S.pull(!b[1] ? /\/(meta|state)$|\/p\/|\/done\// : a[1] === b[1] ? /\/state$/ : /\/(meta|state)$/);
       }
       if (S.light && (C.bd != null) !== (o.bd != null)) S.pull(/\/aw\//);
       if (C.goi && C.goi !== o.goi && S.now() - C.goi < 25000) {
@@ -257,12 +269,6 @@
     on(`done/${uid}`, (v) => {
       const d = u.get(v || {}, String(tr)) || 0;
       if (d && !DONE && P) ((DONE = d), tickView(true));
-    });
-    if (!S.light) on("lb", (v) => {
-      const mine = (x) => JSON.stringify((x && u.vals(x).find((r) => r && r.u === uid)) || 0);
-      const same = mine(LB) === mine(v);
-      LB = v;
-      if (page === "res" && !same) draw();
     });
     if (M.mode === "toc") on(`aw/${uid}`, async (v) => {
       AW = v;
@@ -298,6 +304,8 @@
         if (x && x.tr === tr && x.w.length) (WR = x.w), (G0 = x.g == null ? null : x.g);
       } catch (e) {}
     STT = Object.assign({}, u.get(s || {}, String(tr)) || {});
+    stCho = {};
+    stMc = Object.fromEntries(Object.keys(STT).map((i) => [i, 1]));
     DONE = u.get(d || {}, String(tr)) || 0;
     GR = u.get(g || {}, String(tr)) || {};
     PW = Object.assign({}, u.get(w || {}, String(tr)) || {});
@@ -348,13 +356,14 @@
     const n = order().filter((i) => xongCau(i)).length - GC.n;
     return n >= gcSo() || (cuoi && n >= 2);
   };
+  let lbLuc = 0;
+  const layLB = async () => { lbLuc = Date.now(); const v = A.lbMo(await S.get(A.p(ma, "lb")).catch(() => null), uid); return v && (LB = v); };
   async function choi() {
     gcDang = true;
     const n = order().filter((i) => xongCau(i)).length, d = tinh().dung, kc = A.kc(M);
     let kq = null;
     try {
-      const v = await S.get(A.p(ma, "lb")).catch(() => null);
-      const ban = u.vals(v || {}).filter((x) => x && x.u !== uid && x.g != null).map((x) => ({ u: x.u, n: x.n, a: x.a, s: Number(x.g) || 0, t: x.t }));
+      const ban = ((await layLB()) || []).filter((x) => x && x.u !== uid && x.g != null).map((x) => ({ u: x.u, n: x.n, a: x.a, s: Number(x.g) || 0, t: x.t }));
       const con = order().length - n;
       kq = await L360.CHOI.mo({ kc, av: P.av, ten: A.show(M, uid, P), uid, seed: ma, ma, dung: Math.max(0, d - GC.d), cau: n - GC.n, luu: GC.luu, ban, doi: C.tm, th: cfg().th, lan: GC.lan, het: conLai, tieng: !mute, tiep: con > 0 ? "Trả lời tiếp" : "Xem kết quả" });
     } catch (e) {
@@ -493,17 +502,20 @@
   }
 
   /* ---------- Gửi câu trả lời ---------- */
+  // stCho: lệnh ghi mốc bắt đầu còn đang gửi; stMc: mốc của câu này đã là giờ máy chủ
+  let stCho = {}, stMc = {};
   const seen = (i) => {
     if (STT[i] || ANS[i] || M.pace === "gv") return;
     STT[i] = S.now();
-    S.set(A.p(ma, `st/${uid}/${tr}/${i}`), S.TS).catch(() => {});
+    const t0 = tr;
+    stCho[i] = S.set(A.p(ma, `st/${uid}/${tr}/${i}`), S.TS).then((t) => { if (typeof t === "number" && tr === t0) (STT[i] = t), (stMc[i] = 1); }).catch(() => {});
   };
   const ghi = (i, a) => (i >= A.L2 ? (AN2[i - A.L2] = a) : (ANS[i] = a));
   async function send(i, v) {
     busy = true;
     try {
-      await S.set(A.p(ma, `ans/${uid}/${tr}/${i}`), { v: String(v), t: S.TS });
-      ghi(i, { v: String(v), t: S.now() });
+      const r = await S.set(A.p(ma, `ans/${uid}/${tr}/${i}`), { v: String(v), t: S.TS });
+      ghi(i, r && typeof r.t === "number" ? { v: String(v), t: r.t, mc: 1 } : { v: String(v), t: S.now() });
       busy = false;
       return true;
     } catch (e) {
@@ -953,7 +965,8 @@
       if (!(await send(lai ? A.L2 + i : i, v))) return draw();
       if (biet()) {
         // Có tính giờ thì lấy đúng mốc giờ máy chủ, để điểm trên máy em khớp máy giáo viên
-        await Promise.all([getKey(i)].concat(lim ? [S.get(A.p(ma, `ans/${uid}/${tr}/${lai ? A.L2 + i : i}`)).then((a) => a && ghi(lai ? A.L2 + i : i, a)).catch(() => {}), S.get(A.p(ma, `st/${uid}/${tr}/${i}`)).then((t) => t && (STT[i] = t)).catch(() => {})] : []));
+        const k2 = lai ? A.L2 + i : i, co = (lai ? AN2[i] : ANS[i]) || {};
+        await Promise.all([getKey(i), stCho[i]].concat(!lim ? [] : [co.mc ? 0 : S.get(A.p(ma, `ans/${uid}/${tr}/${k2}`)).then((a) => a && ghi(k2, a)).catch(() => {}), stMc[i] ? 0 : S.get(A.p(ma, `st/${uid}/${tr}/${i}`)).then((t) => t && (STT[i] = t)).catch(() => {})]));
         if (chonLai(i)) return play("wrong"), draw();
         const n = pwInv();
         fb = { i, t0: Date.now(), moi: n.length > k0 ? n[n.length - 1] : "" };
@@ -961,7 +974,7 @@
       }
       nav = null;
       // Chế độ tiết kiệm không giữ kết nối nên hỏi bảng xếp hạng một lần khi sắp hiện; lúc này em đang xem đáp án nên không phải chờ
-      if (S.light && order().filter((x) => xongCau(x)).length - bhN >= 2) S.get(A.p(ma, "lb")).then((v) => v && (LB = v)).catch(() => {});
+      if (cfg().lb !== false && M.mode === "toc" && M.kind === "live" && order().filter((x) => xongCau(x)).length - bhN >= 2 && Date.now() - lbLuc > 20000) layLB();
       if (!fb) u.toast("Đã gửi câu trả lời.", "", 1200);
       draw();
     };
@@ -1101,7 +1114,7 @@
     if (gvI !== i) (gvI = i), (pick = dau(q));
     if (op === 2) {
       if (!ANS[i]) return khung(i, { cls: "fb no", dcls: "no", tl: "", dock: `<div class="ac-kq" role="status"><b>Hết giờ</b><span>Em chưa trả lời câu này.</span></div><p class="ac-sub">Chờ thầy cô chuyển câu…</p>` });
-      if (M.show >= 1 && !K[i]) return void Promise.all([getKey(i), S.get(A.p(ma, `ans/${uid}/${tr}/${i}`)).then((a) => a && ghi(i, a)).catch(() => {})]).then(([k]) => (k ? gvFb(i) : msg("xong", "Đã ghi nhận", "Em nhìn lên màn chiếu nhé.")));
+      if (M.show >= 1 && !K[i]) return void Promise.all([getKey(i), ANS[i].mc ? 0 : S.get(A.p(ma, `ans/${uid}/${tr}/${i}`)).then((a) => a && ghi(i, a)).catch(() => {})]).then(([k]) => (k ? gvFb(i) : msg("xong", "Đã ghi nhận", "Em nhìn lên màn chiếu nhé.")));
       return M.show >= 1 ? gvFb(i) : msg("xong", "Đã ghi nhận", "Em nhìn lên màn chiếu nhé.");
     }
     if (ANS[i]) return khung(i, { cls: "xem", tl: A.answers(q, { order: optOrder(i), v: ANS[i].v, off: true }), dock: `<div class="ac-giua"><p class="ac-xem">Đã gửi. Chờ thầy cô công bố đáp án.</p></div>` });
@@ -1258,6 +1271,7 @@
     const known = Object.keys(ANS).filter((i) => K[i] && Q[i] && !A.ks(Q[i].type)), nT = Math.max(1, M.n - u.vals(Q).filter((q) => q && A.ks(q.type)).length); // nT: số câu có tính điểm
     const rs = known.map((i) => (Q[i].type === "essay" ? (GR[i] != null ? Number(GR[i]) : null) : cham(i)));
     const ok = rs.filter((r) => r === 1).length, part = rs.filter((r) => r > 0 && r < 1).length;
+    if (!C.r && !LB && M.mode === "toc" && DONE) await layLB();
     const cr = C.r ? String(C.r).split(",").map(Number) : null;
     const row = cr ? { h: cr[0], s: cr[1], c: cr[2], n: cr[4] || 0 } : LB && u.vals(LB).find((r) => r && r.u === uid);
     const tmR = cr && cr[3] && cfg().team ? cr[3] : 0, bds = String(C.bd || "").split(",").filter((x) => A.BD[x]);
@@ -1414,12 +1428,20 @@
     guard.sync();
   };
 
+  // Mạng trường vừa có quá nhiều máy mới: vào bằng Google là được ngay, không thì máy tự thử lại
+  function dongVao(lai) {
+    msg("vetinh", "Đang có rất nhiều máy mới vào", "Em bấm “Đăng nhập Google” để vào ngay. Nếu chưa có tài khoản, em giữ nguyên trang này, máy tự thử lại.", `<button class="ac-btn" id="dgg">Đăng nhập Google</button>`);
+    const h = setTimeout(lai, 30000 + Math.random() * 15000);
+    u.$("#dgg").onclick = async () => (await TD.login()) && (clearTimeout(h), lai());
+  }
   (async function init() {
     await S.ready;
     try {
       await S.auth.signInStudent();
     } catch (e) {
       console.warn(e);
+      CD.apply("vutru", {});
+      if (e.dong) return dongVao(init);
       return msg("song", "Chưa kết nối được", "Em kiểm tra mạng rồi tải lại trang.", `<button class="ac-btn" onclick="location.reload()">Tải lại</button>`);
     }
     uid = S.auth.user.uid;

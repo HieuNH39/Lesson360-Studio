@@ -58,8 +58,8 @@
       const p = room && room.presence && room.presence[code];
       if (!p) return false;
       if (L360.isLocal) return Date.now() - (p.t || 0) < 20000;
-      // Máy học sinh ở chế độ tiết kiệm kết nối báo nhịp mỗi 25 giây
-      return !p.h || S().now() - (p.t || 0) < 70000;
+      // Máy học sinh ở chế độ tiết kiệm kết nối báo nhịp mỗi 40 giây
+      return !p.h || S().now() - (p.t || 0) < 100000;
     },
     joined(room) {
       return u.entries(room && room.roster).filter(([, r]) => r && r.uid);

@@ -150,7 +150,13 @@
     R = r;
     history.replaceState(null, "", `?phong=${encodeURIComponent(R)}${/che-do=dien-tap/.test(location.search) ? "&che-do=dien-tap" : ""}`);
     loadLocal();
-    await S.auth.signInStudent();
+    try {
+      await S.auth.signInStudent();
+    } catch (e) {
+      if (!e.dong) throw e;
+      if (!(await u.confirm("Đang có rất nhiều máy mới vào cùng lúc nên máy chủ tạm giữ lại. Em đăng nhập Google để vào ngay, hoặc thử lại sau ít phút.", "Đăng nhập Google"))) return joinView("Chưa vào được phòng. Em thử lại sau ít phút.");
+      await S.auth.signInGoogle();
+    }
     meta = await S.get(`rooms/${R}/meta`);
     if (!meta) return joinView(`Không tìm thấy phòng ${R}.`);
     // Phòng đặt "kết nối tức thời": thử giữ kết nối thường trực; máy chủ hết suất thì vẫn dùng chế độ tiết kiệm

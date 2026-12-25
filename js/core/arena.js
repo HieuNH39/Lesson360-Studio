@@ -510,7 +510,7 @@
       // Điểm chơi giữa các câu: máy em gửi, có trần theo số câu đã làm
       const gc = ((x, y) => (x && (!y || x.p >= y.p) ? { s: Number(x.s) || 0, p: Number(x.p) || 0 } : y))(u.get(D, `on/${uid}/g`), ((v) => (v ? { s: Number(v.split(",")[0]) || 0, p: Number(v.split(",")[1]) || 0 } : null))(String(u.get(D, `ctl/${uid}/d`) || "")));
       const bg = va ? cur : m.mode === "toc" ? runs.slice().sort((a, b) => b.game - a.game)[0] : best;
-      return Object.assign({ again: va ? 0 : (p.try || 1) - 1 }, bg, gc ? { gs: gc.s, gp: Math.min(gc.p, 600 * Math.ceil((bg.done + 1) / 2)), game: bg.game + Math.min(gc.p, 600 * Math.ceil((bg.done + 1) / 2)) } : {}, va ? { first: runs[0] } : {}, { p, runs, cur, viol: vi, on: ((x) => (x.h && S().now() - x.t > 70000 ? 0 : x.t || 0))(u.get(D, `on/${uid}`) || {}), ctl: u.get(D, `ctl/${uid}`) || {}, name: p.name, show: A.show(m, uid, p) });
+      return Object.assign({ again: va ? 0 : (p.try || 1) - 1 }, bg, gc ? { gs: gc.s, gp: Math.min(gc.p, 600 * Math.ceil((bg.done + 1) / 2)), game: bg.game + Math.min(gc.p, 600 * Math.ceil((bg.done + 1) / 2)) } : {}, va ? { first: runs[0] } : {}, { p, runs, cur, viol: vi, on: ((x) => (x.h && S().now() - x.t > 100000 ? 0 : x.t || 0))(u.get(D, `on/${uid}`) || {}), ctl: u.get(D, `ctl/${uid}`) || {}, name: p.name, show: A.show(m, uid, p) });
     });
     if (A.kc(m) === "kho") rows.forEach((r) => (r.gem = A.ngoc(r, D.code || "")));
     const by = m.mode === "toc" ? (a, b) => (b.gem || 0) - (a.gem || 0) || b.game - a.game || a.last - b.last : (a, b) => b.d10 - a.d10 || a.ms - b.ms;
@@ -713,7 +713,18 @@
     return code;
   };
   A.isOver = (m) => !m || m.status === "end" || (m.end && !m.late && S().now() > m.end);
-  A.shrink = (file, max = 1100) =>
+  /* Bảng xếp hạng gửi xuống máy học sinh, gói thành một chuỗi cho nhẹ: mỗi dòng một em, các ô cách nhau bằng “|”.
+     Mã em chỉ lấy 10 kí tự đầu, đủ để mỗi máy nhận ra mình. */
+  const LBK = ["u", "n", "a", "s", "c", "h", "g", "t"];
+  A.lbGoi = (l) => l.map((x) => LBK.map((k) => (x[k] == null ? "" : k === "u" ? String(x[k]).slice(0, 10) : String(x[k]).replace(/[|\n]/g, " "))).join("|").replace(/\|+$/, "")).join("\n");
+  A.lbMo = (v, uid) => typeof v !== "string" ? (v ? u.vals(v).filter((x) => x && x.u) : null) : v.split("\n").map((d) => {
+    const c = d.split("|"), o = {};
+    LBK.forEach((k, i) => (o[k] = c[i] == null || c[i] === "" ? null : i < 3 ? c[i] : Number(c[i])));
+    if (uid && o.u === uid.slice(0, 10)) o.u = uid;
+    return o;
+  }).filter((x) => x.u);
+  // Ảnh trong câu hỏi được tải về từng máy học sinh nên nén gọn: khoảng 65 KB, ưu tiên WebP (Safari cũ không ghi được WebP thì dùng JPEG)
+  A.shrink = (file, max = 1000, nang = 65000) =>
     new Promise((res, rej) => {
       const im = new Image();
       im.onload = () => {
@@ -726,7 +737,10 @@
         x.fillRect(0, 0, c.width, c.height);
         x.drawImage(im, 0, 0, c.width, c.height);
         URL.revokeObjectURL(im.src);
-        res(c.toDataURL("image/jpeg", 0.82));
+        const ma = (q) => { const w = c.toDataURL("image/webp", q); return w.startsWith("data:image/webp") ? w : c.toDataURL("image/jpeg", q); };
+        let r = "";
+        for (const q of [0.8, 0.7, 0.58, 0.46]) if ((r = ma(q)).length * 0.75 <= nang) break;
+        res(r);
       };
       im.onerror = () => rej(new Error("Không đọc được ảnh này."));
       im.src = typeof file === "string" ? file : URL.createObjectURL(file);

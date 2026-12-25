@@ -212,7 +212,8 @@
     let offset = 0;
     /* Chế độ tiết kiệm kết nối (máy học sinh ở lớp học và 360° Arena): đọc, ghi bằng REST thay cho kết nối thường trực,
        nên không chiếm suất trong giới hạn kết nối đồng thời của gói miễn phí. Chuyển sang thời gian thực bằng api.live(). */
-    let light = /arenachoi|hocsinh/.test(location.pathname);
+    const mayHS = /arenachoi|hocsinh/.test(location.pathname);
+    let light = mayHS;
     if (light) db.goOffline();
     db.ref(".info/serverTimeOffset").on("value", (s) => (offset = s.val() || 0));
     const ref = (p) => db.ref(ROOT + "/" + p);
@@ -224,6 +225,7 @@
         res();
       });
     });
+    const NHIP = 40000; // máy học sinh báo có mặt; trang giáo viên coi là mất kết nối sau 100 giây
     const LT = (() => {
       const em = cfg.emulator, du = new URL(cfg.firebase.databaseURL);
       const ns = du.searchParams.get("ns") || du.hostname.split(".")[0];
@@ -288,8 +290,8 @@
       document.addEventListener("visibilitychange", () => light && !document.hidden && subs.forEach(pull));
       window.addEventListener("online", () => light && subs.forEach(pull));
       // Ghi lần lượt để giữ đúng thứ tự như kết nối thường trực
-      const write = (m, path, v, touched) => {
-        const p = chain.then(() => call(m, path, v));
+      const write = (m, path, v, touched, o) => {
+        const p = chain.then(() => call(m, path, v, o));
         chain = p.catch(() => {});
         return p.then((r) => {
           subs.forEach((l) => touched.some((t) => (l.path + "/").startsWith(t + "/") || (t + "/").startsWith(l.path + "/")) && pull(l));
@@ -299,14 +301,17 @@
       return {
         call,
         onNet: (f) => (netCb.push(f), f(net)),
+        // Máy chủ có trả lời không (kể cả trả lời "không có quyền"): phân biệt mất mạng với hết suất kết nối
+        song: () => fetch(`${root}/${ROOT}/ping.json${em ? "?ns=" + ns : ""}`, { cache: "no-store" }).then(() => true, () => false),
         get: (p) => call("GET", p),
         query: (p, c, v) => call("GET", p, undefined, { q: { orderBy: JSON.stringify(c), equalTo: JSON.stringify(v) } }).then((x) => x || {}),
-        set: (p, v) => write(v == null ? "DELETE" : "PUT", p, v == null ? undefined : v, [p]).then(() => {}),
-        update: (p, o) => write("PATCH", p, o, Object.keys(o).map((k) => p + "/" + k)).then(() => {}),
+        // set trả lại đúng giá trị máy chủ đã lưu (có giờ máy chủ), khỏi phải đọc lại; các lệnh ghi khác xin máy chủ trả lời rỗng cho nhẹ
+        set: (p, v) => write(v == null ? "DELETE" : "PUT", p, v == null ? undefined : v, [p]),
+        update: (p, o) => write("PATCH", p, o, Object.keys(o).map((k) => p + "/" + k), { q: { print: "silent" } }).then(() => {}),
         push(p, v) {
           // Tự đặt mã trước để gửi lại khi mạng lỗi không bị ghi thành hai dòng
           const k = Date.now().toString(36) + u.uid(8);
-          return write("PUT", p + "/" + k, v, [p]).then(() => k);
+          return write("PUT", p + "/" + k, v, [p], { q: { print: "silent" } }).then(() => k);
         },
         on(path, cb, every = 0) {
           const l = { path, cb, every, last: undefined };
@@ -320,11 +325,11 @@
           const beat = async () => {
             if (off || document.hidden) return;
             const a = Date.now();
-            const r = await call("PUT", path, Object.assign({}, value, { h: 1, t: SERVER_TS })).catch(() => null);
+            const r = await call("PUT", path, Object.assign({}, value, { h: 1, t: SERVER_TS }), synced ? { q: { print: "silent" } } : undefined).catch(() => null);
             // Câu trả lời mang giờ máy chủ: dùng để chỉnh lệch đồng hồ của máy
             if (!synced && r && typeof r.t === "number") ((synced = true), (offset = Math.round(r.t - (a + Date.now()) / 2)));
           };
-          const h = setInterval(beat, 25000), bye = () => call("DELETE", path, undefined, { bye: 1 }).catch(() => {});
+          const h = setInterval(beat, NHIP), bye = () => call("DELETE", path, undefined, { bye: 1 }).catch(() => {});
           beat();
           window.addEventListener("pagehide", bye);
           return () => ((off = true), clearInterval(h), window.removeEventListener("pagehide", bye), bye());
@@ -340,15 +345,83 @@
       };
     })();
     if (light) LT.clock();
+    /* Đường lui: máy chủ miễn phí chỉ giữ 100 kết nối thường trực cùng lúc. Trang nào không giành được suất (hoặc mạng chặn WebSocket) thì tự chuyển
+       sang hỏi định kì qua REST, loại không tính vào giới hạn đó, nên phòng vẫn chạy. Tải lại trang thì thử kết nối tức thời lại từ đầu. */
+    let duPhong = false, coNoi = false, tuLuc = Date.now(), daNoi = false;
+    const nghe = new Set(), dangGhi = new Set(), baoNoi = [];
+    const theo = (mo) => {
+      const l = { mo, tat: mo() };
+      nghe.add(l);
+      return () => (nghe.delete(l), l.tat());
+    };
+    // Lệnh ghi qua kết nối thường trực: nếu phải chuyển đường giữa chừng thì gửi lại đúng thứ tự bằng REST
+    const ghiRT = (m, path, v) => new Promise((res, rej) => {
+      const l = { m, path, v, res, rej };
+      dangGhi.add(l);
+      (m === "remove" ? ref(path).remove() : ref(path)[m](v)).then(() => (dangGhi.delete(l), l.lai || res()), (e) => l.lai || (dangGhi.delete(l), rej(e)));
+    });
+    // Lệnh đọc đang chờ kết nối thường trực: đợi nối được hoặc đợi chuyển đường, bên nào tới trước thì dùng bên đó
+    let doiXong;
+    const doiDuong = new Promise((r) => (doiXong = r));
+    const docRT = async (rt, lt) => {
+      for (let k = 0; ; k++) {
+        if (light) return lt();
+        try {
+          const r = await Promise.race([rt().then((v) => ({ v })), doiDuong]);
+          return r ? r.v : lt();
+        } catch (e) {
+          if (k > 12 || !/offline/i.test(String(e && e.message))) throw e;
+          await Promise.race([new Promise((r) => setTimeout(r, 1500)), doiDuong]);
+        }
+      }
+    };
+    const chuyenDuPhong = () => {
+      if (duPhong || light) return;
+      duPhong = light = true;
+      doiXong();
+      db.goOffline();
+      LT.clock();
+      const cho = [...dangGhi];
+      dangGhi.clear();
+      cho.forEach((l) => ((l.lai = 1), (l.m === "update" ? LT.update(l.path, l.v) : LT.set(l.path, l.m === "remove" ? null : l.v)).then(() => l.res(), l.rej)));
+      nghe.forEach((l) => (l.tat(), (l.tat = l.mo())));
+      baoNoi.forEach((f) => f(true));
+      console.warn("Máy chủ hết suất kết nối tức thời: chuyển sang hỏi định kì.");
+      if (!mayHS && u.toast) u.toast("Máy chủ đang đông nên trang này cập nhật chậm hơn vài giây, thầy cô vẫn dạy bình thường. Tải lại trang để thử kết nối nhanh.", "", 9000);
+    };
+    db.ref(".info/connected").on("value", (s) => ((coNoi = s.val() === true), (tuLuc = Date.now()), coNoi && (daNoi = true)));
+    ["visibilitychange", "online"].forEach((k) => (k === "online" ? window : document).addEventListener(k, () => (tuLuc = Date.now())));
+    setInterval(async () => {
+      if (light || coNoi || document.hidden || !navigator.onLine || Date.now() - tuLuc < (daNoi ? 20000 : 9000)) return;
+      if (await LT.song()) !coNoi && chuyenDuPhong();
+    }, 3000);
     const api = {
       mode: "firebase",
       ready: readyP,
       get light() {
         return light;
       },
-      // Chuyển sang thời gian thực. Trả về false nếu máy chủ đã hết suất kết nối (khi đó vẫn dùng REST).
-      live() {
-        if (!light) return Promise.resolve(true);
+      /* Máy học sinh xin chuyển sang thời gian thực: nhẹ hơn nhiều so với hỏi định kì, nhưng mỗi máy chiếm một suất.
+         Cả hệ thống chỉ dành SUAT suất cho học sinh (đếm ở nhánh net), phần còn lại luôn để cho máy giáo viên và màn chiếu.
+         Trả về false nếu hết suất, khi đó vẫn chạy bằng REST. tuy: chỉ chuyển khi đếm được số suất đang dùng. */
+      async live(tuy) {
+        if (!light) return true;
+        const SUAT = 50, dem = () => LT.call("GET", "net", undefined, { q: { shallow: "true" } }).then((x) => Object.keys(x || {}).length, () => null);
+        const k = duPhong ? 999 : await dem();
+        if (k == null ? tuy : k >= SUAT) return false;
+        const ok = await api.noi();
+        if (!ok || k == null || !auth.currentUser) return ok;
+        const cho = ref("net/" + auth.currentUser.uid);
+        cho.onDisconnect().remove();
+        await cho.set(firebase.database.ServerValue.TIMESTAMP).catch(() => {});
+        // Cả lớp vào cùng một giây thì có thể lố: đếm lại, phần vượt quay về REST
+        setTimeout(async () => {
+          const n = light ? null : await dem();
+          if (n > SUAT + 5 && Math.random() < (n - SUAT) / n) (await cho.remove().catch(() => {}), chuyenDuPhong());
+        }, 2500 + Math.random() * 2500);
+        return true;
+      },
+      noi() {
         db.goOnline();
         return new Promise((res) => {
           const c = db.ref(".info/connected"), end = (ok) => {
@@ -364,7 +437,8 @@
       },
       pull: (re) => light && LT.pull(re),
       // Nghe nhánh lớn đổi liên tục (phiên đông học sinh): gộp các thay đổi, máy càng bận thì càng giãn nhịp
-      onSlow(path, cb, ms = 150) {
+      onSlow: (path, cb, ms = 150) => theo(() => {
+        if (light) return LT.on(path, cb, 3500);
         const r = ref(path);
         let last = null, h = 0, gap = 0;
         const run = () => {
@@ -376,28 +450,31 @@
         const f = (s) => ((last = s), h || (h = setTimeout(run, gap)));
         r.on("value", f, (e) => console.warn("Không đọc được", path, e && e.code));
         return () => (r.off("value", f), clearTimeout(h));
-      },
-      on(path, cb, every) {
-        if (light) return LT.on(path, cb, every);
+      }),
+      on: (path, cb, every) => theo(() => {
+        if (light) return LT.on(path, cb, every || (mayHS ? 0 : 5000));
         const r = ref(path);
         const h = (s) => cb(s.val());
         const err = (e) => console.warn("Không đọc được", path, e && e.code);
         r.on("value", h, err);
         return () => r.off("value", h);
+      }),
+      get duPhong() {
+        return duPhong;
       },
-      get: (path) => light ? LT.get(path) : ref(path).get().then((s) => s.val()),
-      query: (path, child, value) => light ? LT.query(path, child, value) : ref(path).orderByChild(child).equalTo(value).get().then((s) => s.val() || {}),
-      set: (path, v) => light ? LT.set(path, v) : ref(path).set(v),
-      update: (path, o) => light ? LT.update(path, o) : ref(path).update(o),
-      remove: (path) => light ? LT.set(path, null) : ref(path).remove(),
+      get: (path) => docRT(() => ref(path).get().then((s) => s.val()), () => LT.get(path)),
+      query: (path, child, value) => docRT(() => ref(path).orderByChild(child).equalTo(value).get().then((s) => s.val() || {}), () => LT.query(path, child, value)),
+      set: (path, v) => light ? LT.set(path, v) : ghiRT("set", path, v),
+      update: (path, o) => light ? LT.update(path, o) : ghiRT("update", path, o),
+      remove: (path) => light ? LT.set(path, null) : ghiRT("remove", path),
       push(path, v) {
         if (light) return LT.push(path, v);
-        const r = ref(path).push();
-        return r.set(v).then(() => r.key);
+        const k = ref(path).push().key;
+        return api.set(path + "/" + k, v).then(() => k);
       },
       now: () => Date.now() + offset,
       TS: firebase.database.ServerValue.TIMESTAMP,
-      presence(path, value) {
+      presence: (path, value) => theo(() => {
         if (light) return LT.presence(path, value);
         const r = ref(path);
         const con = db.ref(".info/connected");
@@ -412,10 +489,12 @@
           con.off("value", h);
           r.remove();
         };
-      },
+      }),
       onConnection(cb) {
-        if (light) return LT.onNet(cb);
-        db.ref(".info/connected").on("value", (s) => cb(!!s.val()));
+        if (light && !duPhong) return LT.onNet(cb);
+        baoNoi.push(cb);
+        LT.onNet((v) => duPhong && cb(v));
+        db.ref(".info/connected").on("value", (s) => duPhong || cb(!!s.val()));
       },
       auth: {
         get user() {
@@ -470,7 +549,8 @@
           await auth.signOut();
         },
         async signInStudent() {
-          if (!auth.currentUser) await auth.signInAnonymously();
+          // Firebase chỉ cho tạo 100 tài khoản mới mỗi giờ từ một địa chỉ mạng (cả trường thường chung một địa chỉ): báo riêng để mời em vào bằng Google
+          if (!auth.currentUser) await auth.signInAnonymously().catch((e) => { throw Object.assign(e, { dong: /quota|too-many/i.test(`${e.code} ${e.message}`) }); });
           return api.auth.user;
         },
         restoreTeacher() {

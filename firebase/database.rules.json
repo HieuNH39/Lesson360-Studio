@@ -172,6 +172,13 @@
           ".write": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (root.child('l360/admins/' + auth.uid).val() === true || root.child('l360/leaders/' + auth.uid).val() === true)"
         }
       },
+      "net": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.val() === now"
+        }
+      },
       "sgkOff": {
         ".read": "auth != null",
         "$book": {

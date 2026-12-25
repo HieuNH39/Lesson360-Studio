@@ -51,6 +51,23 @@ Web là trang tĩnh: **GitHub Pages** (hoặc Netlify) phục vụ trang, **Fire
 - Học sinh không đọc được gói bài học có đáp án, không đọc được bài của bạn, không nộp thay bạn, không nộp khi đã khoá, không đổi được tiến trình tiết học.
 - Phân hệ Ngân hàng & đề (nhánh `l360/nh`, sinh bằng `python3 tools/rules_nh.py`): 48/48 kiểm tra đạt (`tests/rules/rules_nh_test.py`) – giáo viên chỉ đóng góp vào kho tổ mình được gán, không tự đặt trạng thái “đã duyệt”, không ghi kho trường; tổ trưởng duyệt câu của các môn thuộc tổ mình (cần cấu hình môn → tổ), không đổi tác giả; quản trị dữ liệu ghi mọi kho; vai trò “Chỉ xem” không ghi kho dùng chung; lớp 1–5 và mã môn – lớp lệch đều bị chặn; nhật ký và lịch sử duyệt chỉ thêm mới, không sửa, không mạo danh; chỉ Admin cấp vai trò. Chạy lại: `cd tests/rules && firebase emulators:exec --only database --project demo-l360 "python3 rules_nh_test.py"`.
 
+## Sức chứa của 360° Arena trên gói miễn phí
+
+Đo bằng Firebase Emulator ngày 25/12/2026: một trận 40 học sinh, 20 câu không ảnh, 12 phút, giáo viên mở cả trang điều khiển và màn chiếu.
+
+| Giới hạn miễn phí | Một trận dùng | Sức chứa |
+| --- | --- | --- |
+| Firebase: tải xuống 10 GB/tháng | 6,4 MB khi máy học sinh hỏi định kì; 2,8 MB khi giữ kết nối thường trực | khoảng 1.500–3.500 trận/tháng |
+| Firebase: lưu 1 GB | 66 KB | khoảng 15.000 trận, sau đó cần dọn phiên cũ |
+| Firebase: 100 kết nối thường trực cùng lúc | 1–2 kết nối của giáo viên | 50 suất dành cho học sinh, phần còn lại cho giáo viên; hết suất thì trang tự chuyển sang hỏi định kì |
+| Firebase: 100 tài khoản mới mỗi giờ từ một địa chỉ mạng | mỗi máy mới tạo một tài khoản ẩn danh ở lần vào đầu tiên | vượt mức thì học sinh vào bằng Google hoặc máy tự thử lại |
+| GitHub Pages: 100 GB/tháng (giới hạn mềm) | khoảng 0,5 MB cho lần mở đầu tiên của một máy, chưa tính ảnh cảnh | không phải điểm nghẽn |
+
+- Câu hỏi có ảnh là phần tốn nhất, vì mỗi máy đều tải ảnh về. Ảnh mới thêm được nén còn khoảng 65 KB; một trận có 5 ảnh tốn thêm khoảng 17 MB.
+- Vượt 10 GB trong tháng thì Firebase dừng cơ sở dữ liệu tới kì sau. Theo dõi ở Firebase Console → Realtime Database → Usage.
+- Luật bảo mật có nhánh `net` để đếm suất kết nối của học sinh. Chưa xuất bản luật mới thì trận học sinh tự nhịp chạy bằng cách hỏi định kì, không lỗi.
+- Đo lại: `python3 tests/arena/do_tai.py pace=hs n=40 q=20 nhip=36` (cần Firebase Emulator và trang chạy ở cổng 8392 với cấu hình giả lập).
+
 ## Phân hệ Ngân hàng & đề (lớp 6–12)
 
 - Kho chung hệ thống là tệp tĩnh trong mã nguồn: soạn ở `data-src/nh/q/*.txt` (mỗi tệp chứa một hoặc nhiều phần `@shard <môn> <lớp>`), danh mục ở `data-src/nh/taxonomy.json`; chạy `python3 tools/build_nh.py` để kiểm tra (đáp án, trùng lặp, lớp 6–12) và sinh `data/nh/`. Kho trường, tổ, cá nhân lưu trên Firebase.

@@ -61,7 +61,7 @@ async def main():
         S=[await vaoP(n) for n in('An','Bình','Chi')]
         await t.wait_for_timeout(1500);print('chế độ tiết kiệm:',await S[0].evaluate('L360.store.light'),'| WebSocket máy HS:',len(ws))
         t0=time.time();await S[0].click('[data-em="lua"]');await t.wait_for_selector('.pj-em',state='attached',timeout=8000);t1=time.time();await asyncio.gather(*[g.wait_for_selector('.ac-bay span',state='attached',timeout=9000) for g in S[1:]]);print(f'biểu cảm: lên màn chiếu {t1-t0:.1f} s, tới máy các bạn {time.time()-t0:.1f} s','| tên:',await S[1].locator('.ac-bay span').first.inner_text())
-        await t.click('[data-a="em"]');await S[1].wait_for_selector('.ac-em',state='detached',timeout=9000);print('tắt biểu cảm: thanh trên máy HS ẩn');await t.click('[data-a="em"]');await S[1].wait_for_selector('.ac-em',timeout=9000)
+        await t.click('[data-a="em"]');await S[1].wait_for_selector('.ac-em',state='detached',timeout=9000);print('tắt biểu cảm: thanh trên máy HS ẩn');await t.wait_for_timeout(900);await t.click('[data-a="em"]');await S[1].wait_for_selector('.ac-em',timeout=9000)
         await t.click('[data-a="ql"]');fr=t.frame_locator('.ql iframe');await fr.locator('.ct-wait').wait_for(timeout=20000);print('ngăn quản lí:',(await fr.locator('.ct-wait').inner_text()));await t.wait_for_timeout(700);await sh(t,'e5ql');await t.click('.ql header button');await t.wait_for_timeout(400)
         t0=time.time();await t.click('.nut-to');await S[0].wait_for_selector('.play',timeout=15000);print(f'bắt đầu từ màn trò chơi: HS vào câu sau {time.time()-t0:.1f} s')
         K=db(f'arena/s/{ma}/key')

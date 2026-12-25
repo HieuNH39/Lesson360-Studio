@@ -240,7 +240,7 @@
     if (!el || tab !== "ph") return;
     if (!all.length) return void (el.innerHTML = `<div class="card ar-empty"><h2>Chưa có phiên nào</h2><p>Mở một bộ câu hỏi trong Thư viện và bấm “Bắt đầu ngay” hoặc “Giao bài”.</p><a class="btn primary" href="#/">Mở Thư viện</a></div>`);
     const nay = S.now(), tt = (x) => (x.st === "end" || (x.end && nay > x.end) ? "xong" : x.start && x.start > nay ? "hen" : "chay");
-    el.innerHTML = `<div class="phi-t"><div class="tabs" role="tablist"></div><input type="text" id="pq" placeholder="Tìm theo tên, lớp, mã phòng" value="${esc(PF.q)}" aria-label="Tìm phiên"></div><div class="phs"></div>`;
+    el.innerHTML = `<div class="phi-t"><div class="tabs" role="tablist"></div><input type="text" id="pq" placeholder="Tìm theo tên, lớp, mã phòng" value="${esc(PF.q)}" aria-label="Tìm phiên">${all.some(([, x]) => x.at < nay - 90 * 864e5) ? `<button class="btn" id="pdon">${ic("trash")} Dọn phiên cũ</button>` : ""}</div><div class="phs"></div>`;
     const lui = (k) => (k === "chay" ? "on" : k === "hen" ? "hen" : "");
     const draw = () => {
       const dem = { "": all.filter(([c]) => v[c]).length };
@@ -289,6 +289,30 @@
         }
       }));
     };
+    // Dọn phiên cũ: giữ cho kho dữ liệu miễn phí (1 GB) không đầy sau nhiều năm
+    if (u.$("#pdon", el)) u.$("#pdon", el).onclick = () => {
+      const cu = (th) => all.filter(([c, x]) => v[c] && tt(x) === "xong" && x.at < nay - th * 30 * 864e5);
+      const m = u.modal(`<h2>Dọn phiên cũ</h2><p>Đang lưu ${all.filter(([c]) => v[c]).length} phiên. Xoá phiên là xoá cả bài làm và báo cáo của phiên đó; bộ câu hỏi trong Thư viện vẫn còn.</p><div class="col" style="gap:8px">${[3, 6, 12].map((t) => `<button class="btn" data-th="${t}" ${cu(t).length ? "" : "disabled"}>Phiên đã xong hơn ${t} tháng trước <b>(${cu(t).length})</b></button>`).join("")}</div>`);
+      u.$$("[data-th]", m.el).forEach((b) => (b.onclick = async () => {
+        const l = cu(Number(b.dataset.th));
+        m.close();
+        if (!(await u.confirm(`Xoá **${l.length} phiên** đã xong hơn ${b.dataset.th} tháng trước? Không khôi phục được. Phiên nào cần giữ kết quả, thầy cô tải Excel trước.`, `Xoá ${l.length} phiên`))) return;
+        let n = 0;
+        for (const [c] of l) {
+          try {
+            await S.remove(A.p(c));
+            await S.remove(`arena/idx/${uid}/${c}`);
+            delete v[c];
+            n++;
+          } catch (e) {
+            fail(e);
+            break;
+          }
+        }
+        u.toast(`Đã xoá ${n} phiên cũ.`, "ok");
+        draw();
+      }));
+    };
     u.$("#pq", el).oninput = u.debounce((e) => ((PF.q = e.target.value.trim()), draw()), 200);
     draw();
     // Phiên tạo từ bản cũ chưa ghi trạng thái: hỏi lại một lần rồi ghi nhớ
@@ -335,7 +359,7 @@
       try {
         const qs = (await L360.ArenaImport.read(f, (t) => (p.textContent = t))).map(A.norm);
         m.close();
-        for (const q of qs) if (/^data:/.test(q.img) && q.img.length > 150000) q.img = await A.shrink(q.img).catch(() => q.img);
+        for (const q of qs) if (/^data:/.test(q.img) && q.img.length > 90000) q.img = await A.shrink(q.img).catch(() => q.img);
         reviewImport(f.name, qs, into);
       } catch (e) {
         console.warn(e);

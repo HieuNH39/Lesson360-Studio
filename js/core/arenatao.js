@@ -177,7 +177,7 @@
     if ($("#nhac")) $("#nhac").onclick = () => (CD.playing ? CD.stop() : CD.music(o.th, 0.4), ve());
     if ($("#anh")) $("#anh").onchange = async (e) => {
       try {
-        o.img = await A.shrink(e.target.files[0], 1280);
+        o.img = await A.shrink(e.target.files[0], 1200, 160000);
       } catch (er) {
         return E.fail(er, "Không đọc được ảnh này.");
       }

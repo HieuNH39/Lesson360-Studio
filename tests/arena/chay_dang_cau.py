@@ -20,6 +20,12 @@ async def vao(g):
     """Trận trực tiếp không giám sát thì vào thẳng câu hỏi, không còn nút Bắt đầu trên máy học sinh"""
     await g.wait_for_selector('#go,.play,.exam',timeout=20000)
     if await g.locator('#go').count(): await g.click('#go')
+def lbmo(v):
+    if not isinstance(v,str): return v or []
+    K='unaschgt';o=[]
+    for d in v.split('\n'):
+        c=d.split('|');c+=['']*(8-len(c));o.append({k:(x if k in 'una' else (float(x) if x else None)) for k,x in zip(K,c)})
+    return o
 async def main():
     acc=post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake',{'email':'gv@fpt.edu.vn','password':'test-1234','emailVerified':True,'returnSecureToken':True});uid=acc['localId']
     post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-l360/accounts:update',{'localId':uid,'emailVerified':True})
@@ -113,7 +119,7 @@ async def main():
                 if ty_ in('ghep','sapxep','dien'): await sh(g_,f'{tag}f{ty_}')
                 await g_.evaluate("()=>{const b=document.querySelector('#next');b&&b.click()}")
             await g_.wait_for_selector('.res')
-        await t.wait_for_timeout(1000);D=db(f'arena/s/{ma}');print('BXH',[(x['n'],x['c'],x['s']) for x in D['lb']])
+        await t.wait_for_timeout(1000);D=db(f'arena/s/{ma}');print('BXH',[(x['n'],x['c'],x['s']) for x in lbmo(D['lb'])])
         
         print('nút làm lại',await h.locator('#again').inner_text());await h.click('#mini');await h.wait_for_timeout(400);await sh(h,'f13mini')
         for k_,w_ in (('lat',900),('chim',300),('hung',2600),('rong',900)):
@@ -126,7 +132,7 @@ async def main():
         await h.click('#again');await vao(h)
         for n in range(len(Q)):
             await h.wait_for_selector('.play:not(.fb)');await ans(h,n%2==0);await h.wait_for_selector('.fb');await h.evaluate("()=>{const b=document.querySelector('#next');b&&b.click()}")
-        await h.wait_for_selector('.res');await t.wait_for_timeout(1500);await sh(pj,'f14star');print('BXH sau làm lại',[(x['n'],x['c'],x['s'],x['r']) for x in db(f'arena/s/{ma}/lb')]);await sh(t,'f15ct')
+        await h.wait_for_selector('.res');await t.wait_for_timeout(1500);await sh(pj,'f14star');print('BXH sau làm lại',[(x['n'],x['c'],x['s']) for x in lbmo(db(f'arena/s/{ma}/lb'))]);await sh(t,'f15ct')
         await t.click('#end');await t.wait_for_timeout(500)
         if await t.locator('[data-ok]').count(): await t.click('[data-ok]')
         await t.wait_for_timeout(1500);await sh(pj,'f6fin');await sh(g,'f7res');D=db(f'arena/s/{ma}');print('xu thưởng',D.get('aw'),'| ví',db('arena/w'),'| vật phẩm',D.get('pw'))

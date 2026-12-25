@@ -289,7 +289,7 @@
       on("#qeT", () => { if (showMat && A.plain(q.mat)) return u.toast("Xoá chữ trong ô tư liệu trước khi ẩn.", "", 2200); showMat = !showMat; draw(); const m = u.$('.rt[data-k="mat"]', el); m && m.focus(); });
       on("#qeA", () => { if (showMedia && q.media) return u.toast("Xoá link trước khi ẩn.", "", 2200); showMedia = !showMedia; draw(); });
       on("#qeNI", () => ((q.img = ""), redraw()));
-      u.$("#qeI", el).onchange = async (e) => { const x = await pic(e.target.files[0], 1100); if (x) (q.img = x), redraw(); };
+      u.$("#qeI", el).onchange = async (e) => { const x = await pic(e.target.files[0], 1000); if (x) (q.img = x), redraw(); };
       u.$$("[data-f]", el).forEach((x) => (x.onchange = () => { const k = x.dataset.f; q[k] = k === "pt" || k === "time" ? Number(x.value) || 0 : x.value.trim(); ch(); if (k === "media") draw(); }));
       u.$$("[data-mk]", el).forEach((b) => (b.onclick = () => {
         const i = b.dataset.mk;

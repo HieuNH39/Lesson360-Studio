@@ -20,6 +20,12 @@ async def vao(g):
     """Trận trực tiếp không giám sát thì vào thẳng câu hỏi, không còn nút Bắt đầu trên máy học sinh"""
     await g.wait_for_selector('#go,.play,.exam',timeout=60000)
     if await g.locator('#go').count(): await g.click('#go')
+def lbmo(v):
+    if not isinstance(v,str): return v or []
+    K='unaschgt';o=[]
+    for d in v.split('\n'):
+        c=d.split('|');c+=['']*(8-len(c));o.append({k:(x if k in 'una' else (float(x) if x else None)) for k,x in zip(K,c)})
+    return o
 async def main():
     acc=post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake',{'email':'gv@fpt.edu.vn','password':'test-1234','emailVerified':True,'returnSecureToken':True});uid=acc['localId']
     post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-l360/accounts:update',{'localId':uid,'emailVerified':True})
@@ -86,14 +92,14 @@ async def main():
         t0=time.time();await asyncio.gather(*[play(i,g) for i,g in enumerate(S)]);print('HS chơi xong sau',round(time.time()-t0),'s',er);[await sh(g,f'ket{i}') for i,g in enumerate(S)]
         await t.wait_for_timeout(1500);await sh(t,'12control')
         if '--ngan' in sys.argv: return;await sh(S[0],'13res')
-        D=db(f'arena/s/{ma}');n=sum(len([x for x in (a['1'] if isinstance(a,dict) else a[1]) if x]) for a in D['ans'].values());print('câu trả lời ghi được',n,'/',N*6,'| nộp',len(D['done']),'| BXH',len(D['lb']))
+        D=db(f'arena/s/{ma}');n=sum(len([x for x in (a['1'] if isinstance(a,dict) else a[1]) if x]) for a in D['ans'].values());print('câu trả lời ghi được',n,'/',N*6,'| nộp',len(D['done']),'| BXH',len(lbmo(D['lb'])))
         # chấm độc lập
         def ratio(k,v): return 1.0 if len(k)!=4 and k==v else ([0,.1,.25,.5,1][sum(a==b for a,b in zip(k,v))] if len(k)==4 and set(k)<=set('01') else 0.0)
         ex={};
         for u_,a in D['ans'].items():
             a=a['1'] if isinstance(a,dict) else a[1];it=a.items() if isinstance(a,dict) else enumerate(a)
             ex[D['p'][u_]['name']]=sum(1 for i,x in it if x and ratio(KEY[int(i)]['k'],x['v'])==1)
-        lb={x['n']:x['c'] for x in D['lb']};print('đúng khớp chấm độc lập:',lb==ex)
+        lb={x['n']:x['c'] for x in lbmo(D['lb'])};print('đúng khớp chấm độc lập:',lb==ex)
         if lb!=ex: print(lb,ex,list(D['ans'].values())[0])
         if '--ngan' in sys.argv: await t.wait_for_timeout(6000);D=db(f'arena/s/{ma}');print('sau 6 s: nộp',len(D['done']),sum(len([x for x in (a['1'] if isinstance(a,dict) else a[1]) if x]) for a in D['ans'].values()));return
         await t.click('#end');await t.wait_for_timeout(300)
