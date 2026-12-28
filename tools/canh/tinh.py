@@ -5,7 +5,8 @@ import asyncio, os, subprocess, sys, tempfile
 from PIL import Image
 G = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(G, "../..")
 # mã: (tiến độ thẻ, thời điểm thẻ, tiến độ nền, thời điểm nền)
-M = {"domdom": (0.7, 21, 0.7, 21), "gatroi": (0.5, 8, 0.5, 8), "phoden": (0.6, 15, 0.6, 15), "hoanglien": (1, 14, 0.85, 14), "caythan": (0.75, 12, 0.7, 12), "dentroi": (0.35, 12, 0.4, 12), "vucsau": (0.4, 12, 0.5, 12)}
+M = {"phoden": (1, 14, 1, 14), "gatroi": (0.95, 8, 0.95, 8), "domdom": (1, 21, 1, 21), "vinhdem": (1, 12, 1, 12), "sanhe": (0.1, 3.05, 0.1, 3.05), "chuyentau": (0.1, 12, 0.1, 12),
+     "hoanglien": (1, 14, 0.9, 14), "caythan": (0.75, 12, 0.7, 12), "dentroi": (0.35, 12, 0.4, 12), "vucsau": (0.4, 12, 0.5, 12)}
 def chup(ma, co, p, t, tile, d): subprocess.run([sys.executable, os.path.join(G, "chup.py"), ma, "--co", co, "--p", str(p), "--t", str(t), "--ra", d, "--tile", str(tile), "--q", "97", "--khonghat"], check=True, stdout=subprocess.DEVNULL); return Image.open(f"{d}/{ma}-{co}-p{p}.jpg").convert("RGB")
 for ma in sys.argv[1:] or sorted(f[:-3] for f in os.listdir(os.path.join(R, "js/canh")) if f.endswith(".js")):
     p1, t1, p2, t2 = M.get(ma, (0.5, 12, 0.5, 12))

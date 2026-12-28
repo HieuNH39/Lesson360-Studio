@@ -49,6 +49,8 @@
   };
   // tô chồng chỉ lên phần đã vẽ của lớp
   V.phu = (c, mau, a = 1, che = "source-atop") => { const y = c.getContext("2d"); y.save(); y.setTransform(1, 0, 0, 1, 0, 0); y.globalCompositeOperation = che; y.globalAlpha = a; if (typeof mau === "function") mau(y, c.width, c.height); else { y.fillStyle = mau; y.fillRect(0, 0, c.width, c.height); } y.restore(); };
+  // nhân màu (bóng đổ, ngược sáng) mà giữ nguyên phần trong suốt của lớp
+  V.nhan = (c, ve, a = 1) => { const d = V.mk(c.width, c.height), y = d.getContext("2d"); y.drawImage(c, 0, 0); y.globalCompositeOperation = "multiply"; if (typeof ve === "function") ve(y, d.width, d.height); else { y.fillStyle = ve; y.fillRect(0, 0, d.width, d.height); } y.globalCompositeOperation = "destination-in"; y.drawImage(c, 0, 0); const x = c.getContext("2d"); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = a; x.globalCompositeOperation = "source-atop"; x.drawImage(d, 0, 0); x.restore(); };
   /* ---------- Nét ---------- */
   V.cong = (P, kin) => { const p = new Path2D(), n = P.length, g = (i) => (kin ? P[(i + n) % n] : P[Math.max(0, Math.min(n - 1, i))]); p.moveTo(P[0][0], P[0][1]); for (let i = 0; i < (kin ? n : n - 1); i++) { const a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2); p.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, c[0], c[1]); } if (kin) p.closePath(); return p; };
   // đường gãy tự nhiên (núi đá): chia đôi, lệch vuông góc

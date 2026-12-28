@@ -27,8 +27,21 @@ async def main():
                 await r.fulfill(path=f, headers={"Content-Type": MT.get(f.rsplit(".", 1)[-1], "application/octet-stream"), "Access-Control-Allow-Origin": "*"})
             await t.route("https://canh.test/**", pv); await t.goto("https://canh.test/"); await t.add_script_tag(url="https://canh.test/js/core/canh.js"); await t.add_style_tag(content="".join("@font-face{font-family:'Be Vietnam Pro';font-weight:%d;src:url(https://canh.test/assets/fonts/be-vietnam-pro-%d-normal.woff2)}" % (w2, w2) for w2 in (400, 600, 700, 800))); await t.evaluate("Promise.all([400,600,700,800].map(w=>document.fonts.load(w+' 20px \"Be Vietnam Pro\"','Ệ')))")
             await t.evaluate("async([id,vai,hat])=>{window.X=L360.Canh.dung(document.getElementById('san'),id,{vai,hat});await X.san;await new Promise(r=>setTimeout(r,600))}", [a.ma, a.vai, not a.khonghat])
+            def cpu():  # tổng thời gian xử lí (ms) của mọi tiến trình con: không phụ thuộc máy đang bận
+                ds2, cha = {}, {}
+                for q in os.listdir("/proc"):
+                    if q.isdigit():
+                        try: f2 = open(f"/proc/{q}/stat").read().rsplit(")", 1)[1].split(); cha[int(q)] = int(f2[1]); ds2[int(q)] = int(f2[11]) + int(f2[12])
+                        except OSError: pass
+                goc, con = os.getpid(), 0
+                for q in ds2:
+                    r2 = q
+                    while r2 and r2 != goc: r2 = cha.get(r2, 0)
+                    con += ds2[q] if r2 == goc else 0
+                return con * 1000 / os.sysconf("SC_CLK_TCK")
             if a.do:
-                r = await t.evaluate("async()=>{let n=0,t0=performance.now(),m=0,l=t0;await new Promise(k=>{const f=(q)=>{n++;m=Math.max(m,q-l);l=q;q-t0<4000?requestAnimationFrame(f):k()};requestAnimationFrame(f)});return {fps:+(n/(performance.now()-t0)*1000).toFixed(1),chat:X.S.chat,canvas:[X.S.w,X.S.h]}}"); print(co, a.vai, r)
+                c0 = cpu()
+                r = await t.evaluate("async()=>{let n=0,t0=performance.now(),m=0,l=t0;await new Promise(k=>{const f=(q)=>{n++;m=Math.max(m,q-l);l=q;q-t0<4000?requestAnimationFrame(f):k()};requestAnimationFrame(f)});return {fps:+(n/(performance.now()-t0)*1000).toFixed(1),chat:X.S.chat,canvas:[X.S.w,X.S.h],n}}"); r["cpu_ms_moi_khung"] = round((cpu() - c0) / max(1, r.pop("n")), 1); print(co, a.vai, r)
             if a.ng: await t.evaluate("([n,id])=>(%s)([n,id,X.S.doc,X.lop])" % NGUOI, [a.ng, a.ma])
             if a.cau: await t.evaluate("(id)=>(%s)(id)" % CAU, a.ma); await t.wait_for_timeout(150)
             for pp in a.p.split(","):
