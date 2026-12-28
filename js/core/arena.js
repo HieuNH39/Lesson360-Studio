@@ -15,6 +15,33 @@
     toc: { ten: "Tốc Chiến", mo: "Đúng và nhanh được nhiều điểm, có bảng xếp hạng.", icon: "🚀" },
     thi: { ten: "Phòng Thi", mo: "Tối giản, chống gian lận, rà soát trước khi nộp.", icon: "🛡️" }
   };
+  /* ---------- Ba khu của Arena và Phòng Thi ----------
+     A.khu(m) là chỗ duy nhất quyết định một phiên thuộc khu nào. Phiên cũ không có cfg.khu: Leo đỉnh xem như Tinh thông, các kiểu còn lại như Học theo nhịp độ. */
+  A.KHU = {
+    nhip: { ten: "Học theo nhịp độ", mo: "Mỗi câu trả lời một lần, biết ngay đúng sai.", luat: ["Mỗi câu em trả lời một lần, biết ngay đúng hay sai.", "Đúng và nhanh thì được nhiều điểm hơn.", "Đúng liên tiếp được cộng thêm điểm chuỗi."] },
+    tinh: { ten: "Tinh thông", mo: "Câu sai quay lại cho tới khi em làm đúng.", luat: ["Không tính nhanh chậm, em cứ đọc kĩ.", "Câu sai sẽ quay lại sau vài câu, làm đúng là vững.", "Đúng thì lên cao, sai chỉ tụt nhẹ, có trại giữ em lại."] },
+    san: { ten: "Sân chơi", mo: "Trả lời để đội mình chơi được nước hay.", luat: [] },
+    thi: { ten: "Phòng Thi", mo: "Một đồng hồ chung, rà soát rồi mới nộp.", luat: ["Làm bài trong một đồng hồ chung.", "Được đánh dấu câu và quay lại sửa trước khi nộp."] }
+  };
+  A.TRO = { trongtran: "Trống Trận", vuan: "Vụ án 0 giờ", thuongcang: "Thương cảng", lattranh: "Lật tranh" };
+  A.khu = (m) => {
+    if (!m) return "nhip";
+    if (m.mode === "thi") return "thi";
+    const c = m.cfg || {};
+    return A.KHU[c.khu] ? c.khu : c.kc === "dinh" ? "tinh" : "nhip";
+  };
+  A.tro = (m) => (A.khu(m) === "san" ? (m.cfg || {}).tro || "trongtran" : "");
+  // Chủ đề của phiên: phiên mới ghi ở cfg.cd; phiên cũ (cfg.th) được Canh.get ánh xạ sang chủ đề gần nhất của đúng khu
+  A.CD0 = { nhip: "phoden", tinh: "hoanglien", san: "phoden", thi: "phoden" };
+  A.cd = (m) => {
+    const c = (m && m.cfg) || {}, k = A.khu(m), C = L360.Canh, x = C && (c.cd || c.th) ? C.get(c.cd || c.th) : null;
+    return x && (k !== "tinh" || x.khu === "tinh") ? x.id : c.cd || A.CD0[k];
+  };
+  // Tên cách tổ chức một phiên, dùng ở danh sách phiên, báo cáo. x: meta, hoặc một dòng ở arena/idx
+  A.tenKhu = (x) => {
+    const m = x.cfg ? x : { mode: x.mode, cfg: { khu: x.khu, kc: x.kc, tro: x.tro } }, k = A.khu(m);
+    return k === "san" ? A.TRO[A.tro(m)] || A.KHU.san.ten : A.KHU[k].ten;
+  };
   /* ---------- Kiểu chơi: cùng một bộ câu trả lời, khác cách hiện lên màn chiếu và cách thắng ---------- */
   // the: nhãn ngắn trên thẻ chọn; nen: nền sau logo; luat: luật chơi đọc cho học sinh
   A.KC = {
@@ -297,7 +324,7 @@
   };
   A.hits = hits;
   A.climb = (rows, m) => {
-    const g = (Number((m.cfg || {}).goal) || 80) / 100, me = (r) => r.items.reduce((s, x) => s + (x.r || 0), 0) / A.nTinh([r], m);
+    const g = (Number((m.cfg || {}).goal) || 80) / 100, me = (r) => (r.tinh ? r.tinh.p : r.items.reduce((s, x) => s + (x.r || 0), 0) / A.nTinh([r], m));
     const c = rows.length ? rows.reduce((s, r) => s + me(r), 0) / rows.length : 0;
     return { goal: g, cls: c, me, top: rows.filter((r) => me(r) >= g - 1e-9).length, ok: rows.length > 0 && c >= g - 1e-9 };
   };
@@ -475,7 +502,7 @@
   };
   /* ---------- Vòng làm lại câu sai (cfg.va: 1 = một vòng, 99 = đến khi đúng hết) ----------
      Mỗi vòng là một lượt mới chỉ gồm câu còn sai. Câu đã đúng giữ nguyên; câu sửa đúng được nửa số điểm. */
-  A.va = (m) => (m && m.mode === "toc" && m.pace !== "gv" ? Number((m.cfg || {}).va) || 0 : 0);
+  A.va = (m) => (m && m.mode === "toc" && m.pace !== "gv" ? (A.khu(m) === "tinh" ? 99 : Number((m.cfg || {}).va) || 0) : 0);
   A.merge = (a, b, m, D) => {
     const o = Object.assign({}, b, { items: [], ok: 0, wrong: 0, done: 0, wait: 0, sum: 0, game: a.game, ms: a.ms, best: Math.max(a.best, b.best), fix: a.fix || 0, log: (a.log || a.items).slice() });
     a.items.forEach((x, i) => {
@@ -497,24 +524,156 @@
     o.acc = g ? Math.round((o.items.reduce((s, x) => s + (x.r || 0), 0) / g) * 100) : 0;
     return o;
   };
+  /* ---------- Tinh thông ----------
+     Câu sai được làm lại tới khi đúng. Mọi lần trả lời nằm chung ở ans/<em>/<lượt>/<ô>, ô = i + n·k: lần thứ k (0, 1, 2…) của câu i.
+     Ô chỉ có ba chữ số (0…999); em nào làm quá số ô thì nộp lượt đó rồi mở lượt kế tiếp, A.tinh gộp hết các lượt.
+     Phiên Leo đỉnh cũ mỗi vòng sửa là một lượt, vẫn tính được bằng đúng hàm này. */
+  A.TRAI = [0, 0.25, 0.5, 0.75, 1];
+  A.O_MAX = 999;
+  A.CACH = 4; // câu sai quay lại sau 4 câu khác
+  A.o = (i, k, n) => i + n * k;
+  A.tuO = (o, n) => [Number(o) % n, Math.floor(Number(o) / n)];
+  // Mọi lần trả lời của một em, xếp theo giờ: { i, k, o, tr, v, t, r }. r: 0…1, null = không chấm (tự luận, khảo sát) hoặc máy chưa có đáp án
+  A.cacLan = (D, uid) => {
+    const m = D.meta, cf = m.cfg || {}, moi = cf.khu === "tinh", l = [];
+    u.entries(u.get(D, `ans/${uid}`)).forEach(([tr, an]) => u.entries(an).forEach(([o0, a]) => {
+      if (!a || a.v == null) return;
+      const o = Number(o0), [i, k] = moi ? A.tuO(o, m.n) : o >= A.L2 ? [o - A.L2, 1] : [o, 0], q = (D.q || {})[i], ky = (D.key || {})[i];
+      if (i >= m.n) return;
+      const g = u.get(D, `gr/${uid}/${tr}/${i}`);
+      const r = !q || A.ks(q.type) ? null : q.type === "essay" ? (g != null ? Number(g) : null) : ky ? A.ratio(q.type, ky.k, a.v, cf.tf) : null;
+      l.push({ i, k, o, tr: Number(tr), v: String(a.v), t: Number(a.t) || 0, r });
+    }));
+    return l.sort((a, b) => a.t - b.t || a.tr - b.tr || a.o - b.o);
+  };
+  // Câu có tính vững hay không: tự luận, khảo sát, đám mây từ thì chỉ cần làm qua
+  A.tinhDuoc = (q) => !q || !(q.type === "essay" || A.ks(q.type));
+  // Độ cao 0…1: theo số câu đã vững; sai liền mấy câu thì tụt nhẹ (tối đa ba nấc), không bao giờ dưới trại gần nhất
+  A.doCao = (vung, tong, lien = 0) => {
+    const p = tong ? vung / tong : 0, trai = A.TRAI.filter((x) => x <= p + 1e-9).pop();
+    return p >= 1 ? 1 : Math.max(trai, p - Math.min(3, lien) * Math.max(0.35 / tong, 0.012));
+  };
+  /* → { tong, vung, p: phần đã vững, vt: độ cao đang đứng, trai: 0…4, lien: sai liên tiếp, ket: câu đang kẹt (sai từ hai lần) hoặc null,
+         cau: { i: { lan, sai, vung } }, con: [câu từng sai chưa vững], chua: số câu chưa làm lần nào, sua: số câu sai đã sửa đúng, dinh, luc, kq: mọi lần trả lời } */
+  A.tinh = (D, uid) => {
+    const n = D.meta.n, kq = A.cacLan(D, uid), cau = {}, out = { tong: 0, vung: 0, lien: 0, sua: 0, luc: 0, kq, cau, con: [], ket: null };
+    for (let i = 0; i < n; i++) if (A.tinhDuoc((D.q || {})[i])) out.tong++;
+    kq.forEach((x) => {
+      const c = cau[x.i] || (cau[x.i] = { lan: 0, sai: 0, vung: false }), q = (D.q || {})[x.i];
+      c.lan++;
+      if (!A.tinhDuoc(q)) return void (c.vung = true);
+      if (c.vung || x.r == null) return;
+      if (x.r === 1) {
+        c.vung = true;
+        out.vung++;
+        out.lien = 0;
+        if (c.sai) out.sua++;
+        if (out.vung >= out.tong) out.luc = x.t;
+      } else (c.sai++, out.lien++, (c.t = x.t));
+    });
+    out.con = Object.keys(cau).map(Number).filter((i) => cau[i].sai && !cau[i].vung).sort((a, b) => cau[a].t - cau[b].t);
+    out.ket = out.con.filter((i) => cau[i].sai >= 2).pop();
+    if (out.ket == null) out.ket = null;
+    out.chua = n - Object.keys(cau).length;
+    out.p = out.tong ? out.vung / out.tong : 0;
+    out.dinh = out.tong > 0 && out.vung >= out.tong;
+    out.vt = A.doCao(out.vung, out.tong, out.lien);
+    out.trai = A.TRAI.filter((x) => x <= out.p + 1e-9).length - 1;
+    return out;
+  };
+  /* Hàng câu của một em. ord: thứ tự lượt đầu; kq: các lần trả lời theo giờ (A.tinh(...).kq). Phần tử đầu là câu tiếp theo.
+     Câu sai chen lại sau `cach` câu khác; máy nào tính cũng ra như nhau nên tải lại trang vẫn đúng chỗ. */
+  A.hangTinh = (ord, kq, D, cach = A.CACH) => {
+    const h = ord.slice();
+    kq.forEach((x) => {
+      const j = h.indexOf(x.i);
+      if (j < 0) return;
+      h.splice(j, 1);
+      if (x.r === 1 || !A.tinhDuoc(u.get(D || {}, `q/${x.i}`))) return;
+      h.splice(Math.min(cach, h.length), 0, x.i);
+    });
+    return h;
+  };
+  // Đưa kết quả Tinh thông về cùng khuôn với một lượt làm thường, để bảng, báo cáo, tải Excel dùng chung
+  const dongTinh = (D, uid) => {
+    const m = D.meta, first = A.run(D, uid, 1), T = A.tinh(D, uid), tr = u.get(D, `p/${uid}/try`) || 1;
+    const o = Object.assign({}, first, { tr, items: [], ok: 0, wrong: 0, done: 0, wait: 0, ks: 0, sum: 0, game: 0, ms: 0, fix: T.sua, tinh: T, fin: T.dinh ? u.get(D, `done/${uid}/${tr}`) || T.luc : u.get(D, `done/${uid}/${tr}`) || 0, last: 0 });
+    first.items.forEach((x) => {
+      const l = T.kq.filter((y) => y.i === x.i), c = l.find((y) => y.r === 1) || l[l.length - 1];
+      const it = !l.length ? x : c === l[0] ? Object.assign({}, x) : Object.assign({}, x, { v0: x.v, v: c.v, t: c.t, r: c.r, pts: c.r === 1 ? Math.round(A.toiDa(u.get(D, `q/${x.i}`) || {}, m) / 2) : 0 });
+      it.lan = l.length;
+      // Thời gian của câu: cộng mọi lần làm
+      if (l.length > 1) it.ms = l.reduce((s, y) => s + Math.min(600000, Math.max(0, y.t - (u.get(D, `st/${uid}/${y.tr}/${y.o}`) || y.t))), 0);
+      o.items.push(it);
+      if (it.v == null) return;
+      o.done++;
+      o.ms += it.ms;
+      o.game += it.pts;
+      o.last = Math.max(o.last, it.t);
+      if (it.r == null) A.ks(it.type) ? o.ks++ : o.wait++;
+      else (it.r === 1 ? o.ok++ : o.wrong++, (o.sum += it.r * it.pt));
+    });
+    o.d10 = o.max ? Math.round((o.sum / o.max) * 100) / 10 : 0;
+    const g = o.done - o.wait - o.ks;
+    o.acc = g ? Math.round((o.items.reduce((s, x) => s + (x.r || 0), 0) / g) * 100) : 0;
+    o.first = first;
+    return o;
+  };
+
+  /* ---------- Thanh điểm tối đa ----------
+     Cả thanh là số điểm cao nhất có thể đạt. Mỗi câu là một đoạn rộng theo điểm tối đa của câu; trong đoạn, phần xanh dài theo điểm em đạt, câu sai là đoạn đỏ. */
+  A.toiDa = (q, m) => (A.ks(q.type) ? 0 : Math.round((A.limitOf(q, (m || {}).cfg) ? 1000 : 800) * (Number(q.pt) || 1)));
+  /* r: một dòng của A.board → { max, dat: điểm đạt (không kể thưởng chuỗi), p: dat/max, doan: [{ i, w, p, k }], con }
+     w: bề rộng đoạn (tổng các w cộng con = 1), p: phần đạt trong đoạn (0…1), k: "d" đúng, "m" đúng một phần, "s" sai, "c" chờ chấm. Đoạn xếp theo thứ tự em trả lời. */
+  A.thanh = (r, D) => {
+    const m = D.meta, mx = r.items.map((x) => A.toiDa((D.q || {})[x.i] || {}, m)), max = mx.reduce((a, b) => a + b, 0) || 1;
+    const doan = r.items.filter((x) => x.v != null && mx[x.i]).sort((a, b) => a.t - b.t || a.i - b.i).map((x) => ({ i: x.i, w: mx[x.i] / max, p: x.r ? Math.max(0.08, Math.min(1, (x.pts || 0) / mx[x.i])) : 0, k: x.r == null ? "c" : x.r === 1 ? "d" : x.r > 0 ? "m" : "s" }));
+    const dat = doan.reduce((s, x) => s + x.p * x.w, 0);
+    return { max, dat: Math.round(dat * max), p: dat, doan, con: Math.max(0, 1 - doan.reduce((s, x) => s + x.w, 0)) };
+  };
+  // Cả lớp: phần câu đúng, phần câu sai trên tổng số câu phải làm; p: tỉ lệ đúng trên các câu đã trả lời (null khi chưa ai trả lời)
+  A.caLop = (rows, m) => {
+    let d = 0, s = 0, n = 0;
+    rows.forEach((r) => r.items.forEach((x) => (A.ks(x.type) ? 0 : (n++, x.v != null && x.r != null && ((d += x.r), (s += 1 - x.r))))));
+    return { dung: n ? d / n : 0, sai: n ? s / n : 0, p: d + s ? Math.round((d / (d + s)) * 100) : null, xong: rows.filter((r) => r.fin).length };
+  };
+  // Phần trăm bài đã nắm, tính trên TẤT CẢ câu của phiên (câu chưa làm tính là chưa nắm)
+  A.phanTram = (r) => Math.round((r.d10 || 0) * 10);
+  /* Tình trạng của một em: xong, roi (đang rời màn hình), mat (mất kết nối), lam (đang làm). lau: số mili giây ở tình trạng đó */
+  A.tinhTrang = (r, m) => {
+    const now = S().now(), v = r.viol[r.viol.length - 1];
+    if (r.fin) return { k: "xong", lau: now - r.fin };
+    if (v && !v.back && now - v.t < 3 * 36e5) return { k: "roi", lau: now - v.t };
+    return { k: r.on || (m.cfg || {}).paper || L360.isLocal ? "lam" : "mat", lau: 0 };
+  };
+  // Hai em trùng tên: em vào sau được thêm số, "Nguyễn An (2)". Máy nào tính cũng ra như nhau
+  A.soTen = (D) => {
+    const c = {}, o = {}, m = D.meta;
+    if (m.ls || (m.cfg || {}).paper) return o;
+    u.entries(D.p).sort((a, b) => (a[1].at || 0) - (b[1].at || 0) || (a[0] < b[0] ? -1 : 1)).forEach(([id, p]) => {
+      const k = String((p || {}).name || "").normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
+      if ((c[k] = (c[k] || 0) + 1) > 1) o[id] = c[k];
+    });
+    return o;
+  };
+
   // Mỗi học sinh một dòng: lượt tốt nhất (bài về nhà nhiều lượt) hoặc lượt đang làm.
   A.board = (D) => {
-    const m = D.meta;
+    const m = D.meta, khu = A.khu(m), va = A.va(m), so = A.soTen(D), moi = khu === "tinh" && (m.cfg || {}).khu === "tinh", gio = S().now();
     const rows = u.entries(D.p).map(([uid, p]) => {
       const runs = [];
-      const va = A.va(m);
-      for (let t = 1; t <= (p.try || 1); t++) runs.push(va && t > 1 ? A.merge(runs[t - 2], A.run(D, uid, t), m, D) : A.run(D, uid, t));
-      const cur = runs[runs.length - 1];
-      const best = runs.slice().sort((a, b) => b.d10 - a.d10 || b.done - a.done)[0];
-      const vi = u.entries(u.get(D, `viol/${uid}`)).map(([id, x]) => Object.assign({ id, back: u.get(D, `back/${uid}/${id}`) }, x)).sort((a, b) => a.t - b.t);
-      // Điểm chơi giữa các câu: máy em gửi, có trần theo số câu đã làm
-      const gc = ((x, y) => (x && (!y || x.p >= y.p) ? { s: Number(x.s) || 0, p: Number(x.p) || 0 } : y))(u.get(D, `on/${uid}/g`), ((v) => (v ? { s: Number(v.split(",")[0]) || 0, p: Number(v.split(",")[1]) || 0 } : null))(String(u.get(D, `ctl/${uid}/d`) || "")));
-      const bg = va ? cur : m.mode === "toc" ? runs.slice().sort((a, b) => b.game - a.game)[0] : best;
-      return Object.assign({ again: va ? 0 : (p.try || 1) - 1 }, bg, gc ? { gs: gc.s, gp: Math.min(gc.p, 600 * Math.ceil((bg.done + 1) / 2)), game: bg.game + Math.min(gc.p, 600 * Math.ceil((bg.done + 1) / 2)) } : {}, va ? { first: runs[0] } : {}, { p, runs, cur, viol: vi, on: ((x) => (x.h && S().now() - x.t > 100000 ? 0 : x.t || 0))(u.get(D, `on/${uid}`) || {}), ctl: u.get(D, `ctl/${uid}`) || {}, name: p.name, show: A.show(m, uid, p) });
+      if (moi) runs.push(dongTinh(D, uid));
+      else for (let t = 1; t <= (p.try || 1); t++) runs.push(va && t > 1 ? A.merge(runs[t - 2], A.run(D, uid, t), m, D) : A.run(D, uid, t));
+      const cur = runs[runs.length - 1], bk = u.get(D, `back/${uid}`) || {}, on = u.get(D, `on/${uid}`) || {};
+      const vi = u.entries(u.get(D, `viol/${uid}`)).map(([id, x]) => Object.assign({ id, back: bk[id] }, x)).sort((x, y) => x.t - y.t);
+      // Phiên cũ có lượt chơi giữa các câu: máy em gửi điểm chơi, có trần theo số câu đã làm
+      const gc = ((x, y) => (x && (!y || x.p >= y.p) ? { s: Number(x.s) || 0, p: Number(x.p) || 0 } : y))(on.g, ((v) => (v ? { s: Number(v.split(",")[0]) || 0, p: Number(v.split(",")[1]) || 0 } : null))(String(u.get(D, `ctl/${uid}/d`) || "")));
+      const bg = va ? cur : m.mode === "toc" ? runs.slice().sort((x, y) => y.game - x.game)[0] : runs.slice().sort((x, y) => y.d10 - x.d10 || y.done - x.done)[0];
+      const gp = gc && !moi ? Math.min(gc.p, 600 * Math.ceil((bg.done + 1) / 2)) : 0, duoi = so[uid] ? ` (${so[uid]})` : "", hien = A.show(m, uid, p);
+      return Object.assign({ again: va ? 0 : (p.try || 1) - 1 }, bg, gc && !moi ? { gs: gc.s, gp, game: bg.game + gp } : {}, va && !moi ? { first: runs[0] } : {}, khu === "tinh" && !moi ? { tinh: A.tinh(D, uid) } : {}, { p, runs, cur, viol: vi, on: on.h && gio - on.t > 100000 ? 0 : on.t || 0, ctl: u.get(D, `ctl/${uid}`) || {}, name: p.name + duoi, show: (m.cfg || {}).anon ? hien : hien + duoi, so: so[uid] || 0 });
     });
-    if (A.kc(m) === "kho") rows.forEach((r) => (r.gem = A.ngoc(r, D.code || "")));
-    const by = m.mode === "toc" ? (a, b) => (b.gem || 0) - (a.gem || 0) || b.game - a.game || a.last - b.last : (a, b) => b.d10 - a.d10 || a.ms - b.ms;
-    return rows.sort((a, b) => by(a, b) || a.name.localeCompare(b.name, "vi"));
+    const by = khu === "tinh" ? (x, y) => y.tinh.p - x.tinh.p || (x.tinh.luc || 9e15) - (y.tinh.luc || 9e15) || y.done - x.done : m.mode === "toc" ? (x, y) => y.game - x.game || x.last - y.last : (x, y) => y.d10 - x.d10 || x.ms - y.ms;
+    return rows.sort((x, y) => by(x, y) || x.name.localeCompare(y.name, "vi"));
   };
   A.byQuestion = (D, rows) => {
     const out = [];
@@ -589,7 +748,22 @@
   };
   A.AV = Object.keys(AV);
   A.avName = (k) => (AV[k] || AV.robot)[0];
+  /* Ảnh Tò He dùng lại được: mỗi nhân vật, mỗi tư thế chỉ dựng một lần rồi để trình duyệt tự nhớ.
+     o: { khung: "than" | "dau" | "ban", tt, mau2 } như L360.TH.svg */
+  const thKho = new Map();
+  A.thAnh = (ma, o = {}) => {
+    const T = L360.TH, k = `${T.doc(ma).ma}|${o.khung || "than"}|${o.tt || "thuong"}|${o.mau2 || ""}`;
+    let x = thKho.get(k);
+    if (!x) thKho.set(k, (x = URL.createObjectURL(new Blob([T.svg(ma, o)], { type: "image/svg+xml" }))));
+    return x;
+  };
+  A.th = (ma, co, o = {}, cls = "") => `<img class="thn ${cls}" src="${A.thAnh(ma, o)}" style="width:${co}px" alt="" draggable="false">`;
+  A.CHAN = () => (L360.TH && L360.TH.CHAN) || 0.94; // gót chân nằm ở tỉ lệ này tính từ đỉnh khung “than”
   A.av = (k, size = 48, act) => {
+    if (L360.TH) {
+      const lon = act === "lon" || act === "to" || act === "gan" || (act !== "dau" && size > 64), tt = act === "vui" || act === "lon" ? "vui" : act === "buon" ? "buon" : "thuong";
+      return `<span class="ar-av th ${lon ? "" : "dau"}" style="width:${size}px;height:${size}px"><img src="${A.thAnh(k, { khung: lon ? (act === "gan" ? "ban" : "than") : "dau", tt })}" alt="" draggable="false"></span>`;
+    }
     if (L360.NV) return L360.NV.html(k, size, act);
     if (/^@/.test(k || "")) k = A.AV[u.hash(k) % A.AV.length];
     const a = AV[k] || AV.robot;
@@ -709,7 +883,7 @@
     });
     await S().set(A.p(code, "meta"), meta);
     await S().update(A.p(code), { q: pub, key });
-    await S().set(`arena/idx/${uid}/${code}`, { title: meta.title, mode: meta.mode, kind: meta.kind, n: meta.n, cls: meta.cls || "", at: S().TS, start: meta.start || null, end: meta.end || null, setId: set.id || meta.set || "", th: (o.cfg || {}).th || null, kc: (o.cfg || {}).kc || null, gm: (o.cfg || {}).gm == null ? null : o.cfg.gm, pace: meta.pace || null });
+    await S().set(`arena/idx/${uid}/${code}`, { title: meta.title, mode: meta.mode, kind: meta.kind, n: meta.n, cls: meta.cls || "", at: S().TS, start: meta.start || null, end: meta.end || null, setId: set.id || meta.set || "", th: (o.cfg || {}).th || null, kc: (o.cfg || {}).kc || null, gm: (o.cfg || {}).gm == null ? null : o.cfg.gm, khu: (o.cfg || {}).khu || null, tro: (o.cfg || {}).tro || null, cd: (o.cfg || {}).cd || null, pace: meta.pace || null });
     return code;
   };
   A.isOver = (m) => !m || m.status === "end" || (m.end && !m.late && S().now() > m.end);
