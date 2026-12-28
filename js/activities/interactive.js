@@ -112,7 +112,7 @@
       subs.forEach((s) => u.vals(s.v && s.v.picks).forEach((i) => cnt[i] != null && cnt[i]++));
       const feat = u.vals(ctx.featured).filter((x) => typeof x === "string");
       const show = ctx.mode === "live" || ctx.state.phase !== "open";
-      if (!show) return void (el.innerHTML = Man.cau(u.rich(it.question)) + (it.media ? `<div class="mc-ca">${Man.anh(it.media)}${Man.pa(it.cards, { cot: 1, so: true })}</div>` : Man.pa(it.cards, { so: true })));
+      if (!show) return void (el.innerHTML = Man.cau(u.rich(it.question), it.cards.length > 6 ? "nho" : "") + (it.media && it.cards.length < 5 ? `<div class="mc-ca">${Man.anh(it.media)}${Man.pa(it.cards, { cot: 1, so: true })}</div>` : Man.pa(it.cards, { so: true })));
       const l = cnt.map((n, i) => ({ k: i + 1, t: u.rich(it.cards[i]), n })).sort((a, b) => b.n - a.n);
       el.innerHTML = Man.cau(u.rich(it.question), "nho") + haiCot(Man.hang(l, subs.length, { diem: false }), it, ctx.answer, "Kết luận.", feat.length ? feat.slice(0, 2).map((t) => Man.goi("Ý của bạn.", `“${u.esc(t)}”`)).join("") : "");
     },
@@ -231,8 +231,8 @@
         const ans = ctx.answer;
         const n = ans ? it.lefts.filter((_, i) => m[i] === ans.map[i]).length : 0;
         el.innerHTML = `<div class="hq hq-kq">${ans && ctx.sub && !ctx.khongDiem ? HS.dai(n === it.lefts.length ? "dung" : n ? "phan" : "sai", `Em ghép đúng ${n}/${it.lefts.length} cặp`, n === it.lefts.length ? "Chính xác cả bài!" : "Xem lại những cặp chưa khớp nhé.") : nhanXet(ctx)}<div class="hq-c nho">${u.rich(it.question)}</div><div class="gn-t">${it.lefts.map((l, i) => {
-          const ok = ans ? m[i] === ans.map[i] : null;
-          return `<div class="gn-o co ${ok == null ? "" : ok ? "dung" : "sai"}"><i>${i + 1}</i><span>${u.rich(l)}</span><b>${m[i] >= 0 ? u.rich(it.rights[m[i]]) : "chưa ghép"}${ans && !ok ? `<em>Đúng: ${u.rich(it.rights[ans.map[i]])}</em>` : ""}</b></div>`;
+          const ok = ans && ctx.sub ? m[i] === ans.map[i] : null;
+          return `<div class="gn-o co ${ok == null ? "" : ok ? "dung" : "sai"}"><i>${i + 1}</i><span>${u.rich(l)}</span><b>${ans && !ctx.sub ? u.rich(it.rights[ans.map[i]]) : m[i] >= 0 ? u.rich(it.rights[m[i]]) : "chưa ghép"}${ans && ctx.sub && !ok ? `<em>Đúng: ${u.rich(it.rights[ans.map[i]])}</em>` : ""}</b></div>`;
         }).join("")}</div>${ans && ans.explain ? HS.giai("Vì sao?", ui.md(ans.explain)) : ""}</div>`;
       }
     },
@@ -319,7 +319,7 @@
         const ans = ctx.answer;
         const n = ans ? ans.seq.filter((p, k) => v[k] === p).length : 0;
         el.innerHTML = `<div class="hq hq-kq">${ans && ctx.sub && !ctx.khongDiem ? HS.dai(n === it.items.length ? "dung" : n ? "phan" : "sai", n === it.items.length ? "Đúng cả thứ tự!" : `Đúng vị trí ${n}/${it.items.length} mục`, "") : nhanXet(ctx)}<div class="hq-c nho">${u.rich(it.question)}</div>
-          <div class="xs">${(ans ? ans.seq : v).map((p, k) => `<div class="xs-o ${ans ? (v[k] === p ? "dung" : "sai") : ""}"><div class="xs-t"><i>${k + 1}</i><span>${u.rich(it.items[p])}${ans && v[k] !== p && v[k] != null ? `<em>Em đặt: ${u.rich(it.items[v[k]])}</em>` : ""}</span></div></div>`).join("")}</div>${ans && ans.explain ? HS.giai("Vì sao?", ui.md(ans.explain)) : ""}</div>`;
+          <div class="xs">${(ans ? ans.seq : v).map((p, k) => `<div class="xs-o ${ans && ctx.sub ? (v[k] === p ? "dung" : "sai") : ""}"><div class="xs-t"><i>${k + 1}</i><span>${u.rich(it.items[p])}${ans && v[k] !== p && v[k] != null ? `<em>Em đặt: ${u.rich(it.items[v[k]])}</em>` : ""}</span></div></div>`).join("")}</div>${ans && ans.explain ? HS.giai("Vì sao?", ui.md(ans.explain)) : ""}</div>`;
       }
     },
     screen(el, ctx) {

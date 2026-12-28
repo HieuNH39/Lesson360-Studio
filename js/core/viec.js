@@ -21,7 +21,11 @@
       if (khoi != null && khoi !== i) continue;
       let o = [];
       if (b.kind === "timeline") o = arr(b.items).map((x) => ({ n: tron(x.time || x.year), d: tron(x.label || x.title) }));
-      else if (b.kind === "flow") o = arr(b.steps).map((x, j) => ({ n: `Bước ${j + 1}`, d: tron(chu(x)) }));
+      else if (b.kind === "flow") {
+        // Bước có tên và nội dung: thấy tên, đoán nội dung
+        const du = arr(b.steps).every((x) => x && typeof x === "object" && (x.label || x.title) && x.desc);
+        o = arr(b.steps).map((x, j) => (du ? { n: tron(x.label || x.title), d: tron(x.desc) } : { n: `Bước ${j + 1}`, d: tron(chu(x)) }));
+      }
       else if (b.kind === "keyterms") o = arr(b.items).map((x) => ({ n: tron(x.term), d: tron(x.def) }));
       else if (b.kind === "compare") {
         const c = arr(b.columns).length - 1;

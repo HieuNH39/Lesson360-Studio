@@ -23,7 +23,7 @@
     timeline: [["items", ".tl-it", (x, k) => Object.assign({}, x, { label: "", title: "", desc: "" }, k ? {} : { time: "", year: "" })]],
     mindmap: [["branches", ".mm-b", bo(["label", "title", "items", "icon"]), 6]],
     compare: [["rows", "tbody>tr", (r, k) => arr(r).map((c, i) => (k && i === 0 ? c : ""))]],
-    flow: [["steps", ".fl-s", (x) => (typeof x === "object" && x ? Object.assign({}, x, { label: "", title: "", desc: "" }) : "")]],
+    flow: [["steps", ".fl-s", (x, k) => (typeof x === "object" && x ? (k && x.desc ? Object.assign({}, x, { desc: "" }) : Object.assign({}, x, { label: " ", title: "", desc: "" })) : " ")]],
     cycle: [["items", ".cyc-i", bo(["label"]), 6]],
     pyramid: [["items", ".py-t", bo(["label", "desc"]), 6]],
     stats: [["items", ".st-i", bo(["value", "label"])]],

@@ -314,7 +314,11 @@
     if (o.rv !== state.rv) re.push(`/roster/${code}$`);
     if (pubMeta && state.step >= pubMeta.steps.length) re.push("/pub/homework", "/meta$");
     const st = curStep();
-    if (st && st.groupMode && o.step !== state.step) re.push("/roster$");
+    if (st && st.type === "bangkiem" && o.step !== state.step) re.push("/roster$");
+    if (st && st.groupMode) {
+      if (o.step !== state.step) re.push("/roster$");
+      if (o.phase !== state.phase) re.push("/gsubs/", "/gwork/", "/pub/awards", "/pub/truong");
+    }
     if (re.length) S.pull(new RegExp(re.join("|")));
   }
   const L360_k = (s) => (s ? s.k || `${s.step}|${s.page || 0}|${s.q || 0}|${s.round || 1}` : "");
@@ -499,6 +503,9 @@
       expo: live.expo,
       myScore: myScore(),
       nameOf,
+      // Bạn cùng nhóm (đánh giá chéo) và ghi thêm vào Vở ghi (kế hoạch của em)
+      trongNhom: g ? u.entries(roster).filter(([, r]) => r && r.uid && r.group === g.id).map(([c, r]) => ({ code: c, name: r.name || c })) : [],
+      ghiVo: (t, x) => addNote(`b:${key}`, t, x, true),
       submit: (v, o = {}) => {
         const cu = mine[key];
         mine[key] = v;

@@ -910,6 +910,10 @@
     } else {
       const kd = host.khongDiem;
       nutNow = (T.controls ? T.controls({ host, state: st, step, groups }) : Room.nutChung(host)).filter((b) => !(kd && /xếp hạng/i.test(b.label)));
+      // Luôn có một nút chính, to: việc cần bấm tiếp theo
+      if (!nutNow.some((b) => /primary|ok|dark/.test(b.cls || ""))) nutNow.push({ label: st.step < steps.length - 1 ? "Bước tiếp theo ›" : "Tổng kết ›", cls: "primary", fn: VIEC.next });
+      const chinh = nutNow.find((b) => /primary|ok|dark/.test(b.cls || ""));
+      if (chinh && !/\blg\b/.test(chinh.cls)) chinh.cls += " lg";
       const cho = host._cong ? `<button class="btn ok" disabled>Đang nhận nốt bài của các em…</button>` : "";
       const pg = step.type === "slide" ? (step.pages || [])[st.page || 0] : null;
       const coVo = (pg && L360.blocks.hasNote(pg)) || step.ghiBai;
@@ -922,7 +926,7 @@
         <div class="row gv-nut">${cho || nutNow.map((b, i) => `<button class="btn ${b.cls || ""}" data-b="${i}">${u.esc(b.label)}</button>`).join("")}${phim}</div>
         <div class="row gv-d2"><button class="btn sm" id="prev" data-v="prev">‹ Bước trước</button><button class="btn sm dark" id="next" data-v="next">Bước tiếp theo ›</button>
         <button class="btn sm" id="pick" data-v="pick" title="Gọi một học sinh ngẫu nhiên lên màn chiếu">${L360.icon("dice")} Gọi ngẫu nhiên</button>${coVo ? `<button class="btn sm" id="noteBig" data-v="note" title="Chiếu phần ghi vở chữ cỡ lớn lên toàn màn chiếu">${L360.icon("ghiBai")} Chiếu ghi vở cỡ lớn</button>` : ""}${d.pub && d.pub.overlay ? `<button class="btn sm primary" id="ovx" data-v="ovx">Tắt lớp phủ</button>` : ""}
-        <span class="spacer"></span>${cd.length ? `<span class="gv-mc"><span class="small muted">Màn chiếu</span>${["content"].concat(cd).map((m) => `<button class="btn sm ${(st.screen || "content") === m ? "primary" : ""}" data-sm="${m}">${TEN_CD[m]}</button>`).join("")}</span>` : ""}${step.type === "slide" ? `<button class="btn sm ghost" data-v="len" title="Cuộn nội dung trên màn chiếu lên">▲</button><button class="btn sm ghost" data-v="xuong" title="Cuộn nội dung trên màn chiếu xuống">▼</button>` : ""}
+        <span class="spacer"></span>${cd.length ? `<span class="gv-mc"><span class="small muted">Màn chiếu</span>${["content"].concat(cd).map((m) => `<button class="btn sm ${(st.screen || "content") === m ? "primary" : ""}" data-sm="${m}">${TEN_CD[m]}</button>`).join("")}</span>` : ""} ${`<button class="btn sm ghost" data-v="len" title="Cuộn nội dung trên màn chiếu lên">▲</button><button class="btn sm ghost" data-v="xuong" title="Cuộn nội dung trên màn chiếu xuống">▼</button>`}
         <button class="btn sm ghost ${st.den ? "primary" : ""}" data-v="den" title="Màn chiếu đen (phím B)">${L360.icon("moon")}</button><button class="btn sm ghost" id="snd" data-v="snd" title="Âm thanh trên màn chiếu">${L360.icon(st.sound === false ? "soundOff" : "soundOn")}</button></div>`);
     }
     veLoi();

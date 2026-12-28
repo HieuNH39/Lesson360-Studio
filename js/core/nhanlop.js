@@ -172,7 +172,7 @@
       if (el.dataset.vk === "trang") (t = Number(el.dataset.tong) || 0), (r = t && Number(el.dataset.tu) ? t - (L360.store.now() - Number(el.dataset.tu)) / 1000 : null);
       const b = el.querySelector("b"), c = el.querySelector("circle.p");
       const chu = r == null ? "–:–" : r < 0 && el.dataset.vk ? "+" + u.fmtSec(-r) : u.fmtSec(Math.max(0, Math.ceil(r)));
-      if (b.textContent !== chu) b.textContent = chu;
+      if (b.textContent !== chu) (b.textContent = chu), b.classList.toggle("dai", chu.length > 4);
       const d = `${r == null || !t ? 100 : Math.max(0, Math.min(100, (r / t) * 100)).toFixed(1)} 100`;
       if (c.getAttribute("stroke-dasharray") !== d) c.setAttribute("stroke-dasharray", d);
       const g = r != null && r <= 10 && (r > 0 || !!el.dataset.vk);

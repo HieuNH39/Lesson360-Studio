@@ -385,7 +385,7 @@
       nameOf: (c) => (data.roster && data.roster[c] && data.roster[c].name) || c
     };
     // Nền tối khi cả lớp đang làm bài; nền sáng khi xem, nghe, chữa bài
-    const lam = !!(step && st.phase === "open" && !step.noSubmit && !["board", "featured"].includes(st.screen));
+    const lam = !!(step && st.phase === "open" && !step.noSubmit && !(T && T.nenSang) && !["board", "featured"].includes(st.screen));
     const cuoi = lam && step.type !== "video";
     stage.classList.toggle("toi", lam);
     stage.classList.toggle("co-cuoi", cuoi);

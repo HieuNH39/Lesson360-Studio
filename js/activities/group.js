@@ -264,6 +264,7 @@ el.innerHTML = `<div class="hq"><div class="hq-c dai">${u.rich(it.task)}</div>
     icon: "◩",
     desc: "Lần lượt chiếu hồ sơ của từng nhóm (mặc định 75 giây/nhóm); các bạn nhóm khác chấm 3 tiêu chí và đặt câu hỏi.",
     releaseOnEnter: false,
+    nenSang: true, // cả lớp nghe báo cáo: giữ nền sáng, dành hết chỗ cho hồ sơ
     fields: [
       { key: "source", label: "Lấy hồ sơ từ bước (id)", kind: "text", hint: "Để trống: nhiệm vụ nhóm gần nhất phía trước" },
       { key: "perGroupSec", label: "Giây cho mỗi nhóm", kind: "number" },
