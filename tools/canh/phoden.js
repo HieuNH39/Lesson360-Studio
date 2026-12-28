@@ -149,7 +149,7 @@ CANH.phoden = async (K) => {
   V.but(lop, 3, 6);
   // quầng sáng dịu của mọi nguồn sáng
   { const q = V.mk(pw / 4, ph / 4), y = q.getContext("2d"); y.drawImage(lop, 0, 0, q.width, q.height); const d = y.getImageData(0, 0, q.width, q.height), p = d.data; for (let i = 0; i < p.length; i += 4) { const l = Math.max(p[i], p[i + 1], p[i + 2]) / 255, k = V.muot(0.62, 1, l); p[i] *= k; p[i + 1] *= k; p[i + 2] *= k; } y.putImageData(d, 0, 0); const n = V.nhoe(q, 7 * s), m = V.nhoe(q, 2.4 * s); x.globalCompositeOperation = "screen"; x.globalAlpha = 0.42; x.drawImage(n, 0, 0, W, H); x.globalAlpha = 0.3; x.drawImage(m, 0, 0, W, H); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; }
-  const ra = { [doc ? "d1" : "n1"]: { c: lop, q: 0.74 }, [doc ? "dr" : "nr"]: { c: loe, q: 0.5 } };
+  const ra = { [doc ? "d1" : "n1"]: { c: lop, q: 0.72, to: doc ? 1 : 1.2 }, [doc ? "dr" : "nr"]: { c: loe, q: 0.5 } };
   if (!doc && (!K.muc || K.muc.includes("v"))) { const c = V.lop({ W: 960, H: 150, s: 1.35 }); LL.forEach(([k, m], i) => long(c.x, 60 + i * 120, 4, 1, k, m)); ra.v = { c, q: 0.8 }; }
   console.log("GAN", JSON.stringify({ doc, gan: GAN.map((D, i) => dayDen(D, i).map(([X, Y, Z, l]) => { const p = chieu(X, Y, Z); return [Math.round(p[0]), Math.round(p[1]), +(p[2] * 0.62 / 90).toFixed(3), LL.indexOf(l)]; })) }));
   return ra;
