@@ -5,6 +5,8 @@
   const ui = L360.ui;
   const B = L360.blocks;
   const Q = () => L360.types.quiz;
+  const Man = L360.Man;
+  const HS = L360.HS;
 
   // Chữ in hoa không dấu, bỏ khoảng trắng: "Ai Cập" → "AICAP".
   const up = (s) =>
@@ -92,40 +94,27 @@
     },
     describe: (s, key, v) => String(v || ""),
     student: {
+      bai: (ctx) => `<b class="oc-t">${u.esc(ctx.sub.v)}</b>`,
       input(el, ctx) {
         const it = ctx.item || {};
-        const draw = (val) => {
-          const w = up(val);
-          el.innerHTML = `<div class="card"><div class="row"><span class="pill accent">${it.isKey ? "Từ khoá hàng dọc" : `Hàng ngang ${it.q + 1}/${it.total}`}</span><span class="spacer"></span>${ui.timer()}</div>
-            <h2 style="margin-top:12px">${u.rich(it.clue)}</h2>
-            <div class="row" style="gap:6px;margin:12px 0">${Array.from({ length: it.len }, (_, i) => `<span class="cw-c" style="width:38px;height:42px;border:2px solid var(--line-2);border-radius:9px;display:grid;place-items:center;font-weight:800;background:#fff;color:var(--ink)">${u.esc(w[i] || "")}</span>`).join("")}</div>
-            <label class="field">Đáp án (${it.len} chữ cái, không cần dấu)<input id="cwi" type="text" autocomplete="off" autocapitalize="characters" value="${u.esc(val || "")}" style="font-size:1.3rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase"></label>
-            <button class="btn primary lg block" style="margin-top:14px" data-send>Gửi đáp án</button></div>`;
-          const inp = u.$("#cwi", el);
-          inp.focus();
-          inp.setSelectionRange(inp.value.length, inp.value.length);
-          inp.oninput = () => draw(inp.value);
-          inp.onkeydown = (e) => e.key === "Enter" && send();
-          u.$("[data-send]", el).onclick = send;
-        };
-        const send = () => {
-          const v = up(u.$("#cwi", el).value);
-          if (!v) return u.toast("Nhập đáp án.", "bad");
-          if (v.length !== it.len) return u.toast(`Đáp án cần ${it.len} chữ cái (em đang có ${v.length}).`, "bad");
-          ctx.submit(v);
-        };
-        draw("");
+        el.innerHTML = HS.khung(ctx, { nhan: it.isKey ? "Từ khoá hàng dọc" : `Hàng ngang ${it.q + 1}/${it.total}`, hoi: u.rich(it.clue), than: `<div class="oc">${Array.from({ length: it.len }, () => "<i></i>").join("")}</div><label class="hq-ng"><span>Đáp án có ${it.len} chữ cái, không cần gõ dấu</span><input id="cwi" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${u.esc(ctx.nhap || "")}"></label>`, chi: "" });
+        const inp = u.$("#cwi", el);
+        const nut = u.$("[data-send]", el);
+        const ve = () => { const w = up(inp.value); u.$$(".oc i", el).forEach((x, i) => (x.textContent = w[i] || "")); nut.disabled = w.length !== it.len; };
+        const gui = () => { const v = up(inp.value); if (v.length !== it.len) return u.toast(`Đáp án cần ${it.len} chữ cái, em đang có ${v.length}.`, "bad"); ctx.submit(v); };
+        ctx.giu(() => (up(inp.value).length === it.len ? up(inp.value) : null));
+        inp.oninput = ve;
+        inp.onkeydown = (e) => e.key === "Enter" && gui();
+        nut.onclick = gui;
+        if (!ctx.cham) inp.focus();
+        ve();
       },
       result(el, ctx) {
         const it = ctx.item || {};
         const ans = ctx.answer;
         const mine = ctx.sub ? ctx.sub.v : null;
         const ok = ans && up(mine) === ans.answer;
-        el.innerHTML = `<div class="card"><div class="row"><span class="pill accent">${it.isKey ? "Từ khoá" : `Hàng ${it.q + 1}`}</span><span class="spacer"></span>${
-          ans ? (ok ? `<span class="pill ok">Chính xác · +${it.isKey ? 200 : 100}</span>` : `<span class="pill bad">Chưa đúng</span>`) : `<span class="pill">Đã khoá</span>`
-        }</div><h2 style="margin-top:12px">${u.rich(it.clue)}</h2><p>Em trả lời: <b style="letter-spacing:.1em">${u.esc(mine || "–")}</b></p>${ans ? `<p>Đáp án: <b style="letter-spacing:.1em;color:var(--ok)">${u.esc(ans.answer)}</b></p>` : `<p class="muted">Chờ giáo viên lật ô chữ.</p>`}${
-          ans && ans.ghiBai ? B.one({ kind: "note", text: ans.ghiBai }) : ""
-        }</div>`;
+        el.innerHTML = `<div class="hq hq-kq">${!ans ? HS.dai("cho", mine ? "Đã nhận đáp án của em" : "Em chưa gửi đáp án", "Chờ thầy cô lật ô chữ.") : ok ? HS.dai("dung", "Chính xác!", ctx.khongDiem ? "" : `+${it.isKey ? 200 : 100} điểm`) : HS.dai(mine ? "sai" : "cho", mine ? "Chưa đúng" : "Em chưa gửi đáp án", "")}<div class="hq-c nho">${u.rich(it.clue)}</div>${mine ? `<div class="hx-b"><small>Em trả lời</small><div><b class="oc-t">${u.esc(mine)}</b></div></div>` : ""}${ans ? `<div class="oc mo">${String(ans.answer).split("").map((c) => `<i>${u.esc(c)}</i>`).join("")}</div>` : ""}${ans && ans.ghiBai ? B.one({ kind: "note", text: ans.ghiBai }) : ""}</div>`;
       }
     },
     screen(el, ctx) {
@@ -133,37 +122,24 @@
       const st = ctx.state;
       const it = ctx.item;
       const answers = (ctx.data.pub && ctx.data.pub.answers) || {};
-      const layout = (it && it.layout) || [];
-      if (!layout.length) {
-        el.innerHTML = `<div class="scr-center"><h1 style="font-size:3rem">${u.esc(s.title)}</h1><p class="muted" style="font-size:1.4rem">${u.esc(s.instructions || "Giải các hàng ngang để tìm từ khoá hàng dọc.")}</p></div>`;
-        return;
-      }
+      const layout = (it && it.layout) || (ctx.full ? ctx.full.rows.map((r) => ({ len: r.answer.length, key: r.key })) : []);
+      if (!layout.length) return void (el.innerHTML = Man.mo(ctx, ["Giải các hàng ngang để tìm từ khoá hàng dọc"]));
       const maxK = Math.max(...layout.map((r) => r.key));
-      const maxR = Math.max(...layout.map((r) => r.len - r.key));
-      const width = maxK + maxR;
+      const rong = maxK + Math.max(...layout.map((r) => r.len - r.key));
       const n = layout.length;
       const keyAns = answers[`${s.id}__q${n}`];
       const q = st.q || 0;
-      const rows = layout
-        .map((r, i) => {
-          const a = answers[`${s.id}__q${i}`];
-          const off = maxK - r.key;
-          const cells = Array.from({ length: width }, (_, c) => {
-            const j = c - off;
-            if (j < 0 || j >= r.len) return `<span class="cw-c blank"></span>`;
-            return `<span class="cw-c ${j === r.key ? "key" : ""}">${a ? u.esc(a.answer[j]) : keyAns && j === r.key ? u.esc(keyAns.answer[i]) : ""}</span>`;
-          }).join("");
-          return `<div class="cw-row ${a ? "done" : ""} ${i === q && !it.isKey ? "cur" : ""}"><span class="cw-n">${i + 1}</span>${cells}</div>`;
-        })
-        .join("");
-      const cnt = Object.keys(ctx.subs || {}).length;
-      el.innerHTML = `<div class="cw">${rows}</div>${
-        it.isKey
-          ? `<div class="cw-key">Từ khoá hàng dọc (${it.len} chữ cái): ${keyAns ? `<b>${u.esc(keyAns.answer)}</b>` : `<span class="muted">${u.esc(it.clue)}</span>`}</div>`
-          : st.phase !== "observe"
-          ? `<div class="cw-clue">${u.rich(it.clue)} <span class="muted" style="font-weight:500">(${it.len} chữ cái)</span></div>`
-          : ""
-      }${ctx.mode === "live" && cnt ? `<p class="center muted" style="margin-top:10px">${cnt} học sinh đã trả lời</p>` : ""}`;
+      const la = it && it.isKey;
+      const o = Math.min(78, Math.floor(1360 / (rong + 1)), Math.floor((la || (it && st.phase !== "observe") ? 470 : 640) / n));
+      const hang = layout.map((r, i) => {
+        const a = answers[`${s.id}__q${i}`];
+        return `<div class="${a ? "xong" : ""} ${i === q && !la && st.phase !== "observe" ? "nay" : ""}"><b>${i + 1}</b>${Array.from({ length: rong }, (_, c) => {
+          const j = c - (maxK - r.key);
+          if (j < 0 || j >= r.len) return `<i class="tr0"></i>`;
+          return `<i class="${j === r.key ? "khoa" : ""}">${a ? u.esc(a.answer[j]) : keyAns && j === r.key ? u.esc(keyAns.answer[i]) : ""}</i>`;
+        }).join("")}</div>`;
+      }).join("");
+      el.innerHTML = `${it && st.phase !== "observe" ? Man.cau(la && keyAns ? `Từ khoá: ${u.esc(keyAns.answer)}` : `${u.rich(it.clue)} <span class="oc-n">(${it.len} chữ cái)</span>`, "nho") : ""}<div class="ocm" style="--o:${o}px">${hang}</div>`;
     },
     host(el, ctx) {
       const s = ctx.step;
@@ -174,7 +150,7 @@
         .map(
           (r, i) => `<button class="btn sm ${i === q ? "primary" : ""}" data-row="${i}" style="justify-content:flex-start">${answers[`${s.id}__q${i}`] ? "✓" : i + 1}. ${u.esc(r.answer)} — <span class="small" style="font-weight:500">${u.esc(r.clue)}</span></button>`
         )
-        .join("")}<button class="btn sm ${q >= s.rows.length ? "primary" : ""}" data-row="${s.rows.length}">★ Từ khoá: ${u.esc(s.keyword)}</button></div>`;
+        .join("")}<button class="btn sm ${q >= s.rows.length ? "primary" : ""}" data-row="${s.rows.length}">Từ khoá: ${u.esc(s.keyword)}</button></div>`;
       u.$$("[data-row]", el).forEach(
         (b) =>
           (b.onclick = async () => {
@@ -189,14 +165,14 @@
       const n = step.rows.length;
       const answers = (host.data.pub && host.data.pub.answers) || {};
       const c = [];
-      if (state.phase === "observe") c.push({ label: q >= n ? "▶ Mở từ khoá" : `▶ Mở hàng ${q + 1}`, cls: "primary", fn: () => host.open() });
-      if (state.phase === "open") c.push({ label: "■ Khoá", cls: "dark", fn: () => host.lock() }, { label: "+15 giây", fn: () => host.addTime(15) });
-      if (state.phase === "locked") c.push({ label: "✓ Lật ô chữ", cls: "ok", fn: () => host.reveal() });
+      if (state.phase === "observe") c.push({ label: q >= n ? "Mở từ khoá" : `Mở hàng ${q + 1}`, cls: "primary", fn: () => host.open() });
+      if (state.phase === "open") c.push({ label: "Khoá", cls: "dark", fn: () => host.lock() }, { label: "+15 giây", fn: () => host.addTime(15) });
+      if (state.phase === "locked") c.push({ label: "Lật ô chữ", cls: "ok", fn: () => host.reveal() });
       if (state.phase === "revealed") {
         const next = step.rows.findIndex((r, i) => i !== q && !answers[`${step.id}__q${i}`]);
         if (next >= 0) c.push({ label: `Hàng ${next + 1} ›`, cls: "primary", fn: () => host.setQ(next, true) });
-        if (q < n) c.push({ label: "★ Đoán từ khoá", fn: () => host.setQ(n, true) });
-        if (q >= n || next < 0) c.push({ label: "🏆 Bảng xếp hạng", fn: () => host.setScreen("board") });
+        if (q < n) c.push({ label: "Đoán từ khoá", fn: () => host.setQ(n, true) });
+        if (q >= n || next < 0) c.push({ label: "Bảng xếp hạng", fn: () => host.setScreen("board") });
       }
       return c;
     }
@@ -256,8 +232,9 @@
         const it = ctx.item || {};
         const st = ctx.state;
         if (it.text && st.phase !== "observe") {
+          delete el.dataset.vw;
           if (st.phase === "open" && !ctx.sub) return Q().student.input(el, ctx);
-          if (st.phase === "open") return (el.innerHTML = ui.done("Đã nộp ✓", "Chờ giáo viên công bố rồi xem tiếp video."));
+          if (st.phase === "open") return (el.innerHTML = HS.xong(ctx, { bai: Q().student.bai ? Q().student.bai(ctx) : "", chi: "Thầy cô công bố rồi cả lớp xem tiếp." }));
           return Q().student.result(el, ctx);
         }
         const v = it.video || {};
@@ -265,13 +242,11 @@
           const emb = L360.videoSource(v.src || {});
           if (el.dataset.vw !== JSON.stringify(v.src)) {
             el.dataset.vw = JSON.stringify(v.src);
-            el.innerHTML = `<div class="card"><h2 style="margin-top:0">${u.esc(v.title || ctx.step.title)}</h2><div class="blk-vid ${v.vertical ? "vert" : ""}">${emb.embed || ""}</div><p class="small muted">Em tự xem video trên máy (đeo tai nghe). Câu hỏi sẽ hiện khi giáo viên mở.</p></div>`;
+            el.innerHTML = `<div class="hq"><div class="hq-c nho">${u.esc(v.title || ctx.step.title)}</div><div class="blk-vid ${v.vertical ? "vert" : ""}">${emb.embed || ""}</div><p class="hq-p">Em tự xem trên máy, nhớ đeo tai nghe. Câu hỏi sẽ hiện khi thầy cô mở.</p></div>`;
           }
           return;
         }
-        el.innerHTML = `<div class="card center"><div style="font-size:2.2rem;color:var(--accent)">${L360.icon("video")}</div><h2>${u.esc(v.title || ctx.step.title)}</h2>
-          <p class="muted">Xem video trên màn chiếu. Khi video dừng, câu hỏi sẽ hiện trên máy của em.</p>${v.poster ? `<img src="${u.esc(v.poster)}" alt="" style="max-height:240px;border-radius:14px">` : ""}
-          ${v.page ? `<p class="small" style="margin-top:10px"><a href="${u.esc(v.page)}" target="_blank" rel="noopener">Xem lại sau giờ học ↗</a></p>` : ""}</div>`;
+        el.innerHTML = `${HS.cho(v.title || ctx.step.title, "Xem trên màn chiếu. Khi video dừng, câu hỏi hiện trên máy của em.", ctx)}${v.page ? `<p class="hq-p center"><a href="${u.esc(v.page)}" target="_blank" rel="noopener">Xem lại sau giờ học</a></p>` : ""}`;
       }
     },
     screen(el, ctx) {
@@ -282,7 +257,7 @@
       let wrap = u.$(".vwrap", el);
       if (!wrap || wrap.dataset.src !== src) {
         const emb = L360.videoSource(v.src || {});
-        el.innerHTML = `<div class="vgrid" style="display:grid;grid-template-columns:${v.vertical ? "420px 1fr" : "1fr"};gap:24px;height:100%;align-items:center"><div class="vwrap blk-vid ${v.vertical ? "vert" : ""}" data-src="${u.esc(src)}" style="${v.vertical ? "height:720px;aspect-ratio:9/16" : ""}">${emb.embed || ""}</div><div class="vq"></div></div>`;
+        el.innerHTML = `<div class="vd ${v.vertical ? "doc" : ""}"><div class="vwrap blk-vid ${v.vertical ? "vert" : ""}" data-src="${u.esc(src)}">${emb.embed || ""}</div><div class="vq"></div></div>`;
         wrap = u.$(".vwrap", el);
         const vid = u.$("video", wrap);
         if (vid) {
@@ -296,7 +271,7 @@
               asked.add(i);
               vid.dataset.asked = [...asked].join(",");
               const q = u.$(".vq", el);
-              if (q && !q.dataset.busy) q.innerHTML = `<div class="scr-center"><div class="pill accent" style="font-size:1.2rem">Câu hỏi ${i + 1}</div><h1 style="font-size:2.6rem;margin-top:14px">Dừng lại suy nghĩ!</h1><p class="muted">Chờ giáo viên mở câu hỏi.</p></div>`;
+              if (q && !q.dataset.busy) q.innerHTML = Man.cau(`Câu hỏi ${i + 1}: dừng lại suy nghĩ nhé!`, "nho");
             }
           });
         }
@@ -327,14 +302,15 @@
         }
       }
       const vq = u.$(".vq", el);
-      if (it.text && st.phase !== "observe") {
+      const hoi = !!(it.text && st.phase !== "observe");
+      u.$(".vd", el).classList.toggle("hoi", hoi);
+      if (hoi) {
         vq.dataset.busy = "1";
         Q().screen(vq, ctx);
       } else if (vq.dataset.busy || !vq.innerHTML) {
         delete vq.dataset.busy;
-        vq.innerHTML = `<div class="scr-center"><h1 style="font-size:2.4rem">${u.esc(v.title || ctx.step.title)}</h1>${
-          (it.cps || []).length ? `<p class="muted">${it.cps.length} câu hỏi xen giữa · ${it.cps.map(fmt).join(" · ")}</p>` : ""
-        }<p class="small muted">${v.kind === "mp4" && /EduHistory/.test(v.url || "") ? "Video: EduHistory Studio" : ""}</p></div>`;
+        const l = it.cps || [];
+        vq.innerHTML = `<h3>${u.esc(v.title || ctx.step.title)}</h3>${l.length ? `<ol class="vd-m">${l.map((t, i) => `<li class="${i < (st.q || 0) ? "qua" : i === (st.q || 0) ? "nay" : ""}"><b>${fmt(t)}</b> Câu ${i + 1}</li>`).join("")}</ol>` : ""}${v.kind === "mp4" && /EduHistory/.test(v.url || "") ? `<p>Video: EduHistory Studio</p>` : ""}`;
       }
     },
     host(el, ctx) {
@@ -357,14 +333,14 @@
       const { host, state, step } = ctx;
       const cps = cpOf(step);
       const q = state.q || 0;
-      const c = [{ label: "▶ Phát", cls: "primary", fn: () => host.videoCmd("play", null) }, { label: "⏸ Dừng", fn: () => host.videoCmd("pause", null) }];
+      const c = [{ label: "Phát video", cls: "primary", fn: () => host.videoCmd("play", null) }, { label: "Dừng video", fn: () => host.videoCmd("pause", null) }];
       if (!cps.length) return c;
-      if (state.phase === "observe") c.push({ label: `❓ Hỏi câu ${q + 1} (${fmt(cps[q].t)})`, cls: "dark", fn: () => host.askAt(q, cps[q].t) });
-      if (state.phase === "open") c.push({ label: "■ Khoá", cls: "dark", fn: () => host.lock() });
-      if (state.phase === "locked") c.push({ label: "✓ Công bố", cls: "ok", fn: () => host.reveal() });
+      if (state.phase === "observe") c.push({ label: `Hỏi câu ${q + 1} (${fmt(cps[q].t)})`, cls: "dark", fn: () => host.askAt(q, cps[q].t) });
+      if (state.phase === "open") c.push({ label: "Khoá", cls: "dark", fn: () => host.lock() });
+      if (state.phase === "locked") c.push({ label: "Công bố", cls: "ok", fn: () => host.reveal() });
       if (state.phase === "revealed") {
-        if (q < cps.length - 1) c.push({ label: `▶ Xem tiếp đến câu ${q + 2}`, cls: "primary", fn: () => host.videoResume(q + 1) });
-        else c.push({ label: "▶ Xem tiếp đến hết", cls: "primary", fn: () => host.videoCmd("play", null) });
+        if (q < cps.length - 1) c.push({ label: `Xem tiếp đến câu ${q + 2}`, cls: "primary", fn: () => host.videoResume(q + 1) });
+        else c.push({ label: "Xem tiếp đến hết", cls: "primary", fn: () => host.videoCmd("play", null) });
       }
       return c;
     }

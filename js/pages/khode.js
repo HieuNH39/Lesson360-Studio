@@ -20,9 +20,7 @@
     await load();
   }
   async function load() {
-    const seed = await fetch("data/nh/de.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : { items: [] })).catch(() => ({ items: [] }));
-    const dyn = await NH.listDocs("de").catch(() => []);
-    docs = seed.items.map((d) => Object.assign(d, { _scope: "chung" })).concat(dyn);
+    docs = await NH.listDocs("de").catch(() => []);
     render();
   }
   const stBadge = (s) => `<span class="nh-st ${(ST[s] || ["", "muted"])[1]}">${u.esc((ST[s] || [s || "Bản nháp"])[0])}</span>`;
@@ -57,7 +55,7 @@
     app.innerHTML =
       L360.shell.topbar(`${L360.shell.modeBadge()}${L360.shell.userMenu(teacher)}`, { sub: "Kho đề", nav: "khode" }) +
       `<main class="wrap nh" style="max-width:1320px">
-        <div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1 style="margin-bottom:2px">Kho đề</h1><p class="muted small" style="margin:0">Lớp 6–12 · ${docs.length} đề thực tế (${docs.filter((d) => d._scope === "chung").length} đề tham khảo của kho chung, ${docs.filter((d) => d._scope !== "chung").length} đề của trường, tổ, cá nhân). Đề tải lên phải ghi rõ nguồn và quyền sử dụng.</p></div>
+        <div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1 style="margin-bottom:2px">Kho đề</h1><p class="muted small" style="margin:0">Lớp 6–12 · ${docs.length} đề của trường, tổ và của thầy cô. Đề tải lên phải ghi rõ nguồn và quyền sử dụng.</p></div>
           <div class="row" style="gap:6px">${!me.ro ? `<button class="btn" id="kUp">${ic("upload")} Tải đề có sẵn lên</button>` : ""}<a class="btn primary" href="taode.html${dt(1)}">${ic("plus")} Tạo đề mới</a></div></div>
         <div class="card" style="margin-top:12px;padding:12px"><div class="row" style="gap:6px;flex-wrap:wrap">
           <input type="search" id="fT" placeholder="Tìm theo tên đề, môn, người tạo…" value="${u.esc(f.text)}" style="flex:1 1 240px">
@@ -68,7 +66,7 @@
           <select id="fNam"><option value="">Năm học</option>${T.years.map((y) => `<option ${f.nam === y ? "selected" : ""}>${y}</option>`).join("")}</select>
           <select id="fHk"><option value="">Học kì</option><option value="1" ${f.hk === "1" ? "selected" : ""}>HK I</option><option value="2" ${f.hk === "2" ? "selected" : ""}>HK II</option></select>
           <select id="fSt"><option value="">Trạng thái</option>${Object.entries(ST).map(([k, v]) => `<option value="${k}" ${f.st === k ? "selected" : ""}>${v[0]}</option>`).join("")}</select>
-          <select id="fSc"><option value="">Mọi kho</option>${[["chung", "Kho chung"], ["truong", "Kho trường"], ["to", "Kho tổ"], ["mine", "Của tôi"]].map(([k, t]) => `<option value="${k}" ${f.scope === k ? "selected" : ""}>${t}</option>`).join("")}</select>
+          <select id="fSc"><option value="">Mọi kho</option>${[["truong", "Kho trường"], ["to", "Kho tổ"], ["mine", "Của tôi"]].map(([k, t]) => `<option value="${k}" ${f.scope === k ? "selected" : ""}>${t}</option>`).join("")}</select>
         </div></div>
         <p class="nh-count" style="margin:10px 0">Tìm thấy <b>${list.length}</b> đề</p>
         <div class="nh-list">${list.map(card).join("") || `<div class="nh-empty">Chưa có đề nào khớp bộ lọc. Tạo đề từ ma trận ở trang Tạo đề, hoặc tải đề có sẵn lên.</div>`}</div>

@@ -85,7 +85,9 @@
   function hint() {
     const v = u.$("#lcQi").value;
     const p = L.parseQuick(v, catList());
-    u.$("#lcQp").innerHTML = v.trim()
+    u.$("#lcQp").innerHTML = p.sai
+      ? `<b style="color:var(--bad)">${u.esc(p.sai)}.</b> Thầy cô sửa lại ngày giờ rồi thêm.`
+      : v.trim()
       ? `→ <b>${u.esc(L.KINDS[kindFor(p)])}</b>: ${u.esc(p.t || "…")}${p.hint.length ? " · " + u.esc(p.hint.join(" · ")) : ""}`
       : `Gõ kèm ngày giờ để ứng dụng tự hiểu: <i>hôm nay, ngày mai, chiều mai, thứ 6, thứ 2 tuần sau, 15/12, 16h30, hằng tuần, #họp, !</i> (quan trọng)`;
   }
@@ -98,6 +100,7 @@
       const v = u.$("#lcQi").value.trim();
       if (!v) return;
       const p = L.parseQuick(v, catList());
+      if (p.sai) return u.toast(`${p.sai}. Thầy cô sửa lại rồi thêm.`, "bad", 4500);
       const k = kindFor(p);
       if (k === "lich" && !p.day) p.day = st.view === "agenda" || st.view === "notes" ? L.today() : st.cur;
       await L.save(uid(), { k, t: p.t || v, day: p.day, tm: p.tm, rep: p.rep, cat: p.cat || (k === "lich" ? "hop" : ""), imp: p.imp });
