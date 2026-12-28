@@ -51,7 +51,7 @@
   // Chữ có định dạng gọn (**đậm**, ^{mũ}, _{chỉ số}, ___ chỗ trống) → các TextRun.
   function runs(D, text, base = {}) {
     const out = [];
-    const s = String(text == null ? "" : text);
+    const s = u.sachChu(text);
     const re = /\*\*(.+?)\*\*|\^\{([^}]*)\}|_\{([^}]*)\}|(_{3,})|\n/g;
     let last = 0, m;
     const push = (t, o = {}) => t && out.push(new D.TextRun(Object.assign({ text: t }, base, o)));
@@ -89,7 +89,7 @@
                 columnSpan: cell.span,
                 shading: header && i === 0 && !noBorder ? { type: D.ShadingType.CLEAR, color: "auto", fill: "E8EEF6" } : undefined,
                 margins: { top: 40, bottom: 40, left: 80, right: 80 },
-                children: String(cell.text)
+                children: u.sachChu(cell.text)
                   .split("\n")
                   .map((line) => P(D, runs(D, line, { bold: (header && i === 0) || cell.bold || (bold0 && j === 0), size: size ? size * 2 : undefined }), { alignment: center || cell.center ? D.AlignmentType.CENTER : D.AlignmentType.LEFT, after: 0 }))
               });
@@ -204,7 +204,7 @@
         }
       ]
     });
-    return D.Packer.toBlob(doc);
+    return u.sachDocx(await D.Packer.toBlob(doc));
   }
   X.opts = (o) => Object.assign({}, DEF, o || {}, { margin: Object.assign({}, DEF.margin, (o || {}).margin || {}) });
 

@@ -58,6 +58,7 @@
     const c = u.$("#cnThe");
     if (c) c.remove();
     X.loai = "";
+    if (root.classList.contains("cn-hien")) root.classList.remove("cn-hien"); // lớp của trang đang được theo dõi: không ghi lại khi không đổi
     root.style.removeProperty("--cn-h");
   }
   const dong = (ds, n) => {
@@ -84,15 +85,15 @@
       c.setAttribute("aria-live", "polite");
       document.body.appendChild(c);
     }
+    // Một dòng gọn ở góc dưới để không che chỗ đang làm; nội dung đầy đủ nằm ở hộp “Có gì mới”
     c.innerHTML = `<img src="assets/img/logo-l360.svg" alt="">
       <div class="cn-nd"><b>${moi ? "Đã có bản cập nhật" : "Ứng dụng vừa được cập nhật"}</b>
-      <small>${ds.length ? `${ngay(ds[0].id)} · ${u.esc(ds[0].ten)}` : "Bản chỉnh sửa nhỏ, cách dùng không đổi."}</small></div>
-      ${ds.length ? dong(ds, 3) : ""}
-      ${moi && X.doDang ? `<p class="cn-luu">Trang sẽ tải lại. Nếu đang làm dở, thầy cô lưu hoặc tải kết quả về trước.</p>` : ""}
-      <div class="cn-nut">${moi ? `<button class="btn sm primary" data-cn="lam">Cập nhật ngay</button><button class="btn sm" data-cn="sau">Để sau</button>` : `<button class="btn sm primary" data-cn="roi">Đã xem</button>`}${ds.length && (so > 3 || !moi) ? `<button class="btn sm ghost" data-cn="xem">Xem tất cả</button>` : ""}</div>
-      <button class="cn-x" data-cn="${moi ? "sau" : "roi"}" title="Đóng" aria-label="Đóng">×</button>`;
+      <small>${moi && X.doDang ? "Lưu việc đang làm dở trước khi cập nhật." : ds.length ? u.esc(ds[0].ten) : "Bản chỉnh sửa nhỏ, cách dùng không đổi."}</small></div>
+      <div class="cn-nut">${moi ? `<button class="btn sm primary" data-cn="lam">Cập nhật</button>` : ""}${ds.length && so ? `<button class="btn sm" data-cn="xem">Xem</button>` : ""}</div>
+      <button class="cn-x" data-cn="${moi ? "sau" : "roi"}" title="${moi ? "Để sau" : "Đóng"}" aria-label="${moi ? "Để sau" : "Đóng"}">×</button>`;
     X.loai = khoa;
     X.nhin = 0;
+    root.classList.add("cn-hien");
     root.style.setProperty("--cn-h", c.offsetHeight + 12 + "px");
     u.$$("[data-cn]", c).forEach(
       (b) =>

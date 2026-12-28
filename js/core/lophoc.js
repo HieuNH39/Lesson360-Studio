@@ -137,16 +137,26 @@
     if (out.length) return out;
     return [];
   }
+  // Tệp không có cột “Họ và tên” thì quá nửa số dòng phải mở đầu bằng một họ quen thuộc, để không nhận nhầm tệp câu hỏi, bảng điểm.
+  const HO = new Set("nguyen tran le pham hoang huynh phan vu vo dang bui do ho ngo duong ly dao dinh trinh doan mai truong lam luong ha phung quach cao thai ta to tong chu luu vuong trieu nong ma giap than nghiem khuc khuong kieu bach can chau cu dam diep dong giang han hua la lac lai mac nghi nhu ninh ong phi quan sam si thach thieu tieu ton trang tu ung uong van vi vien au lo lu vang giang sung chang hau phu loc khong khuat tang cung dau dang ngac nham".split(" "));
+  const laHocSinh = (hs) => {
+    const ho = hs.filter((x) => HO.has(plain(x).split(" ")[0])).length;
+    const chu = hs.reduce((t, x) => t + x.split(" ").length, 0) / (hs.length || 1);
+    return ho >= Math.max(1, hs.length * 0.5) && chu >= 2.5;
+  };
+  // Hàng tiêu đề của tệp câu hỏi, ma trận, bảng điểm trống tên
+  const laCauHoi = (rows) => rows.slice(0, 6).some((r) => r.filter((x) => /^(cau( hoi)?|noi dung( cau hoi)?|dap an( dung)?|phuong an( [a-h])?|muc do|loai( cau)?|giai thich|loi giai)$/.test(plain(String(x == null ? "" : x)))).length >= 2);
   async function readFile(file) {
     const name = file.name || "";
-    if (/\.(txt)$/i.test(name)) return readPaste(await file.text(), "");
+    if (/\.(txt)$/i.test(name)) return readPaste(await file.text(), "").filter((c) => laHocSinh(c.hs));
     await u.loadScript("js/vendor/xlsx.full.min.js");
     const X = window.XLSX;
     const wb = X.read(await file.arrayBuffer(), { type: "array" });
     const out = [];
     wb.SheetNames.forEach((sn) => {
       const rows = X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: false, defval: "" });
-      parseRows(rows, sn, wb.SheetNames.length === 1 ? name : "").forEach((c) => {
+      const coCot = !!headerOf(rows.map((r) => r.map((x) => (x == null ? "" : String(x)))));
+      parseRows(rows, sn, wb.SheetNames.length === 1 ? name : "").filter((c) => coCot || (!laCauHoi(rows) && laHocSinh(c.hs))).forEach((c) => {
         const same = out.find((x) => x.ten && x.ten === c.ten);
         if (same) same.hs = same.hs.concat(c.hs);
         else out.push(c);
