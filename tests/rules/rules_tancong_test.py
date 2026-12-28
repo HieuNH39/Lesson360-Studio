@@ -5,11 +5,11 @@ Chạy với Firebase Emulator đang mở (nạp firebase/database.rules.json):
   DBP=9000 python3 tests/rules/rules_tancong_test.py chung      → bản nháp, hồ sơ, danh sách quản trị, thư viện
   DBP=9000 python3 tests/rules/rules_tancong_test.py rooms      → phòng học
   DBP=9000 python3 tests/rules/rules_tancong_test.py arena      → 360° Arena
-Dùng mã phòng, mã phiên riêng (QATC…, 98xxxx) và dọn sạch sau khi chạy, không đụng dữ liệu khác."""
+Dùng một kho riêng (ns=luat-tancong) và tự nạp luật trong kho mã, nên không đụng dữ liệu đang thử của người khác."""
 import json, base64, os, sys, time, urllib.request, urllib.error
 
 B = "http://127.0.0.1:" + os.environ.get("DBP", "9000")
-NS = "demo-l360-default-rtdb"
+NS = "luat-tancong"
 TS = {".sv": "timestamp"}
 CHON = sys.argv[1:] or ["chung", "rooms", "arena"]
 
@@ -38,6 +38,9 @@ def req(m, path, uid, body=None):
     except urllib.error.HTTPError as e: return e.code, e.read().decode()[:160]
 
 
+LUAT = os.environ.get("LUAT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../firebase/database.rules.json")
+urllib.request.urlopen(urllib.request.Request(f"{B}/.settings/rules.json?ns={NS}", data=open(LUAT, "rb").read(), method="PUT", headers={"Authorization": "Bearer owner"})).read()
+urllib.request.urlopen(urllib.request.Request(f"{B}/.json?ns={NS}", method="DELETE", headers={"Authorization": "Bearer owner"})).read()
 tong = hong = 0
 def th(ten, mong, m, path, uid, body=None):
     global tong, hong
@@ -108,21 +111,30 @@ if "rooms" in CHON:
     th("ghi roster của phòng không có thật", False, "PUT", "rooms/QATC1/roster/S01", U, {"uid": U, "name": "An", "group": "g1"})
     th("ghi 3 MB vào phòng không có thật", False, "PUT", "rooms/QATC1/roster/S02", U, {"uid": U, "rac": LON})
     th("khách mở phòng", False, "PUT", "rooms/QATC1/meta", U, {"title": "x", "teacherUid": U})
-    dat("rooms/" + R, {"meta": {"title": "x", "teacherUid": "qa-gv", "status": "open", "classId": "2026-2027/10a2", "classSize": 3},
-                       "roster": {f"S0{i}": {"name": f"Tên {i}"} for i in (1, 2, 3)}, "state": {"step": 1, "stepId": "s1", "phase": "open", "q": 1, "key": "s1_1"}})
+    dat("rooms/" + R, {"meta": {"title": "x", "teacherUid": "qa-gv", "status": "open", "classId": "2026-2027/10a2", "classSize": 3, "maMax": "S03"},
+                       "roster": {f"S0{i}": {"name": f"Tên {i}"} for i in (1, 2, 3)}, "state": {"step": 1, "phase": "open", "q": 1, "k": "s1_1"}})
     dat("priv/" + R, {"pack": {"steps": [{"answer": 2}]}})
     th("học sinh đọc gói có đáp án", False, "GET", "priv/" + R, U)
-    th("học sinh nhận mã S01", True, "PUT", f"rooms/{R}/roster/S01", U, {"uid": U, "name": "Tên 1", "group": "g1", "t": TS})
+    # Vào lớp: ghi dòng của mình và mã của máy trong cùng một lệnh
+    vao = lambda ma, uid, **k: {f"roster/{ma}": dict({"uid": uid, "group": "g1", "t": TS}, **k), f"uids/{uid}": ma}
+    th("học sinh nhận mã S01", True, "PATCH", "rooms/" + R, U, vao("S01", U, name="Tên 1"))
     th("một máy nhận thêm mã S02", False, "PUT", f"rooms/{R}/roster/S02", U, {"uid": U, "name": "Tên 2", "group": "g1", "t": TS})
-    th("tạo mã S99 ngoài danh sách", False, "PUT", f"rooms/{R}/roster/S99", V, {"uid": V, "group": "g1", "t": TS})
-    th("mã học sinh chứa HTML", False, "PUT", f"rooms/{R}/roster/S9%3Cimg%20src%3Dx%3E", V, {"uid": V, "group": "g1", "t": TS})
+    th("một máy đổi sang S02 mà vẫn giữ S01", False, "PATCH", "rooms/" + R, U, vao("S02", U, name="Tên 2"))
+    th("tạo mã S99 ngoài danh sách", False, "PATCH", "rooms/" + R, V, vao("S99", V))
+    th("mã học sinh chứa HTML", False, "PATCH", "rooms/" + R, V, vao("S9<img src=x>", V))
+    th("mã học sinh lạ", False, "PATCH", "rooms/" + R, V, vao("GV1", V))
     th("nhét 500 KB vào dòng của mình", False, "PUT", f"rooms/{R}/roster/S01", U, {"uid": U, "name": "Tên 1", "group": "g1", "anh": "q" * 500000})
-    th("chiếm mã của bạn", False, "PUT", f"rooms/{R}/roster/S01", V, {"uid": V, "name": "Tên 1", "group": "g1", "t": TS})
-    dat(f"rooms/{R}/uids/{U}", "S01")
+    th("tên nhóm chứa HTML", False, "PUT", f"rooms/{R}/roster/S01/group", U, "<b>g1</b>")
+    th("tự đổi tên trong lớp có danh sách", False, "PUT", f"rooms/{R}/roster/S01/name", U, "Tên khác")
+    th("chiếm mã của bạn", False, "PATCH", "rooms/" + R, V, vao("S01", V, name="Tên 1"))
     th("nộp hộ bạn", False, "PUT", f"rooms/{R}/subs/s1_1/S02", U, {"v": 0, "t": TS})
     dat(f"rooms/{R}/pub/answers/s1_0", {"a": 2})
     th("sửa bài câu đã công bố khi câu khác đang mở", False, "PUT", f"rooms/{R}/subs/s1_0/S01", U, {"v": 2, "t": TS})
     th("nộp bài 2 MB", False, "PUT", f"rooms/{R}/subs/s1_1/S01", U, {"v": LON[:2000000], "t": TS})
+    th("nộp bài câu đang mở", True, "PUT", f"rooms/{R}/subs/s1_1/S01", U, {"v": 1, "t": TS})
+    th("bài viết kèm mức tự đánh giá là mã HTML dài", False, "PUT", f"rooms/{R}/subs/s1_1/S01", U, {"v": {"text": "x", "level": "<img src=x onerror=alert(1)>" * 200}, "t": TS})
+    th("bài nộp có trường lạ", False, "PUT", f"rooms/{R}/subs/s1_1/S01", U, {"v": 1, "t": TS, "diem": 10})
+    th("số tiền đấu giá là chữ", False, "PUT", f"rooms/{R}/gsubs/s1_1/g1", U, {"v": {"item": 0, "amount": "<img src=x>"}, "by": "S01", "t": TS})
     th("đổi trạng thái phòng", False, "PATCH", f"rooms/{R}/state", U, {"step": 5})
     th("đọc bài của cả lớp", False, "GET", f"rooms/{R}/subs/s1_0", U)
     th("đọc dấu rời trang của cả lớp", False, "GET", f"rooms/{R}/focus", U)
