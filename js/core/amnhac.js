@@ -8,7 +8,8 @@
      AN.diu(true|false)                     hạ nhỏ và làm mờ tiếng khi giảng
      AN.hieu(ten, {cd, bac, to, dai})       bam chon dung sai cong chuoi len xuong trai dich dem batdau het vao ra nhan quay trong mo
                                             bac: chuoi = số câu đúng liên tiếp; dem = số giây còn lại; trong = 0 trống cái, 1 trống con, 2 cắc. dai: giây, cho quay
-     AN.khuc("vinhdanh"|"demnguoc", {to})   khúc ngắn, nhạc nền tự nhường → {dai, moc, dung()}; demnguoc: 3, 2, 1 ở giây 0, 1, 2 và "Bắt đầu" ở giây 3
+     AN.khuc(ten, {to})                     khúc ngắn, nhạc nền tự nhường → {dai, moc, dung()}
+                                            vinhdanh 14 giây (vỡ oà ở giây 8) · demnguoc: 3, 2, 1 ở giây 0, 1, 2, "Bắt đầu" ở giây 3 · xungtran 8 giây (bùng nổ ở giây 5)
      AN.chuanBi(id, {nhac:true})            chọn chủ đề cho tiếng động và tải trước (thêm nhac:true để tải cả bài)
      AN.tat(true|false, "nhac"|"hieu")      nhớ theo máy; bỏ trống tham số hai là cả hai
      AN.dangTat("nhac"|"hieu") · AN.amLuong(0..1) · AN.dangPhat()

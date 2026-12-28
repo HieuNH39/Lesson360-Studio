@@ -340,7 +340,7 @@ def gay(nots, n, than='tranh', sang=.16, t60=4.2, vt=.11, ngan=.3, luc=1.25, cun
             if rg: q += rg * .28 * np.clip((tt - .12) / .2, 0, 1) * np.sin(TAU * 5.8 * tt) * np.exp(-tt / 1.6)
             y = np.stack([_ks(hz(q + d), m, min(1, v), min(.5, sang * (1.25 - .4 * v) * (262 / float(hz(p))) ** .95), T, vt, int(R.integers(1, 1 << 30)), cung) for d in (-.012, .012)], 1); y = y * .75 + y[:, ::-1] * .25
             if key: nho[key] = y
-        i = int(t * SR); k = min(m, n - i)
+        i = int(t * SR); k = min(m, n - i, len(y))
         if k <= 0: continue
         e = np.ones(k, np.float32); h = int(l * SR)
         if h < k: e[h:] = np.exp(-np.arange(k - h) / SR / ngan)
