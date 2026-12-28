@@ -6,7 +6,7 @@
   const L360 = window.L360, u = L360.u, S = L360.store, A = L360.Arena, HS = L360.HS;
   // AA, STA, PWA, GRA: bài làm, mốc hiện câu, vật phẩm đã dùng, điểm chấm tay của em qua mọi lượt { lượt: { ô: … } }
   const G = (HS.G = { uid: "", ma: "", M: null, ST: {}, P: null, C: {}, LB: null, V: {}, Q: {}, K: {}, AA: {}, STA: {}, PWA: {}, GRA: {}, DN: {}, DONE: 0, tr: 1, WR: null, G0: 0, begun: false, san: false, aw: null, awNhan: 0, claims: {} });
-  let offs = [], offLb = null, presence = null, mocMay = {}, dangGhi = 0, dangNop = false;
+  let offs = [], offLb = null, presence = null, mocMay = {}, dangNop = false;
   const p = (x) => A.p(G.ma, x);
   G.p = p;
   G.cfg = () => (G.M && G.M.cfg) || {};
@@ -109,6 +109,7 @@
       }
       if (S.light && (C.bd != null) !== (o.bd != null)) S.pull(/\/aw\//);
       if (C.goi && C.goi !== o.goi && S.now() - C.goi < 25000) HS.goiTen && HS.goiTen();
+      if (C.nhac && C.nhac !== o.nhac && S.now() - C.nhac < 20000) HS.nhacEm && HS.nhacEm();
       if (C.day && C.day !== o.day) HS.thaDay && HS.thaDay(C.day);
       // Dấu là giờ gửi: vào phòng sau hoặc tải lại trang thì bỏ qua biểu cảm đã cũ
       if (C.e && C.e !== o.e && S.now() - parseInt(C.e, 36) < 9000) HS.nhanEm && HS.nhanEm(C.e);
@@ -181,6 +182,7 @@
       try { const x = JSON.parse(HS.nho(kVa()) || "null"); if (x && x.tr === G.tr && x.w.length) ((G.WR = x.w), (G.G0 = x.g == null ? null : x.g)); } catch (e) {}
     }
     mocMay = Object.fromEntries(Object.keys(G.moc()).map((i) => [i, 1]));
+    moHop();
     if (!presence && !G.het()) presence = S.presence(p(`on/${G.uid}`), { d: 1 });
   };
   G.taiCau = async () => {
@@ -194,7 +196,54 @@
     if (can.length) await Promise.all(can.map(G.khoa));
     return can.length;
   };
-  G.khoa = async (i) => G.K[i] || (G.K[i] = await S.get(p(`key/${i}`)).catch(() => null)) || (delete G.K[i], null);
+  // Đáp án câu i chỉ đọc được sau khi máy chủ đã có câu trả lời của em. Mạng chập chờn thì kiên nhẫn hỏi lại, máy chủ từ chối hẳn thì trả về null
+  G.khoa = async (i) => {
+    const ma = G.ma;
+    for (let lan = 0, tc = 0; G.ma === ma; ) {
+      if (G.K[i]) return G.K[i];
+      try {
+        const k = await S.get(p(`key/${i}`));
+        if (k) return (G.K[i] = k);
+        if (++tc > 2) return null;
+        await HS.nghi(350 * tc);
+      } catch (e) {
+        if (tuChoi(e)) { if (++tc > 3) return null; await HS.nghi(350 * tc); } else await doiMang(Math.min(6000, 700 * 2 ** lan++));
+      }
+    }
+    return null;
+  };
+
+  /* ---------- Hộp gửi bù và bản nháp ----------
+     Câu trả lời được cất vào máy em TRƯỚC khi gửi, máy chủ nhận rồi mới bỏ ra: mất mạng, tải lại trang hay hết pin giữa chừng thì vào lại là gửi tiếp.
+     Bản nháp giữ chữ đang gõ, lựa chọn chưa bấm Trả lời và câu em đang đứng, để tải lại trang vẫn đúng chỗ. */
+  const kBu = () => `l360:ar-bu:${G.ma}:${G.uid}`, kNhap = () => `l360:ar-nhap:${G.ma}:${G.uid}`;
+  const doc = (k) => { try { return JSON.parse(HS.nho(k) || "null"); } catch (e) { return null; } };
+  const dangDay = new Map(); // món đang gửi → lời hứa
+  let bu = [], nhap = { tr: 0, d: {} }, henNhap = 0; // bu: [{ tr, o, v }]
+  const luuBu = () => HS.nho(kBu(), bu.length ? JSON.stringify(bu) : null);
+  const ghiNhap = () => { clearTimeout(henNhap); henNhap = 0; if (G.ma && !L360.xem) HS.nho(kNhap(), JSON.stringify(Object.assign({ at: Date.now() }, nhap))); };
+  const donNhap = () => { if (nhap.tr !== G.tr) nhap = { tr: G.tr, d: {} }; return nhap; };
+  G.nhap = (o) => donNhap().d[o];
+  G.luuNhap = (o, v) => { const n = donNhap(); v == null || v === "" ? delete n.d[o] : (n.d[o] = String(v)); henNhap = henNhap || setTimeout(ghiNhap, 300); };
+  // Câu em đang đứng (i), để mở lại đúng câu đó
+  G.dungO = (i) => { const n = donNhap(); if (i === undefined) return n.i; if (n.i !== i) ((n.i = i), (henNhap = henNhap || setTimeout(ghiNhap, 300))); return i; };
+  ["pagehide", "visibilitychange"].forEach((x) => (x === "pagehide" ? window : document).addEventListener(x, () => henNhap && ghiNhap()));
+  // Đọc lại lúc vào phòng; dọn đồ của những phòng đã cũ hơn hai tuần
+  const moHop = () => {
+    const n = doc(kNhap()), daCo = (x) => !G.M.edit && G.bay()[x.o];
+    nhap = n && n.tr === G.tr && n.d ? { tr: n.tr, d: n.d, i: n.i } : { tr: G.tr, d: {} };
+    bu = (Array.isArray(doc(kBu())) ? doc(kBu()) : []).filter((x) => x && x.tr === G.tr && Number.isInteger(x.o) && typeof x.v === "string" && !daCo(x));
+    luuBu();
+    try { Object.keys(localStorage).filter((k) => /^l360:ar-nhap:/.test(k)).forEach((k) => { const x = doc(k); if (!x || Date.now() - (x.at || 0) > 12096e5) (localStorage.removeItem(k), localStorage.removeItem(k.replace("nhap", "bu"))); }); } catch (e) {}
+  };
+  G.conBu = () => bu.filter((x) => x.tr === G.tr);
+  const timBu = (o) => bu.find((x) => x.tr === G.tr && x.o === Number(o));
+  G.choGui = (o) => (timBu(o) || {}).v; // câu trả lời đã cất mà máy chủ chưa nhận
+  G.canGui = (o) => { const x = timBu(o); return x && !dangDay.has(x) ? x.v : undefined; }; // như trên, và chưa có ai đang gửi (vừa mở lại trang)
+
+  const tuChoi = (e) => /PERMISSION_DENIED|^HTTP_4/i.test((e && e.code) || "") || /permission.denied/i.test(String(e && e.message));
+  // Đợi tối đa ms, có mạng lại thì thôi đợi ngay
+  const doiMang = (ms) => new Promise((ok) => { const f = () => (clearTimeout(h), window.removeEventListener("online", f), ok()), h = setTimeout(f, ms); window.addEventListener("online", f); });
 
   /* ---------- Gửi ---------- */
   G.thay = (o) => {
@@ -203,48 +252,76 @@
     st[o] = S.now();
     mocMay["c" + o] = S.set(p(`st/${G.uid}/${tr}/${o}`), S.TS).then((t) => { if (typeof t === "number") ((st[o] = t), (mocMay[o] = 1)); }).catch(() => {});
   };
-  G.gui = async (o, v) => {
-    const tr = G.tr, b = G.bay(), d = p(`ans/${G.uid}/${tr}/${o}`);
-    dangGhi++;
-    try {
-      const r = await S.set(d, { v: String(v), t: S.TS });
-      b[o] = r && typeof r.t === "number" ? { v: String(v), t: r.t, mc: 1 } : { v: String(v), t: S.now() };
-      return true;
-    } catch (e) {
-      // Mạng chập chờn: có thể máy chủ đã nhận mà máy em chưa thấy phản hồi
-      const a = S.light ? await S.get(d).catch(() => null) : null;
-      if (a && a.v === String(v)) return (b[o] = a), true;
-      console.warn(e);
-      u.toast(G.C.lock ? "Bài đang khoá, em chờ thầy cô mở nhé." : G.het() ? "Đã hết giờ làm bài." : "Chưa gửi được. Em kiểm tra mạng rồi bấm lại.", "bad", 3500);
-      return false;
-    } finally { dangGhi--; }
+  // Trả về true khi máy chủ đã nhận, false khi máy chủ từ chối hẳn. Mất mạng thì không bỏ cuộc: đợi có mạng rồi gửi tiếp
+  G.gui = (o, v) => {
+    const x = { tr: G.tr, o: Number(o), v: String(v) };
+    bu = bu.filter((y) => y.tr !== x.tr || y.o !== x.o).concat(x);
+    luuBu();
+    return day(x);
   };
+  const day = (x) => { if (!dangDay.has(x)) dangDay.set(x, day1(x).finally(() => dangDay.delete(x))); return dangDay.get(x); };
+  async function day1(x) {
+    const ma = G.ma, d = p(`ans/${G.uid}/${x.tr}/${x.o}`), b = (G.AA[x.tr] = G.AA[x.tr] || {}), bo = () => { bu = bu.filter((y) => y !== x); luuBu(); };
+    const nhan = (a) => { b[x.o] = a; bo(); return true; };
+    for (let lan = 0, tc = 0; ; ) {
+      if (G.ma !== ma) return false;
+      if (!bu.includes(x)) return true; // đã có câu trả lời mới hơn của cùng ô (Phòng Thi được sửa)
+      try {
+        const r = await S.set(d, { v: x.v, t: S.TS });
+        return nhan(r && typeof r.t === "number" ? { v: x.v, t: r.t, mc: 1 } : { v: x.v, t: S.now() });
+      } catch (e) {
+        if (!tuChoi(e)) { await doiMang(Math.min(8000, 1200 * 2 ** lan++)); continue; }
+        // Máy chủ từ chối: có thể đã nhận từ lần trước mà máy em chưa thấy trả lời
+        const a = await S.get(d).catch(() => null);
+        if (a && a.v != null && (a.v === x.v || !G.M || !G.M.edit)) return nhan({ v: a.v, t: a.t, mc: 1 });
+        // Thầy cô vừa tạm dừng hoặc khoá bài: giữ lại, mở ra là gửi tiếp
+        const kt = () => G.ma === ma && G.M && !G.het() && (G.M.status === "pause" || G.C.lock);
+        if (++tc < 4 && G.M && !G.het()) { S.pull && S.pull(/\/(meta|ctl\/[^/]+)$/); await HS.nghi(700 * tc); while (kt()) ((tc = 0), await HS.nghi(400)); continue; }
+        console.warn(e);
+        bo();
+        if ((b[x.o] || {}).cho) delete b[x.o];
+        if (G.ma === ma) u.toast(G.C.lock ? "Bài đang khoá, em chờ thầy cô mở nhé." : !G.M || G.het() ? "Đã hết giờ làm bài nên câu này chưa kịp gửi." : "Câu này chưa gửi được. Em thử lại nhé.", "bad", 3500);
+        return false;
+      }
+    }
+  }
+  // Gửi nốt mọi câu còn trong hộp
+  G.guiHet = () => Promise.all(G.conBu().map(day));
   /* Gửi rồi lấy đáp án. Kết nối thường trực xử lí lần lượt nên hỏi đáp án ngay sau lệnh gửi, khỏi chờ một vòng đi về nữa.
-     Trả về null nếu chưa gửi được, { r: null } nếu chưa được biết đúng sai */
+     Trả về null nếu máy chủ từ chối, { r: null } nếu chưa được biết đúng sai */
   G.tra = async (i, o, v, tinhGio) => {
-    const b = G.biet(), som = b && !S.light && !G.K[i] ? S.get(p(`key/${i}`)).catch(() => null) : null;
-    if (!(await G.gui(o, v))) return null;
+    const b = G.biet(), gui = G.gui(o, v), som = b && !S.light && !G.K[i] ? S.get(p(`key/${i}`)).catch(() => null) : null;
+    if (!(await gui)) return null;
     if (!b) return { r: null };
     const k = som && (await som);
     if (k) G.K[i] = k;
     const lay = (d) => S.get(p(d)).catch(() => null), a = G.cua(o);
     // Có tính giờ thì lấy đúng mốc giờ máy chủ, để điểm trên máy em khớp máy giáo viên
     await Promise.all([G.khoa(i), mocMay["c" + o]].concat(!tinhGio ? [] : [a.mc ? 0 : lay(`ans/${G.uid}/${G.tr}/${o}`).then((x) => x && (G.bay()[o] = x)), mocMay[o] ? 0 : lay(`st/${G.uid}/${G.tr}/${o}`).then((t) => t && (G.moc()[o] = t))]));
-    return { r: G.K[i] ? A.ratio(G.Q[i].type, G.K[i].k, v, G.cfg().tf) : null };
+    return { r: G.K[i] ? A.ratio(G.Q[i].type, G.K[i].k, a.v, G.cfg().tf) : null };
   };
+  // Nộp: gửi bù cho hết rồi mới nộp, vì nộp xong là máy chủ không nhận thêm câu nào
   G.nop = async (viSao) => {
     if (G.DONE || dangNop) return;
     dangNop = true;
-    const d = p(`done/${G.uid}/${G.tr}`);
-    try {
-      await S.set(d, S.TS).catch(async (e) => { if (!S.light || !(await S.get(d).catch(() => 0))) throw e; });
-      G.DONE = S.now();
-      G.DN = Object.assign({}, G.DN, { [G.tr]: G.DONE });
-      if (viSao) u.toast(viSao, "", 4500);
-    } catch (e) {
-      u.toast("Chưa nộp được bài. Em kiểm tra mạng rồi thử lại.", "bad", 4000);
+    const ma = G.ma, tr = G.tr, d = p(`done/${G.uid}/${tr}`), bao = setTimeout(() => G.ma === ma && !G.DONE && HS.thongBao("nghi", "Đang nộp bài", "Mạng đang chậm. Em giữ nguyên trang này, bài đã cất trong máy và sẽ tự gửi đi."), 1500);
+    await G.guiHet();
+    for (let lan = 0, tc = 0; G.ma === ma && !G.DONE; ) {
+      try {
+        await S.set(d, S.TS);
+        G.DONE = S.now();
+      } catch (e) {
+        if (!tuChoi(e)) { await doiMang(Math.min(8000, 1200 * 2 ** lan++)); continue; }
+        const co = await S.get(d).catch(() => 0); // máy thầy cô có thể đã thu bài trước
+        if (co) G.DONE = co;
+        else if (G.het() || ++tc > 2) { if (!G.het()) u.toast("Chưa nộp được bài. Em thử lại nhé.", "bad", 4000); break; }
+        else await HS.nghi(700);
+      }
     }
+    clearTimeout(bao);
     dangNop = false;
+    if (G.ma !== ma) return;
+    if (G.DONE) ((G.DN = Object.assign({}, G.DN, { [tr]: G.DONE })), HS.nho(kNhap(), null), viSao && u.toast(viSao, "", 4500));
     HS.ve(true);
   };
   // Mở lượt mới. w: các câu còn sai (vòng sửa), g: điểm mang sang

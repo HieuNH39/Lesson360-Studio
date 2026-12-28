@@ -134,9 +134,9 @@
         u.$("#next", dk).focus({ preventScroll: true });
         c.vua();
       };
-      const c = HS.Cau.dung(r, q, { ord: /^(mcq|multi)$/.test(q.type) && !q.fix ? u.shuffle(q.opts.map((_, j) => j), `${G.uid}luyen${i}.${l}`) : null, v: HS.Cau.dau(q), so: `${HS.ic("lap")} Luyện lại`, gui: () => HS.Cau.du(q, c.v()) && cham(c.v()), doi: (v, luon) => { const b = u.$("#send", dk); if (b) b.disabled = !HS.Cau.du(q, v); luon && cham(v); } });
+      const c = HS.Cau.dung(r, q, { ord: /^(mcq|multi)$/.test(q.type) && !q.fix ? u.shuffle(q.opts.map((_, j) => j), `${G.uid}luyen${i}.${l}`) : null, so: `${HS.ic("lap")} Luyện lại`, gui: () => c.du() && cham(c.v()), doi: (v, luon) => { const b = u.$("#send", dk); if (b) b.disabled = !c.du(); luon && cham(v); } });
       HS.don(() => c.huy());
-      if (!ngay) { dk.innerHTML = HS.nut("send", "Trả lời", "chinh", "", HS.Cau.du(q, c.v()) ? "" : "disabled"); r.classList.add("co-dk"); u.$("#send", dk).onclick = () => cham(c.v()); c.vua(); }
+      if (!ngay) { dk.innerHTML = HS.nut("send", "Trả lời", "chinh", "", c.du() ? "" : "disabled"); r.classList.add("co-dk"); u.$("#send", dk).onclick = () => cham(c.v()); c.vua(); }
       u.$("#thoat", r).onclick = thoat;
       r._so = (j) => c.so(j);
     };
