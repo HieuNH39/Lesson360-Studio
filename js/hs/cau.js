@@ -421,28 +421,36 @@
     };
   }
 
-  /* ---------- Vừa khung: thử từ chữ to xuống, dừng ở cỡ đầu tiên khỏi phải cuộn ---------- */
-  const NGANG = [[44, 28], [40, 27], [36, 26], [32, 25], [29, 23], [26, 21], [23, 19], [21, 18]], DOC = [[30, 20], [27, 20], [25, 19], [23, 18], [21, 17], [19, 17], [18, 16]];
-  const muc = (n, a) => a.findIndex((x) => n <= x) + 1 || a.length + 1;
-  // tu: mức nhỏ nhất đã dùng, để chữ không bật to lên lúc xem phản hồi
-  function vuaKhung(goc, de, tl, q, tu = 0) {
-    const doc = HS.doc(), B = doc ? DOC : NGANG, n = A.plain(q.q).length, t = A.choice(q.type) ? Math.max(0, ...q.opts.map((x) => A.plain(x).length)) : 0;
-    const to = document.documentElement.classList.contains("chu-to") ? 1.16 : 1, d0 = Math.max(muc(n, doc ? [40, 80, 130, 200, 300] : [36, 70, 120, 190, 280, 420]) - 1, muc(t, doc ? [28, 60, 110, 170] : [34, 70, 120, 190]) - 1), nd = u.$(".de-n", de), cuon = HS.manEl() || goc;
-    let i = Math.min(Math.max(d0, tu), B.length - 1);
-    for (; ; i++) {
-      goc.style.setProperty("--cq", Math.max(16, B[i][0] * to) + "px");
-      goc.style.setProperty("--ct", Math.max(16, B[i][1] * to) + "px");
-      if (!(doc ? cuon.scrollHeight > cuon.clientHeight + 2 : (nd && nd.scrollHeight > nd.clientHeight + 2) || tl.scrollHeight > tl.clientHeight + 2) || i >= B.length - 1) break;
+  /* ---------- Cỡ chữ ----------
+     Cỡ đề đi theo độ dài câu (câu ngắn phóng to, câu dài thu lại) nên các câu dài gần nhau luôn cùng cỡ; chỉ thu thêm khi thật sự tràn khung.
+     Màn ngang: đề và phần trả lời là hai cột nên chỉnh riêng từng bên. Màn dọc: một cột nên chỉnh chung. */
+  const NQ = [58, 50, 43, 37, 32, 28, 25, 22], DQ = [40, 35, 30, 26, 23, 21, 19, 18], NT = [30, 28, 26, 25, 23, 21, 19, 18], DT = [22, 21, 20, 19, 18, 17, 17, 16], DAI = [28, 56, 100, 150, 220, 320, 450], DAIT = [24, 44, 72, 110, 160, 230, 320];
+  const muc = (n, a) => (a.findIndex((x) => n <= x) + 1 || a.length + 1) - 1;
+  // tu: mức nhỏ nhất đã dùng [đề, trả lời], để chữ không bật to lên lúc xem phản hồi
+  function vuaKhung(goc, de, tl, q, tu) {
+    const doc = HS.doc(), n = A.plain(q.q).length + (A.plain(q.mat) ? 60 : 0), t = A.choice(q.type) ? Math.max(0, ...q.opts.map((x) => A.plain(x).length)) : q.type === "tf" ? Math.max(...q.opts.map((x) => A.plain(x).length)) * 0.8 : 50, to = document.documentElement.classList.contains("chu-to") ? 1.16 : 1;
+    const nd = u.$(".de-n", de), cuon = HS.manEl() || goc, dat = (k, v) => goc.style.setProperty(k, Math.max(16, v * to) + "px"), h = 7;
+    let i = Math.min(h, Math.max(tu[0], muc(n, DAI))), j = Math.min(h, Math.max(tu[1], muc(t, DAIT)));
+    goc.classList.remove("chat");
+    if (doc && goc.dataset.giu) (dat("--cq", DQ[i]), dat("--ct", DT[j])); // vừa trả lời đúng, sắp sang câu: giữ nguyên cỡ chữ
+    else if (doc) {
+      dat("--cq", DQ[i]); dat("--ct", DT[j]);
+      // chật thì bớt chiều cao ảnh, tư liệu trước; rồi thu đề, sau cùng mới tới phương án
+      if (cuon.scrollHeight > cuon.clientHeight + 2) goc.classList.add("chat");
+      for (;;) { dat("--cq", DQ[i]); dat("--ct", DT[j]); if (cuon.scrollHeight <= cuon.clientHeight + 2 || (i >= h && j >= h)) break; i < h && i <= j + 2 ? i++ : j < h ? j++ : i++; }
+    } else {
+      for (; ; j++) { dat("--ct", NT[j]); if (tl.scrollHeight <= tl.clientHeight + 3 || j >= h) break; }
+      for (; ; i++) { dat("--cq", NQ[i]); if (!nd || nd.scrollHeight <= nd.clientHeight + 2 || i >= h) break; }
     }
     if (nd) nd.classList.toggle("cuon", !doc && nd.scrollHeight > nd.clientHeight + 2);
     const nv = u.$(".nv", goc);
     if (nv) { // chỗ còn lại quá thấp thì cất nhân vật
       goc.classList.remove("khuat");
-      const k = nv.clientHeight < (doc ? 96 : 112);
+      const k = nv.clientHeight < (doc ? 92 : 112);
       goc.classList.toggle("khuat", k);
       goc.style.setProperty("--nvw", (k ? 0 : (u.$(".nv-h", nv) || nv).offsetWidth) + "px");
     }
-    return i;
+    return [i, j];
   }
 
   Cau.dung = (goc, q, o = {}) => {
@@ -454,8 +462,8 @@
     const khoa = (on) => { C.khoaRoi = on; tl.classList.toggle("khoa", on); u.$$("button,input,textarea", tl).forEach((e) => (e.disabled = on || e.classList.contains("bo") || e.classList.contains("dung-roi"))); };
     if (o.xem) khoa(true);
     let hen = 0;
-    let co = 0, giuCo = false;
-    const gon = o.xem === "gon", vua = () => { if (goc.isConnected && !gon) co = vuaKhung(goc, de, tl, q, giuCo ? co : 0); };
+    let co = [0, 0], giuCo = false;
+    const gon = o.xem === "gon", vua = () => { if (goc.isConnected && !gon) co = vuaKhung(goc, de, tl, q, giuCo ? co : [0, 0]); };
     C.vua = () => (cancelAnimationFrame(hen), (hen = requestAnimationFrame(vua)));
     vua();
     const ro = () => C.vua();

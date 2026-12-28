@@ -162,14 +162,14 @@
     };
     requestAnimationFrame(f);
   };
-  // Chữ điểm bay theo đường cong từ phiến vừa chọn về thanh điểm
+  // Chữ điểm bật ra ở mép phiến vừa chọn rồi bay ngay về ô điểm, nửa giây, không đứng lại trên chữ
   HS.bayDiem = (tu, den, chu, xong) => {
     if (!tu || !den || HS.yen()) return void (xong && xong());
-    const x0 = tu.left + tu.width / 2, y0 = tu.top + tu.height / 2, x1 = den.left + den.width / 2, y1 = den.top + den.height / 2;
+    const x0 = tu.right - Math.min(90, tu.width * 0.2), y0 = tu.top + 4, x1 = den.left + den.width / 2, y1 = den.top + den.height / 2, ms = 520;
     const e = u.html(`<span class="bay-d" style="left:${x0}px;top:${y0}px"><b>${chu}</b></span>`), b = e.firstElementChild;
     lopBay.append(e);
-    b.animate([{ transform: "translateY(0) scale(.6)", opacity: 0 }, { transform: "translateY(-14px) scale(1.15)", opacity: 1, offset: 0.24 }, { transform: "translateY(-10px) scale(1)", opacity: 1, offset: 0.46 }, { transform: `translateY(${y1 - y0}px) scale(.5)`, opacity: 1 }], { duration: 860, easing: "cubic-bezier(.4,0,.5,1)", fill: "forwards" });
-    e.animate([{ transform: "translateX(0)" }, { transform: "translateX(0)", offset: 0.46 }, { transform: `translateX(${x1 - x0}px)` }], { duration: 860, easing: "cubic-bezier(.3,0,.8,1)", fill: "forwards" }).onfinish = () => (e.remove(), xong && xong());
+    b.animate([{ transform: "translateY(16px) scale(.6)", opacity: 0 }, { transform: "translateY(0) scale(1.1)", opacity: 1, offset: 0.16 }, { transform: `translateY(${y1 - y0}px) scale(.62)`, opacity: 1 }], { duration: ms, easing: "cubic-bezier(.35,0,.45,1)", fill: "forwards" });
+    e.animate([{ transform: "translateX(0)" }, { transform: "translateX(0)", offset: 0.12 }, { transform: `translateX(${x1 - x0}px)` }], { duration: ms, easing: "cubic-bezier(.5,0,.75,1)", fill: "forwards" }).onfinish = () => (e.remove(), xong && xong());
   };
   /* Bột màu bắn ra: những mẩu bột tròn, dẹt và sợi ngắn theo màu chủ đề. Một canvas dùng chung, chỉ chạy khi có hạt. */
   let cv = null, cx = null, hat = [], rf = 0, tl = 1;

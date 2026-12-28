@@ -31,8 +31,7 @@
     const l = G.gan().filter((x) => S.now() - x.at < 60 * 864e5), con = (x) => x.k === "home" && !x.x && (!x.e || x.e > S.now()), giao = l.filter(con).slice(0, 6), cu = l.filter((x) => !con(x)).slice(0, 6);
     HS.chuDe(CD0[Math.floor(Date.now() / 864e5) % CD0.length]);
     const the = (x) => `<a class="phong" href="arenachoi.html${themQs(x.ma)}"><i style="background-image:url('${L360.Canh ? L360.Canh.anh(x.th, "the") : ""}')"></i><span><b>${u.esc(x.t)}</b><small>${con(x) ? `${x.e ? `Hạn ${u.fmtDateTime(x.e)}` : "Chưa nộp"} · còn ${Math.max(0, x.n - x.d)} câu` : x.x ? "Xem lại kết quả" : `Mã ${x.ma.slice(0, 3)} ${x.ma.slice(3)}`}</small>${con(x) ? `<em><u style="transform:scaleX(${x.n ? x.d / x.n : 0})"></u></em>` : ""}</span></a>`;
-    const r = HS.man("ma code", `<img class="logo" src="assets/img/logo-arena-toi.svg" alt="360° Arena">
-      <div class="ma-g"><h1>Nhập mã phòng</h1>
+    const r = HS.man("ma code", `<div class="ma-g"><img class="logo" src="assets/img/logo-arena-toi.svg" alt="360° Arena"><h1>Nhập mã phòng</h1>
         <form id="f" class="ma-f" autocomplete="off"><label class="ma-o"><input id="ma" inputmode="numeric" autocomplete="off" maxlength="9" value="${u.esc(G.ma)}" aria-label="Mã phòng 6 chữ số" ${loi ? 'aria-invalid="true"' : ""}><span aria-hidden="true">${"<i></i>".repeat(6)}</span></label><p class="loi ac-err" role="alert">${loi}</p><button class="nut chinh ac-btn"><span>Vào phòng</span>${HS.ic("tiep")}</button></form>
         <p class="nho">Mã 6 chữ số nằm trên màn chiếu, hoặc thầy cô gửi cho em.</p></div>
       ${giao.length || cu.length ? `<div class="ma-d">${giao.length ? `<section><h2>Bài em đang làm dở</h2><div>${giao.map(the).join("")}</div></section>` : ""}${cu.length ? `<section><h2>Phòng em đã vào</h2><div>${cu.map(the).join("")}</div></section>` : ""}</div>` : ""}
@@ -141,10 +140,17 @@
     if (hen) { const h = setTimeout(() => HS.ve(true), Math.min(30000, m.start - S.now() + 500)); HS.don(() => clearTimeout(h)); }
   };
   // Bạn bè đứng hai bên và phía sau em. Bạn mới vào nhảy từ trên xuống, tên hiện ít giây rồi ẩn cho đỡ rối; chạm vào bạn để xem lại tên
-  const cho2 = (n, doc) => Array.from({ length: n }, (_, i) => {
-    const h = i % 2 ? 1 : -1, b = Math.floor(i / 2), hg = doc ? 3 : 6, hang = Math.floor(b / hg), c = b % hg;
-    return { x: 50 + h * ((doc ? 21 : 13) + c * (doc ? 11.5 : 6.4) + (hang % 2 ? (doc ? 5 : 3.2) : 0)), y: 2.6 + hang * (doc ? 6.4 : 7.2), s: (doc ? 0.62 : 0.6) - hang * 0.075 };
-  });
+  // Chỗ đứng: [x theo %, độ cao so với chân em (px), cỡ]. Mặt đất của từng cảnh lấy từ Canh.cho nên hàng sau không bao giờ lơ lửng
+  const cho2 = (n, doc) => {
+    const C = L360.Canh, K = HS.canh && HS.canh.khung ? HS.canh.khung() : null, san = u.$("#san"), H = (san && san.clientHeight) || innerHeight, day = parseFloat(getComputedStyle(san).getPropertyValue("--dat")) || 140;
+    let sau = H * 0.16;
+    if (C && C.cho && K) { const ys = C.cho(HS.cd(), 24, doc).map((p) => K.y + p.y * K.s); sau = Math.max(30, Math.min(H * 0.24, H - day - Math.min(...ys))); }
+    const hg = doc ? 3 : 6, hs = Math.ceil(n / 2 / hg);
+    return Array.from({ length: n }, (_, i) => {
+      const h = i % 2 ? 1 : -1, b = Math.floor(i / 2), hang = Math.floor(b / hg), c = b % hg, k = hs > 1 ? hang / (hs - 1) : 0;
+      return { x: 50 + h * ((doc ? 25 : 14.5) + c * (doc ? 9.5 : 6.3) + (hang % 2 ? (doc ? -5 : 3.1) : 0)), y: 14 + (sau - 14) * (0.35 + 0.65 * k), s: (doc ? 0.6 : 0.62) - k * 0.15 };
+    });
+  };
   const veBan = (l, dau) => {
     const san = u.$("#san"), dem = u.$(".cho-dem");
     if (!san || HS.tenMan() !== "cho") return;
@@ -160,7 +166,7 @@
       if (c) { if (c.a !== x.a) ((c.a = x.a), hinh(c.e, x.a)); return; }
       while (dung.has(o)) o++;
       dung.add(o);
-      const v = vt[o], e = u.html(`<button type="button" class="ban-b" data-im="1" style="left:${v.x}%;--y:${v.y};--s:${v.s};z-index:${100 - Math.round(v.y * 5)}" aria-label="${u.esc(x.n || "Bạn")}"><span></span><em>${u.esc(A.short(x.n))}</em></button>`);
+      const v = vt[o], e = u.html(`<button type="button" class="ban-b" data-im="1" style="left:${v.x}%;--y:${v.y.toFixed(0)};--s:${v.s.toFixed(3)};z-index:${100 - Math.round(v.y / 4)}" aria-label="${u.esc(x.n || "Bạn")}"><span></span><em>${u.esc(A.short(x.n))}</em></button>`);
       ban.set(x.u, { e, o, a: x.a });
       hinh(e, x.a);
       san.append(e);

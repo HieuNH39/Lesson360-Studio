@@ -26,10 +26,13 @@
   Dau.thanh = (dong = true) => {
     const t = e(".d-thanh");
     if (!t) return;
-    const D = G.D(), biet = G.biet(), R = G.run(), th = A.thanh(R, D), lam = biet ? th.doan : Object.keys(G.bay()).filter((o) => o < A.L2 && !A.ks((G.Q[o] || {}).type)).map((i) => ({ i: Number(i), w: A.toiDa(G.Q[i] || {}, G.M) / th.max, p: 0, k: "c" }));
-    const co = new Set(lam.map((d) => d.i)), con = (G.dan() ? Array.from({ length: G.M.n }, (_, i) => i) : G.ord()).filter((i) => !co.has(i) && !A.ks((G.Q[i] || {}).type));
-    const cu = u.$$("i[data-i]", t).length, dai = (i) => (G.Q[i] ? A.toiDa(G.Q[i], G.M) / th.max : th.con / Math.max(1, con.length));
-    t.innerHTML = lam.map((d, j) => `<i class="k-${d.k} ${dong && j >= cu ? "moi" : ""}" data-i="${d.i}" style="flex:${d.w.toFixed(5)}"><u style="transform:scaleX(${d.k === "s" || d.k === "c" ? 1 : d.p.toFixed(3)})"></u></i>`).join("") + con.map((i) => `<i style="flex:${dai(i).toFixed(5)}"></i>`).join("");
+    // Đủ số ô như số câu: câu khảo sát, đám mây từ không tính điểm nên lấy bề rộng trung bình và màu trung tính
+    const D = G.D(), biet = G.biet(), R = G.run(), th = A.thanh(R, D), td = {}, bay = G.bay(), ks = (i) => A.ks((G.Q[i] || {}).type);
+    th.doan.forEach((d) => (td[d.i] = d));
+    const rong = u.vals(G.Q).filter((q) => !A.ks(q.type)), tb = rong.length ? rong.reduce((s, q) => s + A.toiDa(q, G.M), 0) / rong.length : 1000, w = (i) => (!G.Q[i] || ks(i) ? tb : A.toiDa(G.Q[i], G.M));
+    const lam = Object.keys(bay).filter((o) => o < A.L2).map(Number).sort((a, b) => bay[a].t - bay[b].t || a - b).map((i) => (ks(i) ? { i, p: 1, k: "n" } : biet && td[i] ? td[i] : { i, p: 1, k: "c" }));
+    const co = new Set(lam.map((d) => d.i)), con = (G.dan() ? Array.from({ length: G.M.n }, (_, i) => i) : G.ord()).filter((i) => !co.has(i)), cu = u.$$("i[data-i]", t).length;
+    t.innerHTML = lam.map((d, j) => `<i class="k-${d.k} ${dong && j >= cu ? "moi" : ""}" data-i="${d.i}" style="flex:${w(d.i)}"><u style="transform:scaleX(${/[dm]/.test(d.k) ? d.p.toFixed(3) : 1})"></u></i>`).join("") + con.map((i) => `<i style="flex:${w(i)}"></i>`).join("");
     t.classList.toggle("day", G.M.n > 32);
     t.setAttribute("aria-label", biet ? `Đúng ${R.ok}, chưa đúng ${R.wrong}, còn ${con.length} câu` : `Đã làm ${lam.length}, còn ${con.length} câu`);
     // Đoạn mới lớn dần từ trái
@@ -202,6 +205,7 @@
     Dau.gio(0, 0);
     goc.classList.remove("cho-cb");
     goc.classList.add("fb", "fb-" + x.ve);
+    if (x.ve === "ok" && x.tu) goc.dataset.giu = 1;
     const moc = u.$(".pa.on", tl) || tl, r0 = (cau.moc() || tl).getBoundingClientRect(), rc = moc.getBoundingClientRect();
     cau.cham({ k: k.k, es: x.lo && G.cfg().exp !== false ? k.es : null, r: x.r, lo: x.lo });
     const lg = x.lg !== undefined ? x.lg : x.lo && G.cfg().exp !== false ? HS.Cau.loiGiai(k.e) : "";
@@ -223,6 +227,7 @@
     // Lời giải: thu bớt phương án không liên quan để nhường chỗ, em vẫn thấy phiến mình chọn và phiến đúng
     const moLg = () => {
       if (!lg || u.$(".lg", tl)) return;
+      delete goc.dataset.giu;
       const el = u.html(lg), pas = u.$$(".pa", tl), giu = pas.filter((b) => b.matches(".ok,.no:not(.bo)"));
       if (pas.length) {
         giu.forEach((b) => (b.style.height = "auto"));
