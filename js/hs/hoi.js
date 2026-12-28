@@ -9,14 +9,19 @@
   const e = (s) => u.$(s, HS.lopDau);
   const VONG = 2 * Math.PI * 17;
   Dau.dung = () => {
-    const khu = G.khu(), biet = G.biet(), k = [khu, G.ma, G.tr, G.uid, G.P.av, biet, G.M.n].join("|");
+    const khu = G.khu(), biet = G.biet(), k = [khu, G.ma, G.tr, G.uid, G.P.av, biet, G.M.n, G.C.tm].join("|");
     if (kieu === k && HS.lopDau.firstElementChild) return;
     kieu = k;
     HS.lopDau.className = `hs-dau d-${khu}`;
-    HS.lopDau.innerHTML = `<span class="d-av">${HS.dau(G.P.av, 44)}</span>${khu === "tinh"
+    const doi = khu === "san" && L360.San && L360.San.DOI && G.C.tm != null ? L360.San.DOI[G.C.tm] : null;
+    HS.lopDau.innerHTML = `<span class="d-av">${HS.dau(G.P.av, 44)}</span>${khu === "thi" ? `<p class="d-ten">${u.esc(G.M.title)}</p><p class="d-lam"><b></b> câu</p>`
+      : khu === "san" ? `<p class="d-ten">${u.esc(A.tenKhu(G.M))}</p>${doi ? `<p class="d-doi" style="--d:${doi.m}">${L360.San.hieu(G.C.tm)}<span>${doi.ten}</span></p>` : ""}`
+      : khu === "tinh"
       ? `<div class="d-cao" role="img"><div class="d-duong"><u></u>${[25, 50, 75].map((x) => `<i class="d-trai" style="left:${x}%" data-t="${x / 100}">${HS.ic("trai2")}</i>`).join("")}<i class="d-dich" data-t="1">${HS.ic("co")}</i><b class="d-toi">${HS.dau(G.P.av, 34)}</b></div></div><p class="d-vung"><b></b><span>đã vững</span></p>`
-      : `<p class="d-cau"><span>Câu</span> <b></b></p><div class="d-thanh" role="img"></div>${biet ? `<p class="d-diem" aria-live="off"><b>0</b></p>` : ""}<p class="d-chuoi" hidden></p><p class="d-hang" hidden></p>`}<p class="d-gio" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="v" cx="20" cy="20" r="17" stroke-dasharray="${VONG.toFixed(1)}"/></svg><b></b></p>${HS.nutLoa()}`;
+      : `<button type="button" class="d-cau" aria-label="Mở danh sách câu"><span>Câu</span> <b></b></button><div class="d-thanh" role="img"></div>${biet ? `<p class="d-diem" aria-live="off"><b>0</b></p>` : ""}<p class="d-chuoi" hidden></p><p class="d-hang" hidden></p>`}<p class="d-gio" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="v" cx="20" cy="20" r="17" stroke-dasharray="${VONG.toFixed(1)}"/></svg><b></b></p>${HS.nutLoa()}`;
     HS.ganLoa(HS.lopDau);
+    if (/thi|san/.test(khu)) return;
+    if (e(".d-cau")) e(".d-cau").onclick = () => HS.Lam.ds();
     diemCu = biet && khu !== "tinh" ? G.tong() : 0;
     if (e(".d-diem b")) e(".d-diem b").textContent = HS.so(diemCu);
     khu === "tinh" ? Dau.cao(false) : Dau.thanh(false);

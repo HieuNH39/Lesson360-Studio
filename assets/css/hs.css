@@ -110,6 +110,8 @@ html[data-nen=sang] .hs-dau::before{background:linear-gradient(var(--phien) 30%,
 .d-toi{position:absolute;top:50%;left:calc(var(--vt)*100%);width:46px;height:46px;margin:-25px 0 0 -23px;border-radius:50%;background:var(--chu);display:grid;place-items:center;z-index:2;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .d-duong.dong u{transition:transform .7s var(--ev)}.d-duong.dong .d-toi{transition:left .7s var(--ev)}
 .d-vung{font-size:16px;font-weight:600;color:var(--chu2);display:flex;align-items:baseline;gap:8px}.d-vung b{font:800 32px/1 var(--td);color:var(--chu)}.d-vung small{font-size:20px;color:var(--chu2)}
+button.d-cau{background:none;border-radius:12px;padding:6px 10px;margin:-6px -10px;min-height:44px;color:var(--chu2)}button.d-cau:active{background:color-mix(in srgb,var(--chu) 12%,transparent)}
+.d-doi{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:99px;background:var(--d);color:#fff;font-weight:700;font-size:17px}.d-doi svg{width:28px;height:28px;fill:#fff;stroke:#fff}
 .d-ten{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis}.d-lam{color:var(--chu2);font-size:16px;font-weight:600}.d-lam b{color:var(--chu);font:800 24px/1 var(--td)}
 
 /* ===== Màn câu hỏi ===== */
