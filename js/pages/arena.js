@@ -354,7 +354,7 @@
   /* ================= NHẬP TỆP ================= */
   function importDlg(into) {
     const m = u.modal(`<h2>Nhập câu hỏi từ tệp</h2><label class="ar-drop" id="dz"><input type="file" id="fi" accept=".docx,.doc,.pdf,.xlsx,.xls,.csv" hidden>${ic("upload")}<b>Chọn hoặc kéo thả tệp</b><span class="small muted">Word (.docx), PDF có lớp chữ, hoặc Excel theo mẫu</span></label><p id="ip" class="small" role="status"></p>
-      <ul class="small muted ar-tips"><li>Tô <b class="ar-red">đỏ</b> đáp án đúng: chữ cái, nội dung, hoặc cả hai đều được.</li><li>Câu Đúng/Sai: ghi chữ ĐÚNG hoặc SAI màu đỏ sau mỗi ý, hoặc tô đỏ các ý đúng.</li><li>Tệp được đọc ngay trên máy của thầy cô.</li></ul>
+      <ul class="small muted ar-tips"><li>Đáp án đúng nhận theo một trong các cách: tô <b class="ar-red">đỏ</b>, <u>gạch chân</u>, dòng “Đáp án: C” dưới câu hỏi, hoặc bảng đáp án cuối đề.</li><li>Câu Đúng/Sai: ghi ĐÚNG hoặc SAI màu đỏ sau mỗi ý, tô đỏ các ý đúng, hoặc ghi “Đáp án: Đ, S, S, Đ”.</li><li>Câu trả lời ngắn: ghi “Đáp án: 12,5” dưới câu hỏi.</li><li>Tệp được đọc ngay trên máy của thầy cô.</li></ul>
       <div class="row"><button class="btn sm" id="tw">${ic("download")} Word mẫu</button><button class="btn sm" id="tx">${ic("download")} Excel mẫu</button></div>`);
     const p = u.$("#ip", m.el), dz = u.$("#dz", m.el);
     const run = async (f) => {
@@ -362,8 +362,9 @@
       p.className = "small";
       p.textContent = "Đang đọc tệp…";
       try {
-        const qs = (await L360.ArenaImport.read(f, (t) => (p.textContent = t))).map(A.norm);
+        const tho = await L360.ArenaImport.read(f, (t) => (p.textContent = t)), nguon = L360.ArenaImport.nguon(tho), qs = tho.map(A.norm);
         m.close();
+        if (nguon) u.toast(`Đã nhận đáp án: ${nguon}. Thầy cô lướt lại một lượt trước khi lưu.`, "ok", 7000);
         for (const q of qs) if (/^data:/.test(q.img) && q.img.length > 90000) q.img = await A.shrink(q.img).catch(() => q.img);
         reviewImport(f.name, qs, into);
       } catch (e) {
