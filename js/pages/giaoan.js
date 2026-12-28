@@ -59,16 +59,16 @@
       return out;
     });
   }
-  const soPpct = () => {
+  const soPpct = (tong) => {
     const n = String(st.ppct || "").match(/\d+/g) || [];
     if (!n.length) return [];
     if (n.length === 2 && /[-–]/.test(st.ppct)) return Array.from({ length: Math.min(20, Math.max(1, n[1] - n[0] + 1)) }, (_, i) => String(Number(n[0]) + i));
-    return n.length < st.soTiet ? Array.from({ length: st.soTiet }, (_, i) => n[i] || String(Number(n[n.length - 1]) + i - n.length + 1)) : n;
+    return n.length < tong ? Array.from({ length: tong }, (_, i) => n[i] || String(Number(n[n.length - 1]) + i - n.length + 1)) : n;
   };
-  const tietTay = () => {
-    const pp = soPpct();
+  const tietTay = (n) => {
+    const pp = soPpct(n || st.soTiet);
     const tu = String(st.tuan || "").match(/\d+/g) || [];
-    return Array.from({ length: Math.max(1, Math.min(20, Number(st.soTiet) || 1)) }, (_, i) => ({ so: pp[i] || "", tuan: tu[i] || tu[0] || "" }));
+    return Array.from({ length: Math.max(1, Math.min(20, Number(n || st.soTiet) || 1)) }, (_, i) => ({ so: pp[i] || "", tuan: tu[i] || tu[0] || "" }));
   };
   function curBai() {
     if (doc && st.baiId.startsWith("pl:")) {
@@ -79,14 +79,20 @@
     }
     if (st.baiId.startsWith("sgk:")) {
       const l = C.lesson(st.baiId.slice(4));
+      // Bài học có nhiều phần, mỗi phần một tiết (Tiếng Anh): chọn phần cần soạn.
+      if (l && l.phan) {
+        const chon = st.tiets.length ? st.tiets : [0];
+        const pp = tietTay(chon.length);
+        return { ten: l.ten, so: l.so, key: l.key, trang: l.trang, book: l.bookTitle, chuong: l.chuong || "", tiet: l.phan.map((ten, i) => Object.assign({ so: "", tuan: "" }, pp[chon.indexOf(i)], { ten })), tay: true, phan: true, kiem: l.kiem, lesson: l };
+      }
       return l ? { ten: l.ten, so: l.so, key: l.key, trang: l.trang, book: l.bookTitle, chuong: l.chuong || "", tiet: tietTay(), tay: true, kiem: l.kiem, lesson: l } : null;
     }
     if (st.baiId === "go") return st.ten.trim() ? { ten: st.ten.trim(), so: "", key: "", chuong: "", tiet: tietTay(), tay: true } : null;
     return null;
   }
   function chosenTiet(b) {
-    const all = b.tiet.map((t, i) => i);
-    const sel = b.tay ? [] : st.tiets.filter((i) => i < b.tiet.length);
+    const all = b.phan ? [0] : b.tiet.map((t, i) => i);
+    const sel = b.tay && !b.phan ? [] : st.tiets.filter((i) => i < b.tiet.length);
     return (sel.length ? sel : all).sort((a, c) => a - c);
   }
   // Bài đầu tiên của chủ đề/chương → có trang giới thiệu chủ đề.
@@ -134,7 +140,7 @@
       tong: f.tong,
       ppct: f.ppct.join(", "),
       tuan: f.tuan.join(", "),
-      chiTiet: b.tay ? [] : f.idx.map((i) => ({ thu: b.tiet.indexOf(b.tiet[i]) + 1, so: b.tiet[i].so, tuan: b.tiet[i].tuan, ten: b.tiet[i].ten, noiDung: b.tiet[i].noiDung })),
+      chiTiet: b.tay && !b.phan ? [] : f.idx.map((i) => ({ thu: b.tiet.indexOf(b.tiet[i]) + 1, so: b.tiet[i].so, tuan: b.tiet[i].tuan, ten: b.tiet[i].ten, noiDung: b.tiet[i].noiDung })),
       nlsPl: [...new Set(f.ts.flatMap((t) => arr(t.nls)))],
       aiPl: [...new Set(f.ts.flatMap((t) => arr(t.ai)))],
       videos: b.lesson ? C.eduVideos(b.lesson) : [],
@@ -206,7 +212,7 @@
     k.lop = String(st.lop || k.lop);
     k.giaoVien = teacher.name || k.giaoVien;
     if (b) {
-      k.tenBai = L360.LoiNhac.tenBai(b).toLocaleUpperCase("vi");
+      k.tenBai = (L360.LoiNhac.tenBai(b) + (b.phan && f.tong === 1 ? ` – ${f.ts[0].ten}` : "")).toLocaleUpperCase("vi");
       const nd = [f.ppct.length ? `Tiết ${f.ppct.join(", ")} theo PPCT` : "", f.tuan.length ? `Tuần ${f.tuan.join(", ")}` : ""].filter(Boolean).join(" – ");
       k.thoiGian = `${k.tiet.length} tiết${nd ? ` (${nd})` : ""}`;
       k.tiet.forEach((t, i) => (t.ten = `TIẾT ${(f.idx[i] != null ? f.idx[i] : i) + 1}${f.ppct[i] ? ` (TIẾT ${f.ppct[i]} THEO PPCT)` : ""}`));
@@ -222,7 +228,7 @@
       tuan: f ? f.tuan : [],
       tenTiet: f ? f.ts.map((t) => boDau(t.ten)) : []
     });
-    if (f && !f.caBai && !b.tay) built.packs.forEach((p, i) => (p.tiet = { so: f.idx[i] + 1, tong: b.tiet.length }));
+    if (f && !f.caBai && (!b.tay || b.phan)) built.packs.forEach((p, i) => (p.tiet = { so: f.idx[i] + 1, tong: b.tiet.length }));
     k = built.k;
     return built;
   }
@@ -379,7 +385,7 @@
     const sgk = !doc && st.mon && st.lop ? C.lessons(st.mon, st.lop).filter((g) => !!g.book.cd === !!st.cd) : [];
     const ds = doc
       ? donVi().map((d) => ({ id: d.id, nhom: d.nhom, t: `${d.ten} (${d.tiet.length} tiết)` }))
-      : sgk.flatMap((g) => g.lessons.map((l) => ({ id: "sgk:" + l.key, nhom: l.chuong || (sgk.length > 1 ? C.bookShort(g.book) : ""), t: L360.LoiNhac.tenBai({ so: l.so, ten: l.ten }) })));
+      : sgk.flatMap((g) => g.lessons.map((l) => ({ id: "sgk:" + l.key, nhom: [/tập (một|hai)/.test(g.book.title) || sgk.filter((x) => x.lessons.length).length < 2 ? "" : C.bookShort(g.book), l.chuong].filter(Boolean).join(": "), t: L360.LoiNhac.tenBai({ so: l.so, ten: l.ten }) })));
     const chonDuoc = st.mon && st.lop;
     if (chonDuoc && !ds.length && st.baiId !== "go") st.baiId = "go";
     const kiem = !doc && sgk.some((g) => g.book.kiem);
@@ -392,17 +398,17 @@
         chonDuoc
           ? `<label class="field ga-cach"${ds.length ? "" : " hidden"}>Bài <span class="hint">${doc ? `theo Phụ lục 1 năm học ${u.esc((doc.nam || "").replace("-", "–"))}` : "theo mục lục SGK"}</span><select id="gBai"><option value="">– Chọn bài –</option>${nhomOpt(ds)}<option value="go" ${goTay ? "selected" : ""}>✎ Gõ tên bài khác…</option></select></label>
           ${goTay ? `<label class="field ga-cach">Tên bài<input id="gTen" value="${u.esc(st.ten)}" placeholder="Gõ đúng tên bài trong SGK" maxlength="200" autocomplete="off"></label>` : ""}
-          ${goTay || (b && b.tay) ? `<div class="grid ga-3 ga-cach"><label class="field">Số tiết<input id="gSo" type="number" min="1" max="20" value="${st.soTiet}"></label><label class="field">Tiết PPCT<input id="gPp" value="${u.esc(st.ppct)}" placeholder="ví dụ 13" maxlength="60"></label><label class="field">Tuần<input id="gTu" value="${u.esc(st.tuan)}" placeholder="ví dụ 10" maxlength="40"></label></div>` : ""}
+          ${goTay || (b && b.tay) ? `<div class="grid ga-3 ga-cach">${b && b.phan ? "" : `<label class="field">Số tiết<input id="gSo" type="number" min="1" max="20" value="${st.soTiet}"></label>`}<label class="field">Tiết PPCT<input id="gPp" value="${u.esc(st.ppct)}" placeholder="ví dụ 13" maxlength="60"></label><label class="field">Tuần<input id="gTu" value="${u.esc(st.tuan)}" placeholder="ví dụ 10" maxlength="40"></label></div>` : ""}
           ${kiem && !goTay ? `<p class="tiny muted" style="margin:-2px 0 6px">Mục lục môn này chưa được tổ đối chiếu với SGK${b && b.kiem ? "; <b>tên bài đang chọn cần kiểm tra lại</b>" : ""}. Tên bài chưa đúng thì chọn “Gõ tên bài khác”.</p>` : ""}`
           : ""
       }
       ${
-        b && !b.tay
+        b && (!b.tay || b.phan)
           ? `<div class="ga-tiet" role="group" aria-label="Tiết cần soạn">${b.tiet
               .map((t, i) => {
-                const ten = b.rieng ? "" : boDau(t.ten);
-                const nd = b.rieng ? "" : ten || String(t.noiDung || "").replace(/^[-–\s]+/, "");
-                return `<label class="${f.idx.includes(i) ? "on" : ""}"><input type="checkbox" data-gt="${i}" ${f.idx.includes(i) ? "checked" : ""}><span><b>Tiết ${i + 1}</b>${t.so ? ` · PPCT ${u.esc(t.so)}` : ""}${t.tuan ? ` · tuần ${u.esc(t.tuan)}` : ""}${nd ? `<small title="${u.esc(nd)}">${u.esc(nd.length > 110 ? nd.slice(0, 108).replace(/\s+\S*$/, "") + "…" : nd)}</small>` : ""}</span></label>`;
+                const ten = b.rieng || b.phan ? "" : boDau(t.ten);
+                const nd = b.rieng || b.phan ? "" : ten || String(t.noiDung || "").replace(/^[-–\s]+/, "");
+                return `<label class="${f.idx.includes(i) ? "on" : ""}"><input type="checkbox" data-gt="${i}" ${f.idx.includes(i) ? "checked" : ""}><span><b>${b.phan ? u.esc(t.ten) : `Tiết ${i + 1}`}</b>${t.so ? ` · PPCT ${u.esc(t.so)}` : ""}${t.tuan ? ` · tuần ${u.esc(t.tuan)}` : ""}${nd ? `<small title="${u.esc(nd)}">${u.esc(nd.length > 110 ? nd.slice(0, 108).replace(/\s+\S*$/, "") + "…" : nd)}</small>` : ""}</span></label>`;
               })
               .join("")}</div>`
           : ""
@@ -476,15 +482,17 @@
     const y = (t) => String(t).split(/(?:^|\s)[-–•]\s+(?=\p{Lu})/u).map((x) => x.trim().replace(/[.;]$/, "")).filter(Boolean);
     const nls = [...new Set(f.ts.flatMap((t) => arr(t.nls)))], ai = [...new Set(f.ts.flatMap((t) => arr(t.ai)))];
     const vids = b.lesson ? C.eduVideos(b.lesson) : [];
-    const url = b.lesson && b.lesson.trang ? C.lessonUrl(b.lesson) : "";
+    const url = b.lesson ? C.lessonUrl(b.lesson) : "";
     const o = (n, t) => `<div><small>${n}</small><b>${t}</b></div>`;
     const kb = L360.KichBan.get(st.kichBan);
     return `<div class="card ga-tt"><p class="small muted" style="margin:0">${u.esc([C.subjectName(st.mon, st.lop), "lớp " + st.lop].join(" ")) + (b.chuong ? " · " + u.esc(b.chuong) : "")}</p>
       <h2>${u.esc(L360.LoiNhac.tenBai(b))}</h2>
-      <div class="ga-tso">${o("Số tiết soạn", `${f.tong}${b.tay || f.caBai ? "" : ` trong ${b.tiet.length}`}`)}${o("Tiết theo PPCT", u.esc(f.ppct.join(", ") || "chưa ghi"))}${f.tuan.length ? o("Tuần", u.esc(f.tuan.join(", "))) : ""}${o("SGK", url ? `<a href="${u.esc(url)}" target="_blank" rel="noopener">trang ${u.esc(b.trang)} ↗</a>` : b.trang ? "trang " + u.esc(b.trang) : "xem mục lục")}</div>
+      <div class="ga-tso">${o("Số tiết soạn", `${f.tong}${(b.tay && !b.phan) || f.caBai ? "" : ` trong ${b.tiet.length}`}`)}${o("Tiết theo PPCT", u.esc(f.ppct.join(", ") || "chưa ghi"))}${f.tuan.length ? o("Tuần", u.esc(f.tuan.join(", "))) : ""}${o("SGK", url ? `<a href="${u.esc(url)}" target="_blank" rel="noopener">${b.trang ? "trang " + u.esc(b.trang) : "mở sách"} ↗</a>` : b.trang ? "trang " + u.esc(b.trang) : "xem mục lục")}</div>
       ${
         chung
           ? `<h3>Yêu cầu cần đạt</h3><ul>${y(chung).map((x) => `<li>${u.esc(x)}</li>`).join("")}</ul>${b.rieng ? `<p class="tiny muted">Phụ lục 1 ghi chung cho cả chủ đề; lời nhắc dặn AI chỉ lấy phần thuộc tiết này.</p>` : ""}`
+          : b.phan
+            ? `<h3>Phần cần soạn</h3><p style="margin:0">${f.ts.map((t) => u.esc(t.ten)).join("; ")}</p>`
           : rieng.length
             ? `<h3>Nội dung từng tiết</h3><ol class="ga-tnd">${f.idx.map((i, j) => `<li><b>Tiết ${i + 1}</b><span>${nd[j] ? u.esc(nd[j]) : `<i class="muted">Phụ lục 1 không ghi riêng</i>`}</span></li>`).join("")}</ol>`
             : `<h3>Yêu cầu cần đạt</h3><p class="muted" style="margin:0">Phụ lục 1 chưa ghi cho bài này. AI sẽ bám Chương trình GDPT 2018; thầy cô nên đính kèm ảnh chụp trang SGK khi gửi lời nhắc.</p>`

@@ -95,6 +95,25 @@
 
   (window.L360_SGK || []).filter((b) => b.subject === "gddp").forEach((b) => (books[b.id] = Object.assign({ cd: false, reader: "", local: true }, b, { reader: "" })));
 
+  /* Mục lục các môn chưa có Phụ lục 1 trên ứng dụng: js/data/mucluc.js, chỉ nạp ở trang soạn bài và thư viện.
+     Sách có "kiem" là mục lục chưa được tổ đối chiếu với sách in; bài có "kiem" là tên cần xem lại kĩ. */
+  function napMucLuc() {
+    Object.entries(window.L360_MUCLUC || {}).forEach(([id, t]) => {
+      const b = books[id];
+      if (!b || (b.items || []).length) return;
+      const phan = (window.L360_PHAN || {})[b.subject];
+      if (phan) b.phan = phan[b.grade <= 9 ? "thcs" : "thpt"];
+      b.kiem = true;
+      b.items = String(t).split("\n").map((d) => d.trim()).filter(Boolean).map((d) => {
+        if (d[0] === "#") return ["C", d.slice(1).trim(), null];
+        const kiem = d[0] === "?";
+        const m = (kiem ? d.slice(1) : d).match(/^(@|Unit )?(\d+[a-z]?)\s+(.+)$/);
+        return m ? ["B", (m[1] === "@" ? "Chủ đề " : m[1] || "") + m[2], m[3], null, null, kiem] : null;
+      }).filter(Boolean);
+    });
+  }
+  napMucLuc();
+
   /* ---------- EduHistory Studio (video Lịch sử 6–9) ---------- */
   const onPages = /(^|\.)hieunh39\.github\.io$/.test(location.hostname);
   const EDU = onPages ? "/EduHistory-Studio/" : "https://hieunh39.github.io/EduHistory-Studio/";
@@ -186,7 +205,9 @@
           trang: it[3],
           edu: it[4] || null,
           chuong,
-          label: so === "Chủ đề" ? `Chủ đề. ${it[2]}` : isCd ? `${so.replace(/^CĐ\s*/, "Chuyên đề ")}. ${it[2]}` : /^\d/.test(so) ? `Bài ${so}. ${it[2]}` : it[2]
+          kiem: !!it[5],
+          phan: b.phan || null,
+          label: /^Unit \d/.test(so) ? `${so}. ${it[2]}` : so === "Chủ đề" ? `Chủ đề. ${it[2]}` : isCd ? `${so.replace(/^CĐ\s*/, "Chuyên đề ")}. ${it[2]}` : /^\d/.test(so) ? `Bài ${so}. ${it[2]}` : it[2]
         });
       }
     });
@@ -219,6 +240,7 @@
   const Curr = {
     levels,
     chiaTiet,
+    napMucLuc,
     subjects,
     future,
     books,
