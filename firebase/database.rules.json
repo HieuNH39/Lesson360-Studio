@@ -762,21 +762,6 @@
                   ".validate": false
                 }
               }
-            },
-            "san": {
-              "gv": {
-                ".read": "auth != null && root.child('l360/arena/s/' + $code + '/p/' + auth.uid).exists()",
-                ".write": "auth != null && root.child('l360/arena/s/' + $code + '/meta/uid').val() === auth.uid"
-              },
-              "hs": {
-                "$uid": {
-                  ".read": "auth != null && auth.uid === $uid",
-                  "$k": {
-                    ".write": "auth != null && auth.uid === $uid && root.child('l360/arena/s/' + $code + '/p/' + auth.uid).exists() && root.child('l360/arena/s/' + $code + '/meta/status').val() === 'run' && root.child('l360/arena/s/' + $code + '/ctl/' + auth.uid + '/kick').val() !== true && root.child('l360/arena/s/' + $code + '/ctl/' + auth.uid + '/lock').val() !== true",
-                    ".validate": "$k.matches(/^[0-9A-Za-z_-]{1,24}$/) && (newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 160))"
-                  }
-                }
-              }
             }
           }
         },
