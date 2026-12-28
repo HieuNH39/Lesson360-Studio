@@ -9,14 +9,19 @@
   const e = (s) => u.$(s, HS.lopDau);
   const VONG = 2 * Math.PI * 17;
   Dau.dung = () => {
-    const khu = G.khu(), biet = G.biet(), k = [khu, G.ma, G.tr, G.uid, G.P.av, biet, G.M.n].join("|");
+    const khu = G.khu(), biet = G.biet(), k = [khu, G.ma, G.tr, G.uid, G.P.av, biet, G.M.n, G.C.tm].join("|");
     if (kieu === k && HS.lopDau.firstElementChild) return;
     kieu = k;
     HS.lopDau.className = `hs-dau d-${khu}`;
-    HS.lopDau.innerHTML = `<span class="d-av">${HS.dau(G.P.av, 44)}</span>${khu === "tinh"
+    const doi = khu === "san" && L360.San && L360.San.DOI && G.C.tm != null ? L360.San.DOI[G.C.tm] : null;
+    HS.lopDau.innerHTML = `<span class="d-av">${HS.dau(G.P.av, 44)}</span>${khu === "thi" ? `<p class="d-ten">${u.esc(G.M.title)}</p><p class="d-lam"><b></b> câu</p>`
+      : khu === "san" ? `<p class="d-ten">${u.esc(A.tenKhu(G.M))}</p>${doi ? `<p class="d-doi" style="--d:${doi.m}">${L360.San.hieu(G.C.tm)}<span>${doi.ten}</span></p>` : ""}`
+      : khu === "tinh"
       ? `<div class="d-cao" role="img"><div class="d-duong"><u></u>${[25, 50, 75].map((x) => `<i class="d-trai" style="left:${x}%" data-t="${x / 100}">${HS.ic("trai2")}</i>`).join("")}<i class="d-dich" data-t="1">${HS.ic("co")}</i><b class="d-toi">${HS.dau(G.P.av, 34)}</b></div></div><p class="d-vung"><b></b><span>đã vững</span></p>`
-      : `<p class="d-cau"><span>Câu</span> <b></b></p><div class="d-thanh" role="img"></div>${biet ? `<p class="d-diem" aria-live="off"><b>0</b></p>` : ""}<p class="d-chuoi" hidden></p><p class="d-hang" hidden></p>`}<p class="d-gio" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="v" cx="20" cy="20" r="17" stroke-dasharray="${VONG.toFixed(1)}"/></svg><b></b></p>${HS.nutLoa()}`;
+      : `<button type="button" class="d-cau" aria-label="Mở danh sách câu"><span>Câu</span> <b></b></button><div class="d-thanh" role="img"></div>${biet ? `<p class="d-diem" aria-live="off"><b>0</b></p>` : ""}<p class="d-chuoi" hidden></p><p class="d-hang" hidden></p>`}<p class="d-gio" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="v" cx="20" cy="20" r="17" stroke-dasharray="${VONG.toFixed(1)}"/></svg><b></b></p>${HS.nutLoa()}`;
     HS.ganLoa(HS.lopDau);
+    if (/thi|san/.test(khu)) return;
+    if (e(".d-cau")) e(".d-cau").onclick = () => HS.Lam.ds();
     diemCu = biet && khu !== "tinh" ? G.tong() : 0;
     if (e(".d-diem b")) e(".d-diem b").textContent = HS.so(diemCu);
     khu === "tinh" ? Dau.cao(false) : Dau.thanh(false);
@@ -26,10 +31,13 @@
   Dau.thanh = (dong = true) => {
     const t = e(".d-thanh");
     if (!t) return;
-    const D = G.D(), biet = G.biet(), R = G.run(), th = A.thanh(R, D), lam = biet ? th.doan : Object.keys(G.bay()).filter((o) => o < A.L2 && !A.ks((G.Q[o] || {}).type)).map((i) => ({ i: Number(i), w: A.toiDa(G.Q[i] || {}, G.M) / th.max, p: 0, k: "c" }));
-    const co = new Set(lam.map((d) => d.i)), con = (G.dan() ? Array.from({ length: G.M.n }, (_, i) => i) : G.ord()).filter((i) => !co.has(i) && !A.ks((G.Q[i] || {}).type));
-    const cu = u.$$("i[data-i]", t).length, dai = (i) => (G.Q[i] ? A.toiDa(G.Q[i], G.M) / th.max : th.con / Math.max(1, con.length));
-    t.innerHTML = lam.map((d, j) => `<i class="k-${d.k} ${dong && j >= cu ? "moi" : ""}" data-i="${d.i}" style="flex:${d.w.toFixed(5)}"><u style="transform:scaleX(${d.k === "s" || d.k === "c" ? 1 : d.p.toFixed(3)})"></u></i>`).join("") + con.map((i) => `<i style="flex:${dai(i).toFixed(5)}"></i>`).join("");
+    // Đủ số ô như số câu: câu khảo sát, đám mây từ không tính điểm nên lấy bề rộng trung bình và màu trung tính
+    const D = G.D(), biet = G.biet(), R = G.run(), th = A.thanh(R, D), td = {}, bay = G.bay(), ks = (i) => A.ks((G.Q[i] || {}).type);
+    th.doan.forEach((d) => (td[d.i] = d));
+    const rong = u.vals(G.Q).filter((q) => !A.ks(q.type)), tb = rong.length ? rong.reduce((s, q) => s + A.toiDa(q, G.M), 0) / rong.length : 1000, w = (i) => (!G.Q[i] || ks(i) ? tb : A.toiDa(G.Q[i], G.M));
+    const lam = Object.keys(bay).filter((o) => o < A.L2).map(Number).sort((a, b) => bay[a].t - bay[b].t || a - b).map((i) => (ks(i) ? { i, p: 1, k: "n" } : biet && td[i] ? td[i] : { i, p: 1, k: "c" }));
+    const co = new Set(lam.map((d) => d.i)), con = (G.dan() ? Array.from({ length: G.M.n }, (_, i) => i) : G.ord()).filter((i) => !co.has(i)), cu = u.$$("i[data-i]", t).length;
+    t.innerHTML = lam.map((d, j) => `<i class="k-${d.k} ${dong && j >= cu ? "moi" : ""}" data-i="${d.i}" style="flex:${w(d.i)}"><u style="transform:scaleX(${/[dm]/.test(d.k) ? d.p.toFixed(3) : 1})"></u></i>`).join("") + con.map((i) => `<i style="flex:${w(i)}"></i>`).join("");
     t.classList.toggle("day", G.M.n > 32);
     t.setAttribute("aria-label", biet ? `Đúng ${R.ok}, chưa đúng ${R.wrong}, còn ${con.length} câu` : `Đã làm ${lam.length}, còn ${con.length} câu`);
     // Đoạn mới lớn dần từ trái
@@ -97,10 +105,10 @@
     clearInterval(clk);
     clearTimeout(tuTiep);
     const q = G.Q[o.i], ngay = HS.Cau.ngay(q);
-    const goc = HS.man(`hoi play ${o.cls || ""}`, `<article class="de ac-qbox"></article><div class="tl ac-tl"></div><div class="nv"><div class="nv-h"></div><div class="nv-b" role="status"></div></div><div class="dk ac-dock"></div>`, { che: "dam", dau: true });
+    const goc = HS.man(`hoi play ${o.cls || ""}`, `<article class="de ac-qbox"></article><div class="tl ac-tl"></div><div class="nv"><div class="nv-h"></div></div><div class="nv-b" role="status"></div><div class="dk ac-dock"></div>`, { che: "dam", dau: true });
     const tl = u.$(".tl", goc), nvb = u.$(".nv-b", goc), dk = u.$(".dk", goc);
     H = { goc, khoaMan: o.khoaMan, i: o.i, q, o, buoc: "hoi", tl };
-    H.nv = HS.doc() ? { doi() {} } : HS.song(u.$(".nv-h", goc), G.P.av, o.lai != null ? "nghi" : "thuong");
+    H.nv = HS.song(u.$(".nv-h", goc), G.P.av, o.lai != null ? "nghi" : "thuong");
     const cau = (H.cau = HS.Cau.dung(goc, q, { ord: o.ord, v: o.v, so: o.so, phu: o.phu, gui: () => u.$("#send", dk) && !u.$("#send", dk).disabled && gui(cau.v()), doi: (v, luon) => { const s = u.$("#send", dk); if (s) s.disabled = !HS.Cau.du(q, v); if (luon) gui(v); } }));
     HS.don(() => cau.huy());
     if (o.bo && o.bo.length) cau.bo(o.bo);
@@ -113,7 +121,7 @@
       goc.classList.toggle("co-dk", !!dk.innerHTML);
       cau.vua();
     };
-    H.loi = (html) => { nvb.innerHTML = html || ""; goc.classList.toggle("co-loi", !!html); if (html) HS.dong(nvb, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], 200); };
+    H.loi = (html) => { nvb.innerHTML = html || ""; goc.classList.toggle("co-loi", !!html); cau.vua(); if (html) HS.dong(nvb, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], 200); };
     veDk();
     if (o.vp) veVp();
     if (!ngay && !("ontouchstart" in window)) cau.tro();
@@ -162,10 +170,10 @@
     /* ----- Vật phẩm ----- */
     function veVp() {
       const co = G.vpKho(), dang = G.vp()[o.i], P = A.pwSet(G.M), ks = [...new Set(co)];
-      const ten = { x2: "x2", bang: "bang", khien: "khien", lua: "cong300" };
-      if (dang) return H.loi(`<p class="vp-d">${HS.ic(ten[dang])}<span>Đang dùng <b>${P[dang][0]}</b></span></p>`);
-      if (!ks.length) return H.loi(HS.doc() ? "" : `<p class="vp-c">Đúng thêm <b>${G.vpThieu()}</b> câu, em có một vật phẩm</p>`);
-      H.loi(`<div class="vp" role="group" aria-label="Vật phẩm">${ks.map((k) => { const n = co.filter((x) => x === k).length, d = G.vpDung(k, o.i); return `<button type="button" class="vp-n" data-pw="${k}" ${d ? "" : "disabled"} title="${u.esc(d ? P[k][1] : "Câu này chưa dùng được")}">${HS.ic(ten[k])}<span><b>${P[k][0]}</b><small>${P[k][1]}</small></span>${n > 1 ? `<em>${n}</em>` : ""}</button>`; }).join("")}</div>`);
+      const ten = { x2: ["x2", "Nhân đôi"], bang: ["bang", "50:50"], khien: ["khien", "Chọn lại"], lua: ["cong300", "+300 điểm"] };
+      if (dang) return H.loi(`<p class="vp-d">${HS.ic(ten[dang][0])}<span>Đang dùng <b>${P[dang][0]}</b></span></p>`);
+      if (!ks.length) return H.loi(HS.doc() ? "" : `<p class="vp-c">Đúng <b>${G.vpThieu()} câu</b> nữa có vật phẩm</p>`);
+      H.loi(`<div class="vp" role="group" aria-label="Vật phẩm">${ks.map((k) => { const n = co.filter((x) => x === k).length, d = G.vpDung(k, o.i); return `<button type="button" class="vp-n" data-pw="${k}" ${d ? "" : "disabled"} title="${u.esc(`${P[k][0]}. ${d ? P[k][1] : "Câu này chưa dùng được"}`)}">${HS.ic(ten[k][0])}<span>${ten[k][1]}</span>${n > 1 ? `<em>${n}</em>` : ""}</button>`; }).join("")}</div>`);
       u.$$("[data-pw]", nvb).forEach((b) => (b.onclick = async () => {
         if (H.buoc !== "hoi") return;
         u.$$("[data-pw]", nvb).forEach((x) => (x.disabled = true));
@@ -189,7 +197,7 @@
     u.$(".dk", H.goc).innerHTML = "";
     H.goc.classList.remove("co-dk");
     H.nv.doi("nghi");
-    H.loi(`${HS.doc() ? HS.dau(G.P.av, 52, "nghi") : ""}<div class="loi-n"><b>Đã gửi</b><span>${chu}</span></div>`);
+    H.loi(`${HS.doc() ? HS.dau(G.P.av, 56, "nghi") : ""}<div class="loi-n"><b>Đã gửi</b><span>${chu}</span></div>`);
   };
 
   /* Phản hồi. x: { r (0…1 | null), lo (được lộ đáp án), dau: tiêu đề, phu, diem (điểm câu này), ve: 'ok' | 'mid' | 'no' | 'cho', lon (ăn mừng lớn), qua: vật phẩm mới,
@@ -202,6 +210,7 @@
     Dau.gio(0, 0);
     goc.classList.remove("cho-cb");
     goc.classList.add("fb", "fb-" + x.ve);
+    if (x.ve === "ok" && x.tu) goc.dataset.giu = 1;
     const moc = u.$(".pa.on", tl) || tl, r0 = (cau.moc() || tl).getBoundingClientRect(), rc = moc.getBoundingClientRect();
     cau.cham({ k: k.k, es: x.lo && G.cfg().exp !== false ? k.es : null, r: x.r, lo: x.lo });
     const lg = x.lg !== undefined ? x.lg : x.lo && G.cfg().exp !== false ? HS.Cau.loiGiai(k.e) : "";
@@ -223,9 +232,10 @@
     // Lời giải: thu bớt phương án không liên quan để nhường chỗ, em vẫn thấy phiến mình chọn và phiến đúng
     const moLg = () => {
       if (!lg || u.$(".lg", tl)) return;
+      delete goc.dataset.giu;
       const el = u.html(lg), pas = u.$$(".pa", tl), giu = pas.filter((b) => b.matches(".ok,.no:not(.bo)"));
       if (pas.length) {
-        giu.forEach((b) => (b.style.height = Math.min(b.offsetHeight, 132) + "px"));
+        giu.forEach((b) => (b.style.height = "auto"));
         HS.truot(giu, () => { tl.classList.add("gon"); pas.forEach((b) => giu.includes(b) || (b.hidden = true)); tl.append(el); cau.vua(); }, 280);
       } else (tl.classList.add("gon"), tl.append(el), cau.vua());
       HS.dong(el, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], 280);

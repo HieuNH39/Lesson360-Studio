@@ -55,7 +55,7 @@
     if (dang && r === 1 && /^(x2|lua)$/.test(dang)) x.phu = [A.pwSet(G.M)[dang][0], x.phu].filter(Boolean).join(" · ");
     const kqH = Hoi.phanHoi(Object.assign(x, { r, diem: d, lon: r === 1 && n > 0 && n % 5 === 0, qua: moi ? A.pwSet(G.M)[moi][0] : "", tu: x.ve === "ok" ? 1250 + (moi ? 700 : 0) : x.ve === "cho" ? 1100 : 0, nut: con ? "Câu tiếp" : "Xem kết quả", tiep }));
     const cap = () => { Dau.thanh(); Dau.diem(R); };
-    if (d && kqH) setTimeout(() => HS.bayDiem(kqH.r0, dich(), `+${HS.so(d)}`, () => { cap(); HS.am("cong"); }), 90);
+    if (d && kqH) setTimeout(() => HS.bayDiem(kqH.r0, dich(), `+${HS.so(d)}`, () => { cap(); HS.am("cong"); }), 60);
     else cap();
     // Hạng: hỏi thưa, lúc này em đang xem đáp án nên khỏi phải chờ
     if (G.cfg().lb !== false && G.M.kind === "live") G.layLb(20000).then(() => { const v2 = Dau.hang(); if (v2 > 0 && Hoi.khoa() === `nhip${G.tr}.${i}`) HS.bao("hang", `${HS.ic("sao")}<span>${v2 > 1 ? `Em vừa vượt <b>${v2} bạn</b>` : "Em vừa vượt <b>một bạn</b>"}</span>`, { ms: 2200, cls: "tot" }); });
