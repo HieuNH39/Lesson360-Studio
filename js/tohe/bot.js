@@ -84,6 +84,8 @@
   const goc = (a, b, w = 15) => xoan([[0, 3, w], [0, -5, w - 1.5], [1, -14, w - 4]], 3, a, b);
   // Gốc chỏm nằm khuất sau đỉnh đầu, dải bột vắt trùm lên chân chỏm. B.CHOM_TRUOC: chỏm rủ trước mặt
   B.CHOM_TRUOC = { 12: 1 };
+  // Chỏm chân rộng chỉ lắc ít để không hở gốc
+  B.CHOM_LAC = { 23: 0.22, 13: 0.2, 11: 0, 18: 0.45, 3: 0.6, 4: 0.7, 5: 0.6, 0: 0.75, 16: 0.7, 17: 0.8, 19: 0.6 };
   B.CHOM = [
     // 0 Búp sen
     (a, b) => G(canh(-2, 6, -32, -36, 12, toi(b, 0.16)) + canh(2, 6, 34, -36, 12, toi(b, 0.16)) + canh(0, 6, 2, -74, 21, a, { gan: toi(a, 0.4) }) + canh(-6, 7, -16, -56, 16, b, { gan: toi(b, 0.35) }) + canh(6, 7, 21, -55, 16, b, { gan: toi(b, 0.35) }) + canh(0, 9, 3, -33, 15, sang(b, 0.18)), "rotate(7)"),
