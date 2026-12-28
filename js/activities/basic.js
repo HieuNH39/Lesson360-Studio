@@ -8,12 +8,19 @@
    - publicPayload(step, state)  -> nội dung phát cho học sinh (không có đáp án)
    - answerPayload(step, state)  -> đáp án, công bố khi giáo viên bấm "Công bố"
    - isCorrect(step, key, value), points(step, key, value), describe(step, key, value)
-   - student.input/result/render/update, screen(el, ctx), host(el, ctx), controls(ctx) */
+   - student.input/result/render/update, screen(el, ctx), host(el, ctx), controls(ctx)
+   - Trong student.input: ctx.nhap là bài đang làm dở đã lưu; ctx.giu(() => giá trị | null) để máy tự lưu nháp và tự nộp khi hết giờ.
+   - manDau(ctx) (không bắt buộc): {tieuDe, bieu} cho dòng đầu màn chiếu; mo(s): các ý ở màn mở đầu hoạt động. */
 (function () {
   const L360 = window.L360;
   const u = L360.u;
   const ui = L360.ui;
   const B = L360.blocks;
+  const Man = L360.Man;
+  const HS = L360.HS;
+  const Nac = L360.Nac;
+  const Viec = L360.Viec;
+  const khongDiem = (ctx) => !!(ctx && (ctx.khongDiem || (ctx.step && ctx.step.khongDiem)));
 
   const countBy = (subs, n, pick) => {
     const arr = Array(n).fill(0);
@@ -39,6 +46,7 @@
     icon: "▤",
     desc: "Nội dung chính chiếu cho cả lớp: nhiều trang, mỗi trang ghép các khối ảnh, dòng thời gian, sơ đồ tư duy, bảng so sánh, tư liệu, kết luận, ghi vào vở. Học sinh xem cùng trên máy và tự có vở ghi.",
     noSubmit: true,
+    coViec: true, // mỗi trang có thể có một việc nhỏ của học sinh (js/core/viec.js)
     releaseOnEnter: true,
     fields: [{ key: "pages", label: "Các trang bài giảng", kind: "pages" }],
     template: () => ({
@@ -81,39 +89,175 @@
       if (pg.length > 6) warn("Nhiều hơn 6 trang trong một bước – cân nhắc tách bước.");
     },
     count: (s) => pagesOf(s).length,
-    publicPayload: (s) => ({ title: s.title, pages: pagesOf(s) }),
+    subKey: (s, st) => `${s.id}__p${Math.max(0, Math.min(pagesOf(s).length - 1, Number(st.page) || 0))}`,
+    // Trang có việc nhỏ: thống kê mức tham gia, không tính điểm
+    keys: (s) => pagesOf(s).map((p, i) => ({ v: Viec.cua(s, i), key: `${s.id}__p${i}`, label: `${s.title} – ${p.title ? u.esc(p.title).slice(0, 60) : `trang ${i + 1}`}`, i })).filter((x) => x.v).map((x) => ({ key: x.key, label: x.label })),
+    // Mở trang: trang có việc thì nhận bài ngay (không cần bấm mở), có "giay" thì đếm giờ
+    moSan(s, st) {
+      const v = Viec.cua(s, st.page || 0);
+      return v ? { phase: "open", openedAt: L360.store.TS, dur: v.giay || 0 } : null;
+    },
+    publicPayload(s, st) {
+      const i = Math.max(0, Math.min(pagesOf(s).length - 1, Number(st.page) || 0));
+      const pg = pagesOf(s)[i];
+      const v = Viec.cua(s, i);
+      const key = `${s.id}__p${i}`;
+      const trang = Nac.cat(pg, st.hien || 0, { khung: v && v.kieu === "doan" ? v.khoi : null });
+      ["loi", "loiGiang", "canKiemTra", "viec", "nv", "ghiChu"].forEach((k) => delete trang[k]);
+      if (!L360.Pack.toi) (trang.blocks || []).forEach((b) => delete b.dap);
+      return { trang, i, n: pagesOf(s).length, viec: Viec.congKhai(v, key), dau: Nac.laDau(pg) };
+    },
+    answerPayload(s, st) {
+      const i = Math.max(0, Math.min(pagesOf(s).length - 1, Number(st.page) || 0));
+      return Viec.dapAn(Viec.cua(s, i), `${s.id}__p${i}`);
+    },
+    describe: (s, key, v) => Viec.moTa(Viec.cua(s, Number(String(key).split("__p")[1])), v),
+    manDau: (ctx) => {
+      const pg = (ctx.full ? pagesOf(ctx.full)[ctx.state.page || 0] : ctx.item && ctx.item.trang) || {};
+      return { tieuDe: Nac.laDau(pg) ? "" : pg.title || ctx.step.title };
+    },
     student: {
       render(el, ctx) {
-        const pages = (ctx.item && ctx.item.pages) || [];
-        const i = Math.min(pages.length - 1, Math.max(0, ctx.state.page || 0));
-        const pg = pages[i] || {};
-        el.innerHTML = `<div class="card lesson-card">${pages.length > 1 ? `<div class="row" style="margin-bottom:10px"><span class="pill accent">Trang ${i + 1}/${pages.length}</span>${B.hasNote(pg) ? `<span class="ghi-badge">${L360.icon("ghiBai")} Có nội dung ghi vở</span>` : ""}</div>` : ""}${B.page(pg, { mode: "student" })}</div>`;
+        const it = ctx.item || {};
+        const pg = it.trang || (it.pages && it.pages[ctx.state.page || 0]) || {}; // it.pages: phòng mở bằng bản cũ
+        const v = it.viec;
+        if (el.dataset.trang !== ctx.key) {
+          el.dataset.trang = ctx.key;
+          el.innerHTML = `<div class="ht"></div><div class="hv"></div><div class="hn"></div>`;
+          el._t = el._v = null;
+        }
+        const t = u.$(".ht", el), vw = u.$(".hv", el), n = u.$(".hn", el);
+        const boHoi = v && v.kieu === "tu" ? v.hoi : "";
+        const h = `${pg.title && !it.dau ? `<h2 class="ht-t">${u.rich(pg.title)}</h2>` : ""}${Nac.trang(pg, { mode: "student" })}`;
+        if (el._t !== h) {
+          const tmp = document.createElement("div");
+          tmp.innerHTML = h;
+          Nac.ganHS(tmp, pg, { khung: v && v.kieu === "doan" ? v.khoi : null });
+          L360.bocAnh(tmp);
+          // Câu hỏi của trang đã nằm trong khung việc: không nhắc lại lần hai
+          if (boHoi) u.$$(".tr-k-question", tmp).forEach((q) => u.fold(q.textContent).includes(u.fold(boHoi).slice(0, 60)) && q.classList.add("nac-an"));
+          if (t.firstChild) u.morph(t, tmp);
+          else t.replaceChildren(...tmp.childNodes);
+          el._t = h;
+          L360.tiLeAnh(t);
+        }
+        const kv = JSON.stringify([v, ctx.state.phase, ctx.answer, !!ctx.sub]);
+        // Đang gõ hoặc vừa chạm thì giữ nguyên khung việc, không vẽ lại
+        if (el._v !== kv && !(el._v && ctx.imLang && JSON.stringify([v, ctx.state.phase, ctx.answer]) === el._v2)) {
+          Viec.hs(vw, ctx, t);
+          el._v = kv;
+          el._v2 = JSON.stringify([v, ctx.state.phase, ctx.answer]);
+        }
+        const tin = it.dau ? "" : Viec.htmlTin(ctx.tin || 0);
+        if (n._h !== tin) {
+          n.innerHTML = n._h = tin;
+          u.$$("[data-tin]", n).forEach((b) => (b.onclick = () => ctx.guiTin(Number(b.dataset.tin))));
+        }
       }
     },
     screen(el, ctx) {
-      const pages = (ctx.item && ctx.item.pages) || [];
-      const i = Math.min(pages.length - 1, Math.max(0, ctx.state.page || 0));
-      el.innerHTML = B.page(pages[i] || {}, { mode: "screen" });
+      const st = ctx.state;
+      const it = ctx.item || {};
+      const i = st.page || 0;
+      const pg = ctx.full ? pagesOf(ctx.full)[i] || {} : it.trang || (it.pages && it.pages[i]) || {};
+      const v = ctx.full ? Viec.cua(ctx.full, i) : it.viec;
+      const key = ctx.key;
+      const n = Object.keys(ctx.subs || {}).length;
+      if (Nac.laDau(pg)) return void (el.innerHTML = `<div class="sl sl-dau">${Nac.trang(pg, { mode: "screen" })}</div>`);
+      // Kết quả việc nhỏ chiếm cả màn: một từ, điền vở, chọn có lời giải
+      if (st.kq && v && (v.kieu === "tu" || v.kieu === "dien")) {
+        const l = v.kieu === "tu" ? Viec.gopTu(ctx.subs, 26) : Viec.gopTu(Object.fromEntries(Object.entries(ctx.subs || {}).map(([c, x]) => [c, { v: (Array.isArray(x.v) ? x.v : []).filter(Boolean).join("; ") }])), 12);
+        el.innerHTML = `<div class="sl sl-kq">${Man.cau(u.rich(v.hoi), "nho")}${Man.tu(l)}${v.giai ? Man.giai("Gợi ý.", u.rich(v.giai)) : ""}</div>`;
+        return;
+      }
+      const w = document.createElement("div");
+      w.innerHTML = Nac.trang(pg, { mode: "screen" });
+      const khung = v && v.kieu === "doan" ? v.khoi : null;
+      if (ctx.full) Nac.gan(w, pg, st.hien || 0, { khung });
+      else Nac.ganHS(w, pg, { khung });
+      L360.bocAnh(w);
+      if (v && v.kieu === "tu") u.$$(".tr-k-question", w).forEach((q) => u.fold(q.textContent).includes(u.fold(v.hoi).slice(0, 60)) && q.remove());
+      const kieu = (w.firstElementChild && w.firstElementChild.dataset.kieu) || "c";
+      // Hình và chữ cùng có: khung việc nằm ngang ở chân trang; chỉ hình hoặc chỉ chữ: khung việc bên phải
+      const cho = v ? (kieu === "hc" || pg.layout === "stack" ? "duoi" : "phai") : "khong";
+      // Điểm chạm của cả lớp trên hình
+      if (v && v.kieu === "cham" && (st.kq || ctx.mode === "live" || st.phase !== "open")) {
+        const a = u.$(`[data-b="${v.khoi}"] .anh-w`, w);
+        if (a) {
+          const vg = v.vung || (ctx.answer && ctx.answer.vung);
+          if (vg && st.phase === "revealed") a.insertAdjacentHTML("beforeend", `<i class="cham-v" style="left:${vg[0]}%;top:${vg[1]}%;width:${vg[2] * 2}%"></i>`);
+          a.insertAdjacentHTML("beforeend", Viec.baiCua(ctx.subs).filter((x) => Array.isArray(x) && x.length > 1).map((p) => `<i class="cham-c" style="left:${Number(p[0]) || 0}%;top:${Number(p[1]) || 0}%"></i>`).join(""));
+        }
+      }
+      // Tỉ lệ đoán đúng cạnh từng ô vừa lật
+      if (v && v.kieu === "doan" && ctx.full && n) {
+        const f = { timeline: ".tl-it", flow: ".fl-s", keyterms: ".kt", compare: "tbody>tr" }[(pg.blocks[v.khoi] || {}).kind];
+        const d = Nac.ds(pg).filter((x) => x.b === v.khoi);
+        u.$$(f, u.$(`[data-b="${v.khoi}"]`, w) || w).forEach((e, j) => {
+          const k = Nac.ds(pg).findIndex((x) => x.b === v.khoi && x.j === j);
+          if (k >= 0 && k < (st.hien || 0)) (e.tagName === "TR" ? e.lastElementChild : e).insertAdjacentHTML("beforeend", `<span class="doan-tl">${Viec.tiLeDoan(v, key, ctx.subs, j)}% đoán đúng</span>`);
+        });
+        void d;
+      }
+      el.innerHTML = `<div class="sl sl-${cho}"><div class="sl-n"><div class="sl-c">${w.innerHTML}</div></div>${v ? khungViec(ctx, v, n, cho) : ""}</div>`;
     },
     host(el, ctx) {
       const pages = pagesOf(ctx.step);
       const cur = Math.min(pages.length - 1, ctx.state.page || 0);
-      el.innerHTML = `<div class="row" style="gap:6px;margin-bottom:10px">${pages
-        .map((p, i) => `<button class="btn sm ${i === cur ? "primary" : ""}" data-pg="${i}">${i + 1}. ${u.esc((p.title || "Trang").slice(0, 28))}${B.hasNote(p) ? " ✎" : ""}</button>`)
-        .join("")}</div><div class="host-prev">${B.page(pages[cur] || {}, { mode: "host" })}</div>`;
+      const pg = pages[cur] || {};
+      const v = Viec.cua(ctx.step, cur);
+      const n = Object.keys(ctx.subs || {}).length;
+      let kq = "";
+      if (v) {
+        const ten = ctx.nameOf;
+        if (v.kieu === "chon") {
+          const c = Viec.demChon(ctx.subs, v.luaChon.length);
+          kq = ui.bars(v.luaChon.map((t, i) => ({ label: `${u.letter(i)}. ${u.esc(t)}`, value: c[i], correct: v.dapAn === i })), { total: n || 1 });
+        } else if (v.kieu === "tu") kq = `<div class="gv-tu">${Viec.gopTu(ctx.subs, 60).map((x) => `<span class="pill">${u.esc(x.t)}${x.n > 1 ? ` <b>${x.n}</b>` : ""}</span>`).join(" ")}</div>`;
+        else if (v.kieu === "doan") kq = `<table class="t">${v.o.map((o, j) => `<tr><td>${u.esc(o.n)}</td><td><b>${u.esc(o.d)}</b></td><td class="num">${n ? Viec.tiLeDoan(v, ctx.key, ctx.subs, j) + "% đúng" : ""}</td></tr>`).join("")}</table>`;
+        else if (v.kieu === "dien") kq = u.entries(ctx.subs).map(([c, x]) => `<div class="small"><b>${u.esc(ten(c))}</b>: ${u.esc((Array.isArray(x.v) ? x.v : []).filter(Boolean).join("; "))}</div>`).join("");
+        else if (v.kieu === "cham") kq = v.vung ? `<p class="small">${Viec.baiCua(ctx.subs).filter((p) => Array.isArray(p) && Math.hypot(p[0] - v.vung[0], p[1] - v.vung[1]) <= v.vung[2]).length}/${n} em chạm đúng vùng.</p>` : "";
+      }
+      el.innerHTML = `<div class="gv-tr">${pages.map((p, i) => `<button class="gv-tb ${i === cur ? "on" : ""}" data-pg="${i}" title="${u.esc(p.title || "")}"><b>${i + 1}</b>${u.esc((p.title || (Nac.laDau(p) ? "Đề mục" : "Trang")).slice(0, 34))}${Viec.cua(ctx.step, i) ? `<i title="Có việc cho học sinh"></i>` : ""}</button>`).join("")}</div>
+        ${v ? `<div class="gv-viec"><p><span class="pill accent">${Viec.TEN[v.kieu]}</span> <b>${u.esc(v.hoi)}</b> <span class="small muted">${v.tu ? "· ứng dụng tự tạo từ nội dung trang " : ""}· ${n}/${ctx.joined} em đã gửi</span></p>${kq}</div>` : ""}`;
       u.$$("[data-pg]", el).forEach((b) => (b.onclick = () => ctx.host.setPage(Number(b.dataset.pg))));
+      void pg;
     },
     controls(ctx) {
-      const n = pagesOf(ctx.step).length;
-      const p = ctx.state.page || 0;
+      const { host, state: st, step } = ctx;
+      const n = pagesOf(step).length;
+      const p = st.page || 0;
+      const v = Viec.cua(step, p);
+      const tong = Nac.tong(pagesOf(step)[p]);
       const c = [];
-      if (n > 1) {
-        if (p > 0) c.push({ label: "‹ Trang trước", fn: () => ctx.host.setPage(p - 1) });
-        if (p < n - 1) c.push({ label: `Trang ${p + 2}/${n} ›`, cls: "primary", fn: () => ctx.host.setPage(p + 1) });
-      }
+      const t = host.viecTiep && host.viecTiep();
+      if (t) c.push({ label: `${t.chu} ›`, cls: "primary lg", fn: t.lam, tiep: true });
+      if ((st.hien || 0) < tong && !(v && v.kieu === "doan")) c.push({ label: "Hiện hết trang", fn: () => host.setHien(tong) });
+      if (v && v.kieu !== "doan" && st.phase === "open" && !(t && /kết quả/.test(t.chu))) c.push({ label: "Hiện kết quả của lớp", fn: () => host.reveal() });
+      if (v && st.phase === "revealed" && ["tu", "dien"].includes(v.kieu)) c.push({ label: st.kq ? "Về nội dung trang" : "Xem kết quả của lớp", fn: () => host.patchState({ kq: !st.kq }) });
+      if (v && st.phase !== "open") c.push({ label: "Mở nhận lại", fn: () => host.patchState({ phase: "open", kq: false, openedAt: L360.store.TS, dur: v.giay || 0 }, { [`pub/answers/${host.key()}`]: null }) });
+      if (p > 0 || (st.hien || 0) > 0) c.push({ label: "‹ Lùi", fn: () => host.lui() });
+      void n;
       return c;
     }
   });
+  // Khung "Việc của em" trên màn chiếu
+  function khungViec(ctx, v, n, cho) {
+    const st = ctx.state;
+    const kq = st.phase === "revealed" || ctx.mode === "live";
+    const nl = ctx.nhan;
+    let giua = "";
+    if (v.kieu === "chon") {
+      const c = Viec.demChon(ctx.subs, v.luaChon.length);
+      const da = kq && st.phase === "revealed" ? (v.dapAn != null ? v.dapAn : ctx.answer && ctx.answer.dapAn) : null;
+      giua = kq ? Man.hang(v.luaChon.map((t, i) => ({ k: u.letter(i), t: u.rich(t), n: c[i], dung: da === i })), n || 1, { diem: da != null }) : `<div class="vm-o">${v.luaChon.map((t, i) => `<div><span class="k">${u.letter(i)}</span>${u.rich(t)}</div>`).join("")}</div>`;
+      if (st.phase === "revealed" && (v.giai || (ctx.answer && ctx.answer.giai))) giua += Man.giai("", u.rich(v.giai || ctx.answer.giai));
+    }
+    if (v.kieu === "doan" && cho === "phai") giua = `<div class="vm-o hoi">${(v.kho || v.o.map((x) => x.d)).slice().sort((a, b) => u.hash(a) - u.hash(b)).map((t) => `<div>${u.esc(t)}<i>?</i></div>`).join("")}</div>`;
+    const dem = nl ? nl.vat.dem : "Đã gửi";
+    const tong = Math.max(ctx.joined, n) || 1;
+    return `<aside class="vm vm-${cho} vm-k-${v.kieu}"><div class="vm-d"><div><small>Việc của em</small><b>${u.rich(v.hoi)}</b></div>${st.phase === "open" && st.dur ? L360.NhanLop.vong("vm-g") : ""}</div>${giua}<div class="vm-t"><p><span>${dem}</span><b>${n}/${ctx.joined}</b></p>${nl ? L360.NhanLop.tienDo(nl, n, tong, { kieu: cho === "phai" && !giua ? "luoi" : "hang" }) : ""}</div></aside>`;
+  }
 
   /* ---------------- Trắc nghiệm: 4 lựa chọn · Đúng/Sai 4 ý · Trả lời ngắn ---------------- */
   const KIND_LABEL = { mcq: "4 lựa chọn", tf: "Đúng/Sai", short: "Trả lời ngắn", fill: "Điền khuyết", sort: "Kéo thả phân loại" };
@@ -150,6 +294,7 @@
     u.$$(chipSel, root).forEach((chip) => {
       chip.onpointerdown = (e) => {
         if (e.button > 0) return;
+        if (e.pointerType !== "mouse" && chip.setPointerCapture && chip.hasPointerCapture && chip.hasPointerCapture(e.pointerId)) chip.releasePointerCapture(e.pointerId);
         const sx = e.clientX, sy = e.clientY;
         let ghost = null;
         const move = (ev) => {
@@ -187,46 +332,47 @@
     });
   }
   const TF_PTS = [0, 10, 25, 50, 100]; // thang điểm phần Đúng/Sai của đề thi tốt nghiệp THPT (×100)
-  const normAns = (s) =>
-    String(s == null ? "" : s)
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, " ")
-      .replace(/[.;:!?]+$/, "");
-  const asNum = (s) => {
-    const x = String(s == null ? "" : s).trim().replace(/\s/g, "").replace(",", ".");
-    return /^-?\d+(\.\d+)?$/.test(x) ? Number(x) : null;
-  };
+  // Câu trả lời ngắn: dùng bộ chấm chung (bỏ đơn vị, "x =", hiểu phân số, luỹ thừa, sai số tol); bỏ thêm chữ dẫn "năm", "khoảng"…
+  const DAN = /^\s*(?:vào\s+)?(?:năm|khoảng|tầm|là|được|bằng|thế kỉ|thế kỷ)\s+/i;
   const shortOk = (ans, v) => {
-    const cands = [ans.answer].concat(ans.accept || []).filter((x) => x != null && x !== "");
-    const nv = asNum(v);
-    return cands.some((c) => {
-      const nc = asNum(c);
-      if (nv != null && nc != null) return Math.abs(nv - nc) <= (Number(ans.tol) || 1e-9);
-      return normAns(c) === normAns(v);
-    });
+    if (v == null || String(v).trim() === "") return false;
+    const q = { answer: ans.answer, accept: ans.accept, tol: ans.tol, donvi: ans.donvi || ans.unit };
+    const C = L360.Pack && L360.Pack.dungNgan;
+    if (!C) return [ans.answer].concat(ans.accept || []).some((x) => u.fold(x) === u.fold(v));
+    if (C(q, v)) return true;
+    const g = String(v).replace(DAN, "");
+    const bo = (x) => String(x == null ? "" : x).replace(DAN, "");
+    return C(Object.assign({}, q, { answer: bo(q.answer), accept: (q.accept || []).map(bo) }), g);
   };
+  L360.shortOk = shortOk;
+  const mang = (v, n) => (L360.Room ? L360.Room.mang(v, n) : Array.isArray(v) ? v : []);
   // Điểm từ đáp án đã công bố (dùng chung cho máy học sinh, màn chiếu, thống kê).
   L360.quizPoints = (ans, v) => {
     if (!ans || v == null) return 0;
     const k = ans.kind || "mcq";
     if (k === "tf") {
-      const n = (ans.answers || []).filter((a, i) => Array.isArray(v) && v[i] === a).length;
-      return TF_PTS[n] || 0;
+      const m = mang(v, (ans.answers || []).length);
+      const n = (ans.answers || []).filter((a, i) => typeof a === "boolean" && m[i] === a).length;
+      return (ans.answers || []).length === 4 ? TF_PTS[n] || 0 : Math.round((100 * n) / Math.max(1, (ans.answers || []).length));
     }
     if (k === "short") return shortOk(ans, v) ? 100 : 0;
     if (k === "fill" || k === "sort") {
       const n = (ans.answers || []).length;
-      if (!n || !Array.isArray(v)) return 0;
-      const ok = ans.answers.filter((a, i) => (k === "fill" ? shortOk({ answer: a, accept: (ans.accept || [])[i] || [] }, v[i] == null ? "" : v[i]) : v[i] === a)).length;
+      const m = mang(v, n);
+      if (!n) return 0;
+      const ok = ans.answers.filter((a, i) => (k === "fill" ? shortOk({ answer: a, accept: (ans.accept || [])[i] || [] }, m[i]) : m[i] === a)).length;
       return Math.round((100 * ok) / n);
     }
-    return v === ans.answer ? 100 : 0;
+    return ans.answer != null && v === ans.answer ? 100 : 0;
   };
   // Số ô/mục đúng (dùng cho thống kê theo từng chỗ trống, từng mục phân loại).
-  const partOk = (ans, v, i) =>
-    Array.isArray(v) && (ans.kind === "fill" ? v[i] != null && shortOk({ answer: ans.answers[i], accept: (ans.accept || [])[i] || [] }, v[i]) : v[i] === ans.answers[i]);
+  const partOk = (ans, v, i) => {
+    const m = mang(v, (ans.answers || []).length);
+    return ans.kind === "fill" ? m[i] != null && m[i] !== "" && shortOk({ answer: ans.answers[i], accept: (ans.accept || [])[i] || [] }, m[i]) : m[i] === ans.answers[i];
+  };
   const qKind = (q) => (["tf", "short", "fill", "sort"].includes(q.kind) ? q.kind : "mcq");
+  const hinhCau = (q) => (q.image ? { image: q.image, caption: q.caption || "", credit: q.credit || "" } : q.hinh && (q.hinh.kind === "image" || !q.hinh.kind) && q.hinh.src ? { image: q.hinh.src, caption: q.hinh.caption || "", credit: q.hinh.credit || q.hinh.nguon || "" } : null);
+  const veHinh = (h, mode) => (h && h.kind && h.kind !== "image" ? `<div class="hq-h">${B.one(h, { mode })}</div>` : "");
   L360.registerType({
     type: "quiz",
     label: "Trắc nghiệm",
@@ -245,18 +391,20 @@
       timer: 20,
       questions: [
         { kind: "mcq", q: "Câu hỏi?", options: ["Phương án A", "Phương án B", "Phương án C", "Phương án D"], answer: 0, explain: "Giải thích ngắn." },
-        { kind: "tf", q: "Đọc tư liệu và cho biết mỗi nhận định đúng hay sai.", statements: [{ text: "a) ...", answer: true }, { text: "b) ...", answer: false }, { text: "c) ...", answer: true }, { text: "d) ...", answer: false }], explain: "" },
+        { kind: "tf", q: "Đọc tư liệu và cho biết mỗi nhận định đúng hay sai.", statements: [{ text: "Nhận định thứ nhất", answer: true }, { text: "Nhận định thứ hai", answer: false }, { text: "Nhận định thứ ba", answer: true }, { text: "Nhận định thứ tư", answer: false }], explain: "" },
         { kind: "short", q: "Câu hỏi trả lời ngắn?", answer: "đáp án", accept: [], explain: "" },
         { kind: "fill", q: "Chọn từ thích hợp điền vào chỗ trống.", text: "Câu có [[đáp án 1]] và [[đáp án 2]].", bank: ["từ nhiễu"], explain: "" },
         { kind: "sort", q: "Xếp các mục vào đúng nhóm.", groups: ["Nhóm A", "Nhóm B"], items: [{ text: "mục 1", group: 0 }, { text: "mục 2", group: 1 }, { text: "mục 3", group: 0 }], explain: "" }
       ]
     }),
     normalize(s) {
-      s.questions = (s.questions || []).map((q) => {
-        q = Object.assign({ explain: "" }, q);
+      const CC = L360.Pack && L360.Pack.chuanCau;
+      s.questions = (s.questions || []).filter((q) => q && typeof q === "object").map((q0) => {
+        // Đáp án ghi bằng chữ cái, nguyên văn, "Đúng/Sai"… được hiểu ở một nơi (Pack.chuanCau); không hiểu thì để trống và báo
+        let q = Object.assign({ explain: "" }, CC ? CC(q0) || q0 : q0);
         q.kind = qKind(q);
-        if (q.kind === "mcq") q = Object.assign({ options: [], answer: 0 }, q);
-        if (q.kind === "tf") q.statements = (q.statements || []).slice(0, 4).map((x) => (typeof x === "string" ? { text: x, answer: true } : { text: String(x.text || ""), answer: !!x.answer }));
+        if (q.kind === "mcq") q = Object.assign({ options: [] }, q);
+        if (q.kind === "tf") q.statements = (q.statements || []).slice(0, 4).map((x) => (typeof x === "string" ? { text: x, answer: null } : { text: String(x.text || ""), answer: typeof x.answer === "boolean" ? x.answer : null }));
         if (q.kind === "short") q.accept = Array.isArray(q.accept) ? q.accept : q.accept ? [q.accept] : [];
         if (q.kind === "fill") {
           q.text = String(q.text || "");
@@ -275,9 +423,10 @@
       (s.questions || []).forEach((q, i) => {
         const w = `Câu ${i + 1}`;
         if (!q.q) err(`${w} chưa có nội dung.`);
+        if (q.loi && q.kind !== "short") err(`${w}: ${q.loi}.`);
         if (q.kind === "mcq") {
           if (!Array.isArray(q.options) || q.options.length < 2) err(`${w} cần ít nhất 2 phương án.`);
-          else if (!(q.answer >= 0 && q.answer < q.options.length)) err(`${w}: đáp án (answer) phải là số thứ tự 0–${q.options.length - 1}.`);
+          else if (!q.loi && !q.opinion && !(q.answer != null && q.answer >= 0 && q.answer < q.options.length)) err(`${w}: chưa rõ đáp án đúng (chọn lại trong danh sách phương án).`);
         }
         if (q.kind === "tf" && (q.statements || []).length !== 4) err(`${w} (Đúng/Sai) cần đúng 4 ý a, b, c, d.`);
         if (q.kind === "short" && (q.answer == null || q.answer === "")) err(`${w} (trả lời ngắn) chưa có đáp án.`);
@@ -313,10 +462,12 @@
     publicPayload(s, st) {
       const i = st.q || 0;
       const q = s.questions[i] || {};
-      const o = { q: i, total: s.questions.length, kind: q.kind, text: q.q || "", image: q.image || "", source: q.source || "" };
+      const h = hinhCau(q);
+      const o = { q: i, total: s.questions.length, kind: q.kind, text: q.q || "", image: (h && h.image) || "", cap: (h && h.caption) || "", cre: (h && h.credit) || "", source: q.source || "" };
+      if (q.hinh && q.hinh.kind && q.hinh.kind !== "image") o.hinh = L360.Pack.congKhai ? L360.Pack.congKhai({ blocks: [q.hinh] }).blocks[0] : q.hinh;
       if (q.kind === "mcq") o.options = q.options || [];
       if (q.kind === "tf") o.statements = (q.statements || []).map((x) => x.text);
-      if (q.kind === "short") o.unit = q.unit || "";
+      if (q.kind === "short") o.unit = q.unit || q.donvi || "";
       if (q.kind === "fill") {
         const f = fillParse(q.text);
         o.parts = f.parts;
@@ -330,22 +481,22 @@
     },
     answerPayload(s, st) {
       const q = s.questions[st.q || 0] || {};
-      const base = { kind: q.kind, explain: q.explain || "", ghiBai: q.ghiBai || "" };
-      if (q.kind === "tf") return Object.assign(base, { answers: (q.statements || []).map((x) => !!x.answer) });
-      if (q.kind === "short") return Object.assign(base, { answer: q.answer, accept: q.accept || [], tol: q.tol || 0 });
+      const base = { kind: q.kind, explain: q.explain || "", ghiBai: q.ghiBai || "", goiLai: q.goiLai || null };
+      if (q.kind === "tf") return Object.assign(base, { answers: (q.statements || []).map((x) => (typeof x.answer === "boolean" ? x.answer : "")) });
+      if (q.kind === "short") return Object.assign(base, { answer: q.answer, accept: q.accept || [], tol: q.tol || 0, donvi: q.donvi || q.unit || "" });
       if (q.kind === "fill") {
         const f = fillParse(q.text);
         return Object.assign(base, { answers: f.blanks.map((b) => b.answer), accept: f.blanks.map((b) => b.accept) });
       }
       if (q.kind === "sort") return Object.assign(base, { answers: (q.items || []).map((x) => x.group) });
-      return Object.assign(base, { answer: q.answer });
+      return Object.assign(base, { answer: q.answer == null ? null : q.answer });
     },
     isCorrect(s, key, v) {
       const i = Number(String(key).split("__q")[1]);
       const q = s.questions[i];
       if (!q) return null;
-      const ans = this.answerPayload(s, { q: i });
-      return q.kind === "tf" ? L360.quizPoints(ans, v) === 100 : L360.quizPoints(ans, v) === 100;
+      if (q.kind === "mcq" && q.answer == null) return null; // câu lấy ý kiến, không có đúng – sai
+      return L360.quizPoints(this.answerPayload(s, { q: i }), v) === 100;
     },
     points(s, key, v) {
       const i = Number(String(key).split("__q")[1]);
@@ -353,263 +504,283 @@
     },
     describe(s, key, v) {
       const q = s.questions[Number(String(key).split("__q")[1])] || {};
-      if (q.kind === "fill" && Array.isArray(v)) return v.map((x, i) => `(${i + 1}) ${x == null ? "–" : x}`).join("; ");
-      if (q.kind === "sort" && Array.isArray(v)) return (q.items || []).map((x, i) => `${x.text} → ${v[i] == null ? "–" : (q.groups || [])[v[i]] || ""}`).join("; ");
+      if (q.kind !== "mcq" && q.kind !== "short") v = mang(v, q.kind === "fill" ? fillParse(q.text).blanks.length : q.kind === "sort" ? (q.items || []).length : (q.statements || []).length);
+      if (q.kind === "fill" && Array.isArray(v)) return v.map((x, i) => `(${i + 1}) ${x == null || x === "" ? "–" : x}`).join("; ");
+      if (q.kind === "sort" && Array.isArray(v)) return (q.items || []).map((x, i) => `${x.text} → ${v[i] == null ? "–" : (q.groups || [])[v[i]] || "–"}`).join("; ");
       if (Array.isArray(v)) return v.map((x, i) => `${"abcd"[i]}:${x === true ? "Đ" : x === false ? "S" : "-"}`).join(" ");
       return typeof v === "number" ? u.letter(v) : v == null ? "" : String(v);
+    },
+    manDau: (ctx) => {
+      const it = ctx.item;
+      const s = ctx.step;
+      if (!it || ctx.state.phase === "observe") return { tieuDe: s.title };
+      const a = ctx.answer;
+      if (a && !khongDiem(ctx)) {
+        const t = a.kind === "short" ? String(a.answer) : a.kind === "mcq" && a.answer != null ? String((it.options || [])[a.answer] || "") : "";
+        if (t) return { tieuDe: t.length <= 44 ? `Đáp án: ${t}` : `Đáp án: ${a.kind === "mcq" ? u.letter(a.answer) : ""}`, phu: `Câu ${it.q + 1}/${it.total}` };
+      }
+      return { tieuDe: `${s.title} · Câu ${it.q + 1}/${it.total}` };
     },
     student: {
       input(el, ctx) {
         const it = ctx.item || {};
         const kind = it.kind || "mcq";
-        let sel = kind === "tf" ? [null, null, null, null] : kind === "fill" ? (it.parts || []).slice(1).map(() => null) : kind === "sort" ? Array((it.items || []).length).fill(null) : null;
-        let act = 0; // ô trống / mục đang chọn
-        if (kind === "sort") act = null;
-        const head = `<div class="row"><span class="pill accent">Câu ${it.q + 1}/${it.total}</span>${kind !== "mcq" ? `<span class="pill">${KIND_LABEL[kind]}</span>` : ""}<span class="spacer"></span>${ui.timer()}</div>
-          <h2 style="margin-top:12px">${u.rich(it.text)}</h2>${it.source ? B.one({ kind: "quote", text: it.source }) : ""}${it.image ? ui.media({ image: it.image }) : ""}`;
-        const draw = () => {
-          let body = "";
-          let ready = false;
+        const nh = ctx.nhap;
+        const nO = kind === "tf" ? (it.statements || []).length : kind === "fill" ? (it.parts || []).length - 1 : kind === "sort" ? (it.items || []).length : 0;
+        let sel = nO ? mang(nh, nO).map((x) => (x === "" || x === -1 ? null : x)) : nh != null && typeof nh !== "object" ? nh : null;
+        let act = kind === "sort" ? null : Math.max(0, nO ? sel.findIndex((x) => x == null) : 0); // ô trống / mục đang chọn
+        const nhan = `${KIND_LABEL[kind]}${khongDiem(ctx) ? " · không chấm điểm" : ""}`;
+        const tren = `${it.source ? B.one({ kind: "quote", text: it.source }) : ""}${it.image ? `<figure class="hq-a"><img src="${u.esc(it.image)}" alt="${u.esc(it.cap || "")}" data-xem></figure>` : ""}${veHinh(it.hinh, "student")}`;
+        // Bài đang làm dở: hết giờ thì máy tự nộp phần đã chọn
+        ctx.giu(() => {
+          if (kind === "mcq") return sel;
+          if (kind === "short") return sel && String(sel).trim() ? String(sel).trim() : null;
+          return sel.some((x) => x != null) ? sel.map((x) => (x == null ? (kind === "fill" ? "" : -1) : x)) : null;
+        });
+        const ve = () => {
+          let than = "";
+          let xong = false;
           if (kind === "mcq") {
-            body = ui.options(it.options || [], { selected: sel, cls: "two" });
-            ready = sel != null;
+            than = HS.pa(it.options || [], { chon: sel });
+            xong = sel != null;
           } else if (kind === "tf") {
-            body = `<div class="tf">${(it.statements || [])
-              .map((t, i) => `<div class="tf-row"><span class="k">${"abcd"[i]}</span><span>${u.rich(t)}</span><span class="tf-btns"><button class="t ${sel[i] === true ? "on" : ""}" data-tf="${i}:1">Đúng</button><button class="f ${sel[i] === false ? "on" : ""}" data-tf="${i}:0">Sai</button></span></div>`)
+            than = `<div class="hds">${(it.statements || [])
+              .map((t, i) => `<div class="hd-r"><span class="k">${"abcd"[i]}</span><span class="hd-t">${u.rich(t)}</span><span class="hd-n"><button class="${sel[i] === true ? "on" : ""}" data-tf="${i}:1" aria-pressed="${sel[i] === true}">Đúng</button><button class="${sel[i] === false ? "on" : ""}" data-tf="${i}:0" aria-pressed="${sel[i] === false}">Sai</button></span></div>`)
               .join("")}</div>`;
-            ready = sel.every((x) => x != null);
+            xong = sel.every((x) => x != null);
           } else if (kind === "fill") {
-            const used = sel.filter((x) => x != null);
-            const left = (it.bank || []).slice();
-            used.forEach((w) => {
-              const j = left.indexOf(w);
-              if (j >= 0) left.splice(j, 1);
+            const con = (it.bank || []).slice();
+            sel.forEach((w) => {
+              const j = w == null ? -1 : con.indexOf(w);
+              if (j >= 0) con.splice(j, 1);
             });
-            body = `<div class="fl-text">${(it.parts || [])
+            than = `<div class="fl-text">${(it.parts || [])
               .map((t, i) => u.esc(t) + (i < sel.length ? `<button class="fl-b ${sel[i] != null ? "full" : ""} ${act === i ? "act" : ""}" data-fb="${i}"><i>${i + 1}</i>${sel[i] != null ? u.esc(sel[i]) : "……"}</button>` : ""))
-              .join("")}</div><p class="small muted" style="margin:10px 0 6px">Chạm một chỗ trống rồi chạm từ cần điền (hoặc kéo thả từ vào chỗ trống). Chạm lại chỗ đã điền để bỏ.</p><div class="fl-bank">${left
-              .map((w) => `<button class="dd-chip" data-fw="${u.esc(w)}">${u.esc(w)}</button>`)
-              .join("") || `<span class="small muted">Đã dùng hết từ.</span>`}</div>`;
-            ready = sel.every((x) => x != null);
+              .join("")}</div><div class="fl-bank">${con.map((w) => `<button class="dd-chip" data-fw="${u.esc(w)}">${u.esc(w)}</button>`).join("") || `<span class="hq-p">Đã dùng hết từ.</span>`}</div><p class="hq-p">Chạm chỗ trống rồi chạm từ, hoặc kéo từ vào chỗ trống. Chạm lại chỗ đã điền để bỏ.</p>`;
+            xong = sel.every((x) => x != null);
           } else if (kind === "sort") {
             const chip = (x) => `<button class="dd-chip ${act === x.i ? "act" : ""}" data-si-it="${x.i}">${u.esc(x.text)}</button>`;
-            const pool = (it.items || []).filter((x) => sel[x.i] == null);
-            body = `<div class="so-pool">${pool.map(chip).join("") || `<span class="small muted">Đã xếp hết – kiểm tra lại rồi gửi.</span>`}</div>
+            const cho = (it.items || []).filter((x) => sel[x.i] == null);
+            than = `<div class="so-pool">${cho.map(chip).join("") || `<span class="hq-p">Đã xếp hết. Kiểm tra lại rồi gửi.</span>`}</div>
               <div class="so-groups" style="--n:${(it.groups || []).length}">${(it.groups || [])
                 .map((g, gi) => `<div class="so-g" data-sg="${gi}"><div class="so-gh">${u.esc(g)}</div><div class="so-gb">${(it.items || []).filter((x) => sel[x.i] === gi).map(chip).join("")}</div></div>`)
-                .join("")}</div><p class="small muted" style="margin-top:8px">Kéo từng mục vào đúng nhóm (hoặc chạm mục rồi chạm nhóm). Chạm mục đã xếp để đưa về.</p>`;
-            ready = sel.every((x) => x != null);
+                .join("")}</div><p class="hq-p">Kéo từng mục vào nhóm, hoặc chạm mục rồi chạm nhóm. Chạm mục đã xếp để đưa về.</p>`;
+            xong = sel.every((x) => x != null);
           } else {
-            body = `<label class="field">Câu trả lời${it.unit ? ` (${u.esc(it.unit)})` : ""}<input id="sa" type="text" autocomplete="off" value="${u.esc(sel || "")}" style="font-size:1.2rem;font-weight:700"></label>`;
-            ready = !!(sel && String(sel).trim());
+            than = `<label class="hq-ng"><span>Câu trả lời của em${it.unit ? ` (đơn vị: ${u.esc(it.unit)})` : ""}</span><input id="sa" type="text" autocomplete="off" maxlength="120" value="${u.esc(sel == null ? "" : sel)}"></label>`;
+            xong = !!(sel != null && String(sel).trim());
           }
-          el.innerHTML = `<div class="card">${head}${body}<button class="btn primary lg block" style="margin-top:16px" data-send ${ready ? "" : "disabled"}>Gửi đáp án</button>
-            <p class="small muted center" style="margin-top:8px">Đây là cơ hội kiểm tra điều mình hiểu, không phải chạy đua tốc độ.</p></div>`;
-          u.$$("[data-opt]", el).forEach((b) => (b.onclick = () => ((sel = Number(b.dataset.opt)), draw())));
+          el.innerHTML = HS.khung(ctx, { nhan, hoi: u.rich(it.text), tren, than, tat: !xong, chi: kind === "mcq" || xong ? "" : "Làm đủ các ý rồi gửi. Hết giờ, máy tự nộp phần em đã làm." });
+          const gui = () => {
+            if (kind === "short") return sel != null && String(sel).trim() && ctx.submit(String(sel).trim());
+            if (nO) return sel.every((x) => x != null) && ctx.submit(sel.slice());
+            return sel != null && ctx.submit(sel);
+          };
+          u.$$("[data-opt]", el).forEach((b) => (b.onclick = () => ((sel = Number(b.dataset.opt)), ve())));
           if (kind === "fill") {
-            const put = (w, i) => {
-              if (i == null || i < 0) i = sel.findIndex((x) => x == null);
+            const dat = (w, i) => {
+              if (i == null || i < 0 || i >= sel.length) i = sel.findIndex((x) => x == null);
               if (i < 0) return;
               sel[i] = w;
-              const nx = sel.findIndex((x) => x == null);
-              act = nx < 0 ? -1 : nx;
-              draw();
+              act = sel.findIndex((x) => x == null);
+              ve();
             };
-            u.$$("[data-fb]", el).forEach(
-              (b) =>
-                (b.onclick = () => {
-                  const i = Number(b.dataset.fb);
-                  if (sel[i] != null) sel[i] = null;
-                  act = i;
-                  draw();
-                })
-            );
-            u.$$("[data-fw]", el).forEach((b) => (b.onclick = () => !b.dataset.dragged && put(b.dataset.fw, act)));
-            dragChips(el, "[data-fw]", "[data-fb]", (c, d) => put(c.dataset.fw, Number(d.dataset.fb)));
+            u.$$("[data-fb]", el).forEach((b) => (b.onclick = () => {
+              const i = Number(b.dataset.fb);
+              if (sel[i] != null) sel[i] = null;
+              act = i;
+              ve();
+            }));
+            u.$$("[data-fw]", el).forEach((b) => (b.onclick = () => !b.dataset.dragged && dat(b.dataset.fw, act)));
+            dragChips(el, "[data-fw]", "[data-fb]", (c, d) => dat(c.dataset.fw, Number(d.dataset.fb)));
           }
           if (kind === "sort") {
-            u.$$("[data-si-it]", el).forEach(
-              (b) =>
-                (b.onclick = () => {
-                  if (b.dataset.dragged) return;
-                  const i = Number(b.dataset.siIt);
-                  if (sel[i] != null) (sel[i] = null), (act = null);
-                  else act = act === i ? null : i;
-                  draw();
-                })
-            );
-            u.$$("[data-sg]", el).forEach(
-              (g) =>
-                (g.onclick = (e) => {
-                  if (act == null || e.target.closest("[data-si-it]")) return;
-                  sel[act] = Number(g.dataset.sg);
-                  act = null;
-                  draw();
-                })
-            );
+            u.$$("[data-si-it]", el).forEach((b) => (b.onclick = () => {
+              if (b.dataset.dragged) return;
+              const i = Number(b.dataset.siIt);
+              if (sel[i] != null) (sel[i] = null), (act = null);
+              else act = act === i ? null : i;
+              ve();
+            }));
+            u.$$("[data-sg]", el).forEach((g) => (g.onclick = (e) => {
+              if (act == null || e.target.closest("[data-si-it]")) return;
+              sel[act] = Number(g.dataset.sg);
+              act = null;
+              ve();
+            }));
             dragChips(el, "[data-si-it]", "[data-sg]", (c, d) => {
               sel[Number(c.dataset.siIt)] = Number(d.dataset.sg);
               act = null;
-              draw();
+              ve();
             });
           }
-          u.$$("[data-tf]", el).forEach(
-            (b) =>
-              (b.onclick = () => {
-                const [i, v] = b.dataset.tf.split(":");
-                sel[Number(i)] = v === "1";
-                draw();
-              })
-          );
+          u.$$("[data-tf]", el).forEach((b) => (b.onclick = () => {
+            const [i, v] = b.dataset.tf.split(":");
+            sel[Number(i)] = v === "1";
+            ve();
+          }));
           const sa = u.$("#sa", el);
           if (sa) {
             sa.oninput = () => {
               sel = sa.value;
               u.$("[data-send]", el).disabled = !sel.trim();
             };
-            sa.focus();
-            sa.setSelectionRange(sa.value.length, sa.value.length);
-            sa.onkeydown = (e) => e.key === "Enter" && sel && sel.trim() && ctx.submit(sel.trim());
+            sa.onkeydown = (e) => e.key === "Enter" && gui();
+            if (!ctx.cham) sa.focus({ preventScroll: true });
           }
-          u.$("[data-send]", el).onclick = () => {
-            if (kind === "short") return sel && sel.trim() && ctx.submit(sel.trim());
-            if (kind === "tf" || kind === "fill" || kind === "sort") return sel.every((x) => x != null) && ctx.submit(sel.slice());
-            return sel != null && ctx.submit(sel);
-          };
+          u.$("[data-send]", el).onclick = gui;
         };
-        draw();
+        ve();
+      },
+      // Bài em vừa gửi (hiện trong lúc chờ)
+      bai(ctx) {
+        const it = ctx.item || {};
+        const v = ctx.sub && ctx.sub.v;
+        if (it.kind === "short") return u.esc(v);
+        if (it.kind === "tf") return mang(v, (it.statements || []).length).map((x, i) => `${"abcd"[i]}: ${x === true ? "Đúng" : x === false ? "Sai" : "–"}`).join(" · ");
+        if (it.kind === "fill") return mang(v, (it.parts || []).length - 1).map((x) => u.esc(x || "–")).join(" · ");
+        if (it.kind === "sort") return `${(it.items || []).length} mục đã xếp`;
+        return typeof v === "number" ? `${u.letter(v)}. ${u.rich((it.options || [])[v] || "")}` : "";
       },
       result(el, ctx) {
         const it = ctx.item || {};
         const ans = ctx.answer;
         const kind = it.kind || "mcq";
         const mine = ctx.sub ? ctx.sub.v : null;
-        const pts = ans ? L360.quizPoints(ans, mine) : 0;
-        let body = "";
-        if (kind === "mcq") body = ui.options(it.options || [], { selected: mine, answer: ans ? ans.answer : null, mine, disabled: true, cls: "two" });
-        else if (kind === "tf")
-          body = `<div class="tf">${(it.statements || [])
+        const kd = khongDiem(ctx) || (ans && kind === "mcq" && ans.answer == null);
+        const pts = ans && !kd ? L360.quizPoints(ans, mine) : 0;
+        let than = "";
+        if (kind === "mcq") than = HS.pa(it.options || [], { chon: mine, dung: ans && !khongDiem(ctx) ? ans.answer : null, tat: true });
+        else if (kind === "tf") {
+          const m = mang(mine, (it.statements || []).length);
+          than = `<div class="hds">${(it.statements || [])
             .map((t, i) => {
-              const m = Array.isArray(mine) ? mine[i] : null;
               const a = ans && ans.answers ? ans.answers[i] : null;
-              return `<div class="tf-row ${a == null ? "" : m === a ? "right" : "wrong"}"><span class="k">${"abcd"[i]}</span><span>${u.rich(t)}</span><span class="small"><b>${m == null ? "–" : m ? "Đúng" : "Sai"}</b>${a == null ? "" : ` · đáp án: <b>${a ? "Đúng" : "Sai"}</b>`}</span></div>`;
+              return `<div class="hd-r ${typeof a !== "boolean" ? "" : m[i] === a ? "dung" : "sai"}"><span class="k">${"abcd"[i]}</span><span class="hd-t">${u.rich(t)}</span><span class="hd-kq">Em: <b>${m[i] === true ? "Đúng" : m[i] === false ? "Sai" : "–"}</b>${typeof a !== "boolean" ? "" : `<br>Đáp án: <b>${a ? "Đúng" : "Sai"}</b>`}</span></div>`;
             })
             .join("")}</div>`;
-        else if (kind === "fill")
-          body = `<div class="fl-text">${(it.parts || [])
+        } else if (kind === "fill") {
+          const m = mang(mine, (it.parts || []).length - 1);
+          than = `<div class="fl-text">${(it.parts || [])
             .map((t, i) => {
               if (i >= (it.parts || []).length - 1) return u.esc(t);
-              const m = Array.isArray(mine) ? mine[i] : null;
               const ok = ans && partOk(ans, mine, i);
-              return u.esc(t) + `<span class="fl-b full ${ans ? (ok ? "right" : "wrong") : ""}"><i>${i + 1}</i>${u.esc(m == null ? "……" : m)}${ans && !ok ? ` <small>→ ${u.esc(ans.answers[i])}</small>` : ""}</span>`;
+              return u.esc(t) + `<span class="fl-b full ${ans ? (ok ? "right" : "wrong") : ""}"><i>${i + 1}</i>${u.esc(m[i] == null || m[i] === "" ? "……" : m[i])}${ans && !ok ? ` <small>→ ${u.esc(ans.answers[i])}</small>` : ""}</span>`;
             })
             .join("")}</div>`;
-        else if (kind === "sort")
-          body = `<div class="so-groups" style="--n:${(it.groups || []).length}">${(it.groups || [])
+        } else if (kind === "sort") {
+          const m = mang(mine, (it.items || []).length);
+          than = `<div class="so-groups" style="--n:${(it.groups || []).length}">${(it.groups || [])
             .map(
               (g, gi) =>
                 `<div class="so-g"><div class="so-gh">${u.esc(g)}</div><div class="so-gb">${(it.items || [])
-                  .filter((x) => (Array.isArray(mine) ? mine[x.i] : null) === gi)
+                  .filter((x) => m[x.i] === gi)
                   .map((x) => `<span class="dd-chip ${ans ? (partOk(ans, mine, x.i) ? "right" : "wrong") : ""}">${u.esc(x.text)}${ans && !partOk(ans, mine, x.i) ? ` <small>→ ${u.esc(it.groups[ans.answers[x.i]] || "")}</small>` : ""}</span>`)
                   .join("")}</div></div>`
             )
             .join("")}</div>`;
-        else body = `<div class="card flat"><div class="small muted">Em trả lời</div><b style="font-size:1.2rem">${u.esc(mine == null ? "–" : mine)}</b>${ans ? `<div class="small muted" style="margin-top:6px">Đáp án: <b>${u.esc(ans.answer)}</b></div>` : ""}</div>`;
-        el.innerHTML = `<div class="card"><div class="row"><span class="pill accent">Câu ${it.q + 1}/${it.total}</span><span class="spacer"></span>
-          ${ans ? (mine == null ? `<span class="pill warn">Em chưa trả lời</span>` : pts === 100 ? `<span class="pill ok">Đúng · +100</span>` : pts ? `<span class="pill warn">Đúng một phần · +${pts}</span>` : `<span class="pill bad">Chưa đúng</span>`) : `<span class="pill">Đã khoá</span>`}</div>
-          <h2 style="margin-top:12px">${u.rich(it.text)}</h2>${body}
-          ${ans && ans.explain ? `<div class="card flat" style="margin-top:14px;background:var(--soft)"><b>Giải thích.</b> ${u.rich(ans.explain)}</div>` : ""}
-          ${ans && ans.ghiBai ? B.one({ kind: "note", text: ans.ghiBai }) : ""}
-          ${ans ? `<p class="center" style="margin-top:12px">Điểm của em: <b>${ctx.myScore || 0}</b></p>` : `<p class="center muted" style="margin-top:12px">Chờ giáo viên công bố đáp án.</p>`}</div>`;
+        } else than = `<div class="hx-b"><small>Em trả lời</small><div>${u.esc(mine == null ? "–" : mine)}</div></div>${ans ? `<div class="hx-b"><small>Đáp án</small><div>${u.esc(ans.answer)}</div></div>` : ""}`;
+        const dai = !ans
+          ? HS.dai("cho", mine == null ? "Em chưa gửi câu này" : "Đã nhận bài của em", "Chờ thầy cô công bố.")
+          : kd
+          ? HS.dai("cho", mine == null ? "Em chưa trả lời" : "Cảm ơn em đã nêu ý kiến", "")
+          : mine == null
+          ? HS.dai("cho", "Em chưa trả lời câu này", "Đọc lời giải để nắm bài nhé.")
+          : pts === 100
+          ? HS.dai("dung", "Chính xác!", `Điểm của em: ${ctx.myScore || 0}`)
+          : pts
+          ? HS.dai("phan", "Đúng một phần", `+${pts} điểm · tổng ${ctx.myScore || 0}`)
+          : HS.dai("sai", "Chưa đúng", "Đọc lời giải bên dưới, câu sau sẽ tốt hơn.");
+        const goi = ans && kind === "mcq" && !kd && typeof mine === "number" && mine !== ans.answer && ans.goiLai && ans.goiLai[mine];
+        el.innerHTML = `<div class="hq hq-kq">${dai}<div class="hq-c nho">${u.rich(it.text)}</div><div class="hq-t">${than}</div>${ans ? HS.giai(khongDiem(ctx) ? "Gợi ý của thầy cô." : "Vì sao?", u.rich(ans.explain)) : ""}${goi ? HS.giai("Em thử trả lời:", u.rich(goi)) : ""}${ans && ans.ghiBai ? B.one({ kind: "note", text: ans.ghiBai }) : ""}</div>`;
       }
+    },
+    mo: (s) => {
+      const n = (s.questions || []).length || s.count || 0;
+      return [Man.gioY(Number(s.timer) || 0, n), khongDiem({ step: s }) ? "Không chấm điểm, em cứ nêu ý kiến của mình" : "Điểm không tính tốc độ, em cứ đọc kĩ"];
     },
     screen(el, ctx) {
       const it = ctx.item;
       const st = ctx.state;
       const s = ctx.step;
-      if (!it || st.phase === "observe") {
-        el.innerHTML = `<div class="scr-center"><div class="pill accent" style="font-size:1.2rem">${s.count} câu hỏi · ${u.esc(s.title)}</div>
-          <h1 style="font-size:3.2rem;margin-top:20px">Sẵn sàng câu ${(st.q || 0) + 1}</h1><p class="muted" style="font-size:1.4rem">${u.esc(s.instructions || "Mỗi câu có thời gian riêng. Điểm không tính tốc độ.")}</p></div>`;
-        return;
-      }
+      if (!it || st.phase === "observe") return void (el.innerHTML = Man.mo(ctx, this.mo ? this.mo(ctx.full || s) : []));
       const kind = it.kind || "mcq";
       const n = Object.keys(ctx.subs || {}).length;
       const ans = ctx.answer;
-      const showDist = ans || ctx.mode === "live";
-      let body = "";
+      const kd = khongDiem(ctx) || (ans && kind === "mcq" && ans.answer == null);
+      const xem = ans || ctx.mode === "live";
+      const subs = u.vals(ctx.subs).map((x) => x.v);
+      const cau = Man.cau(u.rich(it.text), xem || it.source || kind !== "mcq" ? "nho" : "");
+      const nguon = it.source ? B.one({ kind: "quote", text: it.source }) : "";
+      const hinh = it.image ? Man.anh({ image: it.image, caption: it.cap, credit: it.cre }) : veHinh(it.hinh, "screen");
+      const dungCa = ans && !kd ? subs.filter((v) => L360.quizPoints(ans, v) === 100).length : 0;
+      const tong = ans && !kd ? Man.tong(dungCa, n || 0, ctx.nhan ? ctx.nhan.vat.kq : "bạn trả lời đúng") : "";
+      const giai = ans ? Man.giai(kd ? "Gợi ý của thầy cô." : kind === "mcq" ? `Vì sao ${u.letter(ans.answer)}?` : "Vì sao?", u.rich(ans.explain)) : "";
+      const vo = ans && ans.ghiBai ? B.one({ kind: "note", text: ans.ghiBai }) : "";
       if (kind === "mcq") {
-        const cnt = countBy(ctx.subs, (it.options || []).length);
-        body = showDist
-          ? ui.bars((it.options || []).map((o, i) => ({ label: `${u.letter(i)}. ${u.esc(o)}`, value: cnt[i], correct: ans && ans.answer === i, dim: ans && ans.answer !== i })), { total: n || 1 })
-          : `<div class="scr-opts">${(it.options || []).map((o, i) => `<div class="scr-opt"><span class="k">${u.letter(i)}</span>${u.rich(o)}</div>`).join("")}</div>`;
-      } else if (kind === "tf") {
-        const subs = u.vals(ctx.subs).map((x) => x.v);
-        body = `<div class="tf">${(it.statements || [])
+        const op = it.options || [];
+        const cnt = countBy(ctx.subs, op.length);
+        if (!xem) return void (el.innerHTML = hinh || nguon ? `${cau}<div class="mc-ca">${hinh || nguon}${Man.pa(op, { cot: 1 })}</div>` : cau + Man.pa(op));
+        const hang = Man.hang(op.map((o, i) => ({ k: u.letter(i), t: u.rich(o), n: cnt[i], dung: !!(ans && !kd && ans.answer === i) })), n || 1, { diem: !!ans && !kd });
+        const phai = ans ? `${hinh}${giai}${kd ? "" : Man.goiLai(cnt, ans.answer, op, ans.goiLai)}${vo}` : "";
+        return void (el.innerHTML = (ans ? "" : cau) + Man.hai((ans ? tong || cau : "") + hang, phai));
+      }
+      let body = "";
+      if (kind === "tf") {
+        body = `<div class="mc-ds">${(it.statements || [])
           .map((t, i) => {
-            const yes = subs.filter((v) => Array.isArray(v) && v[i] === true).length;
-            const no = subs.filter((v) => Array.isArray(v) && v[i] === false).length;
+            const co = subs.map((v) => mang(v, (it.statements || []).length)[i]);
+            const d = co.filter((x) => x === true).length, sai = co.filter((x) => x === false).length;
             const a = ans && ans.answers ? ans.answers[i] : null;
-            return `<div class="tf-row ${a == null ? "" : "right"}" style="font-size:24px"><span class="k">${"abcd"[i]}</span><span>${u.rich(t)}</span><span style="font-size:20px;white-space:nowrap">${
-              showDist ? `Đ <b>${u.pct(yes, n || 1)}%</b> · S <b>${u.pct(no, n || 1)}%</b>` : ""
-            }${a == null ? "" : ` · <b style="color:var(--ok)">${a ? "ĐÚNG" : "SAI"}</b>`}</span></div>`;
+            return `<div class="mc-dr ${typeof a === "boolean" ? "dung" : ""}"><span class="k">${"abcd"[i]}</span><span class="mc-dt">${u.rich(t)}</span>${xem ? `<span class="mc-dn"><i class="${a === true ? "on" : ""}">Đúng <b>${d}</b></i><i class="${a === false ? "on" : ""}">Sai <b>${sai}</b></i></span>` : ""}</div>`;
           })
           .join("")}</div>`;
-      } else if (kind === "fill") {
-        const subs = u.vals(ctx.subs).map((x) => x.v);
+        const khoNhat = ans ? ans.answers.map((a, i) => [typeof a === "boolean" ? subs.filter((v) => mang(v, 4)[i] !== a).length : 0, i]).sort((x, y) => y[0] - x[0])[0] : null;
+        const goi = ans && !kd && khoNhat && khoNhat[0] ? Man.goi(`${khoNhat[0]} bạn nhầm ý ${"abcd"[khoNhat[1]]}.`, "Mời một bạn chỉ ra chỗ dễ nhầm trong ý này.") : "";
+        return void (el.innerHTML = cau + (ans ? "" : nguon) + (ans && (giai || vo) ? Man.hai(body, tong + giai + goi + vo, "rong") : body));
+      }
+      if (kind === "fill") {
         const np = (it.parts || []).length;
         body = `<div class="fl-text scr">${(it.parts || [])
           .map((t, i) => {
             if (i >= np - 1) return u.esc(t);
             const ok = ans ? subs.filter((v) => partOk(ans, v, i)).length : 0;
-            return u.esc(t) + `<span class="fl-b ${ans ? "full right" : ""}"><i>${i + 1}</i>${ans ? u.esc(ans.answers[i]) + `<small> ${u.pct(ok, n || 1)}%</small>` : "……"}</span>`;
+            return u.esc(t) + `<span class="fl-b ${ans ? "full right" : ""}"><i>${i + 1}</i>${ans ? u.esc(ans.answers[i]) + `<small> ${ok}/${n}</small>` : "……"}</span>`;
           })
           .join("")}</div>${ans ? "" : `<div class="fl-bank scr">${(it.bank || []).map((w) => `<span class="dd-chip">${u.esc(w)}</span>`).join("")}</div>`}`;
       } else if (kind === "sort") {
-        const subs = u.vals(ctx.subs).map((x) => x.v);
         body = ans
           ? `<div class="so-groups scr" style="--n:${(it.groups || []).length}">${(it.groups || [])
               .map(
                 (g, gi) =>
                   `<div class="so-g"><div class="so-gh">${u.esc(g)}</div><div class="so-gb">${(it.items || [])
                     .filter((x) => ans.answers[x.i] === gi)
-                    .map((x) => `<span class="dd-chip right">${u.esc(x.text)} <small>${u.pct(subs.filter((v) => partOk(ans, v, x.i)).length, n || 1)}%</small></span>`)
+                    .map((x) => `<span class="dd-chip right">${u.esc(x.text)} <small>${subs.filter((v) => partOk(ans, v, x.i)).length}/${n}</small></span>`)
                     .join("")}</div></div>`
               )
               .join("")}</div>`
-          : `<div class="so-pool scr">${(it.items || []).map((x) => `<span class="dd-chip">${u.esc(x.text)}</span>`).join("")}</div><div class="so-groups scr" style="--n:${(it.groups || []).length}">${(it.groups || [])
-              .map((g) => `<div class="so-g"><div class="so-gh">${u.esc(g)}</div><div class="so-gb"></div></div>`)
-              .join("")}</div>`;
+          : `<div class="so-pool scr">${(it.items || []).map((x) => `<span class="dd-chip">${u.esc(x.text)}</span>`).join("")}</div><div class="so-groups scr" style="--n:${(it.groups || []).length}">${(it.groups || []).map((g) => `<div class="so-g"><div class="so-gh">${u.esc(g)}</div></div>`).join("")}</div>`;
       } else {
-        const freq = {};
-        u.vals(ctx.subs).forEach((x) => {
-          const k = String(x.v || "").trim();
-          if (k) freq[k] = (freq[k] || 0) + 1;
-        });
-        const top = Object.entries(freq)
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 8);
-        body = showDist
-          ? ui.bars(top.map(([k, c]) => ({ label: u.esc(k), value: c, correct: ans && shortOk(ans, k), dim: ans && !shortOk(ans, k) })), { total: n || 1 })
-          : `<p class="muted center" style="font-size:1.4rem">Học sinh đang nhập câu trả lời…</p>`;
-        if (ans) body += `<div class="scr-explain"><b>Đáp án:</b> ${u.esc(ans.answer)}</div>`;
+        const g = Viec.gopTu(Object.fromEntries(Object.entries(ctx.subs || {}).map(([c, x]) => [c, { v: String(x.v == null ? "" : x.v) }])), 6);
+        body = xem ? Man.hang(g.map((x) => ({ t: u.esc(x.t), n: x.n, dung: !!(ans && !kd && shortOk(ans, x.t)) })), n || 1, { diem: !!ans && !kd }) : hinh || `<p class="mc-trong">Các em gõ câu trả lời trên máy của mình.</p>`;
+        if (ans && !g.length) body = `<p class="mc-trong">Chưa có bạn nào trả lời.</p>`;
       }
-      el.innerHTML = `<div class="row"><span class="pill accent" style="font-size:1.05rem">Câu ${it.q + 1}/${it.total}</span>${kind !== "mcq" ? `<span class="pill">${KIND_LABEL[kind]}</span>` : ""}</div>
-        <h1 class="scr-q">${u.rich(it.text)}</h1>${it.source ? B.one({ kind: "quote", text: it.source }) : ""}${body}
-        ${ans && ans.explain ? `<div class="scr-explain"><b>Giải thích.</b> ${u.rich(ans.explain)}</div>` : ""}${ans && ans.ghiBai ? B.one({ kind: "note", text: ans.ghiBai }) : ""}`;
+      el.innerHTML = cau + (ans ? "" : nguon) + (ans && (giai || tong) ? Man.hai(body, `${tong}${kind === "short" ? hinh : ""}${giai}${vo}`, "rong") : body);
     },
     host(el, ctx) {
       const s = ctx.step;
       const qi = ctx.state.q || 0;
       const q = s.questions[qi] || {};
       const n = Object.keys(ctx.subs || {}).length;
+      const kd = khongDiem(ctx);
       let body = "";
       if (q.kind === "mcq") {
         const cnt = countBy(ctx.subs, (q.options || []).length);
-        body = `<p class="small muted">Đáp án <b>${u.letter(q.answer)}</b></p>` + ui.bars((q.options || []).map((o, i) => ({ label: `${u.letter(i)}. ${u.esc(o)}`, value: cnt[i], correct: i === q.answer })), { total: n || 1 });
+        body = `${q.answer == null ? "" : `<p class="small muted">${kd ? "Gợi ý" : "Đáp án"} <b>${u.letter(q.answer)}</b></p>`}` + ui.bars((q.options || []).map((o, i) => ({ label: `${u.letter(i)}. ${u.rich(o)}`, value: cnt[i], correct: i === q.answer })), { total: n || 1 });
       } else if (q.kind === "tf") {
-        const subs = u.vals(ctx.subs).map((x) => x.v);
+        const subs = u.vals(ctx.subs).map((x) => mang(x.v, (q.statements || []).length));
         body = `<table class="t">${(q.statements || [])
-          .map((x, i) => `<tr><td><b>${"abcd"[i]}</b> ${u.esc(x.text)}</td><td class="num">${x.answer ? "Đ" : "S"}</td><td class="num">${u.pct(subs.filter((v) => Array.isArray(v) && v[i] === x.answer).length, n || 1)}% đúng</td></tr>`)
+          .map((x, i) => `<tr><td><b>${"abcd"[i]}</b> ${u.rich(x.text)}</td><td class="num">${x.answer ? "Đ" : "S"}</td><td class="num">${u.pct(subs.filter((v) => v[i] === x.answer).length, n || 1)}% đúng</td></tr>`)
           .join("")}</table>`;
       } else if (q.kind === "fill" || q.kind === "sort") {
         const ans = L360.types.quiz.answerPayload(s, { q: qi });
@@ -617,26 +788,29 @@
         const rows = q.kind === "fill" ? ans.answers.map((a, j) => [`(${j + 1})`, a]) : (q.items || []).map((x) => [x.text, (q.groups || [])[x.group] || ""]);
         body = `<table class="t">${rows.map((r, j) => `<tr><td>${u.esc(r[0])}</td><td><b>${u.esc(r[1])}</b></td><td class="num">${u.pct(subs.filter((v) => partOk(ans, v, j)).length, n || 1)}% đúng</td></tr>`).join("")}</table>`;
       } else {
-        const ans = { answer: q.answer, accept: q.accept, tol: q.tol };
+        const ans = { answer: q.answer, accept: q.accept, tol: q.tol, donvi: q.donvi || q.unit };
         const ok = u.vals(ctx.subs).filter((x) => shortOk(ans, x.v)).length;
-        body = `<p class="small muted">Đáp án: <b>${u.esc(q.answer)}</b>${(q.accept || []).length ? ` (chấp nhận: ${u.esc(q.accept.join(", "))})` : ""} · ${ok}/${n} đúng</p><div class="small">${u
+        body = `<p class="small muted">Đáp án: <b>${u.esc(q.answer)}</b>${(q.accept || []).length ? ` (chấp nhận: ${u.esc(q.accept.join(", "))})` : ""}${q.tol ? ` · sai số ${u.esc(q.tol)}` : ""} · ${ok}/${n} đúng</p><div class="small">${u
           .entries(ctx.subs)
-          .map(([c, x]) => `<span class="pill ${shortOk(ans, x.v) ? "ok" : ""}">${c}: ${u.esc(x.v)}</span>`)
+          .map(([c, x]) => `<span class="pill ${shortOk(ans, x.v) ? "ok" : ""}">${u.esc(ctx.nameOf(c))}: ${u.esc(x.v)}</span>`)
           .join(" ")}</div>`;
       }
-      el.innerHTML = `<p class="small muted">Câu ${qi + 1}/${s.questions.length} · ${KIND_LABEL[q.kind] || ""}</p><p><b>${u.rich(q.q)}</b></p>${body}`;
+      el.innerHTML = `<p class="small muted">Câu ${qi + 1}/${s.questions.length} · ${KIND_LABEL[q.kind] || ""}</p><p><b>${u.rich(q.q)}</b></p>${body}${q.explain ? `<p class="small" style="margin-top:8px"><b>Lời giải.</b> ${u.rich(q.explain)}</p>` : ""}`;
     },
     controls(ctx) {
       const { host, state, step } = ctx;
       const q = state.q || 0;
       const last = q >= step.questions.length - 1;
+      const kd = host.khongDiem;
       const c = [];
       if (state.phase === "observe") c.push({ label: `▶ Mở câu ${q + 1}`, cls: "primary", fn: () => host.open() });
       if (state.phase === "open") c.push({ label: "■ Khoá", cls: "dark", fn: () => host.lock() }, { label: "+10 giây", fn: () => host.addTime(10) });
-      if (state.phase === "locked") c.push({ label: "✓ Công bố đáp án", cls: "ok", fn: () => host.reveal() });
+      if (state.phase === "locked") c.push({ label: kd ? "✓ Hiện ý kiến của lớp" : "✓ Công bố đáp án", cls: "ok", fn: () => host.reveal() });
       if (state.phase === "revealed") {
         if (!last) c.push({ label: `Câu tiếp theo (${q + 2}) ›`, cls: "primary", fn: () => host.setQ(q + 1, true) });
-        else c.push({ label: "🏆 Bảng xếp hạng", cls: "primary", fn: () => host.setScreen("board") });
+        else if (!kd) c.push({ label: "🏆 Bảng xếp hạng", cls: "primary", fn: () => host.setScreen("board") });
+        const e = (step.questions[q] || {}).explain;
+        if (e && e.length > 260) c.push({ label: "Chiếu lời giải cỡ lớn", fn: () => host.showNote("Lời giải", e) });
       }
       if (q > 0 && state.phase !== "open") c.push({ label: "‹ Câu trước", fn: () => host.setQ(q - 1, false) });
       return c;
@@ -659,7 +833,10 @@
     ],
     template: () => ({ type: "poll2", phase: "hinh-thanh", title: "Em chọn gì?", minutes: 4, question: "Câu hỏi khái niệm dễ nhầm?", options: ["Phương án A", "Phương án B"], answer: 1, explain: "", card: "", timer: [60, 45] }),
     normalize(s) {
-      s.options = s.options || [];
+      s.options = (Array.isArray(s.options) ? s.options : []).map((o) => (o && typeof o === "object" ? String(o.text || o.label || "") : String(o)));
+      // Đáp án có thể ghi bằng chữ cái hoặc nguyên văn; không khai đáp án là thăm dò ý kiến
+      if (s.answer != null && s.answer !== "" && L360.Pack && L360.Pack.dapAn) s.answer = L360.Pack.dapAn(s);
+      if (s.answer === "" || s.answer === undefined) s.answer = null;
       if (!Array.isArray(s.timer)) s.timer = [Number(s.timer) || 60, 45];
     },
     validate(s, err, warn) {
@@ -675,36 +852,44 @@
     ],
     timerFor: (s, st) => (st.round === 2 ? Number(s.timer[1]) || 45 : Number(s.timer[0]) || 60),
     publicPayload: (s, st) => ({ question: s.question, options: s.options, round: st.round === 2 ? 2 : 1 }),
-    answerPayload: (s) => ({ answer: s.answer == null ? null : s.answer, explain: s.explain || "", card: s.card || "", ghiBai: s.ghiBai || "" }),
+    answerPayload: (s) => ({ answer: s.answer == null ? null : s.answer, explain: s.explain || "", card: s.card || "", ghiBai: s.ghiBai || "", goiLai: s.goiLai || null }),
+    luonCongBo: true,
     isCorrect: (s, key, v) => (s.answer == null ? null : v === s.answer),
     describe: (s, key, v) => (typeof v === "number" ? u.letter(v) : ""),
+    manDau: (ctx) => ({ tieuDe: ctx.state.phase === "observe" ? ctx.step.title : `${ctx.step.title} · Vòng ${ctx.state.round === 2 ? 2 : 1}` }),
+    mo: (s) => ["Vòng 1: em tự chọn, chưa trao đổi", "Trao đổi với bạn bên cạnh, nêu lí lẽ của mình", "Vòng 2: giữ hoặc đổi lựa chọn"],
     student: {
       input(el, ctx) {
         const it = ctx.item || {};
-        const prev = ctx.mine ? ctx.mine[`${ctx.step.id}__r1`] : null;
-        let sel = it.round === 2 && typeof prev === "number" ? prev : null;
-        const draw = () => {
-          el.innerHTML = `<div class="card"><div class="row"><span class="pill accent">Vòng ${it.round}</span><span class="spacer"></span>${ui.timer()}</div>
-            ${it.round === 2 ? `<p class="small" style="margin-top:10px;background:var(--warn-bg);padding:8px 12px;border-radius:10px">Sau khi trao đổi với bạn: giữ hoặc đổi lựa chọn của em.</p>` : ""}
-            <h2 style="margin-top:12px">${u.rich(it.question)}</h2>${ui.options(it.options || [], { selected: sel })}
-            <button class="btn primary lg block" style="margin-top:16px" data-send ${sel == null ? "disabled" : ""}>Gửi lựa chọn</button></div>`;
-          u.$$("[data-opt]", el).forEach((b) => (b.onclick = () => ((sel = Number(b.dataset.opt)), draw())));
+        const truoc = ctx.mine ? ctx.mine[`${ctx.step.id}__r1`] : null;
+        let sel = typeof ctx.nhap === "number" ? ctx.nhap : it.round === 2 && typeof truoc === "number" ? truoc : null;
+        ctx.giu(() => sel);
+        const ve = () => {
+          el.innerHTML = HS.khung(ctx, {
+            nhan: it.round === 2 ? "Vòng 2 · giữ hoặc đổi sau khi trao đổi" : "Vòng 1 · em tự chọn",
+            hoi: u.rich(it.question),
+            than: HS.pa(it.options || [], { chon: sel }),
+            tat: sel == null,
+            nut: it.round === 2 ? (sel === truoc ? "Giữ lựa chọn" : "Đổi lựa chọn") : null
+          });
+          u.$$("[data-opt]", el).forEach((b) => (b.onclick = () => ((sel = Number(b.dataset.opt)), ve())));
           u.$("[data-send]", el).onclick = () => sel != null && ctx.submit(sel);
         };
-        draw();
+        ve();
       },
+      bai: (ctx) => (ctx.sub && typeof ctx.sub.v === "number" ? `${u.letter(ctx.sub.v)}. ${u.rich(((ctx.item || {}).options || [])[ctx.sub.v] || "")}` : ""),
       result(el, ctx) {
         const it = ctx.item || {};
         const ans = ctx.answer;
         const mine = ctx.sub ? ctx.sub.v : null;
-        const has = ans && ans.answer != null;
-        el.innerHTML = `<div class="card"><div class="row"><span class="pill accent">Vòng ${it.round}</span><span class="spacer"></span>${
-          has ? (mine === ans.answer ? `<span class="pill ok">Chính xác</span>` : `<span class="pill bad">Chưa chính xác</span>`) : ans ? "" : `<span class="pill">Đã khoá</span>`
-        }</div><h2 style="margin-top:12px">${u.rich(it.question)}</h2>
-          ${ui.options(it.options || [], { selected: mine, answer: has ? ans.answer : null, mine, disabled: true })}
-          ${ans && ans.explain ? `<div class="card flat" style="margin-top:14px;background:var(--soft)"><b>Giải thích.</b> ${u.rich(ans.explain)}</div>` : ""}
-          ${ans && ans.card ? B.one({ kind: "conclusion", title: "Thẻ ghi nhớ", text: ans.card }) : ""}${ans && ans.ghiBai ? B.one({ kind: "note", text: ans.ghiBai }) : ""}
-          ${!ans ? `<p class="center muted" style="margin-top:12px">${it.round === 1 ? "Trao đổi với bạn bên cạnh: vì sao em chọn như vậy?" : "Chờ giáo viên công bố."}</p>` : ""}</div>`;
+        const co = ans && ans.answer != null && !khongDiem(ctx);
+        const dai = co
+          ? mine === ans.answer
+            ? HS.dai("dung", "Chính xác!", "")
+            : HS.dai(mine == null ? "cho" : "sai", mine == null ? "Em chưa chọn ở vòng này" : "Chưa đúng", "Đọc lời giải để hiểu vì sao.")
+          : HS.dai("cho", ans ? "Cảm ơn em đã nêu ý kiến" : it.round === 1 ? "Trao đổi với bạn bên cạnh" : "Đã nhận lựa chọn của em", ans ? "" : it.round === 1 ? "Nói cho bạn nghe vì sao em chọn như vậy, rồi nghe lí lẽ của bạn." : "Chờ thầy cô công bố.");
+        el.innerHTML = `<div class="hq hq-kq">${dai}<div class="hq-c nho">${u.rich(it.question)}</div><div class="hq-t">${HS.pa(it.options || [], { chon: mine, dung: co ? ans.answer : null, tat: true })}</div>
+          ${ans ? HS.giai("Vì sao?", u.rich(ans.explain)) : ""}${ans && ans.card ? B.one({ kind: "conclusion", title: "Thẻ ghi nhớ", text: ans.card }) : ""}${ans && ans.ghiBai ? B.one({ kind: "note", text: ans.ghiBai }) : ""}</div>`;
       }
     },
     screen(el, ctx) {
@@ -712,53 +897,47 @@
       const s = ctx.step;
       const d = ctx.data;
       const st = ctx.state;
-      const opts = (it && it.options) || [];
+      if (!it || st.phase === "observe") return void (el.innerHTML = Man.mo(ctx, this.mo(s)));
+      const op = it.options || [];
       const s1 = (d.subs && d.subs[`${s.id}__r1`]) || {};
       const s2 = (d.subs && d.subs[`${s.id}__r2`]) || {};
-      const ans = (d.pub && d.pub.answers && (d.pub.answers[`${s.id}__r2`] || d.pub.answers[`${s.id}__r1`])) || null;
-      if (!it) {
-        el.innerHTML = `<div class="scr-center"><h1 style="font-size:3rem">${u.esc(s.title)}</h1><p class="muted" style="font-size:1.4rem">${u.esc(s.instructions || "Chuẩn bị suy nghĩ độc lập ở vòng 1.")}</p></div>`;
-        return;
-      }
-      const n1 = Object.keys(s1).length;
-      const n2 = Object.keys(s2).length;
-      const c1 = countBy(s1, opts.length);
-      const c2 = countBy(s2, opts.length);
-      let body;
-      if (ans || (st.round === 2 && (st.phase !== "open" || ctx.mode === "live"))) body = ui.pairBars(opts.map((o, i) => `${u.letter(i)}. ${u.esc(o)}`), c1, c2, n1 || 1, n2 || 1, ans ? ans.answer : null);
-      else if (ctx.mode === "live" || st.phase === "locked") body = ui.bars(opts.map((o, i) => ({ label: `${u.letter(i)}. ${u.esc(o)}`, value: c1[i] })), { total: n1 || 1 });
-      else body = `<div class="scr-opts">${opts.map((o, i) => `<div class="scr-opt"><span class="k">${u.letter(i)}</span>${u.rich(o)}</div>`).join("")}</div>`;
-      el.innerHTML = `<div class="row"><span class="pill accent" style="font-size:1.05rem">Vòng ${st.round === 2 ? 2 : 1}</span>${n1 ? `<span class="pill">Vòng 1: ${n1} lượt</span>` : ""}${
-        n2 ? `<span class="pill">Vòng 2: ${n2} lượt</span>` : ""
-      }</div><h1 class="scr-q">${u.rich(it.question)}</h1>${body}
-      ${
-        ans && (ans.explain || ans.card)
-          ? `<div class="grid ${ans.explain && ans.card ? "g2" : ""}" style="gap:16px">${ans.explain ? `<div class="scr-explain"><b>Giải thích.</b> ${u.rich(ans.explain)}</div>` : ""}${ans.card ? B.one({ kind: "conclusion", title: "Thẻ ghi nhớ", text: ans.card }) : ""}</div>`
-          : ""
-      }`;
+      const ans = ctx.answer || null;
+      const n1 = Object.keys(s1).length, n2 = Object.keys(s2).length;
+      const c1 = countBy(s1, op.length), c2 = countBy(s2, op.length);
+      const co = ans && ans.answer != null && !khongDiem(ctx);
+      const hai = n2 > 0; // chưa làm vòng 2 thì không vẽ cột vòng 2
+      if (st.phase === "open" && ctx.mode !== "live") return void (el.innerHTML = Man.cau(u.rich(it.question)) + Man.pa(op));
+      const cot = (n, t, cls) => `<div class="mv-r ${cls}"><small>${cls === "r1" ? "Vòng 1" : "Vòng 2"}</small><span><i style="width:${n ? Math.max(3, u.pct(n, t || 1)) : 0}%"></i></span><b>${n}</b></div>`;
+      const hang = hai
+        ? `<div class="mk-l">${op.map((o, i) => `<div class="mk mv ${co && ans.answer === i ? "dung" : ""} ${co && ans.answer !== i ? "mo" : ""}"><span class="k">${u.letter(i)}</span><div class="mk-g"><div class="mk-t"><span>${u.rich(o)}</span>${co && ans.answer === i ? `<i class="mk-d">${Man.TICK}</i>` : ""}</div>${cot(c1[i], n1, "r1")}${cot(c2[i], n2, "r2")}</div></div>`).join("")}</div>`
+        : Man.hang(op.map((o, i) => ({ k: u.letter(i), t: u.rich(o), n: c1[i], dung: !!(co && ans.answer === i) })), n1 || 1, { diem: !!co });
+      const doi = hai ? Object.keys(s2).filter((c) => s1[c] && s1[c].v !== s2[c].v).length : 0;
+      const phai = ans ? `${Man.giai(co ? `Vì sao ${u.letter(ans.answer)}?` : "Lời bàn.", u.rich(ans.explain))}${hai && doi ? Man.goi(`${doi} bạn đổi lựa chọn.`, "Điều gì đã thuyết phục em?") : co ? Man.goiLai(hai ? c2 : c1, ans.answer, op, ans.goiLai) : ""}${ans.card && !ans.explain ? B.one({ kind: "conclusion", title: "Thẻ ghi nhớ", text: ans.card }) : ""}` : hai && doi ? Man.goi(`${doi} bạn đổi lựa chọn.`, "Mời một bạn kể điều gì làm em đổi ý.") : "";
+      el.innerHTML = Man.cau(u.rich(it.question), "nho") + Man.hai(hang, phai);
     },
     host(el, ctx) {
       const s = ctx.step;
       const d = ctx.data;
       const s1 = (d.subs && d.subs[`${s.id}__r1`]) || {};
       const s2 = (d.subs && d.subs[`${s.id}__r2`]) || {};
-      el.innerHTML = `<p class="small muted">Đáp án: <b>${s.answer == null ? "không có (thăm dò)" : u.letter(s.answer)}</b></p>${ui.pairBars(
-        s.options.map((o, i) => `${u.letter(i)}. ${u.esc(o)}`),
+      el.innerHTML = `<p><b>${u.rich(s.question)}</b></p><p class="small muted">Đáp án: <b>${s.answer == null ? "không có (thăm dò ý kiến)" : u.letter(s.answer)}</b></p>${ui.pairBars(
+        s.options.map((o, i) => `${u.letter(i)}. ${u.rich(o)}`),
         countBy(s1, s.options.length),
         countBy(s2, s.options.length),
         Object.keys(s1).length || 1,
         Object.keys(s2).length || 1,
         s.answer
-      )}`;
+      )}${s.explain ? `<p class="small"><b>Lời giải.</b> ${u.rich(s.explain)}</p>` : ""}${s.card ? `<div class="small md"><b>Thẻ ghi nhớ.</b>${ui.md(s.card)}</div>` : ""}`;
     },
     controls(ctx) {
-      const { host, state } = ctx;
+      const { host, state, step } = ctx;
       const c = [];
       const r = state.round === 2 ? 2 : 1;
       if (state.phase === "observe") c.push({ label: "▶ Mở vòng 1", cls: "primary", fn: () => host.open() });
       if (state.phase === "open") c.push({ label: "■ Khoá", cls: "dark", fn: () => host.lock() }, { label: "+15 giây", fn: () => host.addTime(15) });
       if (state.phase === "locked" && r === 1) c.push({ label: "↻ Mở vòng 2", cls: "primary", fn: () => host.round2() }, { label: "✓ Công bố ngay", fn: () => host.reveal() });
-      if (state.phase === "locked" && r === 2) c.push({ label: "✓ Công bố đáp án", cls: "ok", fn: () => host.reveal() });
+      if (state.phase === "locked" && r === 2) c.push({ label: "✓ Công bố", cls: "ok", fn: () => host.reveal() });
+      if (state.phase === "revealed" && step.card) c.push({ label: "Chiếu thẻ ghi nhớ", fn: () => host.showNote("Thẻ ghi nhớ", step.card) });
       return c;
     }
   });
@@ -789,6 +968,7 @@
     publicPayload: (s) => ({
       question: s.question,
       source: s.source || "",
+      media: s.media && (s.media.image || s.media.src) ? { image: s.media.image || s.media.src, caption: s.media.caption || "", credit: s.media.credit || "" } : null,
       maxWords: s.maxWords,
       placeholder: s.placeholder || "",
       selfAssess: !!s.selfAssess,
@@ -797,70 +977,74 @@
     }),
     answerPayload: (s) => ({ sample: s.sample || "", ghiBai: s.ghiBai || "" }),
     describe: (s, key, v) => (v ? `${v.text || ""}${v.level ? ` [tự đánh giá ${v.level}/3]` : ""}${v.doubt ? ` [băn khoăn: ${v.doubt}]` : ""}` : ""),
+    mo: (s) => [s.maxWords ? `Viết tối đa ${s.maxWords} từ` : "", s.selfAssess ? "Tự đánh giá mức hiểu bài" : "", "Bài hay được chiếu cho cả lớp, không nêu tên"],
     student: {
       input(el, ctx) {
         const it = ctx.item || {};
-        const prev = (ctx.sub && ctx.sub.v) || {};
+        const prev = (ctx.sub && ctx.sub.v) || (ctx.nhap && typeof ctx.nhap === "object" ? ctx.nhap : {}) || {};
         let level = prev.level || 0;
-        el.innerHTML = `<div class="card"><div class="row"><span class="pill accent">Viết ngắn</span><span class="spacer"></span>${ui.timer()}</div>
-          <h2 style="margin-top:12px">${u.rich(it.question)}</h2>${it.source ? B.one({ kind: "quote", text: it.source }) : ""}
-          ${ui.textarea("ta", { value: prev.text || it.placeholder || "", max: it.maxWords, rows: 5 })}
-          ${
-            it.selfAssess
-              ? `<p style="margin:14px 0 6px;font-weight:650">Em tự đánh giá mức hiểu bài:</p><div class="chips">${it.selfLabels.map((l, i) => `<button class="chip ${level === i + 1 ? "sel" : ""}" data-lv="${i + 1}">${i + 1}. ${u.esc(l)}</button>`).join("")}</div>`
-              : ""
-          }
-          ${it.askDoubt ? `<label class="field" style="margin-top:14px">Điều em còn băn khoăn (không bắt buộc)<input type="text" id="doubt" maxlength="160" value="${u.esc(prev.doubt || "")}"></label>` : ""}
-          <button class="btn primary lg block" style="margin-top:16px" data-send>Gửi</button></div>`;
+        const mau = String(it.placeholder || "").trim();
+        el.innerHTML = HS.khung(ctx, {
+          nhan: "Viết ngắn",
+          hoi: u.rich(it.question),
+          tren: `${it.media ? `<figure class="hq-a"><img src="${u.esc(it.media.image)}" alt="${u.esc(it.media.caption)}" data-xem></figure>` : ""}${it.source ? B.one({ kind: "quote", text: it.source }) : ""}`,
+          than: `${ui.textarea("ta", { value: prev.text || (mau ? mau + " " : ""), max: it.maxWords, rows: 5 })}
+          ${it.selfAssess ? `<p class="hq-l">Em tự đánh giá mức hiểu bài</p><div class="ho-m">${it.selfLabels.map((l, i) => `<button class="${level === i + 1 ? "on" : ""}" data-lv="${i + 1}" aria-pressed="${level === i + 1}">${u.esc(l)}</button>`).join("")}</div>` : ""}
+          ${it.askDoubt ? `<label class="hq-ng"><span>Điều em còn băn khoăn (không bắt buộc)</span><input type="text" id="doubt" maxlength="160" value="${u.esc(prev.doubt || "")}"></label>` : ""}`,
+          chi: "Máy tự lưu khi em gõ. Hết giờ, máy tự nộp phần em đã viết."
+        });
         ui.bindWordCount(el);
-        u.$$("[data-lv]", el).forEach(
-          (b) =>
-            (b.onclick = () => {
-              level = Number(b.dataset.lv);
-              u.$$("[data-lv]", el).forEach((x) => x.classList.toggle("sel", x === b));
-            })
-        );
-        u.$("[data-send]", el).onclick = () => {
-          const text = u.$("#ta", el).value.trim();
-          if (!text || text === String(it.placeholder || "").trim()) return u.toast("Em hãy viết câu trả lời.", "bad");
-          if (u.words(text) > it.maxWords) return u.toast(`Tối đa ${it.maxWords} từ.`, "bad");
-          if (it.selfAssess && !level) return u.toast("Chọn mức tự đánh giá.", "bad");
-          const v = { text };
+        const lay = () => {
+          const text = u.$("#ta", el) ? u.$("#ta", el).value.trim() : "";
+          if (!text || text === mau) return null;
+          const v = { text: text.slice(0, 3000) };
           if (level) v.level = level;
           const d = u.$("#doubt", el);
           if (d && d.value.trim()) v.doubt = d.value.trim();
+          return v;
+        };
+        ctx.giu(lay);
+        u.$$("[data-lv]", el).forEach((b) => (b.onclick = () => {
+          level = Number(b.dataset.lv);
+          u.$$("[data-lv]", el).forEach((x) => (x.classList.toggle("on", x === b), x.setAttribute("aria-pressed", x === b)));
+        }));
+        u.$("[data-send]", el).onclick = () => {
+          const v = lay();
+          if (!v) return u.toast("Em hãy viết câu trả lời.", "bad");
+          if (u.words(v.text) > it.maxWords) return u.toast(`Em rút gọn còn tối đa ${it.maxWords} từ nhé.`, "bad");
+          if (it.selfAssess && !level) return u.toast("Em chọn mức tự đánh giá nhé.", "bad");
           ctx.submit(v);
         };
       },
+      bai: (ctx) => (ctx.sub && ctx.sub.v ? u.rich(ctx.sub.v.text || "") : ""),
       result(el, ctx) {
         const it = ctx.item || {};
         const v = (ctx.sub && ctx.sub.v) || null;
         const ans = ctx.answer;
-        el.innerHTML = `<div class="card"><h2>${u.rich(it.question)}</h2>
-          ${v ? `<div class="card flat" style="background:var(--soft)"><div class="small muted">Câu trả lời của em</div>${u.rich(v.text)}</div>` : `<p class="muted">Em chưa nộp bài này.</p>`}
-          ${ctx.featured ? `<p style="margin-top:10px"><span class="pill ok">★ Giáo viên đã chọn bài của em để chiếu</span></p>` : ""}
+        el.innerHTML = `<div class="hq hq-kq">${v ? HS.dai(ctx.featured ? "dung" : "cho", ctx.featured ? "Bài của em được chọn để chiếu" : "Đã nhận bài của em", ctx.featured ? "" : "Nhìn lên màn chiếu để nghe cả lớp chia sẻ.") : HS.dai("cho", "Em chưa nộp bài này", "")}<div class="hq-c nho">${u.rich(it.question)}</div>
+          ${v ? `<div class="hx-b"><small>Bài của em</small><div>${u.rich(v.text)}</div></div>` : ""}
           ${ans && ans.sample ? B.one({ kind: "conclusion", title: "Gợi ý đáp án", text: ans.sample }) : ""}${ans && ans.ghiBai ? B.one({ kind: "note", text: ans.ghiBai }) : ""}</div>`;
       }
     },
     screen(el, ctx) {
       const it = ctx.item;
-      if (!it) {
-        el.innerHTML = `<div class="scr-center"><h1 style="font-size:3rem">${u.esc(ctx.step.title)}</h1><p class="muted" style="font-size:1.4rem">${u.esc(ctx.step.instructions || "")}</p></div>`;
-        return;
-      }
-      const texts = u.vals(ctx.subs).map((s) => s.v && s.v.text);
+      const st = ctx.state;
+      if (!it || st.phase === "observe") return void (el.innerHTML = Man.mo(ctx, this.mo(ctx.full || ctx.step)));
+      const texts = u.vals(ctx.subs).map((s) => s.v && s.v.text).filter(Boolean);
       const feat = u.vals(ctx.featured).filter((x) => typeof x === "string");
       const ans = ctx.answer;
-      let lv = "";
+      const cau = Man.cau(u.rich(it.question), st.phase === "open" && !it.media && !it.source ? "" : "nho");
+      if (st.phase === "open" && ctx.mode !== "live") return void (el.innerHTML = `${cau}${it.media ? Man.anh(it.media) : it.source ? B.one({ kind: "quote", text: it.source }) : `<p class="mc-trong">Các em viết trên máy, tối đa ${it.maxWords} từ.</p>`}`);
+      // Từ khoá của lớp: bỏ chữ có sẵn trong câu hỏi, câu mở đầu
+      const bo = `${it.question} ${it.placeholder}`;
+      let muc = "";
       if (it.selfAssess) {
         const c = [0, 0, 0];
-        u.vals(ctx.subs).forEach((s) => s.v && s.v.level && c[s.v.level - 1]++);
-        if (c.some(Boolean)) lv = `<h3 style="margin-top:18px">Tự đánh giá</h3>` + ui.bars(it.selfLabels.map((l, i) => ({ label: `${i + 1}. ${l}`, value: c[i] })), { total: texts.length || 1 });
+        u.vals(ctx.subs).forEach((s) => s.v && c[s.v.level - 1] != null && c[s.v.level - 1]++);
+        if (c.some(Boolean)) muc = `<div class="mc-muc"><p>Cả lớp tự đánh giá</p>${Man.hang(it.selfLabels.map((l, i) => ({ t: u.esc(l), n: c[i] })), texts.length || 1, { diem: false })}</div>`;
       }
-      el.innerHTML = `<h1 class="scr-q">${u.rich(it.question)}</h1>${it.source && !texts.length ? B.one({ kind: "quote", text: it.source }) : ""}
-        ${feat.length ? `<div class="scr-feats">${feat.map((t) => `<blockquote class="scr-feat">“${u.esc(t)}”</blockquote>`).join("")}</div>` : ""}
-        ${ctx.mode === "live" || ctx.state.phase !== "open" ? ui.cloud(texts) : `<p class="muted center" style="font-size:1.3rem">Học sinh đang viết…</p>`}
-        ${lv}${ans && ans.sample ? B.one({ kind: "conclusion", title: "Gợi ý", text: ans.sample }) : ""}`;
+      const trai = feat.length ? Man.noi(feat.slice(0, 3)) : Man.tu(cumTu(texts, bo, 18));
+      el.innerHTML = cau + Man.hai(trai, `${ans && ans.sample ? Man.giai("Gợi ý.", u.rich(ans.sample)) : ""}${muc}`, feat.length ? "" : "rong");
     },
     host(el, ctx) {
       const { host, data, key } = ctx;
@@ -871,14 +1055,43 @@
         ? `<div class="col" style="gap:8px">${list
             .map(
               ([c, s]) => `<div class="row nowrap" style="align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:8px">
-          <button class="btn sm ${feats[c] ? "primary" : ""}" data-feat="${c}" title="Gắn ★ để chiếu">★</button>
-          <div class="grow"><b>${c}</b> <span class="muted small">${u.esc((roster[c] || {}).name || "")}${s.v && s.v.level ? ` · tự đánh giá ${s.v.level}/3` : ""}</span><br>${u.esc((s.v && s.v.text) || "")}${
+          <button class="btn sm ${feats[c] ? "primary" : ""}" data-feat="${u.esc(c)}" title="Gắn ★ để chiếu">★</button>
+          <div class="grow"><b>${u.esc(c)}</b> <span class="muted small">${u.esc((roster[c] || {}).name || "")}${s.v && s.v.level ? ` · tự đánh giá ${Number(s.v.level)}/3` : ""}${s.n ? " · máy tự nộp khi hết giờ" : ""}</span><br>${u.esc((s.v && s.v.text) || "")}${
                 s.v && s.v.doubt ? `<br><span class="small" style="color:var(--warn)">Băn khoăn: ${u.esc(s.v.doubt)}</span>` : ""
               }</div></div>`
             )
             .join("")}</div>`
         : `<p class="muted">Chưa có bài nộp.</p>`;
-      u.$$("[data-feat]", el).forEach((b) => (b.onclick = () => host.feature(key, b.dataset.feat, (ctx.subs[b.dataset.feat].v || {}).text)));
+      u.$$("[data-feat]", el).forEach((b) => (b.onclick = () => host.feature(ctx.key, b.dataset.feat, ((ctx.subs[b.dataset.feat] || {}).v || {}).text)));
     }
   });
+
+  /* Từ khoá trong các bài viết: ưu tiên cụm hai tiếng (văn minh, chữ viết…), bỏ chữ của câu hỏi và hư từ. */
+  const HU = new Set("và là của có những các một cho được trong với đã không người này đó thì mà để từ ra vào khi như về nên cũng rất lại hơn đến theo nhiều nhưng sẽ bị do vì nơi còn hay hoặc tôi em mình chúng ta họ nó ở trên dưới bạn thầy cô lớp phải cần thấy điều gì nào sao rằng muốn nếu bằng qua giúp làm biết luôn".split(" "));
+  function cumTu(texts, bo, n) {
+    const tach = (t) => String(t || "").toLocaleLowerCase("vi").split(/[.,;:!?()"“”'‘’…\n–—/\\[\]{}]+/).map((c) => c.split(/\s+/).filter(Boolean));
+    const cam = new Set();
+    tach(bo).forEach((c) => c.forEach((w, i) => (cam.add(w), i && cam.add(c[i - 1] + " " + w))));
+    const d = {};
+    texts.forEach((t) => {
+      const thay = new Set();
+      tach(t).forEach((c) => {
+        for (let i = 0; i < c.length; i++) {
+          const a = c[i], b = c[i + 1];
+          if (b && !HU.has(a) && !HU.has(b) && !cam.has(a + " " + b) && !/^\d+$/.test(a + b)) thay.add(a + " " + b);
+        }
+      });
+      thay.forEach((x) => (d[x] = (d[x] || 0) + 1));
+    });
+    let l = Object.entries(d).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    // Bỏ cụm chồng lên cụm phổ biến hơn ("minh ai" khi đã có "văn minh", "ai cập")
+    const ra = [];
+    const dau = new Set(), cuoi = new Set();
+    l.forEach(([x, k]) => {
+      const [a, b] = x.split(" ");
+      if (ra.length < n && !(cuoi.has(a) || dau.has(b))) ra.push({ t: x, n: k }), dau.add(a), cuoi.add(b);
+    });
+    return ra;
+  }
+  L360.cumTu = cumTu;
 })();

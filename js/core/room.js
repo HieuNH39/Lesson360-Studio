@@ -395,7 +395,7 @@
       i = Math.max(-1, Math.min(n, i));
       const step = this.pack.steps[i];
       const cuoi = step && step.pages ? step.pages.length - 1 : 0;
-      const st = { step: i, phase: "observe", q: 0, round: 1, page: o.cuoi ? cuoi : 0, hien: 0, cuon: 0, screen: "content", openedAt: null, dur: 0, vcmd: null, loc: null, stepAt: S().TS };
+      const st = { step: i, phase: "observe", q: 0, round: 1, page: o.cuoi ? cuoi : 0, hien: 0, cuon: 0, kq: null, zoom: null, screen: "content", openedAt: null, dur: 0, vcmd: null, loc: null, stepAt: S().TS };
       if (o.cuoi && step && step.pages && L360.Nac) st.hien = L360.Nac.tong(step.pages[cuoi]);
       const first = i >= 0 && !this.state.startedAt;
       if (first) st.startedAt = S().TS;
@@ -484,7 +484,7 @@
         if (note) w[`pub/notes/${k0}`] = { t: step.title, x: note };
         // Với hoạt động hai vòng: công bố cho cả vòng 1.
         if (step.type === "poll2" && ans != null) w[`pub/answers/${L360.subKey(step, { round: 1 })}`] = ans;
-        await this.patchState({ phase: "revealed", screen: "content" }, w);
+        await this.patchState({ phase: "revealed", screen: "content", kq: step.type === "slide" ? true : null }, w);
       } finally {
         this._cong = false;
         this.onChange && this.onChange(this.data);
@@ -527,7 +527,7 @@
       p = Math.max(0, Math.min(n - 1, p));
       const st = Object.assign({}, this.state, { page: p, hien: hien === "het" ? L360.Nac.tong(step.pages[p]) : hien });
       const t = this.type || {};
-      const patch = { page: p, hien: st.hien, cuon: 0, screen: "content", phase: "observe", openedAt: null, dur: 0 };
+      const patch = { page: p, hien: st.hien, cuon: 0, kq: null, zoom: null, screen: "content", phase: "observe", openedAt: null, dur: 0 };
       if (t.moSan) Object.assign(patch, t.moSan(step, st) || {});
       await this.patchState(patch, { [`pub/items/${L360.subKey(step, st)}`]: await this.noiDung(step, Object.assign({}, st, patch)) });
     }
@@ -538,7 +538,7 @@
       const tong = L360.Nac.tong(pg);
       n = Math.max(0, Math.min(tong, n));
       const st = Object.assign({}, this.state, { hien: n });
-      const patch = { hien: n };
+      const patch = { hien: n, kq: null };
       const them = {};
       // "Đoán rồi lật": lật ô đầu tiên là thôi nhận bài
       const v = L360.Viec && L360.Viec.cua(step, st.page || 0);
@@ -983,4 +983,48 @@
   };
   Room.Stats = Stats;
   L360.Room = Room;
+})();
+/* Phím điều khiển bài dạy, dùng ở cả máy giáo viên và màn chiếu: → PageDown Space Enter: tiếp; ← PageUp: lùi; B hoặc dấu chấm: màn đen.
+   Đang nhận bài thì phải bấm hai lần liền mới khoá, tránh bấm nhầm khi học sinh đang làm. */
+(function () {
+  const L360 = window.L360;
+  let lan = 0;
+  let ban = false;
+  L360.phimDay = async (e, host, bao) => {
+    const k = e.key;
+    const o = e.target && e.target.closest ? e.target.closest("input,textarea,select,[contenteditable=true],button,a,.modal,video,iframe") : null;
+    const nut = o && o.matches("button,a");
+    if (o && !(nut && !["Enter", " "].includes(k))) return false;
+    const tien = ["ArrowRight", "PageDown", "ArrowDown", " ", "Enter"].includes(k);
+    const lui = ["ArrowLeft", "PageUp", "ArrowUp"].includes(k);
+    const den = k === "b" || k === "B" || k === ".";
+    if (!tien && !lui && !den) return false;
+    const st = host.state;
+    if (st.step < 0 || e.repeat) return false;
+    e.preventDefault();
+    if (ban) return true;
+    ban = true;
+    try {
+      if (den) await host.patchState({ den: st.den ? null : true });
+      else if (st.zoom != null) await host.patchState({ zoom: null });
+      else if (host.data.pub && host.data.pub.overlay) await host.closeOverlay();
+      else if (lui) await host.lui();
+      else {
+        const v = host.viecTiep();
+        if (v && v.hoi && Date.now() - lan > 1800) {
+          lan = Date.now();
+          bao && bao("Cả lớp đang làm bài. Bấm lần nữa để khoá.");
+        } else if (v) {
+          lan = 0;
+          await v.lam();
+        }
+      }
+    } catch (err) {
+      console.warn("Phím", err);
+      bao && bao("Chưa gửi được lệnh, thầy cô bấm lại nhé.");
+    } finally {
+      ban = false;
+    }
+    return true;
+  };
 })();

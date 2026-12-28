@@ -204,5 +204,29 @@
   // Vòng giờ: tự chạy theo ui.tick (data-vong), p = phần còn lại
   const vong = (kieu = "", nhan = "") => `<span class="vong ${kieu}" data-vong${nhan ? ` data-vk="${nhan}"` : ""}><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle class="p" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 60 60)"/></svg><b>–:–</b></span>`;
 
+  /* Đồng hồ vòng: [data-vong] theo giờ còn lại của câu đang mở; [data-vong][data-vk="trang"] theo thời lượng dự kiến của trang (data-tu, data-tong). */
+  const dongHo = () => {
+    const l = document.querySelectorAll("[data-vong]");
+    if (!l.length) return;
+    const st = L360.ui && L360.ui.timerState;
+    const rem = L360.Room && st ? L360.Room.remaining(st) : null;
+    l.forEach((el) => {
+      let r = rem, t = (st && st.dur) || 0;
+      if (el.dataset.vk === "trang") (t = Number(el.dataset.tong) || 0), (r = t && Number(el.dataset.tu) ? t - (L360.store.now() - Number(el.dataset.tu)) / 1000 : null);
+      const b = el.querySelector("b"), c = el.querySelector("circle.p");
+      const chu = r == null ? "–:–" : r < 0 && el.dataset.vk ? "+" + u.fmtSec(-r) : u.fmtSec(Math.max(0, Math.ceil(r)));
+      if (b.textContent !== chu) b.textContent = chu;
+      const d = `${r == null || !t ? 100 : Math.max(0, Math.min(100, (r / t) * 100)).toFixed(1)} 100`;
+      if (c.getAttribute("stroke-dasharray") !== d) c.setAttribute("stroke-dasharray", d);
+      const g = r != null && r <= 10 && (r > 0 || !!el.dataset.vk);
+      if (el.classList.contains("gap") !== g) el.classList.toggle("gap", g);
+    });
+  };
+  setInterval(dongHo, 200);
+  if (L360.ui && L360.ui.tick) {
+    const t0 = L360.ui.tick;
+    L360.ui.tick = () => (t0(), dongHo());
+  }
+
   L360.NhanLop = { cua, gan, tienDo, veVat, veDich, vong, tron, dam, tuongPhan, VAT, DAI };
 })();

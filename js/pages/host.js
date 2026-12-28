@@ -76,6 +76,7 @@
         <label class="row small" style="margin-top:6px"><input type="checkbox" id="wipe"> Xoá dữ liệu cũ nếu mã phòng đã dùng (chỉ với phòng của tôi)</label>
         <button class="btn primary lg block" style="margin-top:16px" id="open">Mở phòng</button>
         <p class="small muted" style="margin-top:10px">Mẹo: mở trước giờ 10–15 phút, bật màn chiếu ở chế độ mở rộng màn hình.</p></section></div>
+      <div id="donP"></div>
       ${
         rooms.length
           ? `<section class="card" style="margin-top:20px"><h2>Phòng gần đây</h2><table class="t"><tr><th>Mã</th><th>Bài học</th><th>Lớp</th><th>Mở lúc</th><th></th></tr>${rooms
@@ -381,6 +382,7 @@
     u.$$("[data-drop]").forEach((b) => (b.onclick = () => (recent.drop(b.dataset.drop), setupView())));
     u.$$("[data-resume]").forEach((b) => (b.onclick = () => resume(b.dataset.resume)));
 
+    donPhongCu();
     u.$("#open").onclick = async () => {
       const pack = packs.find((p) => p.id === sel);
       if (!pack) return u.toast("Chọn tiết học: Môn → khối lớp → Bài → bấm vào bài soạn của tiết.", "bad");
@@ -393,6 +395,9 @@
       if (!cls) return u.toast("Nhập tên lớp.", "bad");
       const size = lop ? lop.hs.length : Number(u.$("#size").value) || 30;
       const gc = Number(u.$("#gc").value) || 4;
+      // Chỗ người soạn đánh dấu cần kiểm tra: nhắc thầy cô trước khi mở lớp (học sinh không bao giờ thấy dấu này)
+      const ck = canKiemTra(pack);
+      if (ck.length && !(await hoiKiem(ck, pack))) return;
       if (u.$("#lopSel") && !u.$("#lopSel").disabled) localStorage.setItem("l360:lastLop", u.$("#lopSel").value);
       if (!lop) localStorage.setItem("l360:lastClass", cls), localStorage.setItem("l360:lastSize", size);
       localStorage.setItem("l360:lastGroups", gc);
@@ -404,7 +409,7 @@
             if (await u.confirm(`Phòng **${room}** đã có dữ liệu (${old.title}). Tiếp tục phòng cũ?`, "Tiếp tục phòng cũ")) return resume(room);
             return;
           }
-          await Room.wipe(room);
+          await Room.wipe(room, teacher.uid);
         }
         const lockOn = !!(u.$("#lock") && u.$("#lock").checked);
         localStorage.setItem("l360:lock", lockOn ? "1" : "0");
@@ -418,6 +423,60 @@
         console.error(e);
         u.toast("Không mở được phòng: " + (e.message || e), "bad", 5000);
       }
+    };
+  }
+
+  const canKiemTra = (p) => (Pack.canKiemTra ? Pack.canKiemTra(p).map((x) => [x.o, x.nd].filter(Boolean).join(": ")) : Room.canKiem(p));
+  function hoiKiem(ds, pack) {
+    return new Promise((ok) => {
+      let xong = false;
+      const m = u.modal(`<h2>Còn ${ds.length} chỗ cần kiểm tra</h2><p class="muted">Người soạn đánh dấu những chỗ này để thầy cô xem lại trước khi dạy. Học sinh không thấy các dấu này.</p>
+        <ul class="gv-ck">${ds.slice(0, 12).map((t) => `<li>${u.rich(t)}</li>`).join("")}${ds.length > 12 ? `<li>và ${ds.length - 12} chỗ nữa</li>` : ""}</ul>
+        <div class="row" style="justify-content:flex-end;margin-top:16px"><a class="btn" href="studio.html?sua=${encodeURIComponent(pack.id)}">Mở để sửa</a><button class="btn primary" id="ckOk">Đã xem, mở phòng</button></div>`, { onClose: () => !xong && ok(false) });
+      u.$("#ckOk", m.el).onclick = () => ((xong = true), m.close(), ok(true));
+    });
+  }
+  /* Dọn phòng cũ: phòng học giữ tên và bài làm của học sinh trên máy chủ, nên xoá khi đã quá hạn thầy cô chọn.
+     Bản tổng kết tiết học (minh chứng, bảng dữ liệu) vẫn giữ. */
+  async function donPhongCu() {
+    const box = u.$("#donP");
+    if (!box || L360.isLocal) return;
+    const KEY = "l360:donPhong";
+    const han = () => Number(localStorage.getItem(KEY)) || 0; // 0: hỏi, không tự xoá
+    const tat = await Room.phongCu(teacher.uid, 0).catch(() => []);
+    if (han()) {
+      const cu = tat.filter((x) => x.t < S.now() - han() * 864e5);
+      if (cu.length) {
+        const n = await Room.donPhong(teacher.uid, cu).catch(() => 0);
+        cu.forEach((x) => recent.drop(x.room));
+        if (n) u.toast(`Đã dọn ${n} phòng cũ hơn ${han()} ngày. Bản tổng kết tiết học vẫn giữ.`, "ok", 4500);
+      }
+    }
+    const con = han() ? tat.filter((x) => x.t >= S.now() - han() * 864e5) : tat;
+    const qua = con.filter((x) => x.t < S.now() - 30 * 864e5);
+    if (!con.length) return;
+    box.innerHTML = `<section class="card gv-don" style="margin-top:20px"><div class="row"><div class="grow"><b>Phòng học trên máy chủ: ${con.length}</b>
+      <p class="small muted" style="margin:2px 0 0">Mỗi phòng giữ tên gọi và bài làm của học sinh. ${qua.length ? `<b>${qua.length} phòng đã quá 30 ngày.</b> ` : ""}Dọn phòng là xoá các dữ liệu đó; bản tổng kết tiết học vẫn giữ.</p></div>
+      <label class="small">Tự dọn <select id="donH">${[[0, "Không tự dọn"], [7, "sau 7 ngày"], [30, "sau 30 ngày"], [90, "sau 90 ngày"], [180, "sau 180 ngày"]].map(([v, t]) => `<option value="${v}" ${han() === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+      <button class="btn sm" id="donN">Chọn phòng để dọn</button></div></section>`;
+    u.$("#donH").onchange = (e) => {
+      localStorage.setItem(KEY, e.target.value);
+      donPhongCu();
+    };
+    u.$("#donN").onclick = () => {
+      const m = u.modal(`<h2>Dọn phòng cũ</h2><p class="muted">Tích các phòng cần xoá dữ liệu.</p><div class="gv-dp">${con.map((x) => `<label><input type="checkbox" value="${u.esc(x.room)}" ${x.t < S.now() - 30 * 864e5 ? "checked" : ""}> <b>${u.esc(x.room)}</b> <span>${u.esc(x.ten)}</span> <small>${u.esc(x.lop)} · ${u.fmtDate(x.t)}</small></label>`).join("")}</div>
+        <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-close>Huỷ</button><button class="btn primary" id="donOk">Xoá dữ liệu các phòng đã tích</button></div>`);
+      u.$("#donOk", m.el).onclick = async (e) => {
+        const ds = u.$$("input:checked", m.el).map((i) => con.find((x) => x.room === i.value));
+        if (!ds.length) return u.toast("Chưa tích phòng nào.", "bad");
+        e.target.disabled = true;
+        e.target.textContent = "Đang xoá…";
+        const n = await Room.donPhong(teacher.uid, ds).catch(() => 0);
+        ds.forEach((x) => recent.drop(x.room));
+        m.close();
+        u.toast(`Đã dọn ${n} phòng.`, "ok");
+        setupView();
+      };
     };
   }
 
@@ -438,6 +497,7 @@
     ["--accent", "--accent-2"].forEach((k, i) => document.documentElement.style.setProperty(k, i ? pal.accent2 : pal.accent));
     document.documentElement.style.setProperty("--accent-a12", L360.Design.rgba(pal.accent, 0.12));
     document.documentElement.style.setProperty("--accent-a25", L360.Design.rgba(pal.accent, 0.25));
+    L360.NhanLop.gan(host.pack);
     app.innerHTML =
       L360.shell.topbar(
         `<span class="pill accent" style="font-size:.95rem">Phòng <b>${u.esc(room)}</b></span>${L360.shell.modeBadge()}
@@ -445,13 +505,99 @@
         <button class="btn sm" id="menu">Minh chứng & kết thúc ▾</button>`,
         { sub: [Pack.label(host.pack), host.pack.title].filter(Boolean).join(" · ") }
       ) +
-      `<main class="host-grid">
+      `<main class="host-grid gv">
         <nav class="card flat host-steps" id="steps"></nav>
-        <section class="col" style="min-width:0"><div class="card" id="ctrl"></div><div class="card" id="livep"></div></section>
-        <aside class="col" style="min-width:0"><div class="card" id="seats"></div></aside>
+        <section class="col gv-g" style="min-width:0"><div class="card" id="ctrl"></div><div class="gv-hai"><div class="card gv-loi" id="loi"></div><div class="card gv-ke" id="ke"></div></div><div class="card" id="livep"></div></section>
+        <aside class="col" style="min-width:0"><div class="card" id="tinp"></div><div class="card" id="seats"></div></aside>
       </main>`;
     u.$("#menu").onclick = menu;
+    /* Mọi nút bấm bắt ở khung cha: có bài mới nộp thì số liệu đổi nhưng nút không bị thay giữa lúc nhấn và nhả chuột */
+    u.$("#steps").onclick = async (e) => {
+      const b = e.target.closest("[data-go]");
+      if (!b) return;
+      if (!(await choChuyen("Chuyển bước?"))) return;
+      host.goto(Number(b.dataset.go));
+    };
+    u.$("#ctrl").onclick = (e) => {
+      const b = e.target.closest("[data-b],[data-sm],[data-v]");
+      if (!b || b.disabled) return;
+      if (b.dataset.b != null) {
+        const n = nutNow[Number(b.dataset.b)];
+        return n && chay(b, n.fn);
+      }
+      if (b.dataset.sm) return chay(b, () => host.setScreen(b.dataset.sm));
+      const f = VIEC[b.dataset.v];
+      if (f) chay(b, f);
+    };
+    u.$("#loi").onclick = (e) => {
+      const b = e.target.closest("[data-co]");
+      if (!b) return;
+      coChu = Math.max(14, Math.min(34, coChu + Number(b.dataset.co)));
+      localStorage.setItem("l360:coLoi", coChu);
+      u.$("#loi").style.setProperty("--co", coChu + "px");
+    };
+    u.$("#loi").style.setProperty("--co", coChu + "px");
+    u.$("#ke").onclick = (e) => {
+      const b = e.target.closest("[data-toi]");
+      if (b) host.setPage(Number(b.dataset.toi));
+      const a = e.target.closest(".anh-w");
+      if (a) {
+        const i = u.$$("#ke .gv-dc .anh-w").indexOf(a);
+        if (i >= 0) host.patchState({ zoom: host.state.zoom === i ? null : i });
+      }
+    };
+    u.$("#seats").onclick = (e) => {
+      const b = e.target.closest("[data-seat]");
+      if (b) seatModal(b.dataset.seat);
+    };
+    document.removeEventListener("keydown", phim);
+    document.addEventListener("keydown", phim);
   }
+  let coChu = Number(localStorage.getItem("l360:coLoi")) || 18;
+  let nutNow = [];
+  const phim = (e) => {
+    if (!host || !u.$("#ctrl")) return;
+    L360.phimDay(e, host, (t) => u.toast(t, "", 2200));
+  };
+  // Chạy một lệnh: khoá đúng nút vừa bấm tới khi xong để không bấm hai lần
+  async function chay(b, f) {
+    if (b._ban) return;
+    b._ban = true;
+    try {
+      await f();
+    } catch (e) {
+      console.error(e);
+      u.toast("Chưa gửi được lệnh: " + (e.message || e), "bad", 4000);
+    } finally {
+      b._ban = false;
+    }
+  }
+  // Bài giảng có việc nhỏ thì chuyển thoải mái; hoạt động đang nhận bài thì hỏi lại
+  async function choChuyen(hoi) {
+    const st = host.state;
+    if (st.phase !== "open" || !host.type || host.type.noSubmit) return true;
+    return u.confirm(`Cả lớp đang làm bài. ${hoi}`, "Chuyển");
+  }
+  const VIEC = {
+    start: () => host.goto(0),
+    end: () => endLesson(),
+    rep: () => report(),
+    nx: () => comments(),
+    prev: () => host.prev(),
+    next: async () => (await choChuyen("Khoá và sang bước tiếp theo?")) && host.next(),
+    pick: async () => ((await host.pick()) ? null : u.toast("Chưa có học sinh trong lớp.", "bad")),
+    ovx: () => host.closeOverlay(),
+    snd: () => host.setSound(host.state.sound === false),
+    den: () => host.patchState({ den: host.state.den ? null : true }),
+    len: () => host.patchState({ cuon: Math.max(0, (host.state.cuon || 0) - 1) }),
+    xuong: () => host.patchState({ cuon: Math.min(12, (host.state.cuon || 0) + 1) }),
+    note: () => {
+      const st = host.state, step = host.step;
+      const pg = step.type === "slide" ? (step.pages || [])[st.page || 0] : null;
+      const notes = pg ? L360.blocks.notes(pg).filter((x) => x.kind === "note") : [];
+      host.showNote(notes[0] ? notes[0].title : "Ghi vào vở", notes.length ? notes.map((x) => x.text).join("\n") : step.ghiBai || "");
+    }
+  };
 
   function menu() {
     const m = u.modal(`<h2>Minh chứng & kết thúc</h2>
@@ -492,7 +638,11 @@
       <label class="field" style="margin-top:10px">Thời gian soạn bài này (phút)<span class="hint">Tính từ lúc đưa giáo án cho trợ lý AI đến lúc dạy được.</span><input id="f3" type="number" min="0" value="${pm.prepMinutes || ""}"></label>
       <label class="field" style="margin-top:10px">Ghi chú (sự cố, điều chỉnh, nhận xét của người dự giờ…)<textarea id="f4" rows="3"></textarea></label>
       <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-close>Huỷ</button><button class="btn primary" id="fin">Lưu và kết thúc</button></div>`);
-    u.$("#fin", m.el).onclick = async () => {
+    u.$("#fin", m.el).onclick = async (ev) => {
+      const nut = ev.currentTarget;
+      if (nut.disabled) return;
+      nut.disabled = true;
+      nut.textContent = "Đang lưu…";
       const fb = { ease: Number(u.$("#f1", m.el).value), engage: Number(u.$("#f2", m.el).value), note: u.$("#f4", m.el).value.trim() };
       const pmn = Number(u.$("#f3", m.el).value);
       if (pmn) host.pack.meta = Object.assign({}, host.pack.meta, { prepMinutes: pmn });
@@ -503,6 +653,8 @@
         if (L360.isLocal) u.toast("Chế độ Diễn tập: số liệu chỉ nằm trên máy này.", "", 4000);
         void s;
       } catch (e) {
+        nut.disabled = false;
+        nut.textContent = "Lưu và kết thúc";
         u.toast("Chưa lưu được: " + (e.message || e), "bad", 5000);
       }
     };
@@ -539,7 +691,7 @@
         .map((m) => {
           const on = chosen.some((x) => x.code === m.code);
           const t = text[m.code] || NX.comment(m, host.room);
-          return `<div class="nx-row ${on ? "" : "off"}"><label class="nx-who"><input type="checkbox" data-nxc="${m.code}" ${on ? "checked" : ""}><b>${u.esc(NX.nameOf(m.code, names, m))}</b><span class="tiny muted">Mã ${m.code} · ${lvName[NX.level(m)]}${m.part != null ? ` · tham gia ${Math.round(m.part * 100)}%` : ""}${m.acc != null ? ` · đúng ${Math.round(m.acc * 100)}%` : ""}${m.out ? ` · rời bài ${m.out} lần` : ""}</span></label>${
+          return `<div class="nx-row ${on ? "" : "off"}"><label class="nx-who"><input type="checkbox" data-nxc="${m.code}" ${on ? "checked" : ""}><b>${u.esc(NX.nameOf(m.code, names, m))}</b><span class="tiny muted">Mã ${u.esc(m.code)} · ${lvName[NX.level(m)]}${m.part != null ? ` · tham gia ${Math.round(m.part * 100)}%` : ""}${m.acc != null ? ` · đúng ${Math.round(m.acc * 100)}%` : ""}${m.out ? ` · rời bài ${m.out} lần` : ""}</span></label>${
             on ? `<div class="nx-txt"><textarea rows="2" maxlength="${NX.MAX}" data-nxt="${m.code}">${u.esc(t)}</textarea><span class="tiny muted" data-nxn="${m.code}">${t.length}/${NX.MAX}</span></div>` : ""
           }</div>`;
         })
@@ -587,6 +739,7 @@
       .filter((x) => x.type === "text")
       .forEach((x) => u.entries(host.data.subs && host.data.subs[x.id]).forEach(([c, v]) => exits.push([x.title, c, v.v && v.v.text])));
     const w = window.open("", "_blank");
+    if (!w) return u.toast("Trình duyệt đang chặn cửa sổ báo cáo. Thầy cô cho phép mở cửa sổ mới rồi bấm lại.", "bad", 5000);
     w.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Báo cáo tiết học ${u.esc(host.room)}</title><link rel="stylesheet" href="${location.href.replace(/giaovien\.html.*$/, "")}assets/css/l360.css">
       <style>body{background:#fff}.wrap{max-width:900px}</style></head><body><main class="wrap">
       <div class="row"><img src="${location.href.replace(/giaovien\.html.*$/, "")}assets/img/logo-hsh-muc.png" style="height:40px"><span class="spacer"></span><span class="small muted">${u.esc(L360.cfg.school)}</span></div>
@@ -602,33 +755,108 @@
       <h2>Từng hoạt động</h2><table class="t"><tr><th>Hoạt động</th><th class="num">Đã nộp</th><th class="num">Tỉ lệ nộp</th><th class="num">Đúng</th></tr>${s.rows
         .map((r) => `<tr><td>${u.esc(r.label)}</td><td class="num">${r.n}</td><td class="num">${r.rate == null ? "" : r.rate + "%"}</td><td class="num">${r.correct == null ? "" : r.correct + "%"}</td></tr>`)
         .join("")}</table>
-      ${lb.list.some((x) => x.pts) ? `<h2 style="margin-top:18px">Điểm trắc nghiệm theo nhóm</h2><table class="t">${lb.groups.map((g) => `<tr><td>${u.esc(g.name)}</td><td class="num">${g.avg}</td></tr>`).join("")}</table>` : ""}
-      ${exits.length ? `<h2 style="margin-top:18px">Câu trả lời viết của học sinh</h2><table class="t">${exits.map((e) => `<tr><td class="small">${u.esc(e[0])}</td><td><b>${e[1]}</b></td><td>${u.esc(e[2] || "")}</td></tr>`).join("")}</table>` : ""}
+      ${lb.list.some((x) => x.pts) && !Room.khongDiem(host.pack) ? `<h2 style="margin-top:18px">Điểm trắc nghiệm theo nhóm</h2><table class="t">${lb.groups.map((g) => `<tr><td>${u.esc(g.name)}</td><td class="num">${g.avg}</td></tr>`).join("")}</table>` : ""}
+      ${exits.length ? `<h2 style="margin-top:18px">Câu trả lời viết của học sinh</h2><table class="t">${exits.map((e) => `<tr><td class="small">${u.esc(e[0])}</td><td><b>${u.esc(e[1])}</b></td><td>${u.esc(e[2] || "")}</td></tr>`).join("")}</table>` : ""}
       <p class="small muted" style="margin-top:20px">Tạo bởi Lesson 360° Studio (${u.esc(L360.modeLabel)}). Học sinh dùng mã số, không thu thập họ tên.</p>
-      <p class="no-print"><button class="btn primary" onclick="print()">In / Lưu PDF</button></p></main></body></html>`);
+      <p class="no-print"><button class="btn primary" id="in">In / Lưu PDF</button></p></main></body></html>`);
     w.document.close();
+    if (w.document.getElementById("in")) w.document.getElementById("in").onclick = () => w.print();
   }
 
-  function genericControls() {
-    const st = host.state;
-    const step = host.step;
-    const T = host.type;
-    if (!step) return [];
-    if (T.controls) return T.controls({ host, state: st, step, groups: host.meta.groups || [] });
-    if (T.noSubmit) return [];
-    const c = [];
-    const dur = host.defaultDur();
-    if (st.phase === "observe") c.push({ label: `▶ Mở nhận bài${dur ? ` (${u.fmtSec(dur)})` : ""}`, cls: "primary", fn: () => host.open() });
-    if (st.phase === "open")
-      c.push({ label: "■ Khoá nộp bài", cls: "dark", fn: () => host.lock() }, { label: "+30 giây", fn: () => host.addTime(30) }, { label: "+1 phút", fn: () => host.addTime(60) });
-    if (st.phase === "locked") {
-      const ans = Pack.answerItem(step, st);
-      const meaningful = ans && Object.values(ans).some((v) => v != null && v !== "");
-      if (meaningful || step.type === "auction") c.push({ label: "✓ Công bố", cls: "ok", fn: () => host.reveal() });
-      c.push({ label: "↻ Mở lại", fn: () => host.reopen() });
-    }
-    return c;
+  // Chỉ thay phần thật sự đổi; giữ nguyên nút, ô chọn đang mở
+  const put = (el, html) => {
+    if (!el || el._h === html) return false;
+    if (el.firstChild) {
+      const t = document.createElement("div");
+      t.innerHTML = html;
+      u.morph(el, t);
+    } else el.innerHTML = html;
+    el._h = html;
+    return true;
+  };
+  /* ---------- Lời giảng ---------- */
+  const NHAN = [
+    [/^(lời giảng|giảng)$/i, "giang", "Lời giảng"],
+    [/^(câu hỏi gợi mở|câu hỏi|hỏi)$/i, "hoi", "Hỏi"],
+    [/^(chốt kiến thức|chốt|kết luận)$/i, "chot", "Chốt"],
+    [/^(thao tác)$/i, "thao", "Thao tác"],
+    [/^(lưu ý|chú ý)$/i, "luu", "Lưu ý"],
+    [/^(chuyển ý)$/i, "chuyen", "Chuyển ý"],
+    [/^(dự kiến)$/i, "luu", "Dự kiến"]
+  ];
+  const TACH = /(?:^|\n|(?<=[.!?”"]\s))\s*\**\s*(LỜI GIẢNG|Lời giảng|CÂU HỎI GỢI MỞ|Câu hỏi gợi mở|CÂU HỎI|HỎI|Hỏi|CHỐT KIẾN THỨC|Chốt kiến thức|CHỐT|Chốt|THAO TÁC|Thao tác|LƯU Ý|Lưu ý|CHUYỂN Ý|Chuyển ý|DỰ KIẾN|Dự kiến)\s*\**\s*[:.–-]\s*\**\s*/g;
+  // Nhận cả dạng {giang, hoi, chot, thaoTac, luuY} và chuỗi cũ có hoặc không có nhãn
+  function loiGiang(x) {
+    const l = Pack.loi ? Pack.loi(x) : typeof x === "string" && x.trim() ? [["Lời giảng", x.trim()]] : [];
+    const out = [];
+    l.forEach(([n, t]) => {
+      const m = String(t).split(TACH);
+      if (m[0].trim()) out.push([n, m[0].trim()]);
+      for (let i = 1; i < m.length; i += 2) if ((m[i + 1] || "").trim()) out.push([m[i], m[i + 1].trim()]);
+    });
+    return out.map(([n, t]) => {
+      const k = NHAN.find(([re]) => re.test(n)) || NHAN[0];
+      return { k: k[1], n: k[2], t };
+    });
   }
+  function veLoi() {
+    const st = host.state, step = host.step;
+    const box = u.$("#loi");
+    if (!step) return (box.hidden = true), "";
+    box.hidden = false;
+    const pg = step.type === "slide" ? (step.pages || [])[st.page || 0] : null;
+    let l = pg ? loiGiang(pg.loi != null ? pg.loi : pg.loiGiang) : [];
+    const chung = loiGiang(step.script);
+    const tuBuoc = !l.length && chung.length;
+    if (!l.length) l = chung;
+    if (step.type === "groupwork") (step.fields || []).filter((f) => f.goiY).forEach((f) => l.push({ k: "luu", n: `Gợi ý mục ${f.key}`, t: String(f.goiY) }));
+    const ck = (pg && u.vals(pg.canKiemTra).concat([])) || [];
+    put(box, `<div class="gv-ld"><h3>Lời giảng</h3><span class="spacer"></span><button class="btn sm" data-co="-2" title="Chữ nhỏ hơn" aria-label="Chữ nhỏ hơn">A−</button><button class="btn sm" data-co="2" title="Chữ to hơn" aria-label="Chữ to hơn">A+</button></div>
+      ${tuBuoc && pg ? `<p class="tiny muted">Trang này chưa có lời giảng riêng, đây là lời dẫn chung của bước.</p>` : ""}
+      ${l.length ? `<div class="gv-lt">${l.map((x) => `<div class="gl gl-${x.k}"><span>${u.esc(x.n)}</span><div>${u.rich(x.t)}</div></div>`).join("")}</div>` : `<p class="muted">Bài này chưa có lời giảng. Thầy cô thêm ở ô “Lời giảng” khi soạn bài.</p>`}
+      ${ck.length ? `<div class="gl gl-luu"><span>Cần kiểm tra</span><div>${ck.map((t) => u.rich(typeof t === "string" ? t : t.nd || "")).join("<br>")}</div></div>` : ""}`);
+  }
+  // Đang chiếu gì, bấm tiếp thì tới gì
+  function veKe() {
+    const st = host.state, step = host.step;
+    const box = u.$("#ke");
+    if (!step) return void (box.hidden = true);
+    box.hidden = false;
+    const N = L360.Nac;
+    const ve = (pg, hien, dau) => {
+      const w = document.createElement("div");
+      w.innerHTML = N.trang(pg, { mode: "host" });
+      if (hien != null) N.gan(w, pg, hien);
+      L360.bocAnh(w);
+      return `${pg.title && !N.laDau(pg) ? `<b class="gv-xt">${u.rich(pg.title)}</b>` : ""}<div class="${dau}">${w.innerHTML}</div>`;
+    };
+    const sau = host.pack.steps[st.step + 1];
+    const tenSau = sau ? `<div class="gv-sau"><small>Bước tiếp theo</small><b>${u.esc(sau.title)}</b><span class="tiny muted">${u.esc((L360.types[sau.type] || {}).label || "")}${sau.minutes ? ` · ${sau.minutes} phút` : ""}</span></div>` : `<div class="gv-sau"><small>Bước tiếp theo</small><b>Tổng kết tiết học</b></div>`;
+    if (step.type !== "slide") return void put(box, `<h3>Tiếp theo</h3>${tenSau}`);
+    const ps = step.pages || [];
+    const i = st.page || 0;
+    const tong = N.tong(ps[i]);
+    put(box, `<h3>Đang chiếu <small>trang ${i + 1}/${ps.length}${tong ? ` · đã hiện ${Math.min(tong, st.hien || 0)}/${tong} ý` : ""}</small></h3><div class="gv-dc">${ve(ps[i] || {}, st.hien || 0, "gv-xem mo")}</div>
+      ${ps[i + 1] ? `<h3>Trang kế tiếp <button class="btn sm ghost" data-toi="${i + 1}">Sang luôn</button></h3><div class="gv-xs">${ve(ps[i + 1], null, "gv-xem")}</div>` : tenSau}`);
+    L360.tiLeAnh(box);
+  }
+  function veTin(key, joined) {
+    const box = u.$("#tinp");
+    const step = host.step;
+    if (!step || step.type !== "slide" || L360.Nac.laDau(host.trang)) return void (box.hidden = true);
+    box.hidden = false;
+    const t = Room.tinHieu(host.data, key);
+    const ten = (l) => l.map((c) => ((host.data.roster || {})[c] || {}).name || c);
+    const V = L360.Viec;
+    put(box, `<h3>Lớp đang hiểu tới đâu</h3><div class="gv-tin">${V.TIN.map(([s, n]) => `<div class="s${s} ${t[s].length ? "co" : ""}">${V.ICON[s]}<b>${t[s].length}</b><span>${n.replace(/^Em h/, "H")}</span></div>`).join("")}</div>
+      ${t[2].length ? `<p class="small"><b>Chưa rõ:</b> ${u.esc(ten(t[2]).join(", "))}</p>` : ""}${t[3].length ? `<p class="small"><b>Cần ví dụ:</b> ${u.esc(ten(t[3]).join(", "))}</p>` : ""}
+      ${t[1].length + t[2].length + t[3].length ? "" : `<p class="tiny muted">Học sinh bấm Em hiểu, Chưa rõ hoặc Cần ví dụ ở mỗi trang. Chỉ thầy cô thấy phần này.</p>`}`);
+    void joined;
+  }
+  // Chế độ màn chiếu có nghĩa với từng loại hoạt động
+  const CHE_DO = { quiz: ["live", "board"], video: ["live", "board"], crossword: ["board"], poll2: ["live"], text: ["live", "featured"], cards: ["live", "featured"], stance: ["live", "featured"], kwl: ["live"], explore: ["live"], matran: ["live"], bangkiem: ["live"], cungdo: ["live"], keohinh: ["live"], tinhhuong: ["live"] };
+  const TEN_CD = { content: "Nội dung", live: "Kết quả trực tiếp", board: "Bảng xếp hạng", featured: "Bài nổi bật" };
+  let hctx = null;
 
   const drawNow = () => {
     if (!host || !u.$("#ctrl")) return;
@@ -642,128 +870,109 @@
     const groups = meta.groups || [];
     const joined = Room.joined(d);
     const key = step ? host.key() : null;
+    const T = host.type || {};
     // Danh sách bước
     let lastPh = "";
-    u.$("#steps").innerHTML = `<div class="small muted" style="margin-bottom:6px">${u.esc(Pack.label(host.pack))} · đã học <span data-clock>0:00</span> · còn <b data-left>${host.pack.duration}:00</b></div>
+    put(u.$("#steps"), `<div class="small muted" style="margin-bottom:6px">${u.esc(Pack.label(host.pack))} · đã học <span data-clock>0:00</span> · còn <b data-left>${host.pack.duration}:00</b></div>
       <button class="hstep ${st.step < 0 ? "cur" : ""}" data-go="-1"><span class="n">0</span><span>Phòng chờ</span></button>
       ${steps
         .map((s, i) => {
-          const T = L360.types[s.type] || {};
+          const Ts = L360.types[s.type] || {};
           const hd = s.phase !== lastPh ? `<div class="hph phc-${s.phase}">${u.esc(L360.phase(s.phase).name)}</div>` : "";
           lastPh = s.phase;
           const note = s.ghiBai || (s.pages || []).some((pg) => L360.blocks.hasNote(pg));
-          return `${hd}<button class="hstep phc-${s.phase} ${i === st.step ? "cur" : i < st.step ? "done" : ""}" data-go="${i}"><span class="n">${i + 1}</span><span class="grow">${u.esc(s.title)}<br><span class="tiny muted">${u.esc(T.label || s.type)}${
-            s.minutes ? ` · ${s.minutes}′` : ""
-          }${note ? " · ✎ ghi vở" : ""}</span></span></button>`;
+          return `${hd}<button class="hstep phc-${s.phase} ${i === st.step ? "cur" : i < st.step ? "done" : ""}" data-go="${i}"><span class="n">${i + 1}</span><span class="grow">${u.esc(s.title)}<br><span class="tiny muted">${u.esc(Ts.label || s.type)}${s.minutes ? ` · ${s.minutes} phút` : ""}${note ? " · ghi vở" : ""}</span></span></button>`;
         })
         .join("")}
-      <button class="hstep ${st.step >= steps.length ? "cur" : ""}" data-go="${steps.length}"><span class="n">✓</span><span>Tổng kết</span></button>`;
-    u.$$("[data-go]").forEach(
-      (b) =>
-        (b.onclick = async () => {
-          if (st.phase === "open" && !(await u.confirm("Bước hiện tại đang nhận bài. Chuyển bước?", "Chuyển"))) return;
-          host.goto(Number(b.dataset.go));
-        })
-    );
+      <button class="hstep ${st.step >= steps.length ? "cur" : ""}" data-go="${steps.length}"><span class="n">✓</span><span>Tổng kết</span></button>`);
     // Điều khiển
     const ctrl = u.$("#ctrl");
     if (st.step < 0) {
-      ctrl.innerHTML = `<div class="grid" style="grid-template-columns:260px 1fr;gap:20px;align-items:center"><div style="background:#fff;border-radius:14px;padding:6px">${u.qr(studentUrl(host.room), 5)}</div>
-        <div><span class="pill">Phòng chờ</span><h2 style="margin-top:8px">${u.esc(host.pack.title)}</h2><p>Học sinh quét QR hoặc mở <b>${u.esc(studentUrl(host.room))}</b>, chọn mã và nhóm.</p>
-        <p class="big" style="font-size:1.4rem"><b>${joined.length}</b>/${meta.classSize} đã vào lớp</p>${(() => {
-          if (!meta.classId) return "";
-          const miss = Room.codes(meta.classSize).filter((c) => !(d.roster && d.roster[c] && d.roster[c].uid));
-          return miss.length ? `<p class="small muted" style="margin:-4px 0 8px">Chưa vào (${miss.length}): ${u.esc(miss.slice(0, 14).map((c) => `${c} ${((d.roster || {})[c] || {}).name || ""}`).join(", "))}${miss.length > 14 ? "…" : ""}. Bấm “Bắt đầu tiết học” thì các em chưa vào được ghi vắng.</p>` : `<p class="small" style="margin:-4px 0 8px;color:var(--ok)">Đủ sĩ số ✓</p>`;
-        })()}
-        <div class="row"><button class="btn primary lg" id="start">Bắt đầu tiết học ›</button><a class="btn" href="${screenUrl(host.room)}" target="l360screen">Mở màn chiếu</a></div></div></div>`;
-      u.$("#start").onclick = () => host.goto(0);
+      const miss = meta.classId ? Room.codes(meta.classSize).filter((c) => !(d.roster && d.roster[c] && d.roster[c].uid)) : [];
+      put(ctrl, `<div class="gv-cho"><div class="gv-qr">${u.qr(studentUrl(host.room), 5)}</div>
+        <div><span class="pill">Phòng chờ</span><h2 style="margin-top:8px">${u.esc(host.pack.title)}</h2><p>Học sinh quét mã QR hoặc mở <b>${u.esc(studentUrl(host.room))}</b>, chọn mã và nhóm.</p>
+        <p style="font-size:1.4rem"><b>${joined.length}</b>/${meta.classSize} đã vào lớp</p>${
+        !meta.classId ? "" : miss.length ? `<p class="small muted" style="margin:-4px 0 8px">Chưa vào (${miss.length}): ${u.esc(miss.slice(0, 14).map((c) => `${c} ${((d.roster || {})[c] || {}).name || ""}`).join(", "))}${miss.length > 14 ? "…" : ""}. Khi thầy cô bấm “Bắt đầu tiết học”, các em chưa vào được ghi vắng.</p>` : `<p class="small" style="margin:-4px 0 8px;color:var(--ok)">Đủ sĩ số</p>`
+      }
+        <div class="row"><button class="btn primary lg" id="start" data-v="start">Bắt đầu tiết học ›</button><a class="btn" href="${screenUrl(host.room)}" target="l360screen">Mở màn chiếu</a></div></div></div>`);
+      nutNow = [];
     } else if (!step) {
-      ctrl.innerHTML = `<span class="pill ok">Tổng kết</span><h2 style="margin-top:8px">Tiết học đã đi hết các bước</h2>
+      nutNow = [];
+      put(ctrl, `<span class="pill ok">Tổng kết</span><h2 style="margin-top:8px">Tiết học đã đi hết các bước</h2>
         <p>${meta.status === "ended" ? "Đã lưu tổng kết vào bảng dữ liệu." : "Bấm “Kết thúc tiết & lưu” để đưa số liệu vào bảng dữ liệu INSIGHT."}</p>
-        <div class="row"><button class="btn primary" id="endb">${meta.status === "ended" ? "Lưu lại tổng kết" : "Kết thúc tiết & lưu"}</button><button class="btn" id="nxb">✎ Nhận xét học sinh</button><button class="btn" id="rep">Báo cáo tổng kết</button><a class="btn" href="insight.html">Mở bảng dữ liệu</a></div>`;
-      u.$("#endb").onclick = endLesson;
-      u.$("#rep").onclick = report;
-      u.$("#nxb").onclick = comments;
+        <div class="row"><button class="btn primary" id="endb" data-v="end">${meta.status === "ended" ? "Lưu lại tổng kết" : "Kết thúc tiết & lưu"}</button><button class="btn" id="nxb" data-v="nx">✎ Nhận xét học sinh</button><button class="btn" id="rep" data-v="rep">Báo cáo tổng kết</button><a class="btn" href="insight.html">Mở bảng dữ liệu</a></div>`);
     } else {
-      const T = host.type || {};
-      const btns = genericControls();
-      const modes = [
-        ["content", "Nội dung"],
-        ["live", "Kết quả trực tiếp"],
-        ["board", "Bảng xếp hạng"],
-        ["featured", "Bài nổi bật"]
-      ];
+      const kd = host.khongDiem;
+      nutNow = (T.controls ? T.controls({ host, state: st, step, groups }) : Room.nutChung(host)).filter((b) => !(kd && /xếp hạng/i.test(b.label)));
+      const cho = host._cong ? `<button class="btn ok" disabled>Đang nhận nốt bài của các em…</button>` : "";
       const pg = step.type === "slide" ? (step.pages || [])[st.page || 0] : null;
-      const noteNow = (pg && L360.blocks.hasNote(pg)) || step.ghiBai;
-      ctrl.innerHTML = `<div class="row"><span class="ph ph-${step.phase}">${u.esc(L360.phase(step.phase).name)}</span><span class="pill">${st.step + 1}/${steps.length} · ${u.esc(T.label || step.type)}</span><span class="pill ${
-        st.phase === "open" ? "ok" : st.phase === "revealed" ? "accent" : ""
-      }">${ui.phaseLabel(st, T)}</span>${step.type === "quiz" ? `<span class="pill">Câu ${(st.q || 0) + 1}/${step.questions.length}</span>` : ""}${step.type === "poll2" ? `<span class="pill">Vòng ${st.round === 2 ? 2 : 1}</span>` : ""}${
-        step.type === "slide" && (step.pages || []).length > 1 ? `<span class="pill">Trang ${(st.page || 0) + 1}/${step.pages.length}</span>` : ""
-      }${noteNow ? `<span class="ghi-badge">${L360.icon("ghiBai")} Nhắc học sinh ghi vở</span>` : ""}<span class="spacer"></span>${ui.hourglass("mini")}</div>
+      const coVo = (pg && L360.blocks.hasNote(pg)) || step.ghiBai;
+      const cd = (CHE_DO[step.type] || []).filter((m) => !(kd && m === "board"));
+      const giay = pg ? Room.giayTrang(step, st.page || 0) : 0;
+      const phim = st.step >= 0 ? `<span class="gv-phim" title="Dùng được cả bút trình chiếu. Phím B: màn đen">Phím <kbd>→</kbd> tiếp, <kbd>←</kbd> lùi</span>` : "";
+      put(ctrl, `<div class="row gv-d1"><span class="ph ph-${step.phase}">${u.esc(L360.phase(step.phase).name)}</span><span class="pill">${st.step + 1}/${steps.length} · ${u.esc(T.label || step.type)}</span>${T.noSubmit ? "" : `<span class="pill ${st.phase === "open" ? "ok" : st.phase === "revealed" ? "accent" : ""}">${ui.phaseLabel(st, T)}</span>`}${step.type === "quiz" ? `<span class="pill">Câu ${(st.q || 0) + 1}/${step.questions.length}</span>` : ""}${step.type === "poll2" ? `<span class="pill">Vòng ${st.round === 2 ? 2 : 1}</span>` : ""}${kd ? `<span class="pill">Không chấm điểm</span>` : ""}${coVo ? `<span class="ghi-badge">${L360.icon("ghiBai")} Nhắc ghi vở</span>` : ""}<span class="spacer"></span>${giay ? `<span class="gv-gio"><small>Trang này</small>${L360.NhanLop.vong("", "trang").replace("data-vong", `data-tu="${st.pageAt || st.stepAt || 0}" data-tong="${giay}" data-vong`)}</span>` : ""}${ui.hourglass("mini").replace(/hg\d+/g, "hgx")}</div>
         <h2 style="margin-top:8px">${u.esc(step.title)}</h2>
-        ${step.script ? `<div class="script"><b>Lời dẫn gợi ý.</b> ${u.rich(step.script)}</div>` : ""}
-        ${step.instructions ? `<p class="small"><b>Nhiệm vụ cho học sinh:</b> ${u.rich(step.instructions)}</p>` : ""}
-        <div class="row" style="margin-top:12px">${btns.map((b, i) => `<button class="btn ${b.cls || ""}" data-b="${i}">${u.esc(b.label)}</button>`).join("")}</div>
-        <div class="row" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><button class="btn sm" id="prev">‹ Bước trước</button><button class="btn sm dark" id="next">Bước tiếp theo ›</button>
-        <button class="btn sm" id="pick" title="Gọi một học sinh ngẫu nhiên lên màn chiếu">${L360.icon("dice")} Gọi ngẫu nhiên</button>${noteNow ? `<button class="btn sm" id="noteBig" title="Chiếu phần ghi vở chữ cỡ lớn lên toàn màn chiếu">${L360.icon("ghiBai")} Chiếu ghi vở cỡ lớn</button>` : ""}${d.pub && d.pub.overlay ? `<button class="btn sm" id="ovx">Tắt lớp phủ</button>` : ""}
-        <button class="btn sm ghost" id="snd" title="Âm thanh trên màn chiếu">${L360.icon(st.sound === false ? "soundOff" : "soundOn")}</button>
-        <span class="spacer"></span><span class="small muted">Màn chiếu:</span>${modes
-          .map(([m, l]) => `<button class="btn sm ${(st.screen || "content") === m ? "primary" : ""}" data-sm="${m}">${l}</button>`)
-          .join("")}</div>`;
-      u.$$("[data-b]", ctrl).forEach((b) => (b.onclick = () => btns[Number(b.dataset.b)].fn()));
-      u.$$("[data-sm]", ctrl).forEach((b) => (b.onclick = () => host.setScreen(b.dataset.sm)));
-      u.$("#prev").onclick = () => host.prev();
-      u.$("#pick").onclick = async () => ((await host.pick()) ? null : u.toast("Chưa có học sinh trong lớp.", "bad"));
-      if (u.$("#ovx")) u.$("#ovx").onclick = () => host.closeOverlay();
-      if (u.$("#noteBig"))
-        u.$("#noteBig").onclick = () => {
-          const notes = pg ? L360.blocks.notes(pg).filter((x) => x.kind === "note") : [];
-          const text = notes.length ? notes.map((x) => x.text).join("\n") : step.ghiBai || "";
-          host.showNote(notes[0] ? notes[0].title : "Ghi vào vở", text);
-        };
-      u.$("#snd").onclick = () => host.setSound(st.sound === false);
-      u.$("#next").onclick = async () => {
-        if (st.phase === "open" && !(await u.confirm("Bước hiện tại đang nhận bài. Khoá và chuyển bước?", "Chuyển"))) return;
-        host.next();
-      };
+        ${step.instructions ? `<p class="small"><b>Việc của học sinh:</b> ${u.rich(step.instructions)}</p>` : ""}
+        <div class="row gv-nut">${cho || nutNow.map((b, i) => `<button class="btn ${b.cls || ""}" data-b="${i}">${u.esc(b.label)}</button>`).join("")}${phim}</div>
+        <div class="row gv-d2"><button class="btn sm" id="prev" data-v="prev">‹ Bước trước</button><button class="btn sm dark" id="next" data-v="next">Bước tiếp theo ›</button>
+        <button class="btn sm" id="pick" data-v="pick" title="Gọi một học sinh ngẫu nhiên lên màn chiếu">${L360.icon("dice")} Gọi ngẫu nhiên</button>${coVo ? `<button class="btn sm" id="noteBig" data-v="note" title="Chiếu phần ghi vở chữ cỡ lớn lên toàn màn chiếu">${L360.icon("ghiBai")} Chiếu ghi vở cỡ lớn</button>` : ""}${d.pub && d.pub.overlay ? `<button class="btn sm primary" id="ovx" data-v="ovx">Tắt lớp phủ</button>` : ""}
+        <span class="spacer"></span>${cd.length ? `<span class="small muted">Màn chiếu:</span>${["content"].concat(cd).map((m) => `<button class="btn sm ${(st.screen || "content") === m ? "primary" : ""}" data-sm="${m}">${TEN_CD[m]}</button>`).join("")}` : ""}${step.type === "slide" ? `<button class="btn sm ghost" data-v="len" title="Cuộn nội dung trên màn chiếu lên">▲</button><button class="btn sm ghost" data-v="xuong" title="Cuộn nội dung trên màn chiếu xuống">▼</button>` : ""}
+        <button class="btn sm ghost ${st.den ? "primary" : ""}" data-v="den" title="Màn chiếu đen (phím B)">${L360.icon("moon")}</button><button class="btn sm ghost" id="snd" data-v="snd" title="Âm thanh trên màn chiếu">${L360.icon(st.sound === false ? "soundOff" : "soundOn")}</button></div>`);
     }
-    // Bảng trực tiếp
+    veLoi();
+    veKe();
+    veTin(key, joined.length);
+    // Bảng trực tiếp: dùng một ctx sống lâu để nút bấm luôn đọc số liệu mới nhất
     const lp = u.$("#livep");
-    if (step && L360.types[step.type] && L360.types[step.type].host) {
+    if (step && T.host) {
       lp.classList.remove("hidden");
-      const ctx = {
+      const moi = {
         host,
         data: Object.assign({ subs: {}, gsubs: {}, roster: {}, pub: {} }, d),
         step,
+        full: step,
         state: st,
         key,
+        nhan: L360.NhanLop.cua(host.pack),
+        khongDiem: host.khongDiem,
         subs: host.subsFor(key),
         gsubs: host.gsubsFor(key),
         joined: joined.length,
         joinedCodes: joined.map(([c]) => c),
         groups,
         item: d.pub && d.pub.items && d.pub.items[key],
+        answer: d.pub && d.pub.answers && d.pub.answers[key],
         nameOf: (c) => (d.roster && d.roster[c] && d.roster[c].name) || c
       };
-      lp.innerHTML = `<h3>${step.type === "slide" ? "Trang đang chiếu" : step.type === "crossword" ? "Ô chữ" : "Theo dõi trực tiếp"}</h3><div id="lpb"></div>`;
-      L360.types[step.type].host(u.$("#lpb"), ctx);
-      u.$$(".host-prev", lp).forEach((x) => L360.Design.apply(host.pack, x));
-    } else lp.classList.add("hidden");
+      if (!hctx || hctx.key !== key || hctx.step !== step) {
+        hctx = moi;
+        lp.innerHTML = `<h3>${step.type === "slide" ? "Các trang và việc của học sinh" : step.type === "crossword" ? "Ô chữ" : "Theo dõi trực tiếp"}</h3><div id="lpb"></div>`;
+        T.host(u.$("#lpb"), hctx);
+      } else {
+        Object.assign(hctx, moi);
+        const b = u.$("#lpb");
+        const tmp = document.createElement("div");
+        T.host(tmp, hctx);
+        if (b._h !== tmp.innerHTML) {
+          b._h = tmp.innerHTML;
+          u.morph(b, tmp);
+        }
+      }
+    } else (hctx = null), lp.classList.add("hidden");
     // Lưới lớp học
-    const gm = !!(host.type && host.type.groupMode);
+    const gm = !!T.groupMode;
     const subs = key ? (gm ? {} : host.subsFor(key)) : {};
     const gsubs = key && gm ? host.gsubsFor(key) : {};
     const gmap = Object.fromEntries(groups.map((g) => [g.id, g]));
     const codes = Room.codes(meta.classSize);
-    const nDone = step && !host.type.noSubmit ? (gm ? Object.keys(gsubs).length : Object.keys(subs).length) : null;
+    const coBai = step && (!T.noSubmit || (T.coViec && L360.Viec.cua(step, st.page || 0)));
+    const nDone = coBai ? (gm ? Object.keys(gsubs).length : Object.keys(subs).length) : null;
     const focus = d.focus || {};
     const awayN = Object.values(focus).filter((f) => f && f.away).length;
     const att = Room.attendance(d);
-    u.$("#seats").innerHTML = `<div class="row"><h3 class="grow" style="margin:0">Lưới lớp học</h3><span class="pill">${joined.length}/${meta.classSize} vào lớp</span>${
-      att.absent.length ? `<span class="pill bad" title="Chưa vào lớp khi bắt đầu tiết">Vắng ${att.absent.length}</span>` : ""
-    }${att.late.length ? `<span class="pill warn" title="Vào lớp sau khi tiết đã bắt đầu">Muộn ${att.late.length}</span>` : ""}${
-      nDone != null ? `<span class="pill ok">${nDone} ${gm ? "nhóm" : "HS"} đã nộp</span>` : ""
-    }${awayN ? `<span class="pill bad" title="Học sinh đang rời khỏi trang học (chuyển tab/thoát toàn màn hình)">🔒 ${awayN} em rời bài</span>` : ""}</div>
+    const tr = host.truong;
+    const tin = step && step.type === "slide" ? Room.tinHieu(d, key) : { 1: [], 2: [], 3: [] };
+    put(u.$("#seats"), `<div class="row"><h3 class="grow" style="margin:0">Lưới lớp học</h3><span class="pill">${joined.length}/${meta.classSize} vào lớp</span>${att.absent.length ? `<span class="pill bad" title="Chưa vào lớp khi bắt đầu tiết">Vắng ${att.absent.length}</span>` : ""}${att.late.length ? `<span class="pill warn" title="Vào lớp sau khi tiết đã bắt đầu">Muộn ${att.late.length}</span>` : ""}${nDone != null ? `<span class="pill ok">${nDone} ${gm ? "nhóm" : "em"} đã gửi</span>` : ""}${awayN ? `<span class="pill bad" title="Học sinh đang rời khỏi trang học (chuyển tab hoặc thoát toàn màn hình)">${awayN} em rời bài</span>` : ""}</div>
       <div class="seat-grid ${meta.classId ? "named" : ""}" style="margin-top:10px">${codes
         .map((c) => {
           const r = d.roster && d.roster[c];
@@ -773,14 +982,12 @@
           const off = on && !Room.online(d, c);
           const fo = focus[c];
           const abs = att.isAbsent(c);
-          return `<button class="seat ${on ? "in" : ""} ${done ? "done" : ""} ${off ? "off" : ""} ${fo && fo.away ? "away" : ""} ${abs ? "abs" : ""}" data-seat="${c}" style="${g ? `border-color:${g.color}` : ""}" title="${abs ? "Vắng" : att.isLate(c) ? "Vào muộn" : fo && fo.out ? `Rời bài ${fo.out} lần` : ""}">${c}<span class="nm">${u.esc((r && r.name) || "")}</span>${abs ? `<span class="abs-t">Vắng</span>` : ""}${att.isLate(c) ? `<span class="late-t">muộn</span>` : ""}${fo && fo.out ? `<span class="out-n">${fo.out}</span>` : ""}</button>`;
+          const th = tin[2].includes(c) ? "hoi" : tin[3].includes(c) ? "vd" : "";
+          return `<button class="seat ${on ? "in" : ""} ${done ? "done" : ""} ${off ? "off" : ""} ${fo && fo.away ? "away" : ""} ${abs ? "abs" : ""} ${th}" data-seat="${c}" style="${g ? `border-color:${u.esc(g.color)}` : ""}" title="${abs ? "Vắng" : att.isLate(c) ? "Vào muộn" : fo && fo.out ? `Rời bài ${fo.out} lần` : ""}">${c}${g && tr[g.id] === c ? `<span class="tr-n" title="Trưởng nhóm">★</span>` : ""}<span class="nm">${u.esc((r && r.name) || "")}</span>${abs ? `<span class="abs-t">Vắng</span>` : ""}${att.isLate(c) ? `<span class="late-t">muộn</span>` : ""}${fo && fo.out ? `<span class="out-n">${fo.out}</span>` : ""}</button>`;
         })
         .join("")}</div>
-      <p class="tiny muted" style="margin-top:8px">Xám: chưa vào · viền màu: nhóm · xanh: đã nộp · chấm đỏ: mất kết nối · nền cam 🔒: đang rời bài (số nhỏ = số lần rời). Bấm vào ô để đổi nhóm hoặc giải phóng mã.</p>
-      <div class="col" style="gap:6px;margin-top:8px">${groups
-        .map((g) => `<div class="row nowrap">${ui.gbadge(g)}<span class="small">${joined.filter(([, r]) => r.group === g.id).length} học sinh</span></div>`)
-        .join("")}</div>`;
-    u.$$("[data-seat]").forEach((b) => (b.onclick = () => seatModal(b.dataset.seat)));
+      <p class="tiny muted" style="margin-top:8px">Xám: chưa vào · viền màu: nhóm · xanh: đã gửi · chấm đỏ: mất kết nối · nền cam: đang rời bài · ★ trưởng nhóm. Bấm vào ô để đổi nhóm, chọn trưởng nhóm hoặc giải phóng mã.</p>
+      <div class="col" style="gap:6px;margin-top:8px">${groups.map((g) => `<div class="row nowrap">${ui.gbadge(g)}<span class="small">${joined.filter(([, r]) => r.group === g.id).length} học sinh</span></div>`).join("")}</div>`);
   };
   // Dựng xong điền ngay giờ hiện tại vào đồng hồ (cùng khung hình) – không lóe "0:00".
   const draw = u.throttleRaf(() => {
@@ -795,7 +1002,8 @@
       ${r && r.uid ? `<p class="muted">${Room.online(host.data, code) ? "Đang kết nối" : "Mất kết nối"}</p>` : `<p class="muted">Chưa vào lớp.</p>`}
       ${
         r
-          ? `<label class="field">Nhóm<select id="mg">${groups.map((g) => `<option value="${g.id}" ${r.group === g.id ? "selected" : ""}>${u.esc(g.name)}</option>`).join("")}</select></label>
+          ? `<label class="field">Nhóm<select id="mg">${groups.map((g) => `<option value="${u.esc(g.id)}" ${r.group === g.id ? "selected" : ""}>${u.esc(g.name)}</option>`).join("")}</select></label>
+      ${r.uid && r.group ? `<label class="row small" style="margin-top:12px"><input type="checkbox" id="trn" ${host.truong[r.group] === code ? "checked disabled" : ""}> Trưởng nhóm (người được đặt giá, thay mặt nhóm gửi bài)</label>` : ""}
       <label class="row small" style="margin-top:12px"><input type="checkbox" id="rel"> Giải phóng mã (học sinh đổi máy hoặc vào nhầm mã)</label>`
           : ""
       }
@@ -804,6 +1012,8 @@
     u.$("#do", m.el).onclick = async () => {
       const g = u.$("#mg", m.el).value;
       if (g !== r.group) await host.moveGroup(code, g);
+      const tn = u.$("#trn", m.el);
+      if (tn && tn.checked && !tn.disabled) await host.datTruong(g, code);
       if (u.$("#rel", m.el).checked) await host.releaseCode(code);
       m.close();
     };
