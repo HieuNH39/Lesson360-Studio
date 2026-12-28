@@ -224,6 +224,9 @@
     else { x.fillStyle = mau; x.globalAlpha *= 0.6; x.beginPath(); x.ellipse(0, -cao * 0.34, cao * 0.2, cao * 0.34, 0, 0, TAU); x.fill(); }
     x.restore();
   };
+  // Hộp ôm sát phần nhìn thấy của một hình: [trái, trên, phải, dưới] theo tỉ lệ; bỏ bóng, tia sáng mờ
+  const hopNho = new WeakMap();
+  V.hop = (c) => { if (hopNho.has(c)) return hopNho.get(c); const n = 96, m = Math.round((n * c.height) / c.width), k = V.mk(n, m), y = k.getContext("2d", { willReadFrequently: true }); y.drawImage(c, 0, 0, n, m); const d = y.getImageData(0, 0, n, m).data; let a = n, b = m, e = 0, f = 0; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) if (d[(j * n + i) * 4 + 3] > 120) { a = Math.min(a, i); b = Math.min(b, j); e = Math.max(e, i + 1); f = Math.max(f, j + 1); } const r = e > a ? [a / n, b / m, e / n, f / m] : [0, 0, 1, 1]; hopNho.set(c, r); return r; };
   V.bong = (x, X, Y, r, a = 0.4) => { x.fillStyle = `rgba(14,4,12,${a})`; x.beginPath(); x.ellipse(X, Y, r, r * 0.2, 0, 0, TAU); x.fill(); };
 
   /* ================= HẠT ================= */

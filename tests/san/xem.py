@@ -2,6 +2,7 @@
 import sys,os,json,asyncio,urllib.parse
 sys.path.insert(0,'/home/claude/bu')
 from tro import *
+from khong_de import khong_de
 async def main():
     ra,kt,chung,*ds=sys.argv[1:];w,h=map(int,kt.split('x'));os.makedirs(ra,exist_ok=True);k=khoa();er=[]
     async with P() as p:
@@ -13,5 +14,6 @@ async def main():
         for x in ds:
             ten,q=x.split('|',1);o=dict(urllib.parse.parse_qsl(q));cho=float(o.pop('wait','1.6'))
             await g.evaluate("(o)=>DAT(o)",o);await g.wait_for_timeout(int(cho*1000));await g.screenshot(path=f'{ra}/{ten}.jpg',type='jpeg',quality=88)
+            if os.environ.get('KD'): await khong_de(g,f'{w}x{h} {chung} {ten}')
         print('ms/khung',await g.evaluate("(TRO.S&&TRO.S.ms||0).toFixed(1)"),'LỖI',er[:8]);await br.close()
 asyncio.run(main())
