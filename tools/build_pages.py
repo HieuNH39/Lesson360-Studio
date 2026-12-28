@@ -10,7 +10,7 @@ LOI_HS = {"js/config.js", "js/vendor/firebase/firebase-app-compat.js", "js/vendo
           "js/core/util.js", "js/core/congthuc.js", "js/core/store.js", "js/core/sound.js", "js/core/ui.js", "js/core/blocks.js"}
 PACKS = sorted(os.path.relpath(p, root) for p in glob.glob(os.path.join(root, "packs/*.js")))
 NH = ["js/core/nh.js", "js/core/nhxuat.js", "js/core/nhai.js", "js/core/nhedit.js", "js/core/nhde.js"]
-STUDIO = ["js/core/monhoc.js", "js/core/architect.js", "js/core/images.js", "js/core/khbd.js", "js/core/pptmau.js", "js/core/pptx.js"]
+STUDIO = ["js/data/nlai2422.js", "js/core/monhoc.js", "js/core/architect.js", "js/core/kichban.js", "js/core/loinhac.js", "js/core/images.js", "js/core/khbd.js", "js/core/pptmau.js", "js/core/pptx.js"]
 PAGES = {
     "index.html": ("Lesson 360° Studio – Xưởng AI kiến tạo bài học số từ giáo án", [], True, "js/pages/portal.js", ""),
     "thuvien.html": ("Thư viện bài học – Lesson 360°", [], True, "js/pages/library.js", ""),
