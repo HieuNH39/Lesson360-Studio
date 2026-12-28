@@ -41,21 +41,12 @@
     if (!st.mon || !st.lop) return;
     doc = await P.forSubject(st.mon, st.lop, { cd: st.cd }).catch(() => null);
   }
-  // Phụ lục 1 đôi khi dồn nội dung cả bài vào tiết đầu ("… Tiết 2: … Tiết 3: …"): trả về đúng từng tiết.
-  const chiaNoiDung = (ts) => {
-    const dau = String((ts[0] && ts[0].noiDung) || "");
-    if (ts.length < 2 || !/Tiết\s*2\s*[:.]/i.test(dau) || ts.slice(1).some((t) => String(t.noiDung || "").trim())) return ts;
-    const m = dau.split(/Tiết\s*(\d+)\s*[:.]\s*/i);
-    const nd = { 1: m[0] };
-    for (let i = 1; i < m.length; i += 2) nd[m[i]] = (nd[m[i]] ? nd[m[i]] + " " : "") + m[i + 1];
-    return ts.map((t, i) => Object.assign({}, t, { noiDung: String(nd[i + 1] || "").trim() }));
-  };
   const boDau = (t) => String(t || "").replace(/^\s*(Đọc hiểu văn bản|Đọc hiểu|Đọc văn bản|Văn bản(?:\s*\d+)?|Đọc)\s*[:.]\s*/i, "").trim();
   /* Đơn vị chọn bài. Phụ lục 1 ghi tên riêng từng tiết (Ngữ văn, GDĐP…): gom các tiết liền nhau cùng tên thành một bài, xếp dưới chủ đề. */
   function donVi() {
     if (!doc) return [];
     return doc.bai.flatMap((b) => {
-      const ts = chiaNoiDung(b.tiet || []);
+      const ts = C.chiaTiet(b.tiet || []);
       const coTen = ts.filter((t) => String(t.ten || "").trim()).length;
       if (coTen < Math.max(1, ts.length * 0.6) || new Set(ts.map((t) => u.fold(t.ten))).size < 2) return [{ id: "pl:" + b.id, ten: b.ten, b, tiet: ts, nhom: b.chuong || "" }];
       const out = [];
@@ -144,6 +135,8 @@
       ppct: f.ppct.join(", "),
       tuan: f.tuan.join(", "),
       chiTiet: b.tay ? [] : f.idx.map((i) => ({ thu: b.tiet.indexOf(b.tiet[i]) + 1, so: b.tiet[i].so, tuan: b.tiet[i].tuan, ten: b.tiet[i].ten, noiDung: b.tiet[i].noiDung })),
+      nlsPl: [...new Set(f.ts.flatMap((t) => arr(t.nls)))],
+      aiPl: [...new Set(f.ts.flatMap((t) => arr(t.ai)))],
       videos: b.lesson ? C.eduVideos(b.lesson) : [],
       kichBan: st.kichBan,
       giaoVien: teacher.name || "",
@@ -397,9 +390,9 @@
       ${Number(st.lop) >= 10 ? `<label class="row nowrap small" style="gap:6px;margin:-2px 0 8px"><input type="checkbox" id="gCd" ${st.cd ? "checked" : ""}> Chuyên đề học tập</label>` : ""}
       ${
         chonDuoc
-          ? `<label class="field" style="margin-top:8px"${ds.length ? "" : " hidden"}>Bài <span class="hint">${doc ? `theo Phụ lục 1 năm học ${u.esc((doc.nam || "").replace("-", "–"))}` : "theo mục lục SGK"}</span><select id="gBai"><option value="">– Chọn bài –</option>${nhomOpt(ds)}<option value="go" ${goTay ? "selected" : ""}>✎ Gõ tên bài khác…</option></select></label>
-          ${goTay ? `<label class="field">Tên bài<input id="gTen" value="${u.esc(st.ten)}" placeholder="Gõ đúng tên bài trong SGK" maxlength="200" autocomplete="off"></label>` : ""}
-          ${goTay || (b && b.tay) ? `<div class="grid ga-3"><label class="field">Số tiết<input id="gSo" type="number" min="1" max="20" value="${st.soTiet}"></label><label class="field">Tiết PPCT<input id="gPp" value="${u.esc(st.ppct)}" placeholder="ví dụ 13" maxlength="60"></label><label class="field">Tuần<input id="gTu" value="${u.esc(st.tuan)}" placeholder="ví dụ 10" maxlength="40"></label></div>` : ""}
+          ? `<label class="field ga-cach"${ds.length ? "" : " hidden"}>Bài <span class="hint">${doc ? `theo Phụ lục 1 năm học ${u.esc((doc.nam || "").replace("-", "–"))}` : "theo mục lục SGK"}</span><select id="gBai"><option value="">– Chọn bài –</option>${nhomOpt(ds)}<option value="go" ${goTay ? "selected" : ""}>✎ Gõ tên bài khác…</option></select></label>
+          ${goTay ? `<label class="field ga-cach">Tên bài<input id="gTen" value="${u.esc(st.ten)}" placeholder="Gõ đúng tên bài trong SGK" maxlength="200" autocomplete="off"></label>` : ""}
+          ${goTay || (b && b.tay) ? `<div class="grid ga-3 ga-cach"><label class="field">Số tiết<input id="gSo" type="number" min="1" max="20" value="${st.soTiet}"></label><label class="field">Tiết PPCT<input id="gPp" value="${u.esc(st.ppct)}" placeholder="ví dụ 13" maxlength="60"></label><label class="field">Tuần<input id="gTu" value="${u.esc(st.tuan)}" placeholder="ví dụ 10" maxlength="40"></label></div>` : ""}
           ${kiem && !goTay ? `<p class="tiny muted" style="margin:-2px 0 6px">Mục lục môn này chưa được tổ đối chiếu với SGK${b && b.kiem ? "; <b>tên bài đang chọn cần kiểm tra lại</b>" : ""}. Tên bài chưa đúng thì chọn “Gõ tên bài khác”.</p>` : ""}`
           : ""
       }
@@ -440,8 +433,8 @@
       </details>
       <button class="btn primary ga-to" id="gCopy" ${b ? "" : "disabled"}>${ic("copy")} ${nut}</button>
       <p class="ga-ai">Mở ${AI_LINKS.map(([n, h]) => `<a href="${h}" target="_blank" rel="noopener">${n} ↗</a>`).join(" ")} rồi dán vào.${l.n === 2 ? " Dán tiếp trong <b>cùng cuộc trò chuyện</b> với lượt 1." : " Nên đính kèm trang SGK của bài."}</p>
-      <label class="field ga-dan">Dán câu trả lời của AI vào đây<textarea id="gRaw" rows="4" placeholder="${l.n === 2 ? "Dán câu trả lời lượt 2. Ứng dụng tự biết và ghép vào giáo án." : "Dán toàn bộ câu trả lời, ứng dụng tự đọc."}">${u.esc(st.raw)}</textarea></label>
-      <button class="btn" id="gRead" style="width:100%">${ic("check")} Đọc câu trả lời</button>
+      <label class="field ga-dan">Dán câu trả lời của AI vào đây<textarea id="gRaw" rows="4" placeholder="${l.n === 2 ? "Dán câu trả lời lượt 2, ứng dụng tự ghép vào giáo án." : "Dán toàn bộ câu trả lời, ứng dụng tự đọc."}">${u.esc(st.raw)}</textarea></label>
+      <button class="btn sm ga-doclai" id="gRead"${st.raw ? "" : " hidden"}>${ic("check")} Đọc lại nội dung trong ô</button>
       <div aria-live="polite">${thongBao ? `<div class="ga-tb ${thongBao.loai}">${u.esc(thongBao.t).replace(/NGAY SAU/, "<b>ngay sau</b>").replace(/TOÀN BỘ/, "<b>toàn bộ</b>")}${thongBao.cut ? `<button class="btn sm primary" id="gTiep">${ic("copy")} Sao chép câu “viết tiếp”</button>` : ""}</div>` : ""}</div>
     </section>`;
   }
@@ -451,7 +444,7 @@
         <p class="muted" style="margin:4px 0 0">Chọn bài, nhờ AI soạn, xem lại rồi tải giáo án Word, PowerPoint hoặc mở lớp ngay.</p></div>
         ${dirty() ? `<button class="btn ${st.done ? "primary" : ""}" id="gNew" style="flex:none;margin-left:auto" title="Soạn bài khác. Bài đang mở vẫn nằm trong Bài đã soạn">${ic("plus")} Bài mới</button>` : ""}</div>
       <div class="ga-grid"><aside class="col" style="gap:14px;min-width:0">${theBai(f)}${theSoan(f)}${theDaSoan()}</aside>
-      <section class="col" id="gKq" style="gap:14px;min-width:0">${k ? resultView() : emptyView()}</section></div>`);
+      <section class="col" id="gKq" style="gap:14px;min-width:0">${k ? resultView() : f ? tomTat(f) : emptyView()}</section></div>`);
     bind();
   }
   function theDaSoan() {
@@ -471,6 +464,35 @@
       .map(([n, t, d]) => `<div class="ga-fs"><span>${n}</span><b>${t}</b><p class="small muted">${d}</p></div>`)
       .join("")}</div>
       <p class="small muted" style="margin:14px 0 0">Giáo án theo Phụ lục IV, Công văn 5512, có năng lực số (TT 02/2025), năng lực AI (QĐ 2422), phiếu học tập, hướng dẫn tự học và phần kí xác nhận của tổ. Word và PowerPoint khớp nhau theo từng nhiệm vụ. <a href="studio.html?tab=tao&cu=1${dt}">Tự dựng khung, không dùng AI</a></p></div>`;
+  }
+  // Đã chọn bài, chưa có giáo án: tóm tắt để thầy cô soát trước khi nhờ AI.
+  function tomTat(f) {
+    const b = f.b;
+    const ki = st.cheDo === "ki";
+    const nd = f.ts.map((t) => String(t.noiDung || "").trim());
+    const rieng = [...new Set(nd.filter(Boolean))];
+    // Mô tả giống nhau ở mọi tiết là yêu cầu cần đạt chung; khác nhau là nội dung từng tiết.
+    const chung = rieng.length === 1 && (f.ts.length > 1 || /^[-–•]/.test(rieng[0])) ? rieng[0] : "";
+    const y = (t) => String(t).split(/(?:^|\s)[-–•]\s+(?=\p{Lu})/u).map((x) => x.trim().replace(/[.;]$/, "")).filter(Boolean);
+    const nls = [...new Set(f.ts.flatMap((t) => arr(t.nls)))], ai = [...new Set(f.ts.flatMap((t) => arr(t.ai)))];
+    const vids = b.lesson ? C.eduVideos(b.lesson) : [];
+    const url = b.lesson && b.lesson.trang ? C.lessonUrl(b.lesson) : "";
+    const o = (n, t) => `<div><small>${n}</small><b>${t}</b></div>`;
+    const kb = L360.KichBan.get(st.kichBan);
+    return `<div class="card ga-tt"><p class="small muted" style="margin:0">${u.esc([C.subjectName(st.mon, st.lop), "lớp " + st.lop].join(" ")) + (b.chuong ? " · " + u.esc(b.chuong) : "")}</p>
+      <h2>${u.esc(L360.LoiNhac.tenBai(b))}</h2>
+      <div class="ga-tso">${o("Số tiết soạn", `${f.tong}${b.tay || f.caBai ? "" : ` trong ${b.tiet.length}`}`)}${o("Tiết theo PPCT", u.esc(f.ppct.join(", ") || "chưa ghi"))}${f.tuan.length ? o("Tuần", u.esc(f.tuan.join(", "))) : ""}${o("SGK", url ? `<a href="${u.esc(url)}" target="_blank" rel="noopener">trang ${u.esc(b.trang)} ↗</a>` : b.trang ? "trang " + u.esc(b.trang) : "xem mục lục")}</div>
+      ${
+        chung
+          ? `<h3>Yêu cầu cần đạt</h3><ul>${y(chung).map((x) => `<li>${u.esc(x)}</li>`).join("")}</ul>${b.rieng ? `<p class="tiny muted">Phụ lục 1 ghi chung cho cả chủ đề; lời nhắc dặn AI chỉ lấy phần thuộc tiết này.</p>` : ""}`
+          : rieng.length
+            ? `<h3>Nội dung từng tiết</h3><ol class="ga-tnd">${f.idx.map((i, j) => `<li><b>Tiết ${i + 1}</b><span>${nd[j] ? u.esc(nd[j]) : `<i class="muted">Phụ lục 1 không ghi riêng</i>`}</span></li>`).join("")}</ol>`
+            : `<h3>Yêu cầu cần đạt</h3><p class="muted" style="margin:0">Phụ lục 1 chưa ghi cho bài này. AI sẽ bám Chương trình GDPT 2018; thầy cô nên đính kèm ảnh chụp trang SGK khi gửi lời nhắc.</p>`
+      }
+      ${nls.length || ai.length ? `<p class="small" style="margin:10px 0 0">Tổ đã ghi trong Phụ lục 1: ${[nls.length ? `năng lực số <b>${u.esc(nls.join(", "))}</b>` : "", ai.length ? `năng lực AI <b>${u.esc(ai.join(", "))}</b>` : ""].filter(Boolean).join("; ")}.</p>` : ""}
+      <h3>Sẽ có sau khi dán câu trả lời</h3>
+      <ul class="ga-sp"><li>${ic("file")}<span><b>Giáo án Word</b> ${f.tong} tiết theo Phụ lục IV, Công văn 5512, đủ đề bài, đáp án, lời giảng</span></li><li>${ic("slides")}<span><b>PowerPoint</b> khớp từng nhiệm vụ của giáo án, có ghi chú cho người dạy</span></li><li>${ic("play")}<span><b>${f.tong > 1 ? f.tong + " tiết học" : "Tiết học"} trên máy học sinh</b>, mở lớp được ngay${vids.length ? `; kèm ${vids.length} video EduHistory: ${u.esc(vids.slice(0, 3).map((v) => v.ten).join(", "))}${vids.length > 3 ? "…" : ""}` : ""}</span></li>${kb ? `<li>${ic("spark")}<span><b>Kịch bản ${u.esc(kb.ten)}</b>: ${u.esc(kb.ngan)}</span></li>` : ""}</ul>
+      <p class="ga-tiep">${ic("copy")}<span>Bấm <b>Sao chép lời nhắc${ki ? " lượt 1/2" : ""}</b> ở bên trái, dán vào trợ lý AI, rồi dán câu trả lời về.</span></p></div>`;
   }
   function theSoat() {
     const v = loiDs();
@@ -662,6 +684,8 @@
     const doiThongTin = () => {
       const c = u.$("#gCopy");
       if (c) c.disabled = !curBai();
+      const kq = u.$("#gKq");
+      if (!k && kq) kq.innerHTML = info() ? tomTat(info()) : emptyView();
       if (k) {
         build();
         const n = u.$("#gName");
@@ -718,9 +742,21 @@
     }
     on("#gBoDoc", "onclick", (e) => (e.preventDefault(), e.stopPropagation(), Object.assign(st, { src: "ai", docName: "", docText: "" }), save(), render()));
     on("#gExtra", "oninput", (e) => ((st.extra = e.target.value), save()));
-    on("#gRaw", "oninput", (e) => ((st.raw = e.target.value), save()));
-    // Dán xong là đọc luôn, không cần bấm thêm.
-    on("#gRaw", "onpaste", (e) => setTimeout(() => { const v = e.target.value; if (/[{[]/.test(v) && v.length > 200) nhan(v); }, 30));
+    // Dán (hoặc kéo thả) xong là đọc luôn, không cần bấm thêm; nút chỉ để đọc lại khi thầy cô tự sửa trong ô.
+    let dai = st.raw.length;
+    const docNgay = (el) => {
+      const v = el.value;
+      if (/[{[]/.test(v) && v.length > 200) nhan(v);
+    };
+    on("#gRaw", "oninput", (e) => {
+      const v = e.target.value;
+      st.raw = v;
+      save();
+      const b = u.$("#gRead");
+      if (b) b.hidden = !v.trim();
+      if (v.length - dai > 200) docNgay(e.target);
+      dai = v.length;
+    });
     on("#gRead", "onclick", () => nhan(u.$("#gRaw").value));
     on("#gCopy", "onclick", async () => {
       const l = luot();

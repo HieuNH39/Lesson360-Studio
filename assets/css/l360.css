@@ -860,6 +860,16 @@ html[data-theme='dark'] .ga-tb.bad{color:#FFB4AC}html[data-theme='dark'] .ga-tb.
 .ga-mo>div{display:flex;align-items:center;gap:8px;border:1px solid var(--line-2,var(--c-border));border-radius:12px;padding:8px 10px}.ga-mo b{flex:1;font-size:.92rem}
 .ga-nhac{border:1px solid color-mix(in srgb,#E8930C 40%,transparent);background:color-mix(in srgb,#E8930C 8%,var(--c-surface));border-radius:12px;padding:8px 12px;font-size:.88rem}.ga-nhac summary{cursor:pointer}.ga-nhac ul{margin:8px 0 4px;padding-left:18px}.ga-nhac li{margin-bottom:3px}
 .ga-ai2{display:flex;flex-direction:column;gap:8px;align-items:stretch}.ga-ai2 select{width:100%;font-size:.84rem}.ga-ai2 textarea{width:100%;font-size:.84rem;margin-top:4px}
+.ga-cach{margin-top:12px}
+.ga-doclai{margin-top:12px;width:100%}
+.ga-dan textarea{margin-top:0}
+.ga-tt{padding:24px 28px}.ga-tt h2{margin:4px 0 16px;font-size:1.5rem;line-height:1.25}.ga-tt h3{margin:20px 0 8px;font-size:1rem}
+.ga-tso{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.ga-tso>div{border:1px solid var(--line-2,var(--c-border));border-radius:12px;padding:10px 14px}.ga-tso small{display:block;color:var(--muted);font-size:.8rem}.ga-tso b{font-size:1.1rem}
+.ga-tt ul:not(.ga-sp){margin:0;padding-left:20px;display:grid;gap:6px;line-height:1.5}
+.ga-tnd{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ga-tnd li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;line-height:1.45}
+.ga-sp{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ga-sp li{display:flex;gap:10px;align-items:flex-start;line-height:1.45}.ga-sp svg{width:20px;height:20px;flex:none;color:var(--brand);margin-top:1px}
+.ga-tiep{display:flex;gap:10px;align-items:center;margin:20px 0 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--brand) 9%,var(--c-surface))}.ga-tiep svg{width:20px;height:20px;flex:none;color:var(--brand)}
+@media (max-width:520px){.ga-tt{padding:18px}.ga-tnd li{grid-template-columns:1fr;gap:0}}
 .ga-saved.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 7%,var(--c-surface))}
 @media (max-width:520px){.ga-che,.ga-luot{grid-template-columns:1fr}.ga-mo{grid-template-columns:1fr}}
 .kh-l2{margin-left:14pt}.kh-ul li.kh-l2::before{content:"+"}.kh-ul li.kh-l2.tron::before{content:""}

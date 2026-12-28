@@ -5,6 +5,14 @@
 (function () {
   const L360 = window.L360;
   const arr = (x) => (Array.isArray(x) ? x : x == null || x === "" ? [] : [x]);
+  // In JSON gọn: nút ngắn nằm trọn một dòng để lời nhắc không dài vô ích.
+  const gonJson = (x, lui = "") => {
+    const s = JSON.stringify(x);
+    if (x === null || typeof x !== "object" || s.length + lui.length <= 150) return s;
+    const trong = lui + " ";
+    const con = Array.isArray(x) ? x.map((v) => trong + gonJson(v, trong)) : Object.entries(x).filter(([, v]) => v !== undefined).map(([k, v]) => `${trong}${JSON.stringify(k)}: ${gonJson(v, trong)}`);
+    return `${Array.isArray(x) ? "[" : "{"}\n${con.join(",\n")}\n${lui}${Array.isArray(x) ? "]" : "}"}`;
+  };
 
   /* ---------- Khuôn khối (một dòng mỗi khối) ---------- */
   const KHOI = {
@@ -145,7 +153,7 @@
     const vids = arr(o.videos).filter(Boolean);
     return `THÔNG TIN BÀI
 - Môn: ${ten || "(theo SGK)"}; lớp ${grade}; bài: ${tenBai(o.bai)}${o.bai && o.bai.trang ? ` (SGK trang ${o.bai.trang})` : ""}${o.chuDe ? `; thuộc: ${o.chuDe}` : ""}.
-- Số tiết phải soạn: ${o.tong || 1}, mỗi tiết ${phut} phút${o.ppct ? `; tiết theo PPCT: ${o.ppct}` : ""}${o.tuan ? `; tuần: ${o.tuan}` : ""}.${tietDong.length ? `\n- Từng tiết theo Phụ lục 1 của tổ (soạn ĐÚNG văn bản, nội dung này, không lấy nội dung tiết khác):\n${tietDong.join("\n")}` : ""}${chung ? `\n- Yêu cầu cần đạt ghi trong Phụ lục 1 cho cả chủ đề (chọn phần thuộc tiết đang soạn): ${chung}` : ""}${o.noiDung ? `\n- Nội dung giáo viên yêu cầu: ${o.noiDung}` : ""}${vids.length ? `\n- Video có sẵn đúng bài này (dùng đúng mã, chọn 1–2 video, kèm 2 câu hỏi khi xem):\n${vids.map((v) => `  + ${v.ma} – ${v.ten}${v.sec ? ` (${v.sec} giây)` : ""}`).join("\n")}` : ""}
+- Số tiết phải soạn: ${o.tong || 1}, mỗi tiết ${phut} phút${o.ppct ? `; tiết theo PPCT: ${o.ppct}` : ""}${o.tuan ? `; tuần: ${o.tuan}` : ""}.${tietDong.length ? `\n- Từng tiết theo Phụ lục 1 của tổ (soạn ĐÚNG văn bản, nội dung này, không lấy nội dung tiết khác):\n${tietDong.join("\n")}` : ""}${chung ? `\n- Yêu cầu cần đạt ghi trong Phụ lục 1 cho cả chủ đề (chọn phần thuộc tiết đang soạn): ${chung}` : ""}${arr(o.nlsPl).length || arr(o.aiPl).length ? `\n- Phụ lục 1 của tổ đã ghi ${[arr(o.nlsPl).length ? `mã năng lực số ${o.nlsPl.join(", ")}` : "", arr(o.aiPl).length ? `năng lực AI ${o.aiPl.join(", ")}` : ""].filter(Boolean).join("; ")}: giáo án phải dùng các mã này, thêm nhiều nhất 1–2 mã khác nếu bài thật sự có.` : ""}${o.noiDung ? `\n- Nội dung giáo viên yêu cầu: ${o.noiDung}` : ""}${vids.length ? `\n- Video có sẵn đúng bài này (dùng đúng mã, chọn 1–2 video, kèm 2 câu hỏi khi xem):\n${vids.map((v) => `  + ${v.ma} – ${v.ten}${v.sec ? ` (${v.sec} giây)` : ""}`).join("\n")}` : ""}
 - Giáo viên: ${o.giaoVien || "(để trống)"}; ${cfg.school || ""}. Lớp khoảng ${o.size || 35} học sinh, ${o.groups || 4} nhóm, trình độ không đều${c.q.may === false ? "; học ngoài sân, học sinh không dùng máy." : "; mỗi em một laptop hoặc iPad mở Lesson 360° Studio, giáo viên điều khiển, màn chiếu hiện kết quả cả lớp."}`;
   }
   const phaText = (q) => q.pha;
@@ -171,7 +179,7 @@
      "chot": giáo viên chốt kiến thức, ${ki ? "2 đoạn, 120–180 chữ" : "80–130 chữ"}: trả lời đúng câu hỏi ở Bước 1, giải thích VÌ SAO, nối với điều đã học;
      "loiGiang": ${ki ? "60–100" : "40–70"} chữ văn nói, có hình ảnh gần gũi với học sinh, thầy cô đọc lên dùng được ngay;
      "chuyenY": một câu hỏi mở sang nhiệm vụ sau.
-5. Mỗi mục 2.x có "mucTieu", "noiDung", "sanPham" riêng; "sanPham" ghi ĐÁP ÁN cụ thể của từng nhiệm vụ, không viết chung chung kiểu “câu trả lời của HS”.${ki ? ' Nhiệm vụ khó có thêm "khoKhan": [{"loi":"lỗi hay mắc","hoi":"câu hỏi gỡ"}] và "phanHoa": {"yeu":"…","kha":"…","gioi":"…"}.' : ""}
+5. Mỗi mục 2.x có "mucTieu", "noiDung", "sanPham" riêng; "sanPham" ghi ĐÁP ÁN cụ thể của từng nhiệm vụ, không viết chung chung kiểu “câu trả lời của HS”; với câu trắc nghiệm ghi NỘI DUNG đáp án, không ghi chữ cái A, B, C, D (ứng dụng xáo thứ tự phương án).${ki ? ' Nhiệm vụ khó có thêm "khoKhan": [{"loi":"lỗi hay mắc","hoi":"câu hỏi gỡ"}] và "phanHoa": {"yeu":"…","kha":"…","gioi":"…"}.' : ""}
 6. Cuối mỗi mục có "chot" (học sinh ghi vở): bảng 2 cột, cột trái là ý, cột phải là nội dung ngắn; tối đa 4 dòng, mỗi dòng ≤ 25 chữ.
 7. ${p3}: ${cau}.${q.diem ? "" : " Không chấm điểm, không xếp hạng."} ${p4}: việc thật, làm được, có tiêu chí; có thể giao về nhà.
 8. Năng lực số (TT 02/2025/TT-BGDĐT): chọn 2–4 năng lực thành phần THẬT SỰ có trong bài, mức ${K.LEVEL_NAME[lv]}, mã dạng "1.1.${lv}a"; mỗi mã khai ở mục tiêu phải có biểu hiện ("nls") ở một nhiệm vụ. Danh mục:
@@ -180,7 +188,7 @@ ${K.NLS.map((d) => `   ${d.items.map(([a, b]) => `${a} ${b}`).join("; ")}`).join
    ${ai.map((x) => `${x.ma} ${x.nd}`).join("; ") || "(để trống nếu không có)"}
 10. Mỗi tiết có "veNha": {"tasks": việc cụ thể, đo được, "prepare": đọc trước mục nào, trả lời câu hỏi nào}. Mỗi phiếu học tập nằm đủ trong "phuLuc" (bảng trống, đáp án hoặc tiêu chí).
 11. Chính xác theo SGK; không bịa số liệu, năm, tên riêng, trích dẫn, đường dẫn. Khách quan, đúng chủ trương của Đảng, pháp luật Nhà nước; tên tỉnh, xã theo đơn vị hành chính từ 01/7/2025. TUYỆT ĐỐI không ghi “[GV kiểm tra]” hay lời nhắc giáo viên vào nội dung: chỗ chưa chắc thì viết phương án hợp lí nhất và nêu trong mảng "canKiemTra" ở cấp bài, ví dụ "Nhiệm vụ 2.1.2: đối chiếu số quân với SGK trang 37".
-12. Văn phong tự nhiên, câu ngắn, bắt đầu bằng "GV …", "HS …"; in đậm từ **không** trong câu hỏi phủ định; sách gọi là “SGK ${c.ten || "môn học"} ${grade}”; không nhắc tới trợ lý AI đã soạn bài.
+12. Văn phong tự nhiên, câu ngắn, bắt đầu bằng "GV …", "HS …"; in đậm từ **không** trong câu hỏi phủ định; sách gọi là “SGK ${c.sach} ${grade}”; không nhắc tới trợ lý AI đã soạn bài.
 13. Mục tiêu: kiến thức viết bằng động từ đo được, bám yêu cầu cần đạt; năng lực chung (${K.CHUNG.join(", ")}); ${dac.ten.toLowerCase()}${dac.items.length ? ` (${dac.items.join(", ")})` : ""}; phẩm chất: chỉ nêu điều bài thật sự rèn được.`;
   }
 
@@ -191,6 +199,9 @@ ${K.NLS.map((d) => `   ${d.items.map(([a, b]) => `${a} ${b}`).join("; ")}`).join
     const vd = L360.Mon ? L360.Mon.viDu(mon) : {};
     const A = L360.Architect || {};
     const g = q.may === false;
+    // Bài nhiều tiết: tính theo từng tiết, không tính cả bài.
+    const nhieu = (Number(o.tong) || 1) > 1 || o.motTiet;
+    const tro = nhieu ? [Math.max(1, Math.min(2, q.tro[0])), Math.min(3, q.tro[1])] : q.tro;
     const n0 = 14;
     return `TRANG CHIẾU VÀ HOẠT ĐỘNG TRÊN MÁY
 ${n0}. "trinhChieu": ${q.trang}. Thứ tự trang là thứ tự dạy; ứng dụng giữ nguyên. Mỗi trang MỘT ý, khoảng 45–70 chữ, chữ phải đọc được từ cuối lớp. "tieuDe" là câu hoặc cụm từ có nội dung (“${vd.tieuDe}”), không đặt “Nhiệm vụ 1”.
@@ -205,7 +216,7 @@ ${n0 + 4}. Câu hỏi trong "cauHoi" (của nhiệm vụ hoặc hoạt động $
    - ${vd.short || '{"kind":"short","q":"…","answer":"đáp án ngắn","accept":["cách viết khác"],"explain":"…"}'} — câu số có "donvi", "tol" (sai số cho phép), câu dẫn nói rõ làm tròn đến đâu.
    - {"kind":"fill","q":"Điền vào chỗ trống.","text":"${String(vd.fill || "Câu có [[đáp án]].").replace(/"/g, "'")}","bank":["2–3 từ nhiễu"]}
    - {"kind":"sort","q":"Xếp vào đúng nhóm.","groups":["Nhóm 1","Nhóm 2"],"items":[{"text":"…","group":0}],"explain":"…"}
-${n0 + 5}. ${g ? `Học sinh không dùng máy: "tuongTac" tối đa ${q.tro[1]} hoạt động, chỉ khi thật cần.` : `Hoạt động trên máy trong "tuongTac" của nhiệm vụ: cả bài ${q.tro[0]}–${q.tro[1]} hoạt động khác kiểu; mỗi mục 2.x có ít nhất một việc CẢ LỚP trả lời trước khi chốt. Hoạt động khám phá, dự đoán ghi "dat":"truoc" để đứng TRƯỚC các trang của nhiệm vụ.`} Mỗi hoạt động có "title", "minutes" (nằm TRONG "phut" của nhiệm vụ), "instructions" (việc của học sinh, một câu) và "script": {"giang":"luật chơi và câu dẫn","hoi":"câu hỏi khi công bố kết quả","chot":"câu chốt"}${q.diem ? "" : ', "khongDiem": true'}.
+${n0 + 5}. ${g ? `Học sinh không dùng máy: "tuongTac" tối đa ${tro[1]} hoạt động, chỉ khi thật cần.` : `Hoạt động trên máy trong "tuongTac" của nhiệm vụ: ${nhieu ? "mỗi tiết" : "cả bài"} ${tro[0]}–${tro[1]} hoạt động khác kiểu; mỗi mục 2.x có ít nhất một việc CẢ LỚP trả lời trước khi chốt. Hoạt động khám phá, dự đoán ghi "dat":"truoc" để đứng TRƯỚC các trang của nhiệm vụ.`} Mỗi hoạt động có "title", "minutes" (nằm TRONG "phut" của nhiệm vụ), "instructions" (việc của học sinh, một câu) và "script": {"giang":"luật chơi và câu dẫn","hoi":"câu hỏi khi công bố kết quả","chot":"câu chốt"}${q.diem ? "" : ', "khongDiem": true'}.
 ${h.uu.length ? `   Ưu tiên cho môn này:\n${h.uu.map((t) => "   - " + HD[t]).join("\n")}\n` : ""}${h.khac.length ? `   Dùng khi hợp:\n${h.khac.map((t) => "   - " + HD[t]).join("\n")}\n` : ""}   Trường "type" chỉ nhận các tên trên; ghép nối, sắp xếp đặt trong "tuongTac", không đặt trong "cauHoi".`;
   }
 
@@ -270,7 +281,7 @@ ${h.uu.length ? `   Ưu tiên cho môn này:\n${h.uu.map((t) => "   - " + HD[t])
         canKiemTra: ["…"]
       }
     );
-    return JSON.stringify(ex, null, 1);
+    return gonJson(ex);
   }
   const traLoi = (them) => `ĐỊNH DẠNG TRẢ LỜI
 Trả về DUY NHẤT một khối \`\`\`json … \`\`\` hợp lệ theo khung sau, giữ đúng tên trường, trường không dùng thì bỏ. Trong chuỗi dùng “ ” thay cho dấu ngoặc kép thẳng. Không giải thích ngoài khối JSON. Dài quá giới hạn thì cứ viết tới đâu dừng tới đó, tôi sẽ nhắn “viết tiếp”.${them || ""}`;
@@ -282,7 +293,9 @@ Trả về DUY NHẤT một khối \`\`\`json … \`\`\` hợp lệ theo khung s
     const grade = Number(o.grade) || 10;
     const ten = o.subject || (L360.Curr ? L360.Curr.subjectName(mon, grade) : "");
     const q = L360.Mon ? L360.Mon.quyTac(mon) : { cau: [6, 10], tro: [2, 4], trang: "1–3 trang mỗi nhiệm vụ", pha: ["MỞ ĐẦU (KHỞI ĐỘNG)", "HÌNH THÀNH KIẾN THỨC MỚI", "LUYỆN TẬP", "VẬN DỤNG"], diem: true, hd: [] };
-    return { cfg, mon, grade, ten, q, lv: K.NLS_LEVEL(grade), dac: K.DAC_THU[mon] || { ten: "Năng lực đặc thù", items: [] } };
+    // Lịch sử, Địa lí THCS nằm chung một cuốn SGK.
+    const sach = grade <= 9 && /^(lich-su|dia-li)$/.test(mon) ? "Lịch sử và Địa lí" : ten || "môn học";
+    return { cfg, mon, grade, ten, sach, q, lv: K.NLS_LEVEL(grade), dac: K.DAC_THU[mon] || { ten: "Năng lực đặc thù", items: [] } };
   }
   const nguon = (o) =>
     o.source
@@ -349,14 +362,14 @@ B. DỰNG trang chiếu, câu hỏi, hoạt động trên máy cho từng nhiệ
 CÁC NHIỆM VỤ CỦA TIẾT ${n}
 ${tom}
 ${arr(o.videos).length ? `\nVIDEO CÓ SẴN ĐÚNG BÀI (dùng đúng mã): ${o.videos.map((v) => `${v.ma} – ${v.ten}${v.sec ? ` (${v.sec} giây)` : ""}`).join("; ")}\n` : ""}
-${kb ? kb + "\n\n" : ""}${L360.Mon && L360.Mon.get(c.mon) ? `NHẮC LẠI ĐẶC THÙ MÔN: ${L360.Mon.get(c.mon).cot}\n${c.q.them.map((x) => "- " + x).join("\n")}\n\n` : ""}${quyTacChieu(o, c)}
+${kb ? kb + "\n\n" : ""}${L360.Mon && L360.Mon.get(c.mon) ? `NHẮC LẠI ĐẶC THÙ MÔN: ${L360.Mon.get(c.mon).cot}\n${c.q.them.map((x) => "- " + x).join("\n")}\n\n` : ""}${quyTacChieu(Object.assign({}, o, { motTiet: k.tiet.length > 1 }), c)}
 20. HỌC SINH LÀM TRƯỚC, CHỐT SAU: trang nào nêu đáp án, định lí, công thức, kết cục phải đứng sau việc khám phá; đáp án đặt trong "dap", "cach", "che". Trang cuối của nhiệm vụ mới là trang kiến thức.
 21. Mỗi nhiệm vụ trong danh sách trên có ít nhất ${c.q.may === false ? "một phần tử nếu thật cần (tiết vận động: cả tiết tối đa 4 trang)" : "một trang chiếu hoặc một hoạt động"}. Luyện tập: ${c.q.cau[1] ? `đủ ${c.q.cau[0]}–${c.q.cau[1]} câu; câu của lượt 1 dùng lại được thì chép sang, đã giải lại` : "không có câu chấm đúng – sai"}.
 22. Không ghi “[GV kiểm tra]” vào nội dung; chỗ chưa chắc nêu trong "canKiemTra".
 ${o.extra ? `\nYÊU CẦU THÊM CỦA GIÁO VIÊN (ưu tiên cao nhất): ${o.extra}\n` : ""}
 ${traLoi(` "nhiemVu" là đối tượng có đủ các mã: ${ds.join(", ")}.`)}
 \`\`\`json
-${JSON.stringify({ schema: "l360-baigiang/1", tiet: n, nhiemVu: vd, sua: { [ds[1] || ds[0]]: { sanPham: "chỉ ghi khi phải sửa", buoc4: { chot: "…" }, lyDo: "sai ở đâu" } }, soat: ["đã giải lại câu …: đúng"], canKiemTra: ["…"] }, null, 1)}
+${gonJson({ schema: "l360-baigiang/1", tiet: n, nhiemVu: vd, sua: { [ds[1] || ds[0]]: { sanPham: "chỉ ghi khi phải sửa", buoc4: { chot: "…" }, lyDo: "sai ở đâu" } }, soat: ["đã giải lại câu …: đúng"], canKiemTra: ["…"] })}
 \`\`\``;
   }
 

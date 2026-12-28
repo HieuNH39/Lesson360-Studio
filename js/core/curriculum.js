@@ -192,8 +192,33 @@
     });
     return out;
   }
+  /* Phụ lục 1 đôi khi dồn mô tả cả bài vào một ô ("Mục I… Tiết 2: Mục II… Tiết 3, 4: Mục III…").
+     Trả mô tả về đúng từng tiết; tiết không có mô tả riêng thì để trống. */
+  const TACH_TIET = /(?:^|[\s.;,(])Tiết\s*(\d{1,2}(?:\s*(?:,|–|-|và)\s*\d{1,2})*)\s*[:.]\s*/i;
+  function chiaTiet(ts) {
+    ts = ts || [];
+    if (ts.length < 2 || !ts.some((t) => TACH_TIET.test(String(t.noiDung || "")))) return ts;
+    const rieng = {}, chia = {};
+    ts.forEach((t, i) => {
+      const p = String(t.noiDung || "").trim().split(new RegExp(TACH_TIET.source, "gi"));
+      if (p[0].trim()) rieng[i] = p[0].trim();
+      for (let j = 1; j < p.length; j += 2) {
+        const so = (p[j].match(/\d+/g) || []).map(Number);
+        const ds = /[–-]/.test(p[j]) && so.length === 2 ? Array.from({ length: Math.max(1, so[1] - so[0] + 1) }, (_, x) => so[0] + x) : so;
+        ds.forEach((n) => {
+          // Số tiết nhỏ hơn vị trí của ô: phần này đánh số lại từ đầu (hai bài nằm chung một bảng).
+          const o = n - 1 >= i ? n - 1 : i + n - 1;
+          const nd = String(p[j + 1] || "").trim();
+          if (nd && o < ts.length && chia[o] == null) chia[o] = nd;
+        });
+      }
+    });
+    return ts.map((t, i) => Object.assign({}, t, { noiDung: rieng[i] || chia[i] || "" }));
+  }
+
   const Curr = {
     levels,
+    chiaTiet,
     subjects,
     future,
     books,

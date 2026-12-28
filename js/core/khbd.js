@@ -103,7 +103,7 @@
       const boRieng = (x) => (Array.isArray(x) ? x.map(boRieng) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).filter(([f]) => f !== "canKiemTra").map(([f, v]) => [f, boRieng(v)])) : x);
       const ds = Pack().canKiemTra(boRieng(k));
       Object.assign(k, Pack().sachChu(k));
-      k.canKiemTra = arr(k.canKiemTra).concat(ds.map((x) => (x.o ? `${x.o}: ${x.nd}` : x.nd)));
+      k.canKiemTra = arr(k.canKiemTra).concat(ds.filter((x) => !/^GV điền mã/i.test(x.nd)).map((x) => (x.o ? `${x.o}: ${x.nd}` : x.nd)));
     }
     k.schema = "l360-khbd/2";
     const cfg = L360.cfg || {};
@@ -843,13 +843,14 @@
       );
       flush();
     };
-    const LBL = (label, text) => (text ? [R(label + ": ", { b: true })].concat(runs(text)) : [R(label, { b: true })]);
+    const hc = (l) => (/[?!:…]$/.test(l) ? l : l + ":"); // nhãn là câu hỏi thì không thêm dấu hai chấm
+    const LBL = (label, text) => (text ? [R(hc(label) + " ", { b: true })].concat(runs(text)) : [R(label, { b: true })]);
     const field = (label, v) => {
       if (v == null || v === "" || (Array.isArray(v) && !v.length)) return;
       if (Array.isArray(v) || /\n/.test(doan(v))) {
-        P([R(label + ":", { b: true })], { after: 40, keep: true });
+        P([R(hc(label), { b: true })], { after: 40, keep: true });
         (Array.isArray(v) ? v.map(doan) : doan(v).split("\n")).filter(Boolean).forEach((x) => LI(runs(x)));
-      } else P([R(label + ": ", { b: true })].concat(runs(doan(v))));
+      } else P([R(hc(label) + " ", { b: true })].concat(runs(doan(v))));
     };
     const exprs = (list, kind) =>
       list.forEach((e) => {
