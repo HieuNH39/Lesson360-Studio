@@ -321,6 +321,229 @@ HDC:
 - Hộ sản xuất kinh doanh: do một cá nhân hoặc các thành viên hộ gia đình làm chủ, quy mô nhỏ (0,5 điểm).
 - Hợp tác xã: do ít nhất một số thành viên tự nguyện thành lập, hợp tác tương trợ, quản lí dân chủ, quy mô thường lớn hơn hộ kinh doanh (0,5 điểm).
 
+Q mcq NB c1
+Chủ thể nào giữ vai trò quản lí, điều tiết vĩ mô nền kinh tế?
+*A. Nhà nước.
+B. Người sản xuất.
+C. Người tiêu dùng.
+D. Doanh nghiệp.
+LG: Nhà nước tạo môi trường pháp lí, ổn định kinh tế – xã hội, khắc phục mặt hạn chế của thị trường.
+
+Q mcq NB c4
+Loại hình doanh nghiệp do một cá nhân làm chủ và tự chịu trách nhiệm bằng toàn bộ tài sản của mình là
+*A. doanh nghiệp tư nhân.
+B. công ty cổ phần.
+C. công ty hợp danh.
+D. liên hiệp hợp tác xã.
+LG: Chủ doanh nghiệp tư nhân chịu trách nhiệm vô hạn, tức bằng toàn bộ tài sản của mình về mọi hoạt động của doanh nghiệp.
+
+Q mcq TH c2
+Nội dung nào sau đây là ưu điểm của cơ chế thị trường?
+*A. Kích thích đổi mới, nâng cao năng suất.
+B. Làm gia tăng khoảng cách giàu – nghèo.
+C. Tiềm ẩn nguy cơ khủng hoảng, suy thoái.
+D. Có thể làm cạn kiệt tài nguyên thiên nhiên.
+LG: Cạnh tranh buộc doanh nghiệp đổi mới kĩ thuật, quản lí. Ba ý còn lại là nhược điểm cần Nhà nước điều tiết.
+
+Q mcq TH c3
+Vì sao cá nhân và doanh nghiệp có nghĩa vụ nộp thuế?
+*A. Thuế là nguồn thu chủ yếu của ngân sách nhà nước.
+B. Thuế là khoản tiền Nhà nước sẽ hoàn trả trực tiếp.
+C. Thuế là khoản đóng góp tự nguyện, tuỳ khả năng.
+D. Thuế là phí phải trả khi dùng dịch vụ cụ thể.
+LG: Thuế là khoản thu bắt buộc, tạo nguồn lực để Nhà nước chi cho y tế, giáo dục, quốc phòng, hạ tầng…
+
+Q mcq TH c5
+Điểm khác nhau cơ bản giữa quan hệ tín dụng và việc cho, tặng là
+*A. người vay phải trả cả gốc và lãi đúng hạn.
+B. người vay được giữ luôn khoản tiền đã nhận.
+C. người cho vay mất hẳn quyền với số tiền đó.
+D. hai bên chỉ cần quen biết, tin tưởng nhau.
+LG: Tín dụng là chuyển nhượng tạm thời quyền sử dụng vốn, dựa trên lòng tin và nguyên tắc hoàn trả cả gốc lẫn lãi.
+
+Q mcq VD c2
+Đầu năm học, nhu cầu mua vở và ba lô tăng mạnh. Nếu là chủ cửa hàng, cách làm nào vừa có lợi vừa đúng pháp luật?
+*A. Nhập thêm hàng chất lượng, bán với giá hợp lí.
+B. Cất bớt hàng trong kho, chờ giá tăng rồi bán.
+C. Trộn hàng kém chất lượng để có thêm lợi nhuận.
+D. Xoá nhãn giá để tuỳ khách mà báo giá khác nhau.
+LG: Tăng cung khi cầu tăng là phản ứng đúng với tín hiệu thị trường. Găm hàng, bán hàng kém chất lượng, giấu giá là vi phạm pháp luật.
+
+Q mcq VD c4
+Ba người bạn cùng góp vốn mở xưởng in, muốn chỉ chịu trách nhiệm trong phạm vi số vốn góp. Mô hình nào phù hợp?
+*A. Công ty trách nhiệm hữu hạn.
+B. Doanh nghiệp tư nhân.
+C. Hộ kinh doanh gia đình.
+D. Hộ sản xuất cá thể.
+LG: Thành viên công ty trách nhiệm hữu hạn chịu trách nhiệm trong phạm vi vốn góp. Ba mô hình còn lại chủ sở hữu chịu trách nhiệm bằng toàn bộ tài sản.
+
+Q mcq VD c5
+Chị Hoa định mua xe máy trả góp. Trước khi kí hợp đồng, chị cần làm gì?
+*A. Đọc kĩ lãi suất, thời hạn và tính khả năng trả nợ.
+B. Kí ngay để kịp chương trình khuyến mại trong ngày.
+C. Nhờ người bán điền giúp toàn bộ thông tin cá nhân.
+D. Vay thêm ở nhiều nơi để trả hết trong tháng đầu.
+LG: Hiểu rõ lãi suất, phí, kì hạn và cân đối thu – chi giúp tránh mất khả năng trả nợ và tránh bẫy tín dụng đen.
+
+Q tf NB c3
+Về ngân sách nhà nước, xét tính đúng – sai của mỗi nhận định sau:
+a) Ngân sách nhà nước gồm các khoản thu, chi của Nhà nước. |Đ
+b) Quốc hội quyết định dự toán ngân sách nhà nước. |Đ
+c) Hoạt động thu, chi phải công khai, minh bạch. |Đ
+d) Ngân sách nhà nước là tài sản riêng của cơ quan thuế. |S
+LG: Ngân sách nhà nước thuộc sở hữu của Nhà nước, dùng để thực hiện các chức năng, nhiệm vụ của Nhà nước nên d sai.
+
+Q tf TH c4
+Về sản xuất kinh doanh và các mô hình sản xuất kinh doanh, xét tính đúng – sai của mỗi nhận định sau:
+a) Sản xuất kinh doanh tạo việc làm và thu nhập cho người lao động. |Đ
+b) Hộ kinh doanh thường có quy mô nhỏ, dễ quản lí. |Đ
+c) Hợp tác xã được lập trên cơ sở tự nguyện, cùng có lợi. |Đ
+d) Cổ đông công ty cổ phần chịu trách nhiệm bằng toàn bộ tài sản cá nhân. |S
+LG: Cổ đông chỉ chịu trách nhiệm trong phạm vi số vốn đã góp nên d sai.
+
+Q short NB c3
+Khoản thu bắt buộc mà tổ chức, cá nhân phải nộp vào ngân sách nhà nước theo quy định của pháp luật được gọi là gì?
+DA: thuế
+LG: Thuế mang tính bắt buộc, không hoàn trả trực tiếp, là nguồn thu chủ yếu của ngân sách nhà nước.
+
+Q short NB c2
+Nơi diễn ra hoạt động trao đổi, mua bán, ở đó các chủ thể kinh tế tác động qua lại để xác định giá cả, số lượng hàng hoá được gọi là gì?
+DA: thị trường
+LG: Các yếu tố cơ bản của thị trường gồm người mua – người bán, hàng hoá – tiền tệ, giá cả – giá trị, cung – cầu.
+
+Q short TH c5
+Bác Nam vay ngân hàng 20 triệu đồng, lãi suất 1% mỗi tháng. Tiền lãi tháng đầu tiên là bao nhiêu nghìn đồng? (chỉ ghi số)
+DA: 200
+LG: 20 000 000 × 1% = 200 000 (đồng) = 200 nghìn đồng.
+
+Q essay TH c1 d=1 tl2=giai-thich
+Giải thích mối quan hệ giữa sản xuất và tiêu dùng. Cho một ví dụ.
+HDC:
+- Sản xuất tạo ra sản phẩm cho tiêu dùng, quyết định đối tượng và cách thức tiêu dùng (0,25 điểm).
+- Tiêu dùng là mục đích của sản xuất, tạo ra nhu cầu mới, định hướng sản xuất (0,25 điểm).
+- Ví dụ phù hợp, phân tích rõ quan hệ hai chiều (0,5 điểm).
+
+Q essay VD c2 d=1 tl2=van-dung
+Vào chính vụ, giá rau xanh giảm mạnh khiến bác An có nguy cơ thua lỗ. Dựa vào hiểu biết về thị trường, hãy giải thích nguyên nhân và đề xuất hai cách ứng phó cho bác.
+HDC:
+- Giải thích: chính vụ lượng cung tăng nhanh, vượt cầu nên giá giảm (0,5 điểm).
+- Hai cách ứng phó khả thi: trồng rải vụ, liên kết tiêu thụ, chế biến, bán trực tuyến, đổi loại rau (0,5 điểm).
+
+Q mcq NB c6
+Bước đầu tiên khi lập kế hoạch tài chính cá nhân là
+*A. xác định mục tiêu tài chính và thời hạn.
+B. chi tiêu hết rồi mới ghi chép lại sổ sách.
+C. vay thêm tiền để có vốn mà chi tiêu trước.
+D. điều chỉnh kế hoạch đã thực hiện xong.
+LG: Có mục tiêu và thời hạn rõ ràng thì mới xác định được khoản thu, chi, tiết kiệm phù hợp.
+
+Q mcq NB c7
+Pháp luật là khuôn mẫu chung, áp dụng nhiều lần, ở nhiều nơi, với mọi người. Đây là đặc điểm nào của pháp luật?
+*A. Tính quy phạm phổ biến.
+B. Tính quyền lực nhà nước.
+C. Tính chặt chẽ về hình thức.
+D. Tính tự nguyện thực hiện.
+LG: Tính quy phạm phổ biến làm nên giá trị công bằng, bình đẳng của pháp luật.
+
+Q mcq NB c9
+Cơ quan hành chính nhà nước cao nhất của nước Cộng hoà xã hội chủ nghĩa Việt Nam là
+*A. Chính phủ.
+B. Quốc hội.
+C. Toà án nhân dân tối cao.
+D. Viện kiểm sát nhân dân tối cao.
+LG: Chính phủ là cơ quan hành chính nhà nước cao nhất, thực hiện quyền hành pháp, là cơ quan chấp hành của Quốc hội.
+
+Q mcq TH c7
+Công dân chủ động làm những việc mà pháp luật cho phép là hình thức thực hiện pháp luật nào?
+*A. Sử dụng pháp luật.
+B. Tuân thủ pháp luật.
+C. Thi hành pháp luật.
+D. Áp dụng pháp luật.
+LG: Sử dụng pháp luật là làm việc được phép; thi hành là làm việc phải làm; tuân thủ là kiềm chế để tránh làm việc bị cấm; áp dụng là hoạt động của cơ quan, người có thẩm quyền.
+
+Q mcq TH c8
+Vì sao mọi văn bản pháp luật khác đều phải phù hợp với Hiến pháp?
+*A. Hiến pháp có hiệu lực pháp lí cao nhất.
+B. Hiến pháp do Chính phủ trực tiếp ban hành.
+C. Hiến pháp quy định chi tiết mọi tình huống.
+D. Hiến pháp được sửa đổi thường xuyên hằng năm.
+LG: Hiến pháp là luật cơ bản, đặt nền tảng cho cả hệ thống pháp luật; văn bản trái Hiến pháp phải bị sửa đổi hoặc bãi bỏ.
+
+Q mcq TH c9
+Trong hệ thống chính trị nước ta, Mặt trận Tổ quốc Việt Nam có vai trò
+*A. tập hợp khối đại đoàn kết toàn dân tộc.
+B. thực hiện quyền lập hiến, quyền lập pháp.
+C. xét xử các vụ án, bảo vệ công lí, công bằng.
+D. quản lí hành chính trên phạm vi cả nước.
+LG: Mặt trận Tổ quốc là tổ chức liên minh chính trị, cơ sở chính trị của chính quyền nhân dân, tập hợp và phát huy sức mạnh đại đoàn kết.
+
+Q mcq VD c6
+Bạn Minh muốn mua đôi giày giá 600 nghìn đồng sau 4 tháng. Mỗi tháng Minh cần tiết kiệm ít nhất bao nhiêu?
+A. 100 nghìn đồng.
+B. 120 nghìn đồng.
+*C. 150 nghìn đồng.
+D. 200 nghìn đồng.
+LG: 600 : 4 = 150 (nghìn đồng mỗi tháng).
+
+Q mcq VD c7
+Anh Tuấn nộp đủ hồ sơ và được cơ quan có thẩm quyền cấp giấy chứng nhận đăng kí doanh nghiệp. Việc cấp giấy của cơ quan này là
+*A. áp dụng pháp luật.
+B. tuân thủ pháp luật.
+C. sử dụng pháp luật.
+D. phổ biến pháp luật.
+LG: Cơ quan nhà nước căn cứ quy định để ra quyết định cá biệt cho một người, một tổ chức cụ thể là áp dụng pháp luật.
+
+Q mcq VD c8
+Phường nơi em ở lấy ý kiến người dân về dự án xây công viên. Cách thực hiện quyền công dân nào phù hợp?
+*A. Tìm hiểu dự án rồi góp ý theo hướng dẫn.
+B. Bỏ qua vì đó là việc của cán bộ phường.
+C. Đăng bài chê bai dù chưa đọc bản dự án.
+D. Kí tên phản đối theo số đông mọi người.
+LG: Hiến pháp ghi nhận quyền tham gia quản lí nhà nước và xã hội. Góp ý có trách nhiệm phải dựa trên thông tin đầy đủ.
+
+Q tf NB c8
+Về Hiến pháp nước Cộng hoà xã hội chủ nghĩa Việt Nam, xét tính đúng – sai của mỗi nhận định sau:
+a) Hiến pháp là luật cơ bản của Nhà nước. |Đ
+b) Hiến pháp quy định quyền và nghĩa vụ cơ bản của công dân. |Đ
+c) Quốc hội có quyền làm Hiến pháp và sửa đổi Hiến pháp. |Đ
+d) Mỗi tỉnh, thành phố có một bản Hiến pháp riêng. |S
+LG: Cả nước chỉ có một bản Hiến pháp, có hiệu lực trên toàn lãnh thổ nên d sai.
+
+Q short NB c8
+Hiến pháp hiện hành của nước ta được Quốc hội thông qua vào năm nào?
+DA: 2013
+LG: Hiến pháp được Quốc hội thông qua ngày 28/11/2013, có hiệu lực từ ngày 1/1/2014 và được sửa đổi, bổ sung một số điều năm 2025.
+
+Q short NB c9
+Cơ quan xét xử của nước ta, thực hiện quyền tư pháp có tên là gì?
+DA: Toà án nhân dân
+LG: Toà án nhân dân có nhiệm vụ bảo vệ công lí, quyền con người, quyền công dân; Viện kiểm sát nhân dân thực hành quyền công tố.
+
+Q short TH c8
+Chị Lan vừa đủ 21 tuổi. Theo Hiến pháp, ngoài quyền bầu cử, chị còn có quyền gì vào Quốc hội và Hội đồng nhân dân?
+DA: ứng cử
+LG: Công dân đủ 18 tuổi trở lên có quyền bầu cử, đủ 21 tuổi trở lên có quyền ứng cử vào Quốc hội, Hội đồng nhân dân.
+
+Q essay TH c7 d=1 tl2=giai-thich
+Phân biệt thi hành pháp luật và sử dụng pháp luật. Mỗi hình thức nêu một ví dụ.
+HDC:
+- Thi hành: chủ động làm những việc pháp luật yêu cầu phải làm (0,25 điểm); ví dụ đúng, như nộp thuế (0,25 điểm).
+- Sử dụng: làm những việc pháp luật cho phép (0,25 điểm); ví dụ đúng, như đăng kí kinh doanh (0,25 điểm).
+
+Q essay VD c6 d=1 tl2=van-dung
+Mỗi tháng em có 400 nghìn đồng tiền tiêu vặt và muốn mua một cuốn từ điển giá 300 nghìn đồng sau ba tháng. Hãy lập kế hoạch tài chính cho em.
+HDC:
+- Xác định mục tiêu: để dành 100 nghìn đồng mỗi tháng (0,25 điểm).
+- Phân bổ 300 nghìn đồng còn lại cho các khoản chi hợp lí, tổng đúng (0,5 điểm).
+- Nêu cách theo dõi, điều chỉnh khi phát sinh (0,25 điểm).
+
+Q essay VD c9 d=1 tl2=van-dung
+Em thấy trên mạng có bài viết sai sự thật về hoạt động của một cơ quan nhà nước. Em sẽ làm gì? Giải thích dựa trên trách nhiệm của công dân.
+HDC:
+- Kiểm chứng qua nguồn chính thống, dừng chia sẻ bài viết (0,5 điểm).
+- Báo cáo bài viết, trao đổi với thầy cô, nhắc bạn bè (0,25 điểm).
+- Giải thích: công dân có trách nhiệm góp phần xây dựng, bảo vệ Nhà nước (0,25 điểm).
+
 @shard gdktpl 11
 @sgk ktpl-11 cdktpl-11
 
@@ -391,6 +614,235 @@ HDC:
 - Nhận xét: vi phạm đạo đức kinh doanh (thiếu trung thực, thiếu trách nhiệm với người tiêu dùng), vi phạm pháp luật về an toàn thực phẩm (0,5 điểm).
 - Hậu quả: ảnh hưởng sức khoẻ người tiêu dùng, mất uy tín, bị xử phạt, có thể phải ngừng hoạt động (0,5 điểm).
 
+Q mcq NB c2
+Tình trạng mức giá chung của hàng hoá, dịch vụ tăng liên tục trong một thời gian nhất định là
+*A. lạm phát.
+B. thất nghiệp.
+C. giảm phát.
+D. cạnh tranh.
+LG: Lạm phát làm sức mua của tiền giảm: cùng một số tiền mua được ít hàng hoá hơn.
+
+Q mcq NB c3
+Nơi người lao động và người sử dụng lao động thoả thuận về việc làm, tiền lương, điều kiện làm việc là
+*A. thị trường lao động.
+B. thị trường hàng hoá.
+C. thị trường chứng khoán.
+D. thị trường bất động sản.
+LG: Thị trường lao động vận hành theo quan hệ cung – cầu về sức lao động, giá cả là tiền lương, tiền công.
+
+Q mcq TH c1
+Khi lượng cung lớn hơn lượng cầu, giá cả hàng hoá trên thị trường thường
+*A. giảm xuống.
+B. tăng lên.
+C. giữ nguyên.
+D. tăng gấp đôi.
+LG: Cung vượt cầu, người bán cạnh tranh để bán được hàng nên giá có xu hướng giảm; cầu vượt cung thì ngược lại.
+
+Q mcq TH c2
+Nhiều công nhân mất việc vì nhà máy chuyển sang dây chuyền tự động, đòi hỏi kĩ năng mới. Đây là loại thất nghiệp nào?
+*A. Thất nghiệp cơ cấu.
+B. Thất nghiệp tạm thời.
+C. Thất nghiệp chu kì.
+D. Thất nghiệp tự nguyện.
+LG: Thất nghiệp cơ cấu xuất hiện khi cơ cấu kinh tế, công nghệ thay đổi mà kĩ năng của người lao động chưa đáp ứng kịp.
+
+Q mcq TH c5
+Việc làm nào sau đây thể hiện đạo đức kinh doanh?
+*A. Giữ chữ tín với khách hàng và đối tác.
+B. Quảng cáo quá mức công dụng sản phẩm.
+C. Trả lương thấp hơn mức đã thoả thuận.
+D. Giấu thông tin về lỗi của hàng hoá đã bán.
+LG: Đạo đức kinh doanh gồm giữ chữ tín, trung thực, tôn trọng khách hàng, người lao động, gắn lợi ích của mình với xã hội.
+
+Q mcq VD c1
+Hai quán trà sữa mở gần nhau. Cách nào sau đây là cạnh tranh lành mạnh?
+*A. Nâng chất lượng đồ uống, phục vụ chu đáo.
+B. Thuê người viết đánh giá xấu cho quán kia.
+C. Dùng tên và biển hiệu gần giống quán kia.
+D. Đặt điều về nguồn nguyên liệu của quán kia.
+LG: Cạnh tranh lành mạnh dựa trên chất lượng, giá cả, phục vụ. Nói xấu, nhái nhãn hiệu là cạnh tranh sai pháp luật và đạo đức.
+
+Q mcq VD c3
+Anh Tú làm thợ sửa ô tô chạy xăng, gần đây nhiều gara tuyển thợ sửa ô tô điện. Để giữ được việc làm tốt, anh nên
+*A. học thêm kĩ năng sửa chữa ô tô điện.
+B. chờ đến khi mất việc mới tìm nghề khác.
+C. bỏ nghề vì nghề sửa xe đã hết nhu cầu.
+D. đề nghị gara từ chối nhận sửa ô tô điện.
+LG: Thị trường lao động thay đổi theo công nghệ. Chủ động học kĩ năng mới giúp người lao động thích ứng.
+
+Q mcq VD c4
+Bạn Hà có ý tưởng bán bánh tự làm cho học sinh. Để biết đây có là cơ hội kinh doanh tốt, trước hết Hà nên
+*A. khảo sát nhu cầu của khách và đối thủ.
+B. vay tiền mua thật nhiều thiết bị làm bánh.
+C. làm sẵn số lượng lớn rồi mới tìm người mua.
+D. chép nguyên thực đơn của một tiệm nổi tiếng.
+LG: Cơ hội kinh doanh tốt phải có nhu cầu thực, khả thi, có lợi thế. Khảo sát trước giúp giảm rủi ro.
+
+Q tf NB c3
+Về việc làm và thị trường lao động, xét tính đúng – sai của mỗi nhận định sau:
+a) Việc làm là hoạt động lao động tạo ra thu nhập, được pháp luật thừa nhận. |Đ
+b) Tiền lương chịu ảnh hưởng của cung – cầu lao động. |Đ
+c) Kĩ năng nghề tốt giúp người lao động dễ tìm việc hơn. |Đ
+d) Mọi hoạt động tạo ra thu nhập đều được coi là việc làm. |S
+LG: Hoạt động trái pháp luật như buôn lậu, đánh bạc dù có thu nhập cũng khác với việc làm nên d sai.
+
+Q tf TH c1
+Về quan hệ cung – cầu, xét tính đúng – sai của mỗi nhận định sau (các yếu tố khác giữ nguyên):
+a) Giá tăng, lượng cầu thường giảm. |Đ
+b) Giá tăng, lượng cung thường tăng. |Đ
+c) Thu nhập tăng làm cầu về nhiều loại hàng hoá tăng. |Đ
+d) Cung và cầu hoàn toàn độc lập với giá cả. |S
+LG: Cung, cầu và giá cả tác động qua lại: cung – cầu quyết định giá, giá lại điều chỉnh cung – cầu nên d sai.
+
+Q short NB c2
+Lạm phát có mức tăng giá từ 10% đến dưới 1 000% mỗi năm được gọi là lạm phát gì?
+DA: phi mã
+LG: Lạm phát vừa phải dưới 10%; lạm phát phi mã từ 10% đến dưới 1 000%; siêu lạm phát từ 1 000% trở lên.
+
+Q short NB c1
+Sự ganh đua giữa các chủ thể kinh tế nhằm giành điều kiện thuận lợi trong sản xuất, tiêu thụ hàng hoá để thu nhiều lợi ích được gọi là gì?
+DA: cạnh tranh
+LG: Cạnh tranh là quy luật tất yếu, là động lực phát triển của nền kinh tế thị trường.
+
+Q short VD c2
+Một giỏ hàng hoá giá 200 nghìn đồng, sau một năm giá 210 nghìn đồng. Mức giá đã tăng bao nhiêu phần trăm? (chỉ ghi số)
+DA: 5
+LG: (210 − 200) : 200 × 100% = 5%.
+
+Q essay TH c2 d=1 tl2=giai-thich
+Giải thích hai hậu quả của lạm phát cao đối với đời sống người dân.
+HDC:
+- Hậu quả 1 có giải thích: sức mua của tiền giảm, đời sống người làm công ăn lương khó khăn (0,5 điểm).
+- Hậu quả 2 có giải thích: tiền tiết kiệm mất giá, chi phí sản xuất tăng, việc làm giảm (0,5 điểm).
+
+Q essay VD c4 d=1 tl2=van-dung
+Đề xuất một ý tưởng kinh doanh nhỏ phù hợp với học sinh. Nêu một điểm mạnh, một điểm yếu, một cơ hội và một thách thức của ý tưởng.
+HDC:
+- Ý tưởng rõ ràng, hợp pháp, vừa sức học sinh (0,25 điểm).
+- Phân tích đúng, cụ thể bốn yếu tố (0,75 điểm; thiếu mỗi yếu tố trừ 0,25 điểm).
+
+Q mcq NB c6
+Cuộc vận động khuyến khích tiêu dùng hàng hoá sản xuất trong nước có tên là
+*A. Người Việt Nam ưu tiên dùng hàng Việt Nam.
+B. Toàn dân đoàn kết xây dựng đời sống văn hoá.
+C. Cả nước chung tay vì người nghèo khó khăn.
+D. Toàn dân tham gia bảo vệ an ninh Tổ quốc.
+LG: Cuộc vận động được phát động năm 2009, góp phần thay đổi thói quen tiêu dùng, thúc đẩy sản xuất trong nước.
+
+Q mcq NB c7
+Mọi công dân vi phạm pháp luật đều bị xử lí theo quy định, bất kể địa vị xã hội. Đây là nội dung bình đẳng về
+*A. trách nhiệm pháp lí.
+B. quyền và nghĩa vụ.
+C. cơ hội kinh doanh.
+D. hưởng thụ văn hoá.
+LG: Bình đẳng về trách nhiệm pháp lí nghĩa là ai vi phạm cũng phải chịu trách nhiệm theo tính chất, mức độ vi phạm.
+
+Q mcq NB c8
+Theo quy định của pháp luật, công dân có quyền bầu cử đại biểu Quốc hội khi
+A. đủ 16 tuổi.
+*B. đủ 18 tuổi.
+C. đủ 20 tuổi.
+D. đủ 21 tuổi.
+LG: Công dân đủ 18 tuổi trở lên có quyền bầu cử, đủ 21 tuổi trở lên có quyền ứng cử.
+
+Q mcq NB c9
+Bắt người phải có quyết định của Toà án, quyết định hoặc phê chuẩn của Viện kiểm sát, trừ trường hợp phạm tội quả tang. Quy định này bảo vệ quyền nào?
+*A. Bất khả xâm phạm về thân thể.
+B. Bất khả xâm phạm về chỗ ở.
+C. Bí mật thư tín, điện thoại.
+D. Tự do ngôn luận, báo chí.
+LG: Hiến pháp quy định mọi người có quyền bất khả xâm phạm về thân thể; việc bắt, giam, giữ người phải theo luật định.
+
+Q mcq TH c7
+Bình đẳng giới trong lĩnh vực lao động thể hiện ở việc nam và nữ
+*A. được trả lương như nhau khi làm việc như nhau.
+B. làm những công việc có mức độ nặng nhọc như nhau.
+C. nghỉ thai sản với thời gian hoàn toàn giống nhau.
+D. chiếm số lượng bằng nhau ở mọi cơ quan, xí nghiệp.
+LG: Nam, nữ bình đẳng về tiêu chuẩn tuyển dụng, tiền lương, điều kiện lao động. Pháp luật vẫn có quy định riêng để bảo vệ lao động nữ.
+
+Q mcq TH c8
+Mục đích chính của việc công dân thực hiện quyền khiếu nại là
+*A. khôi phục quyền, lợi ích của chính mình.
+B. báo tin về hành vi vi phạm của người khác.
+C. đề nghị khen thưởng cán bộ làm việc tốt.
+D. góp ý cho dự thảo văn bản pháp luật mới.
+LG: Khiếu nại để đề nghị xem xét lại quyết định, hành vi hành chính xâm phạm quyền lợi của mình; tố cáo là báo tin về hành vi vi phạm pháp luật.
+
+Q mcq TH c9
+Hành vi nào sau đây xâm phạm quyền được bảo đảm an toàn, bí mật thư tín, điện thoại?
+*A. Tự ý mở điện thoại đọc tin nhắn của bạn.
+B. Nhắc bạn đặt mật khẩu cho điện thoại.
+C. Gọi điện hỏi thăm khi bạn bị ốm ở nhà.
+D. Gửi thư chúc mừng sinh nhật cho bạn.
+LG: Thư tín, tin nhắn là bí mật đời tư; tự ý đọc, thu giữ khi chưa được đồng ý là vi phạm pháp luật, kể cả giữa bạn bè, người thân.
+
+Q mcq VD c6
+Bạn em thấy quảng cáo “Giảm 90%, chỉ trong hôm nay” và định mua dù chưa có nhu cầu. Lời khuyên nào phù hợp?
+*A. Cân nhắc nhu cầu và kiểm tra nơi bán.
+B. Mua ngay vì cơ hội chỉ đến một lần.
+C. Vay tiền bạn bè để mua được nhiều hơn.
+D. Chuyển tiền trước rồi hỏi thông tin sau.
+LG: Tiêu dùng có văn hoá là tiêu dùng hợp lí, có kế hoạch, tỉnh táo trước quảng cáo và biết kiểm tra nguồn gốc, uy tín nơi bán.
+
+Q mcq VD c8
+Ngày bầu cử, ông Bình ốm nặng, phải nằm tại nhà. Để ông thực hiện quyền bầu cử, gia đình nên
+*A. đề nghị tổ bầu cử mang hòm phiếu phụ đến.
+B. cử con trai đi bỏ phiếu thay cho ông Bình.
+C. nhờ hàng xóm viết và bỏ phiếu giúp ông.
+D. gọi điện cho tổ bầu cử đọc tên người chọn.
+LG: Cử tri phải tự mình đi bầu. Người ốm đau, già yếu được tổ bầu cử mang hòm phiếu phụ và phiếu bầu đến chỗ ở.
+
+Q mcq VD c9
+Em phát hiện một bài đăng bịa đặt, xúc phạm một bạn trong lớp. Em nên làm gì?
+*A. Giúp bạn lưu bằng chứng, báo cho thầy cô.
+B. Chia sẻ bài đăng để nhiều người cùng biết.
+C. Lập tài khoản giả để đăng bài trả đũa lại.
+D. Bình luận trêu đùa cho không khí vui hơn.
+LG: Danh dự, nhân phẩm của mỗi người được pháp luật bảo hộ. Lưu bằng chứng, báo người có trách nhiệm là cách xử lí đúng.
+
+Q tf NB c7
+Về quyền bình đẳng của công dân, xét tính đúng – sai của mỗi nhận định sau:
+a) Mọi công dân đều bình đẳng trước pháp luật. |Đ
+b) Các dân tộc trên đất nước ta bình đẳng, đoàn kết, giúp đỡ nhau. |Đ
+c) Các tôn giáo hợp pháp bình đẳng trước pháp luật. |Đ
+d) Người có chức vụ cao được miễn trách nhiệm khi vi phạm pháp luật. |S
+LG: Bình đẳng về trách nhiệm pháp lí áp dụng cho mọi công dân, bất kể chức vụ, nên d sai.
+
+Q short NB c8
+Quyền của công dân báo cho cơ quan có thẩm quyền biết về hành vi vi phạm pháp luật của tổ chức, cá nhân khác được gọi là quyền gì?
+DA: tố cáo
+LG: Người tố cáo phải trung thực, chịu trách nhiệm về nội dung tố cáo và được pháp luật bảo vệ.
+
+Q short NB c9
+Quyền của công dân được bày tỏ ý kiến về các vấn đề chính trị, kinh tế, văn hoá, xã hội của đất nước được gọi là quyền gì?
+DA: tự do ngôn luận
+LG: Quyền tự do ngôn luận được Hiến pháp ghi nhận, thực hiện theo quy định của pháp luật.
+
+Q short TH c7
+Nhà nước có chính sách học bổng, trường nội trú cho học sinh dân tộc thiểu số vùng khó khăn. Chính sách này bảo đảm bình đẳng giữa các dân tộc trong lĩnh vực nào?
+DA: giáo dục
+LG: Hỗ trợ học tập giúp học sinh các dân tộc có cơ hội học tập ngang nhau trên thực tế.
+
+Q short VD c6
+Một chiếc áo giá 400 nghìn đồng được giảm giá 25%. Người mua phải trả bao nhiêu nghìn đồng? (chỉ ghi số)
+DA: 300
+LG: 400 × (100% − 25%) = 300 (nghìn đồng).
+
+Q essay TH c9 d=1 tl2=giai-thich
+Giải thích vì sao quyền tự do ngôn luận phải đi cùng với trách nhiệm. Nêu một ví dụ.
+HDC:
+- Tự do ngôn luận là quyền được pháp luật bảo vệ (0,25 điểm).
+- Phải tôn trọng sự thật, danh dự người khác, lợi ích quốc gia; lạm dụng sẽ gây hại và bị xử lí (0,5 điểm).
+- Ví dụ phù hợp (0,25 điểm).
+
+Q essay VD c8 d=1 tl2=van-dung
+Một cơ sở sản xuất gần trường em thường xuyên xả khói gây khó thở. Em và các bạn nên làm gì để bảo vệ quyền lợi của mình đúng pháp luật?
+HDC:
+- Ghi nhận thông tin: thời gian, hình ảnh, ảnh hưởng (0,25 điểm).
+- Báo nhà trường, phụ huynh; cùng gửi phản ánh đến chính quyền, cơ quan môi trường (0,5 điểm).
+- Giữ thái độ ôn hoà, tránh tự ý phá hoại hay xúc phạm (0,25 điểm).
+
 @shard gdktpl 12
 @sgk ktpl-12 cdktpl-12
 
@@ -460,3 +912,233 @@ Trách nhiệm xã hội của doanh nghiệp là gì? Nêu ba biểu hiện c�
 HDC:
 - Khái niệm: doanh nghiệp tự nguyện thực hiện các nghĩa vụ kinh tế, pháp lí, đạo đức, nhân văn, góp phần vào sự phát triển bền vững của xã hội (0,5 điểm).
 - Ba biểu hiện: bảo vệ môi trường, đảm bảo quyền lợi người lao động, sản phẩm an toàn cho người tiêu dùng, tham gia hoạt động từ thiện… (0,5 điểm).
+
+Q mcq NB c1
+GDP là tên viết tắt của chỉ tiêu nào?
+*A. Tổng sản phẩm quốc nội.
+B. Tổng thu nhập quốc dân.
+C. Chỉ số giá tiêu dùng.
+D. Chỉ số phát triển con người.
+LG: GDP là tổng giá trị hàng hoá, dịch vụ cuối cùng được tạo ra trên lãnh thổ một nước trong một thời kì, thường là một năm.
+
+Q mcq NB c2
+Năm 2007, Việt Nam trở thành thành viên chính thức của tổ chức nào?
+*A. Tổ chức Thương mại Thế giới.
+B. Tổ chức Y tế Thế giới.
+C. Quỹ Tiền tệ Quốc tế.
+D. Hiệp hội các quốc gia ASEAN.
+LG: Việt Nam là thành viên thứ 150 của WTO từ ngày 11/1/2007, mở rộng cơ hội thương mại và đầu tư.
+
+Q mcq TH c1
+Tăng trưởng kinh tế khác với phát triển kinh tế ở chỗ tăng trưởng
+*A. chỉ phản ánh sự tăng lên về quy mô.
+B. bao gồm cả tiến bộ xã hội và môi trường.
+C. gắn với cơ cấu kinh tế ngày càng hợp lí.
+D. thể hiện qua chỉ số phát triển con người.
+LG: Tăng trưởng là tăng quy mô sản lượng; phát triển gồm tăng trưởng, chuyển dịch cơ cấu hợp lí và tiến bộ xã hội.
+
+Q mcq TH c3
+Đối với người tham gia, bảo hiểm y tế có vai trò
+*A. chia sẻ chi phí khám, chữa bệnh khi ốm đau.
+B. bảo đảm người tham gia luôn khoẻ mạnh.
+C. thay thế cho việc tập luyện, giữ vệ sinh.
+D. trả lương hằng tháng cho người thất nghiệp.
+LG: Bảo hiểm y tế dựa trên nguyên tắc chia sẻ rủi ro: nhiều người đóng góp để chi trả cho người ốm đau.
+
+Q mcq TH c5
+Hoạt động nào thể hiện trách nhiệm pháp lí của doanh nghiệp?
+*A. Nộp thuế và xử lí nước thải đúng quy định.
+B. Tặng học bổng cho học sinh vượt khó.
+C. Tổ chức ngày hội trồng cây tại địa phương.
+D. Ủng hộ xây nhà tình nghĩa cho người có công.
+LG: Trách nhiệm pháp lí là những việc luật bắt buộc. Ba hoạt động còn lại thuộc trách nhiệm nhân văn, tự nguyện.
+
+Q mcq VD c2
+Một cơ sở gốm muốn được ưu đãi thuế khi xuất khẩu sang châu Âu theo hiệp định thương mại tự do. Cơ sở cần
+*A. chứng minh được xuất xứ của sản phẩm.
+B. bán với giá thấp hơn chi phí sản xuất.
+C. gắn nhãn của một hãng gốm nổi tiếng.
+D. chỉ xuất khẩu qua đường hàng không.
+LG: Hàng hoá phải đáp ứng quy tắc xuất xứ, tiêu chuẩn kĩ thuật thì mới được hưởng thuế ưu đãi.
+
+Q mcq VD c3
+Cô Hoa bán hàng tự do, muốn có lương hưu khi về già. Cô nên tham gia loại hình nào?
+*A. Bảo hiểm xã hội tự nguyện.
+B. Bảo hiểm xe cơ giới.
+C. Bảo hiểm cháy, nổ.
+D. Bảo hiểm thất nghiệp.
+LG: Người lao động tự do có thể tham gia bảo hiểm xã hội tự nguyện, được chọn mức đóng phù hợp với thu nhập để hưởng lương hưu.
+
+Q mcq VD c4
+Quán nước ép dự kiến bán 100 cốc mỗi ngày, giá 25 nghìn đồng một cốc, tổng chi phí 1 500 nghìn đồng. Lợi nhuận dự kiến mỗi ngày là
+A. 500 nghìn đồng.
+*B. 1 000 nghìn đồng.
+C. 1 500 nghìn đồng.
+D. 2 500 nghìn đồng.
+LG: Doanh thu 100 × 25 = 2 500 (nghìn đồng); lợi nhuận 2 500 − 1 500 = 1 000 (nghìn đồng).
+
+Q tf NB c3
+Về bảo hiểm và an sinh xã hội, xét tính đúng – sai của mỗi nhận định sau:
+a) An sinh xã hội góp phần ổn định đời sống của người dân. |Đ
+b) Bảo hiểm xã hội có loại hình bắt buộc và tự nguyện. |Đ
+c) Trợ giúp xã hội hỗ trợ người gặp hoàn cảnh khó khăn. |Đ
+d) An sinh xã hội chỉ dành cho người nghèo. |S
+LG: An sinh xã hội hướng tới mọi người dân, trong đó ưu tiên nhóm yếu thế nên d sai.
+
+Q tf TH c2
+Về hội nhập kinh tế quốc tế, xét tính đúng – sai của mỗi nhận định sau:
+a) Hội nhập giúp mở rộng thị trường xuất khẩu. |Đ
+b) Hội nhập làm tăng áp lực cạnh tranh với doanh nghiệp trong nước. |Đ
+c) Hội nhập có thể ở cấp độ song phương, khu vực, toàn cầu. |Đ
+d) Hội nhập làm quốc gia mất hoàn toàn quyền tự chủ về kinh tế. |S
+LG: Hội nhập dựa trên cam kết tự nguyện; quốc gia vẫn giữ độc lập, tự chủ nên d sai.
+
+Q short NB c1
+Tổng thu nhập quốc dân được viết tắt là gì?
+DA: GNI
+LG: GNI (Gross National Income) là tổng thu nhập từ hàng hoá, dịch vụ cuối cùng do công dân của một nước tạo ra trong một thời kì.
+
+Q short NB c3
+Loại hình bảo hiểm nào chi trả một phần hoặc toàn bộ chi phí khám, chữa bệnh cho người tham gia khi ốm đau?
+DA: bảo hiểm y tế
+LG: Bảo hiểm y tế do Nhà nước tổ chức thực hiện, nhằm mục đích chăm sóc sức khoẻ, hướng tới toàn dân tham gia.
+
+Q short TH c1
+Một nước có GDP 400 tỉ USD, dân số 100 triệu người (số liệu giả định). GDP bình quân đầu người là bao nhiêu USD? (chỉ ghi số)
+DA: 4000
+LG: 400 000 000 000 : 100 000 000 = 4 000 (USD/người).
+
+Q essay TH c1 d=1 tl2=giai-thich
+Giải thích vì sao tăng trưởng kinh tế phải đi đôi với tiến bộ xã hội và bảo vệ môi trường.
+HDC:
+- Tăng trưởng tạo nguồn lực để nâng cao đời sống, phúc lợi (0,25 điểm).
+- Nếu bỏ qua tiến bộ xã hội: phân hoá giàu nghèo, bất ổn (0,25 điểm).
+- Nếu bỏ qua môi trường: cạn kiệt tài nguyên, ô nhiễm, tăng trưởng kém bền vững (0,25 điểm).
+- Có ví dụ phù hợp (0,25 điểm).
+
+Q essay VD c5 d=1 tl2=van-dung
+Chọn một doanh nghiệp hoặc cơ sở kinh doanh mà em biết. Nêu hai việc làm thể hiện trách nhiệm xã hội và đề xuất một việc nên làm thêm.
+HDC:
+- Nêu đúng hai việc làm, chỉ ra thuộc hình thức trách nhiệm nào (0,5 điểm).
+- Đề xuất cụ thể, khả thi, có giải thích lợi ích (0,5 điểm).
+
+Q mcq NB c6
+Khoản chi nào sau đây là khoản chi thiết yếu của gia đình?
+*A. Tiền ăn uống, điện, nước.
+B. Tiền đi du lịch nước ngoài.
+C. Tiền mua đồ trang sức.
+D. Tiền sưu tầm đồ chơi.
+LG: Chi thiết yếu là các khoản bảo đảm nhu cầu cơ bản như ăn, ở, điện nước, học tập, y tế.
+
+Q mcq NB c7
+Nội dung nào sau đây là nghĩa vụ của công dân khi kinh doanh?
+*A. Nộp thuế đầy đủ, đúng thời hạn.
+B. Lựa chọn ngành, nghề phù hợp.
+C. Lựa chọn địa điểm kinh doanh.
+D. Quyết định quy mô kinh doanh.
+LG: Lựa chọn ngành nghề, địa điểm, quy mô là quyền tự do kinh doanh; nộp thuế là nghĩa vụ.
+
+Q mcq NB c8
+Theo Luật Hôn nhân và gia đình, tuổi kết hôn của nam là
+A. từ đủ 18 tuổi.
+B. từ đủ 19 tuổi.
+*C. từ đủ 20 tuổi.
+D. từ đủ 21 tuổi.
+LG: Nam từ đủ 20 tuổi trở lên, nữ từ đủ 18 tuổi trở lên mới được kết hôn; việc kết hôn phải do hai bên tự nguyện quyết định.
+
+Q mcq NB c9
+Vùng biển rộng tối đa 200 hải lí tính từ đường cơ sở, nơi quốc gia ven biển có quyền chủ quyền về khai thác tài nguyên là
+*A. vùng đặc quyền kinh tế.
+B. vùng tiếp giáp lãnh hải.
+C. vùng nước nội thuỷ.
+D. vùng biển quốc tế.
+LG: Công ước của Liên hợp quốc về Luật Biển năm 1982 quy định vùng đặc quyền kinh tế rộng tối đa 200 hải lí tính từ đường cơ sở.
+
+Q mcq TH c6
+Vì sao mỗi gia đình nên có một khoản dự phòng?
+*A. Để chủ động khi ốm đau hoặc mất việc.
+B. Để mua sắm mỗi khi có hàng giảm giá.
+C. Để cho người quen vay với lãi suất cao.
+D. Để khỏi phải ghi chép thu, chi hằng tháng.
+LG: Khoản dự phòng giúp gia đình vượt qua biến cố mà vẫn giữ được các mục tiêu tài chính khác.
+
+Q mcq TH c8
+Vợ chồng bình đẳng trong quan hệ tài sản thể hiện ở việc
+*A. cùng bàn bạc khi mua bán tài sản chung lớn.
+B. người thu nhập cao hơn được quyền quyết định.
+C. chồng đứng tên tất cả tài sản của gia đình.
+D. vợ quản lí tiền nên tự quyết định mọi việc.
+LG: Vợ, chồng có quyền, nghĩa vụ ngang nhau trong chiếm hữu, sử dụng, định đoạt tài sản chung.
+
+Q mcq TH c9
+Hai quốc gia có bất đồng trên biển đã chọn đàm phán thay vì dùng vũ lực. Cách làm này phù hợp với nguyên tắc
+*A. giải quyết tranh chấp bằng biện pháp hoà bình.
+B. can thiệp vào công việc nội bộ của nước khác.
+C. nước lớn có quyền quyết định thay nước nhỏ.
+D. ưu tiên lợi ích của quốc gia có quân đội mạnh.
+LG: Hiến chương Liên hợp quốc yêu cầu các quốc gia giải quyết tranh chấp quốc tế bằng biện pháp hoà bình.
+
+Q mcq VD c6
+Gia đình bạn Lan thu nhập 20 triệu đồng mỗi tháng, đặt mục tiêu tiết kiệm 20%. Mỗi tháng gia đình được chi tối đa
+A. 4 triệu đồng.
+B. 14 triệu đồng.
+*C. 16 triệu đồng.
+D. 18 triệu đồng.
+LG: Tiết kiệm 20 × 20% = 4 (triệu đồng); còn 20 − 4 = 16 (triệu đồng) để chi tiêu.
+
+Q mcq VD c7
+Anh Minh muốn mở hiệu thuốc tân dược. Anh cần làm gì để kinh doanh đúng pháp luật?
+*A. Có chứng chỉ, giấy phép theo đúng quy định.
+B. Chỉ cần có vốn lớn và mặt bằng rộng rãi.
+C. Bán thử vài tháng rồi mới làm thủ tục sau.
+D. Thuê lại tên của một hiệu thuốc nổi tiếng.
+LG: Bán thuốc là ngành, nghề kinh doanh có điều kiện, người kinh doanh phải đáp ứng điều kiện về chuyên môn và cơ sở vật chất.
+
+Q mcq VD c8
+Một bạn 17 tuổi bị gia đình ép nghỉ học để kết hôn. Em nên giúp bạn bằng cách nào?
+*A. Cùng bạn báo cho thầy cô, chính quyền địa phương.
+B. Khuyên bạn nghe theo vì đó là việc của gia đình.
+C. Rủ bạn bỏ nhà đi thật xa để tránh việc kết hôn.
+D. Đăng thông tin về gia đình bạn lên mạng xã hội.
+LG: Ép buộc kết hôn, tảo hôn là hành vi bị cấm. Thầy cô, chính quyền, đoàn thể có trách nhiệm can thiệp, bảo vệ quyền học tập của bạn.
+
+Q tf NB c8
+Về quyền và nghĩa vụ của công dân trong hôn nhân, học tập, chăm sóc sức khoẻ, xét tính đúng – sai của mỗi nhận định sau:
+a) Hôn nhân dựa trên nguyên tắc tự nguyện, một vợ một chồng. |Đ
+b) Mọi công dân đều có quyền học tập. |Đ
+c) Công dân có nghĩa vụ giữ vệ sinh, phòng bệnh cho cộng đồng. |Đ
+d) Con trai được ưu tiên đi học hơn con gái. |S
+LG: Pháp luật bảo đảm bình đẳng giữa các con, giữa nam và nữ trong học tập nên d sai.
+
+Q short NB c7
+Quyền chiếm hữu, quyền sử dụng và quyền định đoạt tài sản hợp thành quyền gì của chủ tài sản?
+DA: quyền sở hữu
+LG: Quyền sở hữu tài sản được pháp luật công nhận và bảo vệ; mọi người có nghĩa vụ tôn trọng tài sản của người khác.
+
+Q short NB c9
+Theo Công ước của Liên hợp quốc về Luật Biển năm 1982, lãnh hải rộng tối đa bao nhiêu hải lí tính từ đường cơ sở? (chỉ ghi số)
+DA: 12
+LG: Lãnh hải rộng tối đa 12 hải lí tính từ đường cơ sở, thuộc chủ quyền của quốc gia ven biển.
+
+Q short TH c8
+Công dân được học từ thấp đến cao, học thường xuyên, học suốt đời, học bằng nhiều hình thức. Đây là nội dung của quyền nào?
+DA: quyền học tập
+LG: Quyền học tập gồm học ở mọi cấp, chọn ngành nghề phù hợp, học thường xuyên, suốt đời và được bình đẳng về cơ hội.
+
+Q short VD c6
+Gia đình thu nhập 18 triệu đồng mỗi tháng, dành 50% cho nhu cầu thiết yếu. Khoản chi thiết yếu là bao nhiêu triệu đồng? (chỉ ghi số)
+DA: 9
+LG: 18 × 50% = 9 (triệu đồng).
+
+Q essay TH c7 d=1 tl2=giai-thich
+Giải thích vì sao quyền tự do kinh doanh phải đi đôi với nghĩa vụ của người kinh doanh.
+HDC:
+- Quyền tự do kinh doanh: chọn ngành nghề, hình thức, quy mô theo quy định của pháp luật (0,25 điểm).
+- Nghĩa vụ: đăng kí, nộp thuế, bảo đảm chất lượng, bảo vệ môi trường, quyền lợi người tiêu dùng (0,25 điểm).
+- Giải thích: bảo đảm công bằng, lợi ích chung, thị trường lành mạnh (0,5 điểm).
+
+Q essay VD c9 d=1 tl2=van-dung
+Dựa vào hiểu biết về Công ước của Liên hợp quốc về Luật Biển năm 1982, hãy nêu ba việc học sinh có thể làm để góp phần bảo vệ chủ quyền biển, đảo Việt Nam.
+HDC:
+- Nêu ba việc phù hợp: học tập, tuyên truyền đúng về Hoàng Sa, Trường Sa; phản hồi bản đồ sai; tham gia phong trào hướng về biển, đảo (0,75 điểm, mỗi việc 0,25 điểm).
+- Có căn cứ pháp lí hoặc giải thích phù hợp (0,25 điểm).

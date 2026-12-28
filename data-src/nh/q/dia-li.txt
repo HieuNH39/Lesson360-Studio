@@ -671,12 +671,12 @@ HDC:
 - Thách thức: cạnh tranh gay gắt, chênh lệch trình độ phát triển, nguy cơ hoà tan bản sắc văn hoá, các vấn đề an ninh phi truyền thống (0,5 điểm).
 
 Q mcq NB c3
-Đồng tiền chung được nhiều nước thành viên Liên minh châu Âu (EU) sử dụng là
-*A. ơ-rô.
-B. bảng.
-C. phrăng.
-D. đô la.
-LG: Đồng ơ-rô lưu hành trong khu vực đồng tiền chung châu Âu từ đầu thế kỉ XXI, giúp thuận lợi cho thương mại và du lịch.
+Năm 1993, Cộng đồng châu Âu (EC) đổi tên thành
+*A. Liên minh châu Âu.
+B. Hội đồng châu Âu.
+C. Thị trường chung.
+D. Nghị viện châu Âu.
+LG: Hiệp ước Ma-xtrích có hiệu lực từ năm 1993, Cộng đồng châu Âu đổi tên thành Liên minh châu Âu (EU).
 
 Q mcq NB c5
 Khoáng sản có trữ lượng lớn, có vai trò quan trọng hàng đầu ở khu vực Tây Nam Á là
@@ -771,20 +771,20 @@ HDC:
 - Việc làm cụ thể, vừa sức: tiết kiệm giấy, trồng cây, tuyên truyền, chọn sản phẩm thân thiện môi trường (0,5 điểm).
 
 Q mcq NB c7
-Quốc gia có diện tích lớn nhất thế giới là
-*A. Liên bang Nga.
-B. Trung Quốc.
-C. Ca-na-đa.
-D. Hoa Kỳ.
-LG: Liên bang Nga có diện tích khoảng 17 triệu km², trải dài trên cả châu Âu và châu Á.
+Hồ nước ngọt sâu nhất thế giới, nằm ở Liên bang Nga là
+*A. hồ Bai-can.
+B. hồ Vich-to-ri-a.
+C. hồ Thượng.
+D. hồ La-đô-ga.
+LG: Hồ Bai-can ở vùng Xi-bia sâu hơn 1 600 m, là hồ nước ngọt sâu nhất thế giới. Hồ Vich-to-ri-a ở châu Phi, hồ Thượng ở Bắc Mỹ.
 
 Q mcq NB c8
-Đảo có diện tích lớn nhất của Nhật Bản là
-*A. Hôn-su.
-B. Kiu-xiu.
-C. Xi-cô-cư.
-D. Hô-cai-đô.
-LG: Bốn đảo lớn của Nhật Bản theo thứ tự diện tích: Hôn-su, Hô-cai-đô, Kiu-xiu, Xi-cô-cư.
+Ngành công nghiệp nổi tiếng thế giới của Nhật Bản là
+*A. sản xuất ô tô.
+B. khai thác dầu mỏ.
+C. khai thác than đá.
+D. khai thác quặng sắt.
+LG: Nhật Bản nghèo khoáng sản nhưng mạnh về công nghiệp chế tạo như ô tô, tàu biển, rô-bốt, thiết bị điện tử.
 
 Q mcq NB c9
 Địa hình chủ yếu ở miền Đông Trung Quốc là
