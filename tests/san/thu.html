@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- Trang thử nhỏ của Sân chơi: chạy trò với đúng L360.San.mo trên Firebase giả lập, không cần khung Arena.
+     ?vai=chieu|may|dan&ma=123456&ten=…&av=~…   (màn chiếu cần đăng nhập giáo viên trước) -->
+<html lang="vi" class="stage-page"><head><meta charset="utf-8"><base href="../../"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Thử Sân chơi</title>
+<link rel="stylesheet" href="assets/css/l360.css"><style>html,body{margin:0;height:100%;overflow:hidden;background:#12060a}#dau{height:60px;background:#1b0a0d;color:#f3e6cf;display:flex;align-items:center;gap:14px;padding:0 18px;font:700 18px "Be Vietnam Pro",sans-serif}#tro{position:absolute;inset:0}#dau{display:none!important}#nut{position:fixed;right:10px;bottom:10px;z-index:99;display:none}</style></head>
+<body><div id="dau"><span id="ten"></span></div><div id="tro"></div><div id="toast"></div>
+<script src="js/config.js"></script><script src="js/vendor/firebase/firebase-app-compat.js"></script><script src="js/vendor/firebase/firebase-auth-compat.js"></script><script src="js/vendor/firebase/firebase-database-compat.js"></script>
+<script src="js/core/util.js"></script><script src="js/core/congthuc.js"></script><script src="js/core/store.js"></script><script src="js/core/sound.js"></script><script src="js/core/ui.js"></script><script src="js/core/blocks.js"></script><script src="js/core/arena.js"></script><script src="js/tohe/bot.js"></script><script src="js/tohe/do.js"></script><script src="js/tohe/phu.js"></script><script src="js/core/tohe.js"></script><script src="js/core/canh.js"></script><script src="js/core/amnhac.js"></script><script src="js/san/chung.js"></script>
+<script>
+(async () => {
+  const L = L360, S = L.store, A = L.Arena, u = L.u, q = new URLSearchParams(location.search), ma = q.get("ma"), vai = q.get("vai") || "chieu", el = document.getElementById("tro");
+  document.body.classList.add(vai === "may" ? "may" : "chieu");
+  await S.ready;
+  let tro = null;
+  if (vai === "may") {
+    await S.auth.signInStudent();
+    if (S.live && !q.get("nhe")) await S.live();
+    const uid = S.auth.user.uid, X = { M: await S.get(A.p(ma, "meta")), ST: {}, P: await S.get(A.p(ma, "p/" + uid)).catch(() => null), C: {} };
+    if (!X.P) { X.P = { name: q.get("ten") || "Khánh Linh", av: q.get("av") || L.TH.rand(uid), try: 1, at: S.TS, dev: "thu" }; await S.set(A.p(ma, "p/" + uid), X.P); }
+    S.presence(A.p(ma, "on/" + uid), { d: 1 }); window.UID = uid;
+    document.getElementById("ten").textContent = X.P.name;
+    const cap = () => tro && tro.capNhat(), nhip = q.get("nhe") ? 1200 : 0;
+    let v0 = null;
+    S.on(A.p(ma, "meta"), (v) => { X.M = v; cap(); }, 20000); S.on(A.p(ma, "state"), (v) => { X.ST = v || {}; cap(); }, 20000);
+    S.on(A.p(ma, "p/" + uid), (v) => { if (v) X.P = v; cap(); }); S.on(A.p(ma, "ctl/" + uid), (v) => { X.C = v || {}; if (S.light && X.C.v !== v0) { v0 = X.C.v; S.pull(/\/(meta|state)$/); } cap(); }, nhip);
+    tro = await L.San.mo(el, "may", { ma, uid, lay: () => ({ meta: X.M, state: X.ST, p: X.P, ctl: X.C }), xong: () => (document.title = "XEM LẠI") });
+  } else {
+    let D = null;
+    const H = L.AHost;
+    H && H.open(ma, { control: vai === "dan" });
+    await new Promise((r) => S.onSlow(A.p(ma), (d) => { D = d || {}; D.code = ma; H && H.data(D); H && H.work(A.board(D)); tro && tro.capNhat(); r(); }));
+    tro = await L.San.mo(vai === "dan" ? null : el, vai, { ma, lay: () => D });
+    window.D_ = () => D;
+  }
+  window.TRO = tro; document.title = "xong";
+})().catch((e) => { console.error(e); document.title = "LỖI " + e.message; });
+</script></body></html>
