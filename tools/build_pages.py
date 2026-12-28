@@ -87,10 +87,13 @@ BT_ARENA = """<link rel="icon" href="assets/img/logo-arena.svg" type="image/svg+
 TRANG = {}
 for name, (title, extra, packs, page, kind) in PAGES.items():
     # Máy học sinh trong Arena chỉ cần phần loi: cả lớp vào cùng lúc nên tải càng ít càng nhanh
-    loi = [x for x in CORE if x in LOI_HS and not re.search(r"/(sound|ui|blocks)\.js$", x)] if name == "arenachoi.html" else CORE
+    # Màn chiếu Arena cũng vậy: chỉ phần lõi, thêm bộ vẽ mã QR, không kéo theo menu, trợ giúp, dữ liệu bài học
+    loi = [x for x in CORE if x in LOI_HS or (name == "arenachieu.html" and x == "js/vendor/qrcode.js")] if name in ("arenachoi.html", "arenachieu.html") else CORE
     scripts = loi + (PACKS if packs else []) + extra + [page]
-    css = f'<link rel="stylesheet" href="{V("assets/css/l360.css")}">' + (f'\n<link rel="stylesheet" href="{V("assets/css/screen.css")}">' if kind == "screen" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arena.css")}">' if kind == "arena" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenachieu.css")}">' if name == "arenachieu.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenagv.css")}">' if name == "arena.html" else "")
+    css = ("" if name == "arenachieu.html" else f'<link rel="stylesheet" href="{V("assets/css/l360.css")}">') + (f'\n<link rel="stylesheet" href="{V("assets/css/screen.css")}">' if kind == "screen" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/san.css" if name == "arenachoi.html" else "assets/css/arenabang.css" if name == "arenachieu.html" else "assets/css/arena.css")}">' if kind == "arena" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/choi.css")}">' if name == "arenachoi.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenachieu.css")}">' if name == "arenachieu.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenagv.css")}">' if name == "arena.html" else "")
+    # Máy học sinh Arena có hệ giao diện riêng (hs.css), không nạp css chung, âm thanh và khối bài học của Lesson 360°
     if name == "arenachoi.html":
+        scripts = [x for x in scripts if not re.search(r"js/core/(sound|ui|blocks)\.js$", x)]
         css = f'<link rel="stylesheet" href="{V("assets/css/hs.css")}">'
     body = '<div class="stage" id="stage"></div>' if kind == "screen" else '<div id="app"></div>'
     stage = name in ("manchieu.html", "hocsinh.html", "arenachoi.html", "arenachieu.html")
