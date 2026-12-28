@@ -118,7 +118,7 @@
     SCHEMA: "l360-pack/2",
     PHASES,
     normalize(raw) {
-      const p = u.clone(raw) || {};
+      const p = locDk(u.clone(raw) || {});
       p.schema = Pack.SCHEMA;
       p.title = String(p.title || "Bài học chưa đặt tên").trim();
       // Môn – lớp – bài – tiết
@@ -162,6 +162,9 @@
         // Gói cũ không có pha: bước đầu là khởi động, hai bước cuối là luyện tập / vận dụng.
         s.phase = ph || (raw && raw.schema === "l360-pack/2" ? "hinh-thanh" : i === 0 ? "khoi-dong" : i === n - 1 ? "van-dung" : "hinh-thanh");
         if (s.ghiBai != null) s.ghiBai = String(s.ghiBai);
+        // Đáp án ghi bằng chữ ("B", "Đúng"…) đổi về đúng kiểu trước khi từng loại hoạt động đọc.
+        if (Array.isArray(s.questions)) s.questions = s.questions.map((q) => (q && typeof q === "object" && !["match", "order"].includes(kieuCau(q)) ? chuanCau(q) : q)).filter(Boolean);
+        if (s.type === "poll2" && typeof s.answer === "string") s.answer = dapAn(s);
         const T = L360.types[s.type];
         if (T && T.normalize) T.normalize(s);
         return s;
@@ -212,18 +215,23 @@
       const ht = p.steps.filter((s) => s.phase === "hinh-thanh" && s.type === "slide");
       if (!ht.length) return 0;
       let added = 0;
-      ht.forEach((s, i) => {
-        s.pages = Array.isArray(s.pages) ? s.pages : [];
-        if (s.pages.some((pg) => (pg.blocks || []).some((b) => b.kind === "muc"))) return;
-        s.pages.unshift({ title: "", blocks: [{ kind: "muc", so: String(i + 1), ten: String(s.title || "").replace(/^\s*\d+[.)]\s*/, "") }] });
-        added++;
-      });
+      const boSo = (t) => String(t || "").replace(/^\s*\d+[.)]\s*/, "");
+      // Gói dựng từ giáo án: mỗi nhiệm vụ một bước, tên mục đã có sẵn (s.muc) nên không thêm trang mục cho từng bước.
+      const theoNv = p.steps.some((s) => s.nv);
+      if (!theoNv)
+        ht.forEach((s, i) => {
+          s.pages = Array.isArray(s.pages) ? s.pages : [];
+          if (s.pages.some((pg) => (pg.blocks || []).some((b) => b.kind === "muc"))) return;
+          s.pages.unshift({ title: "", blocks: [{ kind: "muc", so: String(i + 1), ten: boSo(s.title) }] });
+          added++;
+        });
       const t = p.tiet || {};
       if ((Number(t.so) || 1) === 1 && !has("tenbai")) {
         const b = p.bai || {};
+        const muc = [...new Set((theoNv ? p.steps.map((s) => s.muc) : ht.map((s) => s.title)).filter(Boolean).map(boSo))];
         ht[0].pages.unshift({
           title: "",
-          blocks: [{ kind: "tenbai", so: b.so ? (/^(CĐ|Chủ đề)/i.test(b.so) ? b.so : "Bài " + b.so) : "", ten: b.ten || p.title, chude: o.chude || "", muc: ht.map((s) => String(s.title || "").replace(/^\s*\d+[.)]\s*/, "")) }]
+          blocks: [{ kind: "tenbai", so: b.so ? (/^(CĐ|Chủ đề|Unit)/i.test(b.so) ? b.so : "Bài " + b.so) : "", ten: b.ten || p.title, chude: o.chude || "", muc }]
         });
         added++;
         if (o.chude && !has("chude")) {
@@ -370,6 +378,14 @@
      Một nơi duy nhất hiểu đáp án do AI hay giáo viên ghi, dùng cho Word, PowerPoint, tiết trực tiếp, trang soạn.
      Khuôn khối, thứ tự hiện dần: xem hợp đồng khuôn khối của nhóm giáo án. */
   const arr = (x) => (Array.isArray(x) ? x : x == null || x === "" ? [] : [x]);
+  // Kí tự điều khiển (xuống dòng mềm của Word…) làm hỏng tệp xuất ra: lọc khi nạp gói.
+  const DK = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/;
+  function locDk(x) {
+    if (typeof x === "string") return DK.test(x) ? x.replace(/[\u000b\u000c]/g, "\n").replace(new RegExp(DK.source, "g"), "") : x;
+    if (Array.isArray(x)) return x.map(locDk);
+    if (x && typeof x === "object") for (const k in x) x[k] = locDk(x[k]);
+    return x;
+  }
   const gon = (t) => String(t == null ? "" : typeof t === "object" ? t.text || t.label || "" : t).normalize("NFC").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
   const thuong = (t) => gon(t).toLocaleLowerCase("vi").replace(/[.;:!?…]+$/, "").trim();
   const KIEU = { mcq: "mcq", "multiple-choice": "mcq", "trac-nghiem": "mcq", "nhieu-lua-chon": "mcq", "4-lua-chon": "mcq", single: "mcq", tf: "tf", "true-false": "tf", "dung-sai": "tf", short: "short", "short-answer": "short", "tra-loi-ngan": "short", numeric: "short", fill: "fill", cloze: "fill", "dien-khuyet": "fill", sort: "sort", classify: "sort", "phan-loai": "sort", "keo-tha": "sort", match: "match", matching: "match", "ghep-noi": "match", "ghep-cap": "match", order: "order", ordering: "order", "sap-xep": "order" };
@@ -530,7 +546,7 @@
     });
   }
   // Lời giảng: chuỗi (bài cũ) hoặc đối tượng năm phần → [[nhãn, nội dung]].
-  const NHAN_LOI = [["giang", "Lời giảng"], ["hoi", "Câu hỏi gợi mở"], ["chot", "Chốt kiến thức"], ["thaoTac", "Thao tác"], ["luuY", "Lưu ý"]];
+  const NHAN_LOI = [["giang", "Lời giảng"], ["hoi", "Câu hỏi gợi mở"], ["duKien", "Học sinh hay vướng"], ["chot", "Chốt kiến thức"], ["chuyenY", "Chuyển ý"], ["thaoTac", "Thao tác"], ["luuY", "Lưu ý"]];
   const doanVan = (x) => (Array.isArray(x) ? x.map(doanVan).filter(Boolean).join("\n") : x && typeof x === "object" ? Object.values(x).map(doanVan).filter(Boolean).join(" ") : String(x == null ? "" : x).trim());
   function loi(x) {
     if (x == null || x === "") return [];
@@ -713,43 +729,9 @@
     di(p, "");
     return out;
   }
-  Object.assign(Pack, { dapAn, dungSai, chuanCau, kieuCau, dungNgan, loi, nac, toi, congKhai, canKiemTra, sachChu, nacKhoi });
+  Object.assign(Pack, { dapAn, dungSai, chuanCau, kieuCau, dungNgan, loi, nac, toi, congKhai, canKiemTra, sachChu, nacKhoi, locDk });
   /* ==================== hết phần của nhóm nội dung ==================== */
   L360.Pack = Pack;
 
-  /* Bản nháp trên máy này (localStorage) + bài mẫu. Thư viện dùng chung ở js/core/library.js. */
-  const LIB_KEY = "l360:library";
-  L360.Local = {
-    list() {
-      try {
-        return JSON.parse(localStorage.getItem(LIB_KEY) || "[]");
-      } catch (e) {
-        return [];
-      }
-    },
-    samples() {
-      return (L360.packs || []).map((p) => Object.assign(Pack.normalize(p), { _sample: true }));
-    },
-    all() {
-      const mine = L360.Local.list();
-      const ids = new Set(mine.map((p) => p.id));
-      return mine.concat(L360.Local.samples().filter((p) => !ids.has(p.id)));
-    },
-    get(id) {
-      return L360.Local.all().find((p) => p.id === id) || null;
-    },
-    save(pack) {
-      const p = Pack.normalize(pack);
-      delete p._sample;
-      p.meta.updatedAt = Date.now();
-      const list = L360.Local.list().filter((x) => x.id !== p.id);
-      list.unshift(p);
-      localStorage.setItem(LIB_KEY, JSON.stringify(list));
-      return p;
-    },
-    remove(id) {
-      localStorage.setItem(LIB_KEY, JSON.stringify(L360.Local.list().filter((x) => x.id !== id)));
-    }
-  };
-  L360.Library = L360.Local; // tương thích mã cũ
+  // Phần lưu bài (L360.Local, L360.Library) nằm ở js/core/khobai.js.
 })();
