@@ -337,7 +337,7 @@
       u.vals(ctx.subs).forEach((x) => u.vals((x.v || {}).p).forEach((r) => l.push(arr(r).map(Number))));
       const mo = ctx.state.phase !== "open" || ctx.mode === "live";
       const lech = it.do.length > 1 ? l.map((r) => Math.max(...r) - Math.min(...r)) : [];
-      const bang = l.slice(-5).map((r) => `<tr>${it.do.map((_, i) => `<td>${vn(r[i])}</td>`).join("")}</tr>`).join("");
+      const bang = l.slice(ctx.answer && ctx.answer.conclusion ? -3 : -5).map((r) => `<tr>${it.do.map((_, i) => `<td>${vn(r[i])}</td>`).join("")}</tr>`).join("");
       el.innerHTML = `${Man.cau(u.rich(it.question), "nho")}<div class="cdm kh"><div class="cdm-b">${veHinh(it.hinh, P, it.keo)}</div><div class="mk-ph">${mo ? `<table class="cdt"><tr>${it.do.map((x) => `<th>${u.rich(x.ten)}</th>`).join("")}</tr>${bang}</table>${lech.length ? Man.goi(`${l.length} lần đo của cả lớp.`, Math.max(...lech) < 0.02 ? "Hai số đo luôn bằng nhau." : `Chênh lệch lớn nhất: ${vn(Math.max(...lech))}.`) : ""}` : `<table class="cdt"><tr>${it.do.map((x) => `<th>${u.rich(x.ten)}</th>`).join("")}</tr><tr>${it.do.map(() => "<td>?</td>").join("")}</tr></table>`}${ctx.answer && ctx.answer.conclusion ? Man.giai("Kết luận.", ui.md(ctx.answer.conclusion)) : ""}</div></div>`;
     },
     host(el, ctx) {
@@ -347,7 +347,7 @@
 
   /* ---------------- Gắn tên lên hình ---------------- */
   const tronTen = (s) => u.shuffle(s.hinh.diem.map((_, i) => i), `${s.id}|${s.title}`);
-  const hinhGan = (it, noi, cls = "") => `<div class="gt ${cls}"><img src="${u.esc(it.src)}" alt="${u.esc(it.cap || "")}">${it.diem.map((d, i) => `<${noi.the || "span"} class="gt-d ${noi.lop ? noi.lop(i) : ""}" data-i="${i}" style="left:${d.x}%;top:${d.y}%">${noi.chu ? noi.chu(i) : i + 1}</${noi.the || "span"}>`).join("")}</div>`;
+  const hinhGan = (it, noi, cls = "") => `<div class="gt ${cls}"><img src="${u.esc(it.src)}" alt="${u.esc(it.cap || "")}">${it.diem.map((d, i) => `<${noi.the || "span"} class="gt-d ${d.x > 62 ? "trai" : ""} ${noi.lop ? noi.lop(i) : ""}" data-i="${i}" style="left:${d.x}%;top:${d.y}%">${noi.chu ? noi.chu(i) : i + 1}</${noi.the || "span"}>`).join("")}</div>`;
   L360.registerType({
     type: "gannhan",
     label: "Gắn tên lên hình",
@@ -475,6 +475,7 @@
           u.$(".pt", el).innerHTML = phuongTrinh(it.ve, m, { nut: (i, x) => `<span class="pt-h"><button data-i="${i}" data-d="1" aria-label="Tăng">+</button><b>${x}</b><button data-i="${i}" data-d="-1" ${x < 2 ? "disabled" : ""} aria-label="Giảm">−</button></span>` });
           u.$(".pt-n", el).innerHTML = k.nt.map((e) => `<span class="${k.t[e] === k.p[e] ? "bang" : ""}"><b>${u.esc(e)}</b>${k.t[e] || 0} ${k.t[e] === k.p[e] ? "=" : "≠"} ${k.p[e] || 0}</span>`).join("") + (k.can && !k.gon ? `<p class="hq-p">Đã cân bằng, em rút gọn hệ số về số nhỏ nhất nhé.</p>` : "");
           u.$$("[data-d]", el).forEach((b) => (b.onclick = () => ((m[b.dataset.i] = Math.max(1, Math.min(30, m[b.dataset.i] + Number(b.dataset.d)))), (doi = true), ve())));
+          u.$("[data-send]", el).disabled = !doi;
         };
         u.$("[data-send]", el).onclick = () => ctx.submit({ m: Object.assign({}, m) });
         ve();
