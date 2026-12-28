@@ -154,7 +154,7 @@
     return `THÔNG TIN BÀI
 - Môn: ${ten || "(theo SGK)"}; lớp ${grade}; bài: ${tenBai(o.bai)}${o.bai && o.bai.trang ? ` (SGK trang ${o.bai.trang})` : ""}${o.chuDe ? `; thuộc: ${o.chuDe}` : ""}.
 - Số tiết phải soạn: ${o.tong || 1}, mỗi tiết ${phut} phút${o.ppct ? `; tiết theo PPCT: ${o.ppct}` : ""}${o.tuan ? `; tuần: ${o.tuan}` : ""}.${tietDong.length ? `\n- Từng tiết theo Phụ lục 1 của tổ (soạn ĐÚNG văn bản, nội dung này, không lấy nội dung tiết khác):\n${tietDong.join("\n")}` : ""}${chung ? `\n- Yêu cầu cần đạt ghi trong Phụ lục 1 cho cả chủ đề (chọn phần thuộc tiết đang soạn): ${chung}` : ""}${arr(o.nlsPl).length || arr(o.aiPl).length ? `\n- Phụ lục 1 của tổ đã ghi ${[arr(o.nlsPl).length ? `mã năng lực số ${o.nlsPl.join(", ")}` : "", arr(o.aiPl).length ? `năng lực AI ${o.aiPl.join(", ")}` : ""].filter(Boolean).join("; ")}: giáo án phải dùng các mã này, thêm nhiều nhất 1–2 mã khác nếu bài thật sự có.` : ""}${o.noiDung ? `\n- Nội dung giáo viên yêu cầu: ${o.noiDung}` : ""}${vids.length ? `\n- Video có sẵn đúng bài này (dùng đúng mã, chọn 1–2 video, kèm 2 câu hỏi khi xem):\n${vids.map((v) => `  + ${v.ma} – ${v.ten}${v.sec ? ` (${v.sec} giây)` : ""}`).join("\n")}` : ""}
-- Giáo viên: ${o.giaoVien || "(để trống)"}; ${cfg.school || ""}. Lớp khoảng ${o.size || 35} học sinh, ${o.groups || 4} nhóm, trình độ không đều${c.q.may === false ? "; học ngoài sân, học sinh không dùng máy." : "; mỗi em một laptop hoặc iPad mở Lesson 360° Studio, giáo viên điều khiển, màn chiếu hiện kết quả cả lớp."}`;
+- Lớp khoảng ${o.size || 35} học sinh, ${o.groups || 4} nhóm, trình độ không đều${c.q.may === false ? "; học ngoài sân, học sinh không dùng máy." : "; mỗi em một laptop hoặc iPad mở Lesson 360° Studio, giáo viên điều khiển, màn chiếu hiện kết quả cả lớp."}`;
   }
   const phaText = (q) => q.pha;
 
@@ -165,7 +165,7 @@
     const [p1, p2, p3, p4] = phaText(q);
     const phut = o.duration || 45;
     const ai = nlai(grade);
-    const cau = q.cau[1] ? `${q.cau[0]}–${q.cau[1]} câu, tăng dần nhận biết → thông hiểu → vận dụng${q.cau[1] >= 5 ? ", ít nhất 2 dạng" : ""}; mỗi câu có đáp án và lời giải đầy đủ ở "explain"` : "KHÔNG có câu hỏi chấm đúng – sai";
+    const cau = q.cau[1] && !q.cau[0] ? `chủ yếu luyện bằng việc làm, vận động, biểu diễn; nhiều nhất ${q.cau[1]} câu hỏi ngắn, có đáp án và lời giải ở "explain"` : q.cau[1] ? `${q.cau[0]}–${q.cau[1]} câu, tăng dần nhận biết → thông hiểu → vận dụng${q.cau[1] >= 5 ? ", ít nhất 2 dạng" : ""}; mỗi câu có đáp án và lời giải đầy đủ ở "explain"` : "KHÔNG có câu hỏi chấm đúng – sai";
     return `CÁCH DẠY VÀ CÁCH VIẾT GIÁO ÁN
 1. HỌC SINH LÀM TRƯỚC, GIÁO VIÊN CHỐT SAU. Trong mỗi mục: tình huống, câu hỏi → học sinh dự đoán, đọc, đo, thử, tranh luận → báo cáo → cuối cùng mới chốt. Định nghĩa, định lí, công thức, đáp án, kết cục KHÔNG xuất hiện ở bất kì chỗ nào trước lúc học sinh khám phá.
 2. Cấu trúc cả bài: đúng 1 ${p1} (tiết đầu), phần ${p2} chia mục 2.1, 2.2… theo mục của SGK, đúng 1 ${p3} và 1 ${p4} (tiết cuối). Tối đa 1 việc nhóm cho cả bài; còn lại là cá nhân, cặp đôi. Tiết 2 trở đi mở bằng một câu "noiBai" nối với tiết trước.

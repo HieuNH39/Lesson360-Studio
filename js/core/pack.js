@@ -228,7 +228,7 @@
       const t = p.tiet || {};
       if ((Number(t.so) || 1) === 1 && !has("tenbai")) {
         const b = p.bai || {};
-        const muc = [...new Set((theoNv ? p.steps.map((s) => s.muc) : ht.map((s) => s.title)).filter(Boolean).map(boSo))];
+        const muc = [...new Set((theoNv ? p.steps.map((s) => (typeof s.muc === "string" ? s.muc : "")) : ht.map((s) => s.title)).filter(Boolean).map(boSo))];
         ht[0].pages.unshift({
           title: "",
           blocks: [{ kind: "tenbai", so: b.so ? (/^(CĐ|Chủ đề|Unit)/i.test(b.so) ? b.so : "Bài " + b.so) : "", ten: b.ten || p.title, chude: o.chude || "", muc }]

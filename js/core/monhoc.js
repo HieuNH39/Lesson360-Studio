@@ -173,7 +173,7 @@
       cot: "Kết hợp HIỂU BIẾT quốc phòng, an ninh với THỰC HÀNH đội ngũ, kĩ thuật; bồi dưỡng lòng yêu nước, trách nhiệm bảo vệ Tổ quốc.",
       tt: [
         ["Bài lí thuyết", "phim/tư liệu ngắn → nội dung theo Luật, chủ trương → trách nhiệm học sinh → tình huống"],
-        ["Bài thực hành", "phổ biến ý nghĩa, yêu lĩnh, khẩu lệnh → giảng động tác 3 bước (làm nhanh – làm chậm có phân tích – làm tổng hợp) → luyện tập cá nhân, tổ → hội thao, nhận xét"]
+        ["Bài thực hành", "phổ biến ý nghĩa, yếu lĩnh, khẩu lệnh → giảng động tác 3 bước (làm nhanh – làm chậm có phân tích – làm tổng hợp) → luyện tập cá nhân, tổ → hội thao, nhận xét"]
       ],
       khoi: "dongtac (cử động theo nhịp, lỗi sai – cách sửa, định lượng), santap (đội hình), dieuluat, steps (khẩu lệnh), image, compare, flow, keyterms",
       hoi: "order cử động; tf theo tình huống an ninh mạng, chủ quyền; rung chuông vàng (rcv).",
@@ -187,7 +187,7 @@
       khoi: "dongtac (kĩ thuật theo nhịp, lỗi sai – cách sửa, định lượng), santap (sân, đội hình, đường chạy), steps, image/video (kĩ thuật), compare (đúng ↔ sai), flow (luân phiên trạm), stats (định lượng: lần × tổ)",
       hoi: "Rất ít câu hỏi giấy; dùng quan sát – nhận xét động tác bạn, order giai đoạn kĩ thuật, trò chơi vận động.",
       hl: "Sân tập, còi, bóng, cọc mốc, video quay chậm; màn chiếu chỉ dùng 1–4 trang.",
-      ghi: "Không ghi vở nhiều: 2–3 yêu lĩnh kĩ thuật, bài tập về nhà có định lượng.",
+      ghi: "Không ghi vở nhiều: 2–3 yếu lĩnh kĩ thuật, bài tập về nhà có định lượng.",
       tranh: "Ghi rõ định lượng (số lần, số tổ, cự li, thời gian nghỉ) và lưu ý sức khoẻ, phân nhóm thể lực; không ép học sinh có vấn đề sức khoẻ."
     },
     "am-nhac": {
