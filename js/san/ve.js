@@ -59,8 +59,17 @@
     const rd = C.rd(o.seed || 1), a = on(rd, o.n || 6), b = on(rd, (o.n || 6) * 3.3), d = on(rd, (o.n || 6) * 11), y = (t) => y0 - amp * (0.62 * a(t) + 0.28 * b(t) + 0.1 * d(t)), N = Math.ceil(w / 5);
     x.beginPath(); x.moveTo(0, y0 + (o.day || amp)); for (let i = 0; i <= N; i++) x.lineTo((i / N) * w, y(i / N)); x.lineTo(w, y0 + (o.day || amp)); x.closePath(); x.fillStyle = lg(x, 0, y0 - amp, 0, y0 + (o.day || amp) * 0.6, [[0, c], [0.55, V.pha(c, o.suong || c, 0.35)], [1, V.pha(c, o.suong || c, o.mu == null ? 0.7 : o.mu)]]); x.fill();
     if (o.vien) { x.strokeStyle = o.vien; x.globalAlpha = o.vmo || 0.5; x.lineWidth = o.vd || 2; x.beginPath(); for (let i = 0; i <= N; i++) { const t = i / N; x[y(t + 0.004) > y(t) && i ? "lineTo" : "moveTo"](t * w, y(t) + 1); } x.stroke(); x.globalAlpha = 1; }
-    if (o.cay) { x.fillStyle = V.pha(c, "#000000", 0.15); for (let i = 0; i < w / 7; i++) { const t = rd(), X = t * w, Y = y(t) + 2, s = o.cay * (0.5 + rd()); x.beginPath(); x.ellipse(X, Y - s * 0.4, s * 0.5, s * 0.7, 0, 0, TAU); x.fill(); } }
+    if (o.cay) { // cây mọc thành rặng, có chỗ thưa chỗ dày, chỏm lá sáng về phía mặt trời
+      const r2 = C.rd((o.seed || 1) * 31 + 7), mat = on(r2, (o.n || 6) * 1.7), mau = V.pha(c, "#000000", 0.18), n = Math.round(w / 5);
+      for (let i = 0; i < n; i++) { const t = r2(), k = mat(t); if (k < 0.42) continue; const q = o.cay * (0.45 + r2() * 0.8) * (0.5 + (k - 0.42) * 1.5), X = t * w, Y = y(t) + 2; x.fillStyle = mau; x.beginPath(); x.ellipse(X, Y - q * 0.45, q * (0.5 + r2() * 0.25), q * 0.72, 0, 0, TAU); x.fill(); if (o.vien && r2() < 0.4) { x.fillStyle = o.vien; x.globalAlpha = 0.16; x.beginPath(); x.ellipse(X + (X < w / 2 ? 1 : -1) * q * 0.16, Y - q * 0.72, q * 0.3, q * 0.3, 0, 0, TAU); x.fill(); x.globalAlpha = 1; } }
+    }
     return y;
+  };
+  C.cau = (x, X, Y, h, c, nga = 0.05) => {
+    x.save(); x.translate(X, Y); x.strokeStyle = c; x.lineCap = "round"; const tx = h * nga, ty = -h * 0.8;
+    x.lineWidth = Math.max(1, h * 0.024); x.beginPath(); x.moveTo(0, 4); x.quadraticCurveTo(tx * 0.25, ty * 0.55, tx, ty); x.stroke(); x.lineWidth = h * 0.042; x.beginPath(); x.moveTo(tx * 0.9, ty + h * 0.11); x.lineTo(tx, ty); x.stroke();
+    for (let i = 0; i < 9; i++) { const g = -2.95 + i * 0.35 + (i % 2) * 0.08, l = h * (0.25 + 0.05 * Math.sin(i * 2.1)), ex = tx + Math.cos(g) * l, ey = ty + Math.sin(g) * l * 0.85 + l * 0.34, mx = tx + Math.cos(g) * l * 0.55, my = ty + Math.sin(g) * l * 0.95 - l * 0.06; x.lineWidth = Math.max(0.7, h * 0.009); x.beginPath(); x.moveTo(tx, ty); x.quadraticCurveTo(mx, my, ex, ey); x.stroke(); x.lineWidth = Math.max(0.5, h * 0.0075); x.beginPath(); for (let j = 2; j < 13; j++) { const t = j / 13, a = 1 - t, px = a * a * tx + 2 * a * t * mx + t * t * ex, py = a * a * ty + 2 * a * t * my + t * t * ey, d = l * 0.27 * Math.sin(3.14 * (0.18 + t * 0.78)); x.moveTo(px, py); x.lineTo(px + Math.cos(g) * d * 0.5, py + d); x.moveTo(px, py); x.lineTo(px + Math.cos(g) * d * 0.9, py - d * 0.35); } x.stroke(); }
+    x.restore();
   };
   C.suong = (x, w, y, d, c, a) => { x.fillStyle = lg(x, 0, y - d, 0, y + d, [[0, V.mo(c, 0)], [0.5, V.mo(c, a)], [1, V.mo(c, 0)]]); x.fillRect(0, y - d, w, d * 2); };
   C.dat = (x, w, y, h, B, seed = 3) => {
@@ -94,7 +103,7 @@
     return { h, dinh: Y - h * 1.66 };
   };
   // Đuốc: thân cố định; lửa vẽ riêng theo t
-  C.lua = (x, X, Y, s, t, a = 1) => { C.quang(x, X, Y - s * 0.4, s * 4.2, "#FF8A2B", 0.55 * a * (0.9 + 0.1 * Math.sin(t * 13 + X))); [["#E2461C", 1], ["#FF9A2E", 0.72], ["#FFE9A8", 0.4]].forEach(([c, k], i) => { const l = Math.sin(t * 9 + X + i) * s * 0.16; x.fillStyle = c; x.globalAlpha = a; x.beginPath(); x.moveTo(X - s * 0.34 * k, Y); x.bezierCurveTo(X - s * 0.52 * k, Y - s * 0.5 * k, X - s * 0.12 * k + l * 0.4, Y - s * 0.7 * k, X + l, Y - s * 1.5 * k * (1 + 0.12 * Math.sin(t * 15 + i * 2 + X))); x.bezierCurveTo(X + s * 0.16 * k + l * 0.4, Y - s * 0.8 * k, X + s * 0.5 * k, Y - s * 0.4 * k, X + s * 0.32 * k, Y); x.quadraticCurveTo(X, Y + s * 0.18 * k, X - s * 0.34 * k, Y); x.fill(); x.globalAlpha = 1; }); };
+  C.lua = (x, X, Y, s, t, a = 1) => { if (V.S) return V.S.duoc(x, X, Y, s, t, X * 0.13, a); C.quang(x, X, Y - s * 0.4, s * 4.2, "#FF8A2B", 0.55 * a * (0.9 + 0.1 * Math.sin(t * 13 + X))); [["#E2461C", 1], ["#FF9A2E", 0.72], ["#FFE9A8", 0.4]].forEach(([c, k], i) => { const l = Math.sin(t * 9 + X + i) * s * 0.16; x.fillStyle = c; x.globalAlpha = a; x.beginPath(); x.moveTo(X - s * 0.34 * k, Y); x.bezierCurveTo(X - s * 0.52 * k, Y - s * 0.5 * k, X - s * 0.12 * k + l * 0.4, Y - s * 0.7 * k, X + l, Y - s * 1.5 * k * (1 + 0.12 * Math.sin(t * 15 + i * 2 + X))); x.bezierCurveTo(X + s * 0.16 * k + l * 0.4, Y - s * 0.8 * k, X + s * 0.5 * k, Y - s * 0.4 * k, X + s * 0.32 * k, Y); x.quadraticCurveTo(X, Y + s * 0.18 * k, X - s * 0.34 * k, Y); x.fill(); x.globalAlpha = 1; }); };
   C.coc = (x, X, Y, h, w = 5) => { x.fillStyle = lg(x, X - w, 0, X + w, 0, [[0, "#1D0D12"], [0.7, "#6B3A26"], [1, "#C07A44"]]); x.fillRect(X - w / 2, Y - h, w, h); };
   // Cờ hội viền răng cưa, bay theo t; gốc là đỉnh cán
   C.co = (x, X, Y, w, h, t, c, o = {}) => {
@@ -199,10 +208,14 @@
     return o.v;
   };
   const cx = (co) => Math.round(co / 20) * 20;
-  V.nv = (ma, { tt = "thuong", pha = 0, co = 200, mau, khung = "than" } = {}) => { co = cx(co); return lay(["n", ma, tt, pha, co, mau, khung].join("|"), () => L360.TH.canvas(ma, { tt, pha, co, mau2: mau, khung })); };
+  // sang: kiểu nắng trong V.S.KIEU (bỏ bóng có sẵn dưới chân, sân khấu tự đổ bóng); den: "t" | "p" chỉ lấy phần ánh lửa hắt từ bên ấy
+  V.nv = (ma, { tt = "thuong", pha, co = 200, mau, khung = "than", sang, den, dui } = {}) => {
+    co = cx(co);
+    return lay(["n", ma, tt, pha, co, mau, khung, sang, den, dui].join("|"), () => L360.TH.canvas(ma, Object.assign({ tt, pha, co, mau2: mau, khung, dui }, sang ? { bong: false } : {})).then((k) => (den && V.S ? V.S.hat(k, den) : sang && V.S ? V.S.vien(k, V.S.KIEU[sang]) : k)));
+  };
   // Dựng dải nhiều khung: xếp hàng, mỗi lúc một dải để màn hình không khựng
   let hang = Promise.resolve();
-  V.dai = (ma, { tt = "chay", co = 100, n = 8, mau } = {}) => { co = cx(co); return lay(["d", ma, tt, co, n, mau].join("|"), () => (hang = hang.catch(() => {}).then(() => L360.TH.dai(ma, { tt, co, n, mau2: mau })).then((v) => new Promise((r) => setTimeout(() => r(v), 8))))); };
+  V.dai = (ma, { tt = "chay", co = 100, n = 8, mau, sang, dui } = {}) => { co = cx(co); return lay(["d", ma, tt, co, n, mau, sang, dui].join("|"), () => (hang = hang.catch(() => {}).then(() => L360.TH.dai(ma, { tt, co, n, mau2: mau, dui })).then((v) => { if (sang && V.S) V.S.vien(v.anh, Object.assign({}, V.S.KIEU[sang], { n: v.n, tai: 1, chan: 0.945, day: 0.011 })); return new Promise((r) => setTimeout(() => r(v), 8)); }))); };
   V.CHAN = () => (L360.TH && L360.TH.CHAN) || 0.94;
   // Vẽ một Tò He đứng tại (X, Y) là gót chân; cao: chiều cao cả khung ảnh. Chưa dựng xong thì vẽ khối bột cùng màu
   V.datNv = (x, c, X, Y, cao, { lat, r = 0, mo = 1, sx = 1, sy = 1, mau = "#8A5236" } = {}) => {
@@ -217,8 +230,19 @@
   V.hat = (N = 260) => {
     const HA = Array.from({ length: N }, () => ({ s: 0 })); let hi = 0;
     return {
-      ban(X, Y, n, o) { for (let i = 0; i < n; i++) { const h = HA[(hi = (hi + 1) % N)], g = o.g == null ? Math.random() * 6.28 : o.g + (Math.random() - 0.5) * (o.xoe || 1), v = o.v * (0.3 + Math.random() * 0.7); Object.assign(h, { x: X + (Math.random() - 0.5) * (o.rong || 0), y: Y + (Math.random() - 0.5) * (o.cao || 0), vx: Math.cos(g) * v, vy: Math.sin(g) * v, n: o.n == null ? 500 : o.n, s: (o.s || 0.8) * (0.6 + Math.random() * 0.4), r: (o.r || 5) * (0.5 + Math.random() * 0.8), c: [].concat(o.c)[i % [].concat(o.c).length], l: o.l || "tan", a: Math.random() * 6, w: (Math.random() - 0.5) * 10 }); h.s0 = h.s; } },
-      ve(x, dt) { for (const h of HA) if (h.s > 0) { h.s -= dt; h.vy += h.n * dt; h.vx *= 1 - 1.6 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.a += h.w * dt; const q = San.kep(h.s / h.s0, 0, 1); x.globalAlpha = h.l === "bui" ? q * 0.34 : Math.min(1, q * 2); x.fillStyle = h.c; if (h.l === "giay") { x.save(); x.translate(h.x, h.y); x.rotate(h.a); x.scale(1, Math.abs(Math.cos(h.a * 1.7)) * 0.8 + 0.2); x.fillRect(-h.r, -h.r * 0.6, h.r * 2, h.r * 1.2); x.restore(); } else { x.beginPath(); x.arc(h.x, h.y, h.r * (h.l === "bui" ? 1.6 + (1 - q) * 2.4 : 0.4 + q * 0.6), 0, 7); x.fill(); } } x.globalAlpha = 1; },
+      ban(X, Y, n, o) { for (let i = 0; i < n; i++) { const h = HA[(hi = (hi + 1) % N)], g = o.g == null ? Math.random() * 6.28 : o.g + (Math.random() - 0.5) * (o.xoe || 1), v = o.v * (0.3 + Math.random() * 0.7); Object.assign(h, { x: X + (Math.random() - 0.5) * (o.rong || 0), y: Y + (Math.random() - 0.5) * (o.cao || 0), vx: Math.cos(g) * v, vy: Math.sin(g) * v, n: o.n == null ? 500 : o.n, s: (o.s || 0.8) * (0.6 + Math.random() * 0.4), r: (o.r || 5) * (0.5 + Math.random() * 0.8), c: [].concat(o.c)[i % [].concat(o.c).length], l: o.l || "tan", mo: o.mo, a: Math.random() * 6, w: (Math.random() - 0.5) * 10 }); h.s0 = h.s; } },
+      // tan: đốm sáng · bui: bụi mềm · lua: tàn lửa bay lên · cat: hạt li ti · giay: pháo giấy ánh kim
+      ve(x, dt) {
+        for (const h of HA) if (h.s > 0) {
+          h.s -= dt; h.vy += h.n * dt; h.vx *= 1 - 1.6 * dt; if (h.l === "lua") h.vx += Math.sin(h.a + h.s * 7) * 90 * dt; if (h.l === "giay" && h.vy > 210) h.vy = 210; h.x += h.vx * dt; h.y += h.vy * dt; h.a += h.w * dt;
+          const q = San.kep(h.s / h.s0, 0, 1);
+          if (h.l === "bui" && V.S) { const r = h.r * (2.6 + (1 - q) * 4); x.globalAlpha = q * (h.mo || 0.4); x.drawImage(V.S.dom(h.c), h.x - r, h.y - r * 0.8, r * 2, r * 1.6); }
+          else if ((h.l === "lua" || h.l === "tan") && V.S) { const f = h.l === "lua" ? 0.55 + 0.45 * Math.sin(h.s * 23 + h.w) : 1, r = h.r * (h.l === "lua" ? 3.4 : 2.8) * (0.5 + q * 0.5); x.globalCompositeOperation = "lighter"; x.globalAlpha = Math.min(1, q * 2.2) * f; x.drawImage(V.S.dom(h.c), h.x - r, h.y - r, r * 2, r * 2); x.globalCompositeOperation = "source-over"; x.fillStyle = "#FFF3CF"; x.beginPath(); x.arc(h.x, h.y, h.r * 0.42 * (0.4 + q * 0.6), 0, 7); x.fill(); }
+          else if (h.l === "giay") { const k = Math.cos(h.a * 1.7), m = Math.abs(k); x.save(); x.globalAlpha = Math.min(1, q * 3); x.translate(h.x, h.y); x.rotate(h.a * 0.6); x.scale(1, m * 0.85 + 0.12); x.fillStyle = h.c; x.fillRect(-h.r, -h.r * 0.62, h.r * 2, h.r * 1.24); x.fillStyle = k > 0 ? "#FFFFFF" : "#1A0610"; x.globalAlpha *= k > 0 ? Math.pow(m, 6) * 0.85 : 0.22; x.fillRect(-h.r, -h.r * 0.62, h.r * 2, h.r * 1.24); x.restore(); }
+          else { x.globalAlpha = Math.min(1, q * 2); x.fillStyle = h.c; x.beginPath(); x.arc(h.x, h.y, h.r * (0.4 + q * 0.6), 0, 7); x.fill(); }
+        }
+        x.globalAlpha = 1;
+      },
       het() { HA.forEach((h) => (h.s = 0)); }
     };
   };

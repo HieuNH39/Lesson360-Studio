@@ -72,7 +72,7 @@
   }));
   const chu = () => Promise.race([Promise.all(["900 40px Phudu", "700 20px 'Be Vietnam Pro'", "800 20px 'Be Vietnam Pro'"].map((f) => document.fonts.load(f, "Trống Ải Đội"))).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
   San.nap = async (tro, vai) => {
-    const l = vai === "dan" ? [] : ["ve", "cau"];
+    const l = vai === "dan" ? [] : ["ve", "sang", "cau"];
     if (vai !== "dan") napCss();
     for (const f of l) if (!San["_" + f]) await u.loadScript(ban(`js/san/${f}.js`));
     for (const f of (TEP[tro] || TEP.trongtran).concat(vai === "may" ? MAY[tro] || [] : [])) await u.loadScript(ban(`js/san/${f}.js`));
@@ -176,6 +176,7 @@
       lam: (k) => dan && dan.lam(k),
       dung: (on) => dan && dan.dung(on),
       dangDung: () => !!(ctx.san && ctx.san.g),
+      get S() { return v && v.S; }, // sân khấu (đo thời gian vẽ)
       tinh: () => T.tinh(ctx),
       huy() { dan && dan.huy(); v && v.huy(); ctx.tatDs && ctx.tatDs(); if (el) { el.classList.remove("sn", `sn-${vai}`, `sn-${id}`); el.innerHTML = ""; } }
     };
