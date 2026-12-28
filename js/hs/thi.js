@@ -2,20 +2,46 @@
 (function () {
   const L360 = window.L360, u = L360.u, S = L360.store, A = L360.Arena, HS = L360.HS, G = HS.G, Dau = HS.Dau;
   const Thi = (HS.Thi = {});
-  let cur = 0, co = new Set(), luu = null, hen = 0, clk = 0, maCo = "";
-  const kCo = () => `l360:ar-f:${G.ma}`, daLam = (i) => !!G.cua(i) && !!G.cua(i).v.replace(/[?,]/g, "");
-  Thi.moi = () => ((cur = 0), (co = new Set()), HS.nho(kCo(), "[]"));
+  let cur = 0, co = new Set(), luu = null, hen = 0, clk = 0, maCo = "", soLan = 0;
+  const kCo = () => `l360:ar-f:${G.ma}`;
+  // Giá trị mới nhất của câu i: đang sửa dở → đã cất trong máy chờ gửi → máy chủ đang giữ
+  const gia = (i) => { const c = G.choGui(i); return luu && luu.i === i ? luu.v : c != null ? c : (G.cua(i) || {}).v; };
+  const daLam = (i) => !!String(gia(i) || "").replace(/[?,]/g, "").trim();
+  Thi.moi = () => ((cur = 0), (co = new Set()), (luu = null), HS.nho(kCo(), "[]"));
   Thi.dang = () => HS.tenMan() === "thi";
-  Thi.cat = async () => { clearTimeout(hen); const s = luu; luu = null; if (s) await G.gui(s.i, s.v); };
-  const den = async (k) => { await Thi.cat(); cur = k; Thi.mo(true); };
+  const ve = () => { // số câu đã làm ở thanh đầu và ô vuông của từng câu
+    const o = G.ord(), n = o.filter(daLam).length;
+    [u.$("#nd"), u.$(".d-lam b", HS.lopDau)].forEach((e) => e && (e.textContent = `${n}/${o.length}`));
+    if (Thi.dang()) u.$$(".thi-b [data-go]", HS.manEl()).forEach((b) => b.classList.toggle("xong", daLam(o[b.dataset.go])));
+  };
+  // Ghi câu đang sửa. Mất mạng thì bài nằm trong máy, em vẫn làm tiếp câu khác, có mạng là tự gửi
+  Thi.cat = async () => {
+    clearTimeout(hen);
+    const s = luu, lan = ++soLan, bao = (t, c = "") => { const e = u.$("#sv"); if (e && lan === soLan) ((e.textContent = t), (e.className = "thi-s " + c)); };
+    luu = null;
+    if (!s) return;
+    const cham = setTimeout(() => bao("Chờ mạng, máy đã giữ bài", "cho"), 2500);
+    const ok = await G.gui(s.i, s.v);
+    clearTimeout(cham);
+    bao(ok ? "Đã lưu" : "Chưa lưu được", ok ? "" : "loi");
+    ve();
+  };
+  ["pagehide", "visibilitychange"].forEach((x) => (x === "pagehide" ? window : document).addEventListener(x, () => (x === "pagehide" || document.hidden) && luu && Thi.cat()));
+  const den = (k) => { Thi.cat(); cur = k; Thi.mo(true); };
 
   Thi.mo = (moi) => {
     const o = G.ord();
-    if (maCo !== kCo()) { maCo = kCo(); try { co = new Set(JSON.parse(HS.nho(maCo) || "[]")); } catch (e) {} }
+    if (maCo !== kCo() + G.tr) {
+      maCo = kCo() + G.tr;
+      try { co = new Set(JSON.parse(HS.nho(kCo()) || "[]")); } catch (e) {}
+      cur = Math.max(0, o.indexOf(G.dungO())); // mở lại trang thì về đúng câu đang làm
+      G.guiHet().then(ve);
+    }
     if (cur >= o.length || cur < 0) cur = 0;
     const i = o[cur], q = G.Q[i];
     if (!moi && Thi.dang() && HS.manEl()._i === i) return;
     G.thay(i);
+    G.dungO(i);
     HS.chuDe(A.cd(G.M), { nghiem: true });
     Dau.dung();
     const r = HS.man("thi hoi exam", `<article class="de ac-qbox"></article><div class="tl"></div>
@@ -24,27 +50,18 @@
     r._i = i;
     r.classList.add("co-dk");
     const c = HS.Cau.dung(r, q, {
-      ord: G.pa(i), v: luu && luu.i === i ? luu.v : (G.cua(i) || {}).v, so: `Câu ${cur + 1}`,
+      ord: G.pa(i), v: gia(i), so: `Câu ${cur + 1}`, gui: () => u.$("#nx", r).click(),
       doi: (v) => {
-        const sv = u.$("#sv", r);
-        luu = { i, v };
-        sv.textContent = "Đang lưu…";
+        luu = { i, v: v == null ? "" : v };
+        u.$("#sv", r).textContent = "Đang lưu…";
         clearTimeout(hen);
-        hen = setTimeout(async () => {
-          const s = luu;
-          luu = null;
-          if (!s) return;
-          const ok = await G.gui(s.i, s.v), e = u.$("#sv"), b = u.$(`[data-go="${o.indexOf(s.i)}"]`);
-          if (e) e.textContent = ok ? "Đã lưu" : "Chưa lưu được";
-          if (b && ok) b.classList.toggle("xong", daLam(s.i));
-          dem();
-        }, /^(essay|dien|maytu)$/.test(q.type) ? 900 : 150);
+        hen = setTimeout(Thi.cat, /^(essay|dien|maytu)$/.test(q.type) ? 900 : 150);
+        ve();
       }
     });
     HS.don(() => c.huy());
     r._c = c;
-    const dem = () => { const n = o.filter(daLam).length, e = u.$("#nd"); if (e) e.textContent = `${n}/${o.length}`; const d = u.$(".d-lam b", HS.lopDau); if (d) d.textContent = `${n}/${o.length}`; };
-    dem();
+    ve();
     u.$("#pv", r).onclick = () => den(cur - 1);
     u.$("#nx", r).onclick = () => (cur + 1 < o.length ? den(cur + 1) : Thi.ra());
     u.$("#sub", r).onclick = () => Thi.ra();
@@ -74,11 +91,12 @@
     if (b && !b.disabled) (ev.preventDefault(), b.click());
   });
   // Rà soát trước khi nộp
-  Thi.ra = async () => {
-    await Thi.cat();
-    const o = G.ord(), chua = o.filter((x) => !daLam(x)), thieu = o.filter((x) => daLam(x) && /^(tf|ghep|phanloai|chotrong)$/.test(G.Q[x].type) && /\?/.test(G.cua(x).v)), dd = o.filter((x) => co.has(x)), ds = (a) => `<div class="thi-l">${a.map((x) => `<button type="button" data-go="${o.indexOf(x)}">${o.indexOf(x) + 1}</button>`).join("")}</div>`;
-    const h = HS.hop(`<h2>Rà soát trước khi nộp</h2>${chua.length ? `<p class="canh">Còn ${chua.length} câu chưa làm</p>${ds(chua)}` : `<p>Em đã làm đủ ${o.length} câu.</p>`}${thieu.length ? `<p>Câu chưa trả lời đủ ý</p>${ds(thieu)}` : ""}${dd.length ? `<p>Câu em đánh dấu xem lại</p>${ds(dd)}` : ""}<div class="hop-nut">${HS.nut("", "Làm tiếp", "phu", "", "data-x")}${HS.nut("", "Nộp bài", "chinh", "", "data-ok")}</div>`, { ten: "Rà soát" });
+  Thi.ra = () => {
+    if (u.$(".hop-n")) return; // bấm liền hai lần chỉ mở một bảng
+    Thi.cat();
+    const o = G.ord(), chua = o.filter((x) => !daLam(x)), thieu = o.filter((x) => daLam(x) && /^(tf|ghep|phanloai|chotrong)$/.test(G.Q[x].type) && /\?/.test(gia(x))), dd = o.filter((x) => co.has(x)), ds = (a) => `<div class="thi-l">${a.map((x) => `<button type="button" data-go="${o.indexOf(x)}">${o.indexOf(x) + 1}</button>`).join("")}</div>`;
+    const h = HS.hop(`<h2>Rà soát trước khi nộp</h2>${chua.length ? `<p class="canh">Còn ${chua.length} câu chưa làm</p>${ds(chua)}` : `<p>Em đã làm đủ ${o.length} câu.</p>`}${thieu.length ? `<p>Câu chưa trả lời đủ ý</p>${ds(thieu)}` : ""}${dd.length ? `<p>Câu em đánh dấu xem lại</p>${ds(dd)}` : ""}<div class="hop-nut">${HS.nut("", "Làm tiếp", "phu", "", "data-x")}${HS.nut("", "Nộp bài", "chinh", "", "data-ok")}</div>`, { ten: "Rà soát", tro: ".hop-nut [data-x]" }); // con trỏ đứng ở "Làm tiếp": bấm Enter liền tay không nộp nhầm
     u.$("[data-ok]", h.el).onclick = () => (h.tat(), G.nop());
-    u.$$("[data-go]", h.el).forEach((b) => (b.onclick = () => (h.tat(), (cur = Number(b.dataset.go)), Thi.mo(true))));
+    u.$$("[data-go]", h.el).forEach((b) => (b.onclick = () => (h.tat(), den(Number(b.dataset.go)))));
   };
 })();

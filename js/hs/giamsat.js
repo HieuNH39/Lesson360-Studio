@@ -101,6 +101,8 @@
   window.addEventListener("offline", () => HS.mang(false));
   window.addEventListener("online", () => HS.mang(true));
   HS.goiTen = () => { HS.bao("goi", `${HS.ic("nguoi")}<span>Thầy cô mời <b>em</b> trả lời!</span>`, { ms: 8000, cls: "goi" }); HS.am("nhan"); navigator.vibrate && navigator.vibrate([200, 90, 200]); };
+  // Thầy cô nhắc riêng em (chưa làm bài, ngồi yên quá lâu)
+  HS.nhacEm = () => { HS.bao("nhac", `${HS.ic("nguoi")}<span>Thầy cô nhắc em tiếp tục làm bài nhé</span>`, { ms: 6000, cls: "goi" }); HS.am("nhan"); navigator.vibrate && navigator.vibrate(120); };
   // Thầy cô bật nhân điểm cho cả lớp: thẻ đếm giây ở mép trên
   setInterval(() => {
     const b = G.M && G.M.status === "run" && HS.tenMan() === "hoi" && G.khu() === "nhip" ? A.boostNow(G.ST, S.now()) : null;

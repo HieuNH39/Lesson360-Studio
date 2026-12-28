@@ -218,7 +218,7 @@
   HS.lopBay = () => lopBay;
 
   /* ---------- Hộp nổi: điện thoại trồi từ dưới lên, máy lớn nằm giữa ---------- */
-  HS.hop = (html, { cls = "", ten = "", dong = true, khiDong } = {}) => {
+  HS.hop = (html, { cls = "", ten = "", dong = true, khiDong, tro = ".nut.chinh" } = {}) => {
     const truoc = document.activeElement, e = u.html(`<div class="hop-n"><div class="hop ${cls}" role="dialog" aria-modal="true" ${ten ? `aria-label="${u.esc(ten)}"` : ""}>${dong ? `<button type="button" class="tron hop-x" data-x aria-label="Đóng">${HS.ic("sai")}</button>` : ""}${html}</div></div>`);
     const phim = (k) => {
       if (k.key === "Escape" && dong && document.body.lastElementChild === e) (k.stopPropagation(), tat());
@@ -229,7 +229,7 @@
     document.addEventListener("keydown", phim, true);
     e.addEventListener("click", (k) => { if ((k.target === e && dong) || k.target.closest("[data-x]")) tat(); });
     document.body.append(e);
-    const f = u.$(".nut.chinh", e) || u.$("button", e);
+    const f = u.$(tro, e) || u.$("button", e);
     f && f.focus({ preventScroll: true });
     HS.am("mo");
     return { el: e.firstElementChild, tat };

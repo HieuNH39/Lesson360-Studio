@@ -34,7 +34,7 @@
     Dau.dung();
     Dau.cao(false, T);
     Hoi.mo({
-      khoaMan: `tinh${G.tr}.${o}`, i, ord: G.pa(i, c.lan), v: HS.Cau.dau(q), cls: c.sai ? "quaylai" : "", bo,
+      khoaMan: `tinh${G.tr}.${o}`, i, o, ord: G.pa(i, c.lan), guiNgay: G.canGui(o), cls: c.sai ? "quaylai" : "", bo,
       so: c.sai ? `${HS.ic("lap")} Câu quay lại, lần ${c.lan + 1}` : "",
       tra: (v) => G.tra(i, o, v),
       xong: (kq, v) => xong(i, kq, v, T, c)
@@ -47,8 +47,8 @@
     if (!A.tinhDuoc(q)) x = { ve: "cho", dau: A.ks(q.type) ? "Đã gửi ý kiến" : "Đã gửi", phu: q.type === "essay" ? "Thầy cô sẽ đọc câu này." : "Cảm ơn em đã góp ý.", tu: 1000 };
     else if (vung) x = c.sai ? { ve: "ok", lon: true, lo: true, dau: "Chinh phục được rồi!", phu: `Câu từng sai ${c.sai > 1 ? c.sai + " lần" : ""}, giờ em đã vững.`, tu: 1900 } : { ve: "ok", lo: true, dau: Hoi.DUNG[i % Hoi.DUNG.length], phu: con ? `Đã vững ${T.vung} câu, còn ${con} câu` : "Vững cả bài!", tu: 1250 };
     else {
-      const y = q.type === "tf" && G.K[i] ? [...G.K[i].k].filter((z, j) => z === String(v)[j]).length : 0;
-      x = { ve: r > 0 ? "mid" : "no", lo: false, lg: "", dau: r > 0 ? (y ? `Đúng ${y}/${q.opts.length} ý` : "Gần đúng rồi") : "Chưa đúng", phu: "Câu này sẽ quay lại sau vài câu.", tu: 0 };
+      const y = G.K[i] ? HS.Loai.dem(q, G.K[i].k, v) : null;
+      x = { ve: r > 0 ? "mid" : "no", lo: false, lg: "", dau: r > 0 ? (y ? `Đúng ${y.ok}/${y.n} ${y.ten}` : "Gần đúng rồi") : "Chưa đúng", phu: "Câu này sẽ quay lại sau vài câu.", tu: 0 };
     }
     Hoi.phanHoi(Object.assign(x, { r, nut: con ? "Đi tiếp" : "Lên đỉnh", tiep }));
     setTimeout(() => Dau.cao(true, T), 160);
