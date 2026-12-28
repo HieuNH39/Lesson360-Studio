@@ -111,7 +111,7 @@
      chi tiết: mat, mieng, tay [dáng tay trái, phải], truoc [tay vẽ trước đầu?], giay (1: cùng chiều phải), dui (cầm dùi trống), dh (dấu hiệu quanh đầu) */
   const TT = {
     thuong: { T: 3.2, dep: 0, f(t, o) {
-      const s = sin((t * 2 * PI) / 3.2), d = o.cam ? { ax1: o.nv.camDuoi ? 160 : 157, ay1: o.nv.camDuoi ? 203 : 194 } : DUNG[o.dang];
+      const s = sin((t * 2 * PI) / 3.2), d = o.cam ? { ax1: o.datTay[0], ay1: o.datTay[1] } : DUNG[o.dang];
       return [Object.assign({ sy: 1 + s * 0.007, ty: -s * 0.7, hy: -s * 1.3, cr: sin(t * 1.9) * 3 }, d, { hr: (d.hr || 0) + sin(t * 1.13) * 1.4 }), { tay: [o.dang === 2 && !o.cam ? "an" : "nam", !o.cam && (o.dang === 1 || o.dang === 2) ? "an" : "nam"], truoc: [0, 0] }];
     } },
     vui: { T: 1.1, dep: 0.25, f(t, o) {
@@ -197,7 +197,7 @@
     else { them("hong", than); if (N.vay) them("vay", nhan(than, quanh(100, 204, -q.r * 0.6 + (f.giay ? -6 : 0)))); them("than", than); }
     if (N.ta) them("ta", nhan(than, quanh(100, 204, -q.r * 0.7 - q.tr * 0.5 + (f.giay ? -8 : 0))));
     const veTay = (i) => {
-      const a = tay[i], d = f.tay[i], duoi = N.camDuoi && i && !f.dui && f.den == null, cam = () => { if (f.dui) them("gay", nhan(a.md, quay(f.dui[i]))); else if (i && f.den != null) them("den", nhan(a.md, quay(f.den))); else if (i && N.cam) them("cam", nhan(a.md, quay(q.vg))); };
+      const a = tay[i], d = f.tay[i], duoi = N.camDuoi && i && !f.dui && f.den == null, cam = () => { if (f.dui) them("gay", nhan(a.md, quay(f.dui[i]))); else if (i && f.den != null) them("den", nhan(a.md, quay(f.den))); else if (i && N.cam) them("cam", nhan(a.md, quay(q.vg + (o.datTay[2] || 0)))); };
       if (duoi) cam();
       if (N.tran) { them("td" + i, a.m2); them("tt" + i, a.m1); duoi || cam(); if (d !== "an") them("tay" + i + ":" + d, a.mt); return; }
       them("ku", a.m2); them("tt" + i, a.m1); duoi || cam();
@@ -229,7 +229,7 @@
     const ph = B.TRANG[c.ao] || B.TRANG[0], kq = ph.bo ? 0 : c.quan || (ph.rieng ? 0 : [1, 2, 3, 4, 6][c.so % 5]), ct = { a, b, so: c.so, mu: c.mu, lung: c.lung, ao: c.ao }, mu = c.mu ? B.MU[c.mu] : null, lg = c.lung ? B.LUNG[c.lung] : null, doan = ph.co || {};
     let tpm = null, so = -1;
     const tp = () => { if (so !== B.phien) { so = B.phien; tpm = ph.ve(ao, ct); if (kq) tpm.quan = B.QUAN[kq](ao, c.so >>> 3); if (c.giay && !ph.kin) tpm.giay = B.GIAYC[c.giay](ao, b); } return tpm; }; // vẽ lại khi sang sổ màu mới
-    o.a = a; o.b = b; o.ao = ao; o.cam = !!(lg && lg.cam); o.dang = (ph.tui ? [1, 1, 2, 3, 0] : [0, 3, 0, 3, 0])[c.so % 5];
+    o.a = a; o.b = b; o.ao = ao; o.cam = !!(lg && lg.cam); o.datTay = (lg && lg.dat) || (lg && lg.duoi ? [160, 203, 0] : [157, 194, 0]); o.dang = (ph.tui ? [1, 1, 2, 3, 0] : [0, 3, 0, 3, 0])[c.so % 5];
     o.nv = { hieu: c.hieu, thu: c.thu, lung: !!(lg && lg.s), cam: !!(lg && lg.cam), camDuoi: !!(lg && lg.duoi), sau: doan.sau, ta: doan.ta, co: doan.co, ms: !!(mu && mu.sau), mu: !!(mu && mu.t), kinh: c.kinh && B.KINH[c.kinh] ? c.kinh : 0, kinMat: 0, chom: mu && mu.chom !== undefined ? mu.chom : [0, 0], chomTren: !!((mu && mu.tren) || B.CHOM_TRUOC[c.toc]), dai: kq ? [2, 3, 4, 7, 8].includes(kq) : ph.dai, vay: kq === 5 || kq === 9 || (!kq && c.ao === 34), tran: ph.tran };
     o.ve = (id) => {
       if (id.includes("+")) return id.split("+").map(o.ve).join("");
