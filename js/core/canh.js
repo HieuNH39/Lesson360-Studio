@@ -123,8 +123,11 @@
     domdom: { ngang: [700, 866, 420, 1180, 230, 1370, 0.8, 1.06], doc: [1180, 1520, 170, 730, 140, 760, 0.8, 1.06] },
     caythan: { ngang: [800, 872, 60, 1000, 60, 1080, 0.9, 1.05], doc: [1440, 1560, 120, 780, 110, 790, 0.86, 1.02] },
     sanhe: { ngang: [704, 868, 330, 1230, 150, 1450, 0.8, 1.06], doc: [1262, 1530, 150, 750, 120, 780, 0.84, 1.06] },
+    vinhdem: { ngang: [712, 868, 420, 1240, 230, 1370, 0.8, 1.06], doc: [1200, 1520, 200, 720, 140, 760, 0.82, 1.06] },
     hoanglien: { ngang: [724, 862, 300, 1300, 200, 1400, 0.85, 1], doc: [1230, 1540, 150, 750, 130, 770, 0.8, 1] }
   };
+  // đường chân nhân vật khi đứng một hàng, theo tỉ lệ chiều cao khung: Canh.get(id).dat = {ngang, doc}
+  DS.forEach((x) => { const g = DAT[x.id] || {}, a = g.ngang || [624, 862], b = g.doc || [1010, 1500]; x.dat = { ngang: +((a[0] + (a[1] - a[0]) * 0.72) / 900).toFixed(3), doc: +((b[0] + (b[1] - b[0]) * 0.6) / 1600).toFixed(3) }; });
   Canh.cho = (id, n, doc) => {
     const g = DAT[Canh.get(id).id] || {}, [ya, yb, a0, a1, b0, b1, ka, kb] = (doc ? g.doc : g.ngang) || (doc ? [1010, 1500, 130, 770, 120, 780, 0.8, 1.05] : [624, 862, 240, 1360, 150, 1450, 0.78, 1.05]);
     n = Math.max(0, n | 0);
@@ -173,7 +176,10 @@
     d.style.cssText = `position:absolute;inset:0;overflow:hidden;z-index:0;contain:strict;background:linear-gradient(${m.nen},${m.nen2})`;
     cv.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .45s";
     lop.style.cssText = "position:absolute;left:0;top:0;transform-origin:0 0";
-    d.append(cv, lop);
+    const quay = document.createElement("div"); // khung máy quay: canvas và lớp nhân vật cùng lướt
+    quay.style.cssText = "position:absolute;inset:0;transform-origin:0 0";
+    quay.append(cv, lop); d.append(quay);
+    let Q = { z: 1, x: 0, y: 0 };
     if (getComputedStyle(el).position === "static") el.style.position = "relative";
     el.prepend(d);
     const x = cv.getContext("2d", { alpha: false }), dong = o.dong !== false && !calm(), may = vai === "may";
@@ -257,7 +263,14 @@
       id: c.id, el: d, lop, S, san,
       khung,
       // Điểm trên đường (0..1) → toạ độ điểm ảnh trong el, kèm cỡ đã nhân theo khung
-      vt: (p) => { const q = Canh.duong(c.id, S.doc).vt(p), K = khung(); return { ...q, x: K.x + q.x * K.s, y: K.y + q.y * K.s, k: q.k * K.s }; },
+      vt: (p) => { const q = Canh.duong(c.id, S.doc).vt(p), K = khung(); return { ...q, x: Q.x + (K.x + q.x * K.s) * Q.z, y: Q.y + (K.y + q.y * K.s) * Q.z, k: q.k * K.s * Q.z }; },
+      // Máy quay lướt tới điểm p trên đường (phóng z lần, mặc định 1,45 ở khung dọc); nhin(null) là về toàn cảnh. Trả về Promise khi lướt xong
+      nhin: (p, ms = 700, z = S.doc ? 1.45 : 1.3) => {
+        const K = khung(), q = p == null ? null : Canh.duong(c.id, S.doc).vt(p), k = q ? Math.max(1, z) : 1, X = q ? K.x + q.x * K.s : 0, Y = q ? K.y + (q.y - 40) * K.s : 0;
+        Q = { z: k, x: q ? kep(S.w / 2 - X * k, S.w - S.w * k, 0) : 0, y: q ? kep(S.h * 0.54 - Y * k, S.h - S.h * k, 0) : 0 };
+        const t = calm() ? 0 : Math.max(0, +ms || 0); quay.style.transition = t ? `transform ${t}ms cubic-bezier(.45,.05,.2,1)` : "none"; quay.style.transform = k === 1 ? "none" : `translate(${Q.x}px,${Q.y}px) scale(${k})`;
+        return new Promise((r) => setTimeout(r, t));
+      },
       nhan: (p) => { dich = kep(+p || 0); if (!dong || dung) { S.p = dich; if (xong) veMot(tg); } },
       ngung: (on) => { dung = !!on; if (dung) { cancelAnimationFrame(raf); raf = 0; } else chay(); },
       ve: (t) => { if (t != null) tg = t; if (xong) veMot(tg); }, // vẽ đúng một khung (chụp ảnh, chạy thử)

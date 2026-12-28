@@ -1,0 +1,62 @@
+/* Vịnh đêm – phần động: đàn cá phát sáng lượn theo nhau, sứa co bóp, rùa biển và cá đuối bơi qua, lưới sáng lay trên cát, tia trăng thở,
+   rong uốn, bọt khí từ xác thuyền. Tiến độ càng cao, san hô càng rực, đàn cá càng đông. */
+(function () {
+  const C = L360.Canh, { TAU, kep, muot, rd, lerp } = C.ve;
+  const H = {
+    ngang: { mx: 860, sy: 628, san: [[346, 610, 130, "#FF8E72"], [430, 625, 90, "#38C9C2"], [256, 630, 120, "#E8788A"], [186, 640, 110, "#38C9C2"], [1430, 620, 130, "#F2B44E"], [1490, 640, 110, "#FF8E72"], [618, 636, 60, "#FF8E72"], [262, 706, 90, "#4E9FE0"], [336, 694, 60, "#7FE08E"], [1392, 686, 70, "#7FE08E"], [1470, 700, 110, "#4E9FE0"]],
+      sua: [[560, 250, 34, 0], [700, 130, 22, 1], [1190, 210, 30, 2], [420, 420, 20, 1], [980, 330, 17, 0]], ca: [[760, 330, 430, 96, 26, 0, 23], [980, 470, 330, 60, 20, 1, 17], [520, 520, 260, 44, 16, 2, 15]], rong: [[210, 716, 150], [236, 722, 200], [262, 724, 130], [1416, 716, 170], [1440, 722, 210], [1466, 724, 140], [592, 660, 74], [606, 662, 100]], bot: [[1040, 560], [1190, 565], [350, 560], [1420, 560]], bui: 560 },
+    doc: { mx: 470, sy: 1010, san: [[110, 1000, 130, "#FF8E72"], [176, 1020, 90, "#38C9C2"], [840, 1010, 120, "#E8788A"], [772, 1030, 90, "#F2B44E"], [150, 1100, 90, "#4E9FE0"], [820, 1090, 110, "#38C9C2"], [772, 1116, 70, "#FF8E72"]],
+      sua: [[300, 420, 40, 0], [560, 270, 28, 1], [620, 560, 34, 2], [240, 700, 24, 1]], ca: [[450, 480, 250, 120, 22, 0, 25], [430, 720, 230, 90, 18, 1, 20]], rong: [[196, 1100, 170], [220, 1104, 220], [246, 1108, 150], [724, 1100, 190], [748, 1104, 230], [700, 1108, 150]], bot: [[520, 940], [640, 930], [120, 960]], bui: 900 }
+  };
+  const MC = [["#7FF5EC", "#E9FFFB"], ["#FFC46A", "#FFF3CE"], ["#FF9A86", "#FFE4DA"]], MS = [["#FFD9C8", "#FF8E72", "#B8495A"], ["#D8FFF6", "#5FDCD0", "#1F7C8C"], ["#FFF0C4", "#F2B44E", "#A8622E"]];
+  function sua(x, X, Y, r, t, m) { // sứa: chuông co bóp, viền gợn, tua dài
+    const s = Math.sin(t * 1.9), w = r * (1 + 0.13 * s), h = r * (1.06 - 0.12 * s), M = MS[m]; x.save(); x.translate(X, Y); x.rotate(0.12 * Math.sin(t * 0.5)); x.lineCap = "round";
+    for (let i = 0; i < 7; i++) { const a = ((i - 3) / 3.4) * w * 0.8, l = r * (2.1 + (i % 3) * 0.5); x.strokeStyle = i % 2 ? M[1] : M[2]; x.lineWidth = i % 2 ? 1.5 : 2.6; x.globalAlpha = 0.85; x.beginPath(); x.moveTo(a, 0); for (let q = 1; q <= 6; q++) x.lineTo(a * (1 - q * 0.05) + Math.sin(t * 2.1 - q * 0.9 + i) * q * r * 0.045, (l * q) / 6); x.stroke(); }
+    x.globalAlpha = 1; const g = x.createRadialGradient(-w * 0.25, -h * 0.62, r * 0.1, 0, -h * 0.3, r * 1.3); g.addColorStop(0, M[0]); g.addColorStop(0.45, M[1]); g.addColorStop(1, M[2]); x.fillStyle = g; x.beginPath(); x.moveTo(-w, 0); x.bezierCurveTo(-w * 1.02, -h * 0.8, -w * 0.5, -h * 1.15, 0, -h * 1.15); x.bezierCurveTo(w * 0.5, -h * 1.15, w * 1.02, -h * 0.8, w, 0); for (let i = 0; i < 6; i++) { const a = w - ((i + 1) * w) / 3; x.quadraticCurveTo(a + w / 6, r * (0.2 + 0.05 * s), a, 0); } x.fill();
+    x.strokeStyle = M[0]; x.lineWidth = 1.3; x.globalAlpha = 0.6; for (const d of [-0.5, 0, 0.5]) { x.beginPath(); x.moveTo(d * w * 0.4, -h * 1.05); x.quadraticCurveTo(d * w * 1.3, -h * 0.6, d * w * 1.35, -2); x.stroke(); } x.restore(); x.globalAlpha = 1;
+  }
+  function ca(x, X, Y, l, g, v, m) { // cá phát sáng: thân thoi, đuôi quẫy, sọc sáng
+    x.save(); x.translate(X, Y); x.rotate(g); const c = Math.cos(g) < 0 ? -1 : 1, h = l * 0.3, d = v * l * 0.14; x.scale(1, c); x.fillStyle = MC[m][0]; x.beginPath(); x.moveTo(l * 0.5, 0); x.quadraticCurveTo(l * 0.1, -h * 1.25, -l * 0.32, d * 0.4); x.lineTo(-l * 0.62, -h * 0.75 + d); x.lineTo(-l * 0.52, d); x.lineTo(-l * 0.62, h * 0.75 + d); x.lineTo(-l * 0.32, d * 0.4); x.quadraticCurveTo(l * 0.1, h * 1.25, l * 0.5, 0); x.fill(); x.strokeStyle = MC[m][1]; x.lineWidth = l * 0.09; x.beginPath(); x.moveTo(l * 0.34, -h * 0.1); x.quadraticCurveTo(0, -h * 0.2, -l * 0.3, d * 0.4); x.stroke(); x.fillStyle = "#04202C"; x.beginPath(); x.arc(l * 0.3, -h * 0.12, l * 0.05, 0, TAU); x.fill(); x.restore();
+  }
+  function rua(x, X, Y, s, t, d) { // rùa biển nhìn nghiêng
+    const v = Math.sin(t * 1.5); x.save(); x.translate(X, Y); x.scale(s * d, s); x.rotate(-0.05 + 0.05 * Math.sin(t * 0.75)); const vay = (a, b, l, g, m) => { x.save(); x.translate(a, b); x.rotate(g); x.fillStyle = m; x.beginPath(); x.moveTo(0, -9); x.quadraticCurveTo(-l * 0.55, -2, -l, l * 0.34); x.quadraticCurveTo(-l * 0.4, l * 0.26, 6, 10); x.fill(); x.restore(); };
+    vay(34, 6, 74, -0.5 + v * 0.55, "#1D5A5C"); vay(-44, 8, 34, 0.1 - v * 0.3, "#1D5A5C"); x.fillStyle = "#5FA38C"; x.beginPath(); x.ellipse(72, -4, 21, 14, -0.12, 0, TAU); x.fill(); x.fillStyle = "#06222C"; x.beginPath(); x.arc(80, -8, 2.8, 0, TAU); x.fill(); x.fillStyle = "#C9E8B8"; x.beginPath(); x.moveTo(-62, 9); x.quadraticCurveTo(0, 27, 62, 7); x.lineTo(56, 1); x.lineTo(-58, 3); x.fill(); const g = x.createLinearGradient(0, -36, 0, 12); g.addColorStop(0, "#9FE0B4"); g.addColorStop(0.5, "#3F8A78"); g.addColorStop(1, "#17474C"); x.fillStyle = g; x.beginPath(); x.moveTo(-66, 6); x.bezierCurveTo(-52, -32, 20, -46, 64, 4); x.quadraticCurveTo(0, 16, -66, 6); x.fill(); x.strokeStyle = "#17474C"; x.lineWidth = 2.4; x.beginPath(); x.moveTo(-34, -20); x.lineTo(-26, 9); x.moveTo(-4, -29); x.lineTo(-2, 11); x.moveTo(26, -25); x.lineTo(22, 9); x.moveTo(-54, -7); x.quadraticCurveTo(0, -17, 50, -9); x.stroke(); vay(30, 10, 82, -0.32 + v * 0.62, "#4F9A86"); vay(-48, 10, 36, 0.24 - v * 0.34, "#3F8474"); x.restore();
+  }
+  function duoi(x, X, Y, s, t, d) { // cá đuối
+    const v = Math.sin(t * 1.7) * 26; x.save(); x.translate(X, Y); x.scale(s * d, s); x.strokeStyle = "#2C7C8C"; x.lineWidth = 3; x.lineCap = "round"; x.beginPath(); x.moveTo(-40, 2); x.quadraticCurveTo(-100, 6 + v * 0.2, -160, 2 - v * 0.3); x.stroke(); const g = x.createLinearGradient(0, -40, 0, 30); g.addColorStop(0, "#5FC4C4"); g.addColorStop(0.5, "#1F6A7C"); g.addColorStop(1, "#0C3646"); x.fillStyle = g; x.beginPath(); x.moveTo(62, 0); x.quadraticCurveTo(34, -22, 4, -34 - v * 1.3); x.quadraticCurveTo(-18, -14, -44, 0); x.quadraticCurveTo(-14, 12, 10, 28 + v * 0.7); x.quadraticCurveTo(38, 14, 62, 0); x.fill(); x.fillStyle = "#BFFFF2"; for (const [a, b] of [[6, -14], [-8, -8], [22, -6], [0, 6], [-20, 0]]) { x.beginPath(); x.arc(a, b, 2.2, 0, TAU); x.fill(); } x.fillStyle = "#1F6A7C"; x.beginPath(); x.moveTo(58, -4); x.quadraticCurveTo(76, -8, 78, -1); x.quadraticCurveTo(72, -2, 60, 3); x.fill(); x.restore();
+  }
+  C.them("vinhdem", {
+    anh: { ngang: ["n1", "nl"], doc: ["d1", "dl"] }, t0: 12, diu: 0.26,
+    dung(S) {
+      const g = S.g || (S.g = {}), h = (g.h = S.doc ? H.doc : H.ngang), r = rd(5), A = S.anh[S.doc ? "d1" : "n1"], day = S.may ? 0.5 : S.chat ? 1 : 0.6;
+      if (g.goc !== A) { g.goc = A; g.ram = S.bien(A, (y, w, k, q) => { h.san.forEach(([X, Y, R, m]) => { S.loe(y, q, X, Y, R * 1.35, m, 0.4); S.loe(y, q, X, Y + R * 0.4, R * 1.8, m, 0.24, 0.26); }); S.loe(y, q, h.mx, -40, S.doc ? 520 : 700, "#8FF0E0", 0.4, 0.8); S.loe(y, q, h.mx, h.sy + 110, S.doc ? 420 : 620, "#6FE0D0", 0.12, 0.3); }); }
+      g.luoi = S.phong(S.anh[S.doc ? "dl" : "nl"], 0, h.sy + 14, S.W + 80, S.H - h.sy - 14);
+      g.ca = h.ca.map(([X, Y, a, b, n, m, l], i) => ({ X, Y, a, b, m, v: 0.17 + i * 0.03, f: i * 2.1, con: Array.from({ length: Math.round(n * day) }, (_, k) => ({ tre: k * 0.05 + r() * 0.2, ox: (r() - 0.5) * 96, oy: (r() - 0.5) * 92, l: l * (0.75 + r() * 0.5), q: r() * TAU, th: k / n })) }));
+      g.bui = Array.from({ length: S.may ? 16 : 40 }, () => [r() * S.W, r() * h.bui + 40, r() * TAU, 0.5 + r()]);
+      if (!g.vet) { const c = C.ve.mk(48, 256), y = c.getContext("2d"), a = y.createLinearGradient(0, 0, 0, 256); a.addColorStop(0, "rgba(205,255,244,1)"); a.addColorStop(0.5, "rgba(150,240,228,.42)"); a.addColorStop(1, "rgba(120,230,220,0)"); y.fillStyle = a; y.fillRect(0, 0, 48, 256); y.globalCompositeOperation = "destination-in"; const b = y.createLinearGradient(0, 0, 48, 0); [[0, 0], [0.3, 0.45], [0.5, 1], [0.7, 0.45], [1, 0]].forEach(([p, m]) => b.addColorStop(p, `rgba(0,0,0,${m})`)); y.fillStyle = b; y.fillRect(0, 0, 48, 256); g.vet = c; }
+      g.tia = Array.from({ length: 5 }, (_, i) => [(i - 2) * (S.doc ? 0.07 : 0.115), r() * TAU, 0.3 + r() * 0.3, 0.012 + r() * 0.014]);
+    },
+    ve(S, x, t) {
+      const g = S.g, h = g.h, { W } = S, P = S.p;
+      S.nen(S.anh[S.doc ? "d1" : "n1"], g.ram, muot(0, 1, P));
+      x.globalCompositeOperation = "lighter";
+      // tia trăng thở
+      { const oy = S.doc ? -420 : -460, l = S.doc ? 1240 : 900; g.tia.forEach(([d, f, v, w]) => { const a = d + 0.02 * Math.sin(t * 0.13 + f), q = 0.5 + 0.5 * Math.sin(t * v + f); if (q < 0.05) return; x.save(); x.translate(h.mx - oy * Math.tan(-a) * -1, -6); x.rotate(-a); x.globalAlpha = 0.24 * q; const r = (S.doc ? 60 : 74) * (0.7 + w * 26); x.drawImage(g.vet, -r / 2, 0, r, l); x.restore(); }); }
+      // lưới sáng lay trên cát: hai lớp trôi ngược nhau
+      { const L = g.luoi, rong = Math.min(L.width, S.W * S.s); x.setTransform(1, 0, 0, 1, 0, 0); for (const [v, f, a] of [[0.22, 0, 0.36], [0.31, 2, 0.3]]) { const d = Math.round((0.5 + 0.5 * Math.sin(t * v + f)) * 76 * S.s), b = Math.round((h.sy + 14 + 3 * Math.sin(t * 0.5 + f)) * S.s + S.oy); x.globalAlpha = a * (0.8 + 0.2 * Math.sin(t * 0.9 + f)); x.drawImage(L, d, 0, rong - Math.max(0, d + rong - L.width), L.height, Math.round(S.ox), b, rong - Math.max(0, d + rong - L.width), L.height); } S.he(); }
+      // sinh vật phù du
+      g.bui.forEach(([a, b, f, k]) => S.dat(S.vang("#A8FFF0", 5 * k), a + 40 * Math.sin(t * 0.12 * k + f), b + 26 * Math.cos(t * 0.1 * k + f), 0.3 + 0.5 * Math.max(0, Math.sin(t * 0.8 * k + f))));
+      x.globalCompositeOperation = "source-over"; x.globalAlpha = 1;
+      // rong uốn theo dòng
+      x.lineCap = "round"; h.rong.forEach(([a, b, l], i) => { const n = 9, P2 = []; for (let k = 0; k <= n; k++) { const u = k / n; P2.push([a + Math.sin(t * 0.9 - u * 2.6 + i) * u * u * l * 0.16 + (i % 2 ? 6 : -6) * u, b - l * u]); } x.strokeStyle = i % 2 ? "#1F7F6E" : "#135A5A"; x.lineWidth = 3.4; x.beginPath(); P2.forEach((q, k) => x[k ? "lineTo" : "moveTo"](q[0], q[1])); x.stroke(); for (let k = 1; k < n; k++) { const [u, v] = P2[k], g2 = Math.sin(t * 0.9 - (k / n) * 2.6 + i) * 0.4; for (const d of [-1, 1]) { x.fillStyle = d > 0 ? "#4FC4A0" : "#1F7F6E"; x.save(); x.translate(u, v); x.rotate(-1.57 + d * 0.95 + g2); x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(9, -5, 19, 0); x.quadraticCurveTo(9, 5, 0, 0); x.fill(); x.restore(); } } });
+      // rùa và cá đuối bơi ngang, luân phiên
+      { const ck = 46, u = (t % ck) / ck, X = lerp(S.x0 - 190, S.x1 + 190, u * 1.25), le = Math.floor(t / ck) % 2, d = le ? -1 : 1, X2 = le ? S.x0 + S.x1 - X : X; if (u < 0.82) (Math.floor(t / ck / 2) % 2 ? duoi : rua)(x, X2, (S.doc ? 380 : 190) + 34 * Math.sin(t * 0.3), S.doc ? 0.86 : 0.92, t, d); }
+      // đàn cá: đi theo một đường lượn, con sau chậm hơn con trước một nhịp
+      g.ca.forEach((D) => { const f = (q) => [D.X + Math.sin(q * D.v + D.f) * D.a, D.Y + Math.sin(q * D.v * 2 + D.f) * D.b * 0.6 + Math.cos(q * D.v * 0.7) * D.b * 0.5]; D.con.forEach((c) => { const co = muot(c.th - 0.1, c.th + 0.04, 0.4 + 0.7 * P); if (co < 0.05) return; const q = t - c.tre * 3, a = f(q), b = f(q + 0.08), gg = Math.atan2(b[1] - a[1], b[0] - a[0]), X = a[0] + c.ox + 6 * Math.sin(t * 1.1 + c.q), Y = a[1] + c.oy + 5 * Math.cos(t * 1.3 + c.q); ca(x, X, Y, c.l * co, gg, Math.sin(t * 9 + c.q), D.m); }); const m = f(t - 1.6); x.globalCompositeOperation = "lighter"; S.dat(S.vang(MC[D.m][0], 118, 0.7), m[0], m[1], 0.2 + 0.12 * P); x.globalCompositeOperation = "source-over"; });
+      // sứa
+      h.sua.forEach(([a, b, r, m], i) => { const X = a + 34 * Math.sin(t * 0.11 + i * 1.7), Y = b + 40 * Math.sin(t * 0.17 + i * 2.3) - 5 * Math.sin(t * 1.9 + i); x.globalCompositeOperation = "lighter"; S.dat(S.vang(MS[m][1], r * 3.1), X, Y - r * 0.3, 0.42 + 0.1 * Math.sin(t * 1.9 + i)); x.globalCompositeOperation = "source-over"; sua(x, X, Y, r, t + i, m); });
+      // bọt khí
+      x.strokeStyle = "#D8FFF6"; h.bot.forEach(([a, b], i) => { for (let k = 0; k < 4; k++) { const u = (t * 0.11 + k * 0.25 + i * 0.13) % 1, X = a + Math.sin(u * 13 + i + k) * 9, Y = b - u * (b - 40), q = 2 + ((k * 7 + i) % 4) + u * 3; x.globalAlpha = 0.75 * Math.min(1, u * 8) * Math.min(1, (1 - u) * 5); x.lineWidth = 1.3; x.beginPath(); x.arc(X, Y, q, 0, TAU); x.stroke(); x.beginPath(); x.arc(X - q * 0.3, Y - q * 0.3, q * 0.28, 0, TAU); x.stroke(); } }); x.globalAlpha = 1;
+    }
+  });
+})();
