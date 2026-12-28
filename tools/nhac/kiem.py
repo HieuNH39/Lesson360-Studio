@@ -1,0 +1,34 @@
+"""Kiểm một bài tự soạn bằng số và ảnh: python3 kiem.py <mã>…  (cần chạy dung.py trước)
+Nốt giai điệu so với hoà âm, bè nào kêu ở ô nào, độ giống nhau giữa các đoạn, phổ, khoảng lặng, mối nối vòng."""
+import sys, pickle, warnings; warnings.filterwarnings('ignore')
+from phoi import *
+import xu_ly as X
+KY = X.KY
+def bai(id):
+    import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+    P = pickle.load(open(f'{KHO}/{id}.pkl', 'rb')); y = doc_tep_moi(f'{RA}/{id}.mp3'); q, nh, N = P['q'], P['nhip'], P['o']; o_s = nh * q; H = [HopAm(u, l, g, iv, g, t) for u, l, g, iv, t in P['H']]; y = y[int(.2 * SR):int((.2 + P['L']) * SR)]; tong = hop = cang = 0; xau = []
+    for k, (ns, chinh, tr) in P['be'].items():
+        if not chinh: continue
+        for t, p, l, v, a, U in ns:
+            h = hop_tai(H, U + .01); c = (round(p) - h.g) % 12; iv = {i % 12 for i in h.iv}; w = l; tong += w
+            if c in iv: hop += w
+            elif any((c - i) % 12 == 1 for i in iv if i % 12 != 0) and l > 1.6 * 4 * q and U % 8 < .3: cang += w; xau.append(f'{k} ô {int(U // nh) + 1}.{U % nh / 4 + 1:.1f} {KY[round(p) % 12]} trên {h.ten}')
+    S, L, on, tr = X.pho(y); C, dtc, _ = X.sac_do(y); O = np.arange(N + 1) * o_s; Xx, T, R = X.dac_trung(O, S, C, dtc, L, on, 4); M = X.giong_nhau(Xx, T, R); Q = np.array([[np.mean([M[i * 4 + k, j * 4 + k] for k in range(4)]) for j in range(N)] for i in range(N)]); D = [(a, b) for (a, b), in zip(P['doan'])]; B = [b for _, b in D] + [N]
+    lap = max(((i, j, float(np.mean([Q[i + k, j + k] for k in range(8)]))) for i in range(N - 15) for j in range(i + 8, N - 7)), key=lambda x: x[2]); im = np.sqrt((y[:len(y) // 4410 * 4410].reshape(-1, 4410, 2) ** 2).mean((1, 2))); e = [round(lufs(y[int(a * o_s * SR):int(b * o_s * SR)]), 1) for a, b in zip(B[:-1], B[1:])]; w = lambda s: np.log(np.abs(np.fft.rfft(s.mean(1) * np.hanning(len(s)))) + 1e-3); f = lambda s: float(np.abs(w(s[:4096]) - w(s[4096:])).mean()); noi = f(np.concatenate([y[-4096:], y[:4096]])); kh = [f(y[int(i * o_s * SR) - 4096:int(i * o_s * SR) + 4096]) for i in range(1, N)]; g = X.do_giong(C.mean(0))[0]
+    lr = float(np.corrcoef(y[:, 0], y[:, 1])[0, 1])
+    print(f"{id}: giai điệu {hop / tong * 100:.0f}% thời lượng là nốt hợp âm, {cang / tong * 100:.1f}% nốt nghịch dài · máy đo giọng {KY[g[1]]}{'m' if g[2] else ''} · hai đoạn 8 ô giống nhau nhất: ô {lap[0] + 1} và {lap[1] + 1} ({lap[2]:.2f}; 1 là y hệt) · LUFS từng đoạn {e} · lặng nhất {20 * np.log10(im.min() + 1e-9):.0f} dB · mối nối gắt hơn {np.mean(np.array(kh) < noi) * 100:.0f}% vạch nhịp · tương quan trái phải {lr:.2f}"); [print('   nghịch:', x) for x in xau[:10]]
+    fig = plt.figure(figsize=(20, 15)); G = fig.add_gridspec(4, 3, height_ratios=[1.5, 1.1, 1.4, 1.5]); a = fig.add_subplot(G[0, :]); mau = plt.cm.tab10.colors; i = 0
+    for k, (ns, chinh, tr) in P['be'].items():
+        if chinh:
+            for t, p, l, v, _, U in ns: a.plot([t, t + l], [p, p], color=mau[i % 10], lw=2.6, alpha=min(1, .35 + .7 * v), solid_capstyle='butt')
+            a.plot([], [], color=mau[i % 10], lw=3, label=k); i += 1
+    lo = a.get_ylim()[0]; [a.axvline(b * o_s, color='k', lw=1.2) for b in B]; [a.text(b * o_s + .3, a.get_ylim()[1] - 1.5, n, fontsize=12, weight='bold') for n, b in D]; [a.text(h.u * q, lo - (1.6 if j % 2 else .2), h.ten, fontsize=6.5, rotation=0) for j, h in enumerate(H)]; a.set_xlim(0, P['L']); a.legend(loc='lower right'); a.set_title(f"{id} – {P['ten']}: giai điệu và hoà âm")
+    a = fig.add_subplot(G[1, :]); ks = list(P['be']); Z = np.zeros((len(ks), N))
+    for r, k in enumerate(ks):
+        for n in P['be'][k][0]: Z[r, min(N - 1, int(n[5] // nh))] += n[3]
+    a.imshow(Z / (Z.max(1, keepdims=True) + 1e-9), aspect='auto', cmap='Blues', extent=(0, N, len(ks), 0)); a.set_yticks(np.arange(len(ks)) + .5, ks); [a.axvline(b, color='r', lw=1) for b in B]; a.set_title('Bè nào kêu ở ô nào')
+    a = fig.add_subplot(G[2, :]); d = signal.resample_poly(y.mean(1), 1, 2); f_, u, Pp = signal.spectrogram(d, SR / 2, nperseg=2048, noverlap=512); a.pcolormesh(u, f_, 10 * np.log10(Pp + 1e-11), vmin=-95, vmax=-35, cmap='magma', shading='auto', rasterized=True); a.set_yscale('log'); a.set_ylim(35, 11000); [a.axvline(b * o_s, color='w', lw=.6) for b in B]
+    a = fig.add_subplot(G[3, 0]); a.imshow(Q, origin='lower', cmap='viridis', vmin=.3, vmax=1); [(a.axvline(b - .5, color='w', lw=.7), a.axhline(b - .5, color='w', lw=.7)) for b in B[1:-1]]; a.set_title('Tự giống nhau theo ô nhịp')
+    a = fig.add_subplot(G[3, 1]); t = np.arange(len(im)) / 10; a.plot(t, 20 * np.log10(im + 1e-9), 'k', lw=.7); a.set_ylim(-50, -5); [a.axvline(b * o_s, color='r', lw=.8) for b in B]; a.set_title('Độ lớn (dB)'); a = fig.add_subplot(G[3, 2]); a.semilogx(BANG, pho_bang(y), 'b'); a.semilogx(BANG, duong_mau(), 'k--'); a.set_ylim(-35, 15); a.set_title('Phổ trung bình và đường mẫu'); plt.tight_layout(); plt.savefig(f'{XEM}/{id}.png', dpi=58); plt.close()
+def doc_tep_moi(p): return X.doc(p)
+if __name__ == '__main__': [bai(k) for k in sys.argv[1:]]

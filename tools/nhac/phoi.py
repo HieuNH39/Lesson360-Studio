@@ -101,7 +101,7 @@ def xep(H, n=4, lo=52, hi=72, bo_goc=False, rong=17):
 
 _L = {'X': 1., 'x': .8, 'o': .6, '-': .42, 'g': .28}
 class Be:
-    def __init__(s, ten, ve, **c): s.ten = ten; s.ve = ve; s.n = []; s.c = dict(to=0., pan=0., eq=(), nen=None, sat=None, rong=None, cho=None, p=0., t=0., s=0., tre=None, duck=0., td=(), tg=0., rt=.005, rl=.035, xu=None, chinh=False, trong=False); s.c.update(c)
+    def __init__(s, ten, ve, them): s.ten = ten; s.ve = ve; s.n = []; s.c = dict(to=0., pan=0., eq=(), nen=None, sat=None, rong=None, cho=None, p=0., t=0., s=0., tre=None, duck=0., td=(), tg=0., rt=.005, rl=.035, xu=None, chinh=False, trong=False); s.c.update(them)
 class Bai:
     def __init__(s, id, ten, bpm, o, giong, thang='tr', nhip=16, swing=None, hat=1, phach=4):
         """bpm: số nốt đen mỗi phút; o: số ô nhịp; nhip: số móc kép mỗi ô; swing: (đơn vị, tỉ lệ) ví dụ (4,.6) cho móc đơn, (2,.56) cho móc kép; phach: số phách mỗi ô để báo cho giao diện."""
@@ -110,7 +110,7 @@ class Bai:
         if s.sw:
             d, r = s.sw; k = math.floor(u / d); x = u / d - k; x = x * 2 * r if x < .5 else r + (x - .5) * 2 * (1 - r); u = (k + x) * d
         return u * s.q
-    def b(s, ten, ve, **c): s.be[ten] = Be(ten, ve, **c); return s.be[ten]
+    def b(self, ten, ve, **c): self.be[ten] = Be(ten, ve, c); return self.be[ten]
     def them(s, b, m, o=0, k=0, v=1., hoi=.94, u=0):
         """Đưa nốt vào bè; o: ô bắt đầu; k: dịch nửa cung; hoi: tỉ lệ ngân."""
         B = s.be[b]; c = B.c
