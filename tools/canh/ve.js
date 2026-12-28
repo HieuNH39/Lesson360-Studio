@@ -88,6 +88,20 @@
     const dy = (a, b) => { const u = (a / w) * 2 - 1, v = b / h, day = 1 - Math.pow(Math.abs(u), 2.4), tren = v < nn ? 1 - Math.pow((nn - v) / nn, 1.5) : 1 - Math.pow((v - nn) / (1 - nn), 1.25), q = V.fbm(a * f + sd * 13.7, b * f * 2.1 - sd * 5.1, 5) + 0.35 * V.fbm(a * f * 3.4, b * f * 4 + sd, 3); return day * tren * 1.15 + q * 0.95 - 0.62; };
     const c = V.pho(K, 0, 0, w, h, (a, b, q) => { const d = dy(a, b); if (d < -0.02) { q[3] = 0; return; } const l = V.kep(0.58 + (d - dy(a + sx, b + sy)) * 1.5 - (b / h - 0.42) * 0.55); C(l, q); q[3] = V.muot(-0.02, o.mem || 0.42, d) * (o.a || 1); }, o.bk || 1); c.o = [0, 0, w, h]; return c;
   };
+  /* mây tích bông: nhiều cụm bọt nhoè vào nhau, mép cuộn theo nhiễu, sáng dịu theo hướng nắng, bụng mây mát màu.
+     o: seed, n, mau (tối→sáng), s [hướng sáng x, y], day (phần đáy tan dần), a, to (độ to của bọt) */
+  V.tich = (K, X, Y, w, h, o = {}) => {
+    const r = V.rd(o.seed || 1), n = o.n || 24, S = [], dai = V.dai(o.mau || [[0, "#6E7F9A"], [0.45, "#C9B8B8"], [0.8, "#FFE2C0"], [1, "#FFFBEF"]]), [lx, ly] = o.s || [0.6, -0.3], sd = (o.seed || 1) * 7.3, q = [0, 0, 0], kT = o.to || 1;
+    const dinh = (t) => { let v = 0; for (let i = 0; i < 4; i++) v += Math.exp(-(((t - D[i][0]) / D[i][1]) ** 2)) * D[i][2]; return Math.min(1, v); }, D = Array.from({ length: 4 }, () => [r() * 1.5 - 0.75, 0.22 + r() * 0.3, 0.5 + r() * 0.5]);
+    for (let i = 0; i < n * 2; i++) { const t = r() * 2 - 1, e = Math.pow(1 - t * t, 0.6) * (0.35 + 0.65 * dinh(t)), c = Math.pow(r(), 0.7), R = h * kT * (0.13 + 0.13 * r()) * (0.6 + 0.6 * e); S.push([X + w / 2 + t * (w / 2 - R * 1.3), Y + h * 0.84 - c * e * (h * 0.84 - R * 1.5), R]); }
+    for (let i = 0; i < n * 3; i++) { const p = S[(r() * n * 2) | 0], g = -Math.PI * r(), R = p[2] * (0.34 + 0.3 * r()); S.push([p[0] + Math.cos(g) * p[2] * 0.85, p[1] + Math.sin(g) * p[2] * 0.8, R]); }
+    const c = V.pho(K, X, Y, w, h, (a, b, p) => {
+      const u = a + V.fbm(a * 0.02 + sd, b * 0.024, 3) * h * 0.1 + V.fbm(a * 0.06 - sd, b * 0.07, 2) * h * 0.03, v = b + V.fbm(a * 0.02 - sd, b * 0.024 + 9, 3) * h * 0.1 + V.fbm(a * 0.06 + sd, b * 0.07 + 4, 2) * h * 0.03; let F = 0, gx = 0, gy = 0, sau = 0;
+      for (const [cx, cy, R] of S) { const dx = u - cx, dy = v - cy, d = (dx * dx + dy * dy) / (R * R); if (d > 3.4) continue; const m = Math.exp(-d * 1.7); F += m; gx += (dx / R) * m; gy += (dy / R) * m; sau += m * m; }
+      if (F < 0.12) { p[3] = 0; return; } const l0 = Math.hypot(gx, gy) + 0.0001, d2 = l0 / F, nx = gx / F, ny = gy / F, t = (b - Y) / h, l = V.kep(0.47 + (nx * lx + ny * ly) * 0.62 - (t - 0.36) * 0.46 + V.kep(1 - d2) * 0.06 - V.muot(0.5, 0.14, F) * -0.1); void sau;
+      dai(l, q); p[0] = q[0]; p[1] = q[1]; p[2] = q[2]; p[3] = V.muot(0.14, 0.46, F) * V.muot(1, 1 - (o.day == null ? 0.24 : o.day), t) * (o.a || 1);
+    }, o.bk || 1); c.o = [X, Y, w, h]; return c;
+  };
   // chép một phần lớp ra tấm riêng
   V.cat = (c, K, X, Y, w, h) => { const d = V.mk(w * K.s, h * K.s); d.getContext("2d").drawImage(c, -X * K.s, -Y * K.s); d.o = [X, Y, w, h]; return d; };
   /* ---------- Cây ---------- */
