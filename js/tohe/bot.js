@@ -7,6 +7,7 @@
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, b, k) => { const x = hex(a), y = hex(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, "0")).join(""); };
   const toi = (c, k = 0.24) => mix(c, "#24103F", k), sang = (c, k = 0.3) => mix(c, "#FFF6E6", k);
+  B.rgba = (c, a) => `rgba(${hex(c).join(",")},${a})`;
   const chieu = (c) => { const [r, g, b] = hex(c).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   /* Mảng chuyển màu dùng chung trong một hình; B.mo() mở sổ mới, B.dong() trả <defs> */
   let so = new Map(), tien = "t";

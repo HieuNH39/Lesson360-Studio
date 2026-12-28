@@ -15,7 +15,7 @@
   const VD = "M62 197H138C142 212 145 230 147 246C128 253 72 253 53 246C55 230 58 212 62 197Z"; // chân váy dài
   const vayDai = (c, tren, f) => G(P(VD, BONG, 'opacity=".2"'), "translate(0 2.600)") + P(VD, f || kn(c)) + `<g clip-path="${cat(VD)}">${tren}</g>` + L("M53.500 245.800C72 252.800 128 252.800 146.500 245.8", sang(c, 0.4), 1.2, 'opacity=".7"');
   const vongBac = (y = 0) => L(`M80 ${146 + y}C84 ${162 + y} 116 ${162 + y} 120 ${146 + y}`, toi(BAC, 0.4), 4) + L(`M80 ${145.4 + y}C84 ${161.4 + y} 116 ${161.4 + y} 120 ${145.4 + y}`, BAC, 2.6) + L(`M84 ${146 + y}C88 ${156 + y} 112 ${156 + y} 116 ${146 + y}`, BAC, 1.6);
-  const K2 = { ks: [36, 194, 128, 62], kt: [36, 192, 128, 64] };
+  const K2 = { ks: [36, 194, 128, 62], kt: [36, 186, 128, 72] };
 
   /* ---------- Trường lớp, thể thao ---------- */
   // 1. Đồng phục: sơ mi trắng cộc tay, túi ngực gài bút, khăn quàng đỏ
@@ -175,7 +175,7 @@
   T[14] = { rieng: 1, dai: 1, ve: (c) => baBa(c) };
   T[21] = { rieng: 1, dai: 1, ve: () => baBa("#272533", 1) };
   // 11. Hoàng gia: áo gấm mở vạt, đai ngọc, áo choàng viền lông
-  T[11] = { bo: 1, dai: 1, co: { sau: 1, ta: 1, co: 1, ks: [28, 128, 144, 128], kt: [36, 192, 128, 64] }, ve() {
+  T[11] = { bo: 1, dai: 1, co: { sau: 1, ta: 1, co: 1, ks: [26, 128, 148, 134], kt: [36, 186, 128, 72] }, ve() {
     const c = "#7A1F3D", kem = "#F6EEDB", f = lua(c, 44, 156), long = (d, w) => L(d, "#E9E1D0", w + 2) + L(d, "#FFFDF6", w) + (B.gon ? "" : L(d, "#3A3140", 2.2, 'stroke-dasharray=".1 11"'));
     return { sau: P("M66 138H134C150 170 160 214 164 246C130 256 70 256 36 246C40 214 50 170 66 138Z", kn("#4F1230")) + long("M38 245C72 254.500 128 254.500 162 245", 8), than: P(RONG, f) + `<g clip-path="${cat(RONG)}">${P("M84 130H116L112 216H88Z", kem) + [160, 172, 184, 208].map((y) => L(`M90 ${y}H110`, VANG, 1.6) + C(100, y, 2, kh(VANG))).join("") + [[68, 170], [132, 170], [66, 198], [134, 198]].map(([x, y]) => hoaTron(x, y, 8, "#E9B44C", c)).join("")}</g>` + D(L("M85 134L89 214", toi(VANG, 0.3), 4) + L("M85 134L89 214", VANG, 2.6)) + P(RONG, kp(0.16)) + P("M54 188Q100 194 146 188V199Q100 205 54 199Z", kn(VANG)) + [66, 80, 120, 134].map((x) => R(x - 4, 191, 8, 7, 1.6, kh("#2C6B52"))).join("") + R(92, 188, 16, 14, 3, kh(sang(VANG, 0.2))) + C(100, 195, 4, kh(DO)), ta: taAo(c, P("M88 196H112L118 252H82Z", kem) + L("M88 196L82 250M112 196L118 250", VANG, 2.6) + [[66, 220], [134, 220]].map(([x, y]) => hoaTron(x, y, 9, "#E9B44C", c)).join("") + tho(40, 160, 236, 8, "#4F1230", VANG, W, 14, 4), f), co: long("M66 146C74 160 86 166 100 166C114 166 126 160 134 146", 9) + C(100, 168, 5, kh(VANG)) + C(100, 168, 2.4, kh(DO)), tay: { d: 2, c, r: 12.6, gau: VANG, t2: () => tho(-16, 16, 8, 8, "#4F1230", VANG, W, 4) }, quan: { d: 2, c: kem }, giay: HAI("#4F1230", VANG, { hoa: "#F2C14E" }) };
   } };
