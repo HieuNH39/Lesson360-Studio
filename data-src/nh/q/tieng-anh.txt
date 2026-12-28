@@ -1,5 +1,5 @@
 # Tiếng Anh 6–12 – chủ đề theo Chương trình GDPT 2018; tên đơn vị bài học tham khảo bộ sách Global Success (Kết nối tri thức).
-# Bài đọc do AI (Claude) soạn mới để luyện kĩ năng.
+# Bài đọc soạn mới để luyện kĩ năng, chưa thẩm định.
 
 @shard tieng-anh 6
 @cd c1 | Unit 1. My new school | 1

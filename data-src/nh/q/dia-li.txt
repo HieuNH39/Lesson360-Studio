@@ -339,6 +339,267 @@ HDC:
 - Nêu đúng khái niệm: sự phát triển đáp ứng nhu cầu của thế hệ hiện tại mà không làm tổn hại đến khả năng đáp ứng nhu cầu của các thế hệ tương lai (0,5 điểm).
 - Nêu được ba việc làm cụ thể, phù hợp (tiết kiệm điện nước, phân loại rác, trồng cây, hạn chế đồ nhựa dùng một lần…) (0,5 điểm).
 
+Q mcq NB c3
+Từ ngoài vào trong, Trái Đất gồm ba lớp chính là
+*A. vỏ Trái Đất, man-ti, nhân.
+B. man-ti, vỏ Trái Đất, nhân.
+C. vỏ Trái Đất, nhân, man-ti.
+D. nhân, man-ti, vỏ Trái Đất.
+LG: Ngoài cùng là lớp vỏ mỏng, tiếp theo là man-ti dày khoảng 2 900 km, trong cùng là nhân.
+
+Q mcq NB c5
+Gió thổi thường xuyên từ áp cao cận chí tuyến về phía Xích đạo là
+*A. gió Mậu dịch.
+B. gió Tây ôn đới.
+C. gió Đông cực.
+D. gió đất.
+LG: Gió Mậu dịch (Tín phong) thổi quanh năm từ hai dải áp cao cận chí tuyến về áp thấp xích đạo, tính chất khô.
+
+Q mcq NB c6
+Phần lớn lượng nước trên Trái Đất tập trung ở
+*A. biển và đại dương.
+B. sông và hồ nước ngọt.
+C. băng và tuyết ở hai cực.
+D. nước ngầm dưới lòng đất.
+LG: Biển và đại dương chiếm khoảng 97,5% lượng nước trên Trái Đất; nước ngọt chỉ khoảng 2,5%.
+
+Q mcq TH c2
+Vì sao các mỏ khoáng sản thường được thể hiện trên bản đồ bằng phương pháp kí hiệu?
+*A. Mỏ phân bố theo những điểm cụ thể.
+B. Mỏ di chuyển liên tục theo thời gian.
+C. Mỏ phân bố đều trên toàn lãnh thổ.
+D. Mỏ có giá trị kinh tế giống hệt nhau.
+LG: Phương pháp kí hiệu dùng cho đối tượng phân bố theo điểm cụ thể như mỏ khoáng sản, nhà máy, thành phố. Đối tượng di chuyển dùng kí hiệu đường chuyển động.
+
+Q mcq TH c3
+Nguyên nhân sinh ra các mùa trong năm trên Trái Đất là
+*A. trục Trái Đất nghiêng và giữ nguyên hướng khi quay quanh Mặt Trời.
+B. Trái Đất tự quay quanh trục một vòng trong khoảng thời gian 24 giờ.
+C. khoảng cách từ Trái Đất tới Mặt Trời luôn thay đổi trong một năm.
+D. lượng nhiệt do Mặt Trời phát ra tăng, giảm theo từng tháng trong năm.
+LG: Trục nghiêng và giữ hướng cố định làm hai bán cầu lần lượt ngả về phía Mặt Trời, góc chiếu sáng và thời gian chiếu sáng thay đổi, sinh ra các mùa.
+
+Q mcq TH c4
+Vì sao động đất, núi lửa thường xảy ra ở ranh giới các mảng kiến tạo?
+*A. Các mảng dịch chuyển, xô vào nhau hoặc tách xa nhau.
+B. Lớp vỏ Trái Đất ở nơi đó dày và ổn định nhất.
+C. Nước biển thấm xuống làm nguội toàn bộ lớp man-ti.
+D. Sinh vật tập trung đông làm lớp đất đá bị nén chặt.
+LG: Ở ranh giới mảng, vỏ Trái Đất yếu, các mảng dịch chuyển tạo đứt gãy, mắc-ma trào lên nên hay có động đất, núi lửa.
+
+Q mcq TH c5
+Vì sao vùng Xích đạo có lượng mưa lớn nhất thế giới?
+*A. Khí áp thấp, nhiệt độ cao, nước bốc hơi mạnh.
+B. Khí áp cao, không khí khô, gió thổi ra ngoài.
+C. Nhiệt độ thấp nên hơi nước dễ đóng thành băng.
+D. Địa hình thấp nên giữ được toàn bộ hơi nước.
+LG: Vùng Xích đạo nóng, diện tích đại dương và rừng lớn, không khí ẩm bốc lên cao gặp lạnh ngưng tụ gây mưa nhiều.
+
+Q mcq TH c7
+Vì sao đất ở vùng nhiệt đới ẩm thường có tầng đất dày?
+*A. Nhiệt, ẩm cao làm đá bị phong hoá mạnh.
+B. Băng tuyết phủ quanh năm giữ đất ở lại.
+C. Mưa ít nên các chất trong đất được giữ lại.
+D. Thực vật nghèo nàn nên đất ít bị thay đổi.
+LG: Nhiệt độ và độ ẩm cao đẩy nhanh phong hoá hoá học, tạo lớp vỏ phong hoá và tầng đất dày.
+
+Q mcq VD c3
+Khi ở Hà Nội (múi giờ số 7) là 19 giờ ngày 5/3 thì ở Luân Đôn (múi giờ số 0) là
+*A. 12 giờ ngày 5/3.
+B. 14 giờ ngày 5/3.
+C. 2 giờ ngày 6/3.
+D. 7 giờ ngày 5/3.
+LG: Luân Đôn chậm hơn Hà Nội 7 giờ: 19 − 7 = 12 giờ, cùng ngày 5/3.
+
+Q mcq VD c5
+Chân núi (độ cao 0 m) có nhiệt độ 28 °C. Nếu cứ lên cao 100 m nhiệt độ giảm 0,6 °C thì ở độ cao 1 500 m nhiệt độ khoảng
+A. 13 °C.
+*B. 19 °C.
+C. 22 °C.
+D. 25 °C.
+LG: Nhiệt độ giảm 1 500 : 100 × 0,6 = 9 (°C); 28 − 9 = 19 (°C).
+
+Q mcq VD c6
+Một xã ven sông miền núi thường gặp lũ lên nhanh sau mưa lớn. Biện pháp lâu dài nào giúp giảm lũ?
+*A. Trồng và bảo vệ rừng ở vùng thượng nguồn.
+B. Khai thác thật nhiều cát ở giữa dòng sông.
+C. Lấn sông để mở rộng đất ở cho dân cư.
+D. Đổ bê tông kín toàn bộ bề mặt đất trống.
+LG: Rừng đầu nguồn giữ nước, làm chậm dòng chảy và điều hoà nước sông; ba cách còn lại làm lũ nặng thêm hoặc gây sạt lở.
+
+Q tf NB c3
+Về chuyển động của Trái Đất, xét tính đúng – sai của mỗi nhận định sau:
+a) Trái Đất tự quay quanh trục theo hướng từ tây sang đông. |Đ
+b) Thời gian tự quay một vòng khoảng 24 giờ. |Đ
+c) Trái Đất chuyển động một vòng quanh Mặt Trời hết khoảng 365 ngày 6 giờ. |Đ
+d) Trục Trái Đất vuông góc với mặt phẳng quỹ đạo. |S
+LG: Trục Trái Đất nghiêng, tạo với mặt phẳng quỹ đạo một góc khoảng 66°33′ nên d sai.
+
+Q short NB c4
+Quá trình phá huỷ, làm biến đổi đá và khoáng vật dưới tác động của nhiệt độ, nước, sinh vật được gọi là quá trình gì?
+DA: phong hoá
+LG: Phong hoá gồm phong hoá lí học, hoá học và sinh học; là một quá trình ngoại lực.
+
+Q short NB c7
+Khả năng của đất cung cấp nước, nhiệt, khí và chất dinh dưỡng cho thực vật được gọi là gì?
+DA: độ phì
+LG: Độ phì là đặc trưng cơ bản của đất, phân biệt đất với đá và các vật thể tự nhiên khác.
+
+Q short TH c3
+Trái Đất tự quay từ tây sang đông. Vì thế, trong cùng một nước, địa điểm ở phía nào thường thấy Mặt Trời mọc sớm hơn?
+DA: phía đông
+LG: Khi Trái Đất quay từ tây sang đông, các địa điểm ở phía đông đi vào vùng được chiếu sáng trước.
+
+Q short VD c2
+Trên bản đồ tỉ lệ 1 : 1 000 000, hai thành phố cách nhau 8 cm. Khoảng cách thực tế theo đường thẳng là bao nhiêu ki-lô-mét? (chỉ ghi số)
+DA: 80
+LG: 1 cm trên bản đồ ứng với 1 000 000 cm = 10 km; 8 × 10 = 80 (km).
+
+Q essay TH c5 d=1 tl2=giai-thich
+Giải thích vì sao ở cùng vĩ độ, nơi nằm sâu trong lục địa có biên độ nhiệt năm lớn hơn nơi ven biển.
+HDC:
+- Đất hấp thụ nhiệt nhanh và toả nhiệt nhanh hơn nước nên lục địa nóng nhanh, lạnh nhanh (0,5 điểm).
+- Ven biển có hơi ẩm và gió biển điều hoà nên mùa hạ mát hơn, mùa đông ấm hơn (0,25 điểm).
+- Kết luận: càng vào sâu lục địa, biên độ nhiệt năm càng lớn (0,25 điểm).
+
+Q essay VD c2 d=1 tl2=van-dung
+Em dùng bản đồ số trên điện thoại để tìm đường từ nhà tới một bảo tàng. Nêu các bước thực hiện và hai lưu ý khi sử dụng.
+HDC:
+- Nêu đúng các bước: bật định vị, nhập điểm đi – điểm đến, chọn phương tiện, chọn đường phù hợp (0,5 điểm).
+- Nêu hai lưu ý hợp lí: dừng xe khi xem điện thoại, kiểm tra biển báo thực tế, chỉ chia sẻ vị trí với người tin cậy (0,5 điểm).
+
+Q essay VD c6 d=1 tl2=van-dung
+Đề xuất hai biện pháp bảo vệ nguồn nước ngọt ở địa phương em và giải thích tác dụng của từng biện pháp.
+HDC:
+- Biện pháp 1 phù hợp thực tế, giải thích đúng tác dụng (0,5 điểm).
+- Biện pháp 2 phù hợp thực tế, giải thích đúng tác dụng (0,5 điểm).
+
+Q mcq NB c9
+Tỉ suất tăng dân số tự nhiên được xác định bằng hiệu số giữa
+*A. tỉ suất sinh thô và tỉ suất tử thô.
+B. tỉ suất nhập cư và tỉ suất xuất cư.
+C. số dân thành thị và số dân nông thôn.
+D. số nam và số nữ trong tổng số dân.
+LG: Tăng tự nhiên = sinh thô − tử thô; nhập cư − xuất cư là tăng dân số cơ học.
+
+Q mcq NB c11
+Cây lương thực được trồng nhiều nhất ở vùng nhiệt đới gió mùa châu Á là
+*A. lúa gạo.
+B. lúa mì.
+C. khoai tây.
+D. lúa mạch.
+LG: Lúa gạo ưa khí hậu nóng ẩm, chân ruộng ngập nước, đất phù sa nên tập trung ở châu Á gió mùa.
+
+Q mcq NB c12
+Khoáng sản được ví là “vàng đen” của nhiều quốc gia là
+*A. dầu mỏ.
+B. bô-xít.
+C. đá vôi.
+D. muối mỏ.
+LG: Dầu mỏ có giá trị kinh tế cao, là nhiên liệu và nguyên liệu quan trọng nên được ví là “vàng đen”.
+
+Q mcq NB c13
+Loại hình vận tải đảm nhận phần lớn hàng hoá trong thương mại quốc tế là
+*A. đường biển.
+B. đường sắt.
+C. đường hàng không.
+D. đường ống.
+LG: Đường biển chở được khối lượng lớn, đi xa, giá rẻ nên chiếm phần lớn khối lượng hàng hoá quốc tế.
+
+Q mcq TH c10
+Nguồn lực giữ vai trò quyết định đối với sự phát triển kinh tế – xã hội của một quốc gia là
+*A. nguồn lực trong nước.
+B. vốn vay nước ngoài.
+C. thị trường nước ngoài.
+D. viện trợ của quốc tế.
+LG: Nội lực (con người, tài nguyên, vốn, chính sách trong nước) quyết định; ngoại lực là quan trọng, có thể tạo bước ngoặt.
+
+Q mcq TH c14
+Điểm cốt lõi của tăng trưởng xanh là
+*A. tăng trưởng kinh tế đi cùng giảm phát thải.
+B. ngừng hẳn các hoạt động sản xuất công nghiệp.
+C. chỉ trồng cây xanh ở các thành phố lớn.
+D. khai thác nhanh tài nguyên để có vốn đầu tư.
+LG: Tăng trưởng xanh hướng tới sử dụng hiệu quả tài nguyên, giảm phát thải khí nhà kính mà kinh tế vẫn phát triển.
+
+Q mcq VD c9
+Một tỉnh có 1 250 000 người, diện tích 2 500 km² (số liệu giả định). Mật độ dân số của tỉnh là
+A. 200 người/km².
+B. 313 người/km².
+*C. 500 người/km².
+D. 750 người/km².
+LG: Mật độ dân số = số dân : diện tích = 1 250 000 : 2 500 = 500 (người/km²).
+
+Q mcq VD c12
+Một vùng ven biển có nhiều nắng và gió quanh năm. Để giảm phát thải khí nhà kính, vùng này nên ưu tiên
+*A. điện gió và điện mặt trời.
+B. nhiệt điện dùng than đá.
+C. nhiệt điện dùng dầu mỏ.
+D. nhiệt điện dùng khí đốt.
+LG: Nắng và gió là nguồn năng lượng tái tạo, có sẵn tại chỗ, hầu như ít phát thải khi vận hành.
+
+Q mcq VD c14
+Việc làm nào của học sinh góp phần thực hiện phát triển bền vững ở trường học?
+*A. Dùng bình nước cá nhân, phân loại rác tại lớp.
+B. Mua nước đóng chai nhựa mới cho mỗi giờ học.
+C. Để đèn, quạt chạy cả ngày cho lớp học sáng sủa.
+D. Đốt lá cây, giấy vụn ở góc sân cho sạch trường.
+LG: Giảm rác thải nhựa, phân loại rác, tiết kiệm điện là việc vừa sức, góp phần bảo vệ môi trường.
+
+Q tf NB c11
+Về vai trò, đặc điểm của ngành nông nghiệp, xét tính đúng – sai của mỗi nhận định sau:
+a) Cung cấp lương thực, thực phẩm cho con người. |Đ
+b) Đất trồng là tư liệu sản xuất chủ yếu. |Đ
+c) Đối tượng sản xuất là cây trồng và vật nuôi. |Đ
+d) Sản xuất tách rời hoàn toàn khỏi điều kiện tự nhiên. |S
+LG: Nông nghiệp phụ thuộc nhiều vào đất, nước, khí hậu nên có tính mùa vụ; vì vậy d sai.
+
+Q tf TH c13
+Về ngành dịch vụ, xét tính đúng – sai của mỗi nhận định sau:
+a) Kinh tế càng phát triển, các hoạt động dịch vụ càng đa dạng. |Đ
+b) Phân bố dân cư ảnh hưởng tới mạng lưới dịch vụ. |Đ
+c) Internet thúc đẩy thương mại điện tử phát triển. |Đ
+d) Sản phẩm của ngành dịch vụ chủ yếu là vật chất hữu hình. |S
+LG: Sản phẩm dịch vụ chủ yếu là phi vật chất, quá trình sản xuất và tiêu dùng thường diễn ra đồng thời nên d sai.
+
+Q short NB c8
+Quy luật về sự thay đổi có tính quy luật của các thành phần địa lí theo vĩ độ, từ Xích đạo về hai cực, được gọi là quy luật gì?
+DA: địa đới
+LG: Nguyên nhân là góc chiếu của tia sáng mặt trời nhỏ dần từ Xích đạo về hai cực.
+
+Q short NB c10
+Chỉ số phát triển con người, tổng hợp từ sức khoẻ, giáo dục và thu nhập, được viết tắt là gì?
+DA: HDI
+LG: HDI (Human Development Index) nhận giá trị từ 0 đến 1; càng gần 1, trình độ phát triển con người càng cao.
+
+Q short TH c9
+Một nước có tỉ suất sinh thô 16‰, tỉ suất tử thô 6‰. Tỉ suất tăng dân số tự nhiên của nước đó là bao nhiêu phần trăm? (chỉ ghi số)
+DA: 1
+LG: 16‰ − 6‰ = 10‰ = 1%.
+
+Q essay TH c9 d=1 tl2=giai-thich
+Giải thích vì sao dân cư trên thế giới phân bố chênh lệch giữa các vùng.
+HDC:
+- Nhân tố tự nhiên: khí hậu, nguồn nước, địa hình, đất (0,5 điểm).
+- Nhân tố kinh tế – xã hội: trình độ phát triển, tính chất nền kinh tế, lịch sử khai thác, chuyển cư (0,5 điểm).
+
+Q essay VD c11 d=1 tl2=van-dung
+Chọn một nông sản của địa phương em. Đề xuất hai giải pháp nâng cao giá trị của nông sản đó theo hướng nông nghiệp hiện đại, bền vững.
+HDC:
+- Giới thiệu đúng nông sản và vùng trồng, nuôi (0,25 điểm).
+- Hai giải pháp cụ thể, khả thi: giống mới, sản xuất an toàn, chế biến sâu, truy xuất nguồn gốc, bán hàng trực tuyến… (0,5 điểm).
+- Lập luận rõ, có liên hệ thực tế (0,25 điểm).
+
+Q short NB c5
+Lớp không khí nằm sát mặt đất, nơi diễn ra hầu hết các hiện tượng thời tiết, được gọi là tầng gì?
+DA: tầng đối lưu
+LG: Tầng đối lưu tập trung khoảng 80% khối lượng không khí và phần lớn hơi nước nên là nơi sinh ra mây, mưa, gió, bão.
+
+Q short NB c13
+Hình thức mua bán hàng hoá, dịch vụ thông qua Internet được gọi là gì?
+DA: thương mại điện tử
+LG: Thương mại điện tử giúp người mua và người bán giao dịch trực tuyến, đang phát triển nhanh ở nhiều nước.
+
 @shard dia-li 11
 @sgk dl-11 cddl-11
 
@@ -408,6 +669,250 @@ Trình bày một số cơ hội và thách thức đối với Việt Nam khi t
 HDC:
 - Cơ hội: mở rộng thị trường, thu hút đầu tư, chuyển giao công nghệ, giao lưu văn hoá, học tập kinh nghiệm, nâng cao vị thế (0,5 điểm).
 - Thách thức: cạnh tranh gay gắt, chênh lệch trình độ phát triển, nguy cơ hoà tan bản sắc văn hoá, các vấn đề an ninh phi truyền thống (0,5 điểm).
+
+Q mcq NB c3
+Đồng tiền chung được nhiều nước thành viên Liên minh châu Âu (EU) sử dụng là
+*A. ơ-rô.
+B. bảng.
+C. phrăng.
+D. đô la.
+LG: Đồng ơ-rô lưu hành trong khu vực đồng tiền chung châu Âu từ đầu thế kỉ XXI, giúp thuận lợi cho thương mại và du lịch.
+
+Q mcq NB c5
+Khoáng sản có trữ lượng lớn, có vai trò quan trọng hàng đầu ở khu vực Tây Nam Á là
+*A. dầu mỏ.
+B. than đá.
+C. quặng sắt.
+D. kim cương.
+LG: Tây Nam Á chiếm khoảng một nửa trữ lượng dầu mỏ của thế giới, tập trung quanh vịnh Péc-xích.
+
+Q mcq NB c2
+Con sông có lưu lượng nước lớn nhất thế giới, chảy qua khu vực Mỹ La tinh là
+*A. A-ma-dôn.
+B. Pa-ra-na.
+C. Ô-ri-nô-cô.
+D. Mi-xi-xi-pi.
+LG: Sông A-ma-dôn chảy qua đồng bằng cùng tên ở Nam Mỹ, có lưu lượng nước lớn nhất thế giới.
+
+Q mcq TH c4
+Vì sao phần lớn các nước Đông Nam Á có điều kiện phát triển tổng hợp kinh tế biển?
+*A. Hầu hết các nước giáp biển, biển giàu tài nguyên.
+B. Các nước đều nằm sâu trong lục địa châu Á.
+C. Khu vực có khí hậu khô hạn, ít mưa, ít bão.
+D. Dân cư chủ yếu sống ở các vùng núi cao.
+LG: Trừ Lào, các nước Đông Nam Á đều giáp biển, thuận lợi cho khai thác thuỷ sản, dầu khí, giao thông và du lịch biển.
+
+Q mcq TH c1
+Hiện tượng nào sau đây là biểu hiện của toàn cầu hoá kinh tế?
+*A. Thương mại và đầu tư quốc tế tăng nhanh.
+B. Các nước đồng loạt đóng cửa biên giới.
+C. Sản xuất chỉ phục vụ nhu cầu trong làng xã.
+D. Mỗi nước chỉ dùng hàng hoá tự sản xuất.
+LG: Toàn cầu hoá kinh tế thể hiện ở thương mại, đầu tư, tài chính quốc tế mở rộng và vai trò ngày càng lớn của các công ty xuyên quốc gia.
+
+Q mcq VD c3
+Một công ty thuỷ sản Việt Nam muốn bán tôm sang thị trường EU cần chuẩn bị điều gì trước tiên?
+*A. Bảo đảm an toàn thực phẩm, rõ nguồn gốc.
+B. Giảm giá thật thấp để bù cho việc thiếu giấy tờ.
+C. Chỉ cần in bao bì đẹp bằng nhiều thứ tiếng châu Âu.
+D. Bán qua trung gian để khỏi phải công khai nơi nuôi.
+LG: EU là thị trường lớn nhưng có tiêu chuẩn cao về an toàn thực phẩm, nguồn gốc, môi trường nên phải đáp ứng trước khi xuất khẩu.
+
+Q mcq VD c4
+Bạn em chuẩn bị bài nói về lợi ích của Việt Nam khi là thành viên ASEAN. Minh chứng nào phù hợp nhất?
+*A. Nhiều hàng hoá được ưu đãi thuế khi bán trong khối.
+B. Các nước trong khối dùng chung một loại tiền tệ.
+C. Người dân trong khối bầu chung một nghị viện.
+D. Quân đội các nước trong khối do một nước chỉ huy.
+LG: Khu vực Thương mại tự do ASEAN xoá bỏ phần lớn thuế nhập khẩu trong khối. ASEAN chưa có tiền tệ chung, nghị viện chung hay quân đội chung.
+
+Q mcq VD c6
+Để thể hiện cơ cấu GDP theo ngành của Hoa Kỳ trong một năm, biểu đồ thích hợp nhất là
+*A. biểu đồ tròn.
+B. biểu đồ đường.
+C. biểu đồ cột nhóm.
+D. biểu đồ kết hợp.
+LG: Cơ cấu (tỉ lệ %) của một tổng thể trong một năm thường được thể hiện bằng biểu đồ tròn.
+
+Q tf NB c4
+Về tự nhiên khu vực Đông Nam Á, xét tính đúng – sai của mỗi nhận định sau:
+a) Khu vực gồm hai bộ phận: Đông Nam Á lục địa và Đông Nam Á hải đảo. |Đ
+b) Phần lớn lãnh thổ có khí hậu nóng ẩm. |Đ
+c) Khu vực có nhiều đồng bằng phù sa màu mỡ. |Đ
+d) Lào là nước có đường bờ biển dài nhất khu vực. |S
+LG: Lào là nước duy nhất ở Đông Nam Á nằm hoàn toàn trong lục địa; In-đô-nê-xi-a có đường bờ biển dài nhất nên d sai.
+
+Q short NB c3
+Thành phố nào của Bỉ là nơi đặt trụ sở của nhiều cơ quan quan trọng của Liên minh châu Âu?
+DA: Brúc-xen
+LG: Uỷ ban châu Âu và Hội đồng Liên minh châu Âu đặt trụ sở tại Brúc-xen.
+
+Q short TH c1
+Nhóm nước nào có tỉ trọng dịch vụ trong GDP cao hơn: các nước phát triển hay các nước đang phát triển?
+DA: các nước phát triển
+LG: Ở các nước phát triển, dịch vụ thường chiếm trên 70% GDP; nông nghiệp chiếm tỉ trọng rất nhỏ.
+
+Q short VD c5
+Một nước Tây Nam Á khai thác 500 triệu tấn dầu, trong nước tiêu thụ 30% (số liệu giả định). Nước đó có thể xuất khẩu bao nhiêu triệu tấn dầu? (chỉ ghi số)
+DA: 350
+LG: Lượng còn lại để xuất khẩu chiếm 70%: 500 × 70% = 350 (triệu tấn).
+
+Q essay TH c3 d=1 tl2=giai-thich
+Giải thích vì sao Liên minh châu Âu là một trong những trung tâm kinh tế lớn của thế giới.
+HDC:
+- Thị trường chung: tự do lưu thông hàng hoá, dịch vụ, vốn, lao động (0,5 điểm).
+- Đồng tiền chung, các chính sách kinh tế chung thúc đẩy liên kết (0,25 điểm).
+- Quy mô GDP, thương mại đứng hàng đầu thế giới (0,25 điểm).
+
+Q essay VD c2 d=1 tl2=van-dung
+Rừng A-ma-dôn được ví là “lá phổi xanh” của Trái Đất. Nêu hai hậu quả nếu rừng tiếp tục bị phá và một việc học sinh có thể làm để góp phần bảo vệ rừng.
+HDC:
+- Hai hậu quả đúng: mất đa dạng sinh học, gia tăng khí nhà kính, xói mòn đất, ảnh hưởng cư dân bản địa… (0,5 điểm).
+- Việc làm cụ thể, vừa sức: tiết kiệm giấy, trồng cây, tuyên truyền, chọn sản phẩm thân thiện môi trường (0,5 điểm).
+
+Q mcq NB c7
+Quốc gia có diện tích lớn nhất thế giới là
+*A. Liên bang Nga.
+B. Trung Quốc.
+C. Ca-na-đa.
+D. Hoa Kỳ.
+LG: Liên bang Nga có diện tích khoảng 17 triệu km², trải dài trên cả châu Âu và châu Á.
+
+Q mcq NB c8
+Đảo có diện tích lớn nhất của Nhật Bản là
+*A. Hôn-su.
+B. Kiu-xiu.
+C. Xi-cô-cư.
+D. Hô-cai-đô.
+LG: Bốn đảo lớn của Nhật Bản theo thứ tự diện tích: Hôn-su, Hô-cai-đô, Kiu-xiu, Xi-cô-cư.
+
+Q mcq NB c9
+Địa hình chủ yếu ở miền Đông Trung Quốc là
+*A. đồng bằng và đồi núi thấp.
+B. núi cao và sơn nguyên lớn.
+C. hoang mạc và bồn địa rộng.
+D. cao nguyên băng tuyết phủ.
+LG: Miền Đông có các đồng bằng châu thổ rộng, màu mỡ; miền Tây là núi cao, sơn nguyên, bồn địa, hoang mạc.
+
+Q mcq TH c8
+Vì sao Nhật Bản thường xuyên xảy ra động đất?
+*A. Nằm ở nơi tiếp xúc của nhiều mảng kiến tạo.
+B. Có nhiều con sông ngắn, dốc và chảy xiết.
+C. Nằm trong vùng khí hậu ôn đới gió mùa.
+D. Có mật độ dân cư ở các đô thị quá cao.
+LG: Nhật Bản nằm trên “vành đai lửa Thái Bình Dương”, nơi các mảng kiến tạo hút chìm, va chạm nên nhiều động đất, núi lửa.
+
+Q mcq TH c7
+Dân cư Liên bang Nga tập trung chủ yếu ở phần lãnh thổ phía tây vì nơi đây
+*A. có đồng bằng rộng, khí hậu ôn hoà hơn.
+B. có toàn bộ các mỏ khoáng sản của đất nước.
+C. có rừng lá kim lớn, ít có người khai phá.
+D. có khí hậu cận cực, băng tuyết quanh năm.
+LG: Phía tây có Đồng bằng Đông Âu đất tốt, khí hậu ôn hoà hơn, kinh tế phát triển sớm nên dân cư đông.
+
+Q mcq TH c10
+Dân cư Ô-xtrây-li-a tập trung chủ yếu ở vùng ven biển phía đông và đông nam vì
+*A. khí hậu ẩm hơn, thuận lợi cho sinh sống.
+B. nơi đây là vùng hoang mạc lớn nhất nước.
+C. nơi đây có nhiều núi lửa đang hoạt động.
+D. chính phủ cấm người dân sống ở vùng khác.
+LG: Phần lớn nội địa khô hạn, còn ven biển phía đông và đông nam mưa nhiều hơn, đất tốt, nhiều cảng và đô thị lớn.
+
+Q mcq TH c11
+Cộng hoà Nam Phi phát triển mạnh công nghiệp khai khoáng nhờ
+*A. giàu vàng, kim cương, bạch kim.
+B. có trữ lượng dầu mỏ lớn nhất châu Á.
+C. có nhiều đảo san hô, nhiều bãi biển đẹp.
+D. nhập được khoáng sản từ châu Đại Dương.
+LG: Cộng hoà Nam Phi có trữ lượng lớn về bạch kim, vàng, kim cương, crôm, man-gan nên khai khoáng là ngành quan trọng.
+
+Q mcq VD c8
+Từ tình trạng già hoá dân số của Nhật Bản, Việt Nam cần sớm chuẩn bị điều gì?
+*A. Hệ thống chăm sóc sức khoẻ cho người cao tuổi.
+B. Quy định hạn chế người trẻ kết hôn và sinh con.
+C. Giảm số trường học, bệnh viện ở các thành phố.
+D. Chuyển toàn bộ người cao tuổi về vùng nông thôn.
+LG: Dân số già làm thiếu lao động, tăng chi phí y tế, an sinh. Chuẩn bị sớm giúp giảm áp lực cho kinh tế và gia đình.
+
+Q mcq VD c9
+Để thể hiện tốc độ tăng trưởng GDP của Trung Quốc qua mười năm liên tiếp, biểu đồ thích hợp nhất là
+A. biểu đồ tròn.
+*B. biểu đồ đường.
+C. biểu đồ miền.
+D. biểu đồ cột chồng.
+LG: Biểu đồ đường thể hiện rõ sự thay đổi, xu hướng của một đại lượng qua nhiều mốc thời gian liên tiếp.
+
+Q mcq VD c10
+Kinh nghiệm tưới nhỏ giọt, tái sử dụng nước của Ô-xtrây-li-a phù hợp để áp dụng nhất ở vùng nào của nước ta?
+*A. Ven biển Nam Trung Bộ, nơi khô hạn kéo dài.
+B. Vùng núi Đông Bắc, nơi có mùa đông lạnh.
+C. Đồng bằng sông Hồng, nơi thường ngập úng.
+D. Vùng núi Tây Bắc, nơi thường có sương muối.
+LG: Ven biển cực Nam Trung Bộ là nơi mưa ít, khô hạn nhất nước ta nên rất cần kĩ thuật tưới tiết kiệm và tái sử dụng nước.
+
+Q tf NB c9
+Về Trung Quốc, xét tính đúng – sai của mỗi nhận định sau:
+a) Trung Quốc nằm ở khu vực Đông Á. |Đ
+b) Trung Quốc thuộc nhóm nước đông dân nhất thế giới. |Đ
+c) Miền Tây có nhiều núi cao, sơn nguyên và bồn địa. |Đ
+d) Dân cư tập trung chủ yếu ở miền Tây. |S
+LG: Miền Đông có đồng bằng rộng, kinh tế phát triển nên dân cư tập trung đông; miền Tây dân cư thưa thớt nên d sai.
+
+Q short NB c8
+Ngọn núi cao nhất Nhật Bản, được coi là biểu tượng của đất nước này, có tên là gì?
+DA: Phú Sĩ
+LG: Núi Phú Sĩ cao 3 776 m, là núi lửa nằm trên đảo Hôn-su.
+
+Q short NB c11
+Mũi đất nổi tiếng của Cộng hoà Nam Phi, nằm trên tuyến hàng hải vòng qua phía nam châu Phi, có tên là gì?
+DA: mũi Hảo Vọng
+LG: Mũi Hảo Vọng nằm gần thành phố Kếp-tao, là mốc quan trọng trên tuyến hàng hải nối Đại Tây Dương với Ấn Độ Dương.
+
+Q short TH c7
+Phần lớn lãnh thổ Liên bang Nga có khí hậu ôn đới. Càng đi về phía đông, mùa đông càng lạnh, biên độ nhiệt càng lớn. Điều đó cho thấy tính chất gì của khí hậu tăng lên?
+DA: tính lục địa
+LG: Càng xa Đại Tây Dương, ảnh hưởng của biển càng giảm nên tính lục địa của khí hậu càng rõ.
+
+Q short VD c9
+Một nước có 1 400 triệu người, diện tích 9,6 triệu km² (số liệu làm tròn). Mật độ dân số trung bình là bao nhiêu người/km²? (làm tròn đến hàng đơn vị)
+DA: 146
+LG: 1 400 : 9,6 ≈ 145,8, làm tròn thành 146 (người/km²).
+
+Q essay TH c8 d=1 tl2=giai-thich
+Giải thích vì sao Nhật Bản nghèo khoáng sản nhưng vẫn là cường quốc công nghiệp.
+HDC:
+- Người lao động cần cù, kỉ luật, trình độ cao; coi trọng giáo dục (0,25 điểm).
+- Đầu tư mạnh cho khoa học – công nghệ, tập trung ngành có hàm lượng kĩ thuật cao (0,25 điểm).
+- Nhập nguyên liệu, xuất sản phẩm nhờ nhiều hải cảng, thị trường rộng (0,25 điểm).
+- Chính sách phát triển phù hợp qua từng giai đoạn (0,25 điểm).
+
+Q essay VD c9 d=1 tl2=van-dung
+Trung Quốc thu hút đầu tư thành công ở các đặc khu kinh tế ven biển. Nêu một cơ hội và một vấn đề cần lưu ý khi Việt Nam phát triển các khu kinh tế ven biển.
+HDC:
+- Cơ hội có giải thích: thu hút vốn, công nghệ, tạo việc làm, mở rộng xuất khẩu (0,5 điểm).
+- Vấn đề cần lưu ý có giải thích: ô nhiễm môi trường biển, chênh lệch vùng, bảo đảm chủ quyền, an ninh (0,5 điểm).
+
+Q essay VD c8 d=1 tl2=van-dung
+Từ cách người Nhật ứng phó với động đất, hãy đề xuất ba việc trường em nên làm để phòng tránh một loại thiên tai thường gặp ở địa phương.
+HDC:
+- Xác định đúng một loại thiên tai ở địa phương (0,25 điểm).
+- Nêu ba việc cụ thể: diễn tập, đường thoát hiểm, túi khẩn cấp, bản tin cảnh báo… (0,75 điểm, mỗi việc 0,25 điểm).
+
+Q tf TH c1
+Về toàn cầu hoá và khu vực hoá kinh tế, xét tính đúng – sai của mỗi nhận định sau:
+a) Toàn cầu hoá thúc đẩy trao đổi hàng hoá, vốn và công nghệ giữa các nước. |Đ
+b) Toàn cầu hoá có thể làm gia tăng khoảng cách giàu – nghèo. |Đ
+c) Liên kết khu vực giúp các nước tăng sức cạnh tranh. |Đ
+d) Tham gia toàn cầu hoá giúp các nước tránh được mọi rủi ro kinh tế. |S
+LG: Toàn cầu hoá mang lại cả cơ hội và thách thức; khủng hoảng ở một nước có thể lan sang nhiều nước nên d sai.
+
+Q tf TH c7
+Về Liên bang Nga, xét tính đúng – sai của mỗi nhận định sau:
+a) Lãnh thổ rộng lớn giúp Nga có tài nguyên thiên nhiên phong phú. |Đ
+b) Phần lãnh thổ phía bắc có khí hậu lạnh giá, dân cư thưa thớt. |Đ
+c) Đồng bằng Đông Âu là vùng nông nghiệp quan trọng. |Đ
+d) Phần lớn dân cư sống ở vùng Xi-bia và Viễn Đông. |S
+LG: Dân cư Nga tập trung chủ yếu ở phần lãnh thổ thuộc châu Âu, nơi có điều kiện tự nhiên và kinh tế thuận lợi hơn, nên d sai.
 
 @shard dia-li 12
 @sgk dl-12 cddl-12
@@ -484,3 +989,246 @@ HDC:
 - Tài nguyên du lịch văn hoá phong phú: di tích, lễ hội, làng nghề, ẩm thực, di sản được UNESCO công nhận (0,25 điểm).
 - Điều kiện kinh tế – xã hội: chính sách phát triển du lịch, cơ sở hạ tầng được cải thiện, nhu cầu du lịch tăng (0,25 điểm).
 - Liên hệ thực tế, nêu ví dụ cụ thể (0,25 điểm).
+
+Q mcq NB c1
+Phần đất liền nước ta nằm hoàn toàn trong vùng
+*A. nhiệt đới ở bán cầu Bắc.
+B. nhiệt đới ở bán cầu Nam.
+C. ôn đới ở bán cầu Bắc.
+D. cận cực ở bán cầu Bắc.
+LG: Nước ta nằm hoàn toàn trong vùng nội chí tuyến bán cầu Bắc nên có nền nhiệt cao, chan hoà ánh nắng.
+
+Q mcq NB c1
+Gió mùa mùa đông thổi vào nước ta theo hướng chủ yếu là
+*A. đông bắc.
+B. tây nam.
+C. đông nam.
+D. tây bắc.
+LG: Gió mùa Đông Bắc xuất phát từ áp cao Xi-bia, hoạt động chủ yếu từ tháng 11 đến tháng 4 năm sau, gây mùa đông lạnh ở miền Bắc.
+
+Q mcq NB c2
+Dân số nước ta đạt mốc 100 triệu người vào năm nào?
+A. 2009.
+B. 2015.
+C. 2019.
+*D. 2023.
+LG: Tháng 4/2023, dân số Việt Nam đạt 100 triệu người, là nước đông dân thứ ba Đông Nam Á.
+
+Q mcq TH c1
+Vì sao sông ngòi nước ta nhiều nước và giàu phù sa?
+*A. Mưa nhiều, đồi núi bị xâm thực mạnh.
+B. Địa hình bằng phẳng, sông chảy rất chậm.
+C. Băng tuyết tan vào mùa xuân ở miền núi.
+D. Các dòng sông đều bắt nguồn từ biển.
+LG: Lượng mưa lớn cấp nhiều nước, địa hình dốc bị xâm thực mạnh nên sông mang nhiều phù sa.
+
+Q mcq TH c3
+Cơ cấu kinh tế nước ta chuyển dịch theo hướng công nghiệp hoá, hiện đại hoá thể hiện ở việc
+*A. giảm tỉ trọng nông nghiệp, tăng công nghiệp và dịch vụ.
+B. tăng tỉ trọng nông nghiệp, giảm công nghiệp và dịch vụ.
+C. giữ nguyên tỉ trọng của các ngành trong nhiều thập kỉ.
+D. giảm tỉ trọng dịch vụ, tăng nông nghiệp và khai khoáng.
+LG: Tỉ trọng nông, lâm nghiệp và thuỷ sản giảm; công nghiệp – xây dựng, dịch vụ tăng là hướng chuyển dịch tích cực.
+
+Q mcq VD c1
+Một gia đình ở vùng núi phía Bắc trồng ngô trên đất dốc, đất bị rửa trôi mạnh vào mùa mưa. Cách làm nào phù hợp nhất?
+*A. Làm ruộng bậc thang, trồng cây theo băng.
+B. Dọn sạch cỏ, cây trên cả sườn đồi.
+C. Đốt nương trước mỗi vụ để lấy tro bón đất.
+D. Cày sâu theo chiều dọc của sườn dốc.
+LG: Ruộng bậc thang và băng cây xanh làm chậm dòng chảy, giữ đất, giữ nước. Ba cách còn lại làm đất bị rửa trôi nhiều hơn.
+
+Q mcq VD c2
+Một thành phố thu hút đông người nhập cư, trường học và nhà ở quá tải. Giải pháp nào vừa hợp lí vừa lâu dài?
+*A. Quy hoạch đô thị gắn với hạ tầng, việc làm.
+B. Cấm mọi người dân từ nơi khác chuyển đến.
+C. Giảm số lớp học để tiết kiệm ngân sách.
+D. Xây nhà ở thay cho công viên và cây xanh.
+LG: Quy hoạch đồng bộ hạ tầng, việc làm, phát triển đô thị vệ tinh giúp giảm quá tải mà vẫn bảo đảm quyền cư trú của người dân.
+
+Q mcq VD c3
+Để so sánh quy mô và cơ cấu GDP của nước ta năm 2010 và năm 2023, nên vẽ
+*A. hai hình tròn có bán kính khác nhau.
+B. hai đường biểu diễn trên một trục.
+C. cột đơn kết hợp với một đường.
+D. biểu đồ miền có nhiều mốc năm.
+LG: Hình tròn thể hiện cơ cấu, bán kính khác nhau thể hiện quy mô khác nhau; chỉ có hai năm nên dùng hai hình tròn.
+
+Q tf NB c2
+Về dân cư nước ta, xét tính đúng – sai của mỗi nhận định sau:
+a) Nước ta có dân số đông. |Đ
+b) Nước ta có 54 dân tộc cùng sinh sống. |Đ
+c) Dân cư phân bố chênh lệch giữa đồng bằng và miền núi. |Đ
+d) Phần lớn dân cư nước ta sống ở thành thị. |S
+LG: Tỉ lệ dân thành thị của nước ta mới gần 40% nên phần lớn dân cư vẫn sống ở nông thôn; d sai.
+
+Q tf TH c1
+Về sự phân hoá thiên nhiên theo chiều Bắc – Nam ở nước ta, xét tính đúng – sai của mỗi nhận định sau:
+a) Phần lãnh thổ phía Bắc có một mùa đông lạnh. |Đ
+b) Phần lãnh thổ phía Nam nóng quanh năm, có mùa mưa và mùa khô rõ rệt. |Đ
+c) Dãy Bạch Mã là ranh giới khí hậu quan trọng. |Đ
+d) Biên độ nhiệt năm tăng dần từ Bắc vào Nam. |S
+LG: Càng vào Nam, ảnh hưởng của gió mùa Đông Bắc càng giảm, nhiệt độ ổn định hơn nên biên độ nhiệt năm giảm dần; d sai.
+
+Q short NB c1
+Đỉnh núi cao nhất nước ta có tên là gì?
+DA: Phan-xi-păng
+LG: Phan-xi-păng thuộc dãy Hoàng Liên Sơn, cao 3 147 m (số đo công bố năm 2019), được gọi là “nóc nhà Đông Dương”.
+
+Q short NB c3
+Cây công nghiệp lâu năm nào được trồng nhiều nhất ở Tây Nguyên, giúp nước ta đứng trong nhóm nước xuất khẩu hàng đầu thế giới?
+DA: cà phê
+LG: Đất badan và khí hậu cận xích đạo giúp Tây Nguyên là vùng chuyên canh cà phê lớn nhất cả nước.
+
+Q short TH c1
+Ở vùng cửa sông, ven biển Nam Bộ có đất mặn, thường xuyên ngập triều. Kiểu rừng đặc trưng phát triển ở đây là rừng gì?
+DA: rừng ngập mặn
+LG: Đước, sú, vẹt, mắm… chịu được mặn và ngập triều, tạo nên rừng ngập mặn, tiêu biểu ở Cà Mau, Cần Giờ.
+
+Q essay TH c1 d=1 tl2=giai-thich
+Giải thích vì sao thiên nhiên nước ta mang tính chất nhiệt đới ẩm gió mùa.
+HDC:
+- Nằm trong vùng nội chí tuyến nên nhận lượng nhiệt lớn (0,25 điểm).
+- Giáp Biển Đông rộng lớn nên độ ẩm cao, mưa nhiều (0,25 điểm).
+- Nằm trong khu vực gió mùa châu Á nên khí hậu phân mùa rõ (0,25 điểm).
+- Các thành phần sông ngòi, đất, sinh vật đều phản ánh tính chất này (0,25 điểm).
+
+Q essay VD c3 d=1 tl2=van-dung
+Địa phương em có một sản phẩm nông nghiệp hoặc làng nghề tiêu biểu. Đề xuất hai giải pháp đưa sản phẩm đó tới nhiều người tiêu dùng hơn.
+HDC:
+- Giới thiệu đúng sản phẩm và nơi sản xuất (0,25 điểm).
+- Hai giải pháp cụ thể, khả thi: thương hiệu, chất lượng, sàn thương mại điện tử, gắn với du lịch (0,5 điểm).
+- Giải thích được vì sao giải pháp phù hợp (0,25 điểm).
+
+Q mcq NB c3
+Vùng sản xuất lúa lớn nhất nước ta là
+*A. Đồng bằng sông Cửu Long.
+B. Đồng bằng sông Hồng.
+C. Duyên hải Trung Bộ.
+D. Đông Nam Bộ.
+LG: Đồng bằng sông Cửu Long đóng góp khoảng một nửa sản lượng lúa và phần lớn lượng gạo xuất khẩu của cả nước.
+
+Q mcq NB c4
+Than đá của nước ta tập trung chủ yếu ở tỉnh
+*A. Quảng Ninh.
+B. Thanh Hoá.
+C. Lâm Đồng.
+D. Cà Mau.
+LG: Bể than Quảng Ninh có trữ lượng lớn, chất lượng tốt nhất cả nước.
+
+Q mcq NB c3
+Tuyến đường bộ huyết mạch chạy dọc đất nước, nối hầu hết các vùng kinh tế của nước ta là
+*A. quốc lộ 1.
+B. quốc lộ 5.
+C. quốc lộ 6.
+D. quốc lộ 51.
+LG: Quốc lộ 1 chạy từ Lạng Sơn đến Cà Mau, là trục giao thông Bắc – Nam quan trọng nhất cùng với đường Hồ Chí Minh.
+
+Q mcq NB c5
+Khi tìm hiểu địa lí địa phương, nguồn số liệu dân số đáng tin cậy nhất là
+*A. niên giám thống kê của tỉnh.
+B. bài đăng của một trang cá nhân.
+C. lời kể lại của một người bạn.
+D. quảng cáo của công ty du lịch.
+LG: Niên giám thống kê do cơ quan thống kê công bố hằng năm nên có độ tin cậy cao và ghi rõ thời điểm.
+
+Q mcq TH c4
+Vì sao Tây Nguyên thuận lợi để trồng cà phê với quy mô lớn?
+*A. Có đất badan rộng, khí hậu cận xích đạo.
+B. Có đất phù sa mới, ngập nước quanh năm.
+C. Có mùa đông lạnh kéo dài, nhiều sương muối.
+D. Có đất cát ven biển, gió mạnh quanh năm.
+LG: Cao nguyên badan tơi xốp, tầng dày, có một mùa khô thuận lợi để phơi sấy là điều kiện lí tưởng cho cà phê.
+
+Q mcq TH c4
+Khó khăn lớn về tự nhiên của Đồng bằng sông Cửu Long vào mùa khô là
+*A. thiếu nước ngọt và xâm nhập mặn.
+B. rét đậm, rét hại và sương muối.
+C. động đất và núi lửa phun trào.
+D. lũ quét và sạt lở ở sườn núi cao.
+LG: Mùa khô kéo dài, dòng chảy sông Mê Công giảm, địa hình thấp nên nước mặn lấn sâu vào đất liền.
+
+Q mcq TH c4
+Đông Nam Bộ thu hút mạnh vốn đầu tư nước ngoài chủ yếu nhờ
+*A. vị trí thuận lợi, hạ tầng tốt, lao động có tay nghề.
+B. diện tích rừng tự nhiên lớn nhất so với cả nước.
+C. có mỏ than lớn, thuận lợi cho nhiệt điện chạy than.
+D. dân cư thưa, giá thuê đất thấp nhất trong cả nước.
+LG: Đông Nam Bộ có cảng, sân bay, hệ thống khu công nghiệp, lao động lành nghề và chính sách năng động nên hấp dẫn nhà đầu tư.
+
+Q mcq VD c4
+Nước mặn vào sâu nội đồng vài tháng mỗi năm. Hộ nông dân ven biển Đồng bằng sông Cửu Long nên chọn cách nào?
+*A. Luân canh lúa – tôm, dùng giống lúa chịu mặn.
+B. Trồng ba vụ lúa bằng mọi giá trong cả năm.
+C. Bơm thật nhiều nước ngầm để tưới cho ruộng.
+D. Bỏ hoang toàn bộ ruộng đất cho đến mùa mưa.
+LG: Mùa mưa trồng lúa, mùa khô nuôi tôm giúp tận dụng nước mặn, tăng thu nhập. Bơm quá nhiều nước ngầm gây sụt lún đất.
+
+Q mcq VD c3
+Một tỉnh ven biển muốn phát triển du lịch theo hướng bền vững. Việc nào nên được ưu tiên?
+*A. Quản lí lượng khách, xử lí tốt rác và nước thải.
+B. Xây kín khách sạn sát mép nước trên cả bãi biển.
+C. Khai thác san hô để làm quà lưu niệm cho khách.
+D. Tăng giá mọi dịch vụ vào mùa cao điểm du lịch.
+LG: Du lịch bền vững phải giữ gìn môi trường, cảnh quan và lợi ích của người dân địa phương, không vượt quá sức chứa của điểm đến.
+
+Q mcq VD c5
+Nhóm em khảo sát chất lượng nước một con sông ở địa phương. Việc cần làm đầu tiên là
+*A. xác định mục tiêu và địa điểm khảo sát.
+B. viết kết luận rồi mới đi lấy mẫu nước.
+C. làm bài trình chiếu có nhiều hình ảnh đẹp.
+D. đăng ảnh dòng sông lên mạng xã hội.
+LG: Xác định mục tiêu, địa điểm, phương pháp trước thì việc thu thập số liệu mới đúng hướng; kết luận chỉ có sau khi phân tích.
+
+Q tf NB c4
+Về các vùng kinh tế của nước ta, xét tính đúng – sai của mỗi nhận định sau:
+a) Đồng bằng sông Hồng có mật độ dân số cao nhất cả nước. |Đ
+b) Đồng bằng sông Cửu Long là vùng sản xuất lúa lớn nhất. |Đ
+c) Đông Nam Bộ có công nghiệp phát triển hàng đầu cả nước. |Đ
+d) Bắc Trung Bộ là vùng ít chịu ảnh hưởng của bão nhất. |S
+LG: Bắc Trung Bộ thường xuyên chịu bão, lũ, gió Tây khô nóng nên d sai.
+
+Q short NB c4
+Nhà máy thuỷ điện có công suất lớn nhất nước ta, xây dựng trên sông Đà, có tên là gì?
+DA: Sơn La
+LG: Thuỷ điện Sơn La có công suất 2 400 MW, khánh thành năm 2012.
+
+Q short NB c3
+Trung tâm công nghiệp lớn nhất nước ta là thành phố nào?
+DA: Thành phố Hồ Chí Minh
+LG: Thành phố Hồ Chí Minh có quy mô công nghiệp lớn nhất, cơ cấu ngành đa dạng, là hạt nhân của vùng kinh tế trọng điểm phía Nam.
+
+Q short TH c3
+Một tỉnh có 50 nghìn ha lúa, năng suất 6 tấn/ha (số liệu giả định). Sản lượng lúa của tỉnh là bao nhiêu nghìn tấn? (chỉ ghi số)
+DA: 300
+LG: Sản lượng = diện tích × năng suất = 50 × 6 = 300 (nghìn tấn).
+
+Q essay TH c4 d=1 tl2=giai-thich
+Giải thích vì sao nước ta cần phát triển tổng hợp kinh tế biển, đảo.
+HDC:
+- Tài nguyên biển đa dạng: thuỷ sản, dầu khí, du lịch, giao thông vận tải (0,25 điểm).
+- Các hoạt động kinh tế biển có quan hệ, hỗ trợ lẫn nhau nên khai thác tổng hợp mới đạt hiệu quả cao (0,25 điểm).
+- Môi trường biển là một thể thống nhất, dễ bị tổn thương nên cần khai thác hợp lí (0,25 điểm).
+- Góp phần khẳng định, bảo vệ chủ quyền biển, đảo, trong đó có quần đảo Hoàng Sa và quần đảo Trường Sa (0,25 điểm).
+
+Q essay VD c4 d=1 tl2=van-dung
+Đề xuất hai giải pháp giúp Đồng bằng sông Cửu Long thích ứng với biến đổi khí hậu và giải thích.
+HDC:
+- Giải pháp 1 cụ thể, giải thích đúng: chuyển đổi cơ cấu cây trồng, vật nuôi theo mùa nước (0,5 điểm).
+- Giải pháp 2 cụ thể, giải thích đúng: trồng rừng ngập mặn, trữ nước ngọt, hạn chế khai thác nước ngầm (0,5 điểm).
+
+Q mcq TH c1
+Vì sao mùa đông ở miền Bắc nước ta lạnh hơn nhiều nơi khác có cùng vĩ độ?
+*A. Chịu ảnh hưởng trực tiếp của gió mùa Đông Bắc.
+B. Nằm ở vùng ôn đới, xa đường chí tuyến Bắc.
+C. Có dòng biển nóng chảy sát ven bờ quanh năm.
+D. Toàn bộ lãnh thổ là các dãy núi cao trên 3 000 m.
+LG: Các cánh cung núi mở ra phía bắc tạo điều kiện cho khối khí lạnh từ phương Bắc tràn sâu xuống, làm nhiệt độ hạ thấp.
+
+Q mcq TH c2
+Vì sao phân bố lại dân cư và lao động giữa các vùng là việc cần thiết ở nước ta?
+*A. Để dùng hợp lí lao động và khai thác tài nguyên.
+B. Để mọi tỉnh có số dân bằng nhau tuyệt đối.
+C. Để giảm nhanh dân số ở các tỉnh miền núi.
+D. Để đưa toàn bộ dân cư về sống ở đô thị.
+LG: Đồng bằng đất chật người đông, miền núi giàu tài nguyên nhưng thiếu lao động; phân bố lại giúp các vùng phát triển cân đối hơn.

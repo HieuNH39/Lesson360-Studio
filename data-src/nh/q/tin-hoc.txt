@@ -1,5 +1,5 @@
 # Tin học 6–12 – chủ đề theo 7 mạch nội dung của Chương trình môn Tin học (GDPT 2018).
-# Câu hỏi do AI (Claude) soạn mới, trạng thái “AI đề xuất”, cần giáo viên kiểm duyệt.
+# Câu hỏi soạn mới, chưa thẩm định, cần giáo viên kiểm duyệt trước khi dùng chính thức.
 
 @shard tin-hoc 6
 @cd a | Chủ đề A. Máy tính và cộng đồng

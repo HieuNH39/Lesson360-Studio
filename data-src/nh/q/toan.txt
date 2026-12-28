@@ -1,5 +1,5 @@
 # Toán 6–12 – chủ đề theo nội dung Chương trình GDPT 2018 (tên chương tham khảo SGK Kết nối tri thức với cuộc sống).
-# Câu hỏi do AI (Claude) soạn mới, trạng thái “AI đề xuất”, cần giáo viên kiểm duyệt.
+# Câu hỏi soạn mới, chưa thẩm định, cần giáo viên kiểm duyệt trước khi dùng chính thức.
 
 @shard toan 6
 @cd c1 | Tập hợp các số tự nhiên | 1

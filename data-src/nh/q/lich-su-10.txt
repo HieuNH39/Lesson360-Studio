@@ -272,3 +272,171 @@ Q short VD bcd2
 Năm 1993, quần thể di tích nào của Việt Nam được UNESCO công nhận là Di sản văn hoá thế giới đầu tiên của nước ta?
 DA: Quần thể di tích Cố đô Huế
 LG: Quần thể di tích Cố đô Huế được UNESCO ghi danh năm 1993.
+
+Q short NB c3/b4 yc=1
+Văn minh Ai Cập cổ đại hình thành trên lưu vực con sông nào?
+DA: sông Nin
+LG: Sông Nin bồi đắp phù sa, cung cấp nước tưới, là điều kiện quan trọng để hình thành văn minh Ai Cập.
+
+Q short NB c4/b6
+Năm 1784, ai là người cải tiến thành công máy hơi nước, tạo bước ngoặt cho cách mạng công nghiệp lần thứ nhất?
+DA: Giêm Oát
+LG: Máy hơi nước của Giêm Oát giúp sản xuất không còn phụ thuộc vào sức nước, sức gió, sức người.
+
+Q short TH c4/b7
+Cách mạng công nghiệp lần thứ ba gắn với máy tính và Internet nên còn được gọi là cuộc cách mạng gì?
+DA: kĩ thuật số
+LG: Máy tính điện tử, Internet, tự động hoá chuyển thông tin sang dạng số nên gọi là cách mạng kĩ thuật số.
+
+Q short VD c4/b6
+Máy hơi nước được cải tiến thành công năm 1784, đầu máy xe lửa chạy bằng hơi nước đầu tiên ra đời năm 1804. Hai sự kiện cách nhau bao nhiêu năm? (chỉ ghi số)
+DA: 20
+LG: 1804 − 1784 = 20 (năm). Khoảng cách ngắn cho thấy máy hơi nước nhanh chóng được ứng dụng vào giao thông vận tải.
+
+Q mcq VD c1/b1 yc=2
+Một bạn viết bài về chiến thắng Bạch Đằng năm 938, chỉ dựa vào một bài đăng trên mạng xã hội không ghi tác giả. Theo nguyên tắc của Sử học, bạn nên làm gì trước tiên?
+*A. Đối chiếu với các nguồn sử liệu đáng tin cậy.
+B. Chép nguyên văn vì bài có nhiều lượt chia sẻ.
+C. Bỏ hết mốc thời gian để tránh bị sai lệch.
+D. Thêm chi tiết hấp dẫn cho bài viết sinh động.
+LG: Sử học đòi hỏi khách quan, trung thực nên phải kiểm chứng thông tin bằng sử liệu tin cậy (chính sử, hiện vật, công trình nghiên cứu) trước khi sử dụng.
+
+Q mcq VD c2/b3 yc=1
+Trường em muốn tổ chức hoạt động trải nghiệm tại một di tích ở địa phương. Cách làm nào vừa phát huy giá trị vừa bảo tồn di tích?
+*A. Thuyết minh theo sử liệu, chia nhóm nhỏ khi tham quan.
+B. Sơn mới các hiện vật cổ để học sinh chụp ảnh đẹp hơn.
+C. Cho mọi người di chuyển hiện vật để dễ quan sát hơn.
+D. Kể những giai thoại hấp dẫn dù chưa rõ căn cứ lịch sử.
+LG: Thuyết minh đúng sử liệu giúp hiểu giá trị di tích, chia nhóm nhỏ giảm tác động đến di tích. Ba cách còn lại làm sai lệch hoặc hư hại di sản.
+
+Q mcq VD c3/b5 yc=2
+Chữ Quốc ngữ của Việt Nam dùng hệ chữ cái La-tinh. Điều này cho thấy đặc điểm nào của các nền văn minh?
+*A. Có sự giao lưu, tiếp thu và kế thừa lẫn nhau.
+B. Phát triển biệt lập, không ảnh hưởng đến nhau.
+C. Nền văn minh sau luôn xoá bỏ nền văn minh trước.
+D. Chỉ văn minh phương Tây mới sáng tạo ra chữ viết.
+LG: Hệ chữ La-tinh ra đời từ thời La Mã, về sau nhiều dân tộc tiếp thu để ghi tiếng nói của mình, cho thấy các nền văn minh giao lưu, kế thừa nhau.
+
+Q mcq VD c4/b7
+Một nhà máy dùng rô-bốt kết nối Internet, tự điều chỉnh dây chuyền nhờ trí tuệ nhân tạo. Nhà máy đang ứng dụng thành tựu của cuộc cách mạng công nghiệp nào?
+A. Lần thứ nhất.
+B. Lần thứ hai.
+C. Lần thứ ba.
+*D. Lần thứ tư.
+LG: Trí tuệ nhân tạo, Internet vạn vật, dữ liệu lớn là các công nghệ cốt lõi của cách mạng công nghiệp lần thứ tư.
+
+Q tf NB c3/b5 yc=2
+Về thành tựu của văn minh Hy Lạp – La Mã cổ đại, xét tính đúng – sai của mỗi nhận định sau:
+a) Người Hy Lạp và người La Mã xây dựng, hoàn thiện hệ chữ cái. |Đ
+b) Đền Pác-tê-nông là công trình kiến trúc của Hy Lạp cổ đại. |Đ
+c) Đấu trường Cô-li-dê được xây dựng ở Ai Cập. |S
+d) Người La Mã làm ra lịch có một năm gồm 365 ngày và 1/4 ngày. |Đ
+LG: Chữ cái, đền Pác-tê-nông, dương lịch đều là thành tựu của Hy Lạp – La Mã (a, b, d đúng). Đấu trường Cô-li-dê ở Rô-ma (I-ta-li-a) nên c sai.
+
+Q essay TH c4/b6 d=1 tl2=giai-thich
+Giải thích vì sao cách mạng công nghiệp lần thứ nhất làm thay đổi kinh tế và xã hội của các nước tư bản.
+HDC:
+- Máy móc thay thế lao động thủ công, năng suất tăng nhanh, nhiều ngành sản xuất ra đời (0,25 điểm).
+- Nhiều trung tâm công nghiệp, thành phố lớn xuất hiện; giao thông vận tải phát triển (0,25 điểm).
+- Hình thành hai giai cấp cơ bản: tư sản công nghiệp và vô sản (0,25 điểm).
+- Có dẫn chứng phù hợp, diễn đạt rõ (0,25 điểm).
+
+Q mcq NB c5/b8
+Công trình kiến trúc Phật giáo nổi tiếng nhất ở In-đô-nê-xi-a là
+*A. đền Bô-rô-bu-đua.
+B. đền Ăng-co Vát.
+C. chùa Thạt Luổng.
+D. tháp Mỹ Sơn.
+LG: Bô-rô-bu-đua ở đảo Gia-va (In-đô-nê-xi-a) xây dựng khoảng thế kỉ VIII – IX. Ăng-co Vát ở Cam-pu-chia, Thạt Luổng ở Lào, Mỹ Sơn ở Việt Nam.
+
+Q mcq NB c7/b11
+Dân tộc nào chiếm đa số trong cộng đồng các dân tộc Việt Nam?
+A. Tày.
+B. Thái.
+*C. Kinh.
+D. Mường.
+LG: Dân tộc Kinh chiếm khoảng 85% dân số cả nước; 53 dân tộc còn lại là các dân tộc thiểu số.
+
+Q mcq TH c5/b8
+Điều kiện tự nhiên nào tạo thuận lợi cho cư dân Đông Nam Á sớm phát triển nghề trồng lúa nước?
+*A. Khí hậu nóng ẩm, mưa nhiều, có đồng bằng phù sa.
+B. Khí hậu khô hạn, có nhiều thảo nguyên rộng lớn.
+C. Địa hình chủ yếu là hoang mạc, có rất ít sông ngòi.
+D. Mùa đông lạnh kéo dài, đất bị băng tuyết bao phủ.
+LG: Gió mùa đem lại mưa nhiều, các sông lớn bồi đắp phù sa nên cây lúa nước phát triển sớm và trở thành cơ sở của văn minh Đông Nam Á.
+
+Q mcq TH c6/b10
+Việc sáng tạo và sử dụng chữ Nôm trong văn học thể hiện điều gì?
+*A. Ý thức tự chủ và sức sáng tạo của người Việt.
+B. Sự lệ thuộc hoàn toàn vào văn hoá Trung Hoa.
+C. Sự suy tàn của văn học dân gian thời trung đại.
+D. Lệnh cấm dùng chữ Hán của nhà nước quân chủ.
+LG: Trên cơ sở tiếp thu chữ Hán, người Việt sáng tạo chữ Nôm để ghi tiếng nói của dân tộc, thể hiện tinh thần tự chủ, sáng tạo.
+
+Q mcq VD c5/b8
+Từ chữ Phạn, người Chăm, người Khơ-me sáng tạo ra chữ viết riêng. Bài học nào có thể rút ra cho việc tiếp thu văn hoá hiện nay?
+*A. Tiếp thu có chọn lọc, sáng tạo cho phù hợp với mình.
+B. Sao chép nguyên vẹn những gì đến từ bên ngoài.
+C. Từ chối mọi yếu tố văn hoá có nguồn gốc nước ngoài.
+D. Chỉ tiếp thu văn hoá của các nước trong khu vực.
+LG: Tiếp thu có chọn lọc rồi sáng tạo giúp làm giàu văn hoá mà vẫn giữ được bản sắc dân tộc.
+
+Q mcq VD c6/b9
+Khi giới thiệu trống đồng Ngọc Lũ với khách quốc tế, thông tin nào sau đây chính xác?
+*A. Hoa văn phản ánh đời sống cư dân Văn Lang – Âu Lạc.
+B. Trống được đúc ở Trung Hoa rồi đưa sang nước ta.
+C. Trống được đúc để trang trí cung điện nhà Nguyễn.
+D. Hoa văn trên trống là một dạng chữ Quốc ngữ cổ.
+LG: Trống đồng Ngọc Lũ thuộc văn hoá Đông Sơn, khắc cảnh giã gạo, đua thuyền, người múa hát…, phản ánh đời sống của người Việt cổ.
+
+Q mcq VD c7/b13
+Trong tuần lễ văn hoá, một bạn người Tày mặc trang phục dân tộc đến lớp và bị một số bạn trêu chọc. Em nên làm gì?
+*A. Đề nghị các bạn dừng lại và cùng tìm hiểu trang phục.
+B. Khuyên bạn người Tày lần sau mặc giống mọi người.
+C. Im lặng vì đó là chuyện riêng của các bạn ấy.
+D. Quay phim lại rồi đăng lên mạng cho mọi người xem.
+LG: Tôn trọng sự khác biệt văn hoá là biểu hiện của đại đoàn kết dân tộc; cần lên tiếng và biến tình huống thành dịp tìm hiểu văn hoá của nhau.
+
+Q tf NB c7/b11
+Về cộng đồng các dân tộc Việt Nam, xét tính đúng – sai của mỗi nhận định sau:
+a) Dân tộc Kinh chiếm đa số trong tổng số dân. |Đ
+b) Các dân tộc ở Việt Nam thuộc nhiều ngữ hệ khác nhau. |Đ
+c) Tiếng Việt thuộc ngữ hệ Nam Á. |Đ
+d) Các dân tộc thiểu số chỉ sinh sống ở miền núi phía Bắc. |S
+LG: Ba ý đầu đúng. Các dân tộc thiểu số còn sống ở Tây Nguyên, duyên hải miền Trung, Nam Bộ và nhiều thành phố nên d sai.
+
+Q tf TH c6/b9
+Về văn minh Chăm-pa và văn minh Phù Nam, xét tính đúng – sai của mỗi nhận định sau:
+a) Văn minh Chăm-pa chịu ảnh hưởng của văn minh Ấn Độ. |Đ
+b) Óc Eo là thương cảng quan trọng của Phù Nam. |Đ
+c) Thánh địa Mỹ Sơn là công trình của cư dân Phù Nam. |S
+d) Cư dân Phù Nam sớm phát triển buôn bán đường biển. |Đ
+LG: Mỹ Sơn là quần thể đền tháp của Chăm-pa nên c sai. Hiện vật ở Óc Eo cho thấy Phù Nam buôn bán với Ấn Độ, Trung Hoa, La Mã.
+
+Q short NB c6/b10
+Bộ luật thành văn đầu tiên của nước ta, ban hành năm 1042 dưới thời Lý, có tên là gì?
+DA: Hình thư
+LG: Năm 1042, vua Lý Thái Tông cho ban hành bộ Hình thư. Luật Hồng Đức (Quốc triều hình luật) ra đời thời Lê sơ.
+
+Q short NB c6/b9
+Thánh địa của vương quốc Chăm-pa được UNESCO ghi danh là Di sản Văn hoá Thế giới năm 1999 có tên là gì?
+DA: Mỹ Sơn
+LG: Thánh địa Mỹ Sơn (Quảng Nam cũ, nay thuộc thành phố Đà Nẵng) là quần thể đền tháp Hin-đu giáo của Chăm-pa.
+
+Q short VD c6/b10
+Văn Miếu ở Thăng Long được dựng năm 1070. Đến năm 2026, Văn Miếu tròn bao nhiêu năm? (chỉ ghi số)
+DA: 956
+LG: 2026 − 1070 = 956 (năm).
+
+Q essay TH c6/b9 d=1 tl2=giai-thich
+Trình bày hai cơ sở hình thành văn minh Văn Lang – Âu Lạc.
+HDC:
+- Điều kiện tự nhiên: lưu vực các sông lớn ở Bắc Bộ và Bắc Trung Bộ, đất phù sa màu mỡ, khí hậu nhiệt đới gió mùa, giàu khoáng sản (0,5 điểm).
+- Cơ sở xã hội: sản xuất phát triển dẫn đến phân hoá xã hội; nhu cầu trị thuỷ, chống ngoại xâm thúc đẩy nhà nước ra đời (0,5 điểm).
+
+Q essay VD c6/b10 d=1 tl2=van-dung
+Chọn một thành tựu của văn minh Đại Việt còn giá trị đến ngày nay. Hãy giới thiệu ngắn gọn và nêu một việc em có thể làm để giữ gìn, phát huy.
+HDC:
+- Nêu đúng một thành tựu (Hoàng thành Thăng Long, Văn Miếu – Quốc Tử Giám, chữ Nôm, Quan họ…) (0,25 điểm).
+- Giới thiệu đúng thời gian, đặc điểm hoặc giá trị nổi bật (0,5 điểm).
+- Nêu một việc làm cụ thể, vừa sức (0,25 điểm).

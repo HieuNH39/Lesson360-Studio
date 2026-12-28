@@ -1,5 +1,5 @@
 # Ngữ văn 6–12 – chủ đề lấy từ mục lục SGK Ngữ văn bộ thống nhất (js/data/sgk.js).
-# Văn bản đọc hiểu do AI (Claude) soạn mới để luyện kĩ năng; ca dao, tục ngữ, thơ trung đại trích là tác phẩm thuộc phạm vi công cộng.
+# Văn bản đọc hiểu được soạn mới để luyện kĩ năng, chưa qua thẩm định của tổ chuyên môn; ca dao, tục ngữ, thơ trung đại trích là tác phẩm thuộc phạm vi công cộng.
 
 @shard ngu-van 6
 @sgk nv-6-1 nv-6-2

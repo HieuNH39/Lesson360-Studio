@@ -1,6 +1,6 @@
 # Các môn, hoạt động đánh giá bằng nhận xét (Thông tư 22/2021): Âm nhạc, Mĩ thuật, Giáo dục thể chất,
 # Hoạt động trải nghiệm (hướng nghiệp), Nội dung giáo dục địa phương. Câu hỏi kiến thức dùng để luyện tập;
-# câu tự luận/thực hành dùng tiêu chí Đạt – Chưa đạt. Câu hỏi do AI (Claude) soạn mới, cần giáo viên kiểm duyệt.
+# câu tự luận/thực hành dùng tiêu chí Đạt – Chưa đạt. Câu hỏi soạn mới, chưa thẩm định, cần giáo viên kiểm duyệt.
 
 @shard am-nhac 6
 @cd c1 | Hát
