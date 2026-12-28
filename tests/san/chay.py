@@ -125,4 +125,59 @@ async def kich_trongtran(a,ra,ma,ids,pj,HS,er,br):
     await pj.wait_for_timeout(3500);await anh(pj,f'{ra}/z_ket.jpg')
     for i,g in enumerate(HS): await anh(g,f'{ra}/z_ket_hs{i}.jpg')
     ao.dung=True;await v;print('kết',await pj.evaluate("JSON.stringify(TRO.ctx.san)"),'giây',round(time.time()-t0));print('fps chiếu',await pj.evaluate("window.__fps||0"));print(json.dumps(await pj.evaluate("(()=>{const r=TRO.tinh();return {doi:r.doi,giai:r.giai,kho:r.kho}})()"),ensure_ascii=False)[:900])
+async def kich_vuan(a,ra,ma,ids,pj,HS,er,br):
+    """Vụ án: học sinh ảo trả lời dần, họp, bỏ phiếu; máy thật chơi qua giao diện"""
+    await pj.wait_for_timeout(1500);await anh(pj,f'{ra}/00_cho.jpg');q=db(f'arena/s/{ma}/q');k=db(f'arena/s/{ma}/key');n=len(q);await pj.evaluate("TRO.lam('batdau')");t0=time.time();xong=set();gioi={x:random.uniform(.45,.92) for x in ids};lam={x:{} for x in ids};hen={x:0 for x in ids};bp=False
+    async def chup(ten,tre=0):
+        if ten in xong: return
+        xong.add(ten);await pj.wait_for_timeout(tre);await asyncio.gather(anh(pj,f'{ra}/{ten}.jpg'),*[anh(g,f'{ra}/{ten}_hs{i}.jpg') for i,g in enumerate(HS)])
+    while time.time()-t0<a.tong:
+        s=await pj.evaluate("(()=>{const c=TRO.ctx,s=c.san;return s?{b:s.b,e:(c.gio()-s.t)/1000,d:s.d||0,v:s.v}:null})()");now=int(time.time()*1000)
+        if not s: await asyncio.sleep(.3);continue
+        if s['b']=='mo' and s['e']>2: await chup('1_mo');await pj.evaluate("TRO.lam('dieutra')");await asyncio.sleep(.6);continue
+        if s['b']=='dieutra':
+            o={}
+            for x in ids:
+                if time.time()>hen[x]:
+                    hen[x]=time.time()+random.uniform(4,9);l=[i for i in range(n) if not any(v==1 for kk,v in lam[x].items() if (kk if kk<500 else (kk-500)%n)==i)]
+                    if l and len(lam[x])>0 or l:
+                        i=random.choice(l);oo=i
+                        if i in lam[x]:
+                            oo=500+i
+                            while oo in lam[x]: oo+=n
+                        d=random.random()<gioi[x];o[f'ans/{x}/1/{oo}']={'v':traloi(q[i],k[i]['k'],d),'t':now};lam[x][oo]=tyle(q[i],k[i]['k'],o[f'ans/{x}/1/{oo}']['v'])
+            if o: await asyncio.to_thread(patch,f'arena/s/{ma}',o)
+            for i,g in enumerate(HS):
+                try:
+                    if await g.locator('.va-phong .sn-nut').count(): await chup('3_manhmoi',500);await g.locator('.va-phong .sn-nut').first.click(timeout=1000)
+                    if await g.locator('[data-tiep]').count(): await g.locator('[data-tiep]').first.click(timeout=800)
+                    elif await g.locator('.sn-dap button:not(:disabled)').count():
+                        await g.locator('.sn-dap button').nth(random.randrange(await g.locator('.sn-dap button').count())).click(timeout=800)
+                        if '2_cau' not in xong and s['e']>5: await chup('2_cau')
+                        await g.locator('.sn-chac button').first.click(timeout=800)
+                    elif await g.locator('.sn-tf button:not(:disabled)').count():
+                        for r in range(await g.locator('.sn-tf>div').count()): await g.locator('.sn-tf>div').nth(r).locator('button').nth(0 if r<2 else 1).click(timeout=800)
+                        await g.locator('.sn-chac button').first.click(timeout=800)
+                    elif await g.locator('.sn-o:not(:disabled)').count(): await g.fill('.sn-o','2');await g.locator('.sn-chac button').first.click(timeout=800)
+                except Exception as ex: er.append('chơi vụ '+str(ex)[:120])
+            if s['e']>26: await chup('4_giua')
+            if s['e']>min(75,a.tong*.4): await chup('5_cuoi');await pj.evaluate("TRO.lam('hop')");await asyncio.sleep(1)
+        if s['b']=='hop':
+            if not bp and s['e']>1.5:
+                bp=True;W=await pj.evaluate("(()=>{const w=L360.San.vuan._.vu(TRO.ctx);return w.dap})()");o={}
+                for j,x in enumerate(ids): o[f'san/ph/1/{j%a.doi}/{x}']=W if random.random()<.55 else random.randrange(9)
+                patch(f'arena/s/{ma}',o)
+                for i,g in enumerate(HS):
+                    try:
+                        for z in (0,3): await g.locator('.va-the').nth(z).click(position={'x':20,'y':20},timeout=1500)
+                        await g.locator('.va-the .kl').nth((W+i)%9).click(timeout=1500)
+                    except Exception as ex: er.append('kết luận '+str(ex)[:120])
+                await chup('6_hop',900);await pj.evaluate("TRO.lam('pha')")
+        if s['b']=='pha':
+            if s['e']>1.9 and s['e']<2.6: await chup('7_pha_a')
+            if s['e']>4: await chup('8_pha_b')
+            if await pj.locator('.va-giua.lo').count(): await chup('9_vole',1200)
+        if s['b']=='ket': await chup('z_ket',2500);break
+        await asyncio.sleep(.25)
+    print('kết',await pj.evaluate("JSON.stringify(TRO.ctx.san)"),'giây',round(time.time()-t0));print(json.dumps(await pj.evaluate("(()=>{const r=TRO.tinh();return {doi:r.doi,giai:r.giai,kho:r.kho}})()"),ensure_ascii=False)[:900])
 if __name__=='__main__': asyncio.run(main())
