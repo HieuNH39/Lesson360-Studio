@@ -748,7 +748,22 @@
   };
   A.AV = Object.keys(AV);
   A.avName = (k) => (AV[k] || AV.robot)[0];
+  /* Ảnh Tò He dùng lại được: mỗi nhân vật, mỗi tư thế chỉ dựng một lần rồi để trình duyệt tự nhớ.
+     o: { khung: "than" | "dau" | "ban", tt, mau2 } như L360.TH.svg */
+  const thKho = new Map();
+  A.thAnh = (ma, o = {}) => {
+    const T = L360.TH, k = `${T.doc(ma).ma}|${o.khung || "than"}|${o.tt || "thuong"}|${o.mau2 || ""}`;
+    let x = thKho.get(k);
+    if (!x) thKho.set(k, (x = URL.createObjectURL(new Blob([T.svg(ma, o)], { type: "image/svg+xml" }))));
+    return x;
+  };
+  A.th = (ma, co, o = {}, cls = "") => `<img class="thn ${cls}" src="${A.thAnh(ma, o)}" style="width:${co}px" alt="" draggable="false">`;
+  A.CHAN = () => (L360.TH && L360.TH.CHAN) || 0.94; // gót chân nằm ở tỉ lệ này tính từ đỉnh khung “than”
   A.av = (k, size = 48, act) => {
+    if (L360.TH) {
+      const lon = act === "lon" || act === "to" || act === "gan" || (act !== "dau" && size > 64), tt = act === "vui" || act === "lon" ? "vui" : act === "buon" ? "buon" : "thuong";
+      return `<span class="ar-av th ${lon ? "" : "dau"}" style="width:${size}px;height:${size}px"><img src="${A.thAnh(k, { khung: lon ? (act === "gan" ? "ban" : "than") : "dau", tt })}" alt="" draggable="false"></span>`;
+    }
     if (L360.NV) return L360.NV.html(k, size, act);
     if (/^@/.test(k || "")) k = A.AV[u.hash(k) % A.AV.length];
     const a = AV[k] || AV.robot;
