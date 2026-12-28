@@ -11,7 +11,7 @@ canvas.san{width:100%;height:calc(100vh - 150px);display:block;border-radius:18p
 <header><h1>Tò He</h1><button data-t="ban">40 bạn</button><button data-t="dang">Dáng, trạng thái</button><button data-t="song">Nhân vật sống</button><button data-t="san">Sân khấu 40 bạn</button><button data-t="do">Kho đồ</button><select id="khe"></select><button id="moi">Đổi bạn</button><span id="do"></span></header>
 <main id="m"></main>
 <script>window.L360={}</script>
-<script src="../../js/tohe/bot.js"></script><script src="../../js/tohe/do.js"></script><script src="../../js/tohe/trang.js"></script><script src="../../js/tohe/phu.js"></script><script src="../../js/tohe/ban.js"></script><script src="../../js/core/tohe.js"></script>
+<script src="../../js/tohe/bot.js"></script><script src="../../js/tohe/do.js"></script><script src="../../js/tohe/trang.js"></script><script src="../../js/tohe/phu.js"></script><script src="../../js/tohe/mu.js"></script><script src="../../js/tohe/mang.js"></script><script src="../../js/tohe/ban.js"></script><script src="../../js/core/tohe.js"></script>
 <script>
 const TH=L360.TH,m=document.getElementById('m'),q=new URLSearchParams(location.search),khe=document.getElementById('khe'),doEl=document.getElementById('do');
 khe.innerHTML=TH.SLOTS.map((s,i)=>`<option value="${i}">${s[1]}</option>`).join('');khe.value=q.get('khe')||6;

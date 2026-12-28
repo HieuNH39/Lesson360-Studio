@@ -1,0 +1,13 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>…</title></head><body>
+<script>window.L360={}</script><script src="../../js/tohe/bot.js"></script><script src="../../js/tohe/do.js"></script><script src="../../js/tohe/trang.js"></script><script src="../../js/tohe/phu.js"></script><script src="../../js/tohe/mu.js"></script><script src="../../js/tohe/mang.js"></script><script src="../../js/tohe/ban.js"></script><script src="../../js/core/tohe.js"></script>
+<script>
+// Kiểm tra: mọi mảnh của mọi món nằm gọn trong khung đã khai báo (nếu không sẽ bị cắt trong tấm hình ghép)
+(async()=>{const TH=L360.TH,B=L360.THB,{nguoi,xep,dangCua,TT}=TH._,S=1,LE=60,ra={},xong=new Set();
+const thu=async(o,ds)=>{const moi=ds.filter(id=>{const k=o.ghi+'|'+id;if(xong.has(k))return false;xong.add(k);return true});if(!moi.length)return;
+ let X=0,Y=0,H=0,W=1600,cho=[];B.mo('k');const s=moi.map(id=>{const b=o.khung(id),w=b[2]+LE*2,h=b[3]+LE*2;if(X+w>W){X=0;Y+=H;H=0}const c=[id,b,X,Y,w,h];cho.push(c);X+=w;H=Math.max(H,h);return`<svg x="${c[2]}" y="${c[3]}" width="${w}" height="${h}" viewBox="${b[0]-LE} ${b[1]-LE} ${w} ${h}">${o.ve(id)}</svg>`}).join('');
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Math.ceil(Y+H)}">${B.dong()}${s}</svg>`,im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();const c=document.createElement('canvas');c.width=W;c.height=Math.ceil(Y+H);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+ cho.forEach(([id,b,px,py,w,h])=>{px=Math.round(px);py=Math.round(py);const d=x.getImageData(px,py,Math.round(w),Math.round(h)).data,ww=Math.round(w),hh=Math.round(h);let l=0,r=0,t=0,q=0;for(let j=0;j<hh;j++)for(let i=0;i<ww;i++)if(d[(j*ww+i)*4+3]>10){if(i<LE)l=Math.max(l,LE-i);if(i>=LE+b[2])r=Math.max(r,i-LE-b[2]+1);if(j<LE)t=Math.max(t,LE-j);if(j>=LE+b[3])q=Math.max(q,j-LE-b[3]+1)}if(l>1||r>1||t>1||q>1)ra[o.ghi+' '+id]=[l,t,r,q].map(v=>Math.round(v))})};
+const ids=o=>{const s=new Set();Object.keys(TT).forEach(tt=>{for(let i=0;i<4;i++){const t=i/4*TT[tt].T*(o.hieu?3:1),[q,f]=dangCua(o,tt,t);xep(o,q,f,{t}).forEach(x=>s.add(x[0]))}});return[...s]};
+for(const s of TH.SLOTS){for(let i=0;i<s[2].length;i++){if(['da','mautoc','mauao'].includes(s[0])&&i)continue;const m={da:2,mautoc:1,mauao:1};m[s[0]]=i;const o=nguoi(TH.ma(m));o.ghi=s[0]+i;let l=ids(o);const loc={loai:/^dau/,toc:/^chom/,mat:/^mat/,mieng:/^mieng/,mu:/^m[us]$/,kinh:/^kinh/,lung:/^(lung|cam|than)/,thu:/^thu/,hieu:/^h[st]/,quan:/^(hong|dui|cang|vay|go)/,giay:/^giay/,tay:/^td/,ao:/./}[s[0]]||/./;await thu(o,l.filter(x=>loc.test(x)))}}
+document.body.innerHTML='<pre>'+JSON.stringify(ra,null,1)+'</pre>';window.KQ=ra;document.title='xong'})()
+</script></body></html>

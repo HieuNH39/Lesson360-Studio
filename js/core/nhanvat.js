@@ -18,10 +18,11 @@
   NV.tach = (code) => { const o = TH.doc(code), c = {}; Object.keys(GIOI).forEach((k) => (c[k] = o[k] % GIOI[k])); c.dang = "thang"; return c; };
 
   /* act: "" cả người, "dau" cận mặt, "mon" đầu cỡ lớn, "gan" sát người, "vui" và "lon" mừng, "to" cả người cỡ lớn, "buon" */
-  const KIEU = { "": ["than", "thuong"], to: ["than", "thuong"], dau: ["dau", "thuong"], mon: ["dau", "thuong"], gan: ["than", "thuong"], vui: ["than", "reo"], lon: ["than", "vui"], buon: ["than", "buon"] };
+  const KIEU = { "": ["than", "thuong"], to: ["than", "thuong"], dau: ["dau", "thuong"], mon: ["dau", "thuong"], gan: ["sat", "thuong"], vui: ["than", "reo"], lon: ["than", "vui"], buon: ["than", "buon"] };
   const kieu = (act) => KIEU[act] || KIEU[""];
   NV.svg = (code, act = "") => { const [khung, tt] = kieu(act), v = TH.KHUNG[khung]; return TH.svg(code, { khung, tt, co: v[2] * 2 }); };
-  NV.anh = (code, act = "", co = 300) => { const [khung, tt] = kieu(act); return TH.anh(code, { khung, tt, co }); };
+  NV.anh = (code, act = "", co = 300) => { let [khung, tt] = kieu(act); const o = TH.doc(code); if (khung === "sat" && (o.thu || o.hieu || [5, 9, 10, 13, 18].includes(o.lung))) khung = "than"; // cánh, cờ, bạn đồng hành cần khung rộng
+    return TH.anh(code, { khung, tt, co }); };
   NV.html = (code, size = 48, act = "") => {
     if (!act && size <= 64) act = "dau";
     return `<span class="ar-av nv ${size <= 64 ? "nvh" : ""}" style="width:${size}px;height:${size}px"><img src="${NV.anh(code, act, size)}" alt="" draggable="false"></span>`;
