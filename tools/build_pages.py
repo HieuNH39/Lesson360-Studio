@@ -38,9 +38,9 @@ PAGES = {
     "lich.html": ("Lịch & ghi chú – Lesson 360°", [], False, "js/pages/lich.js", ""),
     "ghichep.html": ("Ghi chép cuộc họp – Lesson 360°", ["js/core/ghichep.js"], False, "js/pages/ghichep.js", ""),
     "bieumau.html": ("Kho biểu mẫu – Lesson 360°", [], False, "js/pages/bieumau.js", ""),
-    "arena.html": ("360° Arena – Lesson 360° Studio", ["js/core/lophoc.js", "js/core/ve2d.js", "js/core/ve2dao.js", "js/core/ve2dtrum.js", "js/tohe/bot.js", "js/tohe/do.js", "js/tohe/trang.js", "js/tohe/phu.js", "js/tohe/ban.js", "js/core/tohe.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/chude.js", "js/core/arenahost.js", "js/core/arenatao.js", "js/core/arenaedit.js", "js/core/arenaimport.js", "js/core/arenaquet.js"], False, "js/pages/arena.js", "arena"),
-    "arenachoi.html": ("360° Arena – Nhập mã phòng để vào trận", ["js/core/ve2d.js", "js/core/ve2dao.js", "js/core/ve2dtrum.js", "js/tohe/bot.js", "js/tohe/do.js", "js/tohe/trang.js", "js/tohe/phu.js", "js/tohe/ban.js", "js/core/tohe.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/chude.js", "js/core/tudo.js", "js/core/trochoi.js", "js/choi/hinh.js", "js/choi/may.js", "js/choi/leo.js", "js/choi/dua.js", "js/choi/trum.js", "js/choi/xay.js", "js/choi/keoco.js", "js/choi/kho.js", "js/choi/tranh.js", "js/choi/dat.js"], False, "js/pages/arenachoi.js", "arena"),
-    "arenachieu.html": ("Màn chiếu 360° Arena – Lesson 360°", ["js/core/ve2d.js", "js/core/ve2dao.js", "js/core/ve2dtrum.js", "js/tohe/bot.js", "js/tohe/do.js", "js/tohe/trang.js", "js/tohe/phu.js", "js/tohe/ban.js", "js/core/tohe.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/chude.js", "js/core/arenahost.js", "js/core/sankhau.js"], False, "js/pages/arenachieu.js", "arena"),
+    "arena.html": ("360° Arena – Lesson 360° Studio", ["js/core/lophoc.js", "js/core/ve2d.js", "js/core/ve2dao.js", "js/core/ve2dtrum.js", "js/tohe/bot.js", "js/tohe/do.js", "js/tohe/trang.js", "js/tohe/phu.js", "js/tohe/ban.js", "js/core/tohe.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/canh.js", "js/core/chude.js", "js/core/arenahost.js", "js/core/arenatao.js", "js/core/arenaedit.js", "js/core/arenaimport.js", "js/core/arenaquet.js"], False, "js/pages/arena.js", "arena"),
+    "arenachoi.html": ("360° Arena – Nhập mã phòng để vào trận", ["js/core/ve2d.js", "js/core/ve2dao.js", "js/core/ve2dtrum.js", "js/tohe/bot.js", "js/tohe/do.js", "js/tohe/trang.js", "js/tohe/phu.js", "js/tohe/ban.js", "js/core/tohe.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/canh.js", "js/core/chude.js", "js/core/tudo.js", "js/core/trochoi.js", "js/choi/hinh.js", "js/choi/may.js", "js/choi/leo.js", "js/choi/dua.js", "js/choi/trum.js", "js/choi/xay.js", "js/choi/keoco.js", "js/choi/kho.js", "js/choi/tranh.js", "js/choi/dat.js"], False, "js/pages/arenachoi.js", "arena"),
+    "arenachieu.html": ("Màn chiếu 360° Arena – Lesson 360°", ["js/core/ve2d.js", "js/core/ve2dao.js", "js/core/ve2dtrum.js", "js/tohe/bot.js", "js/tohe/do.js", "js/tohe/trang.js", "js/tohe/phu.js", "js/tohe/ban.js", "js/core/tohe.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/canh.js", "js/core/chude.js", "js/core/arenahost.js", "js/core/sankhau.js"], False, "js/pages/arenachieu.js", "arena"),
     "huongdan.html": ("Hướng dẫn sử dụng – Lesson 360° Studio", [], False, "js/pages/huongdan.js", ""),
 }
 # Khung trang hiện ngay khi mở (trước khi tải xong ~35 tệp mã và đăng nhập): dựng lại thanh trên + menu dọc từ ảnh chụp
@@ -60,6 +60,16 @@ BOOT = (
     "var t=a.querySelector('#sbTog');if(t){var mi=r.classList.contains('sb-mini'),l=mi?'Mở rộng menu':'Thu gọn menu',n=t.querySelector('.nl');t.title=l;if(n)n.textContent=l}"
     "}catch(e){}})();"
 )
+# Cảnh Arena: js/canh/*.js và assets/canh/* nạp lúc chạy, không nằm trong trang, nên mã nội dung của chúng ghi thẳng vào js/core/canh.js (BAN)
+_cj = os.path.join(root, "js/core/canh.js")
+if os.path.exists(_cj):
+    _h = hashlib.md5()
+    for _f in sorted(glob.glob(os.path.join(root, "js/canh/*.js")) + glob.glob(os.path.join(root, "assets/canh/*"))):
+        _h.update(open(_f, "rb").read())
+    _t = open(_cj, encoding="utf-8").read()
+    _m = re.sub(r'const BAN = "[0-9a-f]+"', f'const BAN = "{_h.hexdigest()[:8]}"', _t, count=1)
+    if _m != _t:
+        open(_cj, "w", encoding="utf-8").write(_m)
 # ?v=<mã nội dung>: trình duyệt luôn tải bản mới sau mỗi lần cập nhật, không trộn mã cũ – mới.
 def V(path):
     try:

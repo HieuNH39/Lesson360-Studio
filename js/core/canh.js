@@ -1,0 +1,230 @@
+/* 360° Arena – bối cảnh (chủ đề). Mỗi chủ đề là một thế giới riêng: ảnh lớp vẽ sẵn (assets/canh, sinh bằng tools/canh) + phần động
+   vẽ bằng canvas (js/canh/<mã>.js, chỉ tải khi cần) + bảng màu cho giao diện. Khung vẽ chuẩn: ngang 1600×900, dọc 900×1600.
+   Hợp đồng: Canh.ds, get, anh, dung, duong. Phần thêm: Canh.cho (chỗ đứng ở phòng chờ), dung().khung/.vt/.lop. */
+(function () {
+  const L360 = (window.L360 = window.L360 || {});
+  const Canh = (L360.Canh = L360.Canh || {});
+  const BAN = "fa12535a"; // mã nội dung của js/canh và assets/canh, do tools/build_pages.py ghi
+  const goc = (() => { const s = document.currentScript; return s && s.src ? s.src.replace(/js\/core\/canh\.js.*$/, "") : ""; })();
+
+  /* ---------- Bảng màu ----------
+     nen, nen2: nền trang khi ảnh chưa kịp tải · phien: phiến câu hỏi · chu: chữ (đọc được trên phien, cả bốn ô, dung và sai) · chu2: chữ phụ trên phien
+     nhan, nhan2: màu nhấn · chuNhan: chữ đặt trên nhan · o: bốn phiến đáp án · dung, sai: phiến khi đúng, sai · dungS, saiS: xanh, đỏ sáng rõ cho thanh điểm, con số trên phien · vien: nét viền mảnh */
+  const DS = [
+    { id: "phoden", khu: "nhip", ten: "Phố đèn lồng", mo: "Phố cổ sau cơn mưa đêm, đèn lồng soi xuống mặt đường còn ướt", toi: true,
+      mau: { nen: "#0C1A22", nen2: "#17343A", phien: "#12242B", chu: "#FFF3DC", chu2: "#C9D3C6", nhan: "#F2A93B", nhan2: "#E4603F", chuNhan: "#2A1405", vien: "#3E5A5C", o: ["#73303F", "#83501F", "#5F5A25", "#285C55"], dung: "#1F7046", sai: "#A33A33", dungS: "#5FD08C", saiS: "#FF8A78" } },
+    { id: "gatroi", khu: "nhip", ten: "Ga trời", mo: "Nhà ga vòm kính giữa vũ trụ, tàu sao chạy qua hành tinh có vành", toi: true,
+      mau: { nen: "#0B1524", nen2: "#17324A", phien: "#101F33", chu: "#F3F6F4", chu2: "#B7C7D3", nhan: "#FF9A6B", nhan2: "#6FD6D0", chuNhan: "#2B1108", vien: "#35506B", o: ["#1D5A68", "#2B4C7C", "#565069", "#7C4736"], dung: "#1C7056", sai: "#A23C40", dungS: "#5CD6A8", saiS: "#FF8E86" } },
+    { id: "domdom", khu: "nhip", ten: "Rừng đom đóm", mo: "Khoảng trống giữa rừng già, đom đóm chớp theo nhau trên mặt suối", toi: true,
+      mau: { nen: "#08170F", nen2: "#153524", phien: "#0F2419", chu: "#F6F7DF", chu2: "#BFD0B0", nhan: "#D6E65A", nhan2: "#5CC79A", chuNhan: "#1C2406", vien: "#365840", o: ["#4F5B20", "#27623A", "#175D57", "#654A2B"], dung: "#2A7431", sai: "#9E4031", dungS: "#8BDB72", saiS: "#FF9279" } },
+    { id: "vinhdem", khu: "nhip", ten: "Vịnh đêm", mo: "Đáy vịnh phát sáng, sứa và đàn cá thắp đèn quanh con tàu cổ", toi: true,
+      mau: { nen: "#04141F", nen2: "#0A3A4A", phien: "#08202D", chu: "#EAFBF8", chu2: "#A9CDD0", nhan: "#4FE3D0", nhan2: "#FF9C7E", chuNhan: "#03241F", vien: "#24566A", o: ["#0D5A6E", "#1A4B7E", "#1B6055", "#74424F"], dung: "#11725A", sai: "#A33E4A", dungS: "#55E0AE", saiS: "#FF9091" } },
+    { id: "sanhe", khu: "nhip", ten: "Sân bóng hè phố", mo: "Sân bóng rổ trong khu tập thể, nắng cuối ngày đổ dài trên nền sân", toi: false,
+      mau: { nen: "#F3B27A", nen2: "#C9604A", phien: "#FFF5E6", chu: "#2C1A20", chu2: "#6B4A48", nhan: "#C2421B", nhan2: "#1F7F86", chuNhan: "#FFF8EE", vien: "#E3BE98", o: ["#FBC9A0", "#F5DC9C", "#E9C6C6", "#BFDDD4"], dung: "#A5DDAF", sai: "#F79C89", dungS: "#1B7A44", saiS: "#B8321F" } },
+    { id: "chuyentau", khu: "nhip", ten: "Chuyến tàu xuyên Việt", mo: "Ngồi bên cửa sổ tàu, cảnh đất nước trôi từ Bắc vào Nam", toi: false,
+      mau: { nen: "#CFE6E6", nen2: "#5E9C8F", phien: "#FBF8EC", chu: "#17313A", chu2: "#4C666A", nhan: "#0E6A5B", nhan2: "#D98718", chuNhan: "#F7FFF9", vien: "#C9D6C4", o: ["#CDE6C8", "#BEDDEA", "#F3E1AC", "#EBCBB2"], dung: "#9EDCAB", sai: "#F3A999", dungS: "#17794A", saiS: "#B63A24" } },
+    { id: "hoanglien", khu: "tinh", ten: "Đỉnh Hoàng Liên", mo: "Từ ruộng bậc thang qua rừng già, vượt biển mây lên đỉnh núi", toi: true,
+      mau: { nen: "#13283A", nen2: "#C98A63", phien: "#14293A", chu: "#F7F2E2", chu2: "#BCCBCD", nhan: "#FFC15A", nhan2: "#E9694F", chuNhan: "#2B1804", vien: "#3C5A6B", o: ["#2C5F47", "#2C5675", "#7A5522", "#7B3F3C"], dung: "#24724A", sai: "#A33F33", dungS: "#6AD592", saiS: "#FF9179" } },
+    { id: "caythan", khu: "tinh", ten: "Cây thần", mo: "Leo thân cây khổng lồ, qua nhà nấm và cầu dây lên tán mây", toi: true,
+      mau: { nen: "#132219", nen2: "#7C8F3C", phien: "#1D2A1C", chu: "#FFF6DA", chu2: "#CBD2AE", nhan: "#FFCB52", nhan2: "#F0824A", chuNhan: "#2C1C03", vien: "#4B5F39", o: ["#6A5120", "#3C612A", "#1D6054", "#83482A"], dung: "#2E7433", sai: "#A4412F", dungS: "#94DB6B", saiS: "#FF9777" } },
+    { id: "dentroi", khu: "tinh", ten: "Đèn trời", mo: "Khinh khí cầu mang đèn bay qua từng tầng trời", toi: true,
+      mau: { nen: "#142143", nen2: "#E08A5A", phien: "#18264A", chu: "#FFF4DF", chu2: "#C2CADB", nhan: "#FFB44F", nhan2: "#F2705A", chuNhan: "#2E1604", vien: "#43578A", o: ["#2C4E86", "#1C6374", "#854A33", "#6E5726"], dung: "#207053", sai: "#A73F41", dungS: "#66D7A4", saiS: "#FF938A" } },
+    { id: "vucsau", khu: "tinh", ten: "Vực sâu", mo: "Tàu lặn nổi dần từ đáy đại dương lên mặt biển đầy nắng", toi: true,
+      mau: { nen: "#031019", nen2: "#0F7E8E", phien: "#06232F", chu: "#ECFBF6", chu2: "#A8CCCE", nhan: "#FFD25A", nhan2: "#38C9C2", chuNhan: "#2A1D02", vien: "#1F5868", o: ["#0C5868", "#124D7A", "#3F5E2E", "#744728"], dung: "#0F7257", sai: "#A33F3A", dungS: "#55DDA9", saiS: "#FF9384" } }
+  ].map((x) => ({ ...x, nhac: x.id }));
+  // Chủ đề cũ (phiên, báo cáo trước 12/2026) → thế giới mới gần nhất
+  const CU = { vutru: "gatroi", tet: "phoden", noel: "domdom", fpt: "sanhe", kinhbac: "phoden", trungthu: "phoden", bien: "vinhdem", rung: "domdom", aicap: "chuyentau", neon: "gatroi", nui: "hoanglien", leo: "hoanglien", dinh: "hoanglien" };
+  const M = new Map(DS.map((x) => [x.id, x]));
+  Canh.CU = CU;
+  Canh.ds = (khu) => DS.filter((x) => !khu || x.khu === khu);
+  Canh.get = (id) => M.get(id) || M.get(CU[id]) || DS[0];
+  Canh.anh = (id, loai) => `${goc}assets/canh/${Canh.get(id).id}-${{ the: "the", doc: "doc" }[loai] || "nen"}.webp?v=${BAN}`;
+
+  /* ---------- Đường lên (khu tinh) ----------
+     Bốn chặng 0–25–50–75–100 %, mỗi chặng là chuỗi điểm [x, y, cỡ] nối cong; nhân vật đặt gót tại điểm. */
+  const DUONG = {
+    hoanglien: {ngang:[[[236,846,1],[350,850,1],[470,836,.99],[590,830,.98],[700,802,.97],[820,790,.95],[930,756,.94],[1040,728,.92],[1150,682,.9]],[[1150,682,.9],[1040,662,.88],[930,634,.87],[810,622,.86],[700,596,.85],[580,584,.84],[460,552,.82],[340,524,.8]],[[340,524,.8],[450,508,.78],[560,478,.77],[670,466,.75],[780,438,.74],[890,424,.72],[990,394,.7],[1090,364,.68]],[[1090,364,.68],[1000,344,.66],[910,318,.65],[820,304,.63],[740,278,.61],[676,250,.6],[712,220,.58],[770,196,.57],[812,172,.56]]],doc:[[[165,1496,1],[280,1500,1],[400,1476,1],[530,1462,.99],[650,1424,.98],[742,1384,.97],[645,1352,.96],[525,1332,.96],[400,1296,.95],[285,1268,.94]],[[285,1268,.94],[395,1240,.93],[510,1212,.92],[632,1172,.91],[738,1130,.9],[632,1096,.89],[512,1072,.88],[385,1032,.87],[262,996,.86]],[[262,996,.86],[370,970,.85],[482,936,.84],[592,908,.83],[690,864,.82],[592,830,.81],[486,808,.8],[385,768,.79],[292,732,.78]],[[292,732,.78],[385,710,.77],[476,676,.76],[560,650,.75],[622,606,.74],[550,576,.73],[470,548,.72],[396,500,.7],[430,458,.69],[486,420,.68]]]},
+    caythan: {ngang:[[[236,848,1],[350,852,1],[470,842,.99],[590,820,.98],[700,796,.97],[820,772,.95],[930,738,.94],[1040,702,.92],[1150,664,.9]],[[1150,664,.9],[1040,652,.88],[930,630,.87],[810,610,.86],[700,590,.85],[580,566,.84],[460,534,.82],[340,508,.8]],[[340,508,.8],[450,494,.78],[560,470,.77],[670,452,.75],[780,432,.74],[890,410,.72],[990,382,.7],[1090,356,.68]],[[1090,356,.68],[1000,342,.66],[910,320,.65],[820,302,.63],[740,278,.61],[676,246,.6],[716,214,.58],[770,192,.57],[812,172,.56]]],doc:[[[165,1496,1],[280,1500,1],[400,1476,1],[530,1462,.99],[650,1424,.98],[742,1384,.97],[645,1352,.96],[525,1332,.96],[400,1296,.95],[285,1268,.94]],[[285,1268,.94],[395,1240,.93],[510,1212,.92],[632,1172,.91],[738,1130,.9],[632,1096,.89],[512,1072,.88],[385,1032,.87],[262,996,.86]],[[262,996,.86],[370,970,.85],[482,936,.84],[592,908,.83],[690,864,.82],[592,830,.81],[486,808,.8],[385,768,.79],[292,732,.78]],[[292,732,.78],[385,710,.77],[476,676,.76],[560,650,.75],[622,606,.74],[550,576,.73],[470,548,.72],[396,500,.7],[430,458,.69],[486,420,.68]]]},
+    dentroi: {ngang:[[[240,800,1],[560,760,1],[900,690,.95],[1160,620,.9]],[[1160,620,.9],[860,560,.88],[540,520,.85],[380,450,.82]],[[380,450,.82],[640,390,.8],[940,350,.76],[1150,290,.72]],[[1150,290,.72],[960,230,.7],[780,200,.66],[800,130,.64]]]},
+    vucsau: {ngang:[[[240,810,1],[560,780,1],[900,720,.95],[1180,640,.9]],[[1180,640,.9],[880,580,.88],[560,530,.86],[360,470,.84]],[[360,470,.84],[640,410,.82],[940,360,.8],[1180,300,.78]],[[1180,300,.78],[960,240,.76],[800,190,.74],[800,130,.72]]]}
+  };
+  Canh.DUONG = DUONG;
+  const NHO = {};
+  const cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+  function dungDuong(ch) {
+    return ch.map((P) => {
+      const L = [], n = P.length;
+      for (let i = 0; i < n - 1; i++) {
+        const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n - 1, i + 2)];
+        for (let j = i ? 1 : 0; j <= 24; j++) { const t = j / 24; L.push([cr(a[0], b[0], c[0], d[0], t), cr(a[1], b[1], c[1], d[1], t), b[2] + (c[2] - b[2]) * t]); }
+      }
+      let s = 0;
+      L.forEach((q, i) => { if (i) s += Math.hypot(q[0] - L[i - 1][0], q[1] - L[i - 1][1]); q[3] = s; });
+      return { L, dai: s };
+    });
+  }
+  Canh.duong = (id, doc) => {
+    const c = Canh.get(id), key = c.id + (doc ? "-doc" : "");
+    if (NHO[key]) return NHO[key];
+    let g = DUONG[c.id];
+    if (!g) g = DUONG.hoanglien;
+    let ch = doc ? g.doc : g.ngang;
+    if (!ch) ch = g.ngang.map((s) => s.map(([x, y, k]) => [450 + (x - 760) * 0.62, y * 1.62 + 90, k * 1.05])); // tạm khi chưa vẽ bản dọc
+    const S = dungDuong(ch);
+    const vt = (p) => {
+      p = Math.max(0, Math.min(1, +p || 0));
+      const i = Math.min(3, Math.floor(p * 4)), g2 = S[i], d = (p * 4 - i) * g2.dai, L = g2.L;
+      let a = 0, b = L.length - 1;
+      while (b - a > 1) { const m = (a + b) >> 1; L[m][3] <= d ? (a = m) : (b = m); }
+      const A = L[a], B = L[b], t = (d - A[3]) / Math.max(1e-6, B[3] - A[3]);
+      return { x: A[0] + (B[0] - A[0]) * t, y: A[1] + (B[1] - A[1]) * t, k: A[2] + (B[2] - A[2]) * t, huong: B[0] >= A[0] ? 1 : -1, goc: Math.atan2(B[1] - A[1], B[0] - A[0]) };
+    };
+    return (NHO[key] = { vt, trai: [0, 0.25, 0.5, 0.75, 1], w: doc ? 900 : 1600, h: doc ? 1600 : 900 });
+  };
+
+  /* ---------- Chỗ đứng (phòng chờ) ----------
+     Canh.cho(id, n, doc) → n chỗ trên mặt đất của cảnh, xếp từ hàng sau ra hàng trước: [{x, y, k, hang, cao}]
+     (gót chân theo khung thiết kế; cao: chiều cao nhân vật nên dùng để các bạn không che nhau) */
+  // [y hàng sau, y hàng trước, x trái–phải ở hàng sau, x trái–phải ở hàng trước, cỡ sau, cỡ trước]
+  const DAT = {
+    phoden: { ngang: [606, 864, 400, 1200, 130, 1470, 0.74, 1.06], doc: [1010, 1500, 150, 750, 120, 780, 0.74, 1.06] },
+    gatroi: { ngang: [700, 868, 450, 1180, 140, 1460, 0.8, 1.06], doc: [1160, 1520, 150, 750, 120, 780, 0.8, 1.06] },
+    domdom: { ngang: [700, 866, 420, 1180, 230, 1370, 0.8, 1.06], doc: [1180, 1520, 170, 730, 140, 760, 0.8, 1.06] },
+    caythan: { ngang: [800, 872, 60, 1000, 60, 1080, 0.9, 1.05], doc: [1440, 1560, 120, 780, 110, 790, 0.86, 1.02] },
+    hoanglien: { ngang: [724, 862, 300, 1300, 200, 1400, 0.85, 1], doc: [1230, 1540, 150, 750, 130, 770, 0.8, 1] }
+  };
+  Canh.cho = (id, n, doc) => {
+    const g = DAT[Canh.get(id).id] || {}, [ya, yb, a0, a1, b0, b1, ka, kb] = (doc ? g.doc : g.ngang) || (doc ? [1010, 1500, 130, 770, 120, 780, 0.8, 1.05] : [624, 862, 240, 1360, 150, 1450, 0.78, 1.05]);
+    n = Math.max(0, n | 0);
+    const h = n <= (doc ? 4 : 7) ? 1 : n <= (doc ? 10 : 18) ? 2 : n <= (doc ? 18 : 28) ? 3 : doc ? Math.min(8, Math.ceil(n / 6)) : 4, r = [];
+    // chia đều theo bề rộng từng hàng: hàng trước rộng hơn thì nhận nhiều hơn
+    const rong = Array.from({ length: h }, (_, i) => { const t = h === 1 ? 0.7 : i / (h - 1); return { t, w: a1 - a0 + (b1 - b0 - a1 + a0) * t, k: ka + (kb - ka) * t }; }), S = rong.reduce((s, q) => s + q.w / q.k, 0);
+    let con = n;
+    rong.forEach((q, i) => {
+      const m = i === h - 1 ? con : Math.min(con, Math.round((n * q.w) / q.k / S)), y = ya + (yb - ya) * q.t, c = (a0 + a1 + (b0 + b1 - a0 - a1) * q.t) / 2, b = Math.min(q.w / Math.max(1, m), 190 * q.k), cao = Math.min(150 * q.k, b * 1.02, h > 1 ? ((yb - ya) / (h - 1)) * 1.24 : 1e3);
+      for (let j = 0; j < m; j++) r.push({ x: c + (j - (m - 1) / 2) * b + (h > 1 ? (i % 2 ? 0.16 : -0.16) * b : 0), y: y + ((((j * 7 + i * 3) % 5) - 2) * (yb - ya)) / 90, k: q.k, hang: i, cao });
+      con -= m;
+    });
+    return r;
+  };
+
+  /* ---------- Dựng cảnh ---------- */
+  const calm = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches);
+  const KHO = {}, TAI = {}, ANH = {};
+  const url = (f) => `${goc}assets/canh/${f}.webp?v=${BAN}`;
+  // Mỗi tệp js/canh/<mã>.js gọi Canh.them(mã, { anh:{ngang,doc,chung}, dung(S), ve(S,x,t) })
+  Canh.them = (id, m) => { KHO[id] = m; };
+  const taiMa = (id) => TAI[id] || (TAI[id] = KHO[id] ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = `${goc}js/canh/${id}.js?v=${BAN}`; s.onload = ok; s.onerror = () => { delete TAI[id]; no(new Error("Không tải được cảnh " + id)); }; document.head.append(s); }));
+  const taiAnh = (f) => ANH[f] || (ANH[f] = new Promise((ok, no) => { const i = new Image(); i.decoding = "async"; i.crossOrigin = "anonymous"; i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = () => { delete ANH[f]; no(new Error("Không tải được ảnh " + f)); }; i.src = url(f); }));
+  const mk = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+  const kep = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+  // Hạt giấy: phủ một lần lên nền đã phóng đúng cỡ, không tốn lúc chạy
+  let HAT = null;
+  const hat = () => { if (HAT) return HAT; const n = 190, c = mk(n, n), x = c.getContext("2d"), d = x.createImageData(n, n); let s = 9; for (let i = 0; i < d.data.length; i += 4) { s = (Math.imul(s, 1664525) + 1013904223) | 0; const v = s >>> 31 ? 255 : 0; d.data[i] = v; d.data[i + 1] = v * 0.94; d.data[i + 2] = v * 0.84; d.data[i + 3] = ((s >>> 16) & 255) * 0.062; } x.putImageData(d, 0, 0); return (HAT = c); };
+  // Đồ nghề dùng chung cho các cảnh
+  Canh.ve = {
+    mk, kep, TAU: Math.PI * 2,
+    lerp: (a, b, t) => a + (b - a) * t,
+    muot: (a, b, v) => { v = kep((v - a) / (b - a)); return v * v * (3 - 2 * v); },
+    rd: (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; },
+    // quầng sáng tròn vẽ sẵn: màu, bán kính điểm ảnh
+    quang: (() => { const n = {}; return (c, r = 64) => { const k = c + r; if (n[k]) return n[k]; const v = mk(r * 2, r * 2), x = v.getContext("2d"), g = x.createRadialGradient(r, r, 0, r, r, r), [R, G, B] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), q = (a) => `rgba(${R},${G},${B},${a})`; [[0, 0.95], [0.12, 0.62], [0.3, 0.27], [0.55, 0.09], [0.8, 0.02], [1, 0]].forEach(([p, a]) => g.addColorStop(p, q(a))); x.fillStyle = g; x.fillRect(0, 0, r * 2, r * 2); return (n[k] = v); }; })(),
+    sang: (x, c, X, Y, r, a = 1, sy = 1) => { const q = Canh.ve.quang(c); x.globalAlpha = a > 1 ? 1 : a < 0 ? 0 : a; x.drawImage(q, X - r, Y - r * sy, r * 2, r * 2 * sy); },
+    // nhuộm một ảnh: giữ sáng tối, đổi tông
+    nhuom: (img, c, che = "multiply", a = 1) => { const v = mk(img.width, img.height), x = v.getContext("2d"); x.drawImage(img, 0, 0); x.globalCompositeOperation = che; x.globalAlpha = a; x.fillStyle = c; x.fillRect(0, 0, v.width, v.height); x.globalAlpha = 1; x.globalCompositeOperation = "destination-in"; x.drawImage(img, 0, 0); return v; }
+  };
+
+  Canh.dung = (el, id, o = {}) => {
+    const c = Canh.get(id), m = c.mau, vai = o.vai || "chieu", d = document.createElement("div"), cv = document.createElement("canvas"), lop = document.createElement("div");
+    d.className = "canh canh-" + c.id;
+    d.setAttribute("aria-hidden", "true");
+    d.style.cssText = `position:absolute;inset:0;overflow:hidden;z-index:0;contain:strict;background:linear-gradient(${m.nen},${m.nen2})`;
+    cv.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .45s";
+    lop.style.cssText = "position:absolute;left:0;top:0;transform-origin:0 0";
+    d.append(cv, lop);
+    if (getComputedStyle(el).position === "static") el.style.position = "relative";
+    el.prepend(d);
+    const x = cv.getContext("2d", { alpha: false }), dong = o.dong !== false && !calm(), may = vai === "may";
+    // S: trạng thái cảnh, đưa cho js/canh/<mã>.js
+    const S = { id: c.id, vai, may, dong, mau: m, W: 1600, H: 900, doc: false, s: 1, ox: 0, oy: 0, w: 0, h: 0, p: kep(o.p == null ? 0 : +o.p || 0), chat: 2, anh: {}, lop, yen: may };
+    let mod = null, dich = S.p, raf = 0, dung = false, huy = false, xong = false, t0 = 0, truoc = 0, tg = 0, dem = 0, tong = 0, cham = 0, dpr = 1, nenP = -1, nenC = null, nenA = null, nenB = null, lan = 0;
+    const HD = { ngang: [1600, 900], doc: [900, 1600] };
+    const QS = {}; // quầng sáng vẽ sẵn theo cỡ điểm ảnh hiện tại
+    const kich = () => {
+      const w = Math.max(2, el.clientWidth || innerWidth), h = Math.max(2, el.clientHeight || innerHeight), doc = h > w * 1.05, doi = doc !== S.doc || !S.w;
+      const mp = (may ? 1.35e6 : 2.3e6) * [0.5, 0.75, 1][S.chat];
+      dpr = Math.min(devicePixelRatio || 1, may ? 2 : 1.5, Math.sqrt(mp / (w * h)));
+      S.w = w; S.h = h; S.doc = doc; [S.W, S.H] = HD[doc ? "doc" : "ngang"];
+      const k = Math.max(w / S.W, h / S.H);
+      S.k = k; S.s = k * dpr; S.ox = ((w - S.W * k) / 2) * dpr; S.oy = ((h - S.H * k) / 2) * dpr;
+      // khung nhìn thấy, tính theo toạ độ thiết kế
+      S.x0 = -S.ox / S.s; S.y0 = -S.oy / S.s; S.x1 = S.x0 + w / k; S.y1 = S.y0 + h / k;
+      const W = Math.round(w * dpr), H = Math.round(h * dpr);
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      lop.style.width = S.W + "px"; lop.style.height = S.H + "px"; lop.style.transform = `translate(${S.ox / dpr}px,${S.oy / dpr}px) scale(${k})`;
+      nenP = -1; nenA = nenB = nenC = null; for (const q in QS) delete QS[q];
+      o.khiCo && o.khiCo(khung());
+      return doi;
+    };
+    const khung = () => ({ s: S.k, x: S.ox / dpr, y: S.oy / dpr, w: S.w, h: S.h, doc: S.doc });
+    // phóng ảnh nền đúng cỡ khung, phủ hạt giấy, dịu xuống khi là máy học sinh
+    const phong = (img) => { const v = mk(cv.width, cv.height), y = v.getContext("2d", { alpha: false }); y.imageSmoothingQuality = "high"; y.drawImage(img, S.ox, S.oy, S.W * S.s, S.H * S.s); if (o.hat !== false) { y.globalCompositeOperation = "overlay"; y.fillStyle = y.createPattern(hat(), "repeat"); y.fillRect(0, 0, v.width, v.height); } if (S.diu) { y.globalCompositeOperation = "source-over"; y.globalAlpha = S.diu; y.fillStyle = m.nen; y.fillRect(0, 0, v.width, v.height); } return v; };
+    S.phong = (img, X, Y, w, h) => { const v = mk(w * S.s, h * S.s), y = v.getContext("2d"); y.imageSmoothingQuality = "high"; y.drawImage(img, 0, 0, v.width, v.height); v.o = [X, Y, w, h]; return v; };
+    // vẽ nền: một ảnh, hoặc trộn hai ảnh theo tiến độ
+    S.nen = (a, b, p) => {
+      if (!nenA) { nenA = phong(a); nenB = b ? phong(b) : null; nenP = -1; }
+      let n = nenA;
+      if (nenB) { if (p <= 0.002) n = nenA; else if (p >= 0.998) n = nenB; else { if (!nenC) { nenC = mk(cv.width, cv.height); nenP = -1; } if (Math.abs(p - nenP) > 0.004) { const y = nenC.getContext("2d", { alpha: false }); y.globalAlpha = 1; y.drawImage(nenA, 0, 0); y.globalAlpha = p; y.drawImage(nenB, 0, 0); nenP = p; } n = nenC; } }
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.drawImage(n, 0, 0); he();
+    };
+    // quầng sáng vẽ sẵn đúng cỡ điểm ảnh (bán kính r theo khung thiết kế); S.dat đặt nguyên điểm, không phải phóng lại nên rất nhẹ
+    S.vang = (mau, r, sy = 1) => { const R2 = Math.max(2, Math.round(r * S.s)), k = `${mau}|${R2}|${sy}`; if (QS[k]) return QS[k]; const v = mk(R2 * 2, R2 * 2 * sy), y = v.getContext("2d"); y.drawImage(Canh.ve.quang(mau, Math.min(128, Math.max(16, R2))), 0, 0, v.width, v.height); return (QS[k] = v); };
+    S.dat = (img, X, Y, a = 1) => { if (a <= 0.004) return; x.globalAlpha = a > 1 ? 1 : a; x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(img, Math.round(S.ox + X * S.s - img.width / 2), Math.round(S.oy + Y * S.s - img.height / 2)); he(); };
+    // về hệ toạ độ thiết kế
+    const he = (S.he = () => x.setTransform(S.s, 0, 0, S.s, S.ox, S.oy));
+    const veMot = (t) => { x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; he(); S.t = t; mod.ve(S, x, t); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; };
+    const nhip = (now) => {
+      raf = 0; if (huy || dung) return;
+      raf = requestAnimationFrame(nhip);
+      const g = now - truoc, buoc = (may ? 32 : 0) - 3;
+      if (g < buoc) return;
+      truoc = now;
+      const dt = Math.min(0.06, g / 1000); tg += dt; S.dt = dt;
+      if (Math.abs(dich - S.p) > 0.0008) S.p += (dich - S.p) * (1 - Math.exp(-dt * 1.5)); else S.p = dich;
+      veMot(tg);
+      // máy yếu thì tự hạ độ mịn, không để giật
+      if (g < 400) { tong += g; if (++dem >= 45) { const tb = tong / dem; dem = tong = 0; if (tb > (may ? 46 : 23.5)) { if (++cham >= 2 && S.chat > 0) { cham = 0; S.chat--; kich(); mod.dung && mod.dung(S); } } else cham = 0; } }
+    };
+    const chay = () => { if (!huy && !dung && xong && dong && !raf) { truoc = performance.now(); dem = tong = 0; raf = requestAnimationFrame(nhip); } };
+    const nap = () => {
+      const l = ++lan, A = mod.anh || {}, ds = [...((S.doc ? A.doc : A.ngang) || []), ...(A.chung || [])];
+      return Promise.all(ds.map((f) => taiAnh(`${c.id}-${f}`).then((i) => [f, i]))).then((r) => {
+        if (huy || l !== lan) return;
+        S.anh = Object.fromEntries(r); S.diu = may ? (mod.diu == null ? 0.3 : mod.diu) : 0; nenA = null;
+        mod.dung && mod.dung(S);
+        xong = true; if (!tg) tg = mod.t0 || 8;
+        veMot(tg); cv.style.opacity = 1; chay();
+      });
+    };
+    const loi = (e) => { console.warn(e); if (huy) return; d.style.backgroundImage = `url("${Canh.anh(c.id, S.doc ? "doc" : "nen")}")`; d.style.backgroundSize = "cover"; d.style.backgroundPosition = "center"; };
+    kich();
+    const san = taiMa(c.id).then(() => { if (huy) return; mod = KHO[c.id]; if (!mod) throw new Error("Cảnh trống " + c.id); return nap(); }).catch(loi);
+    let hen = 0;
+    const co = () => { clearTimeout(hen); hen = setTimeout(() => { if (huy || (el.clientWidth === S.w && el.clientHeight === S.h)) return; const doi = kich(); if (!mod) return; if (doi) nap().catch(loi); else if (xong) { mod.dung && mod.dung(S); veMot(tg); } }, 90); };
+    const ro = window.ResizeObserver ? new ResizeObserver(co) : null;
+    ro ? ro.observe(el) : addEventListener("resize", co);
+    const an = () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else chay(); };
+    document.addEventListener("visibilitychange", an);
+    return {
+      id: c.id, el: d, lop, S, san,
+      khung,
+      // Điểm trên đường (0..1) → toạ độ điểm ảnh trong el, kèm cỡ đã nhân theo khung
+      vt: (p) => { const q = Canh.duong(c.id, S.doc).vt(p), K = khung(); return { ...q, x: K.x + q.x * K.s, y: K.y + q.y * K.s, k: q.k * K.s }; },
+      nhan: (p) => { dich = kep(+p || 0); if (!dong || dung) { S.p = dich; if (xong) veMot(tg); } },
+      ngung: (on) => { dung = !!on; if (dung) { cancelAnimationFrame(raf); raf = 0; } else chay(); },
+      ve: (t) => { if (t != null) tg = t; if (xong) veMot(tg); }, // vẽ đúng một khung (chụp ảnh, chạy thử)
+      huy: () => { huy = true; cancelAnimationFrame(raf); clearTimeout(hen); ro ? ro.disconnect() : removeEventListener("resize", co); document.removeEventListener("visibilitychange", an); d.remove(); }
+    };
+  };
+  Canh.yen = calm;
+})();

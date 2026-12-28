@@ -1,94 +1,18 @@
-/* 360° Arena – chủ đề: ảnh nền 3D (assets/arena), hiệu ứng rơi/bay, bảng màu và nhạc nền (tự soạn; "Jingle Bells" 1857 đã hết bản quyền). */
+/* 360° Arena – lớp cũ của chủ đề (L360.CD), giữ cho các trang và phiên cũ khỏi vỡ. Danh mục, ảnh, bảng màu lấy từ js/core/canh.js;
+   mã chủ đề cũ (tet, noel, kinhbac…) tự đổi sang thế giới mới gần nhất. Trang mới nên gọi thẳng L360.Canh và L360.AN. */
 (function () {
   const L360 = window.L360;
   const u = L360.u;
+  const Canh = L360.Canh;
   const CD = {};
-  // c: hai màu chính; fx: hiệu ứng
-  CD.LS = [
-    ["vutru", "Trạm không gian", ["#22D3EE", "#3B82F6"], "sao"],
-    ["tet", "Tết Nguyên đán", ["#FFD34D", "#FF8A3D"], "hoa"],
-    ["noel", "Giáng sinh", ["#FF6B6B", "#22C55E"], "tuyet"],
-    ["fpt", "FPT", ["#FF8A3D", "#22C55E"], "giay"],
-    ["kinhbac", "Kinh Bắc", ["#FFC857", "#F472A8"], "sen"],
-    ["trungthu", "Trung thu", ["#FFD34D", "#EC4899"], "den"],
-    ["bien", "Đại dương", ["#5EEAD4", "#38BDF8"], "bong"],
-    ["rung", "Rừng xanh", ["#FDE047", "#4ADE80"], "dom"],
-    ["aicap", "Ai Cập cổ đại", ["#FFD166", "#38BDF8"], "cat"],
-    ["neon", "Thành phố neon", ["#F0ABFC", "#22D3EE"], "neon"]
-  ].map(([id, ten, c, fx]) => ({ id, ten, c, fx }));
-  CD.get = (id) => CD.LS.find((x) => x.id === id) || CD.LS[0];
-  CD.thumb = (id) => `assets/arena/${id}-nho.webp`;
+  const doi = (x) => ({ id: x.id, ten: x.ten, c: [x.mau.nhan, x.mau.nhan2], fx: "", mau: x.mau, khu: x.khu });
+  CD.LS = Canh.ds("nhip").map(doi);
+  const MOI = {};
+  CD.get = (id) => { const x = Canh.get(id); return MOI[x.id] || (MOI[x.id] = CD.LS.find((y) => y.id === x.id) || doi(x)); };
+  CD.thumb = (id) => Canh.anh(id, "the");
 
-  /* ---------- Hiệu ứng ---------- */
+  /* ---------- Pháo giấy ---------- */
   const calm = () => window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const FX = {
-    sao: { n: 26, c: ["#FFFFFF", "#BFE9FF", "#FDE68A"], sh: "sao", vy: 0, tw: 1 },
-    hoa: { n: 34, c: ["#FFC2D6", "#F77FA6", "#FFE27A"], sh: "canh", vy: 38, sw: 26 },
-    tuyet: { n: 60, c: ["#FFFFFF"], sh: "tron", vy: 42, sw: 18 },
-    giay: { n: 30, c: ["#F37021", "#1FA35B", "#2F7DE1", "#FFFFFF"], sh: "vuong", vy: 46, sw: 20 },
-    sen: { n: 18, c: ["#F9A8C9", "#F472A8", "#FFE3A1"], sh: "canh", vy: 24, sw: 30 },
-    den: { n: 14, c: ["#FFB347", "#FF8A5C", "#FFD166"], sh: "den", vy: -24, sw: 16 },
-    bong: { n: 28, c: ["#D9F6FF"], sh: "bong", vy: -44, sw: 14 },
-    dom: { n: 30, c: ["#FFF9A8", "#D9F99D"], sh: "sang", vy: -8, sw: 30, tw: 1 },
-    cat: { n: 34, c: ["#FFE3A1", "#FFD18A"], sh: "tron", vy: 6, sw: 8, vx: 60, nho: 1 },
-    neon: { n: 26, c: ["#22D3EE", "#EC4899", "#FACC15"], sh: "vach", vy: -70, sw: 0 }
-  };
-  let cv = null, raf = 0;
-  function fx(name) {
-    cancelAnimationFrame(raf);
-    if (cv) (cv.remove(), (cv = null));
-    const f = FX[name];
-    if (!f || calm()) return;
-    cv = document.createElement("canvas");
-    cv.className = "cd-fx";
-    document.body.prepend(cv);
-    const x = cv.getContext("2d");
-    let W, H, last = 0;
-    const size = () => {
-      const d = Math.min(1.5, devicePixelRatio || 1);
-      W = innerWidth;
-      H = innerHeight;
-      cv.width = W * d;
-      cv.height = H * d;
-      x.setTransform(d, 0, 0, d, 0, 0);
-    };
-    size();
-    window.addEventListener("resize", size);
-    const n = Math.round(f.n * Math.min(1.5, Math.max(0.5, (W * H) / 900000)));
-    const P = Array.from({ length: n }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, r: (f.nho ? 1 : 3) + Math.random() * (f.nho ? 2 : 6), c: f.c[i % f.c.length], a: Math.random() * 6.28, v: 0.6 + Math.random() * 0.8 }));
-    const my = cv;
-    const loop = (t) => {
-      if (my !== cv) return window.removeEventListener("resize", size);
-      raf = requestAnimationFrame(loop);
-      if (document.hidden || t - last < 30) return;
-      const dt = Math.min(0.06, (t - last) / 1000);
-      last = t;
-      x.clearRect(0, 0, W, H);
-      P.forEach((p) => {
-        p.a += dt * p.v;
-        p.y += (f.vy || 0) * p.v * dt;
-        p.x += ((f.vx || 0) + Math.sin(p.a) * (f.sw || 0)) * dt;
-        if (p.y > H + 20) p.y = -20;
-        if (p.y < -30) p.y = H + 20;
-        if (p.x > W + 20) p.x = -20;
-        x.globalAlpha = f.tw ? 0.3 + 0.7 * Math.abs(Math.sin(p.a * 1.3)) : f.sh === "bong" ? 0.5 : 0.85;
-        x.fillStyle = x.strokeStyle = p.c;
-        x.save();
-        x.translate(p.x, p.y);
-        x.beginPath();
-        if (f.sh === "tron") (x.arc(0, 0, p.r * 0.6, 0, 6.29), x.fill());
-        else if (f.sh === "sang") ((x.shadowColor = p.c), (x.shadowBlur = 12), x.arc(0, 0, p.r * 0.4, 0, 6.29), x.fill());
-        else if (f.sh === "bong") ((x.lineWidth = 1.4), x.arc(0, 0, p.r * 1.3, 0, 6.29), x.stroke(), x.beginPath(), x.arc(-p.r * 0.45, -p.r * 0.45, p.r * 0.28, 0, 6.29), x.fill());
-        else if (f.sh === "canh") (x.rotate(p.a), x.ellipse(0, 0, p.r * 1.2, p.r * (0.35 + 0.4 * Math.abs(Math.sin(p.a * 1.7))), 0, 0, 6.29), x.fill());
-        else if (f.sh === "vuong") (x.rotate(p.a), x.fillRect(-p.r * 0.7, -p.r * 0.7 * Math.sin(p.a * 2), p.r * 1.4, p.r * 1.4 * Math.sin(p.a * 2)));
-        else if (f.sh === "vach") x.fillRect(0, 0, 2, p.r * 5);
-        else if (f.sh === "den") ((x.shadowColor = "#FF9A3C"), (x.shadowBlur = 18), x.moveTo(-p.r, -p.r * 1.3), x.lineTo(p.r, -p.r * 1.3), x.lineTo(p.r * 0.7, p.r * 1.2), x.lineTo(-p.r * 0.7, p.r * 1.2), x.fill());
-        else { for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4, q = k % 2 ? p.r * 0.25 : p.r * 0.9; x.lineTo(Math.cos(a) * q, Math.sin(a) * q); } x.fill(); }
-        x.restore();
-      });
-    };
-    raf = requestAnimationFrame(loop);
-  }
   // Pháo giấy nổ từ một điểm trên màn hình
   CD.no = (px, py, n = 50, cs) => {
     if (calm()) return;
@@ -169,20 +93,21 @@
     const t = CD.get(id), k = t.id + (q ? "-" : "");
     if (k === cur) return t;
     cur = k;
-    const d = document.documentElement;
+    const d = document.documentElement, url = (l) => `url("${new URL(Canh.anh(t.id, l), location.href)}")`;
     d.dataset.cd = q ? "" : t.id;
     d.style.setProperty("--cd1", q ? "#22D3EE" : t.c[0]);
     d.style.setProperty("--cd2", q ? "#3B82F6" : t.c[1]);
-    d.style.setProperty("--cdi", q ? "none" : `url(${new URL(`assets/arena/${t.id}.webp`, location.href)})`);
-    d.style.setProperty("--cdd", q ? "none" : `url(${new URL(`assets/arena/${t.id}-doc.webp`, location.href)})`);
+    d.style.setProperty("--cdi", q ? "none" : url("nen"));
+    d.style.setProperty("--cdd", q ? "none" : url("doc"));
     d.classList.toggle("cd-on", !q);
-    fx(q ? "" : t.fx);
     return t;
   };
 
   /* ---------- Nhạc nền ---------- */
   /* Mỗi chủ đề một bản riêng (assets/nhac, soạn bằng tools/nhac). Tệp dài hơn vòng lặp một chút ở hai đầu nên lặp không bị hở. Số là độ dài một vòng, tính bằng giây. */
   const NH = { kinhbac: 78.36735, vutru: 67.36842, tet: 60.0, noel: 40.85106, fpt: 60.95238, trungthu: 64.0, bien: 71.11111, rung: 66.2069, aicap: 72.45283, neon: 62.95082 };
+  // Chủ đề mới mượn tạm bản nhạc cũ gần nhất khi trang chưa nạp js/core/amnhac.js
+  const MUON = { phoden: "kinhbac", gatroi: "vutru", domdom: "rung", vinhdem: "bien", sanhe: "fpt", chuyentau: "trungthu", hoanglien: "rung", caythan: "rung", dentroi: "trungthu", vucsau: "bien" };
   let ac = null, out = null, lan = 0;
   const kho = {};
   const tai = (id) =>
@@ -193,8 +118,9 @@
       .catch((e) => { delete kho[id]; throw e; }));
   CD.music = (id, vol = 0.5) => {
     CD.stop();
-    const n = ++lan, k = NH[id] ? id : "vutru";
-    CD.playing = k;
+    if (L360.AN && L360.AN.phat) { CD.playing = CD.get(id).id; return L360.AN.phat(CD.playing, { to: vol }); }
+    const n = ++lan, k = NH[id] ? id : MUON[CD.get(id).id] || "vutru";
+    CD.playing = CD.get(id).id;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!ac) ac = new AC();
@@ -223,6 +149,7 @@
   };
   CD.stop = () => {
     lan++;
+    if (CD.playing && L360.AN && L360.AN.dung) L360.AN.dung({ ra: 500 });
     CD.playing = "";
     if (!out) return;
     const o = out;
