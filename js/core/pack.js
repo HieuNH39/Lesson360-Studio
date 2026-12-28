@@ -733,39 +733,5 @@
   /* ==================== hết phần của nhóm nội dung ==================== */
   L360.Pack = Pack;
 
-  /* Bản nháp trên máy này (localStorage) + bài mẫu. Thư viện dùng chung ở js/core/library.js. */
-  const LIB_KEY = "l360:library";
-  L360.Local = {
-    list() {
-      try {
-        return JSON.parse(localStorage.getItem(LIB_KEY) || "[]");
-      } catch (e) {
-        return [];
-      }
-    },
-    samples() {
-      return (L360.packs || []).map((p) => Object.assign(Pack.normalize(p), { _sample: true }));
-    },
-    all() {
-      const mine = L360.Local.list();
-      const ids = new Set(mine.map((p) => p.id));
-      return mine.concat(L360.Local.samples().filter((p) => !ids.has(p.id)));
-    },
-    get(id) {
-      return L360.Local.all().find((p) => p.id === id) || null;
-    },
-    save(pack) {
-      const p = Pack.normalize(pack);
-      delete p._sample;
-      p.meta.updatedAt = Date.now();
-      const list = L360.Local.list().filter((x) => x.id !== p.id);
-      list.unshift(p);
-      localStorage.setItem(LIB_KEY, JSON.stringify(list));
-      return p;
-    },
-    remove(id) {
-      localStorage.setItem(LIB_KEY, JSON.stringify(L360.Local.list().filter((x) => x.id !== id)));
-    }
-  };
-  L360.Library = L360.Local; // tương thích mã cũ
+  // Phần lưu bài (L360.Local, L360.Library) nằm ở js/core/khobai.js.
 })();

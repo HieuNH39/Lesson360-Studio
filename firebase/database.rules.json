@@ -4,14 +4,14 @@
     ".write": false,
     "l360": {
       "admins": {
-        ".read": "auth != null",
+        ".read": "auth != null && auth.provider !== 'anonymous' && (!data.exists() || root.child('l360/teachers/' + auth.uid).exists())",
         "$uid": {
           ".write": "(auth != null && auth.provider !== 'anonymous') && ((!root.child('l360/admins').exists() && $uid === auth.uid && root.child('l360/teachers/' + auth.uid).exists()) || root.child('l360/admins/' + auth.uid).val() === true)",
           ".validate": "newData.isBoolean()"
         }
       },
       "leaders": {
-        ".read": "auth != null",
+        ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists())",
         "$uid": {
           ".write": "auth != null && root.child('l360/admins/' + auth.uid).val() === true",
           ".validate": "newData.isBoolean()"
@@ -34,6 +34,14 @@
           },
           "avatar": {
             ".validate": "newData.isString() && newData.val().length <= 40000"
+          },
+          "subjects": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length <= 40"
+            }
+          },
+          "$k": {
+            ".validate": "$k.length <= 20 && (newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 200))"
           }
         }
       },
@@ -47,6 +55,7 @@
         "pack": {
           ".read": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists())",
           "$id": {
+            ".validate": "$id.length <= 120 && newData.child('title').isString() && newData.child('title').val().length <= 1000",
             ".write": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && (!data.exists() || data.child('meta/authorUid').val() === auth.uid || root.child('l360/admins/' + auth.uid).val() === true)"
           }
         },
@@ -62,7 +71,10 @@
       "drafts": {
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",
-          ".write": "auth != null && auth.uid === $uid && auth.provider !== 'anonymous'"
+          "$id": {
+            ".write": "(auth != null && auth.provider !== 'anonymous' && root.child('l360/teachers/' + auth.uid).exists()) && auth.uid === $uid",
+            ".validate": "$id.length <= 120 && newData.child('title').isString() && newData.child('title').val().length <= 1000"
+          }
         }
       },
       "sessions": {
@@ -227,6 +239,14 @@
           },
           "note": {
             ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "subjects": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length <= 40"
+            }
+          },
+          "$k": {
+            ".validate": "$k.length <= 20 && (newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 200))"
           }
         }
       },
@@ -234,6 +254,29 @@
         "$uid": {
           ".read": "auth != null && auth.provider !== 'anonymous' && auth.uid === $uid && root.child('l360/teachers/' + auth.uid).exists()",
           ".write": "auth != null && auth.provider !== 'anonymous' && auth.uid === $uid && root.child('l360/teachers/' + auth.uid).exists()",
+          "bai": {
+            "$id": {
+              "r": {
+                ".validate": "newData.isString() && newData.val().length <= 60"
+              },
+              "t": {
+                ".validate": "newData.isNumber()"
+              },
+              "x": {
+                ".validate": "newData.val() === 1"
+              },
+              "$k": {
+                ".validate": false
+              }
+            }
+          },
+          "mo": {
+            "$id": {
+              "$tab": {
+                ".validate": "$tab.length <= 20 && newData.child('t').isNumber() && (!newData.child('m').exists() || (newData.child('m').isString() && newData.child('m').val().length <= 80))"
+              }
+            }
+          },
           "nh": {
             "q": {
               "$sh": {

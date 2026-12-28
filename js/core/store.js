@@ -120,6 +120,8 @@
         const v = u.get(tree, ROOT + "/" + path);
         return Promise.resolve(v === undefined ? null : u.clone(v));
       },
+      // Tên các nhánh con (Firebase: chỉ tải khoá, không tải nội dung).
+      keys: (path) => api.get(path).then((v) => Object.keys(v || {})),
       set(path, value) {
         return commit((t) => setIn(t, ROOT + "/" + path, resolveTs(u.clone(value))));
       },
@@ -463,6 +465,7 @@
         return duPhong;
       },
       get: (path) => docRT(() => ref(path).get().then((s) => s.val()), () => LT.get(path)),
+      keys: (path) => LT.call("GET", path, undefined, { q: { shallow: "true" } }).then((v) => Object.keys(v || {})),
       query: (path, child, value) => docRT(() => ref(path).orderByChild(child).equalTo(value).get().then((s) => s.val() || {}), () => LT.query(path, child, value)),
       set: (path, v) => light ? LT.set(path, v) : ghiRT("set", path, v),
       update: (path, o) => light ? LT.update(path, o) : ghiRT("update", path, o),
