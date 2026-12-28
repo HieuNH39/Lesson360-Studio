@@ -98,7 +98,7 @@
   const HD_CHUNG = ["poll2", "quiz", "text", "cards", "stance", "match", "order", "groupwork", "expo", "auction", "crossword", "flash", "wheel", "kwl"];
 
   // Khối, hoạt động ứng dụng đang dựng được.
-  const coKhoi = (k) => !L360.blocks || !L360.blocks.kinds || L360.blocks.kinds.some((x) => x[0] === k);
+  const coKhoi = (k) => !L360.blocks || !L360.blocks.kinds || L360.blocks.kinds.some((x) => x[0] === k) || !!(L360.KhoiHinh && L360.KhoiHinh.co && L360.KhoiHinh.co(k));
   const coHd = (t) => !L360.types || !!L360.types[t];
   // Khối dự phòng khi bản đang chạy chưa vẽ được khối mới.
   const THAY = { loigiai: "steps", tulieu: "quote", docvan: "passage", luocdo: "map", bangsolieu: "chart", dothi: "chart", luudo: "flow", cochet: "flow", hinhchuthich: "image", dieuluat: "quote", dongtac: "steps", nghe: "dialogue", chaytungbuoc: "code" };

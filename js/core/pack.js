@@ -722,7 +722,7 @@
       if (nd && !seen.has(k)) seen.add(k), out.push({ o: gon(o), nd });
     };
     const di = (x, o) => {
-      if (typeof x === "string") (x.match(GV) || []).forEach((m) => them(o, `${m.replace(/[[\]]/g, "").trim()}: “${gon(x.replace(GV, "")).slice(0, 90)}”`));
+      if (typeof x === "string") (x.match(GV) || []).forEach((m) => them(o, `${m.replace(/[[\]]/g, "").trim()}: “${((g) => (g.length > 90 ? g.slice(0, 90).replace(/\s+\S*$/, "").replace(/[“”"\s.,;:–-]+$/, "") + "…" : g))(gon(x.replace(GV, "")).replace(/^[“"]|[”"]$/g, ""))}”`));
       else if (Array.isArray(x)) x.forEach((y) => di(y, o));
       else if (x && typeof x === "object") Object.entries(x).forEach(([k, v]) => (k === "canKiemTra" ? arr(v).forEach((y) => them((y && y.o) || o, (y && y.nd) || y)) : k !== "khbd" && di(v, (typeof x.title === "string" && x.title) || (typeof x.tieuDe === "string" && x.tieuDe) || (typeof x.ten === "string" && x.ten) || o)));
     };
