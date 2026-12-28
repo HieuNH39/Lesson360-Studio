@@ -1,0 +1,12 @@
+[
+{"type":"mcq","q":"Nguyễn Huệ chọn khúc sông Rạch Gầm – Xoài Mút làm trận địa đánh quân Xiêm (1785) chủ yếu vì","opts":["lòng sông rộng, hai bờ cây cối rậm, tiện giấu quân mai phục","nằm sát thành Gia Định, dễ nhận thêm quân tiếp viện","nước nông quanh năm, thuyền lớn của địch không vào được","quân Tây Sơn đã xây sẵn nhiều đồn luỹ đá ở hai bờ"],"key":"0","exp":"Khúc sông rộng, hai bờ rậm rạp, giữa có cù lao: thuyền chiến và quân bộ giấu kín, chờ nước xuống thì khoá hai đầu."},
+{"type":"mcq","q":"Một đoàn xe đi 12 km trong 2 giờ 30 phút. Tốc độ trung bình của đoàn xe là","opts":["4,5 km/h","4,8 km/h","5,2 km/h","6,0 km/h"],"key":"1","exp":"2 giờ 30 phút = 2,5 giờ. Lấy 12 : 2,5 = 4,8 (km/h)."},
+{"type":"tf","q":"Mỗi nhận định sau về nguyên phân đúng hay sai?","opts":["Kì giữa, nhiễm sắc thể kép xếp thành một hàng","Kì sau, nhiễm sắc thể tách nhau ở tâm động","Kết quả tạo bốn tế bào con","Số nhiễm sắc thể của tế bào con giảm một nửa"],"key":"1100","exp":"Nguyên phân tạo hai tế bào con có bộ nhiễm sắc thể giống tế bào mẹ."},
+{"type":"mcq","q":"Ý nào <b>không</b> phải là nguyên nhân thắng lợi của phong trào Tây Sơn?","opts":["Có bộ chỉ huy tài giỏi, đứng đầu là Nguyễn Huệ","Được quân đội và vũ khí phương Tây giúp sức","Được đông đảo nông dân và nhiều tầng lớp ủng hộ","Nghĩa quân có tinh thần yêu nước và ý chí cao"],"key":"1","exp":"Phong trào thắng nhờ nhân dân ủng hộ, ý chí chiến đấu và tài chỉ huy."},
+{"type":"mcq","q":"Thủ đô của nước Úc là","opts":["Sydney","Melbourne","Canberra","Perth"],"key":"2","exp":"Canberra được chọn làm thủ đô từ năm 1908, nằm giữa Sydney và Melbourne."},
+{"type":"dien","q":"Số nguyên tố chẵn duy nhất là số nào?","opts":["2"],"key":"","exp":"Mọi số chẵn lớn hơn 2 đều chia hết cho 2 nên có hơn hai ước."},
+{"type":"mcq","q":"Choose the correct word: She has lived in Hue ____ 2015.","opts":["for","since","from","during"],"key":"1","exp":"Dùng since với mốc thời gian, for với khoảng thời gian."},
+{"type":"mcq","q":"Tác giả của bài thơ “Tây Tiến” là ai?","opts":["Quang Dũng","Chính Hữu","Tố Hữu","Nguyễn Đình Thi"],"key":"0","exp":"Quang Dũng viết Tây Tiến năm 1948 ở Phù Lưu Chanh."},
+{"type":"mcq","q":"Khí nào chiếm tỉ lệ thể tích lớn nhất trong không khí?","opts":["Oxygen","Nitrogen","Carbon dioxide","Argon"],"key":"1","exp":"Nitrogen chiếm khoảng 78%, oxygen khoảng 21%."},
+{"type":"mcq","q":"Đơn vị đo điện trở là","opts":["Ampe","Vôn","Oát","Ôm"],"key":"3","exp":"Ôm (Ω) là đơn vị của điện trở, lấy theo tên nhà vật lí Georg Ohm."}
+]
