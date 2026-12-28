@@ -290,6 +290,17 @@
   H.nopHo = (r) => H.upd({ [`done/${r.uid}/${r.p.try || 1}`]: S.TS, [`ctl/${r.uid}/v`]: Date.now().toString(36) });
   H.moiRa = (r) => H.upd(Object.assign({ [`ctl/${r.uid}/v`]: "k", [`p/${r.uid}`]: null, [`ans/${r.uid}`]: null, [`st/${r.uid}`]: null, [`done/${r.uid}`]: null }, D.meta.ls && r.p.sid ? { [`claims/${r.p.sid}`]: null } : { [`ctl/${r.uid}/kick`]: true }));
 
+  /* ---------- Mạng của máy thầy cô ---------- */
+  // Mất quá 2,5 giây mới báo (mạng chớp tắt thì thôi), nối lại thì báo ngay. Bài học sinh gửi vẫn nằm trên máy chủ, nối lại là thấy đủ.
+  H.mang = (cb) => {
+    let da = false, hen = 0, tat = false;
+    if (S.onConnection) S.onConnection((v) => {
+      clearTimeout(hen);
+      if (v) ((da = true), tat && ((tat = false), cb(true)));
+      else if (da && !tat) hen = setTimeout(() => ((tat = true), cb(false)), 2500);
+    });
+  };
+
   /* ---------- Tự chạy ---------- */
   let seen2 = {}, busy = 0;
   function auto() {

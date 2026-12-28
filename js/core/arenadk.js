@@ -24,8 +24,10 @@
   };
 
   /** env: { root, listen, tick, thieu } do js/pages/arena.js đưa vào */
+  let coMang = false;
   DK.mo = (code, env) => {
     E = env;
+    if (!coMang) ((coMang = true), H.mang((v) => { const e = u.$("#dkM"); if (e) e.hidden = v; if (v) u.toast("Đã nối lại mạng.", "ok", 2500); }));
     ma = code;
     D = null;
     let dau = true, ky = null;
@@ -71,7 +73,7 @@
     const m = D.meta, cf = m.cfg || {};
     E.root().innerHTML = `<div class="dkt"><header class="dkt-h"><a class="lui" href="#/lichsu"><i>‹</i>Phiên và báo cáo</a><div class="dkt-t"><h1>${esc(m.title)}</h1><p id="dkP"></p></div>
         ${cf.paper ? "" : `<button type="button" class="dkt-m" data-d="moi" title="Mời học sinh vào phòng"><span>Mã phòng</span><b>${ma.slice(0, 3)} ${ma.slice(3)}</b></button>`}<a class="btn" href="#/baocao/${ma}">${ic("chart")} Báo cáo</a>${m.kind === "live" ? `<a class="btn primary" target="_blank" href="arenachieu.html${A.qs(ma)}">${ic("panel")} Mở màn chiếu</a>` : ""}</header>
-      <section class="dkt-b" id="dkB"></section>${cf.paper ? L360.Quet.box(ma) : ""}
+      <p class="dkt-mm" id="dkM" role="status" hidden>Mất mạng, đang nối lại. Bài các em đã gửi vẫn còn đủ.</p><section class="dkt-b" id="dkB"></section>${cf.paper ? L360.Quet.box(ma) : ""}
       <div class="dkt-2"><section class="dkt-l"><div id="dkQ"></div><header class="dkt-lh"><p id="dkN"></p><div class="vien" role="group" aria-label="Sắp xếp học sinh">${[["ten", "Theo tên"], ["giup", "Cần giúp trước"], ["diem", A.khu(m) === "tinh" ? "Theo số câu vững" : "Theo điểm"]].map(([k, t]) => `<button type="button" data-loc="${k}">${t}</button>`).join("")}</div></header><div class="dkt-g" id="dkG"></div></section>
         <aside class="dkt-r"><section><h2>Từng câu</h2><div class="dkt-c" id="dkC"></div><p class="dkt-cg">Bấm một câu để xem các em chọn gì</p></section><section><h2>Nhật kí</h2><div class="dkt-k" id="dkK" role="log"></div></section></aside></div></div>`;
     E.root().onclick = bam;

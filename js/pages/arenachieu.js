@@ -105,7 +105,8 @@
     document.fonts && document.fonts.ready.then(() => e._k === k && go());
   };
   let the = "xep"; // thẻ đang mở ở nhịp độ: xep | cau | theo
-  let xemKet = false, anDa = false; // đang ở màn tổng kết; đang giấu đáp án khi chữa bài
+  const nhoK = `l360:ch-tk:${ma}`;
+  let xemKet = (() => { try { return sessionStorage.getItem(nhoK) === "1"; } catch (e) { return false; } })(), anDa = false; // đang ở màn tổng kết (tải lại trang vẫn nhớ); đang giấu đáp án khi chữa bài
   const K = {
     ma, num, cn, phu, keu, thay, vua, D: () => D, canh: () => canh, the: () => the,
     nutTo: (o) => nutTo(o),
@@ -168,6 +169,7 @@
     nhac();
     if (!het) (xemKet = false), m.status !== "wait" && (tung = true);
     else tin.xoa();
+    try { xemKet && het ? sessionStorage.setItem(nhoK, "1") : sessionStorage.removeItem(nhoK); } catch (e) {}
     ck.dataset.man = khu;
     const xepGiua = m.pace === "gv" && m.mode === "toc" && khu !== "san" && st.bd === i && !het; // bảng xếp hạng giữa hai câu
     let x;
@@ -523,6 +525,11 @@
     if (L360.isLocal) await S.auth.signInTeacher();
     if (!ma || !S.auth.user || S.auth.user.anonymous) return loi("Chưa đăng nhập giáo viên", "Mở màn chiếu từ trang điều khiển của 360° Arena, trên cùng trình duyệt.");
     H.open(ma, { onDraw: ve });
+    H.mang((v) => {
+      const e = co.mang || (co.mang = co.appendChild(u.html(`<div class="o-m" role="status"></div>`)));
+      e.innerHTML = v ? "" : `<p>Mất mạng, đang nối lại. Bài các em đã gửi vẫn còn đủ.</p>`;
+      if (v) u.toast("Đã nối lại mạng.", "ok", 2500);
+    });
     gan();
     const son = A.every(() => {
       const s = JSON.stringify(D && [D.meta, D.state, D.p, D.ans, D.done, D.gr, D.pw, D.viol, D.back, D.san, u.entries(D.on).map(([k, x]) => [k, !!(x || {}).t]), u.entries(D.ctl).map(([k, x]) => [(x || {}).tm, (x || {}).x, (x || {}).lock])]);
