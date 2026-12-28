@@ -91,14 +91,30 @@
   /* ---------- Cây ---------- */
   // cây thông/lãnh sam: tán răng cưa, một bên sáng
   V.thong = (x, X, Y, h, toi, sang, seed = 1, nga = 0) => { const r = V.rd(seed), n = 5 + ((r() * 3) | 0), w = h * (0.17 + r() * 0.06); x.save(); x.translate(X, Y); x.transform(1, 0, nga, 1, 0, 0); x.fillStyle = V.tr(toi, "#000000", 0.35); x.fillRect(-h * 0.018, -h * 0.14, h * 0.036, h * 0.16); for (let k = 0; k < 2; k++) { x.fillStyle = k ? sang : toi; x.beginPath(); x.moveTo(0, -h); for (let i = 0; i < n; i++) { const t = (i + 1) / n, q = w * Math.pow(t, 0.85) * (0.86 + r() * 0.28), y = -h + h * 0.92 * t; k ? x.lineTo(q * 0.95, y - h * 0.012) : x.lineTo(q, y + h * 0.02 * r()); x.lineTo(q * (k ? 0.36 : 0.45), y - h * 0.05); } if (k) { x.lineTo(w * 0.12, -h * 0.08); x.closePath(); } else { for (let i = n - 1; i >= 0; i--) { const t = (i + 1) / n, q = w * Math.pow(t, 0.85) * (0.86 + r() * 0.28), y = -h + h * 0.92 * t; x.lineTo(-q * 0.45, y - h * 0.05 + h * 0.04); x.lineTo(-q, y + h * 0.02 * r()); x.lineTo(-q * 0.42, y - h * 0.07); } x.closePath(); } x.fill(); } x.restore(); };
-  // tán lá: hàng trăm nét lá, sáng theo hướng và theo độ cao trong tán
+  /* thân, cành, rễ cong có khối và vớ vỏ: P là các nút, ban(t) là bán kính. o: dai (dải màu tối→sáng), reuDai, reu (0..1), s: [hướng sáng x, y], tho (độ nhăn vỏ) */
+  V.than = (K, x, P, ban, o = {}) => {
+    const n = o.n || 70, f = V.noi(P), S = [], bk = typeof ban === "function" ? ban : (t) => ban[0] + (ban[1] - ban[0]) * t; let d = 0;
+    for (let i = 0; i <= n; i++) { const t = i / n, q = f(t); if (i) d += Math.hypot(q[0] - S[i - 1][0], q[1] - S[i - 1][1]); S.push([q[0], q[1], bk(t), d, t]); }
+    for (let i = 0; i <= n; i++) { const a = S[Math.max(0, i - 1)], b = S[Math.min(n, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; S[i][5] = (b[0] - a[0]) / l; S[i][6] = (b[1] - a[1]) / l; }
+    const X0 = Math.min(...S.map((q) => q[0] - q[2])) - 2, X1 = Math.max(...S.map((q) => q[0] + q[2])) + 2, Y0 = Math.max(-20, Math.min(...S.map((q) => q[1] - q[2])) - 2), Y1 = Math.min(K.H + 20, Math.max(...S.map((q) => q[1] + q[2])) + 2);
+    const dai = V.dai(o.dai || [[0, "#0C1A14"], [0.4, "#3A3326"], [0.75, "#7A6444"], [1, "#D9B57A"]]), rd = V.dai(o.reuDai || [[0, "#0A2318"], [0.5, "#2F6A38"], [1, "#B9CF6A"]]), [lx, ly] = o.s || [0.6, -0.5], sd = o.seed || 1, tho = o.tho || 1, reu = o.reu == null ? 0.4 : o.reu, a = [0, 0, 0], b = [0, 0, 0], gm = o.gon || 1;
+    const c = V.pho(K, X0, Y0, X1 - X0, Y1 - Y0, (X, Y, q) => {
+      let m = 1e9, k = 0; for (let i = 0; i <= n; i++) { const e = Math.hypot(S[i][0] - X, S[i][1] - Y) - S[i][2]; if (e < m) { m = e; k = i; } } if (m > 0.5) { q[3] = 0; return; }
+      const s = S[k], ex = X - s[0], ey = Y - s[1], tr = s[2] * (1 + 0.045 * V.fbm(s[3] * 0.03 + sd, ex * 0.01, 3)), u = V.kep((ex * -s[6] + ey * s[5]) / tr, -1, 1), z = Math.sqrt(1 - u * u), g = Math.asin(u), L = s[3] + ex * s[5] + ey * s[6];
+      const W2 = V.fbm(g * 1.3 + sd * 3, L * 0.006, 3), D = (gg, LL) => V.gon(gg * 3.2 * gm + W2 * 0.8 + sd * 7, LL * 0.0046 + sd, 4), d0 = D(g, L), dx = D(g + 0.025, L) - d0, dy = D(g, L + 3) - d0, nu = u - dx * 3 * tho, nx = -s[6] * nu + s[5] * -dy * 4, ny = s[5] * nu + s[6] * -dy * 4;
+      const l = V.kep((nx * lx + ny * ly) * 0.62 + z * 0.24 + (d0 - 0.42) * 0.42 * tho + 0.1), rim = Math.pow(V.kep(-s[6] * u * lx + s[5] * u * ly + dx * 0.8), 7) * (o.vien == null ? 0.6 : o.vien); dai(V.kep(l + rim), a); rd(V.kep(l * 1.1 + rim * 0.8), b);
+      const r = V.kep(V.muot(0.02, 0.34, V.fbm(X * 0.013 + sd * 5, Y * 0.011, 4) + (-ny) * 0.34 + (o.reuDay || 0) * (s[4] - 0.5)) * reu * 1.6); for (let i = 0; i < 3; i++) q[i] = a[i] * (1 - r) + b[i] * r; q[3] = V.kep(0.5 - m);
+    }); x.drawImage(c, X0, Y0, X1 - X0, Y1 - Y0);
+  };
+  // tán lá: hàng trăm nét lá nhọn, sáng theo hướng và theo cụm; viền tán rời từng lá
   V.tan = (x, X, Y, rx, ry, o = {}) => {
-    const r = V.rd(o.seed || 1), n = o.n || 260, C = o.mau || ["#12301F", "#2C5B33", "#7FA045", "#E6E08A"], L = o.la || 9, sx = o.sx == null ? -0.5 : o.sx, sy = o.sy == null ? -0.8 : o.sy, dai = V.dai(C.map((c, i) => [i / (C.length - 1), c]));
-    if (o.nen !== 0) { x.fillStyle = C[0]; for (let i = 0; i < 14; i++) { const g = r() * TAU, d = Math.sqrt(r()) * 0.72; x.beginPath(); x.ellipse(X + Math.cos(g) * d * rx, Y + Math.sin(g) * d * ry, rx * 0.42, ry * 0.4, 0, 0, TAU); x.fill(); } }
+    const r = V.rd(o.seed || 1), n = o.n || 260, C = o.mau || ["#12301F", "#2C5B33", "#7FA045", "#E6E08A"], L = o.la || 9, sx = o.sx == null ? -0.5 : o.sx, sy = o.sy == null ? -0.8 : o.sy, dai = V.dai(C.map((c, i) => [i / (C.length - 1), c])), sd = o.seed || 1;
+    const ve = (px, py, g, q, m) => { const a = X + px * rx, b = Y + py * ry, c = Math.cos(g), d = Math.sin(g), w = q * (o.det || 0.36); x.fillStyle = m; x.beginPath(); x.moveTo(a - c * q, b - d * q); x.quadraticCurveTo(a - d * w * 1.5, b + c * w * 1.5, a + c * q, b + d * q); x.quadraticCurveTo(a + d * w * 1.5, b - c * w * 1.5, a - c * q, b - d * q); x.fill(); };
+    if (o.nen !== 0) { x.fillStyle = C[0]; for (let i = 0; i < 9; i++) { const g = r() * TAU, d = Math.sqrt(r()) * 0.5; x.beginPath(); x.ellipse(X + Math.cos(g) * d * rx, Y + Math.sin(g) * d * ry, rx * 0.36, ry * 0.36, 0, 0, TAU); x.fill(); } const m = Math.round(n * 0.55); for (let i = 0; i < m; i++) { const g = r() * TAU, d = 0.45 + r() * 0.62; ve(Math.cos(g) * d, Math.sin(g) * d, r() * TAU, L * (0.8 + r() * 0.6), C[0]); } }
     for (let i = 0; i < n; i++) {
-      const u = i / n, g = r() * TAU, d = Math.sqrt(r()) * (1.04 - u * 0.12), px = Math.cos(g) * d, py = Math.sin(g) * d, cum = n2(px * 2.4 + (o.seed || 1), py * 2.4 - (o.seed || 1) * 0.7);
-      const l = kep(0.24 + 0.34 * (px * sx + py * sy) + cum * 0.42 + u * 0.24 + (r() - 0.5) * 0.18), c = dai(l), q = L * (0.6 + r() * 0.7);
-      x.fillStyle = `rgb(${c.map((v) => Math.round(255 * Math.pow(v, 1 / 2.2))).join()})`; x.save(); x.translate(X + px * rx, Y + py * ry); x.rotate((o.goc == null ? g + 1.2 : o.goc) + (r() - 0.5) * 1.5); x.beginPath(); x.ellipse(0, 0, q, q * (o.det || 0.42), 0, 0, TAU); x.fill(); x.restore();
+      const u = i / n, g = r() * TAU, d = Math.sqrt(r()) * (1.04 - u * 0.12), px = Math.cos(g) * d, py = Math.sin(g) * d, cum = n2(px * 2.6 + sd, py * 2.6 - sd * 0.7);
+      const l = kep(0.2 + 0.34 * (px * sx + py * sy) + cum * 0.5 + u * 0.22 + (r() - 0.5) * 0.2), c = dai(l);
+      ve(px, py, (o.goc == null ? g + 1.2 : o.goc) + (r() - 0.5) * 1.6, L * (0.6 + r() * 0.65), `rgb(${c.map((v) => Math.round(255 * Math.pow(v, 1 / 2.2))).join()})`);
     }
   };
 })();
