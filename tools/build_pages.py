@@ -39,7 +39,7 @@ PAGES = {
     "ghichep.html": ("Ghi chép cuộc họp – Lesson 360°", ["js/core/ghichep.js"], False, "js/pages/ghichep.js", ""),
     "bieumau.html": ("Kho biểu mẫu – Lesson 360°", [], False, "js/pages/bieumau.js", ""),
     "arena.html": ("360° Arena – Lesson 360° Studio", ["js/core/lophoc.js", "js/core/ve2d.js", "js/core/ve2dao.js", "js/core/ve2dtrum.js", "js/core/tohe.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/canh.js", "js/core/chude.js", "js/core/amnhac.js", "js/core/arenahost.js", "js/core/arenatao.js", "js/core/arenaedit.js", "js/core/arenaimport.js", "js/core/arenaquet.js"], False, "js/pages/arena.js", "arena"),
-    "arenachoi.html": ("360° Arena – Nhập mã phòng để vào trận", ["js/core/ve2d.js", "js/core/ve2dao.js", "js/core/ve2dtrum.js", "js/core/tohe.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/canh.js", "js/core/chude.js", "js/core/amnhac.js", "js/core/tudo.js", "js/core/trochoi.js", "js/choi/hinh.js", "js/choi/may.js", "js/choi/leo.js", "js/choi/dua.js", "js/choi/trum.js", "js/choi/xay.js", "js/choi/keoco.js", "js/choi/kho.js", "js/choi/tranh.js", "js/choi/dat.js"], False, "js/pages/arenachoi.js", "arena"),
+    "arenachoi.html": ("360° Arena – Nhập mã phòng để vào trận", ["js/core/tohe.js", "js/core/arena.js", "js/core/canh.js", "js/core/amnhac.js", "js/hs/khung.js", "js/core/tudo.js", "js/hs/phien.js", "js/hs/cau.js", "js/hs/hoi.js", "js/hs/vao.js", "js/hs/lam.js", "js/hs/tinh.js", "js/hs/thi.js", "js/hs/ketqua.js", "js/hs/giamsat.js"], False, "js/pages/arenachoi.js", "arena"),
     "arenachieu.html": ("Màn chiếu 360° Arena – Lesson 360°", ["js/core/ve2d.js", "js/core/ve2dao.js", "js/core/ve2dtrum.js", "js/core/tohe.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/canh.js", "js/core/chude.js", "js/core/amnhac.js", "js/core/arenahost.js", "js/core/sankhau.js"], False, "js/pages/arenachieu.js", "arena"),
     "huongdan.html": ("Hướng dẫn sử dụng – Lesson 360° Studio", [], False, "js/pages/huongdan.js", ""),
 }
@@ -77,9 +77,11 @@ BT_ARENA = """<link rel="icon" href="assets/img/logo-arena.svg" type="image/svg+
 TRANG = {}
 for name, (title, extra, packs, page, kind) in PAGES.items():
     # Máy học sinh trong Arena chỉ cần phần loi: cả lớp vào cùng lúc nên tải càng ít càng nhanh
-    loi = [x for x in CORE if x in LOI_HS] if name == "arenachoi.html" else CORE
+    loi = [x for x in CORE if x in LOI_HS and not re.search(r"/(sound|ui|blocks)\.js$", x)] if name == "arenachoi.html" else CORE
     scripts = loi + (PACKS if packs else []) + extra + [page]
-    css = f'<link rel="stylesheet" href="{V("assets/css/l360.css")}">' + (f'\n<link rel="stylesheet" href="{V("assets/css/screen.css")}">' if kind == "screen" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/san.css" if name == "arenachoi.html" else "assets/css/arena.css")}">' if kind == "arena" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/choi.css")}">' if name == "arenachoi.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenachieu.css")}">' if name == "arenachieu.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenagv.css")}">' if name == "arena.html" else "")
+    css = f'<link rel="stylesheet" href="{V("assets/css/l360.css")}">' + (f'\n<link rel="stylesheet" href="{V("assets/css/screen.css")}">' if kind == "screen" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arena.css")}">' if kind == "arena" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenachieu.css")}">' if name == "arenachieu.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenagv.css")}">' if name == "arena.html" else "")
+    if name == "arenachoi.html":
+        css = f'<link rel="stylesheet" href="{V("assets/css/hs.css")}">'
     body = '<div class="stage" id="stage"></div>' if kind == "screen" else '<div id="app"></div>'
     stage = name in ("manchieu.html", "hocsinh.html", "arenachoi.html", "arenachieu.html")
     # 360° Arena có khung riêng nên không dựng lại menu của Lesson 360° lúc tải
