@@ -3,13 +3,15 @@
 
    DÙNG NHANH
    TH.rand("mã học sinh")            → "~…" (13 kí tự; cùng hạt giống ra cùng bạn). TH.rand(s, {du:1}) mặc đủ đồ, chỉ để trưng bày.
+                                       TH.rand(null, {tranh:[mã các bạn trong phòng]}) khác màu và chỏm với những bạn ấy.
    TH.doc(ma)                        → {da, loai, toc, …, ma}; nhận "~…", mã cũ "@…", mã phẳng cũ, đối tượng.  TH.ma(o) → chuỗi mã.
    TH.svg(ma, {khung, tt, pha, mau2, co, nhin, trong})  → chuỗi SVG. khung: than (4:5) | dau (vuông, cận mặt) | ban (vuông, nửa người).
-                                       tt: thuong vui reo buon nghi chay leo trong ngac (thêm: vay, tut). pha 0..1: thời điểm trong một nhịp.
+                                       tt: thuong vui reo buon nghi chay leo trong ngac (thêm: danh gio chi soi ngoi vay tut). pha 0..1: thời điểm trong một nhịp.
+                                       dui:false bỏ dùi trống; bong:false bỏ bóng đất. TH.tay(ma, {tt, pha}) → {T, P}: chỗ hai bàn tay để tự vẽ đồ cầm.
    TH.html(ma, cỡ px, {khung, tt})   → thẻ <img> dùng ảnh đã nhớ (danh sách, bảng xếp hạng).
    await TH.canvas(ma, {khung, tt, pha, co})  → canvas rộng co px, có bộ nhớ đệm. Trong trò chơi: ctx.drawImage(c, x - c.width / 2, y - c.height * TH.CHAN).
    d = await TH.dai(ma, {tt:"chay", co:200, n:12}) → dải khung hình; d.ve(ctx, giây, x, y, cao, {lat}) vẽ với (x, y) là điểm giữa hai chân.
-   n = TH.song(el, ma, {tt, khung, lat})  → nhân vật sống trong thẻ el. n.doi("reo", {giu:1500}) đổi rồi tự về; n.dat(maMoi); n.huy().
+   n = TH.song(el, ma, {tt, khung, lat})  → nhân vật sống trong thẻ el. n.doi("reo", {giu:1500}) đổi rồi tự về; n.lam("vay"|"nhay"|"xoay"); n.dat(maMoi) (hoặc n.ma); n.huy().
    s = TH.dan(canvas, {rong:1600, cao:900})  → sân khấu nhiều bạn trên một canvas (phòng chờ, leo núi, đua): 40 bạn vẫn nhẹ.
        s.dat(id, {ma, x, y, co, tt, lat, lop}); s.di(id, {x, y}, ms, "chay"); s.doi(id, "reo", {giu:1200}); s.bo(id); s.tim(x, y); s.huy().
    Quy ước: chay hướng sang PHẢI (lat:true để sang trái). trong: hai tay cầm dùi, thêm {trong:1} thì có trống con trước bụng.
@@ -144,6 +146,17 @@
       [0, 1].forEach((i) => { const k = em(kep((i ? -sin(p) : sin(p)) * 0.8 + 0.5, 0, 1)), s = i ? 1 : -1; q["ax" + i] = 100 + s * (36 + k * 28); q["ay" + i] = 194 - k * 62; q["ac" + i] = 1; q["ag" + i] = 0; d[i] = -s * (6 + (1 - k) * 118); });
       return [q, { mat: "cuoi", mieng: "cuoi", tay: ["nam", "nam"], truoc: [1, 1], dui: d, dh: "trong" }];
     } },
+    // Đánh trống lớn đặt bên phải: hai dùi vươn sang phải; pha .25 tay phải giáng, .75 tay trái giáng, 0 và .5 hai tay cùng giơ
+    danh: { T: 0.56, dep: 0.25, f(t) {
+      const p = (t / 0.56) * 2 * PI, s = sin(p), q = { r: 3 + abs(s) * 2, tx: 3, hx: 6, hy: 2 * abs(s), hr: 4 + s * 3, nx: 9, ny: 1, cr: -16 - abs(s) * 8, bx0: 70, bg0: 4, bx1: 128, bg1: -14 }, d = [];
+      [0, 1].forEach((i) => { const k = em(kep((i ? s : -s) * 1.15, 0, 1)); q["ax" + i] = i ? 164 + k * 7 : 150 + k * 7; q["ay" + i] = (i ? 116 : 134) + k * (i ? 56 : 50); q["ac" + i] = i ? 0.8 : -0.6; d[i] = 34 + k * 66; });
+      return [q, { mat: "quyet", mieng: "cuoi", tay: ["nam", "nam"], truoc: [1, 1], dui: d }];
+    } },
+    // Giơ thẳng một tay (cầm cờ đứng), chỉ sang phải, soi đèn pin sang phải, ngồi
+    gio: { T: 1.4, dep: 0.25, f(t) { const s = sin((t / 1.4) * 2 * PI); return [{ hr: -3 + s * 2, y: -1.5 * abs(s), cr: s * 6, tr: s * 1.2, ax0: 65, ay0: 192, ax1: 166 + s * 2, ay1: 98, ac1: 0.5, bx0: 75, bx1: 125, bg1: -6, vg: s * 5 }, { mat: "", mieng: "cuoi", tay: ["nam", "nam"], truoc: [0, 1] }]; } },
+    chi: { T: 1.6, dep: 0.25, f(t) { const s = sin((t / 1.6) * 2 * PI); return [{ hr: 3 + s, hx: 3, nx: 8, r: 2, cr: -8 + s * 4, ax0: 65, ay0: 192, ax1: 184 + s * 2, ay1: 158 + s, ac1: 0.5, bx0: 74, bx1: 127, bg1: -10, vg: 80 }, { mat: "", mieng: "", tay: ["nam", "nam"], truoc: [0, 1] }]; } },
+    soi: { T: 2.4, dep: 0.25, f(t) { const s = sin((t / 2.4) * 2 * PI); return [{ hr: 4 + s * 2, hx: 4, hy: 2, nx: 9, ny: 1, r: 4, tx: 2, cr: -10 + s * 4, ax0: 58, ay0: 204, ax1: 176, ay1: 165 + s * 3, ac1: 0.6, bx0: 73, bx1: 129, bg1: -12 }, { mat: "", mieng: "mim", tay: ["nam", "nam"], truoc: [0, 1], den: 90 + s * 5 }]; } },
+    ngoi: { T: 3.2, dep: 0.1, f(t) { const s = sin((t / 3.2) * 2 * PI); return [{ y: 34, ty: -s * 0.6, hy: -s, hr: s * 2, cr: s * 4, ax0: 58, ay0: 214, ax1: 142, ay1: 214, ac0: 0.8, ac1: 0.8, bx0: 66, by0: CN - 26, bg0: -8, bx1: 134, by1: CN - 26, bg1: 8, bc: 1.6 }, { mat: "", mieng: "", tay: ["nam", "nam"], truoc: [0, 0] }]; } },
     ngac: { T: 1.6, dep: 0.1, f(t) {
       const u = t % 1.6, k = Math.max(0, 1 - u / 0.42), n = u < 0.42 ? sin((u / 0.42) * PI) : 0, r = sin(t * 46) * k;
       return [{ y: -16 * n, sy: 1.045 + n * 0.03, sx: 0.98, hy: -5, hr: r * 2, cr: r * 6, cs: 1.16, ax0: 24, ay0: 137 + r * 2, ac0: 0.6, ax1: 176, ay1: 137 - r * 2, ac1: 0.6, bx0: 72, bg0: 8, bx1: 128, bg1: -8, vg: -14 }, { mat: "tron", mieng: "o", tay: ["xoe", "xoe"], truoc: [0, 0], dh: "ngac" }];
@@ -157,7 +170,7 @@
       return [{ r: s * 6, hy: -4, hr: -s * 5, ny: 5, cs: 1.14, cr: s * 8, ax0: 30 + s * 5, ay0: 104, ac0: 0.6, ax1: 170 + s * 5, ay1: 104, ac1: 0.6, bx0: 74 - s * 5, by0: CN - 9 + s * 5, bg0: 16, bx1: 126 - s * 5, by1: CN - 9 - s * 5, bg1: -16 }, { mat: "tron", mieng: "o", tay: ["xoe", "xoe"], truoc: [1, 1], dh: "leo" }];
     } }
   };
-  TH.TT = Object.keys(TT).slice(0, 9);
+  TH.TT = ["thuong", "vui", "reo", "buon", "nghi", "chay", "leo", "trong", "ngac", ...Object.keys(TT).filter((k) => !["thuong", "vui", "reo", "buon", "nghi", "chay", "leo", "trong", "ngac"].includes(k))];
   const nhan = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
   const dich = (x, y) => [1, 0, 0, 1, x, y], quay = (d) => { const r = (d * PI) / 180, c = cos(r), s = sin(r); return [c, s, -s, c, 0, 0]; }, gian = (x, y) => [x, 0, 0, y, 0, 0], noi = (...l) => l.reduce(nhan);
   const quanh = (x, y, r, sx = 1, sy = 1) => noi(dich(x, y), quay(r), gian(sx, sy), dich(-x, -y));
@@ -184,7 +197,7 @@
     else { them("hong", than); if (N.vay) them("vay", nhan(than, quanh(100, 204, -q.r * 0.6 + (f.giay ? -6 : 0)))); them("than", than); }
     if (N.ta) them("ta", nhan(than, quanh(100, 204, -q.r * 0.7 - q.tr * 0.5 + (f.giay ? -8 : 0))));
     const veTay = (i) => {
-      const a = tay[i], d = f.tay[i], duoi = N.camDuoi && i && !f.dui, cam = () => { if (f.dui) them("gay", nhan(a.md, quay(f.dui[i]))); else if (i && N.cam) them("cam", nhan(a.md, quay(q.vg))); };
+      const a = tay[i], d = f.tay[i], duoi = N.camDuoi && i && !f.dui && f.den == null, cam = () => { if (f.dui) them("gay", nhan(a.md, quay(f.dui[i]))); else if (i && f.den != null) them("den", nhan(a.md, quay(f.den))); else if (i && N.cam) them("cam", nhan(a.md, quay(q.vg))); };
       if (duoi) cam();
       if (N.tran) { them("td" + i, a.m2); them("tt" + i, a.m1); duoi || cam(); if (d !== "an") them("tay" + i + ":" + d, a.mt); return; }
       them("ku", a.m2); them("tt" + i, a.m1); duoi || cam();
@@ -245,6 +258,7 @@
         case "td": return B.tayDuoi(tp().tay, i, a, b) + (c.tay && ph.tran && (c.tay !== 2 || !i) && (c.tay !== 5 || !i) ? B.VONG[c.tay](i, ao, ct) : "");
         case "tay": return (B.TAY[d] || B.TAY.nam)(tp().tay.gang || a, s);
         case "gay": return B.gayTrong();
+        case "den": return B.denPin();
         case "dui": return B.dui(tp().quan, i, a, b);
         case "cang": return B.cang(tp().quan, i, a, b);
         case "giay": return i ? G(B.giay(tp().giay, a, b), "scale(-1 1)") : B.giay(tp().giay, a, b);
@@ -268,7 +282,7 @@
       if (k === "thu") return B.THU.khung(c.thu, d);
       if (k === "hs" || k === "ht") return B.HIEU.khung(c.hieu, id);
       if (k === "dh") return B.DAUHIEU.khung(d);
-      return { bong: [44, 273, 112, 20], dau: [32, 37, 138, 106], vat: [12, 30, 136, 104], chom: c.toc === 11 ? [-90, -38, 136, 56] : [-64, -98, 138, 116], mat: [52, 78, 104, 48], mieng: [80, 108, 64, 40], mu: [-4, -52, 208, 176], ms: [-4, -52, 208, 226], kinh: [28, 72, 144, 74], lung: [-46, 10, 292, 262], cam: [-64, -140, 128, 232], than: [40, 130, 120, 92], co: [44, 122, 112, 60], sau: [24, 128, 152, 148], ta: [24, 190, 152, 86], hong: [62, 190, 76, 40], vay: [54, 192, 92, 54], ku: [-14, -14, 28, 28], go: [-16, -16, 32, 32], tt: [-26, -22, 52, 68], td: [-32, -18, 64, 68], tay: [-24, -12, 48, 56], gay: [-10, -66, 20, 86], dui: [-26, -22, 52, 72], cang: [-26, -20, 52, 66], giay: [-40, -26, 68, 48] }[k] || [0, 0, 1, 1];
+      return { bong: [44, 273, 112, 20], dau: [32, 37, 138, 106], vat: [12, 30, 136, 104], chom: c.toc === 11 ? [-90, -38, 136, 56] : [-64, -98, 138, 116], mat: [52, 78, 104, 48], mieng: [80, 108, 64, 40], mu: [-4, -52, 208, 176], ms: [-4, -52, 208, 226], kinh: [28, 72, 144, 74], lung: [-46, 10, 292, 262], cam: [-64, -140, 128, 232], than: [40, 130, 120, 92], co: [44, 122, 112, 60], sau: [24, 128, 152, 148], ta: [24, 190, 152, 86], hong: [62, 190, 76, 40], vay: [54, 192, 92, 54], ku: [-14, -14, 28, 28], go: [-16, -16, 32, 32], tt: [-26, -22, 52, 68], td: [-32, -18, 64, 68], tay: [-24, -12, 48, 56], gay: [-10, -66, 20, 86], den: [-14, -46, 28, 70], dui: [-26, -22, 52, 72], cang: [-26, -20, 52, 66], giay: [-40, -26, 68, 48] }[k] || [0, 0, 1, 1];
     };
     return o;
   };
@@ -279,10 +293,11 @@
   TH.KHUNG = KH;
   const mt = (m) => `matrix(${m.map((v) => String(Math.round(v * 1000) / 1000)).join(" ")})`;
   let dem = 0;
-  const dangCua = (o, tt, t) => { const k = TT[tt] || TT.thuong, [q, f] = k.f(t, o); return [Object.assign({}, GOC, q), f]; };
-  TH.svg = (ma, { khung = "than", tt = "thuong", pha, mau2, co: rong, nhin, trong, lat, bong = true, gon } = {}) => {
+  const dangCua = (o, tt, t) => { const k = TT[tt] || TT.thuong, [q, f] = k.f(t, o); if (o.khongDui && f.dui) { f.dui = 0; f.dh = 0; f.trang = 1; } return [Object.assign({}, GOC, q), f]; };
+  TH.svg = (ma, { khung = "than", tt = "thuong", pha, mau2, co: rong, nhin, trong, lat, bong = true, gon, dui } = {}) => {
     const truocG = B.gon; B.gon = gon == null ? (rong && rong / (Array.isArray(khung) ? khung : KH[khung] || KH.than)[2] < 0.6 ? 1 : 0) : gon;
     const o = nguoi(ma, mau2), k = TT[tt] || TT.thuong, t = (pha == null ? k.dep : pha) * k.T, [q, f] = dangCua(o, tt, t), kk = Array.isArray(khung) ? khung : KH[khung] || KH.than;
+    if (dui === false) { o.khongDui = 1; if (f.dui) { f.dui = 0; f.dh = 0; } }
     B.mo("h" + (++dem).toString(36) + "_");
     const s = xep(o, q, f, { nhinX: nhin ? nhin[0] : 0, nhinY: nhin ? nhin[1] : 0, t: t + (o.c.so % 97) / 9 }).filter(([id]) => bong || id !== "bong").map(([id, m, a]) => `<g transform="${mt(m)}"${a < 1 ? ` opacity="${Math.round(a * 100) / 100}"` : ""}>${o.ve(id)}</g>`).join("") + (trong ? B.trongCon() : "");
     B.gon = truocG;
@@ -296,7 +311,7 @@
   const moc = () => { const c = document.createElement("canvas"); return [c, c.getContext("2d")]; };
   const giaiMa = (s) => { const im = new Image(), url = URL.createObjectURL(new Blob([s], { type: "image/svg+xml" })); im.decoding = "async"; return new Promise((ok, hong) => { im.onload = () => ok(im); im.onerror = hong; im.src = url; }).then((x) => (x.decode ? x.decode().catch(() => 0) : 0)).then(() => { setTimeout(() => URL.revokeObjectURL(url), 4000); return im; }); };
   TH.canvas = (ma, op = {}) => {
-    const cx = Math.max(8, Math.round(op.co || 200)), k = [TH.doc(ma).ma, op.khung, op.tt, op.pha, op.mau2, op.trong, op.lat, op.nhin, op.bong, cx].join("|");
+    const cx = Math.max(8, Math.round(op.co || 200)), k = [TH.doc(ma).ma, op.khung, op.tt, op.pha, op.mau2, op.trong, op.lat, op.nhin, op.bong, op.dui, cx].join("|");
     if (khoAnh.co(k)) return khoAnh.lay(k);
     const kk = Array.isArray(op.khung) ? op.khung : KH[op.khung] || KH.than;
     return khoAnh.cat(k, giaiMa(TH.svg(ma, Object.assign({}, op, { co: cx }))).then((im) => { const [c, x] = moc(); c.width = cx; c.height = Math.round((cx * kk[3]) / kk[2]); x.drawImage(im, 0, 0, c.width, c.height); return c; }), (cx * cx * kk[3]) / kk[2]);
@@ -343,10 +358,10 @@
   // Dán một dáng lên ctx; g: ma trận từ đơn vị vẽ sang điểm ảnh
   const dan1 = (x, r, ds, g, mo = 1) => { const c = r.cho, a = r.anh; let cu = -1; for (let i = 0; i < ds.length; i++) { const d = ds[i], v = c[d[0]]; if (!v) continue; const m = d[1], k = d[2] * mo; if (k <= 0.01) continue; if (k !== cu) x.globalAlpha = cu = k; x.setTransform(g[0] * m[0] + g[2] * m[1], g[1] * m[0] + g[3] * m[1], g[0] * m[2] + g[2] * m[3], g[1] * m[2] + g[3] * m[3], g[0] * m[4] + g[2] * m[5] + g[4], g[1] * m[4] + g[3] * m[5] + g[5]); x.drawImage(a, v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]); } x.globalAlpha = 1; };
   // Dải khung hình cho chạy, leo, trống: n khung liền nhau trong một ảnh
-  TH.dai = async (ma, { tt = "chay", co: cx = 200, n = 12, mau2 } = {}) => {
+  TH.dai = async (ma, { tt = "chay", co: cx = 200, n = 12, mau2, dui } = {}) => {
     const kk = KH.than, S = cx / kk[2], r = await TH.roi(ma, S, { mau2 }), k = TT[tt] || TT.thuong, h = Math.round((cx * kk[3]) / kk[2]), [anh, x] = moc();
     anh.width = cx * n; anh.height = h;
-    for (let i = 0; i < n; i++) { const t = (i / n) * k.T, [q, f] = dangCua(r.o, tt, t); x.save(); x.beginPath(); x.rect(i * cx, 0, cx, h); x.clip(); dan1(x, r, xep(r.o, q, f, { t }), [S, 0, 0, S, i * cx - kk[0] * S, -kk[1] * S]); x.restore(); x.setTransform(1, 0, 0, 1, 0, 0); }
+    for (let i = 0; i < n; i++) { const t = (i / n) * k.T, [q, f] = dangCua(r.o, tt, t); if (dui === false) f.dui = f.dh = 0; x.save(); x.beginPath(); x.rect(i * cx, 0, cx, h); x.clip(); dan1(x, r, xep(r.o, q, f, { t }), [S, 0, 0, S, i * cx - kk[0] * S, -kk[1] * S]); x.restore(); x.setTransform(1, 0, 0, 1, 0, 0); }
     return { anh, n, w: cx, h, giay: k.T, ve(c, t, X, Y, cao = h, { lat, mo: m = 1 } = {}) { const i = Math.floor(((((t / k.T) % 1) + 1) % 1) * n), w = (cao * cx) / h; c.save(); c.globalAlpha *= m; c.translate(X, Y); if (lat) c.scale(-1, 1); c.drawImage(anh, i * cx, 0, cx, h, (-w * (100 - kk[0])) / kk[2], -cao * TH.CHAN, w, cao); c.restore(); } };
   };
 
@@ -399,7 +414,9 @@
     ro && ro.observe(hop); io && io.observe(hop);
     return {
       doi(t, { giu } = {}) { v.doi(t, giu); if (!r || !c.isConnected) tam(); else if (yen) { ve(); if (giu) setTimeout(() => { v.doi("thuong"); ve(); }, giu); } },
-      dat(k) { m = k; v.dat(k); if (!r) tam(); nap(); }, get tt() { return v.tt; }, huy() { song = false; ra(buoc); ro && ro.disconnect(); io && io.disconnect(); hop.remove(); }
+      dat(k) { m = k; v.dat(k); if (!r) tam(); nap(); }, ma(k) { this.dat(k); },
+      // cử chỉ ngắn rồi về "thuong": vay | nhay | xoay | buon
+      lam(n) { const z = { vay: ["vay", 1700], nhay: ["reo", 1720], xoay: ["vui", 1100], buon: ["buon", 2200] }[n]; if (z) this.doi(z[0], { giu: z[1] }); }, get tt() { return v.tt; }, huy() { song = false; ra(buoc); ro && ro.disconnect(); io && io.disconnect(); hop.remove(); }
     };
   };
 
@@ -440,6 +457,14 @@
       huy() { ra(buoc); ro && ro.disconnect(); A.clear(); }
     };
   };
+  // Chỗ hai bàn tay trong khung "than" (tỉ lệ 0..1) và hướng cẳng tay (độ, 0 là thẳng xuống, dương là vung sang phải): để trò chơi tự vẽ đồ cầm
+  TH.tay = (ma, { tt = "thuong", pha } = {}) => {
+    const o = nguoi(ma), k = TT[tt] || TT.thuong, [q, f] = dangCua(o, tt, (pha == null ? k.dep : pha) * k.T), l = xep(o, q, f), [x0, y0, w, h] = KH.than, r = {};
+    [0, 1].forEach((i) => { const d = l.find((x) => x[0] === "td" + i); if (!d) return; const m = d[1]; r[i ? "P" : "T"] = [(m[0] * 0 + m[2] * 38 + m[4] - x0) / w, (m[1] * 0 + m[3] * 38 + m[5] - y0) / h, (-Math.atan2(m[1], m[0]) * 180) / PI]; });
+    return r;
+  };
+  // Tên gọi như L360.NV để tủ đồ dùng thẳng
+  Object.assign(TH, { PRICE: TH.GIA, item: TH.mon, price: TH.gia, parse: (ma) => { const o = TH.doc(ma); return KHE.map((k) => o[k]); }, code: (c) => TH.ma(Object.fromEntries(KHE.map((k, i) => [k, c[i] || 0]))) });
   TH._ = { DienVien, dan1, nguoi, xep, dangCua, TT, GOC, TEN, KH, DAT, kep, em, nhan, dich, quay, gian, noi, n1 };
   L360.TH = TH;
 })();
