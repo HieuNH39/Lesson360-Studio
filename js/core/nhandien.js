@@ -222,7 +222,7 @@
     const n = soBai(p);
     const id = ds.length && ds[0].d >= 5 && ds[0].co ? ds[0].b.id : ds.length && p.design && p.design.boHoaTiet === ds[0].b.id ? ds[0].b.id : chung[(n == null ? h >>> 3 : n) % chung.length];
     // Hai bài liền nhau không trùng bảng màu: chọn theo số bài, không có số bài thì theo tên.
-    return tao(id, n == null ? h % 3 : n + 2, (h % 9000) + 7);
+    return tao(id, n == null ? h % 3 : n + 1, (h % 9000) + 7);
   }
   // Ba gợi ý khác nhau: bộ đang dùng (đổi màu), bộ hợp thứ hai, bộ chung của môn.
   function goiY(p, so = 3) {
@@ -325,6 +325,11 @@
     if (phan === "toi") return cat(nenToi(H, nd)).replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ');
     if (phan === "bia" || phan === "bia-nen") { const x = bia(H, nd, B0, { nen: phan === "bia-nen", tran: o.tran }); return cat(H.svg(1600, 900, x.b, x.d)).replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" '); }
     if (phan === "canh") return cat(canh(H, nd, B0, o));
+    if (phan === "bang") {
+      // Dải toàn cảnh nằm ngang cho trang có ít chữ: phần chân cảnh, phía trên phủ nhẹ để tiêu đề luôn rõ.
+      const x = bia(H, nd, B0, { tran: 1 }), g = H.id("b"), hh = (1600 * (h || 552)) / (w || 1600), y0 = Math.max(0, 872 - hh), n = nd.sang ? P.giay : P.toi;
+      return cat(H.svg(1600, hh, `<g transform="translate(0 ${H.f(-y0)})">${x.b}</g><rect width="1600" height="${H.f(hh * 0.5)}" fill="url(#${g})"/>`, x.d + H.lin(g, [[0, n, nd.sang ? 0.9 : 0.78], [0.5, n, nd.sang ? 0.55 : 0.42], [1, n, 0]])));
+    }
     if (phan === "vo") return cat(vo(H, nd, w || 12.133, h || 5.45));
     const ten = phan === "tiendo" ? B0.td : phan === "tiendo-tat" ? (H.VAT[B0.td + "-tat"] ? B0.td + "-tat" : B0.td) : String(phan).replace(/^vat:/, "");
     const v = H.vat(ten, P);
@@ -354,7 +359,7 @@
     await tai(nd);
     const s = ve(nd, phan, w, h, o);
     if (!s) return "";
-    return (nho[k] = await raster(s, w, h, /^(sang|toi|bia|bia-nen)$/.test(phan)));
+    return (nho[k] = await raster(s, w, h, /^(sang|toi|bia|bia-nen|bang)$/.test(phan)));
   }
   const vat = (nd) => { const B0 = L360.HT && L360.HT.bo[nd.bo]; return B0 ? B0.vat.slice() : []; };
   const cao = (nd, ten) => { const H = L360.HT, B0 = H && H.bo[nd.bo]; const t = ten === "tiendo" ? B0 && B0.td : ten; const v = H && H.VAT[t]; return v ? { w: v[0] + 20, h: v[1] + 20 } : null; };
