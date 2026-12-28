@@ -4,7 +4,7 @@
 (function () {
   const L360 = (window.L360 = window.L360 || {});
   const Canh = (L360.Canh = L360.Canh || {});
-  const BAN = "8f94e632"; // mã nội dung của js/canh và assets/canh, do tools/build_pages.py ghi
+  const BAN = "f8888481"; // mã nội dung của js/canh và assets/canh, do tools/build_pages.py ghi
   const goc = (() => { const s = document.currentScript; return s && s.src ? s.src.replace(/js\/core\/canh\.js.*$/, "") : ""; })();
 
   /* ---------- Bảng màu ----------
@@ -141,7 +141,7 @@
   DS.forEach((x) => { const g = DAT[x.id] || {}, a = g.ngang || [624, 862], b = g.doc || [1010, 1500]; x.dat = { ngang: +((a[0] + (a[1] - a[0]) * 0.72) / 900).toFixed(3), doc: +((b[0] + (b[1] - b[0]) * 0.6) / 1600).toFixed(3) }; });
   // Mỗi hàng một dải ngang riêng, đủ chỗ cho nhân vật và viên tên trên đầu (ten: mép trên viên tên, rong: bề rộng ô); phần trên y < 470 chừa cho khung mã phòng
   Canh.cho = (id, n, doc) => {
-    const g = DAT[Canh.get(id).id] || {}, [, yb, a0, a1, b0, b1, ka, kb] = (doc ? g.doc : g.ngang) || (doc ? [1010, 1500, 130, 770, 120, 780, 0.9, 1.04] : [624, 862, 290, 1310, 270, 1330, 0.92, 1.04]), tren = doc ? 640 : 470, VIEN = 30, r = [];
+    const g = DAT[Canh.get(id).id] || {}, [, yb, a0, a1, b0, b1, ka, kb] = (doc ? g.doc : g.ngang) || (doc ? [1010, 1500, 130, 770, 120, 780, 0.9, 1.04] : [624, 862, 290, 1310, 270, 1330, 0.92, 1.04]), tren = doc ? 780 : 470, VIEN = 30, r = [];
     n = Math.max(0, n | 0);
     const h = doc ? Math.max(1, Math.ceil(n / (n <= 12 ? 4 : n <= 30 ? 5 : 6))) : n <= 8 ? 1 : n <= 18 ? 2 : n <= 30 ? 3 : n <= 48 ? 4 : Math.ceil(n / 13), buoc = Math.min((yb - tren) / h, h === 1 ? 240 : h === 2 ? 190 : 130), nhieu = Math.ceil(n / h);
     let con = n;
