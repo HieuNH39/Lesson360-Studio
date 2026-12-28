@@ -20,9 +20,11 @@
     calm = !!o.calm;
   };
   // khung: kết quả của Canh.dung(...).khung()
-  SK.co = (k) => {
+  // dich: cảnh dịch ngang bao nhiêu điểm ảnh (nhường chỗ cho bảng bên phải)
+  SK.co = (k, dich = 0) => {
     if (!box || !k) return;
-    K = k;
+    K = Object.assign({}, k, { x: k.x + dich });
+    k = K;
     box.style.transform = `translate(${k.x}px,${k.y}px) scale(${k.s})`;
   };
   // Phần cảnh đang nhìn thấy, tính theo toạ độ cảnh (màn 4:3 bị cắt hai bên)
@@ -77,7 +79,7 @@
       if (la) a = dung(d);
       if (a.av !== d.av) ((a.av = d.av), (a.src = ""));
       // Chỗ đứng hẹp thì ghi tên gọi thay cho hai chữ
-      const ten = d.ten1 === false ? "" : d.ten2 && d.w && rong(d.ten || "", d.co || 20) > d.w - 16 ? d.ten2 : d.ten || "";
+      const ten = d.ten1 === false ? "" : d.ten2 && d.w && rong(d.ten || "", d.co || 20) > d.w - 24 ? d.ten2 : d.ten || "";
       if (a.ten !== ten) a.n.textContent = a.ten = ten;
       if (d.w && a.w !== d.w) a.n.style.maxWidth = (a.w = d.w) + "px";
       if (d.co && a.co !== d.co) a.n.style.fontSize = (a.co = d.co) + "px";
@@ -173,33 +175,41 @@
     const l = [...nv.values()].filter((a) => !a.ban && !a.di);
     for (let i = 0; i < Math.min(2, Math.ceil(l.length / 12)); i++) SK.vui(l[Math.floor(Math.random() * l.length)], 1, Math.random() < 0.5 ? "vui" : "reo");
   };
-  // Nhãn nhỏ bay lên từ đầu nhân vật
-  SK.nhan = (id, chu, cls = "") => {
+  /* Nhãn tên hiện vài giây trên đầu bạn vừa lên, vừa xuống. Mỗi lúc nhiều nhất năm cái, cái mới tự nhích lên cho khỏi đè cái cũ;
+     hết chỗ thì thôi, vì nhân vật vẫn đang đi cho cả lớp thấy. */
+  const nhanL = [];
+  SK.nhan = (id, chu, cls = "", max = 5) => {
     const a = nv.get(id);
-    if (!a || !box) return;
-    const e = u.html(`<b class="nv-nhan ${cls}">${chu}</b>`);
-    e.style.left = a.x + "px";
-    e.style.top = a.y - CAO * a.k * 0.92 + "px";
+    if (!a || !box || nhanL.length >= max) return;
+    const w = rong(chu, 23) + 52, h = 38, x = Math.max(w / 2 + 10, Math.min(1590 - w / 2, a.x));
+    let y = a.y - CAO * a.k * 1.02;
+    const dung = () => nhanL.some((n) => Math.abs(n.x - x) < (n.w + w) / 2 + 6 && Math.abs(n.y - y) < h + 4);
+    for (let i = 0; i < 5 && dung(); i++) y -= h + 4;
+    if (dung() || y < 40) return;
+    const o = { x, y, w }, e = u.html(`<b class="nv-nhan ${cls}">${u.esc(chu)}</b>`);
+    nhanL.push(o);
+    e.style.left = x + "px";
+    e.style.top = y + "px";
     box.appendChild(e);
-    setTimeout(() => e.remove(), 1500);
+    setTimeout(() => (e.remove(), nhanL.splice(nhanL.indexOf(o), 1)), 1900);
   };
 
   /* ---------- Xếp chỗ ---------- */
-  /* Đám đông đứng trên mặt đất: hàng trước ở dưới, hàng sau lên cao và nhỏ dần. Mỗi bạn đủ chỗ cho bảng tên nằm dưới chân,
-     nên không hàng nào che tên hàng nào. v: { x0, x1, y0: đỉnh đầu hàng cuối, y1: chân hàng đầu }. Bạn vào trước đứng giữa hàng đầu. */
-  SK.dam = (n, v, { cao = 210, ten = 30, rong: r0 = 136 } = {}) => {
+  /* Đám đông đứng trên mặt đất của cảnh. v: { x0, x1, y0, y1 } là dải đất (gót chân hàng sau … hàng trước). Bảng tên nằm dưới chân nên các hàng
+     cách nhau ít nhất một thân người cộng bảng tên: không ai che tên ai. Bạn vào trước đứng giữa hàng đầu. */
+  SK.dam = (n, v, { cao = 214, ten = 30, r0 = 118 } = {}) => {
     if (!n) return [];
     let tot = null;
-    const W = v.x1 - v.x0, H0 = v.y1 - v.y0;
-    for (let h = 1; h <= 6; h++) {
-      const c = Math.ceil(n / h), o = W / c, h1 = Math.min(cao, (H0 - h * ten) / (h * 0.96), o * 1.5), q = h1 * Math.min(1, o / r0) - h * 0.5;
-      if (!tot || q > tot.q + 0.5) tot = { q, h, c, h1 };
+    const W = v.x1 - v.x0;
+    for (let h = 1; h <= 4; h++) {
+      const c = Math.ceil(n / h), o = W / c, dai = Math.max(v.y1 - v.y0, h > 2 ? (h - 1) * 112 : 0), h1 = Math.min(cao, o * 1.62, h > 1 ? dai / (h - 1) - ten + 6 : 1e9), q = h1 * Math.min(1, o / r0);
+      if (h1 > 40 && (!tot || q > tot.q + 1)) tot = { q, h, c, h1, dai };
     }
-    const { c, h1 } = tot, dy = h1 * 0.96 + ten;
+    const { h, c, h1, dai } = tot, dy = h > 1 ? Math.min(dai / (h - 1), h1 + ten + 14) : 0;
     return Array.from({ length: n }, (_, i) => {
-      const r = Math.floor(i / c), j = i % c, m = Math.min(c, n - r * c), o = Math.min(W / c, h1 * 1.35), thu = 1 - r * 0.05;
-      const at = (j % 2 ? 1 : -1) * Math.ceil(j / 2) + (m % 2 ? 0 : -0.5) + (r % 2 && m === c && c > 2 ? 0.5 : 0);
-      return { x: (v.x0 + v.x1) / 2 + at * o - (r % 2 && m === c && c > 2 ? o * 0.25 : 0), y: v.y1 - ten - r * dy, k: (h1 / CAO) * thu, w: Math.round(o - 4), co: Math.max(15, Math.min(24, o * 0.165)) };
+      const r = Math.floor(i / c), j = i % c, m = Math.min(c, n - r * c), o = Math.min(W / c, h1 * 1.2), so = r % 2 && m === c && c > 2 ? 0.25 : r % 2 ? 0 : h > 1 && c > 2 ? -0.25 : 0;
+      const at = (j % 2 ? 1 : -1) * Math.ceil(j / 2) + (m % 2 ? 0 : -0.5) + so;
+      return { x: (v.x0 + v.x1) / 2 + at * o, y: v.y1 - r * dy + (((j * 7 + r * 3) % 5) - 2) * 1.6, k: (h1 / CAO) * Math.pow(0.86, r), w: Math.round(o - 3), co: Math.max(16, Math.min(24, o * 0.17)), hang: r };
     });
   };
   // Một hàng ngang ở mép dưới (khán giả)
@@ -207,31 +217,39 @@
     const o = Math.min(cao * 0.9, (x1 - x0) / Math.max(1, n));
     return Array.from({ length: n }, (_, i) => ({ x: (x0 + x1) / 2 + (i - (n - 1) / 2) * o, y, k: Math.min(cao, o * 1.7) / CAO, w: o }));
   };
-  /* Đường lên của khu Tinh thông: nhiều bạn cùng độ cao thì đứng nối nhau dọc theo đường, quá đông thì thêm hàng phía trước.
-     ds: [{ id, p }] ; duong: Canh.duong(id) ; cao: chiều cao nhân vật khi k = 1. → { id: { x, y, k, p } } */
+  /* Đường lên của khu Tinh thông: nhiều bạn cùng độ cao thì dàn ngang theo đường cho hết đoạn trống tới nấc bên cạnh, quá đông mới thêm hàng.
+     Chưa vững câu nào thì đứng thành đám dưới chân núi. ds: [{ id, p }] ; duong: Canh.duong(id) ; cao: chiều cao nhân vật khi k = 1 ; buoc: 1 / số câu.
+     → { id: { x, y, k } } */
+  const daiD = new Map();
   SK.duong = (ds, duong, cao, buoc) => {
-    const L = (SK._dai = SK._dai && SK._dai.d === duong ? SK._dai : { d: duong, dai: Array.from({ length: 80 }, (_, i) => { const a = duong.vt(i / 80), b = duong.vt((i + 1) / 80); return Math.hypot(b.x - a.x, b.y - a.y); }).reduce((a, b) => a + b, 0) }).dai;
-    const nhom = {}, o = {}, kc = cao * 0.5;
-    ds.forEach((x) => (nhom[Math.round(x.p * 200)] = nhom[Math.round(x.p * 200)] || []).push(x));
+    if (!daiD.has(duong)) daiD.set(duong, Array.from({ length: 100 }, (_, i) => { const a = duong.vt(i / 100), b = duong.vt((i + 1) / 100); return Math.hypot(b.x - a.x, b.y - a.y); }).reduce((a, b) => a + b, 0));
+    const L = daiD.get(duong), nhom = {}, o = {}, kc = cao * 0.56;
+    ds.forEach((x) => (nhom[Math.round(x.p * 250)] = nhom[Math.round(x.p * 250)] || []).push(x));
     Object.keys(nhom).forEach((g) => {
       const l = nhom[g], p = l[0].p, m = l.length;
       if (p >= 1) {
-        // Trên đỉnh: đứng thành tốp hình tháp, hàng sau hẹp hơn
+        // Trên đỉnh: tốp hình tháp, hàng sau hẹp hơn
         const d = duong.vt(1);
-        let r = 0, c = 3, i0 = 0;
+        let r = 0, c = 5, i0 = 0;
         l.forEach((x, i) => {
           if (i - i0 >= c) ((i0 += c), r++, (c += 2));
           const cc = Math.min(c, m - i0), j = i - i0;
-          o[x.id] = { x: d.x + (j - (cc - 1) / 2) * kc * d.k * 1.05, y: d.y + r * cao * 0.17 * d.k, k: (cao / CAO) * d.k, p };
+          o[x.id] = { x: d.x + (j - (cc - 1) / 2) * kc * d.k * 1.05, y: d.y + r * cao * 0.24 * d.k, k: (cao / CAO) * d.k };
         });
         return;
       }
-      const k0 = duong.vt(p).k, gap = (kc * k0) / L, cap = p <= 0.001 ? Math.max(5, Math.ceil(m / 3)) : Math.max(2, Math.floor(((buoc || 0.08) * 0.92) / gap)), hang = Math.ceil(m / cap);
+      if (p <= 0.001) {
+        const d = duong.vt(0), c = m <= 8 ? m : m <= 20 ? Math.ceil(m / 2) : Math.ceil(m / 3), x0 = Math.max(110, d.x - 90), g1 = Math.min(kc * 1.12, 880 / c);
+        l.forEach((x, i) => {
+          const r = Math.floor(i / c), j = i % c;
+          o[x.id] = { x: x0 + j * g1 + (r % 2 ? g1 / 2 : 0), y: d.y + 30 - r * cao * 0.26, k: (cao / CAO) * d.k * (1 - r * 0.06) };
+        });
+        return;
+      }
+      const k0 = duong.vt(p).k, gap = (kc * k0) / L, cap = Math.max(2, Math.floor((buoc * 0.96) / gap)), hang = Math.ceil(m / cap), g2 = Math.min(gap * 1.5, (buoc * 0.96) / Math.min(cap, m));
       l.forEach((x, i) => {
-        const r = Math.floor(i / cap), j = i % cap, c = Math.min(cap, m - r * cap);
-        // Ở vạch xuất phát chỉ đứng dồn về phía trước; các độ cao khác dàn đều hai bên
-        const q = p <= 0.001 ? (j + (r % 2) * 0.5) * gap : p + (j - (c - 1) / 2 + (r % 2 ? 0.4 : 0)) * gap, d = duong.vt(Math.max(0, Math.min(0.999, q)));
-        o[x.id] = { x: d.x, y: d.y + (r - (hang - 1) / 2) * cao * 0.2 * d.k, k: (cao / CAO) * d.k, p };
+        const r = Math.floor(i / cap), j = i % cap, c = Math.min(cap, m - r * cap), q = p + (j - (c - 1) / 2 + (r % 2 ? 0.5 : 0)) * g2, d = duong.vt(Math.max(0.004, Math.min(0.996, q)));
+        o[x.id] = { x: d.x, y: d.y + (r - (hang - 1) / 2) * cao * 0.22 * d.k, k: (cao / CAO) * d.k };
       });
     });
     return o;

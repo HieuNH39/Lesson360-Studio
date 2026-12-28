@@ -44,8 +44,13 @@
     Object.keys(m).forEach((k) => (Array.isArray(m[k]) ? m[k].forEach((v, i) => goc.style.setProperty(`--${k}${i}`, v)) : goc.style.setProperty(`--${k}`, m[k])));
     goc.classList.toggle("sang", c.toi === false);
   };
+  // Bảng bên phải ở Tinh thông chiếm từ x = 1170: cảnh dịch sang trái cho đường lên không bị che
+  let coBen = false;
   function khungCanh() {
-    SK.co(canh && canh.khung ? canh.khung() : (() => { const s = Math.max(innerWidth / 1600, innerHeight / 900); return { s, x: (innerWidth - 1600 * s) / 2, y: (innerHeight - 900 * s) / 2, w: innerWidth, h: innerHeight }; })());
+    const k = canh && canh.khung ? canh.khung() : (() => { const s = Math.max(innerWidth / 1600, innerHeight / 900); return { s, x: (innerWidth - 1600 * s) / 2, y: (innerHeight - 900 * s) / 2, w: innerWidth, h: innerHeight }; })();
+    const t = Math.min(innerWidth / 1600, innerHeight / 900), d = coBen ? Math.min(0, (innerWidth - 1600 * t) / 2 + 1170 * t - k.x - 1240 * k.s) : 0;
+    cc.style.transform = d ? `translateX(${d}px)` : "";
+    SK.co(k, d);
   }
   const datCanh = (id) => {
     datMau(id);
@@ -66,7 +71,7 @@
     khungCanh();
   };
   // Lớp tối phủ lên cảnh: bảng số liệu cần nền êm, phòng chờ và đường lên núi thì để cảnh rõ
-  const phu = (x) => cm.style.setProperty("--phu", x);
+  const phu = (x, ria) => (cm.style.setProperty("--phu", x), cm.classList.toggle("vien0", !!ria)); // ria: bốn mép sáng hơn cho cảnh lộ ra
 
   /* ================= ÂM THANH ================= */
   const keu = (ten, o) => !calm() && AN && AN.hieu(ten, Object.assign({ cd: cdId }, o));
@@ -120,7 +125,13 @@
   };
 
   /* ================= PHÒNG CHỜ ================= */
-  const chuDiaChi = () => A.diaChi().replace(/([/.])/g, "$1<wbr>");
+  // Dải đất nhân vật đứng: hỏi cảnh (Canh.cho), bó trong phần đang nhìn thấy
+  const matDat = (m) => {
+    const v = SK.thay(), x0 = v.x0 + 34, x1 = v.x1 - 34;
+    if (A.khu(m) === "san") { const y = ((L360.San && L360.San.datDat && L360.San.datDat(A.tro(m))) || { y: 0.92 }).y * 900; return { x0, x1, y0: y - 150, y1: y }; }
+    const l = Canh.cho ? Canh.cho(A.cd(m), 44) : [{ x: 60, y: 690 }, { x: 1540, y: 846 }], xs = l.map((q) => q.x), ys = l.map((q) => q.y), y1 = Math.min(858, Math.max(...ys));
+    return { x0: Math.max(x0, Math.min(...xs) - 110), x1: Math.min(x1, Math.max(...xs) + 110), y0: Math.min(y1 - 128, Math.min(...ys)), y1 };
+  };
   const mCho = (e) => {
     let luat = [], li = 0, luc = 0;
     return {
@@ -131,11 +142,11 @@
         if (k === "nhip" && cf.tg === "khong") luat = ["Mỗi câu em trả lời một lần, biết ngay đúng hay sai.", "Không tính nhanh chậm, em cứ đọc kĩ.", "Làm xong em xem lại được từng câu."];
         if (k === "tinh") luat.push(`Mục tiêu: cả lớp vững ${cf.goal || 80}% số câu.`);
         const link = A.link(ma), quet = new URL(`arena.html#/quet/${ma}`, location.href.split("#")[0]).href, s = H.nextStep() || {};
-        thay(e, `<section class="cho-p"><header><b>${u.esc(tenKhu(m))}</b><span>${u.esc(m.title)}</span><em>${thongTin(m)}</em></header><div class="cho-g">${cf.paper ? `<div class="cho-1 the"><p>Dùng thẻ giấy</p><b>Giơ thẻ, thầy cô quét bằng điện thoại</b></div>` : `<div class="cho-1"><p>Mở trang</p><b class="${A.diaChi().length > 22 ? "dai" : ""}">${chuDiaChi()}</b></div><div class="cho-2"><p>rồi nhập mã phòng</p><b class="so" title="Bấm để chép mã" data-a="cm">${num}</b></div>`}<div class="cho-3">${u.qr(cf.paper ? quet : link, 8)}<p>${cf.paper ? "Thầy cô quét để mở máy ảnh" : "hoặc quét mã"}</p></div></div></section>
+        thay(e, `<section class="cho-p"><header><b>${u.esc(tenKhu(m))}</b><span>${u.esc(m.title)}</span><em>${thongTin(m)}</em></header><div class="cho-g"><div class="cho-1">${cf.paper ? `<p>Dùng thẻ giấy</p><b class="the">Giơ thẻ, thầy cô quét bằng điện thoại</b>` : `<p>Mở trang <b>${A.diaChi()}</b> rồi nhập mã</p><b class="so" title="Bấm để chép mã" data-a="cm">${num}</b>`}</div><div class="cho-3">${u.qr(cf.paper ? quet : link, 8)}<p>${cf.paper ? "Thầy cô quét để mở máy ảnh" : "hoặc quét mã"}</p></div></div></section>
           ${t.length ? `<div class="cho-d">${t.map((x) => `<span style="--tm:${x.mau}">${x.icon}<b>${x.ten}</b><em>${x.n}</em></span>`).join("")}</div>` : ""}
-          <footer class="cho-b"><p class="cho-n ${N ? "" : "trong"}"><b data-n="${N}">${N}</b>${m.ls ? `<i>/${Object.keys(m.ls).length}</i>` : ""}<span>${cf.paper ? "thẻ trong lớp" : N ? "bạn đã vào" : "đang chờ các bạn"}</span></p><p class="cho-l" id="luat"></p><button class="nut lon" data-a="step" ${s.off ? "disabled" : ""}>Bắt đầu</button></footer>`);
-        const v = SK.thay(), l = san(rows);
-        SK.set(l.map((r, i) => nv(r, SK.dam(l.length, { x0: v.x0 + 36, x1: v.x1 - 36, y0: 330, y1: 792 })[i])), { roi: true, ms: 620 });
+          <div class="cho-b"><p class="cho-n ${N ? "" : "trong"}"><b data-n="${N}">${N}</b>${m.ls ? `<i>/${Object.keys(m.ls).length}</i>` : ""}<span>${cf.paper ? "thẻ trong lớp" : N ? "bạn đã vào" : "đang chờ các bạn"}</span></p><button class="nut lon" data-a="step" ${s.off ? "disabled" : ""}>Bắt đầu</button><p class="cho-l" id="luat"></p></div>`);
+        const l = san(rows), cho = SK.dam(l.length, matDat(m));
+        SK.set(l.map((r, i) => nv(r, cho[i])), { roi: true, ms: 620 });
         this.nhip(1);
       },
       nhip(ngay) {
@@ -155,10 +166,10 @@
     const lop = BG.lop(u.$(".nh-l", e)), b = u.$(".nh-b", e);
     let bang = null, cu = "";
     let keuT = 0;
-    const LOAI = { xep: () => BG.xep(b, { rong: 1520, cao: 672, khiDan: () => keu("len"), khiDap: (r, it) => { if (Date.now() - keuT > 2600 && it && it.r === 1) ((keuT = Date.now()), keu("cong")); } }), cau: () => BG.cau(b), theo: () => BG.theo(b) };
+    const LOAI = { xep: () => BG.xep(b, { rong: 1520, cao: 644, khiDan: () => keu("len"), khiDap: (r, it) => { if (Date.now() - keuT > 2600 && it && it.r === 1) ((keuT = Date.now()), keu("cong")); } }), cau: () => BG.cau(b), theo: () => BG.theo(b) };
     return {
       ve(c) {
-        phu(0.5);
+        phu(0.6, 1);
         const k = xepRieng ? "xep" : the;
         if (k !== cu) {
           bang && bang.huy();
@@ -177,44 +188,42 @@
   /* ================= TINH THÔNG ================= */
   const mTinh = (e) => {
     const cu = {};
-    let dau1 = true, an = false;
-    e.innerHTML = `<div class="ti-c"></div><section class="ti-m"></section><aside class="ti-d"></aside>`;
-    const mc = u.$(".ti-m", e), ds = u.$(".ti-d", e), tr = u.$(".ti-c", e);
+    let an = innerWidth / innerHeight < 1.55; // màn 4:3 không đủ chỗ cho cả đường lên lẫn danh sách
+    e.innerHTML = `<section class="ti-m"></section><aside class="ti-d"></aside>`;
+    const mc = u.$(".ti-m", e), ds = u.$(".ti-d", e), tr = cn.appendChild(u.html(`<div class="ti-c"></div>`));
+    const ben = () => { ds.hidden = an; goc.classList.toggle("co-ben", !an); if (coBen === an) ((coBen = !an), khungCanh()); };
+    ben();
     return {
       ve(c) {
         const { m, rows } = c, id = A.cd(m), duong = Canh.duong(id), N = rows.length, L = A.climb(rows, m), p = Math.round(L.cls * 100), g = Math.round(L.goal * 100);
         phu(0.04);
         canh && canh.nhan && canh.nhan(L.cls);
-        // Nhân vật: nhỏ dần khi lớp đông; ai vừa đúng thì leo theo đúng đường, sai thì tụt nhẹ
-        const l = san(rows), cao = l.length <= 12 ? 138 : l.length <= 22 ? 120 : l.length <= 32 ? 106 : 94, cho = SK.duong(l.map((r) => ({ id: r.uid, p: r.tinh.vt })), duong, cao, 1 / Math.max(1, m.n));
+        // Nhân vật nhỏ dần khi lớp đông; ai vừa đúng thì leo theo đúng đường, sai thì tụt nhẹ
+        const l = san(rows), cao = l.length <= 12 ? 138 : l.length <= 22 ? 118 : l.length <= 32 ? 104 : 92, cho = SK.duong(l.map((r) => ({ id: r.uid, p: r.tinh.vt })), duong, cao, 1 / Math.max(1, m.n));
         SK.set(l.map((r) => {
           const q = cho[r.uid], a = cu[r.uid], v = r.tinh.vt, doi = a && Math.abs(a.v - v) > 1e-4, len = doi && v > a.v;
-          cu[r.uid] = { v, vung: r.tinh.vung, trai: r.tinh.trai };
-          const o = { x: q.x, y: q.y, k: q.k, ten1: l.length <= 14, cls: r.fin ? "xong" : A.tinhTrang(r, m).k === "mat" ? "mat" : "", tt: r.tinh.dinh ? "vui" : "thuong", w: 130, co: 19 };
+          cu[r.uid] = { v, trai: r.tinh.trai, dinh: r.tinh.dinh };
+          const o = { x: q.x, y: q.y, k: q.k, ten1: l.length <= 10, cls: A.tinhTrang(r, m).k === "mat" ? "mat" : "", tt: r.tinh.dinh ? "vui" : "thuong", w: 130, co: 19 };
           if (doi) {
             const tu = a.v, toi = v;
-            Object.assign(o, { di: (t) => duong.vt(tu + (toi - tu) * t), ms: len ? Math.min(1900, 900 + Math.abs(toi - tu) * 2600) : 620, kieu: len ? "leo" : "tut" });
+            Object.assign(o, { di: (t) => { const z = duong.vt(tu + (toi - tu) * t); return { x: z.x, y: z.y, k: (z.k * cao) / SK.CAO, huong: z.huong }; }, ms: len ? Math.min(1900, 900 + Math.abs(toi - tu) * 2600) : 620, kieu: len ? "leo" : "tut" });
             setTimeout(() => {
-              const dong = cn.querySelectorAll(".nv-nhan").length; // lớp đông trả lời dồn dập: chỉ hiện vài tên một lúc cho khỏi rối
-              if (!len) return void (dong < 3 && SK.nhan(r.uid, u.esc(ten[r.uid]), "xuong"));
-              if (dong < 6 || r.tinh.dinh) SK.nhan(r.uid, u.esc(ten[r.uid]), r.tinh.dinh ? "dinh" : "len");
-              if (r.tinh.dinh && !a.xong) (keu("dich"), SK.vui(r.uid, 3));
-              else if (r.tinh.trai > a.trai) (keu("trai"), SK.vui(r.uid, 2));
+              if (l.length > 10) SK.nhan(r.uid, ten[r.uid], !len ? "xuong" : r.tinh.dinh ? "dinh" : "len", r.tinh.dinh ? 7 : len ? 5 : 3);
+              if (len && r.tinh.dinh && !a.dinh) (keu("dich"), SK.vui(r.uid, 3));
+              else if (len && r.tinh.trai > a.trai) (keu("trai"), SK.vui(r.uid, 2));
             }, len ? 1000 : 120);
           }
           return nv(r, o);
         }), { ms: 600 });
-        thay(tr, [1, 2, 3].map((i) => { const q = duong.vt(i / 4); return `<span style="left:${q.x}px;top:${q.y}px">${i * 25}%</span>`; }).join("") + (() => { const q = duong.vt(1); return `<span class="dinh" style="left:${q.x}px;top:${q.y}px">Đỉnh</span>`; })());
+        thay(tr, [1, 2, 3].map((i) => { const q = duong.vt(i / 4); return `<span style="left:${q.x}px;top:${q.y}px">${i * 25}%</span>`; }).join(""));
         const dinh = rows.filter((r) => r.tinh.dinh).length, sua = rows.reduce((s, r) => s + r.tinh.sua, 0);
         thay(mc, `${vong(p, g, L.ok ? "dat" : "")}<div><h2>Cả lớp đã vững</h2><p class="${L.ok ? "ok" : ""}">${L.ok ? "Đã đạt mục tiêu" : "Mục tiêu"} <b>${g}%</b></p><ul><li><b>${dinh}</b> bạn lên đỉnh</li><li><b>${sua}</b> câu sai đã sửa đúng</li></ul></div>`);
         // Danh sách gọn theo tên, không xếp hơn thua
-        const xep = rows.slice().sort((a, b) => goiTen(a.show).localeCompare(goiTen(b.show), "vi") || a.show.localeCompare(b.show, "vi")), C = N > 14 ? 2 : 1, R = Math.max(6, Math.ceil(N / C));
-        ds.hidden = an;
-        thay(ds, `<div class="ti-l" data-cot="${C}" style="grid-template-rows:repeat(${R},${Math.min(62, 700 / R)}px)">${xep.map((r) => { const t = r.tinh; return `<div class="ti-r ${t.dinh ? "dinh" : t.ket != null ? "ket" : ""}" data-k="${r.uid}" data-hs="${r.uid}">${dau(r, 40)}<p><b>${u.esc(ten[r.uid])}</b><i><u style="transform:scaleX(${t.p.toFixed(3)})"></u></i></p><em>${t.dinh ? BG.IC.dinh : t.ket != null ? `<small>kẹt</small>${t.ket + 1}` : t.vung}</em></div>`; }).join("")}</div>`);
-        dau1 = false;
+        const xep = rows.slice().sort((a, b) => goiTen(a.show).localeCompare(goiTen(b.show), "vi") || a.show.localeCompare(b.show, "vi")), C = N > 14 ? 2 : 1, R = Math.max(8, Math.ceil(N / C));
+        thay(ds, `<div class="ti-l ${R > 15 ? "dong" : ""}" data-cot="${C}" style="grid-template-rows:repeat(${R},${Math.min(58, 726 / R)}px)">${xep.map((r) => { const t = r.tinh; return `<div class="ti-r ${t.dinh ? "dinh" : t.ket != null ? "ket" : ""}" data-k="${r.uid}" data-hs="${r.uid}">${dau(r, 44)}<p><b>${u.esc(C === 1 ? r.show : ten[r.uid])}</b><span><i><u style="transform:scaleX(${t.p.toFixed(3)})"></u></i><em>${t.dinh ? "lên đỉnh" : t.ket != null ? `kẹt câu ${t.ket + 1}` : `${t.vung}/${t.tong}`}</em></span></p></div>`; }).join("")}</div>`);
       },
-      an: () => ((an = !an), (ds.hidden = an)),
-      huy() {}
+      an: () => ((an = !an), ben()),
+      huy() { tr.remove(); goc.classList.remove("co-ben"); if (coBen) ((coBen = false), khungCanh()); }
     };
   };
 
@@ -228,7 +237,7 @@
       ve(c) {
         const { m, rows, cf } = c, i = c.i, rv = c.rv, st = c.st, q = A.norm((D.q || {})[i] || {}), K = (D.key || {})[i] || {}, mo = rv ? !anDa : (st.open || {})[i] === 2, N = rows.length;
         const B = A.byQuestion(D, rows)[i], pc = B.n ? Math.round((B.sum / B.n) * 100) : 0, gui = rows.filter((r) => r.items[i].v != null).length, chon = A.choice(q.type), dung = String(B.key).split(",");
-        phu(0.45);
+        phu(0.52, 1);
         const than = q.type === "tf"
           ? `<div class="da-y">${q.opts.map((o, k) => { const d = B.key[k] === "1", tl = B.n ? Math.round(((d ? B.cnt[k] : B.n - B.cnt[k]) / B.n) * 100) : 0; return `<div class="${mo ? (d ? "d" : "s") : ""}" data-vua><b>${"abcdefgh"[k]}</b><p>${A.clean(o)}</p>${mo ? `<em>${d ? "Đúng" : "Sai"}<small>${tl}% trả lời đúng</small></em>` : ""}</div>`; }).join("")}</div>`
           : chon
@@ -302,10 +311,10 @@
         phu(0.2);
         if (dien && L.ok && !bung++) SK.phao(150, ["nhan", "nhan2", "dungS"].map((k) => Canh.get(A.cd(m)).mau[k]).concat("#FFF6E4"));
         const cao = l.length <= 12 ? 138 : l.length <= 22 ? 118 : 104, cho = SK.duong(l.map((r) => ({ id: r.uid, p: r.tinh.vt })), duong, cao, 1 / Math.max(1, m.n));
-        SK.set(l.map((r) => nv(r, cho[r.uid], { tt: r.tinh.dinh || L.ok ? "vui" : "thuong", ten1: r.tinh.dinh && dinh.length <= 8, w: 130, co: 19 })), { ms: 900 });
+        SK.set(l.map((r) => nv(r, cho[r.uid], { tt: r.tinh.dinh || L.ok ? "vui" : "thuong", ten1: l.length <= 10, w: 130, co: 19 })), { ms: 900 });
         const be = rows.slice().sort((a, b) => b.tinh.sua - a.tinh.sua).filter((r) => r.tinh.sua).slice(0, 3);
         thay(e, `<section class="di-b">${vong(p, g, L.ok ? "dat" : "")}<div><h1>${L.ok ? "Cả lớp đã chinh phục mục tiêu!" : `Cả lớp đã vững ${p}% số câu`}</h1><p>${L.ok ? `${p}% số câu đã vững, vượt mục tiêu ${g}%.` : `Còn ${Math.max(1, g - p)}% nữa là tới mục tiêu. Buổi sau mình leo tiếp nhé.`}</p></div></section>
-          <section class="di-l"><p><b>${dinh.length}</b><span>bạn lên tới đỉnh</span></p><p><b>${sua}</b><span>câu sai đã sửa đúng</span></p>${be.length ? `<div><h2>Bền bỉ nhất</h2>${be.map((r) => `<p class="bu-a" data-hs="${r.uid}">${dau(r, 50)}<span><b>${u.esc(ten[r.uid])}</b><i>sửa đúng ${r.tinh.sua} câu</i></span></p>`).join("")}</div>` : ""}</section>`);
+          <section class="di-l"><p><b>${dinh.length}</b><span>bạn lên tới đỉnh</span></p>${dinh.length ? `<p class="di-t">${dinh.slice(0, 16).map((r) => u.esc(ten[r.uid])).join(", ")}${dinh.length > 16 ? ` và ${dinh.length - 16} bạn` : ""}</p>` : ""}<p><b>${sua}</b><span>câu sai đã sửa đúng</span></p>${be.length ? `<div><h2>Bền bỉ nhất</h2>${be.map((r) => `<p class="bu-a" data-hs="${r.uid}">${dau(r, 50)}<span><b>${u.esc(ten[r.uid])}</b><i>sửa đúng ${r.tinh.sua} câu</i></span></p>`).join("")}</div>` : ""}</section>`);
         nutTo({ k: "step", ten: "Tổng kết" });
       },
       huy() {}
@@ -313,16 +322,18 @@
   };
 
   /* ================= TỔNG KẾT ================= */
-  let tkT = "day", anDa = false, giaoMo = false;
+  let tkT = "day", anDa = false, giaoMo = false, tatCa = false;
+  const YEU = 0.6; // dưới 60 % là cần dạy lại
   const muc = (p) => (p == null ? "" : p >= 70 ? "tot" : p >= 50 ? "vua" : "kem");
   const mTong = (e) => ({
     ve(c) {
       const { m, rows } = c, khu = A.khu(m), qs = A.byQuestion(D, rows), pq = (x) => (x.n ? Math.round((x.sum / x.n) * 100) : null), nn = qs.reduce((s, x) => s + x.n, 0), S1 = qs.reduce((s, x) => s + x.sum, 0), S2 = qs.reduce((s, x) => s + (x.sum2 || x.sum), 0), va = A.va(m);
       const a1 = nn ? Math.round((S1 / nn) * 100) : 0, a2 = nn ? Math.round((S2 / nn) * 100) : 0, hd = H.hard(), kin = m.mode === "thi" || cfg().lb === false;
-      const lai = qs.filter((x) => x.q.type !== "essay" && !x.ks && x.n && x.sum / x.n < 0.7).sort((a, b) => a.sum / a.n - b.sum / b.n), khen = a2 >= 85 ? "Cả lớp nắm rất chắc bài này." : a2 >= 65 ? "Lớp làm tốt, chữa thêm vài câu là trọn vẹn." : a2 >= 40 ? "Lớp đã có phần cơ bản, nên dạy lại các câu bên dưới." : "Bài này còn khó với lớp, nên ôn lại từng phần.";
-      phu(0.62);
+      const cham = qs.filter((x) => x.q.type !== "essay" && !x.ks && x.n).sort((a, b) => a.sum / a.n - b.sum / b.n || a.i - b.i), lai = cham.filter((x) => x.sum / x.n < YEU), khen = a2 >= 85 ? "Cả lớp nắm rất chắc bài này." : a2 >= 65 ? "Lớp làm tốt, chữa thêm vài câu là trọn vẹn." : a2 >= 40 ? "Lớp đã có phần cơ bản, nên dạy lại các câu bên dưới." : "Bài này còn khó với lớp, nên ôn lại từng phần.";
+      phu(0.62, 1);
       SK.set([]);
-      const day = () => (lai.length ? `<div class="tk-l">${lai.slice(0, 8).map((x) => `<button data-a="cau" data-i="${x.i}" class="${muc(pq(x))}"><b>${x.i + 1}</b><span>${u.esc(A.plain(x.q.q)) || "Câu có hình"}</span><em>${pq(x)}%</em></button>`).join("")}</div>` : `<div class="tk-0"><b>Không câu nào dưới 70%</b><p>Lớp nắm khá đều, thầy cô có thể sang bài mới.</p></div>`);
+      const dong = (x) => `<button data-a="cau" data-i="${x.i}" class="${muc(pq(x))}"><b>${x.i + 1}</b><span>${u.esc(A.plain(x.q.q)) || "Câu có hình"}</span><em>${pq(x)}%</em></button>`, them = cham.length > lai.length ? `<button class="tk-m" data-a="tatCa">${tatCa ? "Chỉ hiện câu cần dạy lại" : `Xem cả ${cham.length} câu`}</button>` : "";
+      const day = () => `${tatCa || lai.length ? `<div class="tk-l ${tatCa && cham.length > 8 ? "day" : ""}">${(tatCa ? cham : lai).slice(0, 40).map(dong).join("")}</div>` : `<div class="tk-0"><b>Không câu nào dưới 60%</b><p>Lớp nắm khá đều, thầy cô có thể sang bài mới.</p></div>`}${them}`;
       const oq = (x) => (x.v == null ? "" : x.r === 1 ? "d" : x.r > 0 ? "m" : x.r === 0 ? "s" : "c");
       const mt = () => `<div class="tk-x"><table style="--n:${m.n}"><thead><tr><th></th>${qs.map((x) => `<th class="${muc(pq(x))}"><button data-a="cau" data-i="${x.i}" ${hd.includes(x.i) ? "" : "disabled"}>${x.i + 1}</button></th>`).join("")}<th>Đúng</th></tr></thead><tbody>${rows.slice().sort((a, b) => goiTen(a.show).localeCompare(goiTen(b.show), "vi")).map((r) => `<tr data-hs="${r.uid}"><td>${u.esc(ten[r.uid])}</td>${(r.first || r).items.map((x, i) => `<td><i class="${oq(x)}${va && oq(x) === "s" && r.items[i].r === 1 ? " sua" : ""}"></i></td>`).join("")}<td>${A.phanTram(r)}%</td></tr>`).join("")}</tbody></table></div>`;
       thay(e, `<section class="tk-a"><div class="tk-v">${vong(khu === "tinh" ? Math.round(A.climb(rows, m).cls * 100) : a2, 0, muc(a2))}<div><h1>${khu === "tinh" ? "Cả lớp đã vững" : "Cả lớp trả lời đúng"}</h1><p>${khen}</p></div></div>
@@ -335,15 +346,24 @@
   });
 
   /* ================= SÂN CHƠI ================= */
-  let tro = null;
-  const mSan = (e) => {
-    let xong = false, dangMo = null;
-    dangMo = L360.San ? L360.San.mo(e, "chieu", { ma, lay: () => D }).then((x) => (xong ? x.huy() : ((tro = x), x.capNhat(), ve()))).catch((er) => (console.warn(er), (e.innerHTML = `<p class="da-m">Chưa mở được trò chơi. Thầy cô tải lại trang giúp.</p>`))) : (e.innerHTML = `<p class="da-m">Trò chơi đang được hoàn thiện.</p>`);
-    return { ve() { tro && tro.capNhat(); SK.set([]); nutSan(); }, nhip() { nutSan(); }, huy() { xong = true; tro && tro.huy(); tro = null; } };
+  // Trò vẽ ở lớp nền riêng, sống từ phòng chờ tới lúc vinh danh; khung chỉ đặt mã phòng, nút chính, thanh điều khiển lên trên
+  let tro = null, troE = null, troK = "";
+  const datTro = (k) => {
+    if (k === troK) return tro && tro.capNhat();
+    troK = k;
+    if (tro) (tro.huy(), (tro = null));
+    if (troE) (troE.remove(), (troE = null));
+    if (!k) return;
+    troE = document.createElement("div");
+    troE.className = "cx-c1";
+    cc.appendChild(troE);
+    if (!L360.San) return;
+    L360.San.mo(troE, "chieu", { ma, lay: () => D }).then((x) => (troK === k ? ((tro = x), x.capNhat(), ve()) : x.huy())).catch((e) => (console.warn(e), u.toast("Chưa mở được trò chơi. Thầy cô tải lại trang giúp.", "bad", 6000)));
   };
+  const mSan = () => ({ ve() { SK.set([]); phu(0); nutSan(); }, nhip() { nutSan(); }, huy() {} });
   const nutSan = () => {
     const v = tro && tro.viec && tro.viec();
-    nutTo(v ? { k: "san", ten: v.ten + (v.con > 0 && v.con < 100 ? ` (${Math.ceil(v.con)})` : ""), off: v.off } : null);
+    nutTo(v && v.ten && D.meta.status !== "pause" ? { k: "san", ten: v.ten + (v.con > 0 && v.con < 100 ? ` (${Math.ceil(v.con)})` : ""), off: v.off } : null);
   };
 
   /* ================= CHỌN MÀN ================= */
@@ -368,15 +388,19 @@
     const m = D.meta, rows = H.rows(), st = D.state || {}, cf = m.cfg || {}, i = st.i || 0, khu = A.khu(m), het = A.isOver(m), c = { D, m, rows, st, cf, khu, i };
     goc.classList.toggle("yen", calm());
     SK.mount(cn, { calm: calm() });
-    datCanh(A.cd(m));
+    const choi = khu === "san" && !(het && xemKet);
+    if (choi) datMau("phoden");
+    else datCanh(A.cd(m));
+    datTro(choi ? A.tro(m) : "");
     ten = BG.ten(rows);
     ten2 = BG.goi(rows);
     nhac();
     if (!het) (xemKet = false), m.status !== "wait" && (tung = true);
+    else tin.xoa();
     ck.dataset.man = khu;
     let x;
-    if (khu === "san" && !(het && xemKet)) x = vao("san", mSan);
-    else if (m.status === "wait") x = vao("cho", mCho);
+    if (m.status === "wait") x = vao("cho", mCho);
+    else if (choi) x = vao("san", mSan);
     else if (het) {
       const l = st.rv != null ? H.hard() : [];
       if (l[st.rv] != null) ((x = vao("dan:rv", mDan)), (c.i = l[st.rv]), (c.rv = `${st.rv + 1}/${l.length}`), (xemKet = true));
@@ -579,6 +603,7 @@
     if (cho && !cf.paper) nut("hen", "gio", "Hẹn giờ", mo === "hen" || henT ? "on" : "");
     if (cho && toc && !cf.paper) nut("em", "cuoi", cf.em ? "Biểu cảm: bật" : "Biểu cảm: tắt", cf.em ? "" : "mo", "I");
     if (run && m.kind === "live") nut("pause", m.status === "pause" ? "choi" : "dung", m.status === "pause" ? "Tiếp tục" : "Tạm dừng", "", "P");
+    if (run && khu === "san" && tro && m.status === "run") nut("giang", "dung", tro.dangDung() ? "Chơi tiếp" : "Dừng để giảng", tro.dangDung() ? "on" : "");
     if (run && khu !== "san") {
       if (gv && toc && !cf.paper && (st.open || {})[st.i || 0] !== 2 && A.limitOf((D.q || {})[st.i || 0] || {}, cf)) nut("them", "gio", "+15 giây", "", "T");
       if (!gv && Number(cf.total)) nut("themP", "gio", "+2 phút", "", "T");
@@ -604,10 +629,10 @@
   const lamLai = () => D && D.meta && dkVe({ m: D.meta, st: D.state || {}, cf: cfg(), khu: A.khu(D.meta), rows: H.rows() });
   const moB = (k) => ((mo = mo === k ? "" : k), lamLai(), thuc());
   let anH = 0;
-  const thuc = (ms = 3200) => {
+  const thuc = (ms = 3000) => {
     goc.classList.remove("an");
     clearTimeout(anH);
-    anH = setTimeout(() => goc.classList.contains("dk-mo") || u.$(".dk:hover") || u.$(".modal") ? thuc(ms) : goc.classList.add("an"), ms);
+    anH = setTimeout(() => goc.classList.contains("dk-mo") || u.$(".modal") ? thuc(ms) : goc.classList.add("an"), ms);
   };
   const phongTo = () => {
     const d = goc;
@@ -628,9 +653,8 @@
       if (H.rows().length) H.review(1);
     },
     san: async () => {
-      if (A.khu(D.meta) === "san" && D.meta.status === "wait") return H.start();
-      if (D.meta.status === "pause") return H.pause();
       const v = tro && tro.viec && tro.viec();
+      if (D.meta.status === "wait") return H.rows().length && H.start();
       if (!v || v.off || Date.now() - buocT < 450) return;
       buocT = Date.now();
       if (v.k === "tongket") return (xemKet = true), ve();
@@ -654,6 +678,7 @@
     },
     the: (b) => ((the = b.dataset.i), ve()),
     tkt: (b) => ((tkT = b.dataset.i), ve()),
+    tatCa: () => ((tatCa = !tatCa), ve()),
     giao: () => ((giaoMo = !giaoMo), ve()),
     giaoS: () => (location.href = `${NHA}#/baocao/${ma}/sai`),
     giaoC: () => (location.href = `${NHA}#/giao/${D.meta.set}`),
@@ -671,7 +696,9 @@
     gioHs: () => H.gioRieng(hsR(), (Number(hsR().ctl.x) || 1) > 1 ? 1 : 1.5),
     moiHs: async () => { const r = hsR(); if (r && (await u.confirm(`Mời **${r.show}** ra khỏi phòng? Bài làm của em trong phiên này bị xoá.`, "Mời ra"))) (moThe(""), H.moiRa(r)); },
     auto: () => H.setAuto(!(D.state || {}).auto),
-    pause: () => (A.khu(D.meta) === "san" && tro && tro.dung && D.meta.status === "run" && tro.dangDung ? H.pause() : H.pause()),
+    pause: () => H.pause(),
+    // Sân chơi: giữ nguyên màn công bố đáp án để giảng, bấm lại thì chơi tiếp
+    giang: () => (tro && tro.dung(!tro.dangDung()), setTimeout(lamLai, 300)),
     end: () => H.hoiKet(),
     fs: phongTo,
     em: () => H.upd({ "meta/cfg/em": !cfg().em }),
@@ -746,7 +773,7 @@
     });
     setInterval(nhip, 200);
     // Mỗi giây một lần: đồng hồ rời màn hình, tin "đang rời", nhân vật nhún
-    setInterval(() => { if (!D || !D.meta) return; tin.them(suKien({ D, m: D.meta, rows: H.rows() }).filter(() => D.meta.status === "run")); }, 2000);
+    setInterval(() => D && D.meta && chuyen(), 2000);
     setInterval(SK.nhun, 1500);
   })();
 })();
