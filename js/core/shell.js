@@ -99,7 +99,7 @@
       <aside class="sidenav no-print" aria-label="Menu chính">
         <nav class="sb-nav">${item(["home", "index.html", "Trang chủ", "home"], isHome)}
           ${GROUPS.map(([gn, ids, col]) => `<div class="sb-grp" data-tone="${col}"><div class="sb-g"><i></i><span>${u.esc(gn)}</span></div>${ids.map((id) => (id === "arena" ? arena : item(byId[id], cur === id))).join("")}</div>`).join("")}</nav>
-        <div class="sb-foot"><a class="sb-tog sb-guide${/huongdan\.html$/.test(location.pathname) ? " on" : ""}" href="huongdan.html${dt()}" title="Hướng dẫn sử dụng">${L360.icon("book")}<span class="nl">Hướng dẫn sử dụng</span></a>${themeBtn()}
+        <div class="sb-foot"><a class="sb-tog sb-guide${/huongdan\.html$/.test(location.pathname) ? " on" : ""}" href="huongdan.html${dt()}" title="Hướng dẫn sử dụng">${L360.icon("book")}<span class="nl">Hướng dẫn sử dụng</span></a>${L360.CapNhat ? `<button class="sb-tog" id="sbMoi" title="Có gì mới">${L360.icon("spark")}<span class="nl">Có gì mới</span></button>` : ""}${themeBtn()}
         <button class="sb-tog" id="sbTog" title="${mini ? "Mở rộng menu" : "Thu gọn menu"}">${L360.icon("panel")}<span class="nl">${mini ? "Mở rộng menu" : "Thu gọn menu"}</span></button></div>
       </aside><div class="sb-scrim no-print" id="sbScrim"></div>`;
   }
@@ -265,6 +265,7 @@
       if (app) slideContent(app, pad0);
       return;
     }
+    if (t.closest("#sbMoi")) return root.classList.remove("sb-open"), L360.CapNhat && L360.CapNhat.xem();
     if (t.closest("#sbTheme")) {
       const nx = THEMES[(THEMES.indexOf(themePref()) + 1) % THEMES.length];
       LS("l360:theme", nx === "auto" ? null : nx);
@@ -325,6 +326,7 @@
       return `<span class="avt" style="${st}">${u.esc(ini)}</span>`;
     },
     bindUserMenu(t) {
+      if (t && L360.CapNhat) L360.CapNhat.start();
       const b = u.$("#umenu");
       if (!b) return;
       // Chuông nhắc việc (Lịch & ghi chú) trên mọi trang của giáo viên.

@@ -98,3 +98,11 @@ Không phải trả phí với quy mô một trường khi dùng gói Firebase S
 - Đội: `ctl/<uid>/tm`; huy hiệu: `ctl/<uid>/bd`; hạng: `ctl/<uid>/r`; câu trả lời thẻ QR: `ctl/qrNN/a/<câu>`. Không cần thêm luật mới.
 - Thẻ QR: `js/core/arenaquet.js`, thư viện nhận dạng `js/vendor/aruco.l360.min.js` (js-aruco2, MIT; bộ mã ARUCO_MIP_25h7, BSD).
 - Môn học: khai báo ở `js/core/curriculum.js`; đường dẫn sách ở `data-src/sgk_khac.txt` → `python3 tools/build_sgk_khac.py`. Danh sách bài của môn mới lấy từ Phụ lục 1 của tổ.
+
+## Báo cho giáo viên khi có bản cập nhật (28/12/2026)
+Trước mỗi lần đưa bản mới lên:
+1. Có thay đổi giáo viên cần biết thì thêm một mục vào **đầu** `data/capnhat.json`: `id` là ngày (`2026-12-28`; lần thứ hai trong ngày ghi `2026-12-28b`), `ten` là tên ngắn, `muc` là các gạch đầu dòng, `trang` (không bắt buộc) là trang để mở thử. Bản chỉ sửa lỗi nhỏ thì không cần thêm.
+2. Chạy `python3 tools/build_pages.py`. Lệnh này ghi mã bản vào từng trang và vào `phienban.json`.
+3. Đưa toàn bộ thư mục lên, gồm cả `phienban.json`.
+
+Trang giáo viên đang mở hỏi lại `phienban.json` khoảng 10 phút một lần và mỗi khi quay lại tab. Máy học sinh và màn chiếu không hỏi, luôn dùng bản mới ở lần mở kế tiếp.

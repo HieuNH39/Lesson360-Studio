@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Sinh các trang HTML với cùng một danh sách thư viện (chạy lại khi thêm tệp JS hoặc bài mẫu)."""
-import os, glob, hashlib, re, json
+import os, glob, hashlib, re, json, time
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORE = ["js/config.js", "js/vendor/qrcode.js", "js/vendor/firebase/firebase-app-compat.js", "js/vendor/firebase/firebase-auth-compat.js", "js/vendor/firebase/firebase-database-compat.js",
         "js/core/util.js", "js/core/congthuc.js", "js/core/store.js", "js/core/design.js", "js/core/sound.js", "js/core/ui.js", "js/core/blocks.js", "js/core/khoimon.js", "js/core/docai.js",
-        "js/data/sgk.js", "js/data/sgkkhac.js", "js/data/eduhistory.js", "js/core/curriculum.js", "js/core/pack.js", "js/core/room.js", "js/core/shell.js", "js/core/lich.js", "js/core/help.js", "js/core/auth.js", "js/core/library.js", "js/core/ppct.js",
+        "js/data/sgk.js", "js/data/sgkkhac.js", "js/data/eduhistory.js", "js/core/curriculum.js", "js/core/pack.js", "js/core/room.js", "js/core/shell.js", "js/core/capnhat.js", "js/core/lich.js", "js/core/help.js", "js/core/auth.js", "js/core/library.js", "js/core/ppct.js",
         "js/data/heritage-sites.js", "js/activities/basic.js", "js/activities/game.js", "js/activities/interactive.js", "js/activities/group.js", "js/activities/explore.js", "js/activities/web.js", "js/activities/fun.js"]
 LOI_HS = {"js/config.js", "js/vendor/firebase/firebase-app-compat.js", "js/vendor/firebase/firebase-auth-compat.js", "js/vendor/firebase/firebase-database-compat.js",
           "js/core/util.js", "js/core/congthuc.js", "js/core/store.js", "js/core/sound.js", "js/core/ui.js", "js/core/blocks.js"}
@@ -74,6 +74,7 @@ BT = """<link rel="icon" href="assets/img/logo-l360.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">"""
 BT_ARENA = """<link rel="icon" href="assets/img/logo-arena.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/arena-512m.png">"""
+TRANG = {}
 for name, (title, extra, packs, page, kind) in PAGES.items():
     # Máy học sinh trong Arena chỉ cần phần loi: cả lớp vào cùng lúc nên tải càng ít càng nhanh
     loi = [x for x in CORE if x in LOI_HS] if name == "arenachoi.html" else CORE
@@ -93,7 +94,7 @@ for name, (title, extra, packs, page, kind) in PAGES.items():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{title}</title>
+{'' if stage else '<meta name="l360-ban" content="@BAN@">' + chr(10)}<title>{title}</title>
 <meta name="description" content="{MO_TA.get(name, 'Lesson 360° Studio – Xưởng AI kiến tạo bài học số từ giáo án. Trường TH, THCS & THPT FPT Bắc Giang.')}">
 <meta name="theme-color" content="{'#2C1478' if name == 'arenachoi.html' else '#F4F7FA'}">{THEM.get(name, '')}
 {head_js}
@@ -106,5 +107,21 @@ for name, (title, extra, packs, page, kind) in PAGES.items():
 {body}
 <div id="toast"></div>
 ''' + "\n".join(f'<script src="{V(s)}"></script>' for s in scripts) + "\n</body>\n</html>\n"
-    open(os.path.join(root, name), "w", encoding="utf-8").write(html)
+    TRANG[name] = html
+# Mã bản cập nhật: đổi khi bất kì tệp mã, giao diện, dữ liệu nào đổi. Trang ghi mã đang chạy, phienban.json ghi mã trên máy chủ
+# kèm nội dung các lần cập nhật (data/capnhat.json); js/core/capnhat.js so hai mã để báo cho giáo viên.
+CN = json.load(open(os.path.join(root, "data/capnhat.json"), encoding="utf-8"))
+assert [b["id"] for b in CN] == sorted({b["id"] for b in CN}, reverse=True), "data/capnhat.json: bản mới nhất đứng đầu, id không trùng"
+assert all(b["ten"].strip() and b["muc"] for b in CN), "data/capnhat.json: thiếu tên hoặc nội dung"
+h = hashlib.md5("".join(TRANG[n] for n in sorted(TRANG)).encode())
+for d in ("js", "assets/css", "data", "packs"):
+    for f in sorted(p for p in glob.glob(os.path.join(root, d, "**/*"), recursive=True) if os.path.isfile(p) and not os.path.basename(p).startswith(".")):
+        h.update(open(f, "rb").read())
+ma, pb = h.hexdigest()[:8], os.path.join(root, "phienban.json")
+cu = json.load(open(pb, encoding="utf-8")) if os.path.exists(pb) else {}
+luc = cu["luc"] if cu.get("ma") == ma else int(time.time())
+json.dump({"ma": ma, "luc": luc, "ban": CN[:12]}, open(pb, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+for name, html in TRANG.items():
+    open(os.path.join(root, name), "w", encoding="utf-8").write(html.replace("@BAN@", f"{ma}|{CN[0]['id']}|{luc}"))
+print("Bản", ma, CN[0]["id"])
 print("Đã sinh", len(PAGES), "trang;", len(PACKS), "bài mẫu")
