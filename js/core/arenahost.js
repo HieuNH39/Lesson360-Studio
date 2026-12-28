@@ -178,7 +178,7 @@
     if (m.mode !== "toc" || (!A.isOver(m) && m.kind !== "home")) return;
     const o = {}, rs = rows || A.board(d), paper = (m.cfg || {}).paper, hang = A.khu(m) === "nhip";
     const bd = A.badgesOf(d, rs), t = A.teams(rs, m), win = t.length > 1 && t[0].s > t[1].s ? t[0].i : null;
-    const va = A.va(m), xong = (r) => r.fin && (!va || r.ok + r.wait >= m.n || (r.tinh && r.tinh.dinh) || (m.tries && (r.p.try || 1) >= m.tries));
+    const va = A.va(m), xong = (r) => r.fin && ((r.tinh ? r.tinh.dinh : !va || r.ok + r.wait >= m.n) || (m.tries && (r.p.try || 1) >= m.tries));
     const all = A.khu(m) === "tinh" && A.isOver(m) && H.won(rs, m);
     rs.forEach((r, i) => {
       if ((d.aw || {})[r.uid] == null && !(paper && r.ctl.bd != null) && (A.isOver(m) || xong(r))) {

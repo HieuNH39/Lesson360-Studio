@@ -18,7 +18,7 @@
   /* ================= KHU VÀ LUẬT ================= */
   const CUA = {
     nhip: { y: "Luyện nhanh, biết ngay chỗ hổng", d: "Mỗi câu em trả lời một lần, đúng sai hiện ngay. Hết bài xem lại câu sai.", cd: "phoden", tt: ["chay", "vui", "chay"] },
-    tinh: { y: "Làm tới khi đúng hết", d: "Câu sai quay lại sau vài câu. Cả lớp cùng leo tới mục tiêu, không so nhanh chậm.", cd: "hoanglien", tt: ["leo", "nghi", "vui"] },
+    tinh: { y: "Làm tới khi vững hết", d: "Câu sai làm lại ngay, rồi hỏi lại ở chốt sau. Cả lớp cùng leo, không so nhanh chậm.", cd: "hoanglien", tt: ["leo", "nghi", "vui"] },
     san: { y: "Vừa chơi vừa học, có đội", d: "Trống Trận, Vụ án 0 giờ, Thương cảng, Lật tranh. Trả lời đúng để đội chơi được nước hay.", cd: "sanhe", tt: ["trong", "reo", "trong"] }
   };
   const TRO = () => (L360.San && L360.San.DS) || [];
@@ -27,7 +27,7 @@
   const CHUNG = { review: 2, shufQ: true, shufO: true, exp: true, tf: "bo", em: true, theo: true, guard: false, nv: 3, act: "bao", anon: false, calm: false, mh: false, lb: true, total: 0, late: false };
   const DEF = {
     nhip: Object.assign({}, CHUNG, { time: 30, tg: "nhanh", show: 2, pw: true, tries: 1 }),
-    tinh: Object.assign({}, CHUNG, { time: 0, tg: "khong", show: 1, pw: false, tries: 0, goal: 80, day: true }),
+    tinh: Object.assign({}, CHUNG, { time: 0, tg: "khong", show: 2, pw: false, tries: 0, goal: 80, day: true }),
     san: Object.assign({}, CHUNG, { time: 30, tg: "nhanh", show: 2, pw: false, tries: 1, lb: false, shufQ: false, tro: "trongtran" }),
     thi: { time: 0, show: 0, review: 0, shufQ: true, shufO: true, guard: true, nv: 3, act: "bao", theo: true, anon: false, calm: true, lb: false, exp: true, tf: "bo", total: 45, tries: 1, em: false, late: false }
   };
@@ -121,7 +121,7 @@
     tg: () => khu() === "nhip" && !qr() && hang("Cách tính điểm", chon("tg", [["nhanh", "Đúng và nhanh thì nhiều điểm"], ["khong", "Chỉ tính đúng, không tính nhanh"], ["khoa", "Hết giờ thì khoá câu"]])),
     total: () => khu() !== "thi" && khu() !== "san" && !home() && !gv() && !qr() && hang("Tự kết thúc sau", chon("total", [[0, "Không hẹn"], ...[3, 5, 7, 10, 15, 20, 30].map((x) => [x, `${x} phút`])])),
     show: () => khu() === "nhip" && !qr() && hang("Sau mỗi câu", chon("show", [[2, "Hiện đáp án đúng"], [1, "Chỉ báo đúng, sai"], [0, "Không báo"]])),
-    exp: () => hang("Hiện lời giải", gat("exp"), khu() === "tinh" ? "Hiện khi em đã làm đúng câu đó" : ""),
+    exp: () => hang("Hiện lời giải", gat("exp"), khu() === "tinh" ? "Hiện ngay khi em trả lời sai, trước lúc làm lại" : ""),
     tries: () => khu() === "nhip" && !gv() && !qr() && hang("Làm lại cả bài", chon("tries", [[1, "Không"], [2, "Thêm 1 lần"], [3, "Thêm 2 lần"], [0, "Không giới hạn"]])),
     tf: () => !qr() && hang("Điểm câu Đúng/Sai 4 ý", chon("tf", [["bo", "Theo Bộ GD&amp;ĐT (0,1 – 0,25 – 0,5 – 1)"], ["deu", "Mỗi ý bằng nhau"]])),
     review: () => !qr() && hang("Khi phiên kết thúc", chon("review", [[2, "Cho xem đề và đáp án"], [1, "Chỉ cho xem đề"], [0, "Không cho xem"]])),
@@ -183,7 +183,7 @@
       if ((x.kind === "home") !== home()) return u.toast(home() ? "Mẫu này dùng cho phiên trên lớp." : "Mẫu này dùng cho bài về nhà.", "bad");
       const c = Object.fromEntries(u.entries(x.c).filter(([z]) => z in DEF[k]));
       X.khu = k;
-      X.c = Object.assign({}, DEF[k], c, k === "tinh" ? { tg: "khong", show: 1, tries: 0 } : {});
+      X.c = Object.assign({}, DEF[k], c, k === "tinh" ? { tg: "khong", show: 2, tries: 0 } : {});
       Object.assign(o, { mode: k === "thi" ? "thi" : "toc", pace: x.pace === "gv" && k === "nhip" ? "gv" : "hs", cd: x.c && x.c.cd ? x.c.cd : o.cd });
       u.toast(`Đã áp dụng mẫu ${x.ten}.`, "ok");
       ve(true);
@@ -287,7 +287,7 @@
   T.roi = () => (dep(), AN && AN.dung());
 
   /* ================= GIAO BÀI VỀ NHÀ ================= */
-  const KIEU = { tinh: ["Luyện tới khi đúng", "Câu sai quay lại cho tới khi em làm đúng hết."], nhip: ["Làm một lượt", "Có điểm, đúng sai hiện ngay sau mỗi câu."], thi: ["Bài kiểm tra", "Tính giờ cả bài, không báo đúng sai khi làm."] };
+  const KIEU = { tinh: ["Luyện tới khi vững", "Câu sai làm lại ngay, rồi được hỏi lại một lần nữa."], nhip: ["Làm một lượt", "Có điểm, đúng sai hiện ngay sau mỗi câu."], thi: ["Bài kiểm tra", "Tính giờ cả bài, không báo đúng sai khi làm."] };
   T.giao = async (id) => {
     E.root().innerHTML = "";
     if (!(await mo(id, true))) return;
@@ -334,7 +334,7 @@
     const cfg = Object.assign({}, c, { tries: null, show: null, review: null, late: null, khu: t ? null : k, tro: sn ? c.tro : null, cd: t || sn ? null : o.cd, kc: k === "tinh" ? "dinh" : "dua", gm: 0, pw: vp ? 2 : false, lockQ: k === "nhip" && c.tg === "khoa", team: sn ? Number(c.team) || 0 : 0 });
     if (k === "tinh") Object.assign(cfg, { time: 0, tg: "khong", va: 99 });
     if (h || nhip === "gv") cfg.total = sn ? c.total || 0 : 0;
-    const meta = { mode: t ? "thi" : "toc", kind: h ? "home" : "live", title: o.title.trim() || set.title, pace: nhip, status: h ? "run" : "wait", show: t ? 0 : k === "tinh" ? 1 : c.show, review: c.review, edit: t, tries: k === "tinh" ? 0 : t || sn || nhip === "gv" ? 1 : c.tries, cfg };
+    const meta = { mode: t ? "thi" : "toc", kind: h ? "home" : "live", title: o.title.trim() || set.title, pace: nhip, status: h ? "run" : "wait", show: t ? 0 : k === "tinh" ? 2 : c.show, review: c.review, edit: t, tries: k === "tinh" ? 0 : t || sn || nhip === "gv" ? 1 : c.tries, cfg };
     if (set.id) meta.set = set.id;
     if (h) Object.assign(meta, { start: ts(o.start), end: ts(o.end), late: !!c.late });
     if (q) {
