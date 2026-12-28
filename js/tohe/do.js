@@ -2,10 +2,10 @@
    Mỗi bộ: { co: {sau, ta, co}, ve(c, ct) → {than, sau, ta, co, tay, quan, giay} }. c: màu áo học sinh chọn; ct.a, ct.b: hai màu bột.
    Khung thân: vai y = 139, gấu y = 215, giữa x = 100. Tay, chân vẽ trong toạ độ khớp: gốc (0, 0) ở vai, khuỷu, hông, gối; hướng xuống. */
 (function () {
-  const B = window.L360.THB, { mix, toi, sang, chieu, kh, kt, kn, kp, loang, mo, cat, P, E, C, R, L, G, M, D, n1, W, K, KEM, BONG, sao, hoa, cong, xoan, xoay, ghi } = B;
+  const B = window.L360.THB, { mix, toi, sang, chieu, kh, kt, kn, kp, loang, man, cat, P, E, C, R, L, G, M, D, n1, W, K, KEM, BONG, sao, hoa, cong, xoan, xoay, ghi } = B;
   const VANG = "#E8B23A", DONG = "#C98A3C", BAC = "#C9D0DC", THEP = "#8A93A5", DEN = "#23242F", JEAN = "#3E62A0", DO = "#C9303B", CHAM = "#23294D";
   /* ---------- Vải ---------- hoa văn lặp phủ lên mảng màu */
-  const mau = (k, w, h, s, x = "") => ghi("p" + k, (id) => `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse" ${x}>${s}</pattern>`);
+  const mau = (k, w, h, s, x = "") => B.gon ? "none" : ghi("p" + k, (id) => `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse" ${x}>${s}</pattern>`);
   const V = {
     ni: (c) => mau("ni" + c, 17, 19, [[2, 3], [8, 1], [13, 7], [5, 9], [10, 13], [15.5, 16], [3, 16], [7, 5.5]].map(([x, y], i) => L(`M${x} ${y}v${i % 3 ? 1.700 : 2.400}`, i % 2 ? sang(c, 0.3) : toi(c, 0.2), 0.5)).join("")),
     len: (c) => mau("len" + c, 4.4, 4, L("M0 .4L2.2 2.6L4.4 .4", toi(c, 0.34), 0.9) + L("M0 -.5L2.2 1.700L4.4 -.5", sang(c, 0.3), 0.7)),
@@ -16,23 +16,23 @@
     soc: (d, k = 9, w = 3) => mau("soc" + d + k + w, 10, k, R(0, 0, 10, w, 0, d)),
     daq: (c) => mau("daq" + c, 9, 9, L("M1 3C3 2.500 4 3.500 6 3M5 7.500C6 7 8 8 9 7.500", toi(c, 0.3), 0.4))
   };
-  const phu = (d, f, o = 0.5) => P(d, f, `opacity="${o}"`);
+  const phu = (d, f, o = 0.5) => f === "none" ? "" : P(d, f, `opacity="${o}"`);
   // Đường chỉ, nếp gấp (rãnh tối kèm gờ sáng), viền dày của mép vải
-  const chi = (d, c, w = 1.05, k = "2.6 1.9") => L(d, c, w, `stroke-dasharray="${k}"`);
-  const nep = (d, c, w = 2.4, o = 0.42) => L(d, toi(c, 0.42), w, `opacity="${o}"`) + G(L(d, sang(c, 0.5), w * 0.42, `opacity="${n1(o * 10) / 10}"`), "translate(-1.2 -1.4)");
+  const chi = (d, c, w = 1.05, k = "2.6 1.9") => B.gon ? "" : L(d, c, w, `stroke-dasharray="${k}"`);
+  const nep = (d, c, w = 2.4, o = 0.42) => B.gon ? (o >= 0.4 ? L(d, toi(c, 0.42), w, `opacity="${o}"`) : "") : L(d, toi(c, 0.42), w, `opacity="${o}"`) + G(L(d, sang(c, 0.5), w * 0.42, `opacity="${n1(o * 10) / 10}"`), "translate(-1.2 -1.4)");
   const mep = (d, c, w = 1.6) => L(d, sang(c, 0.38), w, 'opacity=".75"');
   const bongDo = (d, dx = 0, dy = 2.6, o = 0.22) => G(P(d, BONG, `opacity="${o}"`), `translate(${dx} ${dy})`);
   // Bo gân dệt kim theo đường cong: thân bo, vạch gân, có thể thêm sọc
   const bo = (p, r, c, { n = 0, soc = [], bongT = 1 } = {}) => {
     const q = cong(p.map(([x, y]) => [x, y, r]), 44), d = `M${q.map((z) => `${n1(z.x)} ${n1(z.y)}`).join("L")}`, dai = q.slice(1).reduce((s, z, i) => s + Math.hypot(z.x - q[i].x, z.y - q[i].y), 0), k = n || Math.round(dai / 3);
-    const xt = (s0, s1, w, m, o) => { let t = ""; for (let i = 0; i <= k; i++) { const z = q[Math.round((i / k) * 44)]; t += `M${n1(z.x + z.nx * r * s0)} ${n1(z.y + z.ny * r * s0)}L${n1(z.x + z.nx * r * s1)} ${n1(z.y + z.ny * r * s1)}`; } return L(t, m, w, `opacity="${o}"`); };
+    const xt = (s0, s1, w, m, o) => { if (B.gon) return ""; let t = ""; for (let i = 0; i <= k; i++) { const z = q[Math.round((i / k) * 44)]; t += `M${n1(z.x + z.nx * r * s0)} ${n1(z.y + z.ny * r * s0)}L${n1(z.x + z.nx * r * s1)} ${n1(z.y + z.ny * r * s1)}`; } return L(t, m, w, `opacity="${o}"`); };
     const lech = (s) => `M${q.map((z) => `${n1(z.x + z.nx * r * s)} ${n1(z.y + z.ny * r * s)}`).join("L")}`;
     return (bongT ? G(L(d, BONG, r * 2, 'opacity=".2" stroke-linecap="butt"'), "translate(0 2)") : "") + L(d, toi(c, 0.12), r * 2, 'stroke-linecap="butt"') + L(d, c, r * 1.5, 'stroke-linecap="butt"') + soc.map(([s, m, w]) => L(lech(s), m, w, 'stroke-linecap="butt"')).join("") + xt(-0.92, 0.92, 0.95, toi(c, 0.5), 0.5) + L(lech(-0.82), sang(c, 0.4), 1, 'opacity=".5"');
   };
   // Khuy bấm, khuy nhựa, đinh tán, khoen, khoá kéo
-  const khuy = (x, y, r, c) => C(x + 0.5, y + 1, r + 0.4, BONG, 'opacity=".3"') + C(x, y, r, kh(c)) + C(x, y, r * 0.52, toi(c, 0.16)) + C(x - r * 0.3, y - r * 0.32, r * 0.24, W, 'opacity=".9"');
-  const cuc = (x, y, r, c) => C(x + 0.4, y + 0.9, r + 0.3, BONG, 'opacity=".3"') + C(x, y, r, kh(c)) + C(x - r * 0.28, y, r * 0.17, toi(c, 0.6)) + C(x + r * 0.28, y, r * 0.17, toi(c, 0.6));
-  const dinh = (x, y, r = 1.5, c = DONG) => C(x, y, r, kh(c, { s: 0.5 })) + C(x, y, r * 0.35, toi(c, 0.4));
+  const khuy = (x, y, r, c) => B.gon ? C(x, y, r, c) : C(x + 0.5, y + 1, r + 0.4, BONG, 'opacity=".3"') + C(x, y, r, kh(c)) + C(x, y, r * 0.52, toi(c, 0.16)) + C(x - r * 0.3, y - r * 0.32, r * 0.24, W, 'opacity=".9"');
+  const cuc = (x, y, r, c) => B.gon ? C(x, y, r, c) : C(x + 0.4, y + 0.9, r + 0.3, BONG, 'opacity=".3"') + C(x, y, r, kh(c)) + C(x - r * 0.28, y, r * 0.17, toi(c, 0.6)) + C(x + r * 0.28, y, r * 0.17, toi(c, 0.6));
+  const dinh = (x, y, r = 1.5, c = DONG) => B.gon ? "" : C(x, y, r, kh(c, { s: 0.5 })) + C(x, y, r * 0.35, toi(c, 0.4));
   const khoa = (x, y0, y1, c, m = BAC) => R(x - 3.2, y0, 6.4, y1 - y0, 1, toi(c, 0.25)) + L(`M${x} ${y0}V${y1}`, m, 2.5) + L(`M${x} ${y0}V${y1}`, toi(m, 0.5), 2.5, 'stroke-dasharray=".9 1.300" stroke-linecap="butt"');
   const conKhoa = (x, y, m = BAC) => R(x - 2.6, y - 2, 5.2, 6, 1.6, kh(m)) + R(x - 1.2, y + 3.4, 2.4, 6.6, 1.2, kh(m)) + C(x, y + 8.4, 0.7, toi(m, 0.5));
   // Túi đắp: miệng túi dày, đường chỉ, bóng dưới miệng
@@ -55,7 +55,7 @@
   };
   const than1 = (t, i, s, r) => {
     const c = t.c, o = `M${-r - 0.6} -1C${-r - 1} -13 ${r + 1} -13 ${r + 0.6} -1L${r - 1.1} 38H${-r + 1.1}Z`;
-    return `<g mask="${mo(23, 37)}">${P(o, kt(c)) + (t.v ? phu(o, t.v, t.vo || 0.5) : "") + (t.t1 ? `<g clip-path="${cat(o)}">${t.t1(i)}</g>` : "")}</g>` + (t.phang ? "" : nep(`M${9 * s} 1Q${4 * s} 7 ${7 * s} 14`, c, 1.8, 0.28));
+    return `<g mask="${man(23, 37)}">${P(o, kt(c)) + (t.v ? phu(o, t.v, t.vo || 0.5) : "") + (t.t1 ? `<g clip-path="${cat(o)}">${t.t1(i)}</g>` : "")}</g>` + (t.phang ? "" : nep(`M${9 * s} 1Q${4 * s} 7 ${7 * s} 14`, c, 1.8, 0.28));
   };
   B.tayDuoi = (t, i, a, b) => {
     const c = t.c2 || t.c, s = i ? -1 : 1, d = t.d;
@@ -65,12 +65,22 @@
     const r = (t.r || 12.6) - 1.1, trong = t.phang ? "" : nep(`M${(r - 1.5) * s} -1.500Q${(r - 6) * s} 2 ${1 * s} 1`, c, 1.9, 0.42) + nep(`M${(r - 1.8) * s} 4Q${(r - 6) * s} 6.500 ${2.5 * s} 5`, c, 1.5, 0.32);
     if (t.rong) { // tay thụng: miệng rộng thấy lớp lót và cổ tay
       const o = `M${-r} -10H${r}V0L20 27Q0 34 -20 27Z`;
-      return E(0, 27.4, 19.4, 5, toi(t.lot || c, 0.45)) + E(0, 26.4, 15, 3.4, t.lot || toi(c, 0.3)) + `<g mask="${mo(4, -9)}">${P(o, kt(c)) + (t.v ? phu(o, t.v, 0.5) : "")}</g>` + nep(`M${-5 * s} 2Q${-9 * s} 14 ${-12 * s} 25`, c, 2, 0.4) + nep(`M${4 * s} 2Q${5 * s} 14 ${8 * s} 26`, c, 2, 0.34) + (t.gau ? L("M-19.300 24.800Q0 32 19.3 24.8", t.gau, 4.6, 'stroke-linecap="butt"') : "") + L("M-20 27Q0 34 20 27", sang(c, 0.4), 1.2, 'opacity=".7" stroke-linecap="butt"') + (t.t2 ? t.t2(i) : "");
+      return E(0, 27.4, 19.4, 5, toi(t.lot || c, 0.45)) + E(0, 26.4, 15, 3.4, t.lot || toi(c, 0.3)) + `<g mask="${man(4, -9)}">${P(o, kt(c)) + (t.v ? phu(o, t.v, 0.5) : "")}</g>` + nep(`M${-5 * s} 2Q${-9 * s} 14 ${-12 * s} 25`, c, 2, 0.4) + nep(`M${4 * s} 2Q${5 * s} 14 ${8 * s} 26`, c, 2, 0.34) + (t.gau ? L("M-19.300 24.800Q0 32 19.3 24.8", t.gau, 4.6, 'stroke-linecap="butt"') : "") + L("M-20 27Q0 34 20 27", sang(c, 0.4), 1.2, 'opacity=".7" stroke-linecap="butt"') + (t.t2 ? t.t2(i) : "");
     }
     const o = t.bo || t.phong ? `M${-r} -10H${r}L${r - 0.4} 17C${r - 0.4} 22 ${r - 3} 24 7.5 24H-7.500C${-r + 3} 24 ${-r + 0.4} 22 ${-r + 0.4} 17Z` : `M${-r} -10H${r}L${n1(r - 1.6)} 27Q0 30.500 ${n1(-r + 1.6)} 27Z`;
-    return `<g mask="${mo(4, -9)}">${P(o, kt(c)) + (t.v ? phu(o, t.v, t.vo || 0.5) : "") + (t.t2 ? `<g clip-path="${cat(o)}">${t.t2(i)}</g>` : "")}</g>` + trong + (t.phang ? "" : nep(`M${-6 * s} 16Q0 20 ${6 * s} 17`, c, 1.8, 0.3)) + (t.bo ? bo([[-7.6, 26], [0, 27], [7.6, 26]], 4.2, t.bo, { n: 6, soc: t.boSoc || [] }) : t.gau ? L(`M${n1(-r + 1.6)} 24.500Q0 28 ${n1(r - 1.6)} 24.500`, t.gau, 5, 'stroke-linecap="butt"') + L(`M${n1(-r + 1.6)} 21.600Q0 25 ${n1(r - 1.6)} 21.600`, toi(t.gau, 0.4), 0.9, 'opacity=".6"') : chi(`M${n1(-r + 2)} 23.600Q0 27 ${n1(r - 2)} 23.600`, toi(c, 0.5), 0.8) + L(`M${n1(-r + 1.6)} 27Q0 30.500 ${n1(r - 1.6)} 27`, sang(c, 0.35), 1.1, 'opacity=".7" stroke-linecap="butt"'));
+    return `<g mask="${man(4, -9)}">${P(o, kt(c)) + (t.v ? phu(o, t.v, t.vo || 0.5) : "") + (t.t2 ? `<g clip-path="${cat(o)}">${t.t2(i)}</g>` : "")}</g>` + trong + (t.phang ? "" : nep(`M${-6 * s} 16Q0 20 ${6 * s} 17`, c, 1.8, 0.3)) + (t.bo ? bo([[-7.6, 26], [0, 27], [7.6, 26]], 4.2, t.bo, { n: 6, soc: t.boSoc || [] }) : t.gau ? L(`M${n1(-r + 1.6)} 24.500Q0 28 ${n1(r - 1.6)} 24.500`, t.gau, 5, 'stroke-linecap="butt"') + L(`M${n1(-r + 1.6)} 21.600Q0 25 ${n1(r - 1.6)} 21.600`, toi(t.gau, 0.4), 0.9, 'opacity=".6"') : chi(`M${n1(-r + 2)} 23.600Q0 27 ${n1(r - 2)} 23.600`, toi(c, 0.5), 0.8) + L(`M${n1(-r + 1.6)} 27Q0 30.500 ${n1(r - 1.6)} 27`, sang(c, 0.35), 1.1, 'opacity=".7" stroke-linecap="butt"'));
   };
 
+  /* ---------- Vòng tay, đồng hồ ---------- vẽ trên đốt tay dưới (chỉ thấy khi tay trần) */
+  const RV = 8.6;
+  B.VONG = [
+    null,
+    (i) => (i ? [["#F5B32A", 22]] : [["#E0402F", 20], ["#1FA595", 24]]).map(([m, y]) => L(`M${-RV} ${y - 1}Q0 ${y + 3} ${RV} ${y - 1}`, toi(m, 0.35), 3.6, 'stroke-linecap="butt"') + L(`M${-RV} ${y - 1.4}Q0 ${y + 2.6} ${RV} ${y - 1.4}`, m, 2.4, 'stroke-linecap="butt"') + chi(`M${-RV} ${y - 1.4}Q0 ${y + 2.6} ${RV} ${y - 1.4}`, sang(m, 0.7), 1.2, "1.4 1.6")).join("") + (i ? "" : L("M6 24L9 30M6.500 24L6 31", "#1FA595", 1.3)), // chỉ tết có tua
+    () => L(`M${-RV} 20Q0 24 ${RV} 20`, "#4A3224", 6.4, 'stroke-linecap="butt"') + L(`M${-RV} 19.500Q0 23.500 ${RV} 19.5`, "#7A5234", 4.6, 'stroke-linecap="butt"') + chi(`M${-RV} 18Q0 22 ${RV} 18M${-RV} 21.500Q0 25.500 ${RV} 21.5`, "#D9B48A", 0.6) + C(0, 22, 6.8, kh(BAC)) + C(0, 22, 5.2, "#FBF7EC") + L("M0 22V18.600M0 22L2.600 23.4", "#2B2B38", 1) + [0, 90, 180, 270].map((g) => L("M0 -4.600V-3.8", "#2B2B38", 0.8, `transform="translate(0 22) rotate(${g})"`)).join("") + R(6.4, 21, 1.8, 2, 0.6, BAC), // đồng hồ kim, dây da
+    (i, c, { b }) => [-7.4, -4.4, -1.3, 1.8, 4.8, 7.6].map((x, j) => C(x, 21 + (1 - (x * x) / 60) * 2.6, 2.3, kh(j % 3 === 1 ? VANG : i ? b : "#8E5238"))).join(""), // vòng hạt
+    (i, c) => P(`M${-RV - 0.4} 14Q0 18.500 ${RV + 0.4} 14V24Q0 28.500 ${-RV - 0.4} 24Z`, kt(c)) + phu(`M${-RV - 0.4} 14Q0 18.500 ${RV + 0.4} 14V24Q0 28.500 ${-RV - 0.4} 24Z`, V.len(c), 0.5) + L(`M${-RV - 0.2} 17.500Q0 22 ${RV + 0.2} 17.5`, KEM, 2, 'stroke-linecap="butt"'), // băng cổ tay dệt
+    (i, c) => L(`M${-RV} 20Q0 24 ${RV} 20`, toi(c, 0.35), 7.2, 'stroke-linecap="butt"') + L(`M${-RV} 19.400Q0 23.400 ${RV} 19.4`, c, 5.6, 'stroke-linecap="butt"') + R(-6.4, 15.6, 12.8, 13.4, 3.6, "#1D1E29") + R(-5, 17, 10, 10.6, 2.4, "#0F1320") + L("M-3 24L-1 21L1 23L3.500 19", "#7CF0B0", 1.2) + L("M-3.500 18.500H0", "#7FC7F2", 1) // đồng hồ thông minh
+  ];
   /* ---------- Quần ---------- quan: { d: 0 chân trần | 1 đùi | 2 dài rộng | 3 dài gọn, c, v, soc: sọc bên, gau, bo: màu bo gấu, tat: màu tất, vienTat, t(i), t2(i) } */
   const RC = 9, dayC = (a, b) => xoan([[0, 0, RC], [0, 15, RC], [0, 30, RC]], 3, a, b, { cuoi: 0 });
   B.hong = (q) => { if (!q.d) return P("M72 200H128L126 216C112 220 88 220 74 216Z", q.c ? kn(q.c) : "none"); const o = "M68 196H132L134 213C122 221 108 219 100 218C92 219 78 221 66 213Z"; return P(o, kn(q.c)) + (q.v ? phu(o, q.v, 0.5) : "") + L("M100 208V218", toi(q.c, 0.5), 1.3, 'opacity=".6"'); };
@@ -83,13 +93,13 @@
       return dayC(a, b) + E(0, 22.8, 10.5, 3.6, BONG, 'opacity=".3"') + E(0, 18.6, 17.4, 4, toi(c, 0.52)) + P(o, kt(c)) + (q.v ? phu(o, q.v, 0.55) : "") + (q.soc ? `<g clip-path="${cat(o)}">${q.soc.map(([x, w, m]) => L(`M${(x - 3) * -s} -12L${x * -s} 24`, m, w)).join("")}</g>` : "") + nep(`M${6 * s} -4Q${2 * s} 6 ${6 * s} 15`, c, 2, 0.34) + nep(`M${-7 * s} 0Q${-9 * s} 8 ${-8 * s} 16`, c, 1.6, 0.24) + (q.gau ? L("M-18 15.200Q0 22 18 15.200", q.gau, 5.4, 'stroke-linecap="butt"') : chi("M-17.600 15Q0 22 17.6 15", q.chi || toi(c, 0.5), 0.9)) + L("M-18.200 18.200Q0 24.900 18.200 18.200", sang(c, 0.35), 1.1, 'opacity=".7" stroke-linecap="butt"') + (q.t ? q.t(i) : "");
     }
     const r = q.d === 3 ? 11 : 15, o = `M${-r - 0.5} -5C${-r - 0.5} -13 ${r + 0.5} -13 ${r + 0.5} -5L${r} 40H${-r}Z`;
-    return `<g mask="${mo(24, 39)}">${P(o, kt(c)) + (q.v ? phu(o, q.v, 0.55) : "") + (q.soc ? `<g clip-path="${cat(o)}">${q.soc.map(([x, w, m]) => L(`M${(x - 3) * -s} -12V44`, m, w)).join("")}</g>` : "")}</g>` + nep(`M${6 * s} -2Q${2 * s} 8 ${5 * s} 18`, c, 2, 0.32) + (q.t ? q.t(i) : "");
+    return `<g mask="${man(24, 39)}">${P(o, kt(c)) + (q.v ? phu(o, q.v, 0.55) : "") + (q.soc ? `<g clip-path="${cat(o)}">${q.soc.map(([x, w, m]) => L(`M${(x - 3) * -s} -12V44`, m, w)).join("")}</g>` : "")}</g>` + nep(`M${6 * s} -2Q${2 * s} 8 ${5 * s} 18`, c, 2, 0.32) + (q.t ? q.t(i) : "");
   };
   B.cang = (q, i, a, b) => {
     const s = i ? -1 : 1, c = q.c;
     if (!(q.d >= 2)) return dayC(b, a) + (q.tat ? P("M-10.4 13Q0 16.500 10.4 13L10 32H-10Z", kt(q.tat)) + phu("M-10.4 13Q0 16.500 10.4 13L10 32H-10Z", V.len(q.tat), 0.4) + (q.vienTat || []).map((m, j) => L(`M-10.200 ${n1(16 + j * 3)}Q0 ${n1(19.4 + j * 3)} 10.2 ${n1(16 + j * 3)}`, m, 1.7, 'stroke-linecap="butt"')).join("") + L("M-10.400 13Q0 16.500 10.4 13", sang(q.tat, 0.4), 1.2, 'stroke-linecap="butt"') : "") + (q.t2 ? q.t2(i) : "");
     const r = q.d === 3 ? 10.6 : 14.6, e = q.bo ? 9.5 : q.d === 3 ? 9.8 : q.loe || 16.2, y = q.bo ? 23 : 28, o = q.bo ? `M${-r} -11H${r}V14C${r} 20 ${e + 2} 23 ${e} 24H${-e}C${-e - 2} 23 ${-r} 20 ${-r} 14Z` : `M${-r} -11H${r}V0L${e} ${y - 2}Q0 ${y + 5} ${-e} ${y - 2}Z`;
-    return (q.bo ? "" : E(0, y - 0.8, e - 1, 4, toi(c, 0.55))) + `<g mask="${mo(5, -10)}">${P(o, kt(c)) + (q.v ? phu(o, q.v, 0.55) : "") + (q.soc ? `<g clip-path="${cat(o)}">${q.soc.map(([x, w, m]) => L(`M${(x - 3) * -s} -12L${x * -s} 32`, m, w)).join("")}</g>` : "")}</g>` + nep(`M${(r - 2) * -s} -1Q${-4 * s} 3 ${4 * s} 1`, c, 1.7, 0.32) + nep(`M${-r + 4} ${y - 9}Q0 ${y - 3} ${r - 5} ${y - 8}`, c, 2, 0.38) + (q.bo ? bo([[-e + 0.5, 26.5], [0, 27.5], [e - 0.5, 26.5]], 3.8, q.bo === 1 ? toi(c, 0.06) : q.bo, { n: 7 }) : (q.gau ? L(`M${-e + 0.4} ${y - 4}Q0 ${y + 3} ${e - 0.4} ${y - 4}`, q.gau, 6, 'stroke-linecap="butt"') + chi(`M${-e + 1} ${y - 7}Q0 ${y} ${e - 1} ${y - 7}`, q.chi || toi(q.gau, 0.5), 0.9) : chi(`M${-e + 1} ${y - 4.6}Q0 ${y + 2} ${e - 1} ${y - 4.6}`, q.chi || toi(c, 0.5), 0.9)) + L(`M${-e + 0.3} ${y - 1.8}Q0 ${y + 5} ${e - 0.3} ${y - 1.8}`, sang(c, 0.35), 1.1, 'opacity=".7" stroke-linecap="butt"')) + (q.t2 ? q.t2(i) : "");
+    return (q.bo ? "" : E(0, y - 0.8, e - 1, 4, toi(c, 0.55))) + `<g mask="${man(5, -10)}">${P(o, kt(c)) + (q.v ? phu(o, q.v, 0.55) : "") + (q.soc ? `<g clip-path="${cat(o)}">${q.soc.map(([x, w, m]) => L(`M${(x - 3) * -s} -12L${x * -s} 32`, m, w)).join("")}</g>` : "")}</g>` + nep(`M${(r - 2) * -s} -1Q${-4 * s} 3 ${4 * s} 1`, c, 1.7, 0.32) + nep(`M${-r + 4} ${y - 9}Q0 ${y - 3} ${r - 5} ${y - 8}`, c, 2, 0.38) + (q.bo ? bo([[-e + 0.5, 26.5], [0, 27.5], [e - 0.5, 26.5]], 3.8, q.bo === 1 ? toi(c, 0.06) : q.bo, { n: 7 }) : (q.gau ? L(`M${-e + 0.4} ${y - 4}Q0 ${y + 3} ${e - 0.4} ${y - 4}`, q.gau, 6, 'stroke-linecap="butt"') + chi(`M${-e + 1} ${y - 7}Q0 ${y} ${e - 1} ${y - 7}`, q.chi || toi(q.gau, 0.5), 0.9) : chi(`M${-e + 1} ${y - 4.6}Q0 ${y + 2} ${e - 1} ${y - 4.6}`, q.chi || toi(c, 0.5), 0.9)) + L(`M${-e + 0.3} ${y - 1.8}Q0 ${y + 5} ${e - 0.3} ${y - 1.8}`, sang(c, 0.35), 1.1, 'opacity=".7" stroke-linecap="butt"')) + (q.t2 ? q.t2(i) : "");
   };
   /* Quần, váy tự chọn (khe "quan"); số 0 "Theo bộ" lấy một kiểu theo số riêng của bạn. vay: vẽ thành mảnh phủ trước đùi */
   const DAM = ["#2B2E3D", "#4A5568", "#7A6B55", "#39506E"], KAKI = ["#C2A676", "#A89268", "#8E8A6A"];
@@ -212,14 +222,14 @@
   B.DANG.THON = THON;
   T[4] = { dai: 1, bo: 1, co: { ta: 1, sau: 1, co: 1, ks: [36, 192, 128, 76], kt: [36, 190, 128, 76] }, ve(c) {
     const th = chieu(c) > 0.5 ? "#C2556E" : "#FBE3D0", la = chieu(c) > 0.5 ? "#5E8C61" : "#CFE3B4";
-    const ta = "M62.500 200C74 204 126 204 137.5 200C140 216 143 231 146 244C132 251 116 246 100 248S68 251 54 244C57 231 60 216 62.500 200Z";
+    const ta = "M66 198C78 202 122 202 134 198C134.500 211 136 224 138.500 237C126 243 112 238.500 100 240S74 243 61.500 237C64 224 65.500 211 66 198Z";
     return {
-      sau: P("M64 200H136C143 218 150 232 154 242C134 249 66 249 46 242C50 232 57 218 64 200Z", kn(toi(c, 0.3))),
+      sau: P("M63 198H137C143 212 149 224 153 233C134 240 66 240 47 233C51 224 57 212 63 198Z", kn(toi(c, 0.34))) + L("M48 232.500C67 239.500 133 239.500 152 232.5", sang(c, 0.2), 1.2, 'opacity=".6"'),
       than: P(THON, lua(c)) + `<g clip-path="${cat(THON)}">${nep("M65 180Q73 184 79 194", c, 2, 0.3)}${nep("M136 178Q128 183 122 193", c, 2, 0.3)}${L("M84 158Q80 182 82 208M113 162Q117 186 114 208", W, 2.6, 'opacity=".14"')}</g>` + L("M98 151C88 155 78 160 65 169", BONG, 2.8, 'opacity=".24"') + L("M98 150C88 154 78 159 65 168", toi(c, 0.42), 1.5) + L("M98 148.800C88 152.800 78 157.800 65 166.800", sang(c, 0.55), 1, 'opacity=".8"') +
         [[91, 152.6], [80, 157.6], [70, 164.4]].map(([x, y]) => L(`M${x - 4.4} ${y - 2.6}L${x + 4.4} ${y + 2.8}`, toi(c, 0.5), 2) + khuy(x, y, 2.1, VANG)).join("") + G(P("M0 0C-4 -4 -3 -9 0 -12C3 -9 4 -4 0 0Z", th) + P("M0 0C2 -5 7 -7 11 -6C10 -2 5 1 0 0Z", sang(th, 0.3)), "translate(118 176) rotate(-20)"),
-      ta: G(P(ta, BONG, 'opacity=".2"'), "translate(0 2.600)") + P(ta, lua(c)) + `<g clip-path="${cat(ta)}">${L("M80 204Q75 226 70 250M100 206V250M120 204Q126 226 131 250", toi(c, 0.42), 2, 'opacity=".26"') + L("M88 204Q85 226 82 250M110 204Q113 226 115 250", W, 2.4, 'opacity=".16"') + sen(113, 218, 0.92, th, la) + G(P("M0 0C-4 -4 -3 -9 0 -12C3 -9 4 -4 0 0Z", th), "translate(82 236) rotate(-14)")}</g>` + L("M54.500 243.800C68 250.800 84 246 100 248S132 250.800 145.5 243.8", sang(c, 0.5), 1.4, 'opacity=".8"') + chi("M56 240.600C70 247.600 84 243 100 245S130 247.600 144 240.6", toi(c, 0.4), 0.7),
+      ta: G(P(ta, BONG, 'opacity=".2"'), "translate(0 2.600)") + P(ta, lua(c)) + `<g clip-path="${cat(ta)}">${L("M81 204Q77 222 73 242M100 206V242M119 204Q124 222 127 242", toi(c, 0.42), 2, 'opacity=".26"') + L("M89 204Q86 222 84 242M110 204Q113 222 114 242", W, 2.4, 'opacity=".16"') + sen(113, 220, 0.72, th, la) + G(P("M0 0C-4 -4 -3 -9 0 -12C3 -9 4 -4 0 0Z", th), "translate(82 229) rotate(-14)")}</g>` + L("M62 236.800C75 242.500 88 238.200 100 239.800S125 242.500 138 236.8", sang(c, 0.5), 1.4, 'opacity=".8"') + chi("M63 233.800C76 239.500 88 235.200 100 236.800S124 239.500 137 233.8", toi(c, 0.4), 0.7) + L("M66 199C65.500 211 64 224 62 236M134 199C134.500 211 136 224 138 236", sang(c, 0.45), 1.2, 'opacity=".6"'),
       co: P("M83 138C86 150 114 150 117 138L119 131H81Z", toi(c, 0.5)) + P("M82 136C85 150 97 152 99 152L100 143C92 143 87 140 86 134Z", kn(sang(c, 0.1))) + P("M118 136C115 150 103 152 99 152L100 143C108 143 113 140 114 134Z", kn(c)) + L("M86 135C87.500 141 93 143.500 100 143.500S112.500 141 114 135", sang(c, 0.5), 1.3) + khuy(99.5, 148, 1.9, VANG),
-      tay: { d: 2, c, r: 10.8, t1: () => L("M-5 -6Q-6.500 12 -5 30", W, 2.6, 'opacity=".22"'), t2: () => L("M-4.500 -4Q-6 10 -4.500 24", W, 2.4, 'opacity=".22"') }, quan: { d: 2, c: "#F3EEE4" }, giay: GS("#F4F0E8", c)
+      tay: { d: 2, c, r: 10.8, t1: () => L("M-5 -6Q-6.500 12 -5 30", W, 2.6, 'opacity=".22"'), t2: () => L("M-4.500 -4Q-6 10 -4.500 24", W, 2.4, 'opacity=".22"') }, quan: { d: 2, c: "#F6F1E7", loe: 17.5, t: () => L("M-6 -4Q-8 14 -7 34M4 0Q3 18 5 36", "#FFFFFF", 2.2, 'opacity=".6"') }, giay: GS("#F4F0E8", c)
     };
   } };
   T[1] = T[0];

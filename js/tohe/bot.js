@@ -11,6 +11,7 @@
   /* Mảng chuyển màu dùng chung trong một hình; B.mo() mở sổ mới, B.dong() trả <defs> */
   let so = new Map(), tien = "t";
   B.phien = 0;
+  B.gon = 0; // 1: nét rút gọn cho hình nhỏ
   B.mo = (p) => { so = new Map(); tien = p; B.phien++; };
   B.dong = () => { let s = ""; so.forEach((v) => (s += v[1])); return s ? `<defs>${s}</defs>` : ""; };
   const ghi = (k, f) => { if (!so.has(k)) { const id = tien + so.size; so.set(k, [id, f(id)]); } return `url(#${so.get(k)[0]})`; };
@@ -21,7 +22,7 @@
   const kp = (o = 0.2) => ghi("kp" + o, (id) => `<linearGradient id="${id}" x1="0" x2="1"><stop offset=".56" stop-color="#1C0B33" stop-opacity="0"/><stop offset="1" stop-color="#1C0B33" stop-opacity="${o}"/></linearGradient>`);
   const loang = (c, o = 0.5) => ghi("lg" + c + o, (id) => `<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`);
   // Mặt nạ mờ dần theo chiều dọc: nối hai đốt tay áo, ống quần cho liền vải. y0 đục, y1 trong suốt
-  const mo = (y0, y1) => ghi("mo" + y0 + "_" + y1, (id) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="-40" y="-40" width="80" height="110"><linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y0}" y2="${y1}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><rect x="-40" y="-40" width="80" height="110" fill="url(#${id}g)"/></mask>`);
+  const man = (y0, y1) => ghi("mo" + y0 + "_" + y1, (id) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="-40" y="-40" width="80" height="110"><linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y0}" y2="${y1}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><rect x="-40" y="-40" width="80" height="110" fill="url(#${id}g)"/></mask>`);
   const cat = (d) => ghi("c" + d, (id) => `<clipPath id="${id}"><path d="${d}"/></clipPath>`);
   const n1 = (v) => String(Math.round(v * 10) / 10);
   const P = (d, f, x = "") => `<path d="${d}" fill="${f}" ${x}/>`;
@@ -55,8 +56,8 @@
       if (t1 + d <= 0 || t0 - d >= 1) continue;
       const S0 = `C${at(t1 - d * 0.35, 0.42)} ${at(t1 + d * 0.35, -0.42)} ${at(t1 + d, -1)}`, S1 = `C${at(t0 + d * 0.35, -0.42)} ${at(t0 - d * 0.35, 0.42)} ${at(t0 - d, 1)}`;
       s += P(`M${at(t0 - d, 1)}Q${at(g - d, 1, 1 + phong)} ${at(t1 - d, 1)}${S0}Q${at(g + d, -1, 1 + phong)} ${at(t0 + d, -1)}${S1}Z`, c, `stroke="${c}" stroke-width=".7"`);
-      if (t1 - d < 1 && t1 + d > 0) s += L(`M${at(t1 - d, 1)}${S0}`, toi(c, 0.5), 1.1, 'opacity=".5"');
-      if (g > 0.02 && g < 1) s += L(`M${at(t0 + 0.2 / n - d, 0.84)}C${at(t0 + 0.3 / n - d * 0.35, 0.4)} ${at(t0 + 0.34 / n, 0.1)} ${at(t0 + 0.4 / n + d * 0.2, -0.3)}`, sang(c, 0.5), n1(Math.max(1, kq(g).r * 0.2)), 'opacity=".55"');
+      if (!B.gon && t1 - d < 1 && t1 + d > 0) s += L(`M${at(t1 - d, 1)}${S0}`, toi(c, 0.5), 1.1, 'opacity=".5"');
+      if (!B.gon && g > 0.02 && g < 1) s += L(`M${at(t0 + 0.2 / n - d, 0.84)}C${at(t0 + 0.3 / n - d * 0.35, 0.4)} ${at(t0 + 0.34 / n, 0.1)} ${at(t0 + 0.4 / n + d * 0.2, -0.3)}`, sang(c, 0.5), n1(Math.max(1, kq(g).r * 0.2)), 'opacity=".55"');
     }
     const r = q.reduce((x, z) => x + z.r, 0) / q.length;
     return s + L(`M${Array.from({ length: 15 }, (_, i) => at(0.02 + (i / 14) * 0.96, -0.68)).join("L")}`, BONG, n1(r * 0.6), 'opacity=".13" stroke-linecap="butt"');
@@ -68,7 +69,7 @@
   };
   const xoay = (x, y, r, c, w = 4, v = 2.2) => { let d = ""; for (let i = 0; i <= 26; i++) { const t = i / 26, a = t * v * Math.PI * 2 - 1.2, q = r * (1 - t * 0.94); d += (i ? "L" : "M") + n1(x + Math.cos(a) * q) + " " + n1(y + Math.sin(a) * q); } return L(d, c, w); };
   // Dấu ngón tay ấn vào bột: vài cung mảnh, rất nhẹ
-  const dau = (x, y, k, c, g = -24) => G(L("M-6 4C-7 -5 -3 -9 0 -9S7 -5 6 4M-2.500 4C-3.500 -2 -2 -5 0 -5S3.500 -2 2.500 4M-9.500 0C-9 -9 -4 -13 0 -13S9 -9 9.500 0", c, 1.300, 'opacity=".2"'), `translate(${x} ${y}) rotate(${g}) scale(${k})`);
+  const dau = (x, y, k, c, g = -24) => B.gon ? "" : G(L("M-6 4C-7 -5 -3 -9 0 -9S7 -5 6 4M-2.500 4C-3.500 -2 -2 -5 0 -5S3.500 -2 2.500 4M-9.500 0C-9 -9 -4 -13 0 -13S9 -9 9.500 0", c, 1.300, 'opacity=".2"'), `translate(${x} ${y}) rotate(${g}) scale(${k})`);
 
   /* ================= ĐẦU ================= */
   B.DAU = "M100 41C137 41 158 55 162 87C166 120 149 138 101 138C52 138 35 120 39 87C43 55 63 41 100 41Z";
@@ -216,6 +217,6 @@
     chuV: (c, s) => L("M-3 10L-10 29", toi(c, 0.32), 10.400) + L("M4 10L10 29", toi(c, 0.32), 10.400) + L("M-3 10L-10 28.500", c, 8.800) + L("M4 10L10 28.500", c, 8.800) + E(0, 8, 11, 11, kh(c)) + L(`M${-6 * s} 6Q0 12 ${7 * s} 8`, toi(c, 0.35), 2.200),
     cai: (c, s) => L(`M${5 * s} 8L${15 * s} -4`, toi(c, 0.32), 10.400) + L(`M${5 * s} 8L${14.500 * s} -4`, c, 8.800) + E(0, 8, 11, 11, kh(c))
   };
-  Object.assign(B, { ghi, mix, toi, sang, chieu, kh, kt, kn, kp, loang, mo, cat, P, E, C, R, L, G, M, D, n1, W, K, KEM, BONG, sao, tim, hoa, cong, ong, xoan, canh, xoay, dau });
+  Object.assign(B, { ghi, mix, toi, sang, chieu, kh, kt, kn, kp, loang, man, cat, P, E, C, R, L, G, M, D, n1, W, K, KEM, BONG, sao, tim, hoa, cong, ong, xoan, canh, xoay, dau });
   L360.THB = B;
 })();
