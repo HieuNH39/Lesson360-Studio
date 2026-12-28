@@ -30,13 +30,13 @@
       // lấp lánh mặt ruộng
       x.fillStyle = p > 0.5 ? "#FFF8DC" : "#FFE2C6"; g.lanh.forEach(([a, b, k, f]) => { const l = Math.pow(Math.max(0, Math.sin(t * k * 0.9 + f)), 10); if (l < 0.06) return; x.globalAlpha = l * 0.85; x.beginPath(); x.ellipse(a, b, 7 * l + 1, 1.1, 0, 0, TAU); x.fill(); x.beginPath(); x.ellipse(a, b, 1, 4.6 * l, 0, 0, TAU); x.fill(); });
       // khói bếp
-      const [kx, ky] = S.doc ? [150, 1150] : [1240, 560]; for (let i = 0; i < 7; i++) { const u = (t * 0.055 + i / 7) % 1; sang(x, p > 0.5 ? "#F4EEE2" : "#B9C7CC", kx + 14 * Math.sin(u * 5 + i) + u * 46, ky - u * 120, 12 + u * 34, 0.3 * Math.sin(Math.min(1, u * 1.15) * Math.PI)); }
+      const [kx, ky] = S.doc ? [194, 1150] : [1240, 560]; for (let i = 0; i < 7; i++) { const u = (t * 0.055 + i / 7) % 1; sang(x, p > 0.5 ? "#F4EEE2" : "#B9C7CC", kx + 14 * Math.sin(u * 5 + i) + u * 46, ky - u * 120, 12 + u * 34, 0.3 * Math.sin(Math.min(1, u * 1.15) * Math.PI)); }
       // mây trôi
       g.dai.forEach(([f, X, Y, w, h, v, a]) => { const L = W + w + 80, q = (((X + t * v + w) % L) + L) % L - w - 40, y = Y + 5 * Math.sin(t * 0.13 + X); const [m1, m2] = g.may[f]; if (p < 0.99) { x.globalAlpha = a * (1 - p); x.drawImage(m1, q, y, w, h); } if (p > 0.01) { x.globalAlpha = a * p; x.drawImage(m2, q, y, w, h); } });
       // đèn dọc lối: sáng tới mức cả lớp đã đi
       x.globalCompositeOperation = "lighter"; g.den.forEach(([a, b, k, q], i) => { const mo = muot(q - 0.03, q + 0.01, S.p + 0.02), l = (0.24 + 0.76 * mo) * (1 - p * 0.62) * (0.9 + 0.1 * Math.sin(t * 7 + i * 2.1)); sang(x, "#FFA640", a, b, 40 * k, 0.75 * l); sang(x, "#FFE2A0", a, b, 11 * k, 0.95 * l); });
       // lửa trại, cửa sổ nhà sàn hắt sáng
-      const lua = S.doc ? [[262, 990, 60], [150, 1240, 90]] : [[334, 512, 66], [1252, 640, 100]]; lua.forEach(([a, b, k], i) => sang(x, "#FF8A2E", a, b, k * (1 + 0.05 * Math.sin(t * 9 + i)), (1 - p) * 0.34));
+      const lua = S.doc ? [[250, 988, 60], [200, 1236, 90]] : [[334, 512, 66], [1252, 640, 100]]; lua.forEach(([a, b, k], i) => sang(x, "#FF8A2E", a, b, k * (1 + 0.05 * Math.sin(t * 9 + i)), (1 - p) * 0.34));
       x.globalCompositeOperation = "source-over"; x.globalAlpha = 1;
       // cờ trên đỉnh
       const d = g.dinh; co(x, d.x - (S.doc ? 34.6 : 32.6), d.y - 91, 54, t);
