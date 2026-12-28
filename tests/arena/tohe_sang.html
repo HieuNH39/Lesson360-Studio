@@ -1,0 +1,10 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Tò He – ánh sáng</title><style>body{margin:0;background:#14102A;color:#fff;font:14px system-ui}canvas{display:block}</style></head><body><canvas id="c" width="1600" height="1000"></canvas>
+<script>window.L360={}</script><script src="../../js/tohe/bot.js"></script><script src="../../js/tohe/do.js"></script><script src="../../js/tohe/trang.js"></script><script src="../../js/tohe/phu.js"></script><script src="../../js/tohe/mu.js"></script><script src="../../js/tohe/mang.js"></script><script src="../../js/tohe/ban.js"></script><script src="../../js/core/tohe.js"></script>
+<script>(async()=>{const TH=L360.TH,c=document.getElementById('c'),x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,0,500);g.addColorStop(0,'#1B1F4A');g.addColorStop(.72,'#5B3A7A');g.addColorStop(.73,'#2A2148');g.addColorStop(1,'#171230');x.fillStyle=g;x.fillRect(0,0,1600,500);
+const h=x.createLinearGradient(0,500,0,1000);h.addColorStop(0,'#FFD9A0');h.addColorStop(.6,'#F2A07A');h.addColorStop(.62,'#7A5A6A');h.addColorStop(1,'#4A3A54');x.fillStyle=h;x.fillRect(0,500,1600,500);
+const sang={vien:'#FFC98A',huong:[1,-.8],troi:'#3A4AA0'},tt=['thuong','vui','covu','nghi','reo','thuong'];
+for(let i=0;i<6;i++){const m=TH.rand('as'+i,{du:1}),X=150+i*255,Y=420,co=290,o={co,tt:tt[i],sang,bong:false,toi:i>=4};const a=await TH.canvas(m,o),p=await TH.phan(m,{...o,gon:2.4});const b=await TH.bong(m,{co,huong:sang.huong,tt:tt[i],phia:'truoc'});b.ve(x,X,Y,a.height);x.drawImage(p,X-p.width/2,Y);x.drawImage(a,X-a.width/2,Y-a.height*TH.CHAN)}
+const s2={vien:'#FFF3D0',huong:[-1,-.6],troi:'#FFB080',dam:.24};
+for(let i=0;i<6;i++){const m=TH.rand('bs'+i,{du:1}),X=150+i*255,Y=930,co=290,o={co,tt:['chay','leo','gio','ngoi','trong','ngac'][i],sang:s2,bong:false};const a=await TH.canvas(m,o),b=await TH.bong(m,{co,huong:s2.huong,tt:o.tt});b.ve(x,X,Y,a.height);x.drawImage(a,X-a.width/2,Y-a.height*TH.CHAN)}
+document.title='xong'})()</script></body></html>
