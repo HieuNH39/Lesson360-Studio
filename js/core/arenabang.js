@@ -123,10 +123,12 @@
         void x.e.offsetWidth;
         x.e.classList.add(it && it.r > 0 ? "vd" : "vs");
         clearTimeout(x.hv);
-        x.hv = setTimeout(() => x.e.classList.remove("vd", "vs"), 700);
+        x.hv = setTimeout(() => x.e.classList.remove("vd", "vs"), 620);
         if (them > 0 && !yen()) {
           const f = u.html(`<em class="xh-p ${dung ? "" : "mot"}">+${vn(them)}</em>`), dai = T.doan.reduce((a, q) => a + q.w, 0);
-          f.style.left = `${Math.min(97, dai * 100)}%`;
+          // Nằm trong hàng, ngay sau đầu thanh; gần cuối thanh thì lùi vào trong
+          if (dai < 0.7) f.style.left = `calc(${(dai * 100).toFixed(1)}% + 10px)`;
+          else ((f.style.right = "8px"), f.classList.add("trong"));
           x.b.appendChild(f);
           setTimeout(() => f.remove(), 1300);
         }
@@ -189,7 +191,7 @@
         });
         const nay = rows.map((r) => r.uid).join();
         if (dau || doi || rows.length !== tt.length) (clearTimeout(hen), xep());
-        else if (nay !== tt.join() && !hen) hen = setTimeout(xep, Math.max(800, 2000 - (Date.now() - luc))); // chờ điểm bay xong rồi mới đổi chỗ
+        else if (nay !== tt.join() && !hen) hen = setTimeout(xep, Math.max(420, 950 - (Date.now() - luc))); // thấy điểm cộng rồi mới đổi chỗ, chậm nhất một giây
         dau = false;
       },
       // Mỗi giây: đồng hồ "đang rời màn hình"
@@ -299,6 +301,7 @@
         if (cho.length > 24) cho.splice(0, cho.length - 24);
         if (cho.length && !hen) hen = setTimeout(day, 260);
       },
+      xoa() { clearTimeout(hen); hen = 0; cho.length = 0; if (el.firstChild) el.innerHTML = ""; },
       huy() { clearTimeout(hen); el.innerHTML = ""; }
     };
   };
