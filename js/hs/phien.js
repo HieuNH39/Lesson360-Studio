@@ -6,11 +6,12 @@
   const L360 = window.L360, u = L360.u, S = L360.store, A = L360.Arena, HS = L360.HS;
   // AA, STA, PWA, GRA: bài làm, mốc hiện câu, vật phẩm đã dùng, điểm chấm tay của em qua mọi lượt { lượt: { ô: … } }
   const G = (HS.G = { uid: "", ma: "", M: null, ST: {}, P: null, C: {}, LB: null, V: {}, Q: {}, K: {}, AA: {}, STA: {}, PWA: {}, GRA: {}, DN: {}, DONE: 0, tr: 1, WR: null, G0: 0, begun: false, san: false, aw: null, awNhan: 0, claims: {} });
-  let offs = [], offLb = null, presence = null, mocMay = {}, dangGhi = 0;
+  let offs = [], offLb = null, presence = null, mocMay = {}, dangGhi = 0, dangNop = false;
   const p = (x) => A.p(G.ma, x);
   G.p = p;
   G.cfg = () => (G.M && G.M.cfg) || {};
-  G.khu = () => A.khu(G.M);
+  // Phiên "Leo đỉnh" bản cũ (chưa có cfg.khu) ghi bài theo vòng, không theo ô: chạy như nhịp độ có vòng sửa câu sai
+  G.khu = () => { const k = A.khu(G.M); return k === "tinh" && G.cfg().khu !== "tinh" ? "nhip" : k; };
   G.dan = () => G.M.pace === "gv";
   G.nha = () => G.M.kind === "home";
   G.het = () => A.isOver(G.M) || G.M.status === "end";
@@ -63,7 +64,8 @@
   // Trả về "" nếu vào được, hoặc câu báo lỗi để hiện ở màn nhập mã
   G.noi = async (ma) => {
     G.roi();
-    Object.assign(G, { ma, san: false, M: null, ST: {}, P: null, C: {}, LB: null, V: {}, Q: {}, K: {}, claims: {} });
+    Object.assign(G, { ma, san: false, begun: false, xemKq: false, DONE: 0, aw: null, awNhan: 0, vpTat: false, M: null, ST: {}, P: null, C: {}, LB: null, V: {}, Q: {}, K: {}, claims: {} });
+    dangNop = false;
     let loi = 0;
     const m0 = await S.get(p("meta")).catch(() => ((loi = 1), null));
     if (!m0) return loi ? "Chưa kết nối được. Em kiểm tra mạng rồi thử lại nhé." : "Mã này chưa đúng. Em xem lại mã trên màn chiếu nhé.";
@@ -188,7 +190,7 @@
   G.thieuCau = () => (G.dan() ? Object.keys(G.ST.open || {}).some((i) => !G.Q[i]) : !Object.keys(G.Q).length);
   // Mở lại giữa chừng: tải đáp án của những câu em đã trả lời để tính điểm, chuỗi đúng, số câu đã vững
   G.taiKhoaCu = async () => {
-    const can = [...new Set(u.vals(G.AA).flatMap((x) => Object.keys(x)).map((o) => (G.khu() === "tinh" && G.cfg().khu === "tinh" ? A.tuO(o, G.M.n)[0] : o >= A.L2 ? o - A.L2 : Number(o))))].filter((i) => G.Q[i] && !G.K[i] && (!G.dan() || (G.ST.open || {})[i] === 2));
+    const can = [...new Set(u.vals(G.AA).flatMap((x) => Object.keys(x)).map((o) => (G.khu() === "tinh" ? A.tuO(o, G.M.n)[0] : o >= A.L2 ? o - A.L2 : Number(o))))].filter((i) => G.Q[i] && !G.K[i] && (!G.dan() || (G.ST.open || {})[i] === 2));
     if (can.length) await Promise.all(can.map(G.khoa));
     return can.length;
   };
@@ -230,7 +232,6 @@
     await Promise.all([G.khoa(i), mocMay["c" + o]].concat(!tinhGio ? [] : [a.mc ? 0 : lay(`ans/${G.uid}/${G.tr}/${o}`).then((x) => x && (G.bay()[o] = x)), mocMay[o] ? 0 : lay(`st/${G.uid}/${G.tr}/${o}`).then((t) => t && (G.moc()[o] = t))]));
     return { r: G.K[i] ? A.ratio(G.Q[i].type, G.K[i].k, v, G.cfg().tf) : null };
   };
-  let dangNop = false;
   G.nop = async (viSao) => {
     if (G.DONE || dangNop) return;
     dangNop = true;

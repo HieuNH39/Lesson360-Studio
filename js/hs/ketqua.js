@@ -109,8 +109,8 @@
         return;
       }
       const i = hang[0], q = G.Q[i], k = G.K[i], l = (lan[i] = (lan[i] || 0) + 1), ngay = HS.Cau.ngay(q);
-      const r = HS.man("hoi luyen", `<article class="de"></article><div class="tl"></div><div class="nv"><div class="nv-h"></div><div class="nv-b" role="status"></div></div><div class="dk"></div><div class="luyen-t"><button type="button" class="tron" id="thoat" aria-label="Thôi luyện">${HS.ic("sai")}</button><i><u style="transform:scaleX(${xong / n})"></u></i><b>${xong}/${n}</b></div>`, { che: "dam" });
-      const nv = HS.doc() ? { doi() {} } : HS.song(u.$(".nv-h", r), G.P.av, "thuong"), dk = u.$(".dk", r), tl = u.$(".tl", r);
+      const r = HS.man("hoi luyen", `<article class="de"></article><div class="tl"></div><div class="nv"><div class="nv-h"></div></div><div class="nv-b" role="status"></div><div class="dk"></div><div class="luyen-t"><button type="button" class="tron" id="thoat" aria-label="Thôi luyện">${HS.ic("sai")}</button><i><u style="transform:scaleX(${xong / n})"></u></i><b>${xong}/${n}</b></div>`, { che: "dam" });
+      const nv = HS.song(u.$(".nv-h", r), G.P.av, "thuong"), dk = u.$(".dk", r), tl = u.$(".tl", r);
       let khoa = false;
       const cham = (v) => {
         if (khoa) return;
@@ -127,7 +127,7 @@
         u.$(".nv-b", r).innerHTML = `${HS.doc() ? HS.dau(G.P.av, 56, ok ? "reo" : "buon") : ""}<div class="loi-n"><b>${ok ? "Đúng rồi!" : "Chưa đúng"}</b><span>${ok ? (l > 1 ? "Lần này em nhớ rồi." : "") : "Câu này sẽ quay lại lần nữa."}</span></div>`;
         r.classList.add("co-loi");
         const lg = HS.Cau.loiGiai(k.e);
-        if (lg) setTimeout(() => { if (!r.isConnected) return; const e = u.html(lg), pas = u.$$(".pa", tl), giu = pas.filter((b) => b.matches(".ok,.no")); giu.forEach((b) => (b.style.height = Math.min(b.offsetHeight, 132) + "px")); HS.truot(giu, () => { tl.classList.add("gon"); pas.forEach((b) => giu.includes(b) || (b.hidden = true)); tl.append(e); c.vua(); }, 260); }, /^(ghep|sapxep|phanloai)$/.test(q.type) && !ok ? 1500 : 300);
+        if (lg) setTimeout(() => { if (!r.isConnected) return; const e = u.html(lg), pas = u.$$(".pa", tl), giu = pas.filter((b) => b.matches(".ok,.no")); giu.forEach((b) => (b.style.height = "auto")); HS.truot(giu, () => { tl.classList.add("gon"); pas.forEach((b) => giu.includes(b) || (b.hidden = true)); tl.append(e); c.vua(); }, 260); }, /^(ghep|sapxep|phanloai)$/.test(q.type) && !ok ? 1500 : 300);
         dk.innerHTML = HS.nut("next", hang.length ? "Câu tiếp" : "Hoàn thành", "chinh", ">tiep");
         r.classList.add("co-dk");
         u.$("#next", dk).onclick = ve;

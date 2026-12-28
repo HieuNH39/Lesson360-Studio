@@ -8,7 +8,7 @@
   const L360 = window.L360, u = L360.u, A = L360.Arena, HS = L360.HS;
   const Cau = (HS.Cau = {});
   const CHU = "ABCDEFGH";
-  const viet = (h) => A.clean(h);
+  const viet = (h) => A.clean(h).replace(/<math>/g, '<math displaystyle="true">'); // phân số hiện cỡ lớn, không thu nhỏ như trong dòng chữ
   const anhOk = (x) => (/^(https:\/\/|data:image\/(png|jpe?g|gif|webp|bmp);base64,)/i.test(String(x || "")) ? String(x) : "");
   // Lời dặn theo dạng câu; câu một đáp án thì khỏi dặn
   const DAN = {
@@ -395,8 +395,8 @@
   const deBai = (q, o) => {
     const mat = A.plain(q.mat) ? viet(q.mat) : "", anh = anhOk(q.img), md = A.media(q), dan = o.phu != null ? o.phu : DAN[q.type] || "";
     const cauHoi = viet(q.q).replace(/\[\[(\d+)\]\]/g, (_, n) => `<span class="lo" data-lo="${n - 1}"><i>${n}</i></span>`);
-    return `<div class="de-t">${o.so ? `<span class="de-so">${o.so}</span>` : ""}<span class="de-l">${dan}</span>${o.xem === "gon" ? "" : `<span class="de-c"><button type="button" class="tron nho" data-to aria-label="Bật tắt chữ to" title="Chữ to">${HS.ic("chu")}</button><button type="button" class="tron nho" data-doc hidden aria-label="Đọc câu hỏi" title="Đọc câu hỏi">${HS.ic("doc")}</button></span>`}</div>
-      <div class="de-n ${anh || md ? "co-anh" : ""} ${mat ? "co-mat" : ""}">${mat ? `<div class="de-m"><div>${mat}</div></div>` : ""}${anh ? `<button type="button" class="de-a" data-phong aria-label="Phóng to ảnh"><img src="${u.esc(anh)}" alt="Ảnh trong câu hỏi" draggable="false"><span>${HS.ic("phong")}</span></button>` : ""}${md ? `<div class="de-v">${md}</div>` : ""}${cauHoi ? `<div class="de-q ar-q">${cauHoi}</div>` : ""}</div>`;
+    const dau2 = `${o.so ? `<span class="de-so">${o.so}</span>` : ""}${dan ? `<span class="de-l">${dan}</span>` : ""}`;
+    return `<div class="de-t">${dau2}</div><div class="de-n ${anh || md ? "co-anh" : ""} ${mat ? "co-mat" : ""}">${o.xem === "gon" ? "" : `<span class="de-c"><button type="button" class="tron nho" data-doc hidden aria-label="Đọc câu hỏi" title="Đọc câu hỏi">${HS.ic("doc")}</button><button type="button" class="tron nho" data-to aria-label="Bật tắt chữ to" title="Chữ to">${HS.ic("chu")}</button></span>`}${mat ? `<div class="de-m">${mat}</div>` : ""}${anh ? `<button type="button" class="de-a" data-phong aria-label="Phóng to ảnh"><img src="${u.esc(anh)}" alt="Ảnh trong câu hỏi" draggable="false"><span>${HS.ic("phong")}</span></button>` : ""}${md ? `<div class="de-v">${md}</div>` : ""}${cauHoi ? `<div class="de-q ar-q">${cauHoi}</div>` : ""}</div>`;
   };
 
   /* ---------- Đọc câu hỏi thành tiếng ---------- */
@@ -421,18 +421,39 @@
     };
   }
 
-  /* ---------- Vừa khung: thử từ chữ to xuống, dừng ở cỡ đầu tiên khỏi phải cuộn ---------- */
-  const NGANG = [[44, 28], [40, 27], [36, 26], [32, 25], [29, 23], [26, 21], [23, 19], [21, 18]], DOC = [[30, 20], [27, 20], [25, 19], [23, 18], [21, 17], [19, 17], [18, 16]];
-  const muc = (n, a) => a.findIndex((x) => n <= x) + 1 || a.length + 1;
-  function vuaKhung(goc, de, tl, q) {
-    const doc = HS.doc(), B = doc ? DOC : NGANG, n = A.plain(q.q).length, t = A.choice(q.type) ? Math.max(0, ...q.opts.map((x) => A.plain(x).length)) : 0;
-    const to = document.documentElement.classList.contains("chu-to") ? 1.16 : 1, d0 = Math.max(muc(n, doc ? [40, 80, 130, 200, 300] : [36, 70, 120, 190, 280, 420]) - 1, muc(t, doc ? [28, 60, 110, 170] : [34, 70, 120, 190]) - 1), nd = u.$(".de-n", de), cuon = HS.manEl() || goc;
-    for (let i = Math.min(d0, B.length - 1); i < B.length; i++) {
-      goc.style.setProperty("--cq", Math.max(16, B[i][0] * to) + "px");
-      goc.style.setProperty("--ct", Math.max(16, B[i][1] * to) + "px");
-      if (!(doc ? cuon.scrollHeight > cuon.clientHeight + 2 : (nd && nd.scrollHeight > nd.clientHeight + 2) || tl.scrollHeight > tl.clientHeight + 2)) break;
+  /* ---------- Cỡ chữ ----------
+     Cỡ đề đi theo độ dài câu (câu ngắn phóng to, câu dài thu lại) nên các câu dài gần nhau luôn cùng cỡ; chỉ thu thêm khi thật sự tràn khung.
+     Màn ngang: đề và phần trả lời là hai cột nên chỉnh riêng từng bên. Màn dọc: một cột nên chỉnh chung. */
+  const NQ = [58, 50, 43, 37, 32, 28, 25, 22], DQ = [40, 35, 30, 26, 23, 21, 19, 18], NT = [30, 28, 26, 25, 23, 21, 19, 18], DT = [22, 21, 20, 19, 18, 17, 17, 16], DAI = [28, 56, 100, 150, 220, 320, 450], DAIT = [24, 44, 72, 110, 160, 230, 320];
+  const muc = (n, a) => (a.findIndex((x) => n <= x) + 1 || a.length + 1) - 1;
+  // tu: mức nhỏ nhất đã dùng [đề, trả lời], để chữ không bật to lên lúc xem phản hồi
+  function vuaKhung(goc, de, tl, q, tu) {
+    const doc = HS.doc(), n = A.plain(q.q).length + (A.plain(q.mat) ? 60 : 0), t = A.choice(q.type) ? Math.max(0, ...q.opts.map((x) => A.plain(x).length)) : q.type === "tf" ? Math.max(...q.opts.map((x) => A.plain(x).length)) * 0.8 : 50, to = document.documentElement.classList.contains("chu-to") ? 1.16 : 1;
+    const nd = u.$(".de-n", de), cuon = HS.manEl() || goc, dat = (k, v) => goc.style.setProperty(k, Math.max(16, v * to) + "px"), h = 7;
+    let i = Math.min(h, Math.max(tu[0], muc(n, DAI))), j = Math.min(h, Math.max(tu[1], muc(t, DAIT)));
+    goc.classList.remove("chat");
+    goc.classList.add("dang-do"); // chuyển động lúc vào màn không được tính là tràn khung
+    if (doc && goc.dataset.giu) (dat("--cq", DQ[i]), dat("--ct", DT[j])); // vừa trả lời đúng, sắp sang câu: giữ nguyên cỡ chữ
+    else if (doc) {
+      dat("--cq", DQ[i]); dat("--ct", DT[j]);
+      // chật thì bớt chiều cao ảnh, tư liệu trước; rồi thu đề, sau cùng mới tới phương án
+      if (cuon.scrollHeight > cuon.clientHeight + 2) goc.classList.add("chat");
+      for (;;) { dat("--cq", DQ[i]); dat("--ct", DT[j]); if (cuon.scrollHeight <= cuon.clientHeight + 2 || (i >= h && j >= h)) break; i < h && i <= j + 2 ? i++ : j < h ? j++ : i++; }
+    } else {
+      for (; ; j++) { dat("--ct", NT[j]); if (tl.scrollHeight <= tl.clientHeight + 3 || j >= h) break; }
+      for (; ; i++) { dat("--cq", NQ[i]); if (!nd || nd.scrollHeight <= nd.clientHeight + 2 || i >= h) break; }
     }
     if (nd) nd.classList.toggle("cuon", !doc && nd.scrollHeight > nd.clientHeight + 2);
+    goc.classList.remove("dang-do");
+    const nv = u.$(".nv", goc);
+    if (nv) { // chỗ còn lại quá thấp thì cất nhân vật
+      goc.classList.remove("khuat");
+      goc.style.setProperty("--nvh", Math.round(doc ? 220 : Math.min(340, nv.clientWidth * 0.56)) + "px");
+      const k = nv.clientHeight < (doc ? 92 : 112);
+      goc.classList.toggle("khuat", k);
+      goc.style.setProperty("--nvw", (k ? 0 : (u.$(".nv-h", nv) || nv).offsetWidth) + "px");
+    }
+    return [i, j];
   }
 
   Cau.dung = (goc, q, o = {}) => {
@@ -444,7 +465,8 @@
     const khoa = (on) => { C.khoaRoi = on; tl.classList.toggle("khoa", on); u.$$("button,input,textarea", tl).forEach((e) => (e.disabled = on || e.classList.contains("bo") || e.classList.contains("dung-roi"))); };
     if (o.xem) khoa(true);
     let hen = 0;
-    const gon = o.xem === "gon", vua = () => goc.isConnected && !gon && vuaKhung(goc, de, tl, q);
+    let co = [0, 0], giuCo = false;
+    const gon = o.xem === "gon", vua = () => { if (goc.isConnected && !gon) co = vuaKhung(goc, de, tl, q, giuCo ? co : [0, 0]); };
     C.vua = () => (cancelAnimationFrame(hen), (hen = requestAnimationFrame(vua)));
     vua();
     const ro = () => C.vua();
@@ -461,7 +483,7 @@
       v: () => C.v, du: () => Cau.du(q, C.v), khoa, vua,
       so: (n) => !C.khoaRoi && X.so && X.so(n), tro: () => X.tro && X.tro(), moc: () => (X.moc ? X.moc() : tl),
       bo: (l) => X.bo && X.bo(l), lai: (j) => X.lai && X.lai(j),
-      cham: (x) => (khoa(true), X.cham && X.cham(x.lo ? x.k : null, x)),
+      cham: (x) => ((giuCo = true), khoa(true), X.cham && X.cham(x.lo ? x.k : null, x)),
       huy: () => (window.removeEventListener("resize", ro), X.huy && X.huy())
     };
   };

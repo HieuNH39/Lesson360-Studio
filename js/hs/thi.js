@@ -42,6 +42,7 @@
       }
     });
     HS.don(() => c.huy());
+    r._c = c;
     const dem = () => { const n = o.filter(daLam).length, e = u.$("#nd"); if (e) e.textContent = `${n}/${o.length}`; const d = u.$(".d-lam b", HS.lopDau); if (d) d.textContent = `${n}/${o.length}`; };
     dem();
     u.$("#pv", r).onclick = () => den(cur - 1);
@@ -64,6 +65,14 @@
     f();
     clk = setInterval(f, 500);
   }
+  // Bàn phím: 1–6 hoặc A–F chọn phương án, mũi tên trái phải sang câu, Enter sang câu kế
+  document.addEventListener("keydown", (ev) => {
+    if (!Thi.dang() || ev.defaultPrevented || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || u.$(".hop-n,.anh-n,.che-gs") || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
+    const r = HS.manEl(), so = /^(?:Digit|Numpad)([1-6])$/.exec(ev.code || "") || /^([1-6])$/.exec(ev.key), n = so && !ev.shiftKey ? so[1] - 1 : /^[a-f]$/i.test(ev.key) ? "abcdef".indexOf(ev.key.toLowerCase()) : -1;
+    if (n >= 0) return ev.preventDefault(), void (r._c && r._c.so(n));
+    const b = ev.key === "ArrowLeft" ? u.$("#pv", r) : ev.key === "ArrowRight" || (ev.key === "Enter" && ev.target.tagName !== "BUTTON") ? u.$("#nx", r) : null;
+    if (b && !b.disabled) (ev.preventDefault(), b.click());
+  });
   // Rà soát trước khi nộp
   Thi.ra = async () => {
     await Thi.cat();
