@@ -61,7 +61,7 @@
   San.datDat = (id) => ({ trongtran: { y: 0.86 }, vuan: { y: 0.94 }, thuongcang: { y: 0.93 }, lattranh: { y: 0.93 } })[id] || { y: 0.9 };
 
   /* ---------- Tải mã, giao diện của trò ---------- */
-  const TEP = { trongtran: ["trongtran"], lattranh: ["lattranh"], vuan: ["vuan.vu", "vuan"], thuongcang: ["thuongcang"] };
+  const TEP = { trongtran: ["trongtran"], lattranh: ["lattranh"], vuan: ["vuan.vu", "vuan"], thuongcang: ["thuongcang"] }, MAY = { trongtran: ["trongtran.may"] };
   const ban = (f) => `${f}?v=${(window.L360_V || {})[f] || "s1"}`;
   San.ban = ban;
   let css = null;
@@ -75,7 +75,7 @@
     const l = vai === "dan" ? [] : ["ve", "cau"];
     if (vai !== "dan") napCss();
     for (const f of l) if (!San["_" + f]) await u.loadScript(ban(`js/san/${f}.js`));
-    for (const f of TEP[tro] || TEP.trongtran) await u.loadScript(ban(`js/san/${f}.js`));
+    for (const f of (TEP[tro] || TEP.trongtran).concat(vai === "may" ? MAY[tro] || [] : [])) await u.loadScript(ban(`js/san/${f}.js`));
     if (vai !== "dan") await Promise.all([napCss(), chu()]);
     return San[tro];
   };
@@ -186,7 +186,7 @@
   /* ---------- Người dẫn: khung chung giữ nhịp trận, chỉ ghi khi trang này làm chủ ----------
      T.dan(ctx, D) → { mo(), nhip(gio), viec(), lam(k) }: trò chỉ viết luật; khung lo đồng hồ, danh sách người chơi, tạm dừng, chống bấm đúp. */
   San.nguoiDan = (ctx, T) => {
-    let ban = 0, dsCu = "", dsLuc = 0, bam = 0, dem = 0;
+    let ban = 0, dsCu = "", dsLuc = 0, bam = 0, dem = 0, cuoi = 0, nghi = 0;
     const ghi = (ob) => { ban = Date.now(); return Promise.resolve(ctx.guiNhieu(ob)).catch((e) => console.warn(e)).finally(() => (ban = Date.now() - 1200)); };
     const D = { ghi, get ban() { return Date.now() - ban < 1600; } };
     const L = T.dan(ctx, D);
@@ -199,7 +199,10 @@
         dsCu = s; dsLuc = Date.now();
         if (s !== chuoi((ctx.D.san || {}).ds)) S().set(A().p(ctx.ma, "san/ds"), s).catch(() => (dsCu = ""));
       }
+      if (m.status === "pause") return void (nghi = nghi || cuoi || ctx.gio());
       if (m.status !== "run" || D.ban) return;
+      if (nghi) { const l = ctx.gio() - nghi; nghi = 0; cuoi = ctx.gio(); if (l > 600 && ctx.san && L.doiGio) return void L.doiGio(l); }
+      cuoi = ctx.gio();
       if (!ctx.san) return void (ctx.nguoi.length && (!ctx.nDoi || ctx.nguoi.every((x) => x.tm != null) || dem++ > 12) && L.mo());
       L.nhip(ctx.gio());
     };
@@ -224,6 +227,15 @@
       },
       dung(on) { return ctx.san && L.dung && L.dung(on, ctx.gio()); }
     };
+  };
+
+  // Hàng đội trên cùng của máy học sinh: đội, tên em, bước đang chơi, thành tích, nút tiếng. Khung ngoài không cần thanh đầu riêng.
+  San.hud = (el, ctx, o) => {
+    const d = o.doi != null ? San.DOI[o.doi] : null, tat = L360.AN && L360.AN.dangTat ? L360.AN.dangTat() : false;
+    const h = `<div class="sn-toi" style="--c:${d ? d.m : "transparent"};--s:${d ? d.s : "#ffe9c2"}">${d ? San.hieu(o.doi) : ""}<p><b>${d ? `${o.tien || "Đội"} ${d.ten}` : u.esc(ctx.me.ten)}</b>${d ? `<span>${u.esc(ctx.me.ten)}</span>` : ""}</p></div><p class="sn-giua">${o.giua || ""}</p><span class="sn-phai">${o.phai || ""}</span><button type="button" class="sn-loa" aria-label="${tat ? "Bật" : "Tắt"} âm thanh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/>${tat ? '<path d="M17 9l5 6M22 9l-5 6"/>' : '<path d="M16 9c1.6 1.8 1.6 4.2 0 6M18.6 6.6c3 3 3 7.8 0 10.8"/>'}</svg></button>`;
+    if (el._h === h) return;
+    el._h = h; el.innerHTML = h; el.classList.add("sn-hud");
+    const b = el.querySelector(".sn-loa"); b.onclick = (e) => { e.stopPropagation(); if (L360.AN) L360.AN.tat(!L360.AN.dangTat()); el._h = ""; San.hud(el, ctx, o); };
   };
 
   /* ---------- Vài phép tính dùng chung ---------- */
