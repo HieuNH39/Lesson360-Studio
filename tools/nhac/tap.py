@@ -70,6 +70,14 @@ def _choi(o, a, i0, off, ty, rc, ac, g0, g1, att, rel, het, het_han, T):
             o[k, 0] += L * e * g0; o[k, 1] += R * e * g1
         x += r
 _MOT = np.ones(1)
+def chong_be(*L):
+    """Chồng nhiều nhạc cụ chơi cùng một bè: (hàm dựng tiếng, dB so với lớp đầu); mỗi lớp được cân độ to trước khi cộng."""
+    from may import lufs
+    def ve(ds, n):
+        o = np.zeros((n, 2), np.float32)
+        for f, g in L: y = f(ds, n); l = lufs(y); o += y * db(-26 - l + g) if l > -80 else 0
+        return o
+    return ve
 def cong_nhanh(p): # pan giữ công suất, lệch nhẹ thời gian hai tai không cần vì mẫu đã có không gian
     a = (max(-1, min(1, p)) + 1) * math.pi / 4; return math.cos(a) * 1.4142, math.sin(a) * 1.4142
 
@@ -167,6 +175,14 @@ def ngan_(tap, nots, n, mem=.09, bo=.07, noi=.075, rel=.13, vuot=.35, dong_=True
                 if f.max() > .03: T.not_(o, t, p + R.normal(0, .02), k, v, R, at, rel, pan, rc, g * f, of, lp)
         else: T.not_(o, t, p + R.normal(0, .02), k, v, R, at, rel, pan, rc, 10 ** ((e - 1) * T.dong / 20) / db((v - 1) * T.dong), of)
     return o
+def ngan_dai(tap, nots, n, doan=4., hoa=.9, **k):
+    """Nốt dài hơn mẫu thu: chia thành nhiều hơi gối lên nhau, hoà dần nên nghe như một."""
+    r = []
+    for t, p, l, v, a in nots:
+        if l <= doan: r.append((t, p, l, v, {**(a or {}), 'dut': 1})); continue
+        x = 0.
+        while x < l - .05: r.append((t + x, p, min(doan, l - x), v, {**(a or {}), 'dut': 1})); x += doan - hoa
+    return ngan_(tap, r, n, **{**dict(mem=hoa, rel=hoa * .45, vuot=0., to_=(1., 1., 1.)), **k})
 
 # ───────── Trống ─────────
 class Trong:
@@ -174,7 +190,7 @@ class Trong:
     def __init__(s, K, dong=20.): s.K = K; s.nho = {}; s.dong = dong
     def nap(s, k):
         if k not in s.nho:
-            lop, xu, g, pan = s.K[k]; r = []; ref = None
+            lop, xu, g, pan = s.K[k][:4]; cuoi = len(s.K[k]) > 4; r = []
             for L in lop:
                 q = []
                 for p in L:
@@ -182,6 +198,8 @@ class Trong:
                     else: a = doc_mau(p if isinstance(p, str) else p[0]); a = np.stack([a, a], 1) if a.ndim == 1 else a
                     if isinstance(p, tuple): # nhiều micro: cộng theo tỉ lệ
                         for f, w in p[1:]: b = doc_mau(f); b = np.stack([b, b], 1) if b.ndim == 1 else b; m = min(len(a), len(b)); a = a[:m] + b[:m] * w
+                    if cuoi: # tiếng dâng: canh đỉnh rơi đúng phách
+                        a = xu(a) if xu else a; w = np.sqrt(np.convolve((a ** 2).mean(1), np.ones(4410) / 4410, 'same')); i = int(np.argmax(w)); q.append((a * db(-14 + g) / (w.max() + 1e-9) * .32, i)); continue
                     e = np.abs(a).max(1); i = int(np.argmax(e > e.max() * .06)); a = a[max(0, i - 40):].astype(np.float32); a = xu(a) if xu else a; z = signal.sosfilt(_K, a[:int(.35 * SR)].mean(1)); h = int(.03 * SR); l = 10 * math.log10(max((z[j:j + h] ** 2).mean() for j in range(0, max(1, len(z) - h), h // 2)) + 1e-12); q.append(a * db(-14 - l + g))
                 r.append(q)
             s.nho[k] = (r, pan)
@@ -189,7 +207,9 @@ class Trong:
     def dung(s, nots, n, hat=9):
         o = np.zeros((n, 2), np.float32); R = np.random.default_rng(hat); cu = {}
         for t, k, l, v, a in nots:
-            r, pan = s.nap(k); j = min(len(r) - 1, max(0, int(round(v * (len(r) - 1) + R.normal(0, .22))))); L = r[j]; i = int(R.integers(0, len(L))); i = (i + 1) % len(L) if cu.get(k) == (j, i) and len(L) > 1 else i; cu[k] = (j, i); y = L[i]; q = int(t * SR); m = min(len(y), n - q)
+            r, pan = s.nap(k); j = min(len(r) - 1, max(0, int(round(v * (len(r) - 1) + R.normal(0, .22))))); L = r[j]; i = int(R.integers(0, len(L))); i = (i + 1) % len(L) if cu.get(k) == (j, i) and len(L) > 1 else i; cu[k] = (j, i); y = L[i]; q = int(t * SR)
+            if isinstance(y, tuple): y, d = y; q -= d; y, q = (y[-q:], 0) if q < 0 else (y, q)
+            m = min(len(y), n - q)
             if q < 0 or m <= 0: continue
             g = db((v - 1) * s.dong) * R.uniform(.95, 1.05); x, z = cong_nhanh(pan); e = np.ones(m, np.float32)
             if a and a.get('ngat'): h = int(a['ngat'] * SR); e[h:] = np.exp(-np.arange(max(0, m - h)) / SR / .025)
