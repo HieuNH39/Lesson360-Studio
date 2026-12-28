@@ -70,8 +70,8 @@
   Vao.ten = (loi = "") => {
     const ls = G.M.ls && u.entries(G.M.ls).sort((a, b) => a[0].localeCompare(b[0], "vi", { numeric: true }));
     HS.chuDe(A.cd(G.M), { nghiem: G.khu() === "thi" });
-    const r = HS.man("ten join", `<div class="ten-t">${thongTin()}<div class="ten-nv" id="nv"></div></div>
-      <form id="f" class="the-l ${ls ? "co-ds" : ""}">${ls ? `<h2>Em là ai?</h2><div class="ds-ten ac-names" role="listbox" aria-label="Danh sách lớp">${ls.map(([k, n]) => { const co = G.claims[k] && G.claims[k] !== G.uid; return `<button type="button" role="option" data-sid="${u.esc(k)}" aria-selected="${sid === k}" class="${sid === k ? "on" : ""}" ${co ? "disabled" : ""}>${u.esc(n)}${co ? HS.ic("khoa") : ""}</button>`; }).join("")}</div>` : `<label for="nm"><h2>Tên của em</h2></label><input id="nm" class="o-lon" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ví dụ: Minh Anh" value="${u.esc(ten)}">`}
+    const r = HS.man("ten join", `<div class="ten-nv" id="nv"></div>
+      <form id="f" class="the-l ${ls ? "co-ds" : ""}"><header>${thongTin()}</header>${ls ? `<h2>Em là ai?</h2><div class="ds-ten ac-names" role="listbox" aria-label="Danh sách lớp">${ls.map(([k, n]) => { const co = G.claims[k] && G.claims[k] !== G.uid; return `<button type="button" role="option" data-sid="${u.esc(k)}" aria-selected="${sid === k}" class="${sid === k ? "on" : ""}" ${co ? "disabled" : ""}>${u.esc(n)}${co ? HS.ic("khoa") : ""}</button>`; }).join("")}</div>` : `<label for="nm"><h2>Tên của em</h2></label><input id="nm" class="o-lon" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ví dụ: Minh Anh" value="${u.esc(ten)}">`}
         <p class="loi ac-err" role="alert">${loi}</p><button class="nut chinh ac-btn" ${ls && !sid ? "disabled" : ""}><span>Vào phòng</span>${HS.ic("tiep")}</button></form>`);
     HS.song(u.$("#nv", r), TD().look, "vui");
     const nm = u.$("#nm", r), b = u.$(".nut.chinh", r);

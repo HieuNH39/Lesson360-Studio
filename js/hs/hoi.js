@@ -97,10 +97,10 @@
     clearInterval(clk);
     clearTimeout(tuTiep);
     const q = G.Q[o.i], ngay = HS.Cau.ngay(q);
-    const goc = HS.man(`hoi play ${o.cls || ""}`, `<article class="de ac-qbox"></article><div class="tl ac-tl"></div><div class="nv"><div class="nv-h"></div><div class="nv-b" role="status"></div></div><div class="dk ac-dock"></div>`, { che: "dam", dau: true });
+    const goc = HS.man(`hoi play ${o.cls || ""}`, `<article class="de ac-qbox"></article><div class="tl ac-tl"></div><div class="nv"><div class="nv-h"></div></div><div class="nv-b" role="status"></div><div class="dk ac-dock"></div>`, { che: "dam", dau: true });
     const tl = u.$(".tl", goc), nvb = u.$(".nv-b", goc), dk = u.$(".dk", goc);
     H = { goc, khoaMan: o.khoaMan, i: o.i, q, o, buoc: "hoi", tl };
-    H.nv = HS.doc() ? { doi() {} } : HS.song(u.$(".nv-h", goc), G.P.av, o.lai != null ? "nghi" : "thuong");
+    H.nv = HS.song(u.$(".nv-h", goc), G.P.av, o.lai != null ? "nghi" : "thuong");
     const cau = (H.cau = HS.Cau.dung(goc, q, { ord: o.ord, v: o.v, so: o.so, phu: o.phu, gui: () => u.$("#send", dk) && !u.$("#send", dk).disabled && gui(cau.v()), doi: (v, luon) => { const s = u.$("#send", dk); if (s) s.disabled = !HS.Cau.du(q, v); if (luon) gui(v); } }));
     HS.don(() => cau.huy());
     if (o.bo && o.bo.length) cau.bo(o.bo);
@@ -113,7 +113,7 @@
       goc.classList.toggle("co-dk", !!dk.innerHTML);
       cau.vua();
     };
-    H.loi = (html) => { nvb.innerHTML = html || ""; goc.classList.toggle("co-loi", !!html); if (html) HS.dong(nvb, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], 200); };
+    H.loi = (html) => { nvb.innerHTML = html || ""; goc.classList.toggle("co-loi", !!html); cau.vua(); if (html) HS.dong(nvb, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], 200); };
     veDk();
     if (o.vp) veVp();
     if (!ngay && !("ontouchstart" in window)) cau.tro();
@@ -162,10 +162,10 @@
     /* ----- Vật phẩm ----- */
     function veVp() {
       const co = G.vpKho(), dang = G.vp()[o.i], P = A.pwSet(G.M), ks = [...new Set(co)];
-      const ten = { x2: "x2", bang: "bang", khien: "khien", lua: "cong300" };
-      if (dang) return H.loi(`<p class="vp-d">${HS.ic(ten[dang])}<span>Đang dùng <b>${P[dang][0]}</b></span></p>`);
-      if (!ks.length) return H.loi(HS.doc() ? "" : `<p class="vp-c">Đúng thêm <b>${G.vpThieu()}</b> câu, em có một vật phẩm</p>`);
-      H.loi(`<div class="vp" role="group" aria-label="Vật phẩm">${ks.map((k) => { const n = co.filter((x) => x === k).length, d = G.vpDung(k, o.i); return `<button type="button" class="vp-n" data-pw="${k}" ${d ? "" : "disabled"} title="${u.esc(d ? P[k][1] : "Câu này chưa dùng được")}">${HS.ic(ten[k])}<span><b>${P[k][0]}</b><small>${P[k][1]}</small></span>${n > 1 ? `<em>${n}</em>` : ""}</button>`; }).join("")}</div>`);
+      const ten = { x2: ["x2", "Nhân đôi"], bang: ["bang", "50:50"], khien: ["khien", "Chọn lại"], lua: ["cong300", "+300 điểm"] };
+      if (dang) return H.loi(`<p class="vp-d">${HS.ic(ten[dang][0])}<span>Đang dùng <b>${P[dang][0]}</b></span></p>`);
+      if (!ks.length) return H.loi(HS.doc() ? "" : `<p class="vp-c">Đúng <b>${G.vpThieu()} câu</b> nữa có vật phẩm</p>`);
+      H.loi(`<div class="vp" role="group" aria-label="Vật phẩm">${ks.map((k) => { const n = co.filter((x) => x === k).length, d = G.vpDung(k, o.i); return `<button type="button" class="vp-n" data-pw="${k}" ${d ? "" : "disabled"} title="${u.esc(`${P[k][0]}. ${d ? P[k][1] : "Câu này chưa dùng được"}`)}">${HS.ic(ten[k][0])}<span>${ten[k][1]}</span>${n > 1 ? `<em>${n}</em>` : ""}</button>`; }).join("")}</div>`);
       u.$$("[data-pw]", nvb).forEach((b) => (b.onclick = async () => {
         if (H.buoc !== "hoi") return;
         u.$$("[data-pw]", nvb).forEach((x) => (x.disabled = true));
@@ -189,7 +189,7 @@
     u.$(".dk", H.goc).innerHTML = "";
     H.goc.classList.remove("co-dk");
     H.nv.doi("nghi");
-    H.loi(`${HS.doc() ? HS.dau(G.P.av, 52, "nghi") : ""}<div class="loi-n"><b>Đã gửi</b><span>${chu}</span></div>`);
+    H.loi(`${HS.doc() ? HS.dau(G.P.av, 56, "nghi") : ""}<div class="loi-n"><b>Đã gửi</b><span>${chu}</span></div>`);
   };
 
   /* Phản hồi. x: { r (0…1 | null), lo (được lộ đáp án), dau: tiêu đề, phu, diem (điểm câu này), ve: 'ok' | 'mid' | 'no' | 'cho', lon (ăn mừng lớn), qua: vật phẩm mới,
@@ -225,7 +225,7 @@
       if (!lg || u.$(".lg", tl)) return;
       const el = u.html(lg), pas = u.$$(".pa", tl), giu = pas.filter((b) => b.matches(".ok,.no:not(.bo)"));
       if (pas.length) {
-        giu.forEach((b) => (b.style.height = Math.min(b.offsetHeight, 132) + "px"));
+        giu.forEach((b) => (b.style.height = "auto"));
         HS.truot(giu, () => { tl.classList.add("gon"); pas.forEach((b) => giu.includes(b) || (b.hidden = true)); tl.append(el); cau.vua(); }, 280);
       } else (tl.classList.add("gon"), tl.append(el), cau.vua());
       HS.dong(el, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], 280);
