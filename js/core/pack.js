@@ -46,7 +46,7 @@
     });
     const rel = (q, map) => {
       if (typeof q.explain !== "string" || !q.explain) return;
-      q.explain = q.explain.replace(/((?:đáp án|phương án|lựa chọn|chọn|ý)\s+)([A-H])\b/gi, (m, pre, L) => {
+      q.explain = q.explain.replace(/((?:[Đđ]áp án|[Pp]hương án|[Ll]ựa chọn|[Cc]họn|[Ýý])\s+)([A-H])(?![\p{L}\p{N}])/gu, (m, pre, L) => {
         const i = "ABCDEFGH".indexOf(L.toUpperCase());
         return map[i] != null ? pre + "ABCDEFGH"[map[i]] : m;
       });

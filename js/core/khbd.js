@@ -181,9 +181,10 @@
   /* ---------- Mô hình trang (dùng chung HTML/Word) ---------- */
   // Chuỗi có thể chứa **đậm** và *nghiêng*; xuống dòng bằng \n.
   // Giáo án theo mẫu của Bộ: không ghi số slide, số phút trong nội dung.
+  // Nội dung giữ nguyên mọi con số; chỉ bỏ ghi chú số slide. Số phút chỉ bỏ ở tiêu đề (noMeta).
+  const noSlide = (t) => String(t == null ? "" : t).replace(/\s*[[(]\s*(?:slide|slides|trang chiếu)\s*\d+(?:\s*[-–,]\s*\d+)*\s*[\])]/gi, "");
   const noMeta = (t) =>
-    String(t == null ? "" : t)
-      .replace(/\s*[[(]\s*(?:slide|slides|trang chiếu)\s*\d+(?:\s*[-–,]\s*\d+)*\s*[\])]/gi, "")
+    noSlide(t)
       .replace(/\s*[[(]\s*\d+(?:\s*[-–]\s*\d+)?\s*phút\s*[\])]/gi, "")
       .replace(/\s*[–-]\s*\d+(?:\s*[-–]\s*\d+)?\s*phút\s*$/i, "");
   function runs(s, base) {
@@ -194,8 +195,8 @@
       if (segs.some((x) => x.tex != null)) return segs.flatMap((x) => (x.tex != null ? [Object.assign({}, base, { text: L360.Math.text(x.tex) || " ", tex: x.tex })] : x.s ? runs(x.s, base) : []));
     }
     const out = [];
-    noMeta(s)
-      .split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/)
+    noSlide(s)
+      .split(/(\*\*[^*]+\*\*|(?<![\p{L}\p{N}*])\*[^*\s](?:[^*]*[^*\s])?\*(?![\p{L}\p{N}*]))/u)
       .forEach((part) => {
         if (!part) return;
         if (/^\*\*[^*]+\*\*$/.test(part)) out.push(Object.assign({}, base, { text: part.slice(2, -2), b: true }));

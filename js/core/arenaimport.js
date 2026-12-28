@@ -754,7 +754,7 @@
         const v = key.match(/đúng|sai|đ|s/gi) || [];
         q.key = opts.map((_, k) => (v[k] ? (/^đ/i.test(v[k]) ? "1" : "0") : "?")).join("");
         if (q.key.includes("?")) q.warn.push("khong-do");
-      } else if (A.ks(type)) {
+      } else if ((type === "khaosat" || type === "maytu")) {
         if (type === "khaosat" && opts.length < 2) q.warn.push("thieu-pa");
       } else if (type !== "essay") {
         q.key = (key.toUpperCase().match(/[A-F1-6]/g) || []).map((x) => (/\d/.test(x) ? x - 1 : x.charCodeAt(0) - 65)).filter((x) => x < opts.length).join(",");
