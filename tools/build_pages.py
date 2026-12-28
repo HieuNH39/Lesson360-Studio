@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sinh các trang HTML với cùng một danh sách thư viện (chạy lại khi thêm tệp JS hoặc bài mẫu)."""
-import os, glob, hashlib, re, json, time
+import base64, os, glob, hashlib, re, json, time
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORE = ["js/config.js", "js/vendor/qrcode.js", "js/vendor/firebase/firebase-app-compat.js", "js/vendor/firebase/firebase-auth-compat.js", "js/vendor/firebase/firebase-database-compat.js",
         "js/core/util.js", "js/core/congthuc.js", "js/core/store.js", "js/core/design.js", "js/core/sound.js", "js/core/ui.js", "js/core/blocks.js", "js/core/khoimon.js", "js/core/docai.js",
@@ -74,6 +74,38 @@ BT = """<link rel="icon" href="assets/img/logo-l360.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">"""
 BT_ARENA = """<link rel="icon" href="assets/img/logo-arena.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/arena-512m.png">"""
+# Chính sách nội dung (CSP): trình duyệt chỉ chạy mã nằm trong tệp của ứng dụng. Mã chèn qua ô nhập, bài nộp (<img onerror=…>, <script>…) bị chặn
+# ngay cả khi một chỗ nào đó quên thoát kí tự. Đoạn mã viết thẳng trong trang và các onclick cố định trong mã nguồn được nhận bằng mã băm.
+def bam(ma): return "'sha256-" + base64.b64encode(hashlib.sha256(ma.encode()).digest()).decode() + "'"
+def ma_noi_tuyen():
+    ds = set()
+    for f in sorted(glob.glob(os.path.join(root, "js/**/*.js"), recursive=True)):
+        if "/vendor/" in f: continue
+        t = open(f, encoding="utf-8").read()
+        for m in re.findall(r"""\son(?:click|change|input|load|error|submit)=(?:"([^"]*)"|'([^']*)')""", t):
+            v = m[0] or m[1]
+            assert "${" not in v, f"{os.path.relpath(f, root)}: thuộc tính on… có biến bị chính sách bảo mật chặn, dùng addEventListener: {v[:80]}"
+            ds.add(v)
+        ds.update(m for m in re.findall(r"<script>(.*?)<\\/script>", t, re.S) if "${" not in m)
+    return [bam(x) for x in sorted(ds) if x]
+NOI_TUYEN = ma_noi_tuyen()
+def csp(html):
+    rieng = [bam(x) for x in re.findall(r"<script>(.*?)</script>", html, re.S)]
+    may = "http://127.0.0.1:* http://localhost:*"  # Firebase giả lập khi kiểm thử trên máy
+    return "; ".join([
+        "default-src 'self'",
+        "script-src 'self' 'wasm-unsafe-eval' 'unsafe-hashes' " + " ".join(rieng + NOI_TUYEN) + " https://apis.google.com https://www.gstatic.com https://*.firebasedatabase.app https://*.firebaseio.com",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob: https: http:",
+        "media-src 'self' data: blob: https:",
+        "font-src 'self' data:",
+        f"connect-src 'self' data: blob: https: wss: {may} ws://127.0.0.1:* ws://localhost:*",
+        "frame-src 'self' data: blob: https:",
+        "worker-src 'self' blob:",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+    ])
 TRANG = {}
 for name, (title, extra, packs, page, kind) in PAGES.items():
     # Máy học sinh trong Arena chỉ cần phần loi: cả lớp vào cùng lúc nên tải càng ít càng nhanh
@@ -107,6 +139,8 @@ for name, (title, extra, packs, page, kind) in PAGES.items():
 {body}
 <div id="toast"></div>
 ''' + "\n".join(f'<script src="{V(s)}"></script>' for s in scripts) + "\n</body>\n</html>\n"
+    # Đặt ngay sau charset để có hiệu lực trước mọi đoạn mã
+    html = html.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + csp(html) + '">\n', 1)
     TRANG[name] = html
 # Mã bản cập nhật: đổi khi bất kì tệp mã, giao diện, dữ liệu nào đổi. Trang ghi mã đang chạy, phienban.json ghi mã trên máy chủ
 # kèm nội dung các lần cập nhật (data/capnhat.json); js/core/capnhat.js so hai mã để báo cho giáo viên.
