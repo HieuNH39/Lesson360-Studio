@@ -112,7 +112,7 @@
     return out.length ? out : [{ o: false, r: [{ t: "" }] }];
   }
   /* Từ "không" trong câu hỏi phủ định ("Ý nào không đúng…") được làm nổi; câu hỏi có – không thì giữ nguyên. */
-  const PD = [/((?:nào|đâu|gì|sau đây|dưới đây|này)(?:(?![.?!;]).)*?(?<![\p{L}]))(không|KHÔNG|Không|chưa)(?=\s+(?!những|chỉ|ạ|gian|khí|quân|trung|lưu|phận|kích|số|vận|ngừng|ít|ai|trọng|tặc)[\p{L}])/u, /()((?<![\p{L}])(?:không|KHÔNG|chưa))(?=\s+(?:đúng|phải là|phải|thuộc|chính xác|phù hợp|nằm trong|được coi|xảy ra))/u, /((?:(?:which|what)(?:(?![.?!]).)*?|(?:is|are|does|do) ))(not|NOT)(?=\s)/iu, /()((?<![\p{L}])NOT(?![\p{L}])|(?<![\p{L}])EXCEPT(?![\p{L}]))/u];
+  const PD = [/((?:nào|đâu|gì|sau đây|dưới đây|này)(?:(?![.?!;]).)*?(?<![\p{L}]))(không|KHÔNG|Không|chưa(?=\s+(?:đúng|chính xác|phù hợp)))(?=\s+(?!những|chỉ|ạ|gian|khí|quân|trung|lưu|phận|kích|số|vận|ngừng|ít|ai|trọng|tặc)[\p{L}])/u, /()((?<![\p{L}])(?:không|KHÔNG|chưa))(?=\s+(?:đúng|phải là|phải|thuộc|chính xác|phù hợp|nằm trong|được coi|xảy ra))/u, /((?:(?:which|what)(?:(?![.?!]).)*?|(?:is|are|does|do) ))(not|NOT)(?=\s)/iu, /()((?<![\p{L}])NOT(?![\p{L}])|(?<![\p{L}])EXCEPT(?![\p{L}]))/u];
   function tachKhong(r) {
     if (r.tex != null || r._k) return [r];
     for (const re of PD) {
@@ -423,7 +423,7 @@
     D.tua = (s, t, o1) => {
       const op = Object.assign({ placeholder: "title" }, o1 || {});
       if (o1) D.td[D.loai.length - 1] = o1;
-      s.addText(Array.isArray(t) ? t.map((x, i) => ({ text: x, options: i < t.length - 1 ? { breakLine: true } : {} })) : t, op);
+      s.addText((Array.isArray(t) ? t : [t]).map((x, i, a) => ({ text: x, options: Object.assign({}, i < a.length - 1 ? { breakLine: true } : {}, op.fontSize ? { fontSize: op.fontSize } : {}) })), op);
     };
     // Ngắt dòng cân: tên hai, ba dòng dài gần bằng nhau, không để lại một chữ lẻ.
     D.canDong = (t, w, pt) => {

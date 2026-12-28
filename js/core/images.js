@@ -28,11 +28,15 @@
       }
     }
   }
+  // Wikimedia chỉ phục vụ các cỡ thu nhỏ chuẩn (250, 330, 500, 960, 1280, 1920); cỡ khác bị từ chối.
+  const CO = [250, 330, 500, 960, 1280, 1920];
+  const coChuan = (w) => CO.find((x) => x >= w) || 1920;
+  const doiCo = (src, w) => String(src).replace(/\/(\d+)px-(?=[^/]+$)/, `/${coChuan(w)}px-`);
   // Thông tin ảnh (đường dẫn cỡ 1280, tác giả, giấy phép) cho danh sách tên tệp.
   async function fileInfo(titles, width) {
     if (!titles.length) return [];
     // Hỏi qua Wikipedia tiếng Việt (dùng chung kho ảnh Commons), lỗi thì hỏi thẳng Commons.
-    const qs = `?action=query&format=json&origin=*&prop=imageinfo&iiprop=url|extmetadata|size|mime&iiurlwidth=${width || 1600}&titles=${enc(titles.slice(0, 50).join("|"))}`;
+    const qs = `?action=query&format=json&origin=*&prop=imageinfo&iiprop=url|extmetadata|size|mime&iiurlwidth=${coChuan(width || 1280)}&titles=${enc(titles.slice(0, 50).join("|"))}`;
     const j = await getJson(VIWIKI + qs).catch(() => getJson(COMMONS + qs));
     const pages = Object.values((j.query && j.query.pages) || {});
     return pages
@@ -46,7 +50,7 @@
         return {
           title: p.title,
           src: String(ii.thumburl || ii.url).replace(/\?utm_[^#]*$/, ""),
-          thumb: String(ii.thumburl || ii.url).replace(/\?utm_[^#]*$/, "").replace(/\/(\d+)px-/, "/360px-"),
+          thumb: String(ii.thumburl || ii.url).replace(/\?utm_[^#]*$/, "").replace(/\/(\d+)px-(?=[^/]+$)/, "/330px-"),
           w: ii.thumbwidth || ii.width,
           h: ii.thumbheight || ii.height,
           ow: ii.width,
@@ -59,8 +63,8 @@
       })
       .filter((x) => /image\/(jpeg|png|gif|webp|svg)/.test(x.mime || "image/jpeg"));
   }
-  async function searchCommons(q, limit = 24) {
-    const url = `${COMMONS}?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=${limit}&gsrsearch=${enc(q + " filetype:bitmap")}&prop=info`;
+  async function searchCommons(q, limit = 24, vec) {
+    const url = `${COMMONS}?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=${limit}&gsrsearch=${enc(q + (vec ? "" : " filetype:bitmap"))}&prop=info`;
     const j = await getJson(url);
     const titles = Object.values((j.query && j.query.pages) || {})
       .sort((a, b) => (a.index || 0) - (b.index || 0))
@@ -82,14 +86,15 @@
       })
       .filter(Boolean);
   }
-  async function search(q) {
+  async function search(q, vec) {
     q = String(q || "").trim();
     if (!q) return [];
-    if (cache[q]) return cache[q];
-    const [a, b] = await Promise.all([searchVi(q).catch(() => []), searchCommons(q).catch(() => [])]);
+    const kk = q + (vec ? "|v" : "");
+    if (cache[kk]) return cache[kk];
+    const [a, b] = await Promise.all([searchVi(q).catch(() => []), searchCommons(q, 24, vec).catch(() => [])]);
     const seen = new Set();
     const out = a.concat(b).filter((x) => (seen.has(x.src) ? false : seen.add(x.src)));
-    return (cache[q] = out);
+    return (cache[kk] = out);
   }
 
   // Ảnh từ máy → JPEG thu nhỏ (cạnh dài ≤ 1280 px) dạng dataURL.
@@ -237,7 +242,7 @@
     let t = String(b.commons || "").trim();
     const src = String(b.src || "");
     if (!t) {
-      const m = src.match(/upload\.wikimedia\.org\/wikipedia\/[\w-]+\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/i);
+      const m = src.match(/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/[\w-]+\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/i);
       const w = src.match(/wikimedia\.org\/wiki\/((?:File|Tập_tin|Tập tin):[^?#]+)/i) || src.match(/wikipedia\.org\/wiki\/((?:File|Tập_tin|Tập tin|Tập tin):[^?#]+)/i);
       if (m) t = decodeURIComponent(m[1]);
       else if (w) t = decodeURIComponent(w[1]);
@@ -250,9 +255,11 @@
   async function verify(b) {
     const title = commonsTitle(b);
     if (title) {
-      const info = (await fileInfo([title], 1600).catch(() => []))[0];
-      if (info && (info.ow || info.w) >= 800 && !/svg/.test(info.mime || "")) return { src: info.src, credit: info.credit, page: info.page, w: info.ow, h: info.oh };
-      if (info && /svg/.test(info.mime || "") && b.kind === "map") return { src: info.src, credit: info.credit, page: info.page, w: info.ow, h: info.oh };
+      const info = (await fileInfo([title], 1280).catch(() => []))[0];
+      const svg = info && /svg/.test(info.mime || "");
+      // Hình vẽ SVG luôn nét (máy chủ trả bản PNG); khối bản đồ chỉ nhận đúng bản đồ.
+      if (info && b.kind === "map" && !LA_BANDO.test(`${info.title} ${info.desc}`)) return null;
+      if (info && (svg || (info.ow || info.w) >= 800)) return { src: info.src, credit: info.credit, page: info.page, w: info.ow, h: info.oh };
       return null;
     }
     if (/^https:\/\//.test(b.src || "")) {
@@ -262,40 +269,84 @@
     return null;
   }
   const BAD = /\b(logo|icon|flag|coat of arms|emblem|seal|signature|stamp|banner|button|diagram|chart|graph|screenshot|qr)\b/i;
+  const LA_BANDO = /\bmaps?\b|bản đồ|lược đồ|\bcarte\b|karte|\bmapa\b|atlas|地圖|地图/i;
   // Bỏ hư từ (tiếng Anh, tiếng Việt) khi so khớp từ khoá ảnh.
-  const STOPW = new Set("the and for from with into over under this that are was were has have its their about view photo image picture file jpg png svg of in on at to by an a cua cac nhung mot trong voi cho tren duoi anh hinh".split(" "));
-  const words = (s) => (L360.Ppct ? L360.Ppct.norm(s) : String(s || "").toLowerCase()).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !STOPW.has(w));
-  // Xếp hạng kết quả tìm: khớp từ khoá + mô tả, ảnh nét, tránh logo/biểu tượng.
-  // Ảnh không khớp từ khoá nào bị loại (thà để trống cho giáo viên chọn còn hơn ảnh sai nội dung).
+  const STOPW = new Set("the and for from with into over under this that are was were has have its their about view photo image picture file jpg png svg of in on at to by an a cua cac nhung mot trong voi cho tren duoi anh hinh vietnam viet nam vietnamese".split(" "));
+  const chuan = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase().replace(/[^a-z0-9\u3000-\u9fff]+/g, " ").trim();
+  const words = (s) => chuan(s).split(" ").filter((w) => w.length > 1 && !STOPW.has(w));
+  // Danh từ chung Anh – Việt: ảnh phải đúng loại vật đang hỏi (bảo tàng, sông, đèo…)
+  const LOAI = "museum:bảo tàng|river:sông|mountain:núi,dãy núi|pass:đèo|statue:tượng|monument:tượng đài,đài tưởng niệm,di tích|temple:đền,chùa,miếu|pagoda:chùa,tháp|battle:trận,chiến dịch|portrait:chân dung|painting:tranh|bridge:cầu|forest:rừng|sea:biển|beach:bãi biển|island:đảo,cù lao|village:làng|market:chợ|school:trường học,lớp học|factory:nhà máy|cell:tế bào|leaf:lá|flower:hoa|tree:cây|rice:lúa,gạo|pyramid:kim tự tháp|experiment:thí nghiệm|canyon:hẻm núi|waterfall:thác|lake:hồ|dam:đập,thuỷ điện|citadel:kinh thành,hoàng thành,thành cổ|palace:cung điện|pottery:gốm|drum:trống|lantern:đèn lồng|costume:trang phục,áo dài|singer:ca sĩ|orchestra:dàn nhạc|volcano:núi lửa|desert:sa mạc|farm:nông trại,trang trại|field:cánh đồng,ruộng|port:cảng|hospital:bệnh viện|church:nhà thờ|tomb:lăng mộ,lăng|ship:tàu|boat:thuyền|train:tàu hoả".split("|").map((x) => [x.split(":")[0], x.split(":")[1].split(",")]);
+  const coTu = (t, w) => new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, "u").test(t);
+  const loaiCua = (en, vi) => { const v = String(vi || "").normalize("NFC").toLowerCase(); return LOAI.filter(([e, ds]) => new RegExp(`(^| )${e}(s|es)?( |$)`).test(en) || ds.some((w) => coTu(v, w))); };
+  const DANHTU = new Set("song nui deo chua den cau ho thanh lang pho dao bien vinh thac cho dinh thap tuong vua ong ba bao tang".split(" "));
+  // Tên riêng: chuỗi chữ viết hoa liền nhau (tiếng Việt trong chú thích, tiếng Anh trong từ khoá)
+  function tenRieng(t, dauCau) {
+    const out = [];
+    String(t || "").split(/[.,;:()"“”–\-|/]+/).forEach((c) => {
+      const w = c.trim().split(/\s+/);
+      let cur = [];
+      w.forEach((x, i) => {
+        const hoa = /^\p{Lu}/u.test(x) || (cur.length && /^\d+$/.test(x));
+        if (hoa && !(i === 0 && !(w[1] && /^\p{Lu}/u.test(w[1])) && !dauCau)) cur.push(x);
+        else (cur.length && out.push(cur.join(" ")), (cur = []));
+      });
+      if (cur.length) out.push(cur.join(" "));
+    });
+    // Bỏ danh từ chung đứng đầu ("Sông Gianh" → "gianh") để khớp cả tên tiếng Anh
+    return out.map((x) => { const w = chuan(x).split(" "); while (w.length && DANHTU.has(w[0])) w.shift(); return w.join(" "); }).filter((x) => x.length > 2 && !STOPW.has(x));
+  }
+  // Xếp hạng kết quả tìm: khớp tên riêng, đúng loại vật, đủ nét. Không chắc thì loại:
+  // thà để trống cho giáo viên chọn còn hơn chiếu ảnh sai nội dung.
   function rank(list, b) {
-    const want = new Set(words(`${b.query || ""} ${b.alt || ""} ${b.caption || ""}`));
     const qw = new Set(words(b.query || b.alt || b.caption || ""));
-    const tag = `${b.query || ""} ${b.alt || ""}`;
-    const isMap = b.kind === "map" || /map|bản đồ|lược đồ/i.test(tag);
-    const isDiagram = /diagram|illustration|scheme|sơ đồ|hình vẽ|mô phỏng/i.test(tag);
+    const want = new Set([...qw, ...words(`${b.alt || ""} ${b.caption || ""}`)]);
+    const tag = `${b.query || ""} ${b.alt || ""} ${b.caption || ""}`;
+    const isMap = b.kind === "map" || /\bmap\b|bản đồ|lược đồ/i.test(tag);
+    const isDiagram = /diagram|illustration|scheme|structure|theorem|sơ đồ|hình vẽ|mô phỏng|cấu tạo/i.test(tag);
     const vector = isMap || isDiagram;
-    const minHits = qw.size >= 4 ? 2 : 1;
+    const ten = tenRieng(`${b.caption || ""}|${b.alt || ""}`);
+    const qn = chuan(b.query), vn = `${b.caption || ""} ${b.alt || ""}`;
+    const tenQ = ten.length ? ten : tenRieng(b.query, true).map((x) => x.split(" ").filter((w) => !LOAI.some(([e]) => e === w || e + "s" === w) && !STOPW.has(w)).join(" ")).filter((x) => x.length > 2);
+    const loai = loaiCua(qn, vn).filter(([e]) => e !== "city");
+    const LE = /\b(ubnd|uy ban|tru so|office|van phong|station|ben xe|airport|stadium|hotel|khach san|restaurant|parking|fence|hang rao|park|cong vien|street|road|highway|duong pho|sign|signboard|bien hieu|traffic|selfie|building site|construction|apartment|chung cu|supermarket|sieu thi|bus)\b/;
     return list
-      .filter((x) => (vector && /svg/.test(x.mime || "") ? (x.w || 0) >= 600 : (x.ow || x.w) >= (isMap ? 600 : 900)) && (vector || !/svg/.test(x.mime || "")))
+      .filter((x) => /svg/.test(x.mime || "") ? vector : (x.ow || x.w) >= (isMap ? 600 : 900))
       .map((x) => {
-        const hay = words(`${x.title} ${x.desc} ${x.article || ""}`);
-        const hit = hay.filter((w) => want.has(w)).length;
-        const qhit = new Set(hay.filter((w) => qw.has(w))).size;
+        const goc = `${x.title} ${x.desc} ${x.article || ""}`, hay = " " + chuan(goc) + " ", tu = new Set(words(goc));
+        const hit = [...want].filter((w) => tu.has(w)).length, qhit = [...qw].filter((w) => tu.has(w)).length;
+        const tenOk = !tenQ.length || tenQ.some((t) => hay.includes(" " + t + " ")) || (tenQ.length && tenQ.every((t) => t.split(" ").length > 3) && tenQ.some((t) => t.split(" ").slice(0, 2).every((w) => tu.has(w)) && t.split(" ").filter((w) => tu.has(w)).length >= 3));
+        const loaiOk = !loai.length || loaiCua(hay, goc).some(([e]) => loai.some(([z]) => z === e));
         const bad = isDiagram ? /\b(logo|icon|flag|coat of arms|emblem|seal|signature|stamp|banner|button|screenshot|qr)\b/i : BAD;
-        const sc = hit * 2 + qhit + ((x.ow || 0) >= 1600 ? 1 : (x.ow || 0) >= 1200 ? 0.6 : 0) + (x.article ? 0.8 : 0) - (!isMap && bad.test(x.title) ? 4 : 0) - (!isMap && /\bmap\b/i.test(x.title) ? 2 : 0);
-        return Object.assign({ score: sc, qhit }, x);
+        let sc = hit * 1.5 + qhit + (tenOk && tenQ.length ? 3 : 0) + (loai.length && loaiOk ? 3 : 0) + ((x.ow || 0) >= 1600 ? 1 : 0.4) + (x.article ? 0.8 : 0);
+        if (!isMap && bad.test(x.title)) sc -= 5;
+        if (!isMap && LA_BANDO.test(x.title)) sc -= 5;
+        if (LE.test(hay) && !LE.test(qn + " " + chuan(vn))) sc -= 5;
+        const dat = tenOk && (isMap ? LA_BANDO.test(goc) : !loai.length || loaiOk) && !(LE.test(hay) && !LE.test(qn + " " + chuan(vn))) && (qhit >= Math.min(2, qw.size) || (tenOk && tenQ.length && hit >= 2));
+        return Object.assign({ score: sc, qhit, dat }, x);
       })
-      .filter((x) => x.qhit >= minHits && x.score > 0)
+      .filter((x) => x.dat && x.score > 2)
       .sort((a, c) => c.score - a.score);
   }
   async function bestFor(b, used) {
     const qs = [b.query, b.alt, b.caption].map((x) => String(x || "").trim()).filter(Boolean);
+    const vec = b.kind === "map" || /map|diagram|illustration|structure|theorem|bản đồ|lược đồ|sơ đồ|hình vẽ/i.test(qs.join(" "));
     let all = [];
-    for (const q of qs.slice(0, 2)) all = all.concat(await search(q).catch(() => []));
-    const seen = new Set();
-    all = all.filter((x) => (seen.has(x.src) ? false : seen.add(x.src)));
-    const r = rank(all, b).filter((x) => !used.has(x.src));
-    return r[0] || null;
+    for (const q of qs.slice(0, 3)) {
+      all = all.concat(await search(q, vec).catch(() => []));
+      const seen = new Set();
+      all = all.filter((x) => (seen.has(x.src) ? false : seen.add(x.src)));
+      const r = rank(all, b).filter((x) => !used.has(x.src));
+      if (r[0] && (r[0].score > 9 || q === qs[Math.min(2, qs.length - 1)])) return r[0];
+    }
+    return rank(all, b).filter((x) => !used.has(x.src))[0] || null;
+  }
+  // Chú thích lấy từ mô tả thật của ảnh khi mô tả bằng tiếng Việt; tên tệp vô nghĩa thì giữ chú thích của bài.
+  const DAUV = /[ăâđêôơưàảãáạằẳẵắặầẩẫấậèẻẽéẹềểễếệìỉĩíịòỏõóọồổỗốộờởỡớợùủũúụừửữứựỳỷỹýỵ]/i;
+  function chuThichThat(x) {
+    const t = String(x.title || "").replace(/^(File|Tập tin):/i, "").replace(/\.[a-z0-9]{2,5}$/i, "").replace(/_/g, " ").replace(/[\s,(–-]*\d*\)?\s*$/, "").trim();
+    const d = String(x.desc || "").split(/(?<=[.;])\s|\n/)[0].replace(/[.;]\s*$/, "").trim();
+    for (const c of [d, t]) if (DAUV.test(c) && c.length >= 8 && c.length <= 90 && c.split(" ").length >= 2) return c.charAt(0).toUpperCase() + c.slice(1);
+    return "";
   }
   // Với mọi khối ảnh: ảnh AI ghi sẵn → kiểm tra có thật, đủ nét; sai/thiếu → tìm ảnh thay theo từ khoá + mô tả.
   async function autoFill(pack, onProgress) {
@@ -320,7 +371,9 @@
         const used = new Set(slots(pack).map((x) => x.block.src).filter(Boolean));
         const x = await bestFor(b, used);
         if (x) {
-          Object.assign(b, { src: x.src, credit: x.credit, page: x.page, verified: false, auto: true });
+          Object.assign(b, { src: x.src, credit: x.credit, page: x.page, verified: false, auto: true, moTaAnh: x.desc || x.title });
+          const c = chuThichThat(x);
+          if (c && b.caption && chuan(c) !== chuan(b.caption)) (b.captionAi = b.caption), (b.caption = c);
           found++;
         }
       } catch (e) {
@@ -330,5 +383,5 @@
     return { verified, found, replaced, total: todo.length, filled: verified + found, missing: slots(pack).filter((x) => !x.block.src).length };
   }
 
-  L360.Images = { search, pick, shrink, slots, autoFill, verify, probe, rank };
+  L360.Images = { doiCo, search, pick, shrink, slots, autoFill, verify, probe, rank };
 })();

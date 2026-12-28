@@ -34,6 +34,27 @@
     const xf = `<a:off x="${EM(c.x)}" y="${EM(c.y)}"/><a:ext cx="${EM(c.w)}" cy="${EM(c.h)}"/>`;
     return `<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${id}" name="${name}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm>${xf}${xf.replace("a:off", "a:chOff").replace("a:ext", "a:chExt")}</a:xfrm></p:grpSpPr>${x}</p:grpSp>`;
   }
+  // Công thức xen trong câu (bản dự phòng): các mẩu chữ có chỉ số trên, dưới
+  function mauChu(n, v, out) {
+    const day = (t, i) => t && out.push({ t, v, i });
+    if (!n) return out;
+    const par = (x) => { const o = []; mauChu(x, v, o); const gon = o.map((q) => q.t).join(""); if (gon.length < 2 || /^[\p{L}\d′'.,]+$/u.test(gon)) out.push(...o); else (day("("), out.push(...o), day(")")); };
+    switch (n.k) {
+      case "row": n.c.forEach((x, i, a) => { if (x.k === "o" && /^[=<>≤≥≠≈≡→⇒⇔⇌↔←+−±×:]$/.test(x.t) && a[i - 1]) day(` ${x.t} `); else if (x.k === "o" && /^[,;]$/.test(x.t)) day(x.t + " "); else mauChu(x, v, out); }); return out;
+      case "i": day(n.t, true); return out;
+      case "f": day(n.t + " "); return out;
+      case "sub": mauChu(n.a, v, out); mauChu(n.sub, v || -1, out); return out;
+      case "sup": mauChu(n.a, v, out); mauChu(n.sup, n.sup && /^′+$/.test(n.sup.t || "") ? v : v || 1, out); return out;
+      case "ss": mauChu(n.a, v, out); mauChu(n.sub, v || -1, out); mauChu(n.sup, v || 1, out); return out;
+      case "frac": par(n.a); day("/"); par(n.b); return out;
+      case "fence": day(n.o); mauChu(n.a, v, out); day(n.c); return out;
+      case "sqrt": day("√"); par(n.a); return out;
+      case "acc": mauChu(n.a, v, out); day({ "→": "\u20D7", "^": "\u0302", "‾": "\u0305" }[n.t] || ""); return out;
+      case "arr": { day(` ${n.t} `); return out; }
+      default: day(n.k === "sp" ? " " : L360.Math.text ? n.t || "" : ""); return out;
+    }
+  }
+  const DON = (n) => !!n && (["n", "i", "o", "t", "f", "sp"].includes(n.k) || (n.k === "row" && n.c.every(DON)) || ["sub", "sup", "ss", "fence"].includes(n.k) && [n.a, n.sub, n.sup].filter(Boolean).every(DON) || (n.k === "frac" && DON(n.a) && DON(n.b)) || (["sqrt", "acc", "arr"].includes(n.k)));
   function congThuc(xml, ct, ids, font) {
     if (xml.indexOf("\uE010") < 0) return xml;
     const RUN = /<a:r>\s*(<a:rPr[\s\S]*?(?:<\/a:rPr>|\/>))?\s*<a:t>([^<]*)<\/a:t>\s*<\/a:r>/g;
@@ -54,7 +75,12 @@
         return `<a14:m><m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:oMathParaPr><m:jc m:val="${{ l: "left", r: "right" }[c.al] || "center"}"/></m:oMathParaPr>${om}</m:oMathPara></a14:m>`;
       });
       const [, id, name] = sp.match(/<p:cNvPr id="(\d+)" name="([^"]*)"/) || [0, "2", "CT"];
-      const du = rieng ? nhomChu(rieng, ids, name, id, font) : sp.replace(/\uE010(\d+)\uE011/g, (m, i) => u.esc(L360.Math.text(ct[Number(i)].tex)));
+      const du = rieng ? nhomChu(rieng, ids, name, id, font) : sp.replace(RUN, (m, rp, t) => {
+        const k = t.match(/^\uE010(\d+)\uE011$/), cay = k && L360.Math.parse(ct[Number(k[1])].tex);
+        if (!k || !DON(cay)) return m;
+        const r0 = (rp || "<a:rPr/>").replace(/\sbaseline="[^"]*"/, "");
+        return mauChu(cay, 0, []).map((q) => { const them = `${q.v ? ` baseline="${q.v > 0 ? 30000 : -25000}"` : ""}${q.i && !/ i="1"/.test(r0) ? ' i="1"' : ""}`; return `<a:r>${r0.replace(/^<a:rPr/, `<a:rPr${them}`)}<a:t>${u.esc(q.t)}</a:t></a:r>`; }).join("");
+      }).replace(/\uE010(\d+)\uE011/g, (m, i) => u.esc(L360.Math.text(ct[Number(i)].tex)));
       return `<mc:AlternateContent ${MC}><mc:Choice xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" Requires="a14">${goc}</mc:Choice><mc:Fallback>${du}</mc:Fallback></mc:AlternateContent>`;
     });
   }
