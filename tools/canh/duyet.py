@@ -11,7 +11,7 @@ os.makedirs(RA, exist_ok=True)
 for ma in sys.argv[1:]:
     tinh = ma in ("hoanglien", "caythan", "dentroi", "vucsau")
     with tempfile.TemporaryDirectory() as d:
-        a = chup(ma, d, "a", "1600x900", 0.25 if tinh else 0.6, 45); b = chup(ma, d, "b", "1600x900", 1 if tinh else 1, 0); c = chup(ma, d, "c", "390x844", 0.6, 28 if tinh else 0, tile=2); e = chup(ma, d, "e", "390x844", 0.4, 0, "may", 2, True); f = chup(ma, d, "f", "1366x768", 0.4, 0, "may", 1, True)
+        a = chup(ma, d, "a", "1600x900", 0.3 if tinh else 0.35, 45); b = chup(ma, d, "b", "1600x900", 1, 0); c = chup(ma, d, "c", "390x844", 0.6, 28 if tinh else 0, tile=2); e = chup(ma, d, "e", "390x844", 0.9, 0, "may", 2, True); f = chup(ma, d, "f", "1366x768", 0.9, 0, "may", 1, True)
         w = Image.new("RGB", (1600 + 20 + 1080, 900 + 20 + 900), (24, 24, 28)); w.paste(a, (0, 0)); w.paste(b, (0, 920)); w.paste(c.resize((416, 900)), (1620, 0)); w.paste(e.resize((416, 900)), (2056, 0)); w.paste(f.resize((1080, 607)), (1620, 920))
         t = Image.open(f"{R}/assets/canh/{ma}-the.webp").convert("RGB"); w.paste(t.resize((437, 273)), (1620, 1547)); w.save(f"{RA}/{ma}.jpg", quality=86); a.save(f"{RA}/{ma}-chieu.jpg", quality=90)
     print(f"{RA}/{ma}.jpg")

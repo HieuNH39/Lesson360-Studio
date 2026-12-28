@@ -32,7 +32,7 @@
       // bướm
       for (let i = 0; i < 3; i++) { const { x: a, y: b } = g.hoa, X = a + Math.sin(t * 0.5 + i * 2.1) * (110 + i * 44) + Math.sin(t * 1.7 + i) * 16, Y = b - 10 + Math.cos(t * 0.62 + i * 1.4) * 52 + i * 26, w = Math.abs(Math.sin(t * 9 + i * 2)), m = ["#FF8E5A", "#7FD6E0", "#FFE07A"][i]; x.save(); x.translate(X, Y); x.rotate(0.3 * Math.sin(t + i)); x.fillStyle = m; for (const d of [-1, 1]) { x.beginPath(); x.ellipse(d * 5.4 * w, -2.4, 6 * w + 0.6, 6.4, d * 0.5, 0, TAU); x.fill(); x.beginPath(); x.ellipse(d * 4.2 * w, 4.6, 4.2 * w + 0.5, 4.2, -d * 0.4, 0, TAU); x.fill(); } x.fillStyle = "#2A1C14"; x.beginPath(); x.ellipse(0, 0, 1.4, 6, 0, 0, TAU); x.fill(); x.restore(); }
       // lá rơi
-      g.la.forEach(([a, f, v, q]) => { const u = ((t + f) % 15) / 15, Y = lerp(90, H * 0.94, u), X = a + Math.sin(t * 0.8 + q) * 50; x.globalAlpha = Math.sin(u * Math.PI); x.fillStyle = q > 3 ? "#D9CF5E" : "#7FAE48"; x.save(); x.translate(X, Y); x.rotate(t * 1.2 + q); x.scale(1, Math.cos(t * 2 + q)); x.beginPath(); x.moveTo(-v, 0); x.quadraticCurveTo(0, -v * 0.6, v, 0); x.quadraticCurveTo(0, v * 0.6, -v, 0); x.fill(); x.restore(); });
+      g.la.forEach(([a, f, v, q]) => { const u = ((t + f) % 15) / 15, Y = lerp(90, H * 0.94, u), X = a + Math.sin(t * 0.8 + q) * 50; const z = Math.min(1, u * 8, (1 - u) * 8); x.fillStyle = q > 3 ? "#D9CF5E" : "#7FAE48"; x.save(); x.translate(X, Y); x.rotate(t * 1.2 + q); x.scale(z, z * Math.cos(t * 2 + q)); x.beginPath(); x.moveTo(-v, 0); x.quadraticCurveTo(0, -v * 0.6, v, 0); x.quadraticCurveTo(0, v * 0.6, -v, 0); x.fill(); x.restore(); });
       x.globalAlpha = 1;
     }
   });

@@ -1,5 +1,5 @@
 /* Ga trời – phần động: đoàn tàu sao vào ga, dừng, rời ga; bảng giờ lật chữ, đồng hồ chạy đúng giờ thật, tàu nhỏ trên đường ray sao,
-   sao băng, bạn rô-bốt quét sàn. Tiến độ càng cao, mặt trời sau hành tinh càng rạng. */
+   sao băng, bạn rô-bốt quét sàn. Tiến độ càng cao: mặt trời sau hành tinh càng rạng, tàu nhỏ càng nhiều, cực quang dâng lên. */
 (function () {
   const C = L360.Canh, { TAU, kep, muot, rd, sang, lerp } = C.ve, CHU = "AĂÂBCDĐEÊGHIKLMNOÔƠPQRSTUƯVXY0123456789 ";
   const NOI = ["MẶT TRĂNG", "SAO HOẢ", "VÀNH SAO THỔ", "SAO KIM", "TRÁI ĐẤT", "ĐẢO TRE", "SAO MỘC", "BẾN MÂY"];
@@ -17,17 +17,21 @@
   }
   C.them("gatroi", {
     anh: { ngang: ["n1"], doc: ["d1"], chung: ["v"] }, t0: 8, diu: 0.32,
-    dung(S) { const g = S.g || (S.g = {}), r = rd(3); g.H = S.doc ? H.doc : H.ngang; g.ray = noi(g.H.ray); g.sao = Array.from({ length: 34 }, () => [g.H.cx + (r() * 2 - 1) * g.H.a * 0.8, lerp(g.H.yc + 60, g.H.yf - 200, r()), r() * TAU, 0.6 + r() * 1.4]); g.goc = Date.now() - (S.t || 8) * 1000; },
+    dung(S) { const g = S.g || (S.g = {}), r = rd(3), A = S.anh[S.doc ? "d1" : "n1"]; g.H = S.doc ? H.doc : H.ngang;
+      if (g.goc0 !== A) { g.goc0 = A; const { cx, a, yf, yc, mt } = g.H; g.rang = S.bien(A, (y, w, h, q) => { y.save(); y.beginPath(); const hop = new Path2D(); hop.moveTo((cx - a) * q, (yf - 9) * q); hop.lineTo((cx - a) * q, (yc + (S.doc ? 260 : 296)) * q); hop.ellipse(cx * q, (yc + (S.doc ? 260 : 296)) * q, a * q, (S.doc ? 260 : 296) * q, 0, Math.PI, TAU); hop.lineTo((cx + a) * q, (yf - 9) * q); y.clip(hop); S.loe(y, q, mt[0], mt[1], mt[2] * 1.15, "#FF9A5C", 0.85, 0.6); S.loe(y, q, mt[0], mt[1] - 4, mt[2] * 0.5, "#FFE6BC", 0.9, 0.55); y.restore(); S.loe(y, q, mt[0] + 60, yf + 70, mt[2] * 1.3, "#FFA874", 0.42, 0.22); [[S.doc ? 748 : 1412, S.doc ? 986 : 575, 190]].forEach(([X, Y, R]) => S.loe(y, q, X, Y, R, "#FFB070", 0.25)); }); }
+      // dải cực quang: một cột màu vẽ sẵn, lúc chạy xếp thành rèm
+      if (!g.cq) { g.cq = ["#5FF0C8", "#7FD8F0", "#FFB08A"].map((m) => { const c = C.ve.mk(24, 200), y = c.getContext("2d"), n = [1, 3, 5].map((i) => parseInt(m.slice(i, i + 2), 16)).join(), l = y.createLinearGradient(0, 0, 0, 200); [[0, 0], [0.25, 0.16], [0.7, 0.62], [0.9, 0.8], [1, 0]].forEach(([p2, a2]) => l.addColorStop(p2, `rgba(${n},${a2})`)); y.fillStyle = l; y.fillRect(0, 0, 24, 200); y.globalCompositeOperation = "destination-in"; const k = y.createLinearGradient(0, 0, 24, 0); k.addColorStop(0, "rgba(0,0,0,0)"); k.addColorStop(0.5, "#000"); k.addColorStop(1, "rgba(0,0,0,0)"); y.fillStyle = k; y.fillRect(0, 0, 24, 200); return c; }); } g.ray = noi(g.H.ray); g.sao = Array.from({ length: 34 }, () => [g.H.cx + (r() * 2 - 1) * g.H.a * 0.8, lerp(g.H.yc + 60, g.H.yf - 200, r()), r() * TAU, 0.6 + r() * 1.4]); g.goc = Date.now() - (S.t || 8) * 1000; },
     ve(S, x, t) {
       const g = S.g, h = g.H, A = S.anh, { cx, a, yf } = h;
-      S.nen(A[S.doc ? "d1" : "n1"], null, 0);
-      // mặt trời rạng dần sau hành tinh
-      x.save(); x.beginPath(); x.rect(cx - a, h.yc, a * 2, yf - 9 - h.yc); x.clip(); x.globalCompositeOperation = "lighter"; const [mx, my, mr] = h.mt, q = 0.12 + 0.6 * S.p; S.dat(S.vang("#FF9A5C", mr, 0.5), mx, my, q * (0.94 + 0.06 * Math.sin(t * 0.7))); S.dat(S.vang("#FFE2B0", mr * 0.42, 0.5), mx, my - 4, q); x.globalCompositeOperation = "source-over";
+      S.nen(A[S.doc ? "d1" : "n1"], g.rang, muot(0, 1, S.p));
+      x.save(); x.beginPath(); x.rect(cx - a, h.yc, a * 2, yf - 9 - h.yc); x.clip();
+      // cực quang: rèm sáng uốn chậm trên nền sao
+      { const L = muot(0.12, 0.95, S.p); if (L > 0.01) { x.globalCompositeOperation = "lighter"; const n = S.may ? 20 : 34, x0 = S.doc ? cx - a * 0.86 : 482, x1 = S.doc ? cx + a * 0.86 : 1300, bw = (x1 - x0) / n; for (let d = 0; d < 2; d++) for (let i = 0; i < n; i++) { const u = i / (n - 1), s2 = Math.sin(u * 5 + t * 0.17 + d * 2.4) + 0.5 * Math.sin(u * 11 - t * 0.23 + d), X = x0 + u * (x1 - x0), cao = (S.doc ? 150 : 170) * (0.6 + 0.3 * Math.sin(u * 7 + t * 0.4 + d)), Y = h.yc + (S.doc ? 190 : 150) + d * 64 + s2 * 30; x.globalAlpha = L * (0.34 + 0.24 * Math.sin(u * 13 + t * 0.9 + d * 3)) * Math.sin(u * Math.PI); x.drawImage(g.cq[(d + (u > 0.62 ? 1 : 0) + (d && u < 0.3 ? 1 : 0)) % 3], X - bw * 1.6, Y - cao, bw * 3.2, cao); } x.globalCompositeOperation = "source-over"; x.globalAlpha = 1; } }
       // sao nhấp nháy, sao băng
       x.fillStyle = "#EFFBFA"; g.sao.forEach(([u, v, f, k]) => { const l = Math.pow(0.5 + 0.5 * Math.sin(t * k + f), 5); if (l < 0.06) return; x.globalAlpha = l * 0.9; x.fillRect(u - 4 * l, v - 0.6, 8 * l, 1.2); x.fillRect(u - 0.6, v - 4 * l, 1.2, 8 * l); });
       { const u = (t % 11) / 0.9; if (u < 1) { const X = cx - a * 0.35 + ((Math.floor(t / 11) * 137) % 100) * a * 0.008 + u * 210, Y = h.yc + 70 + u * 84, z = x.createLinearGradient(X - 90, Y - 36, X, Y); z.addColorStop(0, "rgba(255,240,215,0)"); z.addColorStop(1, "rgba(255,240,215,.95)"); x.globalAlpha = Math.sin(u * Math.PI); x.strokeStyle = z; x.lineWidth = 2.2; x.beginPath(); x.moveTo(X - 90, Y - 36); x.lineTo(X, Y); x.stroke(); } }
       // tàu nhỏ leo đường ray sao
-      for (let i = 0; i < 2; i++) { const u0 = (t * 0.045 + i * 0.52) % 1; for (let k = 4; k >= 0; k--) { const u = u0 - k * 0.012 * (1 - u0 * 0.7); if (u < 0 || u > 0.985) continue; const [X, Y] = g.ray(u), w = 9 * Math.pow(1 - u, 1.3) + 1.2; x.globalAlpha = 1; x.fillStyle = "#F7D9B4"; x.fillRect(X - w * 0.7, Y - w * 0.95, w * 1.4, w * 0.7); x.fillStyle = "#FFB46A"; x.fillRect(X - w * 0.5, Y - w * 0.8, w, w * 0.28); } const [X, Y] = g.ray(u0); sang(x, "#FFE2B0", X, Y - 3, 16 * (1 - u0) + 3, 0.8); }
+      for (let i = 0; i < 6; i++) { const co = muot(i / 6 - 0.2, i / 6 - 0.02, S.p); if (co < 0.02) continue; const u0 = (t * 0.045 + i * 0.1667) % 1; for (let k = 4; k >= 0; k--) { const u = u0 - k * 0.012 * (1 - u0 * 0.7); if (u < 0 || u > 0.985) continue; const [X, Y] = g.ray(u), w = 9 * Math.pow(1 - u, 1.3) + 1.2; x.globalAlpha = co; x.fillStyle = "#F7D9B4"; x.fillRect(X - w * 0.7, Y - w * 0.95, w * 1.4, w * 0.7); x.fillStyle = "#FFB46A"; x.fillRect(X - w * 0.5, Y - w * 0.8, w, w * 0.28); } const [X, Y] = g.ray(u0); sang(x, "#FFE2B0", X, Y - 3, 16 * (1 - u0) + 3, 0.8 * co); }
       x.restore();
       // đoàn tàu lớn sau khung vòm
       { const [x0, x1, s] = h.tau, w = 1500 * s, hh = 172 * s, u = cho(t), y = yf - 9 - 141 * s; if (u >= 0) {

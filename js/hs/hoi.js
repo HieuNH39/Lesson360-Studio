@@ -98,24 +98,30 @@
   let H = null, clk = 0, tuTiep = 0;
   Hoi.dang = () => (H && H.goc.isConnected ? H : null);
   Hoi.khoa = () => (Hoi.dang() ? H.khoaMan : "");
+  const CHAM = 180, DOC = 400; // mili giây: câu vừa hiện chưa nhận chạm; phản hồi vừa hiện chưa cho sang câu
   const DUNG = ["Chính xác!", "Chuẩn rồi!", "Đỉnh quá!", "Đúng luôn!"];
   Hoi.DUNG = DUNG;
-  /* o: { khoaMan, i, ord, v, so, phu, lim, t0, khoaGio (hết giờ là khoá), tra(v) → Promise<{r}|null>, xong(kq), boQua(), vp, cho: chữ khi đã gửi và đang chờ, bo, lai, cls } */
+  /* o: { khoaMan, i: câu, o: ô ghi (để cất bản nháp), ord, v, guiNgay: câu trả lời cất từ lần trước cần gửi ngay, so, phu, lim, t0, khoaGio (hết giờ là khoá),
+         tra(v) → Promise<{r}|null>, xong(kq, v), quaCau: sang câu khác trong lúc chờ mạng, xongTre(kq, v): kết quả về khi em đã sang câu khác, boQua(), vp, cho: chữ khi đã gửi và đang chờ, bo, lai, cls } */
   Hoi.mo = (o) => {
     clearInterval(clk);
     clearTimeout(tuTiep);
     const q = G.Q[o.i], ngay = HS.Cau.ngay(q);
     const goc = HS.man(`hoi play ${o.cls || ""}`, `<article class="de ac-qbox"></article><div class="tl ac-tl"></div><div class="nv"><div class="nv-h"></div></div><div class="nv-b" role="status"></div><div class="dk ac-dock"></div>`, { che: "dam", dau: true });
     const tl = u.$(".tl", goc), nvb = u.$(".nv-b", goc), dk = u.$(".dk", goc);
-    H = { goc, khoaMan: o.khoaMan, i: o.i, q, o, buoc: "hoi", tl };
+    const me = (H = { goc, khoaMan: o.khoaMan, i: o.i, q, o, buoc: "hoi", tl, luc: performance.now() });
+    // Câu vừa hiện thì chưa nhận chạm ngay: cú chạm thừa của câu trước không được rơi vào phương án của câu này
+    tl.style.pointerEvents = "none";
+    setTimeout(() => (tl.style.pointerEvents = ""), CHAM);
+    const v0 = o.guiNgay != null ? o.guiNgay : o.v != null && o.v !== "" ? o.v : o.o != null ? G.nhap(o.o) : null;
     H.nv = HS.song(u.$(".nv-h", goc), G.P.av, o.lai != null ? "nghi" : "thuong");
-    const cau = (H.cau = HS.Cau.dung(goc, q, { ord: o.ord, v: o.v, so: o.so, phu: o.phu, gui: () => u.$("#send", dk) && !u.$("#send", dk).disabled && gui(cau.v()), doi: (v, luon) => { const s = u.$("#send", dk); if (s) s.disabled = !HS.Cau.du(q, v); if (luon) gui(v); } }));
+    const cau = (H.cau = HS.Cau.dung(goc, q, { ord: o.ord, v: v0, so: o.so, phu: o.phu, gui: () => u.$("#send", dk) && !u.$("#send", dk).disabled && gui(cau.v()), doi: (v, luon) => { if (luon) return void gui(v); const s = u.$("#send", dk); if (s) s.disabled = !cau.du(); o.o != null && G.luuNhap(o.o, v); } }));
     HS.don(() => cau.huy());
     if (o.bo && o.bo.length) cau.bo(o.bo);
     if (o.lai != null) cau.lai(o.lai);
     // Thanh việc: Trả lời (dạng phải gửi), Để sau
     const veDk = () => {
-      dk.innerHTML = H.buoc === "hoi" ? `${o.boQua ? HS.nut("nx", "Để sau", "phu") : ""}${ngay ? "" : HS.nut("send", "Trả lời", "chinh", "", HS.Cau.du(q, cau.v()) ? "" : "disabled")}` : "";
+      dk.innerHTML = H.buoc === "hoi" ? `${o.boQua ? HS.nut("nx", "Để sau", "phu") : ""}${ngay ? "" : HS.nut("send", "Trả lời", "chinh", "", cau.du() ? "" : "disabled")}` : "";
       if (u.$("#nx", dk)) u.$("#nx", dk).onclick = o.boQua;
       if (u.$("#send", dk)) u.$("#send", dk).onclick = () => gui(cau.v());
       goc.classList.toggle("co-dk", !!dk.innerHTML);
@@ -132,16 +138,31 @@
       clearInterval(clk);
       cau.khoa(true);
       goc.classList.add("da-khoa");
-      const s = u.$("#send", dk);
+      const s = u.$("#send", dk), cham = setTimeout(choMang, 1800);
       if (s) s.classList.add("dang");
       const kq = await o.tra(v);
-      if (!goc.isConnected || H.goc !== goc) return;
+      clearTimeout(cham);
+      if (kq && o.o != null) G.luuNhap(o.o, null);
+      if (!goc.isConnected || H !== me) return void (kq && me.daQua && o.xongTre && o.xongTre(kq, v));
+      if (me.choMang) H.loi("");
       goc.classList.remove("da-khoa");
       if (!kq) { H.buoc = "hoi"; cau.khoa(false); veDk(); return dongHo(); } // chưa gửi được: mở lại cho em bấm lại
       H.kq = kq;
       if (o.xong) o.xong(kq, v);
     }
     H.gui = gui;
+    // Mạng chậm: báo cho em biết câu trả lời đã được giữ, và cho làm câu khác nếu còn
+    function choMang() {
+      if (H !== me || H.buoc !== "gui") return;
+      const qua = o.quaCau && o.quaCau();
+      me.choMang = 1;
+      H.loi(`${HS.doc() ? HS.dau(G.P.av, 56, "nghi") : ""}<div class="loi-n"><b>Đang chờ mạng</b><span>Máy đã giữ câu trả lời của em và sẽ tự gửi. ${qua ? "Em làm câu khác trong lúc chờ nhé." : "Em giữ nguyên trang này nhé."}</span></div>`);
+      if (!qua) return;
+      dk.innerHTML = HS.nut("qua", "Làm câu khác", "chinh", ">tiep");
+      goc.classList.add("co-dk");
+      u.$("#qua", dk).onclick = () => { me.daQua = 1; qua(cau.v()); };
+      cau.vua();
+    }
 
     /* ----- Đồng hồ ----- */
     function dongHo() {
@@ -157,7 +178,7 @@
         if (con > 0) het = false;
         else if (!het) {
           het = true;
-          if (o.khoaGio) (clearInterval(clk), gui(cau.du() ? cau.v() : ""));
+          if (o.khoaGio) (clearInterval(clk), gui(cau.tam())); // hết giờ thì nộp phần em đã làm được
           else HS.bao("gio", `${HS.ic("gio")}<span>Hết giờ tính điểm nhanh. Em vẫn trả lời được, điểm thấp hơn.</span>`, { ms: 5000 });
         }
       };
@@ -165,6 +186,7 @@
       clk = setInterval(f, 200);
     }
     if (o.cho != null) Hoi.cho(o.cho);
+    else if (o.guiNgay != null) gui(o.guiNgay);
     else dongHo();
 
     /* ----- Vật phẩm ----- */
@@ -206,6 +228,7 @@
     if (!Hoi.dang()) return;
     const { goc, tl, cau, i, q } = H, k = G.K[i] || {}, dk = u.$(".dk", goc), doc = HS.doc();
     H.buoc = "xong";
+    H.phLuc = performance.now();
     clearInterval(clk);
     Dau.gio(0, 0);
     goc.classList.remove("cho-cb");
@@ -247,8 +270,11 @@
     const nLg = lg && x.ve === "ok" && !tl.querySelector(".lg");
     dk.innerHTML = `${nLg ? HS.nut("giu", "Lời giải", "phu", "tin") : ""}${HS.nut("next", x.nut || "Câu tiếp", "chinh", ">tiep")}`;
     goc.classList.add("co-dk");
-    const b = u.$("#next", dk), di = () => { clearTimeout(tuTiep); if (goc.isConnected && !H.daDi) ((H.daDi = 1), x.tiep()); };
-    b.onclick = di;
+    const me = H, b = u.$("#next", dk), di = () => { if (!goc.isConnected || H !== me || me.daDi) return; clearTimeout(tuTiep); me.daDi = 1; x.tiep(); };
+    // Bấm hai lần liền vào "Trả lời" thì cú thứ hai không được nhảy luôn qua phần phản hồi
+    b.style.pointerEvents = "none";
+    setTimeout(() => (b.style.pointerEvents = ""), DOC);
+    b.onclick = () => performance.now() - me.phLuc >= DOC - 20 && di();
     if (u.$("#giu", dk)) u.$("#giu", dk).onclick = (ev) => { clearTimeout(tuTiep); b.classList.remove("dem"); ev.currentTarget.remove(); moLg(); };
     clearTimeout(tuTiep);
     if (x.tu) {
@@ -262,15 +288,20 @@
   Hoi.dungTu = () => clearTimeout(tuTiep);
   Hoi.thoi = () => { clearInterval(clk); clearTimeout(tuTiep); H = null; };
 
-  /* ---------- Bàn phím: 1–6 hoặc A–F chọn phương án, Enter gửi hoặc sang câu ---------- */
+  /* ---------- Bàn phím: 1–6 hoặc A–F chọn phương án, Enter gửi hoặc sang câu ----------
+     Phím cách luôn bấm nút đang chọn. Enter trên một phương án: em vừa chọn bằng chuột thì là Trả lời; em đi bằng phím Tab thì là chọn phương án đó. */
+  let tab = false;
+  document.addEventListener("keydown", (ev) => ev.key === "Tab" && (tab = true), true);
+  document.addEventListener("pointerdown", () => (tab = false), true);
   document.addEventListener("keydown", (ev) => {
     if (ev.defaultPrevented || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || !Hoi.dang() || u.$(".hop-n,.anh-n,.td,.che-gs")) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
     const so = /^(?:Digit|Numpad)([1-6])$/.exec(ev.code || "") || /^([1-6])$/.exec(ev.key), n = so && !ev.shiftKey ? so[1] - 1 : /^[a-f]$/i.test(ev.key) ? "abcdef".indexOf(ev.key.toLowerCase()) : -1;
+    if (performance.now() - H.luc < CHAM) return void ev.preventDefault();
     if (n >= 0) return H.buoc === "hoi" ? (ev.preventDefault(), void H.cau.so(n)) : undefined;
     if (ev.key === "Enter" || (ev.key === " " && ev.target.tagName !== "BUTTON")) {
-      if (ev.target.tagName === "BUTTON" && ev.key === "Enter" && ev.target.closest(".tl")) return;
-      const b = u.$("#next", H.goc) || u.$("#send", H.goc);
+      if (ev.target.tagName === "BUTTON" && ev.target.closest(".tl") && ((tab && H.q.type !== "sapxep") || !H.cau.du())) return;
+      const b = u.$("#next", H.goc) || u.$("#send", H.goc) || u.$("#qua", H.goc);
       if (b && !b.disabled) (ev.preventDefault(), b.click());
     }
   });

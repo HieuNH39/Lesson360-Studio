@@ -108,12 +108,17 @@ CANH.phoden = async (K) => {
   const DAY = doc ? [[12.5, 5.3, 5], [17, 5.6, 5], [23, 5.5, 5], [31, 5.7, 5]] : [[12.6, 5.5, 7], [17.6, 5.8, 7], [24, 5.6, 7], [32, 5.8, 7]], GAN = doc ? [[7.2, 5.2, 4], [9.4, 5.9, 4]] : [[5.6, 4.35, 6], [8.6, 5.25, 7]];
   const dayDen = ([z, y, n], i) => Array.from({ length: n }, (_, k) => { const t = (k + 0.5) / n, X = (t * 2 - 1) * (A.a - 0.7), vong = 0.55 * (1 - (t * 2 - 1) ** 2); return [X, y - vong, z, LL[(k * 3 + i * 5) % 8]]; });
   const nhuom = { do: 0xff6a3a, cam: 0xffa040, vang: 0xffc860, ngoc: 0x7fe0b0, lam: 0x8fc8ff, hong: 0xff9a80, kem: 0xffe0b0 };
-  [...GAN, ...DAY].forEach((D, i) => dayDen(D, i).forEach(([X, Y, Z, [, m]], k) => { if (Z < 26 && (k + i) % 2 === 0) den.push([X, Y - 0.35, -Z, nhuom[m], 6.5]); }));
+  [...GAN, ...DAY].forEach((D, i) => dayDen(D, i).forEach(([X, Y, Z, [, m]], k) => { if (Z < 26 && (k + i) % 2 === 0) den.push([X, Y - 0.35, -Z, nhuom[m], 6.5, 1]); }));
   den.push([-(A.a - 0.8), 3, -4.4, 0xff8a40, 5], [A.a - 0.8, 3, -4.2, 0xffa050, 5]);
-  den.forEach(([X, Y, Z, c, I]) => { const p = new THREE.PointLight(c, I * 0.8, 12, 1.7); p.position.set(X, Y, Z); the.add(p); });
+  const BONG = den.map(([X, Y, Z, c, I, d]) => { const p = new THREE.PointLight(c, I * 0.8, 12, 1.7); p.position.set(X, Y, Z); p.userData = [I * 0.8, d]; the.add(p); return p; });
   the.add(new THREE.HemisphereLight(0x5a9ab4, 0x1c2a30, 0.5)); const tr = new THREE.DirectionalLight(0x9fd8ec, 0.42); tr.position.set(3, 9, 4); the.add(tr);
   const chup = () => { gl.setClearColor(0, 0); gl.render(sc, cam); const c = V.mk(pw, ph); c.getContext("2d").drawImage(gl.domElement, 0, 0); return c; };
-  const nha = chup(); the.scale.y = -1; the.updateMatrixWorld(true); const guong = chup(); the.scale.y = 1; gl.dispose();
+  const ra = {};
+  // hai trạng thái: 0 – dây đèn chưa thắp, phố chỉ có ánh đèn cửa hiệu; 1 – mọi dây đèn đã sáng
+  for (const so of ["0", "1"]) {
+  const thap = so === "1", ten = (doc ? "d" : "n") + so; if (K.muc && !K.muc.includes(ten)) continue;
+  BONG.forEach((p) => (p.intensity = p.userData[0] * (p.userData[1] && !thap ? 0.05 : 1)));
+  the.scale.y = 1; the.updateMatrixWorld(true); const nha = chup(); the.scale.y = -1; the.updateMatrixWorld(true); const guong = chup();
   /* trời: mây tan, trăng */
   const lop = V.lop(K), x = lop.x, my = doc ? 250 : 92, mx = doc ? 600 : 1010, mr = doc ? 50 : 38;
   x.fillStyle = V.lg(x, 0, 0, 0, A.ty + 30, [[0, "#081722"], [0.45, "#123240"], [0.8, "#2C5458"], [1, "#58736A"]]); x.fillRect(0, 0, W, H);
@@ -122,15 +127,12 @@ CANH.phoden = async (K) => {
   // cuối phố: cầu ngói nhỏ sáng đèn, cây, sương
   { const [cx2, cy2, k] = chieu(0, 0, doc ? 44 : 46); x.save(); x.translate(cx2, cy2 - 0.2 * k); x.scale(k, k); x.fillStyle = "#1E3A3C"; for (let i = 0; i < 26; i++) { const r = V.rd(i + 3)(); x.beginPath(); x.ellipse(-9 + i * 0.72, -3 - r * 2.4, 1.5, 1.9 + r, 0, 0, TAU); x.fill(); } x.fillStyle = "#3A2A22"; x.fillRect(-3.4, -3.1, 6.8, 3.1); x.fillStyle = "#FFB557"; x.fillRect(-2.9, -2.6, 5.8, 1.9); x.fillStyle = "#3A2018"; for (let i = 0; i < 8; i++) x.fillRect(-2.95 + i * 0.82, -2.7, 0.14, 2.7); x.fillRect(-3.3, -1.1, 6.6, 0.12); x.fillStyle = "#2A2524"; x.beginPath(); x.moveTo(-4.5, -2.9); x.quadraticCurveTo(-3, -3.4, -2.6, -4.5); x.lineTo(2.6, -4.5); x.quadraticCurveTo(3, -3.4, 4.5, -2.9); x.quadraticCurveTo(0, -3.3, -4.5, -2.9); x.fill(); x.beginPath(); x.moveTo(-2, -4.4); x.quadraticCurveTo(-1.2, -4.9, -1, -5.6); x.lineTo(1, -5.6); x.quadraticCurveTo(1.2, -4.9, 2, -4.4); x.fill(); x.restore(); V.quang(x, cx2, cy2 - 2 * k, 150, "#FFB057", 0.75); }
   x.drawImage(nha, 0, 0, W, H);
-  // dây đèn xa (tĩnh)
-  const veDay = (g, D, i, guongY) => { const L = dayDen(D, i), z = D[0]; g.strokeStyle = "#1A1614"; g.lineWidth = Math.max(0.8, (0.02 * A.f) / z); g.beginPath(); for (let k = 0; k <= 20; k++) { const t = k / 20, p = chieu((t * 2 - 1) * (A.a - 0.1), D[1] + 0.1 - 0.62 * (1 - (t * 2 - 1) ** 2), z); g[k ? "lineTo" : "moveTo"](p[0], p[1]); } g.stroke(); L.forEach(([X, Y, Z, [kieu, m]]) => { const [a, b, k] = chieu(X, Y, Z); V.quang(g, a, b + 0.42 * k, 1.5 * k, MAUD[m][1], 0.8); long(g, a, b, (k * 0.62) / 90, kieu, m); }); };
-  DAY.slice().reverse().forEach((D, i) => veDay(x, D, GAN.length + DAY.length - 1 - i));
   /* mặt đường ướt */
   const gl2 = V.lop(K), g2 = gl2.x; g2.drawImage(guong, 0, 0, W, H); // ảnh phản chiếu, thêm đèn dây lật ngược
-  g2.save(); g2.translate(0, 2 * A.ty); g2.scale(1, -1); g2.translate(0, 0); [...DAY].reverse().forEach((D, i) => { const D2 = [D[0], D[1] + 2 * 0, D[2]], z = D[0]; const L = dayDen(D2, GAN.length + DAY.length - 1 - i); L.forEach(([X, Y, Z, [kieu, m]]) => { const [a, , k] = chieu(X, 0, Z), yb = A.ty - (Y + A.cy) * k; V.quang(g2, a, yb - 0.4 * k, 1.5 * k, MAUD[m][1], 0.9); long(g2, a, yb, (k * 0.62) / 90, kieu, m); }); }); GAN.forEach((D, i) => dayDen(D, i).forEach(([X, Y, Z, [kieu, m]]) => { const [a, , k] = chieu(X, 0, Z), yb = A.ty - (Y + A.cy) * k; V.quang(g2, a, yb - 0.4 * k, 1.7 * k, MAUD[m][1], 0.9); long(g2, a, yb, (k * 0.62) / 90, kieu, m); })); g2.restore();
+  if (thap) { g2.save(); g2.translate(0, 2 * A.ty); g2.scale(1, -1); g2.translate(0, 0); [...DAY].reverse().forEach((D, i) => { const D2 = [D[0], D[1] + 2 * 0, D[2]], z = D[0]; const L = dayDen(D2, GAN.length + DAY.length - 1 - i); L.forEach(([X, Y, Z, [kieu, m]]) => { const [a, , k] = chieu(X, 0, Z), yb = A.ty - (Y + A.cy) * k; V.quang(g2, a, yb - 0.4 * k, 1.5 * k, MAUD[m][1], 0.9); long(g2, a, yb, (k * 0.62) / 90, kieu, m); }); }); GAN.forEach((D, i) => dayDen(D, i).forEach(([X, Y, Z, [kieu, m]]) => { const [a, , k] = chieu(X, 0, Z), yb = A.ty - (Y + A.cy) * k; V.quang(g2, a, yb - 0.4 * k, 1.7 * k, MAUD[m][1], 0.9); long(g2, a, yb, (k * 0.62) / 90, kieu, m); })); g2.restore(); }
   { const [a, b, k] = chieu(0, 0, 46); V.quang(g2, a, b + 2 * k, 190, "#FFB057", 0.9); g2.globalCompositeOperation = "destination-over"; g2.fillStyle = V.lg(g2, 0, A.ty, 0, H, [[0, "#58736A"], [0.3, "#22474E"], [1, "#0C222C"]]); g2.fillRect(0, 0, W, H); g2.globalCompositeOperation = "source-over"; const yb = 2 * A.ty - my + 0; V.quang(g2, mx, yb, mr * 5, "#CFE8DC", 0.55); }
   const gd = gl2.getContext("2d").getImageData(0, 0, pw, ph).data, sr = (v) => Math.pow(v / 255, 2.2), al = nha.getContext("2d").getImageData(0, 0, pw, ph).data;
-  const LD = den.map(([X, Y, Z, c, I]) => { const q = new THREE.Color(c); return [X, Y, -Z, q.r * I, q.g * I, q.b * I]; }), y0 = A.ty + 3, lay = (px, py, o) => { const i = V.kep(Math.round(px * s), 0, pw - 1), j = V.kep(Math.round(py * s), 0, ph - 1), q = (j * pw + i) * 4; o[0] += sr(gd[q]); o[1] += sr(gd[q + 1]); o[2] += sr(gd[q + 2]); };
+  const LD = den.map(([X, Y, Z, c, I0, d]) => { const q = new THREE.Color(c), I = I0 * (d && !thap ? 0.05 : 1); return [X, Y, -Z, q.r * I, q.g * I, q.b * I]; }), y0 = A.ty + 3, lay = (px, py, o) => { const i = V.kep(Math.round(px * s), 0, pw - 1), j = V.kep(Math.round(py * s), 0, ph - 1), q = (j * pw + i) * 4; o[0] += sr(gd[q]); o[1] += sr(gd[q + 1]); o[2] += sr(gd[q + 2]); };
   const sg = V.lin("#4C6A66"), sang = V.lop(K), san = V.pho(K, 0, y0, W, H - y0, (a, b, o) => {
     const q = (Math.min(ph - 1, Math.floor(b * s)) * pw + Math.min(pw - 1, Math.floor(a * s))) * 4; if (al[q + 3] > 200) { o[3] = 0; return; }
     const Z = (A.cy * A.f) / (b - A.ty), X = ((a - A.tx) * Z) / A.f, hang = Math.floor(Z / 0.52), lx = X / 0.98 + (hang % 2) * 0.5 + 0.13 * Math.sin(hang * 5.1), kz = Z / 0.52 - hang, kx = lx - Math.floor(lx), vien = Math.min(Math.min(kz, 1 - kz) * 0.52, Math.min(kx, 1 - kx) * 0.98), id = V.n2(Math.floor(lx) * 7.7 + 0.5, hang * 3.3 + 0.5), ro = V.muot(0.004, 0.02 + Z * 0.0014, vien);
@@ -143,14 +145,15 @@ CANH.phoden = async (K) => {
     const mu = 1 - Math.exp(-Z / 24); for (let i = 0; i < 3; i++) o[i] = o[i] * (1 - mu) + sg[i] * mu;
   });
   x.drawImage(san, 0, y0, W, H - y0);
-  const loe = V.pho({ s: 0.5 }, 0, y0, W, H - y0, (a, b, o) => { const Z = (A.cy * A.f) / (b - A.ty), X = ((a - A.tx) * Z) / A.f; if (Math.abs(X) > A.a - 0.95) { o[0] = o[1] = o[2] = 0; return; } const c = [0, 0, 0]; for (let i = 0; i < 9; i++) lay(a + V.n2(X * 4, Z * 3) * 3, b + (i - 4) * 5, c); const m = Math.max(c[0], c[1], c[2]) / 9, k = V.muot(0.1, 0.5, m) * V.muot(0, 40, b - y0) * (0.5 + 0.5 * V.muot(-0.02, 0.2, V.fbm(X * 0.42 + 11, Z * 0.3 - 2, 4))); for (let i = 0; i < 3; i++) o[i] = (c[i] / 9) * k * 0.8; });
+  const loe = !thap ? null : V.pho({ s: 0.5 }, 0, y0, W, H - y0, (a, b, o) => { const Z = (A.cy * A.f) / (b - A.ty), X = ((a - A.tx) * Z) / A.f; if (Math.abs(X) > A.a - 0.95) { o[0] = o[1] = o[2] = 0; return; } const c = [0, 0, 0]; for (let i = 0; i < 9; i++) lay(a + V.n2(X * 4, Z * 3) * 3, b + (i - 4) * 5, c); const m = Math.max(c[0], c[1], c[2]) / 9, k = V.muot(0.1, 0.5, m) * V.muot(0, 40, b - y0) * (0.5 + 0.5 * V.muot(-0.02, 0.2, V.fbm(X * 0.42 + 11, Z * 0.3 - 2, 4))); for (let i = 0; i < 3; i++) o[i] = (c[i] / 9) * k * 0.8; });
   // sương đêm giữa phố
   { const [a, b] = chieu(0, 1.5, 40); V.quang(x, a, b, doc ? 330 : 420, "#6F9A94", 0.42, 0.5, "screen"); }
   V.but(lop, 3, 6);
   // quầng sáng dịu của mọi nguồn sáng
   { const q = V.mk(pw / 4, ph / 4), y = q.getContext("2d"); y.drawImage(lop, 0, 0, q.width, q.height); const d = y.getImageData(0, 0, q.width, q.height), p = d.data; for (let i = 0; i < p.length; i += 4) { const l = Math.max(p[i], p[i + 1], p[i + 2]) / 255, k = V.muot(0.62, 1, l); p[i] *= k; p[i + 1] *= k; p[i + 2] *= k; } y.putImageData(d, 0, 0); const n = V.nhoe(q, 7 * s), m = V.nhoe(q, 2.4 * s); x.globalCompositeOperation = "screen"; x.globalAlpha = 0.42; x.drawImage(n, 0, 0, W, H); x.globalAlpha = 0.3; x.drawImage(m, 0, 0, W, H); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; }
-  const ra = { [doc ? "d1" : "n1"]: { c: lop, q: 0.72, to: doc ? 1 : 1.2 }, [doc ? "dr" : "nr"]: { c: loe, q: 0.5 } };
+  ra[ten] = { c: lop, q: 0.7, to: doc ? 1 : 1.2 }; if (loe) ra[doc ? "dr" : "nr"] = { c: loe, q: 0.5 };
+  }
+  gl.dispose();
   if (!doc && (!K.muc || K.muc.includes("v"))) { const c = V.lop({ W: 960, H: 150, s: 1.35 }); LL.forEach(([k, m], i) => long(c.x, 60 + i * 120, 4, 1, k, m)); ra.v = { c, q: 0.8 }; }
-  console.log("GAN", JSON.stringify({ doc, gan: GAN.map((D, i) => dayDen(D, i).map(([X, Y, Z, l]) => { const p = chieu(X, Y, Z); return [Math.round(p[0]), Math.round(p[1]), +(p[2] * 0.62 / 90).toFixed(3), LL.indexOf(l)]; })) }));
   return ra;
 };

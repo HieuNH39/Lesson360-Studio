@@ -5,7 +5,7 @@
   const u = L360.u;
   const S = L360.store;
   const A = L360.Arena;
-  const { BG, Canh, AHost: H } = L360;
+  const { BG, Canh, Nhin, AHost: H } = L360;
   const ic = L360.icon;
   const esc = u.esc;
   const DK = (L360.ArenaDK = {});
@@ -24,8 +24,10 @@
   };
 
   /** env: { root, listen, tick, thieu } do js/pages/arena.js đưa vào */
+  let coMang = false;
   DK.mo = (code, env) => {
     E = env;
+    if (!coMang) ((coMang = true), H.mang((v) => { const e = u.$("#dkM"); if (e) e.hidden = v; if (v) u.toast("Đã nối lại mạng.", "ok", 2500); }));
     ma = code;
     D = null;
     let dau = true, ky = null;
@@ -71,7 +73,7 @@
     const m = D.meta, cf = m.cfg || {};
     E.root().innerHTML = `<div class="dkt"><header class="dkt-h"><a class="lui" href="#/lichsu"><i>‹</i>Phiên và báo cáo</a><div class="dkt-t"><h1>${esc(m.title)}</h1><p id="dkP"></p></div>
         ${cf.paper ? "" : `<button type="button" class="dkt-m" data-d="moi" title="Mời học sinh vào phòng"><span>Mã phòng</span><b>${ma.slice(0, 3)} ${ma.slice(3)}</b></button>`}<a class="btn" href="#/baocao/${ma}">${ic("chart")} Báo cáo</a>${m.kind === "live" ? `<a class="btn primary" target="_blank" href="arenachieu.html${A.qs(ma)}">${ic("panel")} Mở màn chiếu</a>` : ""}</header>
-      <section class="dkt-b" id="dkB"></section>${cf.paper ? L360.Quet.box(ma) : ""}
+      <p class="dkt-mm" id="dkM" role="status" hidden>Mất mạng, đang nối lại. Bài các em đã gửi vẫn còn đủ.</p><section class="dkt-b" id="dkB"></section>${cf.paper ? L360.Quet.box(ma) : ""}
       <div class="dkt-2"><section class="dkt-l"><div id="dkQ"></div><header class="dkt-lh"><p id="dkN"></p><div class="vien" role="group" aria-label="Sắp xếp học sinh">${[["ten", "Theo tên"], ["giup", "Cần giúp trước"], ["diem", A.khu(m) === "tinh" ? "Theo số câu vững" : "Theo điểm"]].map(([k, t]) => `<button type="button" data-loc="${k}">${t}</button>`).join("")}</div></header><div class="dkt-g" id="dkG"></div></section>
         <aside class="dkt-r"><section><h2>Từng câu</h2><div class="dkt-c" id="dkC"></div><p class="dkt-cg">Bấm một câu để xem các em chọn gì</p></section><section><h2>Nhật kí</h2><div class="dkt-k" id="dkK" role="log"></div></section></aside></div></div>`;
     E.root().onclick = bam;
@@ -134,14 +136,14 @@
     return (r.ctl.lock ? 9 : 0) + (t.k === "roi" ? 6 : t.k === "mat" ? 4 : 0) + (r.tinh && r.tinh.ket != null ? 3 : 0) + (sai > 0.5 ? 3 * sai : 0) + (!r.fin && r.last && S.now() - r.last > 120000 ? 2 : 0);
   };
   function o(r, m, ten) {
-    const t = A.isOver(m) ? { k: r.fin ? "xong" : "lam" } : A.tinhTrang(r, m), T = r.tinh, cho = m.status === "wait", v = BG.roi(r, m);
+    const t = A.isOver(m) ? { k: r.fin ? "xong" : "lam" } : A.tinhTrang(r, m), T = r.tinh, cho = m.status === "wait", v = Nhin.roi(r, m);
     const tt = r.ctl.lock ? "Đang khoá" : t.k === "roi" ? `Rời ${BG.giay(t.lau)}` : t.k === "mat" ? "Mất kết nối" : cho ? "Đã vào" : T ? (T.dinh ? "Lên đỉnh" : T.ket != null ? `Kẹt câu ${T.ket + 1}` : `${T.vung}/${T.tong} vững`) : r.fin ? "Xong" : m.pace === "gv" && !san() ? (r.items[(D.state || {}).i || 0].v != null ? "Đã gửi" : "Chưa gửi") : `${r.done}/${m.n} câu`;
     const bar = cho ? "" : `<span class="hsv-b">${T ? `<i class="d" style="width:${T.p * 100}%"></i>` : A.thanh(r, D).doan.map((q) => `<i class="${q.k}" style="width:${(q.w * 100).toFixed(2)}%"><u style="width:${Math.round(q.p * 100)}%"></u></i>`).join("")}</span>`;
     return `<button type="button" class="hsv" data-k="${r.uid}" data-hsv="${r.uid}" data-tt="${r.ctl.lock ? "khoa" : cho && t.k === "lam" ? "" : t.k}" title="${esc(r.show)}">${A.th(r.p.av, 44, { khung: "dau" })}<span class="hsv-t"><b>${esc(ten[r.uid])}</b>${bar}<small>${tt}${v.lan && t.k !== "roi" ? `, rời ${v.lan} lần` : ""}</small></span>${!cho && !T && m.mode === "toc" ? `<em>${vn(r.game)}</em>` : ""}</button>`;
   }
   const theThe = (r, m) => {
     if (!r) return;
-    const cf = m.cfg || {}, T = r.tinh, het = A.isOver(m), v = BG.roi(r, m);
+    const cf = m.cfg || {}, T = r.tinh, het = A.isOver(m), v = Nhin.roi(r, m);
     const d = u.modal(`<div class="hsx"><div class="hsx-h">${A.th(r.p.av, 96, { khung: "than" })}<div><h2>${esc(r.show)}</h2><p class="muted">${cf.anon && r.name !== r.show ? `Tên thật ${esc(r.name)}. ` : ""}${r.p.dev ? `${esc(r.p.dev)}, ` : ""}vào lúc ${hm(r.p.at)}</p><p>${T ? `Đã vững <b>${T.vung}/${T.tong}</b> câu, sửa đúng <b>${T.sua}</b>` : `Đúng <b>${r.ok}</b>, sai <b>${r.wrong}</b>, chưa làm <b>${m.n - r.done}</b>`}${v.lan ? `. Rời màn hình <b>${v.lan}</b> lần, ${BG.giay(v.tong)}` : ""}</p></div></div>
       ${het || cf.paper ? "" : `<div class="hsx-n">${m.status !== "wait" && m.mode === "toc" ? `<button class="btn primary" data-x="goi">${ic("nham")} Mời trả lời</button>` : ""}${m.status !== "wait" && !r.fin ? `<button class="btn" data-x="nhac">${ic("bell")} Nhắc</button>` : ""}<button class="btn" data-x="khoa">${r.ctl.lock ? "Mở khoá bài" : "Khoá bài"}</button>${m.mode === "thi" ? `<button class="btn" data-x="more">Thêm 5 phút</button>` : ""}${m.status !== "wait" && !r.fin && !san() ? `<button class="btn" data-x="nop">Nộp bài thay em</button>` : ""}<button class="btn" data-x="ra">Mời ra${m.ls ? ", trả lại tên" : ""}</button></div>
       ${A.limitOf({}, cf) && m.mode === "toc" ? `<p class="hsx-l">Thời gian riêng cho em này (các bạn khác không biết)</p><div class="vien">${[[1, "Như cả lớp"], [1.5, "Gấp rưỡi"], [2, "Gấp đôi"]].map(([x, t]) => `<button data-tx="${x}" class="${(Number(r.ctl.x) || 1) === x ? "on" : ""}">${t}</button>`).join("")}</div>` : ""}
@@ -176,7 +178,7 @@
   /* ---------- Vẽ ---------- */
   function ve() {
     if (!u.$("#dkB")) return;
-    const m = D.meta, rows = H.rows(), st = D.state || {}, cf = m.cfg || {}, het = A.isOver(m), khu = A.khu(m), ten = BG.ten(rows);
+    const m = D.meta, rows = H.rows(), st = D.state || {}, cf = m.cfg || {}, het = A.isOver(m), khu = A.khu(m), ten = Nhin.ten(rows);
     H.work(rows);
     giuTro();
     thay(u.$("#dkP"), `<span class="bc-s ${het ? "" : "on"}">${het ? "Đã kết thúc" : m.status === "wait" ? "Đang chờ" : m.status === "pause" ? "Tạm dừng" : "Đang diễn ra"}</span>${A.tenKhu(m)}${m.kind === "home" ? ", giao về nhà" : khu === "nhip" && m.mode === "toc" ? (m.pace === "gv" ? ", thầy cô dẫn từng câu" : ", em tự làm") : ""}, ${m.n} câu${m.cls ? `, lớp ${esc(m.cls)}` : ""}`);
@@ -195,12 +197,9 @@
   }
   // Mỗi giây: đồng hồ
   function tich() {
-    const m = D.meta, st = D.state || {}, e = u.$("#dkT"), cf = m.cfg || {};
+    const m = D.meta, e = u.$("#dkT");
     if (!e || m.status !== "run") return;
-    const i = st.i || 0, q = (D.q || {})[i] || {}, now = S.now(), f = (s) => `${Math.floor(s / 60)}:${u.pad(Math.floor(s % 60))}`;
-    let t = "";
-    if (m.pace === "gv") { const l = A.limitOf(q, cf); if (l && (st.open || {})[i] === 1) t = `${Math.max(0, Math.ceil(l + (Number((st.more || {})[i]) || 0) - (now - ((st.at || {})[i] || now)) / 1000))} giây`; }
-    else if (Number(cf.total) && st.t0) t = `còn ${f(Math.max(0, cf.total * 60 + (Number(st.moreAll) || 0) - (now - Math.max(st.t0, st.go || 0)) / 1000))}`;
+    const g = Nhin.gio(D), t = g.cau != null ? `${Math.ceil(g.cau)} giây` : g.tran != null && m.pace !== "gv" ? `còn ${Math.floor(g.tran / 60)}:${u.pad(Math.floor(g.tran % 60))}` : "";
     if (e.textContent !== t) e.textContent = t;
   }
 
