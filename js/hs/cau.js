@@ -432,6 +432,7 @@
     const nd = u.$(".de-n", de), cuon = HS.manEl() || goc, dat = (k, v) => goc.style.setProperty(k, Math.max(16, v * to) + "px"), h = 7;
     let i = Math.min(h, Math.max(tu[0], muc(n, DAI))), j = Math.min(h, Math.max(tu[1], muc(t, DAIT)));
     goc.classList.remove("chat");
+    goc.classList.add("dang-do"); // chuyển động lúc vào màn không được tính là tràn khung
     if (doc && goc.dataset.giu) (dat("--cq", DQ[i]), dat("--ct", DT[j])); // vừa trả lời đúng, sắp sang câu: giữ nguyên cỡ chữ
     else if (doc) {
       dat("--cq", DQ[i]); dat("--ct", DT[j]);
@@ -443,9 +444,11 @@
       for (; ; i++) { dat("--cq", NQ[i]); if (!nd || nd.scrollHeight <= nd.clientHeight + 2 || i >= h) break; }
     }
     if (nd) nd.classList.toggle("cuon", !doc && nd.scrollHeight > nd.clientHeight + 2);
+    goc.classList.remove("dang-do");
     const nv = u.$(".nv", goc);
     if (nv) { // chỗ còn lại quá thấp thì cất nhân vật
       goc.classList.remove("khuat");
+      goc.style.setProperty("--nvh", Math.round(doc ? 220 : Math.min(340, nv.clientWidth * 0.56)) + "px");
       const k = nv.clientHeight < (doc ? 92 : 112);
       goc.classList.toggle("khuat", k);
       goc.style.setProperty("--nvw", (k ? 0 : (u.$(".nv-h", nv) || nv).offsetWidth) + "px");
