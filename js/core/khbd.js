@@ -491,6 +491,8 @@
      Phần tử: { t:"p"|"li"|"table"|"img" } như mô hình trang. */
   const xoa = (t) => str(t).replace(/\s*\n\s*/g, " ").trim();
   const chuKhoi = (x) => (x == null ? "" : typeof x === "object" ? str(x.text || x.label || x.nd || x.ten || x.title) : str(x));
+  // Đoạn có xuống dòng (thơ, lời dụ) thì căn trái, không giãn chữ cho đầy dòng.
+  const canLe = (rs, a) => ((a || "both") === "both" && arr(rs).some((r) => /\n/.test(str(r && r.text))) ? "left" : a || "both");
   const pW = (rs, o) => Object.assign({ t: "p", runs: rs, align: "both", after: 40, indent: 284 }, o || {});
   const liW = (rs, o) => Object.assign({ t: "li", runs: rs, cap: 1 }, o || {});
   const bang = (head, rows, o) => Object.assign({ t: "table", style: "blue", nho: true, head: head && head.some((x) => str(x)) ? head.map(chuKhoi) : null, rows: rows.map((r) => arr(r).map(chuKhoi)) }, o || {});
@@ -1085,7 +1087,7 @@
       if (e.t === "hdr")
         out += `<table class="kh-hdr"><tr><td><b>Trường: ${esc(e.truong)}</b><br><b>Tổ: ${esc(e.to)}</b></td><td>Họ và tên giáo viên:<br><b>${esc(e.gv)}</b></td></tr></table>`;
       else if (e.t === "p") {
-        const st = [`text-align:${e.align === "both" ? "justify" : e.align}`];
+        const st = [`text-align:${canLe(e.runs, e.align) === "both" ? "justify" : canLe(e.runs, e.align)}`];
         if (e.before) st.push(`margin-top:${e.before / 20}pt`);
         if (e.after != null) st.push(`margin-bottom:${e.after / 20}pt`);
         if (e.indent) st.push(`padding-left:${e.indent / 20}pt`);
@@ -1166,7 +1168,7 @@
     const para = (rs, o = {}) =>
       new D.Paragraph({
         children: runsOf(rs, o.base),
-        alignment: AL[o.align || "both"],
+        alignment: AL[canLe(rs, o.align)],
         spacing: { before: o.before || 0, after: o.after != null ? o.after : 60, line: 276, lineRule: D.LineRuleType ? D.LineRuleType.AUTO : "auto" },
         keepNext: !!o.keep,
         indent: o.indent ? { left: o.indent } : undefined,
@@ -1183,7 +1185,7 @@
         verticalAlign: D.VerticalAlign.CENTER,
         children: String(text || "")
           .split("\n")
-          .map((ln) => para(runs(ln), { align: o.align || "left", after: 20, base: o.b || o.size ? { b: !!o.b, size: o.size } : null }))
+          .map((ln) => para(runs(ln), { align: o.align || "left", after: 20, keep: o.keep, base: o.b || o.size ? { b: !!o.b, size: o.size } : null }))
       });
     const children = [];
     model.forEach((e) => {
@@ -1249,14 +1251,16 @@
         const n = e.widths.length;
         const rows = [];
         const co = e.nho ? 24 : undefined;
+        // Bảng ngắn nằm trọn một trang, không bị cắt ngang.
+        const ngan = e.rows.length <= 8 && e.rows.reduce((a, r) => a + arr(r).join(" ").length, 0) < 1100;
         if (e.title)
-          rows.push(new D.TableRow({ tableHeader: true, children: [cell(e.title, W, { span: n, fill: gold ? C.sumHead : C.tblHead, b: true, align: "center" })] }));
-        if (e.head) rows.push(new D.TableRow({ tableHeader: true, children: e.head.map((h, i) => cell(h, e.widths[i], { fill: gold ? C.sumHead : C.tblHead, b: true, align: "center", size: co })) }));
-        e.rows.forEach((r) =>
+          rows.push(new D.TableRow({ tableHeader: true, children: [cell(e.title, W, { span: n, fill: gold ? C.sumHead : C.tblHead, b: true, align: "center", keep: true })] }));
+        if (e.head) rows.push(new D.TableRow({ tableHeader: true, children: e.head.map((h, i) => cell(h, e.widths[i], { fill: gold ? C.sumHead : C.tblHead, b: true, align: "center", size: co, keep: true })) }));
+        e.rows.forEach((r, ri) =>
           rows.push(
             new D.TableRow({
               cantSplit: true,
-              children: e.widths.map((w, i) => cell(r[i] || "", w, gold && i === 0 && n > 1 ? { fill: C.sumCol, b: true } : { size: co }))
+              children: e.widths.map((w, i) => cell(r[i] || "", w, Object.assign({ keep: ngan && ri < e.rows.length - 1 }, gold && i === 0 && n > 1 ? { fill: C.sumCol, b: true } : { size: co })))
             })
           )
         );
@@ -1860,7 +1864,8 @@
         return p;
       });
     // Nhiệm vụ chưa có trang chiếu, câu hỏi hay hoạt động: chiếu chính lời giao việc để không bị trống.
-    const giaoViec = (x, title) => {
+    const giaoViec = (x, title) => giaoViec0(x, title).map((p) => Object.assign(p, { tuDung: vetTrang(p) }));
+    const giaoViec0 = (x, title) => {
       const g = arr(x.buoc && x.buoc[0]).map((t) => md(t).replace(/^GV\s+/, "")).filter(Boolean);
       const hoi = g.flatMap((t) => t.match(/[“"][^”"]{8,}\?[”"]/g) || []).map((t) => t.slice(1, -1));
       return g.length ? [{ title, nv: x.ma, blocks: hoi.length ? [{ kind: "question", text: hoi.slice(0, 3).map((t) => "- " + t).join("\n") }] : [{ kind: "text", md: g.slice(0, 3).map((t) => "- " + t.charAt(0).toLocaleUpperCase("vi") + t.slice(1)).join("\n") }] }] : [];
@@ -2005,12 +2010,19 @@
     // Tiết 2 trở đi: một trang câu hỏi nối với tiết trước.
     packs.forEach((p, i) => {
       const d = i && p.noiBai && p.steps.find((s) => s.type === "slide" && s.phase === "hinh-thanh");
-      if (d) d.pages.unshift({ title: "Nối bài", blocks: [{ kind: "question", text: p.noiBai }], loi: { giang: `Gọi 1–2 em trả lời nhanh, dẫn vào phần tiếp theo của bài.` } });
+      if (d) d.pages.unshift({ title: "Nối bài", noiBai: true, blocks: [{ kind: "question", text: p.noiBai }], loi: { giang: `Gọi 1–2 em trả lời nhanh, dẫn vào phần tiếp theo của bài.` } });
     });
     packs.forEach((p) => (p.khbd = k));
     return { packs, k, gaId };
   }
   /* Phần đã sửa ở trình soạn trang quay lại giáo án theo mã nhiệm vụ: Word luôn khớp với bài giảng đang có. */
+  // Dấu của một trang: mọi chữ nhìn thấy, để biết trang tự dựng đã được sửa hay chưa.
+  const vetTrang = (pg) => {
+    const out = [str(pg.title)];
+    const di = (v, f) => (typeof v === "string" ? !["kind", "id"].includes(f) && v.trim() && out.push(v.trim()) : v && typeof v === "object" && Object.entries(v).forEach(([a, b]) => di(b, a)));
+    di(arr(pg.blocks), "");
+    return u.hash ? String(u.hash(out.join("|"))) : out.join("|").slice(0, 300);
+  };
   function dongBo(k0, packs) {
     const k = normalize(k0);
     const nv = Object.fromEntries(k.tiet.flatMap((t) => dsNhiemVu(t)).map((n) => [n.ma, n.x]));
@@ -2018,6 +2030,15 @@
     const gom = {};
     arr(packs).forEach((p) => arr(p.steps).forEach((s) => s.nv && (gom[s.nv] = gom[s.nv] || []).push(s)));
     let doi = 0;
+    // Trang nối bài đầu tiết 2, 3… thuộc về tiết, không thuộc nhiệm vụ.
+    const laNoi = (pg) => pg.noiBai || (pg.title === "Nối bài" && arr(pg.blocks).length === 1 && pg.blocks[0].kind === "question");
+    arr(packs).forEach((p) => {
+      const st = arr(p.steps).find((s) => arr(s.pages).some(laNoi));
+      const pg = st && arr(st.pages).find(laNoi);
+      const t = st && k.tiet.find((x) => dsNhiemVu(x).some((n) => n.ma === st.nv));
+      const chu = pg && arr(pg.blocks).map((b) => str(b.text)).filter(Boolean).join("\n");
+      if (t && chu && t.noiBai && chu !== t.noiBai) (t.noiBai = chu), doi++;
+    });
     Object.entries(gom).forEach(([ma, ds]) => {
       const DE = ["chude", "tenbai", "muc"];
       const vo = ds.flatMap((s) => (s.vai === "chot" ? arr(s.pages) : [])).flatMap((pg) => arr(pg.blocks)).filter((b) => b.kind === "note");
@@ -2034,7 +2055,7 @@
       const x = nv[ma];
       if (!x) return;
       const may = ds.filter((s) => s.type !== "slide");
-      const trang = ds.filter((s) => s.type === "slide" && s.vai !== "chot").flatMap((s) => arr(s.pages)).filter((pg) => !arr(pg.blocks).every((b) => DE.includes(b.kind)));
+      const trang = ds.filter((s) => s.type === "slide" && s.vai !== "chot").flatMap((s) => arr(s.pages)).filter((pg) => !arr(pg.blocks).every((b) => DE.includes(b.kind)) && !laNoi(pg) && !(pg.tuDung && pg.tuDung === vetTrang(pg)));
       const iTrang = ds.findIndex((s) => s.type === "slide" && s.vai !== "mo");
       const moi = {
         trinhChieu: trang.map((pg) => ({ tieuDe: pg.title, loiGiang: pg.loi, blocks: pg.blocks, viec: pg.viec, canKiemTra: pg.canKiemTra })),
