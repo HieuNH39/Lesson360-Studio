@@ -495,7 +495,7 @@
     const hasTuan = all.filter((x) => Number(x.t.tuan) > 0);
     if (hasTuan.length) {
       const noT = all.filter((x) => !(Number(x.t.tuan) > 0)).map((x) => x.t.so);
-      if (noT.length) out.push({ lv: "info", so: noT[0], msg: `${noT.length} tiết chưa ghi tuần: tiết ${rangeText(noT)}.` });
+      if (noT.length) out.push({ lv: "warn", so: noT[0], msg: `${noT.length} tiết chưa ghi tuần: tiết ${rangeText(noT)}. Lịch báo giảng không xếp được các tiết này.` });
       let lastT = 0;
       let lastX = null;
       let back = 0;
