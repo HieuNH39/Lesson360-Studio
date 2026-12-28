@@ -107,55 +107,230 @@
           "roster": {
             ".read": "auth != null",
             "$code": {
-              ".write": "auth != null && (root.child('l360/rooms/' + $room + '/meta/teacherUid').val() === auth.uid || ((!data.child('uid').exists() || data.child('uid').val() === auth.uid) && newData.child('uid').val() === auth.uid && root.child('l360/rooms/' + $room + '/meta/status').val() !== 'ended'))",
+              ".write": "auth != null && (root.child('l360/rooms/' + $room + '/meta/teacherUid').val() === auth.uid || ($code.matches(/^S[0-9]{2,3}$/) && root.child('l360/rooms/' + $room + '/meta/teacherUid').exists() && root.child('l360/rooms/' + $room + '/meta/status').val() !== 'ended' && (!root.child('l360/rooms/' + $room + '/meta/maMax').exists() || $code.length < root.child('l360/rooms/' + $room + '/meta/maMax').val().length || ($code.length === root.child('l360/rooms/' + $room + '/meta/maMax').val().length && $code <= root.child('l360/rooms/' + $room + '/meta/maMax').val())) && (!data.child('uid').exists() || data.child('uid').val() === auth.uid) && newData.child('uid').val() === auth.uid && newData.parent().parent().child('uids/' + auth.uid).val() === $code))",
+              ".validate": "$code.matches(/^S[0-9]{2,3}$/)",
+              "uid": {
+                ".validate": "newData.isString() && newData.val().length <= 64"
+              },
               "name": {
                 ".validate": "newData.isString() && newData.val().length <= 20 && (root.child('l360/rooms/' + $room + '/meta/teacherUid').val() === auth.uid || !root.child('l360/rooms/' + $room + '/meta/classId').exists() || newData.val() === data.val())"
+              },
+              "group": {
+                ".validate": "newData.isString() && newData.val().matches(/^(g[1-9])?$/)"
+              },
+              "t": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+              },
+              "$khac": {
+                ".validate": false
               }
             }
           },
           "uids": {
             "$uid": {
               ".read": "auth != null && auth.uid === $uid",
-              ".write": "auth != null && auth.uid === $uid && newData.isString() && root.child('l360/rooms/' + $room + '/roster/' + newData.val() + '/uid').val() === auth.uid"
+              ".write": "auth != null && auth.uid === $uid && newData.isString() && newData.val().matches(/^S[0-9]{2,3}$/) && newData.parent().parent().child('roster/' + newData.val() + '/uid').val() === auth.uid && (!data.exists() || data.val() === newData.val() || newData.parent().parent().child('roster/' + data.val() + '/uid').val() !== auth.uid)"
             }
           },
           "presence": {
             "$code": {
-              ".write": "auth != null && (root.child('l360/rooms/' + $room + '/meta/teacherUid').val() === auth.uid || root.child('l360/rooms/' + $room + '/roster/' + $code + '/uid').val() === auth.uid)"
+              ".write": "auth != null && (root.child('l360/rooms/' + $room + '/meta/teacherUid').val() === auth.uid || root.child('l360/rooms/' + $room + '/roster/' + $code + '/uid').val() === auth.uid)",
+              "on": {
+                ".validate": "newData.isBoolean()"
+              },
+              "h": {
+                ".validate": "newData.isNumber()"
+              },
+              "t": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+              },
+              "$khac": {
+                ".validate": false
+              }
             }
           },
           "subs": {
             "$key": {
               "$code": {
                 ".read": "auth != null && root.child('l360/rooms/' + $room + '/roster/' + $code + '/uid').val() === auth.uid",
-                ".write": "auth != null && (root.child('l360/rooms/' + $room + '/meta/teacherUid').val() === auth.uid || (root.child('l360/rooms/' + $room + '/roster/' + $code + '/uid').val() === auth.uid && root.child('l360/rooms/' + $room + '/state/phase').val() === 'open'))"
+                ".write": "auth != null && (root.child('l360/rooms/' + $room + '/meta/teacherUid').val() === auth.uid || (root.child('l360/rooms/' + $room + '/roster/' + $code + '/uid').val() === auth.uid && (($key === root.child('l360/rooms/' + $room + '/state/k').val() && (root.child('l360/rooms/' + $room + '/state/phase').val() === 'open' || (root.child('l360/rooms/' + $room + '/state/phase').val() === 'locked' && now < root.child('l360/rooms/' + $room + '/state/lockAt').val() + 12000))) || ($key === root.child('l360/rooms/' + $room + '/state/kc').val() && now < root.child('l360/rooms/' + $room + '/state/kcAt').val() + 12000) || (!root.child('l360/rooms/' + $room + '/state/k').exists() && root.child('l360/rooms/' + $room + '/state/phase').val() === 'open'))))",
+                ".validate": "$code.matches(/^S[0-9]{2,3}$/) && newData.hasChild('v')",
+                "v": {
+                  ".validate": "newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 4000) || newData.hasChildren()",
+                  "$a": {
+                    ".validate": "$a.matches(/^([0-9]{1,2}|text|level|doubt|picks|m|why|o|k|w|l|known|choice|scores|q|p|d|b|s|x|y|e|g)$/) && (newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 3000) || newData.hasChildren())",
+                    "$b": {
+                      ".validate": "$b.matches(/^[0-9a-z]{1,2}$/) && (newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 600) || newData.hasChildren())",
+                      "$c": {
+                        ".validate": "$c.matches(/^[0-9]$/) && (newData.isNumber() || (newData.isString() && newData.val().length <= 80))"
+                      }
+                    }
+                  }
+                },
+                "t": {
+                  ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+                },
+                "n": {
+                  ".validate": "newData.isBoolean()"
+                },
+                "$khac": {
+                  ".validate": false
+                }
               }
             }
           },
           "gsubs": {
             "$key": {
               "$g": {
-                ".read": "auth != null && root.child('l360/rooms/' + $room + '/roster/' + root.child('l360/rooms/' + $room + '/uids/' + auth.uid).val() + '/group').val() === $g",
-                ".write": "auth != null && (root.child('l360/rooms/' + $room + '/meta/teacherUid').val() === auth.uid || (root.child('l360/rooms/' + $room + '/roster/' + root.child('l360/rooms/' + $room + '/uids/' + auth.uid).val() + '/group').val() === $g && root.child('l360/rooms/' + $room + '/state/phase').val() === 'open'))"
+                ".read": "auth != null && root.child('l360/rooms/' + $room + '/roster/' + root.child('l360/rooms/' + $room + '/uids/' + auth.uid + '').val() + '/group').val() === $g",
+                ".write": "auth != null && (root.child('l360/rooms/' + $room + '/meta/teacherUid').val() === auth.uid || (root.child('l360/rooms/' + $room + '/roster/' + root.child('l360/rooms/' + $room + '/uids/' + auth.uid + '').val() + '/group').val() === $g && (($key === root.child('l360/rooms/' + $room + '/state/k').val() && (root.child('l360/rooms/' + $room + '/state/phase').val() === 'open' || (root.child('l360/rooms/' + $room + '/state/phase').val() === 'locked' && now < root.child('l360/rooms/' + $room + '/state/lockAt').val() + 12000))) || ($key === root.child('l360/rooms/' + $room + '/state/kc').val() && now < root.child('l360/rooms/' + $room + '/state/kcAt').val() + 12000) || (!root.child('l360/rooms/' + $room + '/state/k').exists() && root.child('l360/rooms/' + $room + '/state/phase').val() === 'open')) && newData.child('by').val() === root.child('l360/rooms/' + $room + '/uids/' + auth.uid + '').val() && (root.child('l360/rooms/' + $room + '/state/tr').val() !== true || root.child('l360/rooms/' + $room + '/pub/truong/' + $g + '').val() === root.child('l360/rooms/' + $room + '/uids/' + auth.uid + '').val())))",
+                ".validate": "$g.matches(/^g[1-9]$/) && newData.hasChild('v')",
+                "v": {
+                  "item": {
+                    ".validate": "newData.isNumber()"
+                  },
+                  "amount": {
+                    ".validate": "newData.isNumber()"
+                  },
+                  "reason": {
+                    ".validate": "newData.isString() && newData.val().length <= 600"
+                  },
+                  "fields": {
+                    "$f": {
+                      ".validate": "$f.length <= 12 && newData.isString() && newData.val().length <= 4000"
+                    }
+                  },
+                  "d": {
+                    "$i": {
+                      ".validate": "$i.matches(/^[0-9]{1,2}$/)",
+                      "$j": {
+                        ".validate": "$j.matches(/^[0-9]$/) && (newData.isNumber() || (newData.isString() && newData.val().length <= 40))"
+                      }
+                    }
+                  },
+                  "$khac": {
+                    ".validate": false
+                  }
+                },
+                "by": {
+                  ".validate": "newData.isString() && newData.val().matches(/^S[0-9]{2,3}$/)"
+                },
+                "t": {
+                  ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+                },
+                "n": {
+                  ".validate": "newData.isBoolean()"
+                },
+                "$khac": {
+                  ".validate": false
+                }
               }
             }
           },
           "gwork": {
             "$step": {
               "$g": {
-                ".read": "auth != null && root.child('l360/rooms/' + $room + '/roster/' + root.child('l360/rooms/' + $room + '/uids/' + auth.uid).val() + '/group').val() === $g",
-                ".write": "auth != null && (root.child('l360/rooms/' + $room + '/meta/teacherUid').val() === auth.uid || (root.child('l360/rooms/' + $room + '/roster/' + root.child('l360/rooms/' + $room + '/uids/' + auth.uid).val() + '/group').val() === $g && root.child('l360/rooms/' + $room + '/state/phase').val() === 'open'))"
+                ".read": "auth != null && root.child('l360/rooms/' + $room + '/roster/' + root.child('l360/rooms/' + $room + '/uids/' + auth.uid + '').val() + '/group').val() === $g",
+                ".write": "auth != null && (root.child('l360/rooms/' + $room + '/meta/teacherUid').val() === auth.uid || (root.child('l360/rooms/' + $room + '/roster/' + root.child('l360/rooms/' + $room + '/uids/' + auth.uid + '').val() + '/group').val() === $g && (($step === root.child('l360/rooms/' + $room + '/state/k').val() && (root.child('l360/rooms/' + $room + '/state/phase').val() === 'open' || (root.child('l360/rooms/' + $room + '/state/phase').val() === 'locked' && now < root.child('l360/rooms/' + $room + '/state/lockAt').val() + 12000))) || ($step === root.child('l360/rooms/' + $room + '/state/kc').val() && now < root.child('l360/rooms/' + $room + '/state/kcAt').val() + 12000) || (!root.child('l360/rooms/' + $room + '/state/k').exists() && root.child('l360/rooms/' + $room + '/state/phase').val() === 'open'))))",
+                ".validate": "$g.matches(/^g[1-9]$/)",
+                "sec": {
+                  ".validate": "newData.isString() && newData.val().matches(/^S[0-9]{2,3}$/)"
+                },
+                "roles": {
+                  "$m": {
+                    ".validate": "$m.matches(/^S[0-9]{2,3}$/) && newData.isNumber()"
+                  }
+                },
+                "yk": {
+                  "$m": {
+                    ".validate": "$m.matches(/^S[0-9]{2,3}$/) && newData.isNumber()"
+                  }
+                },
+                "draft": {
+                  "$f": {
+                    ".validate": "$f.length <= 12 && newData.isString() && newData.val().length <= 4000"
+                  }
+                },
+                "contrib": {
+                  "$i": {
+                    "code": {
+                      ".validate": "newData.isString() && newData.val().matches(/^S[0-9]{2,3}$/)"
+                    },
+                    "field": {
+                      ".validate": "newData.isString() && newData.val().length <= 12"
+                    },
+                    "text": {
+                      ".validate": "newData.isString() && newData.val().length <= 600"
+                    },
+                    "t": {
+                      ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+                    },
+                    "$khac": {
+                      ".validate": false
+                    }
+                  }
+                },
+                "nop": {
+                  ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+                },
+                "$khac": {
+                  ".validate": false
+                }
               }
             }
           },
           "focus": {
             "$code": {
-              ".write": "auth != null && (root.child('l360/rooms/' + $room + '/meta/teacherUid').val() === auth.uid || root.child('l360/rooms/' + $room + '/roster/' + $code + '/uid').val() === auth.uid)"
+              ".write": "auth != null && (root.child('l360/rooms/' + $room + '/meta/teacherUid').val() === auth.uid || root.child('l360/rooms/' + $room + '/roster/' + $code + '/uid').val() === auth.uid)",
+              "away": {
+                ".validate": "newData.isBoolean()"
+              },
+              "out": {
+                ".validate": "newData.isNumber()"
+              },
+              "why": {
+                ".validate": "newData.isString() && newData.val().length <= 20"
+              },
+              "t": {
+                ".validate": "newData.isNumber()"
+              },
+              "fs": {
+                ".validate": "newData.isBoolean()"
+              },
+              "$khac": {
+                ".validate": false
+              }
             }
           },
           "fb": {
             "$code": {
-              ".write": "auth != null && (root.child('l360/rooms/' + $room + '/meta/teacherUid').val() === auth.uid || root.child('l360/rooms/' + $room + '/roster/' + $code + '/uid').val() === auth.uid)"
+              ".write": "auth != null && (root.child('l360/rooms/' + $room + '/meta/teacherUid').val() === auth.uid || root.child('l360/rooms/' + $room + '/roster/' + $code + '/uid').val() === auth.uid)",
+              "vui": {
+                ".validate": "newData.isNumber()"
+              },
+              "hieu": {
+                ".validate": "newData.isNumber()"
+              },
+              "t": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+              },
+              "trang": {
+                "$k": {
+                  ".validate": "$k.length <= 60",
+                  "s": {
+                    ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3"
+                  },
+                  "t": {
+                    ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+                  },
+                  "$khac": {
+                    ".validate": false
+                  }
+                }
+              },
+              "$khac": {
+                ".validate": false
+              }
             }
           }
         }
