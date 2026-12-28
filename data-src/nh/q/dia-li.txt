@@ -18,6 +18,7 @@ Kinh tuyến gốc (0°) là kinh tuyến đi qua
 B. thủ đô Pa-ri (Pháp).
 C. Xích đạo.
 D. cực Bắc và cực Nam theo đường vĩ tuyến.
+LG: Quy ước quốc tế lấy kinh tuyến đi qua đài thiên văn Grin-uých (Luân Đôn, Anh) làm kinh tuyến gốc 0°. Xích đạo là vĩ tuyến gốc, không phải kinh tuyến.
 
 Q mcq NB c2
 Theo thứ tự xa dần Mặt Trời, Trái Đất là hành tinh thứ mấy trong hệ Mặt Trời?
@@ -25,6 +26,7 @@ A. Thứ hai
 *B. Thứ ba
 C. Thứ tư
 D. Thứ năm
+LG: Thứ tự xa dần Mặt Trời: Thuỷ tinh, Kim tinh, Trái Đất, Hoả tinh… nên Trái Đất ở vị trí thứ ba.
 
 Q mcq NB c3
 Cấu tạo bên trong của Trái Đất gồm các lớp
@@ -32,6 +34,7 @@ Cấu tạo bên trong của Trái Đất gồm các lớp
 B. vỏ Trái Đất, thạch quyển, khí quyển.
 C. thuỷ quyển, sinh quyển, nhân.
 D. lớp đá trầm tích, lớp granit, lớp badan.
+LG: Từ ngoài vào trong, Trái Đất gồm vỏ Trái Đất, man-ti và nhân; mỗi lớp có độ dày, trạng thái, nhiệt độ khác nhau.
 
 Q mcq NB c4
 Thành phần khí chiếm tỉ lệ lớn nhất trong không khí là
@@ -39,6 +42,7 @@ Thành phần khí chiếm tỉ lệ lớn nhất trong không khí là
 B. khí ô-xi.
 C. khí các-bô-níc.
 D. hơi nước.
+LG: Trong không khí, khí ni-tơ chiếm khoảng 78%, khí ô-xi khoảng 21%, hơi nước, khí các-bô-níc và các khí khác chiếm khoảng 1%.
 
 Q tf TH c2
 Về chuyển động của Trái Đất, xét tính đúng – sai của mỗi nhận định sau:
@@ -46,10 +50,12 @@ a) Trái Đất tự quay quanh trục theo hướng từ tây sang đông. |Đ
 b) Thời gian Trái Đất tự quay một vòng quanh trục khoảng 24 giờ. |Đ
 c) Hiện tượng ngày đêm luân phiên là do Trái Đất chuyển động quanh Mặt Trời. |S
 d) Thời gian Trái Đất chuyển động một vòng quanh Mặt Trời khoảng 365 ngày 6 giờ. |Đ
+LG: Trái Đất tự quay từ tây sang đông, một vòng khoảng 24 giờ; quay quanh Mặt Trời hết khoảng 365 ngày 6 giờ (a, b, d đúng). Ngày đêm luân phiên là do Trái Đất tự quay quanh trục nên c sai.
 
 Q short TH c5
 Nước mặn chiếm khoảng bao nhiêu phần trăm tổng lượng nước trên Trái Đất? (chỉ ghi số)
 DA: 97,5
+LG: Trong tổng lượng nước trên Trái Đất, nước mặn chiếm khoảng 97,5%, nước ngọt chỉ khoảng 2,5%.
 
 Q essay VD c7 d=1
 Nêu hai tác động tích cực, hai tác động tiêu cực của con người đến thiên nhiên và đề xuất một việc làm cụ thể của học sinh để bảo vệ môi trường.
@@ -67,6 +73,7 @@ A. Châu Mỹ
 B. Châu Phi
 *C. Châu Á
 D. Châu Âu
+LG: Châu Á rộng khoảng 44,4 triệu km² (kể cả các đảo), lớn nhất thế giới; tiếp theo là châu Mỹ, châu Phi.
 
 Q mcq NB c2
 Đỉnh núi cao nhất thế giới Ê-vơ-rét thuộc dãy núi nào?
@@ -74,6 +81,7 @@ A. An-pơ
 B. An-đét
 *C. Hi-ma-lay-a
 D. U-ran
+LG: Đỉnh Ê-vơ-rét cao hơn 8 800 m thuộc dãy Hi-ma-lay-a ở châu Á. An-pơ ở châu Âu, An-đét ở Nam Mỹ.
 
 Q mcq NB c3
 Hoang mạc Xa-ha-ra nằm ở châu lục nào?
@@ -81,6 +89,7 @@ A. Châu Á
 *B. Châu Phi
 C. Châu Mỹ
 D. Châu Đại Dương
+LG: Xa-ha-ra nằm ở Bắc Phi, là hoang mạc nóng lớn nhất thế giới.
 
 Q mcq NB c4
 Rừng mưa nhiệt đới A-ma-dôn nằm ở khu vực nào?
@@ -88,6 +97,7 @@ A. Bắc Mỹ
 B. Trung Mỹ
 *C. Nam Mỹ
 D. Tây Phi
+LG: Rừng A-ma-dôn nằm ở Nam Mỹ, phần lớn thuộc Bra-xin, là rừng mưa nhiệt đới rộng nhất thế giới.
 
 Q mcq TH c1
 Dãy núi An-pơ nằm ở châu lục nào?
@@ -95,6 +105,7 @@ Dãy núi An-pơ nằm ở châu lục nào?
 B. Châu Á
 C. Châu Phi
 D. Châu Mỹ
+LG: Dãy An-pơ là mạch núi trẻ, cao nhất ở khu vực Tây Âu và Trung Âu.
 
 Q mcq TH c5
 Phần lớn diện tích lục địa Ô-xtrây-li-a có khí hậu
@@ -102,6 +113,7 @@ A. nóng ẩm, mưa nhiều quanh năm.
 *B. khô hạn.
 C. ôn đới hải dương.
 D. hàn đới.
+LG: Do nằm trong vùng áp cao cận chí tuyến, bị núi phía đông chắn gió và ảnh hưởng dòng biển lạnh phía tây, phần lớn lục địa Ô-xtrây-li-a khô hạn.
 
 Q tf TH c5
 Về châu Nam Cực, xét tính đúng – sai của mỗi nhận định sau:
@@ -109,6 +121,7 @@ a) Châu Nam Cực là châu lục lạnh nhất thế giới. |Đ
 b) Phần lớn bề mặt châu Nam Cực bị băng bao phủ. |Đ
 c) Châu Nam Cực có dân cư sinh sống thường xuyên đông đúc. |S
 d) Châu Nam Cực là châu lục được phát hiện muộn nhất. |Đ
+LG: Châu Nam Cực lạnh nhất, gần như toàn bộ bề mặt phủ băng, được phát hiện muộn nhất (a, b, d đúng). Nơi đây không có dân cư sinh sống thường xuyên, chỉ có các nhà khoa học nên c sai.
 
 Q essay VD c2 d=1
 Trình bày một số đặc điểm dân cư, xã hội của châu Á.
@@ -123,10 +136,11 @@ HDC:
 
 Q mcq NB c1
 Đặc điểm nổi bật của địa hình Việt Nam là
-*A. đồi núi chiếm phần lớn diện tích, chủ yếu là đồi núi thấp.
-B. đồng bằng chiếm phần lớn diện tích.
+*A. đồi núi chiếm phần lớn, chủ yếu là đồi núi thấp.
+B. đồng bằng chiếm phần lớn, đồi núi chỉ có ở ven biển.
 C. núi cao trên 2 000 m chiếm phần lớn diện tích.
-D. địa hình bằng phẳng, ít bị chia cắt.
+D. địa hình bằng phẳng, ít bị sông ngòi chia cắt.
+LG: Đồi núi chiếm khoảng 3/4 diện tích phần đất liền, trong đó đồi núi thấp dưới 1 000 m chiếm khoảng 85%; núi cao trên 2 000 m chỉ khoảng 1%.
 
 Q mcq NB c2
 Khí hậu Việt Nam mang tính chất
@@ -134,6 +148,7 @@ A. ôn đới hải dương.
 *B. nhiệt đới ẩm gió mùa.
 C. cận nhiệt đới khô.
 D. xích đạo khô hạn.
+LG: Nước ta nằm trong vùng nội chí tuyến, giáp Biển Đông và trong khu vực gió mùa châu Á nên khí hậu mang tính nhiệt đới ẩm gió mùa.
 
 Q mcq TH c2
 Mùa lũ của sông ngòi nước ta trùng với
@@ -141,6 +156,7 @@ Mùa lũ của sông ngòi nước ta trùng với
 B. mùa khô.
 C. mùa đông.
 D. thời kì có gió mùa đông bắc.
+LG: Nguồn cung cấp nước chủ yếu cho sông ngòi nước ta là nước mưa nên mùa lũ trùng với mùa mưa, mùa cạn trùng với mùa khô.
 
 Q mcq NB c3
 Nhóm đất chiếm diện tích lớn nhất ở nước ta là
@@ -148,6 +164,7 @@ Nhóm đất chiếm diện tích lớn nhất ở nước ta là
 B. đất phù sa.
 C. đất mùn núi cao.
 D. đất mặn, đất phèn.
+LG: Đất feralit hình thành ở vùng đồi núi, chiếm khoảng 65% diện tích đất tự nhiên của nước ta; đất phù sa khoảng 24%, đất mùn núi cao khoảng 11%.
 
 Q mcq NB c4
 Vùng biển Việt Nam là một bộ phận của
@@ -155,6 +172,7 @@ A. vịnh Thái Lan.
 *B. Biển Đông.
 C. biển Gia-va.
 D. Ấn Độ Dương.
+LG: Vùng biển Việt Nam rộng khoảng 1 triệu km², là một phần của Biển Đông, có hai quần đảo Hoàng Sa và Trường Sa.
 
 Q tf TH c1
 Về vị trí địa lí của Việt Nam, xét tính đúng – sai của mỗi nhận định sau:
@@ -162,10 +180,12 @@ a) Việt Nam nằm ở rìa phía đông của bán đảo Đông Dương. |Đ
 b) Lãnh thổ Việt Nam nằm hoàn toàn trong vùng nhiệt đới bán cầu Bắc. |Đ
 c) Trên đất liền, Việt Nam giáp Trung Quốc, Lào và Cam-pu-chia. |Đ
 d) Việt Nam là quốc gia không giáp biển. |S
+LG: Nước ta ở rìa đông bán đảo Đông Dương, trong vùng nhiệt đới bán cầu Bắc, giáp Trung Quốc, Lào, Cam-pu-chia (a, b, c đúng). Phía đông và nam giáp Biển Đông nên d sai.
 
 Q short NB c4
 Đường bờ biển nước ta dài khoảng bao nhiêu ki-lô-mét? (chỉ ghi số)
 DA: 3260
+LG: Đường bờ biển nước ta dài 3 260 km, từ Móng Cái đến Hà Tiên.
 
 Q essay VD c2 d=1
 Phân tích ảnh hưởng của khí hậu nhiệt đới ẩm gió mùa đến sản xuất nông nghiệp ở nước ta.
@@ -188,6 +208,7 @@ A. 45
 B. 50
 *C. 54
 D. 64
+LG: Nước ta có 54 dân tộc; dân tộc Kinh chiếm khoảng 85% số dân, còn lại là các dân tộc thiểu số.
 
 Q mcq TH c1
 Dân cư nước ta phân bố
@@ -195,6 +216,7 @@ Dân cư nước ta phân bố
 B. đồng đều giữa các vùng.
 C. đông đúc ở miền núi, thưa thớt ở đồng bằng.
 D. tập trung chủ yếu ở các hải đảo.
+LG: Đồng bằng, ven biển có điều kiện sống, sản xuất thuận lợi nên đông dân; miền núi địa hình hiểm trở, dân cư thưa thớt.
 
 Q mcq NB c2
 Vùng trọng điểm sản xuất lúa lớn nhất nước ta là
@@ -202,6 +224,7 @@ A. Đồng bằng sông Hồng.
 *B. Đồng bằng sông Cửu Long.
 C. Bắc Trung Bộ.
 D. Đông Nam Bộ.
+LG: Đồng bằng sông Cửu Long đóng góp hơn một nửa sản lượng lúa cả nước; Đồng bằng sông Hồng đứng thứ hai.
 
 Q mcq NB c3
 Vùng trồng cà phê lớn nhất nước ta là
@@ -209,6 +232,7 @@ A. Trung du và miền núi Bắc Bộ
 B. Đông Nam Bộ
 *C. Tây Nguyên
 D. Bắc Trung Bộ
+LG: Tây Nguyên có đất badan màu mỡ, khí hậu cận xích đạo phân hoá theo độ cao, thích hợp trồng cà phê nhất cả nước.
 
 Q mcq TH c3
 Vùng có hoạt động khai thác dầu khí ở thềm lục địa phát triển mạnh nhất nước ta là
@@ -216,6 +240,7 @@ A. Đồng bằng sông Hồng
 B. Duyên hải Nam Trung Bộ
 *C. Đông Nam Bộ
 D. Đồng bằng sông Cửu Long
+LG: Các mỏ dầu khí lớn như Bạch Hổ, Rồng, Đại Hùng nằm ở thềm lục địa phía nam, gắn với vùng Đông Nam Bộ.
 
 Q tf TH c3
 Về vùng Đồng bằng sông Hồng, xét tính đúng – sai của mỗi nhận định sau:
@@ -223,6 +248,7 @@ a) Đây là vùng có mật độ dân số cao nhất cả nước. |Đ
 b) Đây là vùng trọng điểm lương thực lớn thứ hai cả nước. |Đ
 c) Vùng có khí hậu cận xích đạo, nóng quanh năm. |S
 d) Hà Nội là trung tâm kinh tế lớn của vùng. |Đ
+LG: Đồng bằng sông Hồng có mật độ dân số cao nhất, là vùng lúa thứ hai, có Hà Nội là trung tâm lớn (a, b, d đúng). Vùng có khí hậu nhiệt đới với mùa đông lạnh, không phải cận xích đạo nên c sai.
 
 Q short VD c2 tl=t1
 Dựa vào bảng số liệu, tính năng suất lúa của vùng X năm 2025 (đơn vị: tạ/ha).
@@ -252,6 +278,7 @@ Hiện tượng nào sau đây là hệ quả của chuyển động tự quay q
 B. Các mùa trong năm.
 C. Ngày đêm dài ngắn khác nhau theo mùa.
 D. Chuyển động biểu kiến hằng năm của Mặt Trời.
+LG: Trái Đất hình cầu và tự quay quanh trục nên ngày đêm luân phiên. Các mùa, ngày đêm dài ngắn theo mùa, chuyển động biểu kiến hằng năm là hệ quả của chuyển động quanh Mặt Trời.
 
 Q mcq NB c4
 Theo thuyết kiến tạo mảng, thạch quyển được cấu tạo bởi
@@ -259,6 +286,7 @@ Theo thuyết kiến tạo mảng, thạch quyển được cấu tạo bởi
 B. các lớp trầm tích.
 C. các đại dương.
 D. các vành đai núi lửa.
+LG: Thạch quyển bị gãy vỡ thành một số mảng kiến tạo nổi trên lớp vật chất quánh dẻo của man-ti và luôn dịch chuyển.
 
 Q mcq NB c6
 Nguyên nhân chủ yếu sinh ra hiện tượng thuỷ triều là
@@ -266,6 +294,7 @@ A. gió thổi theo mùa.
 *B. sức hút của Mặt Trăng và Mặt Trời.
 C. động đất dưới đáy biển.
 D. sự chênh lệch nhiệt độ nước biển.
+LG: Thuỷ triều là dao động có chu kì của nước biển, đại dương, chủ yếu do sức hút của Mặt Trăng và Mặt Trời cùng lực li tâm của Trái Đất.
 
 Q mcq TH c8
 Quy luật địa đới là sự thay đổi có quy luật của các thành phần tự nhiên và cảnh quan địa lí theo
@@ -273,6 +302,7 @@ Quy luật địa đới là sự thay đổi có quy luật của các thành p
 B. kinh độ.
 C. độ cao.
 D. khoảng cách tới biển.
+LG: Quy luật địa đới là sự thay đổi theo vĩ độ, do lượng bức xạ Mặt Trời giảm từ Xích đạo về hai cực. Thay đổi theo kinh độ là địa ô, theo độ cao là đai cao.
 
 Q mcq NB c9
 Tỉ suất sinh thô thường được tính bằng đơn vị nào?
@@ -280,6 +310,7 @@ A. %
 *B. ‰
 C. người/km²
 D. triệu người
+LG: Tỉ suất sinh thô là số trẻ em sinh ra còn sống trong năm so với số dân trung bình cùng năm, tính bằng phần nghìn (‰).
 
 Q mcq TH c11
 Đặc điểm quan trọng nhất của sản xuất nông nghiệp là
@@ -287,6 +318,7 @@ Q mcq TH c11
 B. sản xuất không phụ thuộc vào điều kiện tự nhiên.
 C. sản xuất tập trung cao độ trong các nhà máy.
 D. sản phẩm chủ yếu là máy móc, thiết bị.
+LG: Trong nông nghiệp, đất trồng vừa là tư liệu sản xuất chủ yếu, vừa không thể thay thế; vì thế phải sử dụng hợp lí và nâng cao độ phì của đất.
 
 Q tf TH c5
 Về khí quyển, xét tính đúng – sai của mỗi nhận định sau:
@@ -294,10 +326,12 @@ a) Tầng đối lưu là tầng thấp nhất của khí quyển. |Đ
 b) Càng lên cao không khí càng loãng. |Đ
 c) Trong tầng đối lưu, nhiệt độ không khí tăng dần theo độ cao. |S
 d) Gió Tây ôn đới thổi từ khu áp cao cận nhiệt đới về khu áp thấp ôn đới. |Đ
+LG: Tầng đối lưu thấp nhất, không khí loãng dần theo độ cao, gió Tây ôn đới thổi từ áp cao cận nhiệt đới về áp thấp ôn đới (a, b, d đúng). Lên cao 100 m, nhiệt độ giảm trung bình 0,6 °C nên c sai.
 
 Q short VD c9 tl=t1
 Dựa vào bảng số liệu, tính mật độ dân số của quốc gia B (đơn vị: người/km²).
 DA: 500
+LG: Mật độ dân số = số dân : diện tích. Thay số liệu của quốc gia B trong bảng được 500 người/km².
 
 Q essay VD c14 d=1
 Phát triển bền vững là gì? Nêu ba việc làm cụ thể của học sinh góp phần vào phát triển bền vững.
@@ -310,10 +344,11 @@ HDC:
 
 Q mcq NB c7
 Quốc gia nào có diện tích lớn nhất thế giới?
-A. Ca-na-đa
-B. Hoa Kỳ
+A. Hoa Kỳ
+B. Ca-na-đa
 *C. Liên bang Nga
 D. Trung Quốc
+LG: Liên bang Nga rộng hơn 17 triệu km², lớn nhất thế giới, trải trên cả châu Âu và châu Á.
 
 Q mcq NB c3
 Đồng tiền chung được sử dụng ở nhiều nước thuộc Liên minh châu Âu (EU) là
@@ -321,6 +356,7 @@ A. đô la.
 *B. ơ-rô.
 C. bảng Anh.
 D. phrăng.
+LG: Đồng ơ-rô được lưu hành chính thức từ năm 1999 và là đồng tiền chung của phần lớn các nước EU.
 
 Q mcq NB c5
 Tài nguyên nổi bật, có trữ lượng lớn của khu vực Tây Nam Á là
@@ -328,6 +364,7 @@ A. than đá và quặng sắt.
 *B. dầu mỏ và khí tự nhiên.
 C. rừng nhiệt đới.
 D. đất phù sa.
+LG: Tây Nam Á chiếm khoảng một nửa trữ lượng dầu mỏ và phần lớn khí tự nhiên của thế giới, tập trung quanh vịnh Péc-xích.
 
 Q mcq NB c8
 Đảo có diện tích lớn nhất trong bốn đảo lớn của Nhật Bản là
@@ -335,6 +372,7 @@ A. Hô-cai-đô
 *B. Hôn-su
 C. Xi-cô-cư
 D. Kiu-xiu
+LG: Hôn-su chiếm hơn 60% diện tích Nhật Bản, có thủ đô Tô-ky-ô và nhiều trung tâm kinh tế lớn.
 
 Q mcq TH c4
 Khu vực Đông Nam Á gồm hai bộ phận là
@@ -342,13 +380,15 @@ Khu vực Đông Nam Á gồm hai bộ phận là
 B. Đông Nam Á nhiệt đới và Đông Nam Á ôn đới.
 C. Đông Nam Á phía bắc và Đông Nam Á phía nam.
 D. Đông Nam Á ven biển và Đông Nam Á nội địa.
+LG: Đông Nam Á lục địa gồm các nước trên bán đảo Trung Ấn; Đông Nam Á hải đảo gồm các nước trên quần đảo Mã Lai.
 
 Q mcq TH c1
 Biểu hiện nào sau đây thể hiện rõ xu hướng toàn cầu hoá kinh tế?
-*A. Thương mại thế giới phát triển mạnh, các công ty đa quốc gia mở rộng hoạt động.
-B. Các quốc gia hạn chế giao lưu kinh tế với nhau.
-C. Mỗi nước chỉ sản xuất để tự cung tự cấp.
-D. Số lượng tổ chức kinh tế quốc tế giảm mạnh.
+*A. Thương mại thế giới phát triển mạnh, các công ty đa quốc gia mở rộng.
+B. Các quốc gia hạn chế giao lưu kinh tế, dựng nhiều hàng rào thuế quan.
+C. Mỗi nước chỉ sản xuất những hàng hoá để tự cung, tự cấp.
+D. Số lượng tổ chức kinh tế quốc tế và khu vực giảm nhanh.
+LG: Toàn cầu hoá kinh tế thể hiện ở thương mại, đầu tư, tài chính quốc tế tăng nhanh và vai trò lớn của các công ty đa quốc gia; ba ý còn lại trái với xu hướng này.
 
 Q tf TH c6
 Về Hợp chúng quốc Hoa Kỳ, xét tính đúng – sai của mỗi nhận định sau:
@@ -356,10 +396,12 @@ a) Phần lãnh thổ chính nằm ở trung tâm Bắc Mỹ, giáp Đại Tây 
 b) Lãnh thổ Hoa Kỳ gồm cả bang A-la-xca và quần đảo Ha-oai. |Đ
 c) Hoa Kỳ có quy mô GDP lớn nhất thế giới trong nhiều năm liền. |Đ
 d) Hoa Kỳ thuộc khu vực Mỹ La tinh. |S
+LG: Hoa Kỳ gồm phần trung tâm Bắc Mỹ, bang A-la-xca và quần đảo Ha-oai, có GDP lớn nhất thế giới (a, b, c đúng). Hoa Kỳ thuộc Bắc Mỹ, không thuộc Mỹ La tinh nên d sai.
 
 Q short NB c1
 Tên viết tắt tiếng Anh của Tổ chức Thương mại thế giới là gì?
 DA: WTO
+LG: WTO là viết tắt của World Trade Organization, thành lập ngày 1/1/1995; Việt Nam là thành viên từ năm 2007.
 
 Q essay VD c4 d=1
 Trình bày một số cơ hội và thách thức đối với Việt Nam khi tham gia Hiệp hội các quốc gia Đông Nam Á (ASEAN).
@@ -380,6 +422,7 @@ Thiên nhiên Việt Nam mang tính chất
 B. ôn đới lục địa.
 C. cận nhiệt đới khô hạn.
 D. xích đạo quanh năm khô nóng.
+LG: Vị trí nội chí tuyến, giáp biển và chịu tác động của gió mùa làm cho thiên nhiên nước ta mang tính nhiệt đới ẩm gió mùa.
 
 Q mcq TH c1
 Gió mùa mùa đông hoạt động ở miền Bắc nước ta có hướng chủ yếu là
@@ -387,6 +430,7 @@ A. tây nam.
 *B. đông bắc.
 C. đông nam.
 D. tây bắc.
+LG: Gió mùa Đông Bắc xuất phát từ áp cao Xi-bia, thổi vào miền Bắc từ tháng 11 đến tháng 4 năm sau, tạo nên mùa đông lạnh.
 
 Q mcq NB c2
 Đặc điểm nào sau đây đúng với dân số nước ta?
@@ -394,13 +438,15 @@ Q mcq NB c2
 B. Ít dân, chỉ có một dân tộc.
 C. Dân số giảm liên tục qua các năm.
 D. Dân cư phân bố đều giữa thành thị và nông thôn.
+LG: Nước ta có hơn 100 triệu dân với 54 dân tộc; dân số vẫn tăng, phân bố không đều giữa các vùng, giữa thành thị và nông thôn.
 
 Q mcq TH c3
 Nhóm ngành nào sau đây thuộc công nghiệp năng lượng?
-*A. Khai thác than, dầu khí và sản xuất điện
-B. Dệt may và da giày
-C. Chế biến lương thực, thực phẩm
-D. Sản xuất vật liệu xây dựng
+*A. Khai thác than, dầu khí, sản xuất điện
+B. Dệt, may, da giày và đồ dùng gia đình
+C. Chế biến lương thực, thực phẩm, đồ uống
+D. Sản xuất xi măng, gạch và vật liệu xây dựng
+LG: Công nghiệp năng lượng gồm khai thác nhiên liệu (than, dầu mỏ, khí) và sản xuất điện; các nhóm còn lại thuộc sản xuất hàng tiêu dùng, thực phẩm, vật liệu xây dựng.
 
 Q mcq NB c4
 Vùng nào ở nước ta có thế mạnh nổi bật về phát triển thuỷ điện?
@@ -408,6 +454,7 @@ Vùng nào ở nước ta có thế mạnh nổi bật về phát triển thuỷ
 B. Đồng bằng sông Hồng
 C. Đồng bằng sông Cửu Long
 D. Đông Nam Bộ
+LG: Sông ngòi dốc, nhiều nước giúp Trung du và miền núi Bắc Bộ có trữ năng thuỷ điện lớn nhất, với các nhà máy Hoà Bình, Sơn La, Lai Châu.
 
 Q tf VD c3 tl=t1
 Dựa vào biểu đồ, xét tính đúng – sai của mỗi nhận định sau:
@@ -420,6 +467,7 @@ LG: Mức tăng: 2010 – 2015 tăng 66; 2015 – 2020 tăng 77; 2020 – 2025 t
 Q short VD c3 tl=t1
 Lấy năm 2010 = 100%, tính tốc độ tăng trưởng sản lượng điện năm 2025 của quốc gia Y (đơn vị: %, làm tròn đến một chữ số thập phân).
 DA: 315,2
+LG: Tốc độ tăng trưởng = (sản lượng năm 2025 : sản lượng năm 2010) × 100%. Thay số liệu trong bảng được khoảng 315,2%.
 
 Q tf TH c4
 Về vùng Đồng bằng sông Cửu Long, xét tính đúng – sai của mỗi nhận định sau:
@@ -427,6 +475,7 @@ a) Đây là vùng sản xuất lúa lớn nhất nước ta. |Đ
 b) Vùng có diện tích đất phù sa ngọt lớn ven sông Tiền, sông Hậu. |Đ
 c) Mùa khô kéo dài làm gia tăng tình trạng xâm nhập mặn. |Đ
 d) Vùng có mùa đông lạnh kéo dài. |S
+LG: Đồng bằng sông Cửu Long là vựa lúa số một, có dải đất phù sa ngọt ven sông Tiền, sông Hậu, mùa khô bị xâm nhập mặn (a, b, c đúng). Khí hậu cận xích đạo, nóng quanh năm nên d sai.
 
 Q essay VD c3 d=1 tl2=phan-tich
 Phân tích những thế mạnh để phát triển ngành du lịch ở nước ta.

@@ -25,6 +25,7 @@ Choose the best answer: We ___ English on Mondays and Wednesdays.
 B. has
 C. having
 D. are have
+LG: Chủ ngữ “We” số nhiều, thì hiện tại đơn (on Mondays and Wednesdays) nên động từ giữ nguyên: have.
 
 Q mcq NB c2
 Choose the best answer: There ___ four bedrooms in my house.
@@ -32,6 +33,7 @@ A. is
 *B. are
 C. be
 D. am
+LG: “four bedrooms” là danh từ số nhiều nên dùng There are.
 
 Q mcq TH c3
 Choose the best answer: My best friend is very ___. She always helps other people.
@@ -39,6 +41,7 @@ Choose the best answer: My best friend is very ___. She always helps other peopl
 B. lazy
 C. shy
 D. boring
+LG: “always helps other people” (luôn giúp đỡ người khác) cho biết bạn ấy tốt bụng: kind.
 
 Q mcq NB c4
 Choose the best answer: The city is ___ than the countryside.
@@ -46,6 +49,7 @@ Choose the best answer: The city is ___ than the countryside.
 B. more noisy
 C. noisiest
 D. noisy
+LG: “noisy” là tính từ hai âm tiết tận cùng -y, so sánh hơn đổi thành noisier + than.
 
 Q mcq TH c5
 Choose the best answer: You ___ bring a map when you go to Phong Nha Cave. It is very big.
@@ -53,6 +57,7 @@ Choose the best answer: You ___ bring a map when you go to Phong Nha Cave. It is
 B. shouldn't
 C. mustn't
 D. can't
+LG: Hang rất rộng nên lời khuyên là nên mang bản đồ: should + động từ nguyên mẫu.
 
 Q tf TH c4 tl=t1
 Read the passage and decide whether each statement is True (Đ) or False (S):
@@ -60,10 +65,12 @@ a) Lan lives in a noisy neighbourhood. |S
 b) Old people do exercise in the park every morning. |Đ
 c) Lan usually goes to school by bike. |Đ
 d) There is a library near Lan's house. |S
+LG: Dựa vào bài đọc: người lớn tuổi tập thể dục trong công viên mỗi sáng và Lan thường đi học bằng xe đạp là đúng; hai ý còn lại trái với bài.
 
 Q fill NB c9
 Fill in the blank with ONE word: Tokyo is the capital ___ Japan.
 DA: of
+LG: “the capital of + tên nước”: thủ đô của nước nào.
 
 Q essay VD c11 d=1
 Write a paragraph (60–80 words) about three things you can do to make your school greener.
@@ -96,6 +103,7 @@ Choose the best answer: My brother likes ___ models in his free time.
 B. make
 C. made
 D. to making
+LG: Sau “like” chỉ sở thích dùng V-ing: likes making models.
 
 Q mcq TH c2
 Choose the best answer: You should eat more vegetables ___ you want to stay healthy.
@@ -103,6 +111,7 @@ Choose the best answer: You should eat more vegetables ___ you want to stay heal
 B. but
 C. so
 D. or
+LG: Câu nêu điều kiện (nếu bạn muốn khoẻ mạnh) nên dùng if.
 
 Q mcq NB c3
 Choose the best answer: Last summer, we ___ trees in our neighbourhood.
@@ -110,6 +119,7 @@ A. plant
 *B. planted
 C. are planting
 D. plants
+LG: “Last summer” là dấu hiệu của thì quá khứ đơn: planted.
 
 Q mcq TH c7
 Choose the best answer: It is about 2 kilometres ___ my house to school.
@@ -117,6 +127,7 @@ Choose the best answer: It is about 2 kilometres ___ my house to school.
 B. at
 C. on
 D. in
+LG: Cấu trúc nói khoảng cách: It is + khoảng cách + from … to …
 
 Q mcq NB c8
 Choose the best answer: ___ the film was long, we enjoyed it a lot.
@@ -124,6 +135,7 @@ Choose the best answer: ___ the film was long, we enjoyed it a lot.
 B. Because
 C. So
 D. But
+LG: Hai vế tương phản (phim dài nhưng chúng tôi vẫn thích) nên dùng Although; vế sau không dùng But.
 
 Q tf TH c9 tl=t1
 Read the passage and decide whether each statement is True (Đ) or False (S):
@@ -131,10 +143,12 @@ a) The Lantern Festival takes place on the night of the full moon. |Đ
 b) People turn on more electric lights during the festival. |S
 c) Visitors float paper lanterns on the river and make a wish. |Đ
 d) The writer's brother lost all the folk games. |S
+LG: Theo bài đọc, lễ hội diễn ra đêm rằm, du khách thả đèn giấy và ước nguyện; đèn điện được tắt bớt và em trai người viết không thua hết các trò chơi.
 
 Q fill TH c10
 Fill in the blank with ONE word: Solar energy is a ___ energy source because it will not run out.
 DA: renewable
+LG: Nguồn năng lượng không cạn kiệt (will not run out) là nguồn tái tạo: renewable.
 
 Q essay VD c12 d=1
 Write a paragraph (70–90 words) about an English-speaking country you would like to visit and explain why.
@@ -167,6 +181,7 @@ A. listen
 *B. listening
 C. to listening
 D. listened
+LG: Sau “enjoy” dùng V-ing: enjoy listening.
 
 Q mcq TH c2
 Choose the best answer: People in the countryside often live ___ than people in the city.
@@ -174,6 +189,7 @@ A. more peaceful
 *B. more peacefully
 C. peacefuller
 D. most peacefully
+LG: Bổ nghĩa cho động từ “live” cần trạng từ; so sánh hơn của peacefully là more peacefully.
 
 Q mcq TH c7
 Choose the best answer: If we ___ water, we will help protect the environment.
@@ -181,6 +197,7 @@ Choose the best answer: If we ___ water, we will help protect the environment.
 B. saved
 C. will save
 D. saving
+LG: Câu điều kiện loại 1: mệnh đề If dùng thì hiện tại đơn (save), mệnh đề chính dùng will.
 
 Q mcq NB c9
 Choose the best answer: Many houses ___ by the flood last year.
@@ -188,13 +205,15 @@ A. destroyed
 *B. were destroyed
 C. are destroyed
 D. was destroyed
+LG: “Many houses” số nhiều, bị động ở quá khứ (last year): were destroyed.
 
 Q mcq NB c8
 Choose the best answer: A ___ is a large building or area with many shops.
 *A. shopping centre
-B. bakery
-C. library
-D. stadium
+B. primary school
+C. public library
+D. sports stadium
+LG: A large building with many shops là trung tâm mua sắm: shopping centre.
 
 Q tf TH c12 tl=t1
 Read the passage and decide whether each statement is True (Đ) or False (S):
@@ -202,10 +221,12 @@ a) Mars is bigger than the Earth. |S
 b) The atmosphere on Mars is very thin. |Đ
 c) Scientists have found signs that water once existed on Mars. |Đ
 d) Humans are already living on Mars. |S
+LG: Theo bài đọc, khí quyển Sao Hoả rất mỏng và từng có dấu vết của nước; Sao Hoả nhỏ hơn Trái Đất và chưa có người sinh sống.
 
 Q fill TH c11
 Put the verb in brackets into the correct form (reported speech): She said that she ___ (be) tired.
 DA: was
+LG: Câu tường thuật với “said” lùi thì: am/is → was.
 
 Q essay VD c3 d=1
 Write a paragraph (80–100 words) about one kind of pressure that teenagers often face and suggest ways to deal with it.
@@ -238,6 +259,7 @@ Choose the best answer: I ___ never ___ to Ha Long Bay.
 B. has / been
 C. did / go
 D. was / gone
+LG: “never” đi với thì hiện tại hoàn thành: have never been to (chưa từng đến).
 
 Q mcq TH c4
 Choose the best answer: When we were small, we used to ___ kites in the fields.
@@ -245,6 +267,7 @@ Choose the best answer: When we were small, we used to ___ kites in the fields.
 B. flying
 C. flew
 D. flies
+LG: “used to + động từ nguyên mẫu” chỉ thói quen trong quá khứ: used to fly.
 
 Q mcq NB c2
 Choose the best answer: The city is ___ crowded that it is hard to find a parking space.
@@ -252,6 +275,7 @@ Choose the best answer: The city is ___ crowded that it is hard to find a parkin
 B. such
 C. too
 D. enough
+LG: Cấu trúc so + tính từ + that: quá … đến nỗi. “such” đi với cụm danh từ.
 
 Q mcq TH c9
 Choose the best answer: English is a language ___ is spoken in many countries.
@@ -259,6 +283,7 @@ Choose the best answer: English is a language ___ is spoken in many countries.
 B. who
 C. whom
 D. whose
+LG: Đại từ quan hệ thay cho vật (a language) làm chủ ngữ là which.
 
 Q mcq NB c12
 Choose the best answer: I want to become a doctor ___ I can help sick people.
@@ -266,6 +291,7 @@ Choose the best answer: I want to become a doctor ___ I can help sick people.
 B. although
 C. because of
 D. in spite of
+LG: “so that + mệnh đề” chỉ mục đích: để tôi có thể giúp người bệnh.
 
 Q tf TH c8 tl=t1
 Read the passage and decide whether each statement is True (Đ) or False (S):
@@ -273,10 +299,12 @@ a) Tourism can create jobs for local people. |Đ
 b) Too many tourists never cause any problems. |S
 c) Responsible tourists respect local customs. |Đ
 d) Responsible tourists prefer imported products to local handicrafts. |S
+LG: Theo bài đọc, du lịch tạo việc làm và du khách có trách nhiệm tôn trọng phong tục; quá đông khách có thể gây hại và họ nên mua đồ thủ công địa phương.
 
 Q fill TH c11
 Put the verb in brackets into the correct form: If I ___ (have) a laptop, I would use it for online courses.
 DA: had
+LG: Câu điều kiện loại 2 (không có thật ở hiện tại): If + quá khứ đơn (had), would + V.
 
 Q essay VD c3 d=2
 Write a paragraph (100–120 words) giving advice on how teenagers can live a healthy life.
@@ -307,6 +335,7 @@ Choose the best answer: In my family, my father usually ___ the heavy lifting.
 B. makes
 C. takes
 D. gets
+LG: Cụm cố định “do the heavy lifting”: làm việc nặng.
 
 Q mcq TH c2
 Choose the best answer: We can ___ our carbon footprint by cycling to school.
@@ -314,6 +343,7 @@ Choose the best answer: We can ___ our carbon footprint by cycling to school.
 B. increase
 C. produce
 D. raise
+LG: “carbon footprint” là lượng phát thải; đi xe đạp giúp giảm (reduce) lượng này.
 
 Q mcq NB c5
 Choose the best answer: In my opinion, the Internet is the ___ invention of the 20th century.
@@ -321,6 +351,7 @@ A. importanter
 B. more important
 *C. most important
 D. importantest
+LG: So sánh nhất của tính từ dài: the most important.
 
 Q mcq TH c6
 Choose the best answer: Women and men should ___ equal opportunities in education.
@@ -328,6 +359,7 @@ A. give
 *B. be given
 C. giving
 D. be giving
+LG: Chủ ngữ nhận hành động “được trao” nên dùng bị động sau should: should be given.
 
 Q mcq NB c7
 Choose the best answer: Viet Nam became a member of the United Nations in ___.
@@ -335,6 +367,7 @@ A. 1967
 *B. 1977
 C. 1995
 D. 2007
+LG: Việt Nam gia nhập Liên hợp quốc ngày 20/9/1977. 1995 là năm gia nhập ASEAN, 2007 là năm gia nhập WTO.
 
 Q tf TH c10 tl=t1
 Read the passage and decide whether each statement is True (Đ) or False (S):
@@ -342,10 +375,12 @@ a) Visitors to Cuc Phuong can learn about rare plants and animals. |Đ
 b) Tourists are encouraged to feed the animals. |S
 c) Tourists should take their rubbish home. |Đ
 d) None of the ticket money is used for conservation. |S
+LG: Theo bài đọc, du khách được tìm hiểu động thực vật quý và nên mang rác về; không được cho thú ăn, một phần tiền vé dùng cho bảo tồn.
 
 Q fill TH c8
 Fill in the blank with ONE relative pronoun: Online learning, ___ is becoming more popular, offers students more flexibility.
 DA: which
+LG: Mệnh đề quan hệ không xác định (có dấu phẩy), thay cho vật: which, không dùng that.
 
 Q essay VD c4 d=2
 Write a paragraph (about 150 words) about the benefits of doing volunteer work for students.
@@ -376,6 +411,7 @@ Choose the best answer: You should do exercise regularly to ___ fit.
 B. make
 C. do
 D. take
+LG: Cụm cố định “keep fit”: giữ dáng, khoẻ mạnh.
 
 Q mcq TH c2
 Choose the best answer: In many extended families, children ___ follow their parents' rules.
@@ -383,6 +419,7 @@ Choose the best answer: In many extended families, children ___ follow their par
 B. has to
 C. having to
 D. to have
+LG: “children” là danh từ số nhiều nên dùng have to + V.
 
 Q mcq NB c4
 Choose the best answer: Viet Nam became a member of ASEAN in ___.
@@ -390,6 +427,7 @@ A. 1967
 B. 1984
 *C. 1995
 D. 1999
+LG: Việt Nam gia nhập ASEAN ngày 28/7/1995. ASEAN thành lập năm 1967.
 
 Q mcq TH c5
 Choose the best answer: ___ fossil fuels releases a lot of greenhouse gases into the atmosphere.
@@ -397,6 +435,7 @@ Choose the best answer: ___ fossil fuels releases a lot of greenhouse gases into
 B. Burn
 C. Burnt
 D. To burning
+LG: Danh động từ làm chủ ngữ: Burning fossil fuels + động từ số ít (releases).
 
 Q mcq NB c6
 Choose the best answer: The Complex of Hue Monuments was recognised as a World Heritage Site by ___.
@@ -404,6 +443,7 @@ A. WHO
 *B. UNESCO
 C. UNICEF
 D. WTO
+LG: Quần thể di tích Cố đô Huế được UNESCO ghi danh là Di sản Văn hoá Thế giới năm 1993.
 
 Q tf TH c10 tl=t1
 Read the passage and decide whether each statement is True (Đ) or False (S):
@@ -411,10 +451,12 @@ a) Wetlands are always dry. |S
 b) Wetlands help reduce the risk of floods. |Đ
 c) Wetlands can trap pollutants and clean water. |Đ
 d) No wetlands have been destroyed. |S
+LG: Theo bài đọc, đất ngập nước giúp giảm lũ và giữ chất ô nhiễm; chúng không phải lúc nào cũng khô và nhiều nơi đã bị phá huỷ.
 
 Q fill TH c8
 Put the verb in brackets into the correct form: It is important for teenagers ___ (learn) life skills.
 DA: to learn
+LG: Cấu trúc It is + tính từ + for sb + to V: important for teenagers to learn.
 
 Q essay VD c9 d=2
 Write a paragraph (about 150 words) about bullying at school: its effects and solutions.
@@ -445,6 +487,7 @@ A. studied
 *B. was studying
 C. has studied
 D. studies
+LG: Hành động đang diễn ra trong quá khứ (While …) bị hành động khác xen vào: was studying.
 
 Q mcq TH c3
 Choose the best answer: We should ___ plastic bags and use cloth bags instead.
@@ -452,6 +495,7 @@ Choose the best answer: We should ___ plastic bags and use cloth bags instead.
 B. produce
 C. collect
 D. throw
+LG: Dùng túi vải thay thế nên cần tránh (avoid) túi ni lông.
 
 Q mcq NB c4
 Choose the best answer: Urbanisation has led ___ overcrowding in many big cities.
@@ -459,6 +503,7 @@ Choose the best answer: Urbanisation has led ___ overcrowding in many big cities
 B. on
 C. at
 D. for
+LG: Cụm động từ “lead to”: dẫn đến; has led to.
 
 Q mcq TH c6
 Choose the best answer: Artificial intelligence, ___ can learn from data, is changing many industries.
@@ -466,6 +511,7 @@ Choose the best answer: Artificial intelligence, ___ can learn from data, is cha
 B. who
 C. what
 D. that
+LG: Mệnh đề quan hệ không xác định bổ nghĩa cho sự vật: which. “that” không dùng sau dấu phẩy.
 
 Q mcq NB c8
 Choose the best answer: Many species of animals are in danger of ___.
@@ -473,6 +519,7 @@ Choose the best answer: Many species of animals are in danger of ___.
 B. extinct
 C. extinguish
 D. existing
+LG: Sau giới từ “of” cần danh từ: in danger of extinction (có nguy cơ tuyệt chủng).
 
 Q tf TH c10 tl=t1
 Read the passage and decide whether each statement is True (Đ) or False (S):
@@ -480,10 +527,12 @@ a) According to the passage, learning ends when we leave school. |S
 b) Many jobs now require skills that did not exist ten years ago. |Đ
 c) Lifelong learners update their knowledge in different ways. |Đ
 d) Learning new things is bad for our brains as we get older. |S
+LG: Theo bài đọc, nhiều việc làm cần kĩ năng mới và người học suốt đời cập nhật kiến thức bằng nhiều cách; học tập không kết thúc khi rời trường và tốt cho não bộ.
 
 Q fill TH c10
 Fill in the blank with ONE word: Not only ___ she speak English, but she also speaks French.
 DA: does
+LG: “Not only” đứng đầu câu phải đảo ngữ: Not only does she speak …
 
 Q essay VD c9 d=2
 Write a paragraph (about 150 words) about the career you would like to pursue and explain why.

@@ -16,6 +16,7 @@ A. 4
 *B. 5
 C. 6
 D. 7
+LG: Khuông nhạc gồm 5 dòng kẻ song song, cách đều nhau và 4 khe, tính từ dưới lên.
 
 Q mcq NB c5
 Một nốt trắng có trường độ bằng bao nhiêu nốt đen?
@@ -23,6 +24,7 @@ A. 1
 *B. 2
 C. 3
 D. 4
+LG: Nốt tròn = 2 nốt trắng, nốt trắng = 2 nốt đen, nốt đen = 2 nốt móc đơn.
 
 Q tf TH c4
 Về nhạc cụ dân tộc Việt Nam, xét tính đúng – sai của mỗi nhận định sau:
@@ -30,6 +32,7 @@ a) Đàn bầu là nhạc cụ chỉ có một dây. |Đ
 b) Sáo trúc là nhạc cụ thổi hơi. |Đ
 c) Trống là nhạc cụ thuộc nhóm dây. |S
 d) Đàn tranh thuộc nhóm nhạc cụ dây gảy. |Đ
+LG: Đàn bầu có một dây, sáo trúc dùng hơi thổi, đàn tranh là đàn dây gảy (a, b, d đúng). Trống thuộc nhóm nhạc cụ gõ nên c sai.
 
 Q essay VD c1 d=1
 Trình bày một bài hát về mái trường mà em yêu thích (hát đúng cao độ, trường độ) và nêu cảm nhận của em về nội dung bài hát.
@@ -51,20 +54,23 @@ Dấu lặng đen có trường độ tương đương với
 B. một nốt trắng.
 C. một nốt móc đơn.
 D. một nốt tròn.
+LG: Mỗi dấu lặng có trường độ bằng nốt nhạc cùng tên: lặng đen bằng một nốt đen, tức một phách ở nhịp 2/4.
 
 Q mcq TH c5
 Nhịp 2/4 cho biết mỗi ô nhịp có
-*A. 2 phách, mỗi phách có trường độ bằng một nốt đen.
+*A. 2 phách, mỗi phách bằng một nốt đen.
 B. 4 phách, mỗi phách bằng một nốt trắng.
 C. 2 phách, mỗi phách bằng một nốt trắng.
 D. 4 phách, mỗi phách bằng một nốt đen.
+LG: Số trên (2) là số phách trong ô nhịp, số dưới (4) cho biết mỗi phách bằng một phần tư nốt tròn, tức một nốt đen.
 
 Q mcq NB c6
 Dân ca quan họ là loại hình dân ca đặc sắc của vùng nào?
-*A. Kinh Bắc (Bắc Ninh, Bắc Giang)
+*A. Kinh Bắc
 B. Nam Bộ
 C. Tây Nguyên
 D. Nghệ Tĩnh
+LG: Quan họ gắn với vùng Kinh Bắc, nay chủ yếu thuộc tỉnh Bắc Ninh; được UNESCO ghi danh năm 2009.
 
 Q essay VD c4 d=1
 Thể hiện một đoạn tiết tấu bằng nhạc cụ gõ (hoặc vỗ tay) đệm cho một bài hát đã học và giải thích cách em lựa chọn tiết tấu.
@@ -86,6 +92,7 @@ Dấu thăng (♯) đặt trước nốt nhạc có tác dụng
 B. hạ cao độ của nốt nhạc xuống nửa cung.
 C. kéo dài trường độ của nốt nhạc.
 D. làm nốt nhạc ngắt quãng.
+LG: Dấu thăng nâng cao độ lên nửa cung, dấu giáng hạ xuống nửa cung, dấu bình huỷ bỏ dấu thăng, giáng trước đó.
 
 Q mcq TH c5
 Gam Đô trưởng gồm các nốt
@@ -93,6 +100,7 @@ Gam Đô trưởng gồm các nốt
 B. Đô, Rê, Mi♭, Pha, Son, La♭, Si♭.
 C. Đô, Rê, Mi, Pha♯, Son, La, Si.
 D. Đô, Mi, Son, Si.
+LG: Gam Đô trưởng gồm bảy nốt tự nhiên: Đô, Rê, Mi, Pha, Son, La, Si, không có dấu thăng, giáng.
 
 Q tf TH c6
 Về âm nhạc truyền thống Việt Nam, xét tính đúng – sai của mỗi nhận định sau:
@@ -100,6 +108,7 @@ a) Hát ru là một thể loại dân ca. |Đ
 b) Ca trù được UNESCO ghi danh là di sản văn hoá phi vật thể cần bảo vệ khẩn cấp. |Đ
 c) Nhã nhạc cung đình Huế là âm nhạc cung đình thời Nguyễn. |Đ
 d) Đờn ca tài tử là loại hình nghệ thuật của Tây Nguyên. |S
+LG: Hát ru là dân ca; Ca trù được ghi danh năm 2009; Nhã nhạc là nhạc cung đình Huế (a, b, c đúng). Đờn ca tài tử thuộc Nam Bộ nên d sai.
 
 Q essay VD c2 d=1
 Nghe một bản nhạc không lời và chia sẻ cảm nhận của em về giai điệu, nhịp độ, cảm xúc mà bản nhạc gợi ra.
@@ -121,6 +130,7 @@ A. nâng cao độ của nốt nhạc lên nửa cung.
 *B. hạ cao độ của nốt nhạc xuống nửa cung.
 C. kéo dài trường độ nốt nhạc thêm một nửa.
 D. lặp lại nốt nhạc.
+LG: Dấu giáng hạ cao độ nốt nhạc xuống nửa cung; dấu thăng nâng lên nửa cung; dấu chấm dôi mới kéo dài trường độ.
 
 Q mcq TH c5
 Nhịp 3/4 thường được dùng trong điệu nhảy nào?
@@ -128,6 +138,7 @@ Nhịp 3/4 thường được dùng trong điệu nhảy nào?
 B. Hành khúc
 C. Rốc (rock)
 D. Rap
+LG: Điệu van có nhịp 3/4 với một phách mạnh, hai phách nhẹ. Hành khúc thường dùng nhịp 2/4 hoặc 4/4.
 
 Q mcq NB c6
 Nhạc sĩ Văn Cao là tác giả của bài hát nào sau đây?
@@ -135,6 +146,7 @@ Nhạc sĩ Văn Cao là tác giả của bài hát nào sau đây?
 B. Lên đàng
 C. Bạch Đằng giang
 D. Như có Bác trong ngày đại thắng
+LG: Văn Cao sáng tác “Tiến quân ca” năm 1944, nay là Quốc ca Việt Nam. “Lên đàng”, “Bạch Đằng giang” của Lưu Hữu Phước; “Như có Bác trong ngày đại thắng” của Phạm Tuyên.
 
 Q essay VD c1 d=1
 Hát hoặc trình diễn theo nhóm một bài hát về quê hương, đất nước; nhóm tự nhận xét về sự phối hợp.
@@ -156,6 +168,7 @@ Hợp âm ba được tạo thành từ
 B. hai âm cách nhau một quãng tám.
 C. ba âm bất kì.
 D. bốn âm xếp chồng theo quãng hai.
+LG: Hợp âm ba gồm ba âm (âm gốc, âm ba, âm năm) xếp chồng theo quãng ba, ví dụ Đô – Mi – Son.
 
 Q mcq TH c6
 Nhạc sĩ người Áo được mệnh danh là “thần đồng âm nhạc”, sáng tác nhiều giao hưởng, opera là
@@ -163,6 +176,7 @@ Nhạc sĩ người Áo được mệnh danh là “thần đồng âm nhạc”
 B. L. v. Bét-tô-ven (Beethoven).
 C. P. I. Trai-cốp-xki (Tchaikovsky).
 D. F. Sô-panh (Chopin).
+LG: Mô-da (1756 – 1791) biết sáng tác từ rất nhỏ, để lại hơn 600 tác phẩm. Bét-tô-ven người Đức, Trai-cốp-xki người Nga, Sô-panh người Ba Lan.
 
 Q tf TH c6
 Về một số thể loại âm nhạc, xét tính đúng – sai của mỗi nhận định sau:
@@ -170,6 +184,7 @@ a) Giao hưởng là tác phẩm khí nhạc quy mô lớn dành cho dàn nhạc
 b) Opera là nhạc kịch, kết hợp hát, dàn nhạc và diễn xuất sân khấu. |Đ
 c) Ca khúc là tác phẩm thanh nhạc. |Đ
 d) Sonata là tác phẩm dành cho hợp xướng không có nhạc cụ. |S
+LG: Giao hưởng viết cho dàn nhạc, opera là nhạc kịch, ca khúc là thanh nhạc (a, b, c đúng). Sonata viết cho một hoặc vài nhạc cụ nên d sai.
 
 Q essay VD c2 d=1
 Giới thiệu ngắn gọn (khoảng 150 chữ) về một nhạc sĩ Việt Nam hoặc thế giới mà em yêu thích và một tác phẩm tiêu biểu của nhạc sĩ đó.
@@ -191,6 +206,7 @@ A. Áo
 *B. Đức
 C. Pháp
 D. I-ta-li-a
+LG: Bét-tô-ven (1770 – 1827) sinh tại Bon, nước Đức; phần lớn cuộc đời hoạt động ở Viên (Áo).
 
 Q mcq TH c5
 Trong âm nhạc, nhịp độ (tempo) chỉ
@@ -198,6 +214,7 @@ Trong âm nhạc, nhịp độ (tempo) chỉ
 B. độ cao thấp của âm thanh.
 C. màu sắc âm thanh của nhạc cụ.
 D. số lượng nhạc cụ trong dàn nhạc.
+LG: Nhịp độ cho biết bản nhạc nhanh hay chậm; độ cao là cao độ, màu sắc riêng của âm thanh là âm sắc.
 
 Q mcq NB c6
 Nghệ thuật Đờn ca tài tử Nam Bộ được UNESCO ghi danh là di sản văn hoá phi vật thể đại diện của nhân loại vào năm nào?
@@ -205,6 +222,7 @@ A. 2003
 B. 2009
 *C. 2013
 D. 2019
+LG: Đờn ca tài tử Nam Bộ được UNESCO ghi danh ngày 5/12/2013. Năm 2003 là Nhã nhạc cung đình Huế, năm 2009 là Quan họ và Ca trù.
 
 Q essay VD c4 d=1
 Thực hành đệm một bài hát đơn giản bằng nhạc cụ (kèn phím, ghi-ta hoặc nhạc cụ gõ) và nêu khó khăn em gặp phải khi luyện tập.
@@ -226,13 +244,15 @@ Dòng nhạc nào ra đời ở Hoa Kỳ đầu thế kỉ XX, gắn với cộn
 B. Opera
 C. Nhã nhạc
 D. Thánh ca
+LG: Jazz ra đời ở Niu O-lin (Hoa Kỳ) đầu thế kỉ XX, nổi bật với ngẫu hứng, đảo phách.
 
 Q mcq TH c6
 Loại hình nghệ thuật nào sau đây là di sản của khu vực Trung Bộ được UNESCO ghi danh?
 *A. Nghệ thuật Bài chòi
 B. Đờn ca tài tử
 C. Dân ca quan họ
-D. Hát xoan
+D. Hát xoan Phú Thọ
+LG: Nghệ thuật Bài chòi Trung Bộ được ghi danh năm 2017. Đờn ca tài tử thuộc Nam Bộ, quan họ và hát xoan thuộc Bắc Bộ.
 
 Q tf TH c6
 Về các di sản âm nhạc Việt Nam được UNESCO ghi danh, xét tính đúng – sai của mỗi nhận định sau:
@@ -240,6 +260,7 @@ a) Hát xoan Phú Thọ được UNESCO ghi danh. |Đ
 b) Không gian văn hoá Cồng chiêng Tây Nguyên là di sản văn hoá phi vật thể của nhân loại. |Đ
 c) Nghệ thuật Bài chòi là di sản của vùng Nam Bộ. |S
 d) Thực hành Then của người Tày, Nùng, Thái ở Việt Nam được UNESCO ghi danh. |Đ
+LG: Hát xoan, Cồng chiêng Tây Nguyên, Thực hành Then đều đã được UNESCO ghi danh (a, b, d đúng). Bài chòi thuộc Trung Bộ nên c sai.
 
 Q essay VD c1 d=1
 Xây dựng và trình diễn một tiết mục âm nhạc ngắn (hát, múa phụ hoạ hoặc hoà tấu) cho chương trình văn nghệ của lớp; giải thích ý tưởng dàn dựng.
@@ -258,6 +279,7 @@ Ba màu cơ bản (màu gốc) trong hội hoạ là
 B. đỏ, lục, tím.
 C. cam, lục, tím.
 D. đen, trắng, xám.
+LG: Đỏ, vàng, lam là ba màu gốc, không pha được từ màu khác; pha chúng với nhau tạo ra các màu còn lại.
 
 Q mcq TH c1
 Cặp màu nào sau đây là cặp màu bổ túc?
@@ -265,6 +287,7 @@ Cặp màu nào sau đây là cặp màu bổ túc?
 B. Đỏ – cam
 C. Vàng – cam
 D. Lam – lục
+LG: Màu bổ túc của một màu gốc là màu pha từ hai màu gốc còn lại: đỏ bổ túc với lục (vàng + lam).
 
 Q tf TH c1
 Về các yếu tố tạo hình, xét tính đúng – sai của mỗi nhận định sau:
@@ -272,6 +295,7 @@ a) Chấm, nét, hình, khối, màu sắc, đậm nhạt là các yếu tố t�
 b) Nét có thể là nét thẳng, nét cong, nét gấp khúc. |Đ
 c) Khối là hình có ba chiều. |Đ
 d) Đậm nhạt không có vai trò gì trong tranh. |S
+LG: Chấm, nét, hình, khối, màu, đậm nhạt đều là yếu tố tạo hình (a, b, c đúng). Đậm nhạt tạo chiều sâu, khối và cảm xúc cho tranh nên d sai.
 
 Q essay VD c2 d=1
 Thiết kế một chiếc thiệp chúc mừng ngày Nhà giáo Việt Nam 20/11, có sử dụng ít nhất hai yếu tố tạo hình; viết vài dòng giới thiệu sản phẩm.
@@ -290,6 +314,7 @@ Tranh dân gian Đông Hồ có nguồn gốc ở địa phương nào?
 B. Hà Nội (Hàng Trống)
 C. Huế
 D. Đà Nẵng
+LG: Làng tranh Đông Hồ ở Thuận Thành, tỉnh Bắc Ninh. Tranh Hàng Trống có nguồn gốc ở Hà Nội.
 
 Q mcq TH c1
 Theo luật xa gần, những vật ở xa thường được vẽ
@@ -297,6 +322,7 @@ Theo luật xa gần, những vật ở xa thường được vẽ
 B. to hơn và rõ hơn.
 C. bằng với vật ở gần.
 D. đậm hơn vật ở gần.
+LG: Luật xa gần: vật càng xa trông càng nhỏ, mờ, nhạt; vật ở gần to, rõ, đậm.
 
 Q mcq NB c3
 Tranh dân gian Đông Hồ thường được in trên loại giấy nào?
@@ -304,6 +330,7 @@ Tranh dân gian Đông Hồ thường được in trên loại giấy nào?
 B. Giấy bóng kính
 C. Giấy can
 D. Giấy nhựa
+LG: Tranh Đông Hồ in trên giấy dó quét lớp điệp nghiền từ vỏ sò, tạo nền trắng lấp lánh.
 
 Q essay VD c1 d=1
 Vẽ một bức tranh về đề tài “Cảnh đẹp quê hương em”, vận dụng luật xa gần; viết vài dòng giới thiệu bức tranh.
@@ -318,17 +345,19 @@ HDC:
 
 Q mcq NB c1
 Nhóm nào sau đây gồm các nguyên lí tạo hình?
-*A. Cân bằng, tương phản, nhịp điệu, nhấn mạnh, lặp lại
-B. Chấm, nét, hình, khối
-C. Đỏ, vàng, lam
-D. Giấy, màu, bút chì
+*A. Cân bằng, tương phản, nhịp điệu
+B. Chấm, nét, hình khối, không gian
+C. Đỏ, vàng, lam, lục, cam, tím
+D. Giấy vẽ, màu nước, bút chì
+LG: Nguyên lí tạo hình là cách sắp xếp các yếu tố: cân bằng, tương phản, nhịp điệu, nhấn mạnh, lặp lại… Chấm, nét, hình khối là yếu tố tạo hình.
 
 Q mcq TH c2
 Logo là
-*A. hình ảnh đồ hoạ mang tính biểu trưng, giúp nhận diện một tổ chức, sản phẩm hay thương hiệu.
-B. một bức tranh phong cảnh.
-C. một loại chữ viết tay.
-D. một tác phẩm điêu khắc.
+*A. hình ảnh biểu trưng, giúp nhận diện tổ chức, thương hiệu.
+B. bức tranh phong cảnh dùng để trang trí văn phòng công ti.
+C. kiểu chữ viết tay dùng để trình bày thiệp mời, giấy khen.
+D. tác phẩm điêu khắc đặt trước trụ sở của một tổ chức.
+LG: Logo là sản phẩm thiết kế đồ hoạ cô đọng, dễ nhớ, dùng để nhận diện một tổ chức, sản phẩm hay thương hiệu.
 
 Q tf TH c3
 Về tranh dân gian Việt Nam, xét tính đúng – sai của mỗi nhận định sau:
@@ -336,6 +365,7 @@ a) Tranh Đông Hồ được in trên giấy dó. |Đ
 b) Tranh Hàng Trống có nguồn gốc ở Hà Nội. |Đ
 c) Màu của tranh Đông Hồ thường được làm từ nguyên liệu tự nhiên. |Đ
 d) Tranh Hàng Trống hoàn toàn không tô màu bằng tay. |S
+LG: Tranh Đông Hồ in trên giấy dó, dùng màu tự nhiên; tranh Hàng Trống của Hà Nội (a, b, c đúng). Tranh Hàng Trống in nét rồi tô màu bằng tay nên d sai.
 
 Q essay VD c2 d=1
 Thiết kế logo cho câu lạc bộ của lớp em, vận dụng ít nhất một nguyên lí tạo hình; giải thích ý nghĩa logo.
@@ -351,9 +381,10 @@ HDC:
 Q mcq NB c3
 Bức tranh “Nàng Mô-na Li-sa” là tác phẩm của hoạ sĩ nào?
 *A. Lê-ô-na-đô đa Vin-xi
-B. Pi-cát-xô
-C. Van Gốc
+B. Pa-blô Pi-cát-xô
+C. Vin-xen Van Gốc
 D. Mi-ken-lăng-giơ
+LG: Lê-ô-na-đô đa Vin-xi vẽ “Nàng Mô-na Li-sa” đầu thế kỉ XVI, hiện trưng bày tại Bảo tàng Lu-vrơ (Pháp).
 
 Q mcq TH c1
 Nhóm màu nào sau đây là màu nóng?
@@ -361,6 +392,7 @@ Nhóm màu nào sau đây là màu nóng?
 B. Lam, lục, tím
 C. Trắng, xám, đen
 D. Lam, xám, trắng
+LG: Đỏ, cam, vàng gợi cảm giác ấm, nóng nên là màu nóng; lam, lục, tím là màu lạnh.
 
 Q mcq NB c3
 Tác phẩm “Thiếu nữ bên hoa huệ” là của hoạ sĩ nào?
@@ -368,6 +400,7 @@ Tác phẩm “Thiếu nữ bên hoa huệ” là của hoạ sĩ nào?
 B. Bùi Xuân Phái
 C. Nguyễn Sáng
 D. Trần Văn Cẩn
+LG: Tô Ngọc Vân vẽ “Thiếu nữ bên hoa huệ” năm 1943 bằng sơn dầu. Trần Văn Cẩn nổi tiếng với “Em Thuý”.
 
 Q essay VD c3 d=1
 Viết đoạn văn (khoảng 150 chữ) giới thiệu một tác phẩm mĩ thuật Việt Nam mà em yêu thích (tác giả, chất liệu, nội dung, cảm nhận).
@@ -386,6 +419,7 @@ Ngôn ngữ biểu đạt chủ yếu của nghệ thuật điêu khắc là
 B. âm thanh.
 C. chữ viết.
 D. ánh sáng sân khấu.
+LG: Điêu khắc tạo hình bằng khối trong không gian ba chiều; khối là ngôn ngữ biểu đạt chính.
 
 Q mcq TH c2
 Trong thiết kế đồ hoạ, nguyên lí tương phản thường được dùng để
@@ -393,6 +427,7 @@ Trong thiết kế đồ hoạ, nguyên lí tương phản thường được d�
 B. làm mọi chi tiết giống hệt nhau.
 C. giảm tính thẩm mĩ của sản phẩm.
 D. che giấu thông tin chính.
+LG: Tương phản về màu, kích thước, hình dạng làm trọng tâm nổi bật và thu hút người xem.
 
 Q tf TH c3
 Về mĩ thuật Việt Nam, xét tính đúng – sai của mỗi nhận định sau:
@@ -400,6 +435,7 @@ a) Hoạ sĩ Bùi Xuân Phái nổi tiếng với những bức tranh phố cổ
 b) Sơn mài là chất liệu hội hoạ truyền thống đặc sắc của Việt Nam. |Đ
 c) Nguyễn Gia Trí là một hoạ sĩ tiêu biểu của tranh sơn mài. |Đ
 d) Tranh sơn dầu là chất liệu có nguồn gốc từ Việt Nam. |S
+LG: Bùi Xuân Phái gắn với phố cổ, Nguyễn Gia Trí với sơn mài, chất liệu truyền thống của Việt Nam (a, b, c đúng). Sơn dầu có nguồn gốc từ châu Âu nên d sai.
 
 Q essay VD c2 d=1
 Thiết kế một poster (áp phích) tuyên truyền bảo vệ môi trường, vận dụng nguyên lí tương phản và nhấn mạnh; trình bày ý tưởng thiết kế.
@@ -418,6 +454,7 @@ Trường phái hội hoạ Ấn tượng ra đời ở quốc gia nào vào cu�
 B. Anh
 C. Hoa Kỳ
 D. Nhật Bản
+LG: Trường phái Ấn tượng ra đời ở Pháp, lấy tên từ bức “Ấn tượng, mặt trời mọc” (1872) của Mô-nê.
 
 Q mcq TH c3
 Hoạ sĩ Pa-blô Pi-cát-xô (Picasso) gắn liền với trường phái nào?
@@ -425,6 +462,7 @@ Hoạ sĩ Pa-blô Pi-cát-xô (Picasso) gắn liền với trường phái nào?
 B. Ấn tượng
 C. Hiện thực
 D. Lãng mạn
+LG: Pi-cát-xô cùng Brắc khởi xướng chủ nghĩa Lập thể đầu thế kỉ XX, chia hình thể thành các mảng hình học.
 
 Q mcq NB c3
 Chùa Một Cột – công trình kiến trúc độc đáo thời Lý – nằm ở đâu?
@@ -432,6 +470,7 @@ Chùa Một Cột – công trình kiến trúc độc đáo thời Lý – nằ
 B. Bắc Ninh
 C. Huế
 D. Ninh Bình
+LG: Chùa Một Cột (Liên Hoa Đài) được dựng năm 1049 dưới thời vua Lý Thái Tông, nay ở Ba Đình, Hà Nội.
 
 Q essay VD c1 d=1
 Thực hiện một sản phẩm mĩ thuật (tranh, tượng nhỏ hoặc tranh cắt dán) lấy cảm hứng từ một di sản văn hoá ở địa phương; viết lời giới thiệu sản phẩm.
@@ -450,6 +489,7 @@ Bức tranh “Đêm đầy sao” là tác phẩm của hoạ sĩ nào?
 B. Cờ-lốt Mô-nê
 C. Pa-blô Pi-cát-xô
 D. Lê-ô-na-đô đa Vin-xi
+LG: Van Gốc vẽ “Đêm đầy sao” năm 1889 với nét bút xoáy cuộn đặc trưng.
 
 Q mcq TH c1
 Sự lặp lại có biến đổi của các yếu tố tạo hình trong một tác phẩm tạo nên
@@ -457,6 +497,7 @@ Sự lặp lại có biến đổi của các yếu tố tạo hình trong một
 B. sự đối xứng tuyệt đối.
 C. khoảng trống.
 D. phối cảnh.
+LG: Nhịp điệu được tạo nên khi các yếu tố lặp lại có biến đổi, dẫn mắt người xem di chuyển trong tác phẩm.
 
 Q tf TH c3
 Về mĩ thuật Việt Nam thời cận – hiện đại, xét tính đúng – sai của mỗi nhận định sau:
@@ -464,6 +505,7 @@ a) Trường Cao đẳng Mĩ thuật Đông Dương được thành lập năm 1
 b) Hoạ sĩ Tô Ngọc Vân từng học tại Trường Cao đẳng Mĩ thuật Đông Dương. |Đ
 c) Tranh lụa là chất liệu được nhiều hoạ sĩ Việt Nam phát triển thành công. |Đ
 d) Trường Cao đẳng Mĩ thuật Đông Dương được thành lập ở Huế. |S
+LG: Trường Cao đẳng Mĩ thuật Đông Dương lập năm 1925 tại Hà Nội, đào tạo nhiều hoạ sĩ như Tô Ngọc Vân; tranh lụa phát triển mạnh (a, b, c đúng, d sai).
 
 Q essay VD c2 d=1
 Lên ý tưởng thiết kế bộ nhận diện (logo, màu chủ đạo, kiểu chữ) cho một sản phẩm đặc sản của địa phương; trình bày ý tưởng bằng bản phác thảo và lời thuyết minh.
@@ -482,13 +524,15 @@ Trong chạy cự li ngắn, vận động viên thường sử dụng kiểu xu
 B. Xuất phát cao
 C. Xuất phát ngồi
 D. Không cần tư thế xuất phát
+LG: Xuất phát thấp giúp cơ thể có góc đạp sau tốt, đạt tốc độ cao nhanh nhất ở cự li ngắn. Cự li trung bình, dài dùng xuất phát cao.
 
 Q mcq TH c1
 Khởi động trước khi tập luyện thể dục thể thao nhằm mục đích chủ yếu là
-*A. làm nóng cơ thể, tăng tính linh hoạt, phòng tránh chấn thương.
-B. làm cơ thể mệt trước khi tập.
-C. thay thế cho toàn bộ buổi tập.
-D. giảm hứng thú tập luyện.
+*A. làm nóng cơ thể và phòng tránh chấn thương.
+B. làm cơ thể mệt trước khi vào bài tập chính.
+C. thay thế cho toàn bộ nội dung buổi tập.
+D. kéo dài thời gian của buổi tập luyện.
+LG: Khởi động giúp tăng nhịp tim, thân nhiệt, độ linh hoạt của cơ khớp, nhờ đó tập hiệu quả và ít chấn thương.
 
 Q tf TH c1
 Về vệ sinh trong tập luyện, xét tính đúng – sai của mỗi nhận định sau:
@@ -496,6 +540,7 @@ a) Khi khát, nên uống nước từng ngụm nhỏ. |Đ
 b) Nên tập luyện cường độ cao ngay sau khi ăn no. |S
 c) Mặc trang phục thể thao phù hợp khi tập luyện. |Đ
 d) Thả lỏng cơ thể sau khi tập luyện. |Đ
+LG: Uống nước từng ngụm, mặc trang phục phù hợp, thả lỏng sau tập là đúng (a, c, d). Tập nặng ngay sau khi ăn no gây đau bụng, hại dạ dày nên b sai.
 
 Q essay VD c2 d=1
 Thực hiện kĩ thuật chạy cự li ngắn 60 m (xuất phát thấp – chạy lao – chạy giữa quãng – về đích) và tự nhận xét kĩ thuật của bản thân.
@@ -510,10 +555,11 @@ HDC:
 
 Q mcq NB c2
 Khi chạy cự li trung bình, cách thở hợp lí là
-*A. thở sâu, đều, kết hợp thở bằng mũi và miệng theo nhịp chạy.
-B. nín thở càng lâu càng tốt.
-C. chỉ thở bằng miệng thật nhanh.
-D. thở không theo nhịp nào.
+*A. thở sâu, đều, theo nhịp bước chạy.
+B. nín thở càng lâu càng tốt khi chạy.
+C. thở thật nhanh, nông bằng miệng.
+D. thở tuỳ ý, không cần theo nhịp nào.
+LG: Thở sâu, đều bằng cả mũi và miệng theo nhịp chạy giúp cung cấp đủ oxygen, lâu mệt.
 
 Q mcq TH c3
 Trong môn bóng đá (sân 11 người), mỗi đội có bao nhiêu cầu thủ trên sân khi bắt đầu trận đấu?
@@ -521,6 +567,7 @@ A. 5
 B. 7
 C. 9
 *D. 11
+LG: Mỗi đội có 11 cầu thủ, trong đó có một thủ môn. Bóng đá futsal mới có 5 người.
 
 Q tf TH c2
 Về kĩ thuật nhảy xa, xét tính đúng – sai của mỗi nhận định sau:
@@ -528,6 +575,7 @@ a) Kĩ thuật nhảy xa gồm bốn giai đoạn: chạy đà, giậm nhảy, b
 b) Giậm nhảy được thực hiện bằng hai chân cùng lúc. |S
 c) Chạy đà cần có tốc độ tăng dần. |Đ
 d) Tiếp đất cần chùng gối để giảm chấn động. |Đ
+LG: Nhảy xa có bốn giai đoạn, chạy đà tăng dần tốc độ, tiếp đất chùng gối (a, c, d đúng). Giậm nhảy bằng một chân nên b sai.
 
 Q essay VD c3 d=1
 Lập kế hoạch tự tập luyện một môn thể thao tự chọn trong 4 tuần (số buổi, thời gian, nội dung) và thực hiện ghi nhật kí tập luyện.
@@ -546,6 +594,7 @@ Trong môn bóng rổ, mỗi đội có bao nhiêu cầu thủ thi đấu trên 
 B. 6
 C. 7
 D. 11
+LG: Bóng rổ tiêu chuẩn có 5 cầu thủ mỗi đội trên sân; bóng rổ 3 × 3 có 3 người.
 
 Q mcq TH c3
 Trong môn bóng chuyền (sân 6 người), mỗi đội có bao nhiêu vận động viên thi đấu trên sân?
@@ -553,6 +602,7 @@ A. 5
 *B. 6
 C. 7
 D. 9
+LG: Bóng chuyền trong nhà có 6 người mỗi đội trên sân; bóng chuyền hơi có thể khác.
 
 Q tf TH c2
 Về chạy tiếp sức 4 × 100 m, xét tính đúng – sai của mỗi nhận định sau:
@@ -560,6 +610,7 @@ a) Mỗi đội có 4 vận động viên. |Đ
 b) Việc trao gậy phải được thực hiện trong khu vực trao gậy. |Đ
 c) Vận động viên được phép ném gậy cho đồng đội. |S
 d) Nếu làm rơi gậy, vận động viên làm rơi phải nhặt lại gậy để tiếp tục. |Đ
+LG: Đội có 4 người, trao gậy trong khu vực quy định, người làm rơi phải nhặt gậy (a, b, d đúng). Ném gậy cho đồng đội là phạm luật nên c sai.
 
 Q essay VD c1 d=1
 Nêu lợi ích của việc tập luyện thể dục thể thao thường xuyên đối với sức khoẻ thể chất và tinh thần của học sinh.
@@ -578,13 +629,15 @@ Môn thể thao nào sau đây là môn thể thao dân tộc của Việt Nam?
 B. Bóng bầu dục
 C. Khúc côn cầu trên băng
 D. Bóng chày
+LG: Đá cầu là môn thể thao dân tộc có từ lâu đời ở Việt Nam; ba môn còn lại có nguồn gốc nước ngoài.
 
 Q mcq TH c1
 Chỉ số khối cơ thể (BMI) được tính bằng
 *A. cân nặng (kg) chia cho bình phương chiều cao (m).
-B. chiều cao (cm) chia cho cân nặng (kg).
-C. cân nặng (kg) nhân với chiều cao (m).
-D. vòng eo (cm) chia cho chiều cao (cm).
+B. chiều cao (cm) chia cho bình phương cân nặng (kg).
+C. cân nặng (kg) nhân với bình phương chiều cao (m).
+D. vòng eo (cm) chia cho bình phương chiều cao (cm).
+LG: BMI = cân nặng (kg) : [chiều cao (m)]². Ví dụ: 50 kg, cao 1,6 m thì BMI = 50 : 2,56 ≈ 19,5.
 
 Q tf TH c3
 Về luật bóng đá (sân 11 người), xét tính đúng – sai của mỗi nhận định sau:
@@ -592,6 +645,7 @@ a) Trận đấu chính thức gồm 2 hiệp, mỗi hiệp 45 phút. |Đ
 b) Thủ môn được dùng tay bắt bóng trong khu phạt đền của đội mình. |Đ
 c) Cầu thủ ngoài sân được dùng tay chơi bóng. |S
 d) Quả phạt đền được thực hiện tại chấm phạt đền. |Đ
+LG: Trận đấu gồm 2 hiệp, mỗi hiệp 45 phút; thủ môn được dùng tay trong khu phạt đền; phạt đền đá tại chấm phạt đền (a, b, d đúng). Cầu thủ khác dùng tay là phạm lỗi nên c sai.
 
 Q essay VD c3 d=1
 Thực hiện các kĩ thuật cơ bản của môn thể thao tự chọn (ví dụ: tâng cầu, chuyền bóng, phát cầu) và nhận xét sự tiến bộ của bản thân so với đầu học kì.
@@ -610,6 +664,7 @@ A. 2
 *B. 3
 C. 4
 D. 5
+LG: Mỗi đội được chạm bóng tối đa 3 lần (chuyền một, chuyền hai, tấn công), không tính lần chắn bóng.
 
 Q mcq TH c3
 Trong bóng rổ, một cú ném rổ thành công từ ngoài vạch ném 3 điểm được tính bao nhiêu điểm?
@@ -617,6 +672,7 @@ A. 1
 B. 2
 *C. 3
 D. 4
+LG: Ném vào rổ từ ngoài vạch 3 điểm được 3 điểm, trong vạch được 2 điểm, ném phạt được 1 điểm.
 
 Q tf TH c1
 Về luyện tập sức bền, xét tính đúng – sai của mỗi nhận định sau:
@@ -624,6 +680,7 @@ a) Chạy bền giúp phát triển sức bền tim mạch, hô hấp. |Đ
 b) Nên tăng lượng vận động từ từ. |Đ
 c) Khi đau ngực, khó thở vẫn nên cố gắng chạy tiếp. |S
 d) Ngủ đủ giấc giúp cơ thể hồi phục sau tập luyện. |Đ
+LG: Chạy bền tốt cho tim mạch, tăng vận động từ từ, ngủ đủ để hồi phục (a, b, d đúng). Đau ngực, khó thở phải dừng ngay và báo người lớn nên c sai.
 
 Q essay VD c3 d=1
 Thi đấu tập (hoặc trình diễn) môn thể thao tự chọn theo nhóm và đánh giá sự phối hợp, tinh thần thể thao của nhóm.
@@ -637,11 +694,12 @@ HDC:
 @cd c3 | Thể thao tự chọn
 
 Q mcq NB c3
-Thể thức thi đấu cầu lông phổ biến hiện nay là
+Theo luật cầu lông áp dụng đến hết năm 2026, một trận đấu được tổ chức theo thể thức nào?
 *A. thắng 2 trong 3 ván, mỗi ván 21 điểm.
 B. thắng 3 trong 5 ván, mỗi ván 11 điểm.
 C. một ván duy nhất 30 điểm.
 D. thắng 1 trong 2 ván, mỗi ván 15 điểm.
+LG: Đến hết năm 2026: thắng 2 trong 3 ván, mỗi ván 21 điểm. Từ tháng 1/2027, Liên đoàn Cầu lông Thế giới chuyển sang 3 ván, mỗi ván 15 điểm; thầy cô nên cập nhật câu hỏi khi dạy.
 
 Q mcq TH c3
 Kiểu bơi nào có động tác tay và chân đối xứng, thực hiện đồng thời?
@@ -649,6 +707,7 @@ Kiểu bơi nào có động tác tay và chân đối xứng, thực hiện đ�
 B. Bơi trườn sấp
 C. Bơi ngửa
 D. Bơi nghiêng
+LG: Bơi ếch có hai tay, hai chân hoạt động đối xứng, đồng thời. Bơi trườn sấp và bơi ngửa tay, chân luân phiên.
 
 Q tf TH c3
 Về luật bóng bàn, xét tính đúng – sai của mỗi nhận định sau:
@@ -656,6 +715,7 @@ a) Một ván đấu kết thúc khi một bên đạt 11 điểm trước (tr�
 b) Khi tỉ số là 10 – 10, bên nào hơn 2 điểm trước sẽ thắng ván. |Đ
 c) Khi phát bóng, bóng phải được tung lên gần như thẳng đứng, cao tối thiểu 16 cm. |Đ
 d) Người chơi được dùng tay không cầm vợt chạm vào mặt bàn khi bóng đang trong cuộc. |S
+LG: Mỗi ván 11 điểm, hoà 10 – 10 thì hơn 2 điểm mới thắng, tung bóng cao ít nhất 16 cm (a, b, c đúng). Không được dùng tay không cầm vợt để đánh bóng nên d sai.
 
 Q essay VD c1 d=1
 Xây dựng một chương trình tự tập luyện nâng cao sức khoẻ trong 6 tuần dựa trên kết quả kiểm tra thể lực của bản thân.
@@ -674,13 +734,15 @@ Trong bóng đá, cầu thủ bị trọng tài rút thẻ đỏ có nghĩa là
 B. cầu thủ được khen thưởng.
 C. cầu thủ được thay người.
 D. cầu thủ được hưởng quả phạt đền.
+LG: Thẻ đỏ là truất quyền thi đấu, cầu thủ phải rời sân và đội không được thay người khác vào.
 
 Q mcq TH c1
 Nguyên tắc nào sau đây cần tuân thủ trong tập luyện thể dục thể thao?
 *A. Vừa sức, thường xuyên, tăng dần lượng vận động.
-B. Tập thật nặng ngay từ buổi đầu.
-C. Chỉ tập khi có thi đấu.
-D. Không cần nghỉ ngơi.
+B. Tập thật nặng ngay từ buổi đầu để tiến bộ nhanh.
+C. Chỉ tập luyện vào những ngày sắp có thi đấu.
+D. Tập liên tục, không cần nghỉ ngơi và hồi phục.
+LG: Tập vừa sức, đều đặn, tăng dần giúp cơ thể thích nghi an toàn; tập quá sức hoặc thất thường dễ chấn thương.
 
 Q tf TH c1
 Về dinh dưỡng và hồi phục trong tập luyện, xét tính đúng – sai của mỗi nhận định sau:
@@ -688,6 +750,7 @@ a) Cần bổ sung nước khi vận động. |Đ
 b) Bỏ bữa sáng giúp tập luyện hiệu quả hơn. |S
 c) Chế độ ăn cần cân đối các nhóm chất dinh dưỡng. |Đ
 d) Ngủ đủ giấc giúp cơ thể hồi phục. |Đ
+LG: Bổ sung nước, ăn cân đối, ngủ đủ đều cần thiết (a, c, d đúng). Bỏ bữa sáng làm thiếu năng lượng, dễ hạ đường huyết nên b sai.
 
 Q essay VD c3 d=1
 Tổ chức và điều hành (làm trọng tài hoặc tổ trưởng) một buổi thi đấu tập môn thể thao tự chọn trong lớp; viết bản tự đánh giá.
@@ -703,17 +766,19 @@ HDC:
 
 Q mcq TH c1
 Để nhanh chóng thích nghi với môi trường học tập ở trường trung học cơ sở, em nên
-*A. chủ động làm quen thầy cô, bạn bè và tìm hiểu nội quy nhà trường.
-B. chỉ chơi với bạn cũ từ tiểu học.
-C. không tham gia hoạt động của lớp.
-D. chờ thầy cô nhắc nhở mới học bài.
+*A. chủ động làm quen thầy cô, bạn bè, tìm hiểu nội quy.
+B. chỉ chơi với những người bạn cũ từ thời tiểu học.
+C. hạn chế tham gia các hoạt động chung của lớp, trường.
+D. chờ thầy cô, cha mẹ nhắc nhở rồi mới bắt đầu học bài.
+LG: Chủ động tìm hiểu môi trường mới và kết bạn giúp em tự tin, sớm hoà nhập; ba cách còn lại khiến em thu mình, bị động.
 
 Q mcq TH c2
 Khi thấy một bạn trong lớp đang gặp khó khăn trong học tập, em nên
-*A. hỏi han, chia sẻ và giúp đỡ bạn phù hợp với khả năng của mình.
-B. làm ngơ vì không phải việc của mình.
-C. chê cười bạn trước lớp.
-D. làm bài tập hộ bạn.
+*A. hỏi han, chia sẻ và giúp đỡ bạn vừa với sức mình.
+B. làm ngơ vì đó không phải là việc của bản thân mình.
+C. chê cười bạn trước lớp để bạn cố gắng học hơn.
+D. làm hộ bạn toàn bộ bài tập để bạn được điểm cao.
+LG: Quan tâm, giúp bạn hiểu bài mới là giúp đỡ đúng cách. Làm bài hộ khiến bạn ỷ lại; làm ngơ, chê cười gây tổn thương.
 
 Q tf TH c3
 Về bảo vệ môi trường, xét tính đúng – sai của mỗi nhận định sau:
@@ -721,6 +786,7 @@ a) Phân loại rác tại nguồn góp phần bảo vệ môi trường. |Đ
 b) Có thể vứt pin cũ chung với rác sinh hoạt thông thường. |S
 c) Tiết kiệm nước là góp phần bảo vệ tài nguyên. |Đ
 d) Trồng cây xanh giúp cải thiện chất lượng không khí. |Đ
+LG: Phân loại rác, tiết kiệm nước, trồng cây đều bảo vệ môi trường (a, c, d đúng). Pin chứa chất độc, phải bỏ vào nơi thu gom riêng nên b sai.
 
 Q essay VD c1 d=1
 Lập thời gian biểu một tuần của em (học tập, việc nhà, nghỉ ngơi, vui chơi) và tự đánh giá việc thực hiện.
@@ -736,17 +802,19 @@ HDC:
 
 Q mcq TH c1
 Khi cảm thấy tức giận, cách kiểm soát cảm xúc phù hợp là
-*A. hít thở sâu, tạm dừng một lúc trước khi nói hoặc hành động.
-B. la hét, ném đồ vật.
-C. nói lời xúc phạm người khác.
-D. bỏ đi và không bao giờ nói chuyện lại.
+*A. hít thở sâu, tạm dừng một lúc rồi mới nói.
+B. la hét, ném đồ vật để giải toả cơn giận.
+C. nói ngay những lời gay gắt để đối phương sợ.
+D. bỏ đi và không bao giờ nói chuyện lại nữa.
+LG: Tạm dừng, hít thở sâu giúp bình tĩnh, suy nghĩ rồi mới nói hoặc làm, tránh những hành động đáng tiếc.
 
 Q mcq TH c4
 Cách nào sau đây giúp em tìm hiểu về một nghề truyền thống ở địa phương?
-*A. Tham quan làng nghề, trò chuyện với nghệ nhân, người làm nghề.
-B. Chỉ xem quảng cáo trên mạng.
-C. Đoán theo tên gọi của nghề.
-D. Hỏi những người chưa từng biết về nghề.
+*A. Tham quan làng nghề, trò chuyện với nghệ nhân.
+B. Chỉ xem quảng cáo về sản phẩm ở trên mạng.
+C. Đoán công việc dựa theo tên gọi của nghề đó.
+D. Hỏi những người chưa từng biết về nghề đó.
+LG: Quan sát thực tế và nghe người làm nghề chia sẻ cho thông tin đầy đủ, chính xác nhất.
 
 Q tf TH c2
 Về xây dựng gia đình hạnh phúc, xét tính đúng – sai của mỗi nhận định sau:
@@ -754,6 +822,7 @@ a) Chia sẻ việc nhà là thể hiện trách nhiệm với gia đình. |Đ
 b) Con cái không cần quan tâm đến ông bà, cha mẹ. |S
 c) Lắng nghe và tôn trọng ý kiến các thành viên giúp gia đình gắn kết. |Đ
 d) Giải quyết mâu thuẫn bằng trao đổi, thấu hiểu. |Đ
+LG: Chia sẻ việc nhà, lắng nghe, giải quyết mâu thuẫn bằng trao đổi giúp gia đình gắn kết (a, c, d đúng). Con cái có bổn phận quan tâm ông bà, cha mẹ nên b sai.
 
 Q essay VD c1 d=1
 Xác định một thói quen chưa tốt của bản thân và lập kế hoạch thay đổi thói quen đó trong 3 tuần.
@@ -769,17 +838,19 @@ HDC:
 
 Q mcq TH c2
 Để xây dựng và giữ gìn tình bạn đẹp, em cần
-*A. tôn trọng, lắng nghe, chân thành và chia sẻ với bạn.
-B. luôn bắt bạn làm theo ý mình.
-C. nói xấu bạn sau lưng.
-D. chỉ chơi với bạn khi cần nhờ giúp.
+*A. tôn trọng, lắng nghe, chân thành với bạn.
+B. yêu cầu bạn luôn làm theo ý của mình.
+C. kể chuyện riêng của bạn cho người khác nghe.
+D. chỉ chơi với bạn khi cần bạn giúp đỡ.
+LG: Tình bạn đẹp dựa trên tôn trọng, tin cậy, chân thành và sẵn sàng chia sẻ, không vụ lợi.
 
 Q mcq TH c2
 Khi bị bắt nạt ở trường, cách ứng xử phù hợp là
-*A. bình tĩnh, tìm cách tránh xa và báo ngay với thầy cô, cha mẹ hoặc người lớn tin cậy.
-B. im lặng chịu đựng.
-C. rủ bạn bè đánh trả.
-D. bỏ học để tránh mặt.
+*A. bình tĩnh tránh xa và báo ngay cho người lớn tin cậy.
+B. im lặng chịu đựng để mọi chuyện tự kết thúc.
+C. rủ thêm bạn bè đánh trả để người đó phải sợ.
+D. xin nghỉ học một thời gian để tránh mặt người đó.
+LG: Báo cho thầy cô, cha mẹ là cách an toàn và hiệu quả. Im lặng, đánh trả hay bỏ học đều làm vấn đề nặng thêm.
 
 Q tf TH c1
 Về tư duy phản biện, xét tính đúng – sai của mỗi nhận định sau:
@@ -787,6 +858,7 @@ a) Tư duy phản biện là xem xét vấn đề từ nhiều góc độ, dựa
 b) Người có tư duy phản biện chấp nhận mọi thông tin trên mạng. |S
 c) Đặt câu hỏi “vì sao”, “căn cứ nào” giúp phát triển tư duy phản biện. |Đ
 d) Phản biện nghĩa là luôn phản đối ý kiến của người khác. |S
+LG: Tư duy phản biện là xem xét nhiều chiều, có căn cứ, biết đặt câu hỏi (a, c đúng). Không tin mọi thông tin trên mạng (b sai) và không phải lúc nào cũng phản đối người khác (d sai).
 
 Q essay VD c4 d=1
 Tìm hiểu một nghề em yêu thích: đặc điểm công việc, phẩm chất và năng lực cần có, cơ hội việc làm; so sánh với điểm mạnh của bản thân.
@@ -802,17 +874,19 @@ HDC:
 
 Q mcq TH c4
 Căn cứ quan trọng khi lựa chọn hướng học tập sau trung học cơ sở là
-*A. năng lực, sở thích của bản thân kết hợp với nhu cầu xã hội và điều kiện gia đình.
-B. chọn theo bạn thân.
-C. chọn trường gần nhà nhất bất kể năng lực.
-D. chọn theo ngẫu nhiên.
+*A. năng lực, sở thích, nhu cầu xã hội, điều kiện gia đình.
+B. lựa chọn của người bạn thân nhất ở trong lớp.
+C. khoảng cách từ nhà tới trường, bất kể năng lực.
+D. sự may mắn, ngẫu nhiên khi điền phiếu nguyện vọng.
+LG: Lựa chọn phù hợp phải kết hợp yếu tố bản thân (năng lực, sở thích) với nhu cầu xã hội và điều kiện gia đình.
 
 Q mcq TH c1
 Biện pháp nào giúp em quản lí chi tiêu cá nhân hiệu quả?
-*A. Lập kế hoạch chi tiêu, ghi chép các khoản thu – chi và dành một phần để tiết kiệm.
-B. Mua mọi thứ mình thích ngay lập tức.
-C. Vay tiền bạn bè để mua đồ đắt tiền.
-D. Không cần theo dõi số tiền đã tiêu.
+*A. Lập kế hoạch chi tiêu, ghi chép thu – chi, tiết kiệm.
+B. Mua mọi thứ mình thích ngay khi vừa có tiền.
+C. Vay tiền của bạn bè để mua những món đồ đắt tiền.
+D. Tiêu tuỳ hứng, không cần theo dõi số tiền đã dùng.
+LG: Có kế hoạch và ghi chép thu – chi giúp em biết tiền đi đâu, ưu tiên việc cần thiết và có khoản dự phòng.
 
 Q tf TH c3
 Về ứng phó với thiên tai, xét tính đúng – sai của mỗi nhận định sau:
@@ -820,6 +894,7 @@ a) Chuẩn bị đèn pin, nước uống, lương thực dự phòng khi có b�
 b) Rủ bạn đi tắm sông khi nước lũ đang lên. |S
 c) Thường xuyên theo dõi bản tin dự báo thời tiết. |Đ
 d) Chằng chống nhà cửa trước khi bão đến. |Đ
+LG: Chuẩn bị đồ dự phòng, theo dõi dự báo, chằng chống nhà cửa là việc cần làm (a, c, d đúng). Tắm sông khi nước lũ lên rất nguy hiểm nên b sai.
 
 Q essay VD c4 d=1
 Xây dựng kế hoạch học tập và rèn luyện cho định hướng của em sau khi tốt nghiệp trung học cơ sở.
@@ -835,17 +910,19 @@ HDC:
 
 Q mcq TH c1
 Ma trận Eisenhower giúp sắp xếp công việc dựa trên hai tiêu chí nào?
-*A. Mức độ quan trọng và mức độ khẩn cấp
-B. Độ dài và độ khó
-C. Sở thích và chi phí
-D. Thời tiết và địa điểm
+*A. Mức quan trọng và mức khẩn cấp
+B. Độ dài và độ khó của công việc
+C. Sở thích và chi phí thực hiện
+D. Thời tiết và địa điểm làm việc
+LG: Ma trận chia công việc thành bốn nhóm theo quan trọng và khẩn cấp; việc quan trọng, khẩn cấp làm trước.
 
 Q mcq TH c4
 Theo lí thuyết mật mã Holland, người thuộc nhóm R (Realistic – Kĩ thuật) thường phù hợp với những công việc
-*A. làm việc với máy móc, công cụ, vật thể cụ thể.
-B. sáng tác nghệ thuật.
-C. thuyết phục, lãnh đạo người khác.
-D. chăm sóc, tư vấn tâm lí.
+*A. làm việc với máy móc, công cụ, vật cụ thể.
+B. sáng tác văn học, âm nhạc, hội hoạ, thiết kế.
+C. thuyết phục, dẫn dắt và lãnh đạo người khác.
+D. chăm sóc, dạy dỗ và tư vấn tâm lí cho người khác.
+LG: Nhóm R thích thao tác với vật thể, máy móc, công cụ. Nhóm A thiên về nghệ thuật, nhóm E quản lí, nhóm S xã hội.
 
 Q tf TH c2
 Về tham gia hoạt động cộng đồng, xét tính đúng – sai của mỗi nhận định sau:
@@ -853,6 +930,7 @@ a) Hoạt động tình nguyện giúp phát triển kĩ năng xã hội. |Đ
 b) Chỉ người có nhiều tiền mới tham gia được hoạt động thiện nguyện. |S
 c) Cần lập kế hoạch cụ thể trước khi tổ chức hoạt động cộng đồng. |Đ
 d) Tham gia hoạt động cộng đồng thể hiện trách nhiệm công dân. |Đ
+LG: Hoạt động cộng đồng phát triển kĩ năng, thể hiện trách nhiệm và cần có kế hoạch (a, c, d đúng). Ai cũng có thể góp sức theo khả năng nên b sai.
 
 Q essay VD c4 d=1
 Xác định nhóm sở thích nghề nghiệp của em (theo mật mã Holland hoặc công cụ tương tự) và lập kế hoạch rèn luyện phẩm chất, năng lực phù hợp với nhóm nghề định hướng.
@@ -872,13 +950,15 @@ A. 4
 B. 5
 *C. 6
 D. 8
+LG: Sáu nhóm Holland: Kĩ thuật (R), Nghiên cứu (I), Nghệ thuật (A), Xã hội (S), Quản lí (E), Nghiệp vụ (C).
 
 Q mcq TH c2
 Kĩ năng nào giúp xây dựng mối quan hệ tích cực với mọi người xung quanh?
-*A. Giao tiếp tích cực, lắng nghe chủ động và tôn trọng sự khác biệt.
-B. Luôn áp đặt ý kiến của mình.
-C. Tránh giao tiếp với người khác.
-D. Chỉ quan tâm đến lợi ích của bản thân.
+*A. Lắng nghe chủ động, tôn trọng sự khác biệt.
+B. Kiên quyết bảo vệ ý kiến riêng trong mọi việc.
+C. Hạn chế giao tiếp với người mình chưa quen.
+D. Ưu tiên lợi ích của bản thân khi hợp tác.
+LG: Lắng nghe, tôn trọng và giao tiếp tích cực tạo sự tin cậy; áp đặt, né tránh hay vụ lợi làm quan hệ xấu đi.
 
 Q tf TH c3
 Về bảo tồn cảnh quan thiên nhiên, xét tính đúng – sai của mỗi nhận định sau:
@@ -886,6 +966,7 @@ a) Không xả rác tại các danh lam thắng cảnh. |Đ
 b) Khắc tên lên di tích, cây cổ thụ là cách lưu niệm đáng làm. |S
 c) Tuyên truyền để mọi người cùng bảo vệ cảnh quan. |Đ
 d) Tuân thủ quy định khi tham quan khu bảo tồn. |Đ
+LG: Không xả rác, tuyên truyền, tuân thủ quy định đều góp phần bảo tồn (a, c, d đúng). Khắc tên lên di tích, cây cổ thụ là hành vi phá hoại nên b sai.
 
 Q essay VD c4 d=1
 Tìm hiểu thị trường lao động ở địa phương: một số ngành nghề đang có nhu cầu, yêu cầu đối với người lao động; rút ra định hướng cho bản thân.
@@ -901,10 +982,11 @@ HDC:
 
 Q mcq TH c4
 Khi lựa chọn trường đại học, cao đẳng hoặc cơ sở đào tạo nghề, em cần tìm hiểu những thông tin nào?
-*A. Ngành đào tạo, phương thức và điều kiện xét tuyển, chất lượng đào tạo, cơ hội việc làm.
-B. Chỉ cần biết trường có nổi tiếng hay không.
-C. Chỉ cần biết bạn bè chọn trường nào.
-D. Chỉ cần biết học phí rẻ nhất.
+*A. Ngành đào tạo, điều kiện xét tuyển, cơ hội việc làm.
+B. Mức độ nổi tiếng của trường trên các trang mạng xã hội.
+C. Danh sách những trường mà bạn bè thân thiết đã chọn.
+D. Mức học phí thấp nhất trong số các trường gần nhà.
+LG: Cần tìm hiểu ngành học, phương thức và điều kiện xét tuyển, chất lượng đào tạo, học phí, cơ hội việc làm rồi đối chiếu với bản thân.
 
 Q mcq TH c1
 Biểu hiện nào sau đây cho thấy một người sống có trách nhiệm?
@@ -912,6 +994,7 @@ Biểu hiện nào sau đây cho thấy một người sống có trách nhiệm
 B. Đổ lỗi cho người khác khi việc không thành.
 C. Hứa nhưng không làm.
 D. Né tránh công việc khó.
+LG: Người có trách nhiệm giữ lời, hoàn thành việc đã nhận, dám nhận và sửa lỗi; ba biểu hiện còn lại là thiếu trách nhiệm.
 
 Q tf TH c1
 Về chuẩn bị cho cuộc sống sau tốt nghiệp trung học phổ thông, xét tính đúng – sai của mỗi nhận định sau:
@@ -919,6 +1002,7 @@ a) Kĩ năng tự học rất quan trọng trong môi trường học tập mớ
 b) Quản lí tài chính cá nhân cần thiết khi sống tự lập. |Đ
 c) Chỉ cần bằng cấp, không cần kĩ năng mềm. |S
 d) Cần chủ động tìm hiểu môi trường học tập, làm việc mới. |Đ
+LG: Tự học, quản lí tài chính, chủ động tìm hiểu môi trường mới rất cần thiết (a, b, d đúng). Nhà tuyển dụng coi trọng cả kĩ năng mềm nên c sai.
 
 Q essay VD c4 d=1
 Xây dựng kế hoạch học tập và phát triển nghề nghiệp của em sau khi tốt nghiệp trung học phổ thông (mục tiêu, lộ trình, phương án dự phòng).
@@ -931,17 +1015,19 @@ HDC:
 
 Q mcq NB c4
 Dân ca quan họ phổ biến ở vùng văn hoá nào?
-*A. Kinh Bắc (Bắc Ninh, Bắc Giang)
-B. Tây Nguyên
+*A. Kinh Bắc
+B. Tây Bắc
 C. Nam Bộ
-D. Tây Bắc
+D. Tây Nguyên
+LG: Quan họ là lối hát giao duyên của các liền anh, liền chị vùng Kinh Bắc, nay thuộc tỉnh Bắc Ninh.
 
 Q mcq NB c5
-Làng nghề làm mì gạo nổi tiếng ở huyện Lục Ngạn (Bắc Giang) là
+Làng nghề làm mì gạo nổi tiếng ở vùng Lục Ngạn (trước đây thuộc tỉnh Bắc Giang) là
 *A. làng mì Chũ.
 B. làng gốm Bát Tràng.
 C. làng tranh Đông Hồ.
 D. làng lụa Vạn Phúc.
+LG: Mì Chũ làm từ gạo bao thai Lục Ngạn. Bát Tràng làm gốm, Đông Hồ làm tranh, Vạn Phúc dệt lụa.
 
 Q tf TH c5
 Về vai trò của làng nghề, xét tính đúng – sai của mỗi nhận định sau:
@@ -949,6 +1035,7 @@ a) Làng nghề tạo việc làm, tăng thu nhập cho người dân. |Đ
 b) Làng nghề góp phần gìn giữ văn hoá truyền thống. |Đ
 c) Hoạt động làng nghề không bao giờ gây ô nhiễm môi trường. |S
 d) Làng nghề có thể góp phần phát triển du lịch. |Đ
+LG: Làng nghề tạo việc làm, giữ gìn văn hoá, phát triển du lịch (a, b, d đúng). Nhiều làng nghề vẫn gây ô nhiễm nếu không xử lí chất thải nên c sai.
 
 Q essay VD c1 d=1
 Giới thiệu về xã (phường) nơi em sinh sống: vị trí, một số đặc điểm nổi bật về tự nhiên, con người, sản vật.
@@ -965,13 +1052,15 @@ Chiến thắng Xương Giang năm 1427 gắn với cuộc khởi nghĩa nào?
 B. Khởi nghĩa Hai Bà Trưng
 C. Khởi nghĩa Yên Thế
 D. Khởi nghĩa Tây Sơn
+LG: Chiến thắng Xương Giang (cuối năm 1427) thuộc khởi nghĩa Lam Sơn, góp phần buộc quân Minh rút về nước.
 
 Q mcq TH c4
 Việc làm nào góp phần bảo vệ đa dạng sinh học ở địa phương?
-*A. Không săn bắt động vật hoang dã, tham gia bảo vệ rừng.
-B. Khai thác gỗ rừng tự nhiên tuỳ ý.
-C. Đốt rừng làm nương rẫy.
-D. Đánh bắt cá bằng xung điện.
+*A. Không săn bắt thú rừng, tham gia bảo vệ rừng.
+B. Khai thác gỗ rừng tự nhiên theo nhu cầu.
+C. Đốt rừng làm nương rẫy để mở rộng đất trồng.
+D. Đánh bắt cá bằng xung điện, chất nổ cho nhanh.
+LG: Bảo vệ nơi sống và không săn bắt động vật hoang dã giúp giữ đa dạng sinh học; ba việc còn lại đều huỷ hoại hệ sinh thái.
 
 Q tf TH c3
 Về tục ngữ, câu đố dân gian, xét tính đúng – sai của mỗi nhận định sau:
@@ -979,6 +1068,7 @@ a) Tục ngữ là những câu nói ngắn gọn, đúc kết kinh nghiệm c�
 b) Tục ngữ thường có vần, có nhịp. |Đ
 c) Tục ngữ chỉ nói về kinh nghiệm thời tiết. |S
 d) Câu đố dân gian giúp rèn luyện trí thông minh, óc quan sát. |Đ
+LG: Tục ngữ ngắn gọn, có vần, nhịp; câu đố rèn trí tuệ (a, b, d đúng). Tục ngữ còn nói về lao động sản xuất, con người, xã hội nên c sai.
 
 Q essay VD c5 d=1
 Giới thiệu một công trình kiến trúc truyền thống (đình, chùa, đền…) ở địa phương em: vị trí, đặc điểm kiến trúc, giá trị; đề xuất việc làm để bảo vệ công trình.
@@ -995,13 +1085,15 @@ Người lãnh đạo nghĩa quân Yên Thế trong thời gian dài nhất, đ�
 B. Phan Đình Phùng.
 C. Nguyễn Thiện Thuật.
 D. Đinh Công Tráng.
+LG: Hoàng Hoa Thám (Đề Thám) lãnh đạo nghĩa quân Yên Thế từ năm 1892 đến năm 1913.
 
 Q mcq TH c6
-Đặc sản cây ăn quả nổi tiếng gắn với vùng Lục Ngạn (Bắc Giang) là
+Đặc sản cây ăn quả nổi tiếng gắn với vùng Lục Ngạn là
 *A. vải thiều.
 B. thanh long.
 C. sầu riêng.
 D. măng cụt.
+LG: Vải thiều Lục Ngạn là đặc sản được bảo hộ chỉ dẫn địa lí, xuất khẩu sang nhiều nước.
 
 Q tf TH c1
 Về bảo vệ môi trường và phòng chống thiên tai ở địa phương, xét tính đúng – sai của mỗi nhận định sau:
@@ -1009,6 +1101,7 @@ a) Trồng và bảo vệ rừng đầu nguồn góp phần hạn chế lũ qué
 b) Xả rác xuống sông, kênh mương không ảnh hưởng đến môi trường. |S
 c) Sử dụng tiết kiệm nước là góp phần bảo vệ tài nguyên. |Đ
 d) Phân loại rác thải sinh hoạt tại hộ gia đình là việc làm cần thiết. |Đ
+LG: Trồng rừng đầu nguồn, tiết kiệm nước, phân loại rác đều đúng (a, c, d). Xả rác xuống sông gây ô nhiễm, tắc dòng chảy nên b sai.
 
 Q essay VD c6 d=1
 Thiết kế một tờ rơi (hoặc bài giới thiệu khoảng 200 chữ) quảng bá một điểm du lịch ở địa phương em.
@@ -1021,10 +1114,11 @@ HDC:
 
 Q mcq TH c6
 Khi lựa chọn học nghề sau khi tốt nghiệp trung học cơ sở, em nên
-*A. tìm hiểu nhu cầu lao động của địa phương và đối chiếu với năng lực, sở thích bản thân.
-B. chọn nghề theo bạn bè.
-C. chọn nghề có thu nhập cao mà không cần tìm hiểu.
-D. không cần tìm hiểu gì về nghề.
+*A. tìm hiểu nhu cầu lao động và năng lực, sở thích của mình.
+B. chọn nghề giống với nghề mà các bạn trong nhóm đã chọn.
+C. chọn nghề có thu nhập cao mà không cần tìm hiểu thêm.
+D. học một nghề bất kì vì nghề nào cũng giống như nhau.
+LG: Chọn nghề phù hợp cần đối chiếu nhu cầu lao động của địa phương với năng lực, sở thích và điều kiện của bản thân.
 
 Q mcq NB c2
 Tổng khởi nghĩa giành chính quyền trong Cách mạng tháng Tám diễn ra ở hầu hết các địa phương trong cả nước vào thời gian nào?
@@ -1032,6 +1126,7 @@ A. Tháng 3/1945
 *B. Tháng 8/1945
 C. Tháng 9/1945
 D. Tháng 12/1946
+LG: Từ ngày 14 đến ngày 28/8/1945, Tổng khởi nghĩa thắng lợi trong cả nước; Hà Nội giành chính quyền ngày 19/8.
 
 Q tf TH c5
 Về hệ thống chính trị ở địa phương, xét tính đúng – sai của mỗi nhận định sau:
@@ -1039,6 +1134,7 @@ a) Hội đồng nhân dân là cơ quan quyền lực nhà nước ở địa p
 b) Uỷ ban nhân dân do Hội đồng nhân dân cùng cấp bầu ra. |Đ
 c) Công dân không có quyền góp ý với chính quyền địa phương. |S
 d) Mặt trận Tổ quốc Việt Nam là một bộ phận của hệ thống chính trị. |Đ
+LG: Hội đồng nhân dân là cơ quan quyền lực ở địa phương, bầu ra Uỷ ban nhân dân; Mặt trận Tổ quốc thuộc hệ thống chính trị (a, b, d đúng). Công dân có quyền góp ý, kiến nghị nên c sai.
 
 Q essay VD c6 d=1
 Tìm hiểu một nghề đang có nhu cầu lao động ở địa phương: công việc, yêu cầu, nơi đào tạo; đánh giá mức độ phù hợp với bản thân.
@@ -1050,18 +1146,20 @@ HDC:
 @sgk gddp-bg-10
 
 Q mcq NB c2
-Năm 2012, mộc bản chùa Vĩnh Nghiêm (Bắc Giang) được UNESCO ghi danh là
-*A. Di sản tư liệu thuộc Chương trình Ký ức thế giới khu vực châu Á – Thái Bình Dương.
-B. Di sản thiên nhiên thế giới.
+Năm 2012, mộc bản chùa Vĩnh Nghiêm (nay thuộc tỉnh Bắc Ninh) được UNESCO ghi danh là
+*A. Di sản tư liệu thế giới khu vực châu Á – Thái Bình Dương.
+B. Di sản thiên nhiên thế giới có giá trị nổi bật toàn cầu.
 C. Di sản văn hoá phi vật thể đại diện của nhân loại.
-D. Công viên địa chất toàn cầu.
+D. Công viên địa chất toàn cầu đầu tiên của Việt Nam.
+LG: Năm 2012, mộc bản chùa Vĩnh Nghiêm (nay thuộc tỉnh Bắc Ninh) được ghi vào danh mục Kí ức thế giới khu vực châu Á – Thái Bình Dương.
 
 Q mcq TH c2
 Di tích lịch sử – văn hoá có vai trò nào sau đây?
-*A. Giáo dục truyền thống, lưu giữ giá trị văn hoá và phát triển du lịch.
-B. Chỉ dùng để tổ chức lễ hội.
-C. Không có giá trị với đời sống hiện nay.
-D. Chỉ có giá trị kinh tế.
+*A. Giáo dục truyền thống, lưu giữ giá trị văn hoá.
+B. Chỉ là nơi để tổ chức các lễ hội hằng năm.
+C. Chỉ có ý nghĩa đối với các nhà nghiên cứu.
+D. Chỉ đem lại nguồn thu từ việc bán vé tham quan.
+LG: Di tích lưu giữ giá trị lịch sử, văn hoá, giáo dục truyền thống và góp phần phát triển du lịch; các ý có từ “chỉ” đều phiến diện.
 
 Q tf TH c3
 Về văn học dân gian, xét tính đúng – sai của mỗi nhận định sau:
@@ -1069,6 +1167,7 @@ a) Ca dao là thơ trữ tình dân gian. |Đ
 b) Văn học dân gian được lưu truyền chủ yếu bằng hình thức truyền miệng. |Đ
 c) Văn học dân gian là sáng tác của một cá nhân xác định. |S
 d) Ca dao thường được sáng tác theo thể lục bát. |Đ
+LG: Ca dao là thơ trữ tình dân gian, thường viết theo thể lục bát, lưu truyền bằng miệng (a, b, d đúng). Văn học dân gian là sáng tác tập thể nên c sai.
 
 Q essay VD c4 d=1
 Phân tích ảnh hưởng của cuộc Cách mạng công nghiệp lần thứ tư đến xu hướng nghề nghiệp ở địa phương; em cần chuẩn bị gì để thích ứng?
@@ -1085,13 +1184,15 @@ Hoàng Hoa Thám – thủ lĩnh khởi nghĩa Yên Thế – còn được nhâ
 B. Đề Nắm.
 C. Tán Thuật.
 D. Đốc Ngữ.
+LG: Hoàng Hoa Thám được gọi là Đề Thám. Đề Nắm lãnh đạo giai đoạn đầu của khởi nghĩa Yên Thế.
 
 Q mcq TH c1
 Giải pháp quan trọng để nông sản địa phương mở rộng thị trường, kể cả xuất khẩu, là
-*A. xây dựng thương hiệu, áp dụng tiêu chuẩn chất lượng và truy xuất nguồn gốc.
-B. tăng tối đa lượng phân bón hoá học.
-C. thu hoạch sớm khi sản phẩm chưa chín.
-D. không cần đóng gói, ghi nhãn.
+*A. xây dựng thương hiệu, bảo đảm chất lượng và rõ nguồn gốc.
+B. tăng tối đa lượng phân bón hoá học để có sản lượng cao.
+C. thu hoạch sớm khi sản phẩm chưa chín để bán được giá.
+D. giảm chi phí bằng cách bỏ khâu đóng gói, ghi nhãn.
+LG: Thị trường trong nước và xuất khẩu đều đòi hỏi thương hiệu, tiêu chuẩn chất lượng (VietGAP, GlobalGAP) và truy xuất nguồn gốc.
 
 Q tf TH c3
 Về văn học viết, xét tính đúng – sai của mỗi nhận định sau:
@@ -1099,6 +1200,7 @@ a) Văn học viết có tác giả cụ thể. |Đ
 b) Phú là thể văn có vần hoặc xen kẽ vần với văn xuôi. |Đ
 c) Văn học viết chỉ xuất hiện từ thế kỉ XX. |S
 d) Tìm hiểu văn học địa phương góp phần bồi đắp tình yêu quê hương. |Đ
+LG: Văn học viết có tác giả cụ thể; phú là thể văn có vần; tìm hiểu văn học địa phương bồi đắp tình yêu quê hương (a, b, d đúng). Văn học viết Việt Nam có từ thế kỉ X nên c sai.
 
 Q essay VD c2 d=1
 Giới thiệu một danh nhân của địa phương em: cuộc đời, đóng góp tiêu biểu và bài học em rút ra.
@@ -1115,13 +1217,15 @@ A. 2009
 B. 2013
 *C. 2019
 D. 2021
+LG: Thực hành Then được UNESCO ghi danh tháng 12/2019.
 
 Q mcq TH c1
 Bình đẳng giới được hiểu là
-*A. nam, nữ có vị trí, vai trò ngang nhau, được tạo điều kiện và cơ hội như nhau.
-B. nữ giới phải làm hết việc nhà.
-C. chỉ nam giới được tham gia công tác xã hội.
-D. nam và nữ phải làm những công việc giống hệt nhau.
+*A. nam, nữ có vị trí, vai trò và cơ hội ngang nhau.
+B. nữ giới đảm nhiệm hết việc nhà, nam giới đi làm.
+C. chỉ nam giới mới được tham gia công tác xã hội.
+D. nam và nữ phải làm những việc giống hệt nhau.
+LG: Theo Luật Bình đẳng giới, nam nữ có vị trí, vai trò ngang nhau, được tạo điều kiện, cơ hội phát huy năng lực và thụ hưởng thành quả như nhau.
 
 Q tf TH c2
 Về di sản văn hoá phi vật thể ở địa phương, xét tính đúng – sai của mỗi nhận định sau:
@@ -1129,6 +1233,7 @@ a) Lễ hội truyền thống là một loại di sản văn hoá phi vật th�
 b) Di sản văn hoá phi vật thể được lưu truyền qua thực hành của cộng đồng. |Đ
 c) Bảo tồn di sản chỉ là trách nhiệm của Nhà nước. |S
 d) Thế hệ trẻ có vai trò quan trọng trong việc trao truyền di sản. |Đ
+LG: Lễ hội là di sản phi vật thể, sống nhờ thực hành của cộng đồng và sự trao truyền cho thế hệ trẻ (a, b, d đúng). Bảo tồn là trách nhiệm của toàn xã hội nên c sai.
 
 Q essay VD c1 d=1
 Đề xuất ba giải pháp khả thi góp phần bảo vệ môi trường ở địa phương em và kế hoạch thực hiện một giải pháp cùng các bạn trong lớp.

@@ -14,6 +14,7 @@ A. Ngôi thứ nhất
 B. Ngôi thứ hai
 *C. Ngôi thứ ba
 D. Kết hợp ngôi thứ nhất và ngôi thứ hai
+LG: Người kể không xuất hiện trong truyện, gọi nhân vật là “chú ốc sên”, “đàn kiến” nên truyện được kể theo ngôi thứ ba.
 
 Q mcq TH b1 tl=t1
 Chi tiết nào thể hiện rõ nhất sự kiên trì của chú ốc sên?
@@ -21,6 +22,7 @@ A. Chú quyết định leo lên bức tường sau cơn mưa.
 B. Chú không đáp lại lời đàn kiến.
 *C. Bị trượt xuống, chú nghỉ một lát rồi lại bắt đầu leo.
 D. Chú mỉm cười khi lên tới đỉnh.
+LG: Kiên trì là không bỏ cuộc khi gặp khó khăn. Chi tiết bị trượt xuống rồi lại bắt đầu leo cho thấy rõ nhất phẩm chất ấy.
 
 Q mcq TH b3 tl=t1
 Thông điệp chính mà văn bản gửi gắm là gì?
@@ -28,6 +30,7 @@ A. Không nên đi ra ngoài sau cơn mưa.
 *B. Kiên nhẫn, bền bỉ theo đuổi mục tiêu sẽ được đền đáp.
 C. Nên làm mọi việc thật nhanh để không bỏ lỡ cơ hội.
 D. Cần nghe theo lời khuyên của số đông.
+LG: Hành trình của ốc sên cho thấy nhờ bền bỉ mà đạt được mục tiêu; đây là thông điệp của cả câu chuyện.
 
 Q mcq NB b4
 Thể thơ lục bát gồm các cặp câu có số tiếng lần lượt là
@@ -35,6 +38,7 @@ Thể thơ lục bát gồm các cặp câu có số tiếng lần lượt là
 B. 7 tiếng và 7 tiếng.
 C. 5 tiếng và 7 tiếng.
 D. 8 tiếng và 6 tiếng.
+LG: Thơ lục bát gồm từng cặp câu: câu lục có 6 tiếng, câu bát có 8 tiếng.
 
 Q mcq TH b4
 Câu ca dao “Công cha như núi Thái Sơn / Nghĩa mẹ như nước trong nguồn chảy ra” sử dụng chủ yếu biện pháp tu từ nào?
@@ -42,6 +46,7 @@ Câu ca dao “Công cha như núi Thái Sơn / Nghĩa mẹ như nước trong n
 B. Nhân hoá
 C. Điệp ngữ
 D. Nói quá
+LG: Câu ca dao dùng từ “như” để đối chiếu công cha với núi Thái Sơn, nghĩa mẹ với nước trong nguồn, đó là so sánh.
 
 Q tf TH b6
 Về thể loại truyền thuyết, xét tính đúng – sai của mỗi nhận định sau:
@@ -49,10 +54,12 @@ a) Truyền thuyết thường kể về nhân vật, sự kiện có liên quan
 b) Truyền thuyết hoàn toàn không có yếu tố kì ảo. |S
 c) “Thánh Gióng” là một truyền thuyết. |Đ
 d) Truyền thuyết thể hiện thái độ, cách đánh giá của nhân dân đối với nhân vật, sự kiện được kể. |Đ
+LG: Truyền thuyết kể về nhân vật, sự kiện liên quan đến lịch sử, thường có yếu tố kì ảo và thể hiện thái độ của nhân dân (a, c, d đúng, b sai).
 
 Q fill NB b7
 Điền từ thích hợp vào chỗ trống: Truyện ___ là loại truyện dân gian thường kể về số phận của những nhân vật quen thuộc như người mồ côi, người em út, người dũng sĩ… và thường có kết thúc có hậu.
 DA: cổ tích
+LG: Truyện cổ tích kể về số phận các kiểu nhân vật quen thuộc như người mồ côi, người em, dũng sĩ, thường kết thúc có hậu.
 
 Q essay VD b1 tl=t1 d=2 tl2=ngan
 Viết đoạn văn (khoảng 150 chữ) kể lại một lần em đã kiên trì làm một việc khó và điều em nhận được, có liên hệ với câu chuyện về chú ốc sên.
@@ -75,6 +82,7 @@ Người kể chuyện trong văn bản “Mùa diều” xưng là gì?
 B. chúng tôi
 C. lũ trẻ
 D. người kể giấu mình
+LG: Người kể xưng “tôi”, trực tiếp kể lại kỉ niệm của mình nên văn bản dùng ngôi thứ nhất.
 
 Q mcq TH b1 tl=t1
 Câu “Tiếng sáo diều vi vu như lời ru của gió” sử dụng biện pháp tu từ nào?
@@ -82,6 +90,7 @@ A. Nhân hoá
 *B. So sánh
 C. Hoán dụ
 D. Liệt kê
+LG: Câu văn đối chiếu “tiếng sáo diều” với “lời ru của gió” qua từ “như”, đó là biện pháp so sánh.
 
 Q mcq TH b1 tl=t1
 Tình cảm nổi bật của người kể chuyện ở cuối văn bản là gì?
@@ -89,13 +98,15 @@ A. Tự hào về cuộc sống ở thành phố.
 *B. Nỗi nhớ da diết những kỉ niệm tuổi thơ.
 C. Buồn bã vì không còn chơi diều được nữa.
 D. Mong muốn trở thành người làm diều.
+LG: Phần cuối văn bản bộc lộ nỗi nhớ tuổi thơ gắn với những mùa diều, không nói đến niềm tự hào về thành phố hay ước mơ làm diều.
 
 Q mcq NB b6
 Câu tục ngữ “Ăn quả nhớ kẻ trồng cây” khuyên con người điều gì?
-A. Phải chăm chỉ trồng cây.
-*B. Phải biết ơn những người đã tạo ra thành quả cho mình hưởng thụ.
-C. Phải tiết kiệm khi ăn uống.
+A. Phải chăm chỉ trồng cây để có quả ngọt.
+*B. Phải biết ơn người đã làm ra thành quả.
+C. Phải tiết kiệm trong ăn uống hằng ngày.
 D. Phải biết chia sẻ thức ăn với người khác.
+LG: “Ăn quả” là hưởng thành quả, “kẻ trồng cây” là người tạo ra thành quả; câu tục ngữ nhắc nhở lòng biết ơn.
 
 Q mcq NB b2
 Trong câu “Lớp em có ba mươi bạn”, từ “ba mươi” thuộc từ loại nào?
@@ -103,6 +114,7 @@ A. Danh từ
 *B. Số từ
 C. Phó từ
 D. Tính từ
+LG: “Ba mươi” chỉ số lượng của danh từ “bạn” nên là số từ.
 
 Q tf TH b6
 Về truyện ngụ ngôn, xét tính đúng – sai của mỗi nhận định sau:
@@ -110,10 +122,12 @@ a) Truyện ngụ ngôn thường ngắn gọn. |Đ
 b) Truyện ngụ ngôn thường mượn chuyện loài vật, đồ vật hoặc con người để nói bóng gió chuyện con người. |Đ
 c) Truyện ngụ ngôn không nhằm rút ra bài học nào. |S
 d) “Ếch ngồi đáy giếng” là một truyện ngụ ngôn. |Đ
+LG: Truyện ngụ ngôn ngắn gọn, mượn chuyện loài vật, đồ vật hoặc con người để nêu bài học (a, b, d đúng). Rút ra bài học là mục đích chính của truyện nên c sai.
 
 Q short NB b7
 Thể loại truyện kể về những điều kì lạ dựa trên tưởng tượng có cơ sở khoa học, thường lấy bối cảnh tương lai hoặc vũ trụ, gọi là truyện khoa học gì?
 DA: viễn tưởng
+LG: Truyện khoa học viễn tưởng tưởng tượng dựa trên cơ sở khoa học, như “Hai vạn dặm dưới đáy biển” của Giuyn Véc-nơ.
 
 Q essay VD b1 tl=t1 d=2 tl2=ngan
 Viết đoạn văn (khoảng 150 chữ) ghi lại cảm xúc của em về một trò chơi tuổi thơ mà em yêu thích.
@@ -136,13 +150,15 @@ A. Tác hại của điện thoại thông minh
 *B. Giá trị của việc đọc chậm
 C. Cách chọn sách hay
 D. Lợi ích của việc đọc nhiều sách
+LG: Toàn văn bản bàn về giá trị của đọc chậm; việc đọc lướt chỉ được nêu để đối chiếu.
 
 Q mcq TH b8 tl=t1
 Câu nào nêu lí lẽ khẳng định giá trị của việc đọc chậm?
-A. Nhiều người có thói quen lướt qua trang sách.
-*B. Đọc chậm giúp ta dừng lại trước một câu văn hay, ngẫm nghĩ về một nhân vật.
-C. Mọi thứ đều diễn ra nhanh chóng.
+A. Nhiều người có thói quen lướt nhanh qua từng trang sách.
+*B. Đọc chậm giúp ta dừng lại trước một câu văn hay.
+C. Trong cuộc sống hôm nay, mọi thứ diễn ra nhanh chóng.
 D. Hãy dành cho mình những khoảng thời gian yên tĩnh.
+LG: Câu nêu lí lẽ phải giải thích vì sao đọc chậm có giá trị. Ba câu còn lại nêu hiện tượng hoặc lời khuyên.
 
 Q mcq NB b2
 Một bài thơ thất ngôn bát cú Đường luật có
@@ -150,6 +166,7 @@ Một bài thơ thất ngôn bát cú Đường luật có
 B. 4 câu, mỗi câu 7 chữ.
 C. 8 câu, mỗi câu 5 chữ.
 D. 7 câu, mỗi câu 8 chữ.
+LG: Thất ngôn là mỗi câu 7 chữ, bát cú là 8 câu. Bài 4 câu, mỗi câu 7 chữ là thất ngôn tứ tuyệt.
 
 Q mcq NB b3
 “Hịch tướng sĩ” là tác phẩm của ai?
@@ -157,6 +174,7 @@ A. Lý Thường Kiệt
 *B. Trần Quốc Tuấn
 C. Nguyễn Trãi
 D. Lê Lợi
+LG: Trần Quốc Tuấn viết “Hịch tướng sĩ” trước cuộc kháng chiến chống quân Mông – Nguyên lần thứ hai (1285) để khích lệ tướng sĩ.
 
 Q mcq TH b6
 Từ nào sau đây là từ tượng thanh?
@@ -164,6 +182,7 @@ A. lom khom
 B. lênh khênh
 *C. róc rách
 D. lấp lánh
+LG: Từ tượng thanh mô phỏng âm thanh: “róc rách” gợi tiếng nước chảy. Ba từ còn lại gợi dáng vẻ, trạng thái nên là từ tượng hình.
 
 Q tf TH b2
 Về thơ thất ngôn bát cú Đường luật, xét tính đúng – sai của mỗi nhận định sau:
@@ -171,10 +190,12 @@ a) Bố cục thường gồm bốn phần: đề, thực, luận, kết. |Đ
 b) Hai câu thực và hai câu luận thường đối nhau. |Đ
 c) Bài thơ được gieo vần tự do, không theo quy định. |S
 d) Thơ Đường luật có luật bằng – trắc chặt chẽ. |Đ
+LG: Thơ thất ngôn bát cú có bố cục đề, thực, luận, kết; hai cặp câu giữa đối nhau; luật bằng trắc và cách gieo vần đều chặt chẽ nên c sai.
 
 Q short TH b8
 Đoạn văn có câu chủ đề đặt ở đầu đoạn, các câu sau triển khai làm rõ câu chủ đề, được gọi là đoạn văn gì?
 DA: diễn dịch
+LG: Đoạn diễn dịch nêu ý khái quát ở câu đầu rồi triển khai cụ thể. Đoạn quy nạp có câu chủ đề ở cuối.
 
 Q essay VD b8 tl=t1 d=2 tl2=ngan
 Viết đoạn văn nghị luận (khoảng 200 chữ) trình bày suy nghĩ của em về ý kiến: “Một cuốn sách được đọc chậm có thể để lại dấu ấn suốt nhiều năm”.
@@ -199,6 +220,7 @@ Hai câu thơ trên được viết theo thể thơ nào?
 B. Song thất lục bát
 C. Thất ngôn bát cú
 D. Tự do
+LG: Hai câu gồm một câu 6 tiếng và một câu 8 tiếng nên là thơ lục bát.
 
 Q mcq NB b2
 “Truyện Kiều” của Nguyễn Du được viết bằng loại chữ nào?
@@ -206,13 +228,15 @@ A. Chữ Hán
 *B. Chữ Nôm
 C. Chữ Quốc ngữ
 D. Chữ Pháp
+LG: “Truyện Kiều” được sáng tác bằng chữ Nôm, là đỉnh cao của văn học chữ Nôm trung đại.
 
 Q mcq TH b2 tl=t1
 Hai câu thơ nêu lên quan niệm nào?
-A. Người có tài luôn gặp may mắn.
-*B. Tài năng và số mệnh thường mâu thuẫn, trái ngược nhau.
-C. Con người nên sống trăm năm.
-D. Chữ viết quyết định số phận con người.
+A. Người có tài năng thì luôn gặp nhiều may mắn.
+*B. Tài năng và số mệnh thường trái ngược nhau.
+C. Con người ai cũng mong được sống trăm năm.
+D. Chữ viết quyết định số phận của con người.
+LG: “Chữ tài chữ mệnh khéo là ghét nhau” nêu quan niệm tài mệnh tương đố: người có tài thường gặp số phận éo le.
 
 Q mcq NB b1
 “Chuyện người con gái Nam Xương” của Nguyễn Dữ thuộc thể loại nào?
@@ -220,6 +244,7 @@ A. Truyền thuyết
 B. Truyện cổ tích
 *C. Truyện truyền kì
 D. Truyện ngụ ngôn
+LG: Truyện nằm trong “Truyền kì mạn lục”, thuộc thể truyện truyền kì viết bằng chữ Hán, có yếu tố kì ảo.
 
 Q mcq TH b8
 Trong câu “Học, học nữa, học mãi”, biện pháp tu từ nào được sử dụng?
@@ -227,6 +252,7 @@ A. Ẩn dụ
 *B. Điệp ngữ
 C. Hoán dụ
 D. Nói giảm, nói tránh
+LG: Từ “học” được lặp lại ba lần để nhấn mạnh yêu cầu học tập không ngừng, đó là điệp ngữ.
 
 Q tf TH b6
 Về truyện trinh thám, xét tính đúng – sai của mỗi nhận định sau:
@@ -234,10 +260,12 @@ a) Truyện trinh thám thường xoay quanh việc điều tra, khám phá mộ
 b) Nhân vật thám tử thường có óc quan sát và khả năng suy luận sắc sảo. |Đ
 c) Truyện trinh thám không cần chi tiết, manh mối. |S
 d) Bí mật thường chỉ được làm sáng tỏ ở phần cuối truyện. |Đ
+LG: Truyện trinh thám xoay quanh vụ án, thám tử suy luận từ các manh mối và bí mật được làm sáng tỏ ở cuối (a, b, d đúng). Manh mối là yếu tố không thể thiếu nên c sai.
 
 Q short NB b2
 Ai là tác giả của “Truyện Kiều”?
 DA: Nguyễn Du
+LG: “Truyện Kiều” (Đoạn trường tân thanh) là kiệt tác của Nguyễn Du (1765 – 1820).
 
 Q essay VD b8 d=2 tl2=ngan
 Viết đoạn văn nghị luận (khoảng 200 chữ) trình bày suy nghĩ của em về ý nghĩa của lòng trung thực đối với học sinh.
@@ -261,13 +289,15 @@ Nhân vật trung tâm của văn bản là ai?
 B. Lũ trẻ trong bản
 C. Người anh hùng đánh giặc
 D. Nàng tiên
+LG: Mọi sự việc trong văn bản đều xoay quanh già Mế, người kể chuyện và giữ gìn kí ức cho lũ trẻ.
 
 Q mcq TH b1 tl=t1
 Hình ảnh “ngọn lửa” ở câu cuối văn bản mang ý nghĩa gì?
-A. Chỉ ngọn lửa trong bếp nhà sàn.
-*B. Biểu tượng cho kí ức và văn hoá được lưu giữ, trao truyền.
-C. Biểu tượng cho sự nguy hiểm.
-D. Chỉ ánh sáng của mặt trời.
+A. Chỉ ngọn lửa đang cháy trong bếp nhà sàn.
+*B. Biểu tượng cho kí ức, văn hoá được trao truyền.
+C. Biểu tượng cho sự nguy hiểm luôn rình rập.
+D. Chỉ ánh sáng của mặt trời buổi chiều muộn.
+LG: Ở câu cuối, ngọn lửa không chỉ là lửa bếp mà còn tượng trưng cho kí ức, văn hoá được người già truyền lại cho lớp trẻ.
 
 Q mcq NB b4
 Sử thi “Đăm Săn” là sử thi của dân tộc nào?
@@ -275,6 +305,7 @@ A. Mường
 *B. Ê-đê
 C. Ba Na
 D. Thái
+LG: “Đăm Săn” là sử thi anh hùng nổi tiếng của dân tộc Ê-đê ở Tây Nguyên. “Đẻ đất đẻ nước” là sử thi của dân tộc Mường.
 
 Q mcq NB b6
 “Bình Ngô đại cáo” được Nguyễn Trãi viết vào năm nào?
@@ -282,6 +313,7 @@ A. 1418
 *B. 1428
 C. 1438
 D. 1407
+LG: Nguyễn Trãi thừa lệnh Lê Lợi viết “Bình Ngô đại cáo” đầu năm 1428, sau khi kháng chiến chống quân Minh thắng lợi.
 
 Q mcq TH b5
 Chèo là loại hình sân khấu dân gian phát triển mạnh ở vùng nào?
@@ -289,6 +321,7 @@ Chèo là loại hình sân khấu dân gian phát triển mạnh ở vùng nào
 B. Nam Bộ
 C. Tây Nguyên
 D. Duyên hải Nam Trung Bộ
+LG: Chèo gắn với hội làng ở Đồng bằng Bắc Bộ. Tuồng phổ biến ở miền Trung, cải lương ở Nam Bộ.
 
 Q tf TH b1
 Về thần thoại, xét tính đúng – sai của mỗi nhận định sau:
@@ -296,10 +329,12 @@ a) Thần thoại thường giải thích nguồn gốc vũ trụ, muôn loài v
 b) Nhân vật thần thoại thường là các vị thần có sức mạnh phi thường. |Đ
 c) Thần thoại ra đời trong thời hiện đại. |S
 d) Thần thoại phản ánh cách hiểu, nhận thức của người xưa về thế giới. |Đ
+LG: Thần thoại ra đời từ thời cổ, kể về các vị thần để giải thích thế giới, phản ánh nhận thức của người xưa (a, b, d đúng, c sai).
 
 Q short TH b8
 Văn bản trình bày thông tin dưới dạng chữ viết kết hợp hình ảnh, sơ đồ, bảng biểu được gọi là văn bản đa phương thức hay văn bản đơn phương thức?
 DA: đa phương thức
+LG: Văn bản kết hợp chữ viết với hình ảnh, sơ đồ, bảng biểu, âm thanh… là văn bản đa phương thức.
 
 Q essay VD b3 d=4 tl2=dai
 Viết bài văn nghị luận (khoảng 600 chữ) bàn về vai trò của việc gìn giữ văn hoá truyền thống trong cuộc sống hiện đại.
@@ -319,17 +354,19 @@ Bệnh viện có hai người cùng phòng. Ông Tư nằm cạnh cửa sổ, n
 
 Q mcq NB b1 tl=t1
 Văn bản được kể từ điểm nhìn chủ yếu của ai?
-A. Ông Tư
-B. Ông Năm, xưng “tôi”
-*C. Người kể chuyện giấu mình (ngôi thứ ba)
-D. Cô y tá
+A. Ông Tư, người nằm cạnh cửa sổ
+B. Ông Năm, xưng “tôi” để kể chuyện
+*C. Người kể chuyện giấu mình
+D. Cô y tá chăm sóc hai người bệnh
+LG: Người kể không xưng “tôi”, đứng ngoài câu chuyện và gọi tên các nhân vật nên là người kể chuyện ngôi thứ ba.
 
 Q mcq TH b1 tl=t1
 Chi tiết “trước mặt chỉ là một bức tường xám” có vai trò gì trong câu chuyện?
-A. Miêu tả cảnh bệnh viện.
-*B. Tạo bước ngoặt bất ngờ, làm nổi bật tấm lòng của ông Tư.
-C. Cho thấy ông Năm bị lừa dối.
-D. Thể hiện sự buồn chán của bệnh viện.
+A. Miêu tả chi tiết quang cảnh vắng lặng của bệnh viện.
+*B. Tạo bước ngoặt, làm nổi bật tấm lòng của ông Tư.
+C. Cho thấy ông Năm đã bị người bạn cùng phòng lừa dối.
+D. Thể hiện sự buồn chán của những người phải nằm viện.
+LG: Chi tiết bất ngờ cho thấy khung cảnh ngoài cửa sổ do ông Tư tưởng tượng ra để động viên bạn, qua đó làm nổi bật lòng nhân hậu của ông.
 
 Q mcq NB b4
 “Tiễn dặn người yêu” (Xống chụ xon xao) là truyện thơ của dân tộc nào?
@@ -337,13 +374,15 @@ A. Mường
 *B. Thái
 C. Tày
 D. Mông
+LG: “Tiễn dặn người yêu” là truyện thơ nổi tiếng của dân tộc Thái, dài hơn 1 800 câu.
 
 Q mcq NB b5
 “Vũ Như Tô” là vở bi kịch của tác giả nào?
 A. Nguyễn Tuân
 *B. Nguyễn Huy Tưởng
 C. Lưu Quang Vũ
-D. Nam Cao
+D. Nguyễn Minh Châu
+LG: Nguyễn Huy Tưởng viết vở kịch “Vũ Như Tô” năm 1941; đoạn trích thường học là “Vĩnh biệt Cửu Trùng Đài”.
 
 Q mcq NB b6
 Bài thơ “Độc Tiểu Thanh kí” của Nguyễn Du được viết bằng chữ gì?
@@ -351,6 +390,7 @@ Bài thơ “Độc Tiểu Thanh kí” của Nguyễn Du được viết bằng
 B. Chữ Nôm
 C. Chữ Quốc ngữ
 D. Chữ Pháp
+LG: “Độc Tiểu Thanh kí” thuộc tập “Thanh Hiên thi tập”, được viết bằng chữ Hán. “Truyện Kiều” mới viết bằng chữ Nôm.
 
 Q tf TH b5
 Về bi kịch, xét tính đúng – sai của mỗi nhận định sau:
@@ -358,10 +398,12 @@ a) Xung đột trong bi kịch thường gay gắt, khó hoặc không thể gi�
 b) Nhân vật bi kịch thường mang khát vọng lớn nhưng gặp kết cục đau thương. |Đ
 c) Bi kịch luôn kết thúc có hậu. |S
 d) Bi kịch là một thể loại kịch. |Đ
+LG: Bi kịch là một thể loại kịch có xung đột gay gắt, nhân vật mang khát vọng lớn nhưng kết cục đau thương (a, b, d đúng). Vì vậy bi kịch không kết thúc có hậu, c sai.
 
 Q short TH b1
 Vị trí từ đó người kể chuyện quan sát, cảm nhận và kể lại câu chuyện được gọi là gì?
 DA: điểm nhìn
+LG: Điểm nhìn là vị trí người kể dùng để quan sát, cảm nhận, đánh giá và kể lại câu chuyện; điểm nhìn có thể thay đổi trong tác phẩm.
 
 Q essay VD b9 tl=t1 d=2 tl2=ngan
 Viết đoạn văn (khoảng 200 chữ) trình bày suy nghĩ của em về ý nghĩa của sự sẻ chia trong cuộc sống, gợi từ câu chuyện “Cửa sổ”.
@@ -384,13 +426,15 @@ A. 62%
 B. 81%
 *C. 27%
 D. 54%
+LG: Văn bản nêu rõ tỉ lệ học sinh thường đọc hết một cuốn sách trong tháng là 27%.
 
 Q mcq TH b8 tl=t1
 Việc đưa các số liệu vào văn bản có tác dụng chủ yếu gì?
-*A. Tăng tính chính xác, khách quan và sức thuyết phục cho thông tin.
-B. Làm văn bản dài hơn.
-C. Thể hiện cảm xúc của người viết.
-D. Tạo yếu tố kì ảo cho văn bản.
+*A. Tăng tính chính xác và sức thuyết phục cho thông tin.
+B. Làm cho văn bản dài hơn, đủ dung lượng theo yêu cầu.
+C. Thể hiện trực tiếp cảm xúc, thái độ của người viết.
+D. Tạo ra yếu tố kì ảo, hấp dẫn cho nội dung văn bản.
+LG: Số liệu là bằng chứng khách quan, giúp thông tin chính xác và thuyết phục người đọc.
 
 Q mcq NB b6
 Bản “Tuyên ngôn Độc lập” được Chủ tịch Hồ Chí Minh đọc tại Quảng trường Ba Đình vào ngày nào?
@@ -398,20 +442,23 @@ A. 19/8/1945
 *B. 2/9/1945
 C. 7/5/1954
 D. 30/4/1975
+LG: Ngày 2/9/1945, tại Quảng trường Ba Đình, Chủ tịch Hồ Chí Minh đọc “Tuyên ngôn Độc lập”, khai sinh nước Việt Nam Dân chủ Cộng hoà.
 
 Q mcq TH b6
 Mở đầu “Tuyên ngôn Độc lập”, Chủ tịch Hồ Chí Minh trích dẫn những văn kiện nào?
-*A. Tuyên ngôn Độc lập năm 1776 của nước Mỹ và Tuyên ngôn Nhân quyền và Dân quyền năm 1791 của Cách mạng Pháp
-B. Hiến pháp Mỹ và Hiến pháp Pháp
-C. Hiến chương Liên hợp quốc và Tuyên ngôn Nhân quyền năm 1948
-D. Bình Ngô đại cáo và Nam quốc sơn hà
+*A. Tuyên ngôn Độc lập của Mỹ, Tuyên ngôn Nhân quyền và Dân quyền của Pháp
+B. Hiến pháp nước Mỹ năm 1787 và Hiến pháp nước Pháp năm 1791
+C. Hiến chương Liên hợp quốc và Tuyên ngôn Quốc tế Nhân quyền năm 1948
+D. Bài thơ “Nam quốc sơn hà” và áng văn “Bình Ngô đại cáo” của Nguyễn Trãi
+LG: Người trích Tuyên ngôn Độc lập năm 1776 của Mỹ và Tuyên ngôn Nhân quyền và Dân quyền năm 1791 của Cách mạng Pháp để làm cơ sở pháp lí, từ quyền con người suy rộng ra quyền dân tộc.
 
 Q mcq NB b5
 Mâu thuẫn trào phúng (cái đáng cười) trong hài kịch thường được tạo ra từ
-*A. sự đối lập giữa bản chất và vẻ bề ngoài, giữa cái thấp kém và cái tự cho là cao đẹp.
-B. những xung đột không thể giải quyết dẫn đến cái chết của nhân vật.
-C. những yếu tố hoang đường, kì ảo.
-D. những sự kiện lịch sử có thật.
+*A. sự đối lập giữa bản chất thấp kém và vẻ ngoài tốt đẹp.
+B. những xung đột dẫn đến cái chết của nhân vật chính.
+C. những yếu tố hoang đường, kì ảo trong cốt truyện.
+D. những sự kiện, nhân vật lịch sử có thật được tái hiện.
+LG: Tiếng cười của hài kịch bật ra khi cái xấu, cái thấp kém cố che đậy bằng vẻ ngoài tốt đẹp và bị lộ tẩy.
 
 Q tf TH b3
 Về lập luận trong văn bản nghị luận, xét tính đúng – sai của mỗi nhận định sau:
@@ -419,10 +466,12 @@ a) Luận đề là vấn đề chính được bàn luận trong toàn văn b�
 b) Lí lẽ và bằng chứng giúp làm sáng tỏ luận điểm. |Đ
 c) Văn bản nghị luận không cần bằng chứng. |S
 d) Một văn bản nghị luận có thể có nhiều luận điểm. |Đ
+LG: Luận đề là vấn đề bao trùm, được triển khai bằng các luận điểm, lí lẽ, bằng chứng (a, b, d đúng). Thiếu bằng chứng thì lập luận không thuyết phục nên c sai.
 
 Q short TH b8 tl=t1
 Theo văn bản, tỉ lệ học sinh đọc nội dung trên thiết bị điện tử hằng ngày cao hơn tỉ lệ đọc sách giấy ít nhất một lần mỗi tuần bao nhiêu điểm phần trăm?
 DA: 19
+LG: Theo số liệu trong văn bản: 81% − 62% = 19 điểm phần trăm.
 
 Q essay VD b3 d=4 tl2=dai
 Viết bài văn nghị luận (khoảng 600 chữ) trình bày quan điểm của em về việc đọc sách trong thời đại số.

@@ -38,11 +38,11 @@ LG: Lịch sử là tất cả những gì đã diễn ra trong quá khứ của
 
 Q mcq TH c1/b1 yc=1
 Điểm khác nhau cơ bản giữa hiện thực lịch sử và lịch sử được con người nhận thức là gì?
-A. Hiện thực lịch sử luôn thay đổi theo nhận thức của người nghiên cứu.
-B. Lịch sử được con người nhận thức là duy nhất, không thay đổi.
-*C. Hiện thực lịch sử là khách quan, còn nhận thức lịch sử có thể khác nhau và được bổ sung theo thời gian.
-D. Hiện thực lịch sử chỉ tồn tại trong các tài liệu chữ viết.
-LG: Hiện thực lịch sử đã diễn ra, độc lập với ý muốn con người; nhận thức về nó phụ thuộc nguồn sử liệu, phương pháp, quan điểm nên có thể khác nhau và thay đổi.
+A. Hiện thực lịch sử thay đổi theo nhận thức, còn lịch sử được nhận thức thì cố định.
+B. Lịch sử được con người nhận thức là duy nhất, mọi nhà nghiên cứu đều giống nhau.
+*C. Hiện thực lịch sử là khách quan, còn nhận thức lịch sử có thể khác nhau.
+D. Hiện thực lịch sử chỉ tồn tại trong tài liệu chữ viết, còn nhận thức thì không.
+LG: Hiện thực lịch sử đã diễn ra, độc lập với ý muốn con người; nhận thức về nó phụ thuộc nguồn sử liệu, phương pháp, quan điểm nên có thể khác nhau và được bổ sung theo thời gian.
 
 Q mcq NB c1/b1 yc=2
 Nguyên tắc cơ bản của Sử học gồm

@@ -9,17 +9,19 @@
 
 Q mcq NB c1
 Nhà ở có vai trò nào sau đây đối với con người?
-*A. Là nơi trú ngụ, bảo vệ con người trước những tác động xấu của thiên nhiên và xã hội.
-B. Chỉ là nơi cất giữ đồ đạc.
-C. Chỉ dùng để tiếp khách.
-D. Là nơi sản xuất công nghiệp.
+*A. Là nơi trú ngụ, bảo vệ con người trước thiên nhiên.
+B. Là nơi cất giữ đồ đạc, không có vai trò nào khác.
+C. Là nơi tiếp khách, tổ chức các sự kiện đông người.
+D. Là nơi sản xuất hàng hoá cho các ngành công nghiệp.
+LG: Nhà ở là nơi trú ngụ, bảo vệ con người khỏi mưa nắng, thú dữ, tội phạm; đồng thời đáp ứng nhu cầu sinh hoạt, nghỉ ngơi và gắn bó gia đình.
 
 Q mcq TH c1
 Đặc điểm nổi bật của ngôi nhà thông minh là
-*A. các thiết bị có thể được điều khiển tự động hoặc từ xa.
-B. được xây hoàn toàn bằng tre, nứa.
-C. không sử dụng điện.
-D. chỉ có một phòng.
+*A. các thiết bị được điều khiển tự động hoặc từ xa.
+B. được xây dựng hoàn toàn bằng tre, nứa, lá cọ.
+C. không cần sử dụng đến điện và mạng Internet.
+D. chỉ có một phòng dùng chung cho mọi sinh hoạt.
+LG: Ngôi nhà thông minh có hệ thống điều khiển tự động hoặc từ xa cho đèn, khoá, máy lạnh, camera…, đem lại tiện ích, an toàn và tiết kiệm năng lượng.
 
 Q mcq NB c2
 Nhóm thực phẩm nào sau đây giàu chất đạm?
@@ -27,13 +29,15 @@ Nhóm thực phẩm nào sau đây giàu chất đạm?
 B. Gạo, ngô, khoai
 C. Rau muống, cải bắp
 D. Dầu ăn, mỡ
+LG: Thịt, cá, trứng, sữa giàu chất đạm; gạo, ngô, khoai giàu tinh bột; rau giàu vitamin, chất xơ; dầu mỡ giàu chất béo.
 
 Q mcq TH c2
-Món ăn nào sau đây được chế biến bằng phương pháp không sử dụng nhiệt?
-A. Rau luộc
-B. Cá rán
-*C. Nộm (gỏi) rau củ
-D. Thịt nướng
+Món ăn nào sau đây được chế biến bằng phương pháp **không** sử dụng nhiệt?
+A. Rau muống luộc
+B. Cá chép rán
+*C. Nộm rau củ
+D. Thịt lợn nướng
+LG: Trộn hỗn hợp (nộm), muối chua là phương pháp không dùng nhiệt. Luộc, rán, nướng đều dùng nhiệt.
 
 Q mcq NB c3
 Loại vải nào sau đây thuộc nhóm vải sợi thiên nhiên?
@@ -41,6 +45,7 @@ Loại vải nào sau đây thuộc nhóm vải sợi thiên nhiên?
 B. Vải ni lông
 C. Vải polyester
 D. Vải sợi pha
+LG: Vải bông dệt từ sợi cây bông nên là vải sợi thiên nhiên. Ni lông, polyester là vải sợi hoá học; vải sợi pha kết hợp nhiều loại sợi.
 
 Q tf TH c4
 Về sử dụng đồ dùng điện an toàn, xét tính đúng – sai của mỗi nhận định sau:
@@ -48,10 +53,12 @@ a) Không chạm tay ướt vào ổ điện, phích cắm. |Đ
 b) Khi rút phích cắm nên cầm vào dây điện và kéo mạnh. |S
 c) Cần đọc kĩ hướng dẫn trước khi sử dụng đồ dùng điện. |Đ
 d) Ngắt nguồn điện trước khi vệ sinh đồ dùng điện. |Đ
+LG: Tay ướt dẫn điện dễ gây điện giật; cần đọc hướng dẫn và ngắt nguồn trước khi vệ sinh (a, c, d đúng). Rút phích phải cầm vào thân phích cắm, không kéo dây nên b sai.
 
 Q short VD c4
 Một bóng đèn ghi 220 V – 40 W được thắp sáng 5 giờ mỗi ngày. Điện năng bóng đèn tiêu thụ trong một ngày là bao nhiêu Wh?
 DA: 200
+LG: A = P · t = 40 W · 5 h = 200 Wh.
 
 Q essay VD c3 d=1
 Em hãy lựa chọn trang phục phù hợp khi tham gia buổi lao động trồng cây ở trường và giải thích lí do.
@@ -67,10 +74,11 @@ HDC:
 
 Q mcq NB c1
 Vai trò chủ yếu của trồng trọt là
-*A. cung cấp lương thực, thực phẩm cho con người.
-B. cung cấp than đá cho công nghiệp.
+*A. cung cấp lương thực, thực phẩm.
+B. khai thác than đá, dầu mỏ.
 C. sản xuất máy móc nông nghiệp.
-D. cung cấp điện năng.
+D. sản xuất và truyền tải điện.
+LG: Trồng trọt cung cấp lương thực, thực phẩm cho con người, thức ăn cho chăn nuôi, nguyên liệu cho công nghiệp và nông sản xuất khẩu.
 
 Q mcq TH c1
 Phương pháp nào sau đây là phương pháp nhân giống vô tính cây trồng?
@@ -78,13 +86,15 @@ A. Gieo hạt
 *B. Giâm cành
 C. Thụ phấn chéo
 D. Lai giống
+LG: Giâm cành tạo cây mới từ một đoạn cành, giữ nguyên đặc tính cây mẹ, là nhân giống vô tính. Gieo hạt là nhân giống hữu tính.
 
 Q mcq NB c2
 Rừng có vai trò nào sau đây?
-*A. Điều hoà khí hậu, chống xói mòn, giữ nguồn nước.
-B. Làm tăng lũ quét.
-C. Gây ô nhiễm không khí.
-D. Làm giảm đa dạng sinh học.
+*A. Điều hoà khí hậu, chống xói mòn đất.
+B. Làm tăng nguy cơ lũ quét, sạt lở.
+C. Làm tăng ô nhiễm không khí đô thị.
+D. Làm giảm sự đa dạng của sinh vật.
+LG: Rừng là lá phổi xanh: điều hoà khí hậu, giữ đất, giữ nước, là nơi sống của nhiều loài sinh vật.
 
 Q mcq NB c3
 Vật nuôi nào sau đây thuộc nhóm gia cầm?
@@ -92,6 +102,7 @@ A. Lợn
 B. Trâu
 *C. Vịt
 D. Dê
+LG: Gia cầm là các loài chim nuôi như gà, vịt, ngan, ngỗng. Lợn, trâu, dê là gia súc.
 
 Q mcq TH c3
 Biện pháp quan trọng để phòng bệnh cho vật nuôi là
@@ -99,6 +110,7 @@ Biện pháp quan trọng để phòng bệnh cho vật nuôi là
 B. chỉ cho ăn khi vật nuôi đói.
 C. nhốt chung vật nuôi ốm với vật nuôi khoẻ.
 D. dùng thuốc kháng sinh hằng ngày cho vật nuôi khoẻ.
+LG: Tiêm vaccine tạo miễn dịch, vệ sinh chuồng trại loại trừ mầm bệnh. Nhốt chung vật ốm hay lạm dụng kháng sinh đều gây hại.
 
 Q tf TH c4
 Về nuôi thuỷ sản, xét tính đúng – sai của mỗi nhận định sau:
@@ -106,10 +118,12 @@ a) Cần quản lí chất lượng nước trong ao nuôi. |Đ
 b) Cho ăn càng nhiều càng tốt, không cần định lượng thức ăn. |S
 c) Thuỷ sản là nguồn thực phẩm giàu chất đạm. |Đ
 d) Bảo vệ nguồn lợi thuỷ sản là trách nhiệm của mọi người. |Đ
+LG: Nuôi thuỷ sản cần quản lí chất lượng nước, cung cấp thực phẩm giàu đạm, mọi người cùng bảo vệ nguồn lợi (a, c, d đúng). Cho ăn thừa làm bẩn nước, tốn kém nên b sai.
 
 Q short TH c1
 Trồng cây với khoảng cách 0,5 m × 0,5 m (hàng cách hàng 0,5 m, cây cách cây 0,5 m) thì trên 1 m² trồng được bao nhiêu cây?
 DA: 4
+LG: Mỗi cây chiếm 0,5 × 0,5 = 0,25 (m²) nên 1 m² trồng được 1 : 0,25 = 4 cây.
 
 Q essay VD c2 d=1
 Nêu bốn biện pháp bảo vệ rừng mà mọi người, kể cả học sinh, có thể tham gia.
@@ -128,6 +142,7 @@ Trong phương pháp chiếu góc thứ nhất, hình chiếu đứng có hướ
 B. từ trên xuống.
 C. từ trái sang.
 D. từ phải sang.
+LG: Hình chiếu đứng nhìn từ trước tới, hình chiếu bằng nhìn từ trên xuống, hình chiếu cạnh nhìn từ trái sang.
 
 Q mcq TH c1
 Khổ giấy A4 dùng trong bản vẽ kĩ thuật có kích thước là
@@ -135,6 +150,7 @@ Khổ giấy A4 dùng trong bản vẽ kĩ thuật có kích thước là
 B. 420 mm × 297 mm.
 C. 594 mm × 420 mm.
 D. 210 mm × 148 mm.
+LG: A4 có kích thước 297 × 210 (mm), bằng một nửa khổ A3 (420 × 297). Các kích thước khác lần lượt là A3, A2, A5.
 
 Q mcq NB c2
 Vật liệu nào sau đây thuộc nhóm kim loại đen?
@@ -142,6 +158,7 @@ Vật liệu nào sau đây thuộc nhóm kim loại đen?
 B. Nhôm
 C. Đồng
 D. Nhựa
+LG: Kim loại đen có thành phần chủ yếu là sắt và carbon, gồm gang và thép. Nhôm, đồng là kim loại màu.
 
 Q mcq TH c2
 Trong bộ truyền động bánh răng, bánh dẫn có 40 răng, bánh bị dẫn có 20 răng. Tỉ số truyền i (bằng tốc độ quay bánh bị dẫn chia cho tốc độ quay bánh dẫn) là
@@ -149,13 +166,15 @@ Trong bộ truyền động bánh răng, bánh dẫn có 40 răng, bánh bị d�
 B. 0,5
 C. 20
 D. 60
+LG: i = Z₁ : Z₂ = 40 : 20 = 2; bánh bị dẫn ít răng hơn nên quay nhanh gấp đôi.
 
 Q mcq NB c3
 Thiết bị nào sau đây dùng để bảo vệ mạch điện khi xảy ra quá tải hoặc ngắn mạch?
-*A. Aptomat (cầu dao tự động)
-B. Công tắc
-C. Ổ cắm
-D. Bóng đèn
+*A. Aptomat (cầu dao)
+B. Công tắc hai cực
+C. Ổ cắm ba chấu
+D. Bóng đèn sợi đốt
+LG: Aptomat tự động cắt mạch khi quá tải hoặc ngắn mạch. Công tắc chỉ dùng để đóng, cắt mạch theo ý muốn.
 
 Q tf TH c3
 Về an toàn điện, xét tính đúng – sai của mỗi nhận định sau:
@@ -163,10 +182,12 @@ a) Lắp đặt cầu chì, aptomat để bảo vệ mạch điện. |Đ
 b) Nối đất vỏ kim loại của các thiết bị điện. |Đ
 c) Dùng tay không kéo người bị điện giật ra khỏi nguồn điện. |S
 d) Ngắt nguồn điện là việc cần làm đầu tiên khi cứu người bị điện giật. |Đ
+LG: Cầu chì, aptomat, nối đất đều là biện pháp an toàn; cứu người phải ngắt nguồn điện trước (a, b, d đúng). Dùng tay không kéo nạn nhân sẽ bị điện giật theo nên c sai.
 
 Q short VD c2
 Trong bộ truyền đai, bánh dẫn có đường kính 10 cm quay với tốc độ 300 vòng/phút, bánh bị dẫn có đường kính 20 cm. Tốc độ quay của bánh bị dẫn là bao nhiêu vòng/phút?
 DA: 150
+LG: n₂ = n₁ · D₁ : D₂ = 300 · 10 : 20 = 150 (vòng/phút).
 
 Q essay VD c4 d=1
 Trình bày các bước chính của quy trình thiết kế kĩ thuật.
@@ -185,13 +206,15 @@ Nghề nào sau đây thuộc lĩnh vực kĩ thuật, công nghệ?
 B. Giáo viên mầm non
 C. Ca sĩ
 D. Luật sư
+LG: Kĩ sư điện thiết kế, vận hành hệ thống điện nên thuộc lĩnh vực kĩ thuật, công nghệ; ba nghề còn lại thuộc giáo dục, nghệ thuật, pháp luật.
 
 Q mcq TH c1
 Sau khi tốt nghiệp trung học cơ sở, học sinh có thể lựa chọn hướng nào sau đây?
-*A. Học tiếp trung học phổ thông, học nghề hoặc tham gia lao động.
-B. Chỉ có thể học tiếp trung học phổ thông.
-C. Chỉ có thể đi làm ngay.
-D. Học thẳng lên đại học.
+*A. Học trung học phổ thông hoặc học nghề.
+B. Chỉ có thể học trung học phổ thông.
+C. Chỉ có thể đi làm việc ngay lập tức.
+D. Vào thẳng một trường đại học bất kì.
+LG: Sau trung học cơ sở, học sinh có thể học tiếp trung học phổ thông, học giáo dục nghề nghiệp hoặc vừa học vừa làm phù hợp điều kiện, pháp luật lao động.
 
 Q mcq NB c2
 Dụng cụ dùng để kiểm tra nhanh ổ cắm có điện hay không là
@@ -199,6 +222,7 @@ Dụng cụ dùng để kiểm tra nhanh ổ cắm có điện hay không là
 B. kìm tuốt dây.
 C. tua vít.
 D. thước cuộn.
+LG: Bút thử điện phát sáng khi chạm vào phần có điện. Kìm tuốt dây, tua vít, thước cuộn không có chức năng này.
 
 Q mcq TH c2
 Thiết bị dùng để đóng, cắt dòng điện cấp cho bóng đèn trong mạng điện trong nhà là
@@ -206,6 +230,7 @@ Thiết bị dùng để đóng, cắt dòng điện cấp cho bóng đèn trong
 B. cầu chì.
 C. ổ cắm.
 D. dây dẫn.
+LG: Công tắc đóng, cắt dòng điện vào đèn; cầu chì bảo vệ mạch, ổ cắm lấy điện cho đồ dùng.
 
 Q mcq NB c3
 Phương pháp nhân giống cây ăn quả nào sau đây được dùng phổ biến?
@@ -213,6 +238,7 @@ Phương pháp nhân giống cây ăn quả nào sau đây được dùng phổ 
 B. Gieo hạt rồi bứng cây non sau một tuần
 C. Nuôi cấy trong nước muối
 D. Cắt lá đem trồng
+LG: Chiết cành, ghép giữ được đặc tính tốt của cây mẹ, sớm cho quả nên được dùng phổ biến.
 
 Q tf TH c2
 Về lắp đặt mạng điện trong nhà, xét tính đúng – sai của mỗi nhận định sau:
@@ -220,10 +246,12 @@ a) Cầu chì được mắc nối tiếp trên dây pha. |Đ
 b) Công tắc đèn được mắc trên dây trung tính. |S
 c) Phải ngắt điện trước khi lắp đặt, sửa chữa. |Đ
 d) Các bóng đèn và ổ cắm trong nhà thường được mắc song song. |Đ
+LG: Cầu chì đặt trên dây pha, đèn và ổ cắm mắc song song để làm việc độc lập, luôn ngắt điện trước khi sửa (a, c, d đúng). Công tắc phải mắc trên dây pha nên b sai.
 
 Q short VD c2
 Một bóng đèn 220 V – 60 W hoạt động đúng định mức. Cường độ dòng điện chạy qua đèn là bao nhiêu ampe? (làm tròn đến 2 chữ số thập phân)
 DA: 0,27
+LG: I = P : U = 60 : 220 ≈ 0,27 (A).
 
 Q essay VD c1 d=1
 Khi lựa chọn nghề nghiệp, em cần căn cứ vào những yếu tố nào? Liên hệ bản thân.
@@ -243,10 +271,11 @@ HDC:
 
 Q mcq NB c1
 Một hệ thống kĩ thuật thường gồm các phần
-*A. đầu vào, bộ phận xử lí và đầu ra.
-B. chỉ có đầu vào.
-C. chỉ có bộ phận xử lí.
-D. đầu ra và vỏ bọc.
+*A. đầu vào, bộ phận xử lí, đầu ra.
+B. đầu vào, vỏ bọc và phần khung.
+C. nguồn điện, dây dẫn, công tắc.
+D. bộ phận xử lí và bảng hiển thị.
+LG: Hệ thống kĩ thuật nhận đầu vào (vật liệu, năng lượng, thông tin), xử lí rồi cho đầu ra; nhiều hệ thống có thêm phần phản hồi.
 
 Q mcq TH c2
 Bản vẽ được vẽ theo tỉ lệ 1 : 2 là
@@ -254,6 +283,7 @@ Bản vẽ được vẽ theo tỉ lệ 1 : 2 là
 B. tỉ lệ phóng to.
 C. tỉ lệ nguyên hình.
 D. không có ý nghĩa.
+LG: Tỉ lệ 1 : 2 nghĩa là kích thước trên bản vẽ bằng một nửa kích thước thật nên là tỉ lệ thu nhỏ; 2 : 1 là phóng to.
 
 Q mcq NB n2
 Đất có độ pH nhỏ hơn 6,5 được gọi là
@@ -261,6 +291,7 @@ Q mcq NB n2
 B. đất kiềm.
 C. đất trung tính.
 D. đất mặn.
+LG: Đất có pH dưới 6,5 là đất chua, từ 6,6 đến 7,5 là đất trung tính, trên 7,5 là đất kiềm.
 
 Q mcq TH n2
 Loại phân bón nào sau đây là phân hữu cơ?
@@ -268,13 +299,15 @@ Loại phân bón nào sau đây là phân hữu cơ?
 B. Phân urê
 C. Phân kali
 D. Phân lân supe
+LG: Phân chuồng có nguồn gốc từ chất thải vật nuôi nên là phân hữu cơ. Urê, kali, supe lân là phân hoá học.
 
 Q mcq NB n5
 Trồng cây thuỷ canh là
-*A. phương pháp trồng cây không dùng đất, rễ cây được đặt trong dung dịch dinh dưỡng.
-B. trồng cây dưới đáy ao.
-C. trồng cây trên đất cát ven biển.
-D. trồng cây trong chậu đất.
+*A. trồng cây trong dung dịch dinh dưỡng, không dùng đất.
+B. trồng cây dưới đáy ao, hồ để tận dụng nguồn nước.
+C. trồng cây trên đất cát ven biển và tưới nhỏ giọt.
+D. trồng cây trong chậu đất, đặt ở nơi thoáng mát.
+LG: Thuỷ canh là trồng cây không dùng đất; rễ cây hút trực tiếp chất dinh dưỡng đã pha trong nước.
 
 Q tf TH n4
 Về phòng trừ sâu, bệnh hại cây trồng theo hướng tổng hợp (IPM), xét tính đúng – sai của mỗi nhận định sau:
@@ -282,10 +315,12 @@ a) Kết hợp nhiều biện pháp phòng trừ khác nhau. |Đ
 b) Ưu tiên các biện pháp canh tác, sinh học. |Đ
 c) Chỉ sử dụng thuốc hoá học với liều lượng cao. |S
 d) Sử dụng giống cây trồng chống chịu sâu, bệnh. |Đ
+LG: IPM phối hợp nhiều biện pháp, ưu tiên canh tác, sinh học và giống chống chịu (a, b, d đúng). Thuốc hoá học chỉ dùng khi thật cần, đúng liều nên c sai.
 
 Q short TH c2
 Khổ giấy A3 có kích thước 420 mm × bao nhiêu mm?
 DA: 297
+LG: Khổ A3 có kích thước 420 mm × 297 mm, gấp đôi khổ A4.
 
 Q essay VD n5 d=1
 Nêu hai ưu điểm và hai hạn chế của trồng trọt công nghệ cao.
@@ -304,17 +339,19 @@ HDC:
 
 Q mcq NB c2
 Chu trình làm việc của động cơ đốt trong bốn kì gồm các kì theo thứ tự
-*A. nạp – nén – cháy, dãn nở (sinh công) – thải.
-B. nén – nạp – thải – cháy.
-C. nạp – thải – nén – cháy.
-D. cháy – nạp – nén – thải.
+*A. nạp – nén – cháy, dãn nở – thải.
+B. nén – nạp – thải – cháy, dãn nở.
+C. nạp – thải – nén – cháy, dãn nở.
+D. cháy, dãn nở – nạp – nén – thải.
+LG: Động cơ hút hoà khí hoặc không khí (nạp), nén lại, đốt cháy sinh công, rồi đẩy khí thải ra ngoài.
 
 Q mcq TH c2
 Trong một chu trình của động cơ đốt trong bốn kì, kì nào sinh công?
-A. Kì nạp
-B. Kì nén
+A. Kì nạp hoà khí
+B. Kì nén hoà khí
 *C. Kì cháy – dãn nở
-D. Kì thải
+D. Kì thải khí cháy
+LG: Khi hoà khí cháy, áp suất tăng cao đẩy pít-tông đi xuống nên đây là kì sinh công; ba kì còn lại tiêu thụ công.
 
 Q mcq NB c1
 Phương pháp gia công nào sau đây là phương pháp gia công không phoi?
@@ -322,6 +359,7 @@ Phương pháp gia công nào sau đây là phương pháp gia công không phoi
 B. Tiện
 C. Phay
 D. Khoan
+LG: Đúc tạo hình bằng cách rót kim loại lỏng vào khuôn nên không cắt bỏ vật liệu thành phoi; tiện, phay, khoan đều tạo phoi.
 
 Q mcq NB n3
 Loại thức ăn chăn nuôi nào sau đây giàu protein?
@@ -329,6 +367,7 @@ Loại thức ăn chăn nuôi nào sau đây giàu protein?
 B. Rơm khô
 C. Cám gạo
 D. Sắn lát
+LG: Bột cá là thức ăn giàu protein. Rơm khô là thức ăn thô, cám gạo và sắn lát giàu năng lượng.
 
 Q mcq TH n4
 Bệnh nào sau đây ở lợn do virus gây ra?
@@ -336,6 +375,7 @@ Bệnh nào sau đây ở lợn do virus gây ra?
 B. Bệnh giun đũa
 C. Bệnh ghẻ
 D. Bệnh thiếu canxi
+LG: Dịch tả lợn châu Phi do virus gây ra, lây nhanh, tỉ lệ chết rất cao. Giun đũa, ghẻ là bệnh kí sinh trùng; thiếu canxi là bệnh dinh dưỡng.
 
 Q tf TH n5
 Về chăn nuôi gắn với bảo vệ môi trường, xét tính đúng – sai của mỗi nhận định sau:
@@ -343,10 +383,12 @@ a) Xây dựng hầm biogas để xử lí chất thải chăn nuôi. |Đ
 b) Xả trực tiếp chất thải chăn nuôi ra sông, suối. |S
 c) Sử dụng đệm lót sinh học trong chuồng nuôi. |Đ
 d) Quy hoạch khu chăn nuôi cách xa khu dân cư. |Đ
+LG: Biogas, đệm lót sinh học, quy hoạch xa khu dân cư đều giảm ô nhiễm (a, c, d đúng). Xả thẳng chất thải ra sông, suối gây ô nhiễm nguồn nước nên b sai.
 
 Q short TH c2
 Ở động cơ đốt trong bốn kì, trục khuỷu quay bao nhiêu vòng để hoàn thành một chu trình làm việc?
 DA: 2
+LG: Bốn kì ứng với bốn hành trình của pít-tông, mỗi hành trình trục khuỷu quay nửa vòng nên cả chu trình là 2 vòng.
 
 Q essay VD n2 d=1
 Phân biệt nhân giống thuần chủng và lai giống vật nuôi. Mỗi phương pháp cho một ví dụ.
@@ -366,13 +408,15 @@ A. 110 V
 *B. 220 V
 C. 380 V
 D. 12 V
+LG: Mạng điện sinh hoạt ở nước ta dùng điện áp pha 220 V, tần số 50 Hz; 380 V là điện áp dây của mạng ba pha.
 
 Q mcq TH c1
 Hệ thống điện quốc gia gồm các thành phần
-*A. nguồn điện, lưới điện và các hộ tiêu thụ điện.
-B. chỉ có các nhà máy điện.
-C. chỉ có đường dây truyền tải.
+*A. nguồn điện, lưới điện, hộ tiêu thụ.
+B. nhà máy điện và trạm biến áp.
+C. đường dây truyền tải, cột điện.
 D. ổ cắm, phích cắm và dây dẫn.
+LG: Hệ thống điện quốc gia gồm nguồn (nhà máy điện), lưới (đường dây, trạm biến áp) và tải (hộ tiêu thụ) nối thành một thể thống nhất.
 
 Q mcq NB c2
 Linh kiện điện tử chỉ cho dòng điện đi qua theo một chiều là
@@ -380,6 +424,7 @@ Linh kiện điện tử chỉ cho dòng điện đi qua theo một chiều là
 B. điện trở.
 C. tụ điện.
 D. cuộn cảm.
+LG: Diode bán dẫn chỉ cho dòng điện đi từ anode sang cathode nên được dùng để chỉnh lưu.
 
 Q mcq TH c2
 Cổng logic AND cho tín hiệu đầu ra bằng 1 khi
@@ -387,13 +432,15 @@ Cổng logic AND cho tín hiệu đầu ra bằng 1 khi
 B. có ít nhất một đầu vào bằng 1.
 C. tất cả các đầu vào đều bằng 0.
 D. có đúng một đầu vào bằng 0.
+LG: Cổng AND cho ra 1 khi và chỉ khi mọi đầu vào bằng 1. Chỉ cần một đầu vào bằng 1 là đặc điểm của cổng OR.
 
 Q mcq NB n1
 Rừng phòng hộ có vai trò chủ yếu là
-*A. bảo vệ nguồn nước, bảo vệ đất, chống xói mòn, chắn gió, chắn cát.
-B. cung cấp gỗ để xuất khẩu.
-C. phục vụ nghiên cứu khoa học đơn thuần.
-D. làm nơi chăn thả gia súc.
+*A. bảo vệ nguồn nước, đất, chống xói mòn, chắn gió, cát.
+B. cung cấp gỗ và lâm sản để chế biến, xuất khẩu.
+C. phục vụ nghiên cứu khoa học và bảo tồn nguồn gene.
+D. làm nơi chăn thả gia súc và trồng cây lương thực.
+LG: Rừng phòng hộ chủ yếu bảo vệ nguồn nước, đất, hạn chế thiên tai. Cung cấp gỗ là vai trò của rừng sản xuất; bảo tồn, nghiên cứu là của rừng đặc dụng.
 
 Q tf TH c1
 Về mạng điện ba pha, xét tính đúng – sai của mỗi nhận định sau:
@@ -401,6 +448,7 @@ a) Tải ba pha có thể được nối hình sao hoặc hình tam giác. |Đ
 b) Khi nối hình sao, điện áp dây bằng √3 lần điện áp pha. |Đ
 c) Khi nối hình tam giác, dòng điện dây bằng dòng điện pha. |S
 d) Mạng điện sản xuất thường sử dụng điện ba pha. |Đ
+LG: Tải ba pha nối sao hoặc tam giác; nối sao thì Ud = √3Up; sản xuất dùng điện ba pha (a, b, d đúng). Nối tam giác đối xứng thì Id = √3Ip nên c sai.
 
 Q short VD c1
 Nguồn ba pha nối hình sao có điện áp pha 220 V. Điện áp dây xấp xỉ bằng bao nhiêu vôn? (làm tròn đến hàng đơn vị)
@@ -424,6 +472,7 @@ Q mcq NB c2
 B. 19/8/1945
 C. 2/9/1945
 D. 19/12/1946
+LG: Ngày 22/12/1944, tại khu rừng Trần Hưng Đạo (Cao Bằng), Võ Nguyên Giáp tuyên bố thành lập Đội theo chỉ thị của Hồ Chí Minh.
 
 Q mcq NB c2
 Ngày truyền thống của Công an nhân dân Việt Nam là ngày nào?
@@ -431,6 +480,7 @@ A. 22/12/1944
 *B. 19/8/1945
 C. 3/2/1930
 D. 7/5/1954
+LG: Ngày 19/8/1945 là ngày thành lập lực lượng Công an nhân dân, cũng là ngày hội Toàn dân bảo vệ an ninh Tổ quốc.
 
 Q mcq TH c1
 Một nét đặc sắc của nghệ thuật quân sự Việt Nam trong lịch sử là
@@ -438,6 +488,7 @@ Một nét đặc sắc của nghệ thuật quân sự Việt Nam trong lịch 
 B. chỉ dựa vào vũ khí hiện đại.
 C. chỉ đánh trận địa chiến quy mô lớn.
 D. dựa hoàn toàn vào viện trợ bên ngoài.
+LG: Ông cha ta thường phải chống kẻ thù mạnh hơn nên hình thành nghệ thuật lấy nhỏ thắng lớn, lấy ít địch nhiều, dựa vào sức mạnh toàn dân.
 
 Q tf TH c3
 Về đội ngũ từng người không có súng, xét tính đúng – sai của mỗi nhận định sau:
@@ -445,6 +496,7 @@ a) Khẩu lệnh thường gồm dự lệnh và động lệnh. |Đ
 b) Khi đứng nghiêm, hai gót chân đặt sát nhau, hai bàn chân mở rộng một góc khoảng 45°. |Đ
 c) Khi thực hiện động tác chào, người chào không cần nhìn vào người được chào. |S
 d) Động tác đội ngũ góp phần rèn luyện tác phong nhanh nhẹn, kỉ luật. |Đ
+LG: Khẩu lệnh có dự lệnh và động lệnh, tư thế nghiêm hai bàn chân mở khoảng 45°, đội ngũ rèn tác phong (a, b, d đúng). Khi chào phải nhìn thẳng vào người được chào nên c sai.
 
 Q mcq TH c4
 Khi cầm máu tạm thời bằng phương pháp ga-rô, cần lưu ý điều gì?
@@ -452,6 +504,7 @@ Khi cầm máu tạm thời bằng phương pháp ga-rô, cần lưu ý điều 
 B. Đặt ga-rô ở phía dưới vết thương.
 C. Không cần ghi thời gian đặt ga-rô.
 D. Để nguyên ga-rô càng lâu càng tốt, không cần đưa đến cơ sở y tế.
+LG: Ga-rô đặt phía trên vết thương để chặn máu động mạch, phải ghi giờ và nới định kì vì để lâu gây hoại tử chi; nhanh chóng đưa đến cơ sở y tế.
 
 Q essay VD c1 d=1
 Truyền thống đánh giặc giữ nước của dân tộc có ý nghĩa như thế nào đối với thế hệ trẻ hôm nay? Nêu hai việc làm cụ thể của học sinh.
@@ -471,20 +524,23 @@ Theo Luật Nghĩa vụ quân sự, nghĩa vụ quân sự là
 B. công việc tự nguyện, không bắt buộc với mọi công dân.
 C. nghĩa vụ chỉ dành cho người có trình độ đại học.
 D. nghĩa vụ của người nước ngoài sinh sống tại Việt Nam.
+LG: Điều 4 Luật Nghĩa vụ quân sự 2015: nghĩa vụ quân sự là nghĩa vụ vẻ vang của công dân phục vụ trong Quân đội nhân dân.
 
 Q mcq NB c2
 Theo Luật Biên giới quốc gia, biên giới quốc gia của nước Cộng hoà xã hội chủ nghĩa Việt Nam là
-*A. đường và mặt thẳng đứng theo đường đó để xác định giới hạn lãnh thổ đất liền, các đảo, các quần đảo, vùng biển, lòng đất, vùng trời.
-B. chỉ là đường ranh giới trên đất liền.
-C. chỉ là đường bờ biển.
-D. ranh giới giữa các tỉnh.
+*A. đường và mặt thẳng đứng theo đường đó, xác định giới hạn lãnh thổ.
+B. đường ranh giới vạch trên đất liền giữa hai nước láng giềng.
+C. đường bờ biển chạy dọc theo phần đất liền của nước ta.
+D. ranh giới hành chính giữa các tỉnh nằm ở vùng biên giới.
+LG: Theo Luật Biên giới quốc gia, biên giới là đường và mặt thẳng đứng theo đường đó để xác định giới hạn lãnh thổ đất liền, các đảo, quần đảo, vùng biển, lòng đất, vùng trời.
 
 Q mcq TH c3
 Biện pháp tốt nhất để học sinh phòng tránh ma tuý là
-*A. không thử ma tuý dưới bất kì hình thức nào, kiên quyết từ chối khi bị rủ rê.
-B. thử một lần cho biết.
-C. giữ bí mật khi phát hiện bạn bè sử dụng ma tuý.
-D. tin tưởng mọi lời mời chào từ người lạ.
+*A. không thử dù chỉ một lần, kiên quyết từ chối khi bị rủ rê.
+B. thử một lần cho biết rồi dừng lại ngay để không bị nghiện.
+C. giữ bí mật giúp bạn khi phát hiện bạn bè sử dụng ma tuý.
+D. tin tưởng, nhận đồ ăn, thức uống do người lạ mời chào.
+LG: Ma tuý gây nghiện rất nhanh, chỉ thử một lần cũng nguy hiểm. Cần từ chối dứt khoát và báo cho người lớn, thầy cô khi bị rủ rê hoặc phát hiện vụ việc.
 
 Q tf TH c2
 Về bảo vệ chủ quyền lãnh thổ, biên giới quốc gia, xét tính đúng – sai của mỗi nhận định sau:
@@ -492,6 +548,7 @@ a) Quần đảo Hoàng Sa và quần đảo Trường Sa là bộ phận lãnh 
 b) Bảo vệ chủ quyền lãnh thổ, biên giới quốc gia là trách nhiệm của toàn dân. |Đ
 c) Học sinh không có trách nhiệm gì trong bảo vệ chủ quyền quốc gia. |S
 d) Việt Nam chủ trương giải quyết tranh chấp bằng biện pháp hoà bình, trên cơ sở luật pháp quốc tế. |Đ
+LG: Hoàng Sa, Trường Sa thuộc chủ quyền Việt Nam; bảo vệ chủ quyền là trách nhiệm toàn dân; nước ta chủ trương giải quyết tranh chấp bằng biện pháp hoà bình (a, b, d đúng). Học sinh cũng có trách nhiệm theo lứa tuổi nên c sai.
 
 Q mcq NB c4
 Trên bản đồ quân sự tỉ lệ 1 : 50 000, khoảng cách 1 cm ứng với bao nhiêu mét ngoài thực địa?
@@ -499,6 +556,7 @@ A. 50 m
 *B. 500 m
 C. 5 000 m
 D. 50 000 m
+LG: 1 cm trên bản đồ ứng với 50 000 cm = 500 m ngoài thực địa.
 
 Q essay VD c1 d=1
 Nêu trách nhiệm của học sinh trong việc thực hiện Luật Nghĩa vụ quân sự.
@@ -514,17 +572,19 @@ HDC:
 
 Q mcq NB c1
 Nền quốc phòng toàn dân của Việt Nam mang tính chất
-*A. vì dân, do dân, của dân; phát triển theo hướng toàn dân, toàn diện, độc lập, tự chủ, tự lực, tự cường.
-B. chỉ do lực lượng vũ trang đảm nhiệm.
-C. dựa hoàn toàn vào liên minh quân sự với nước ngoài.
-D. chỉ phát triển trong thời chiến.
+*A. vì dân, do dân, của dân; toàn dân, toàn diện, độc lập, tự chủ, tự cường.
+B. do lực lượng vũ trang đảm nhiệm hoàn toàn, nhân dân không cần phải tham gia.
+C. dựa chủ yếu vào liên minh quân sự và viện trợ vũ khí của các nước lớn.
+D. chỉ xây dựng khi có chiến tranh, thời bình tập trung vào phát triển kinh tế.
+LG: Nền quốc phòng nước ta mang tính chất “của dân, do dân, vì dân”, phát triển theo hướng toàn dân, toàn diện, độc lập, tự chủ, tự lực, tự cường, xây dựng ngay từ thời bình.
 
 Q mcq TH c2
 Mục tiêu của chiến lược “diễn biến hoà bình” mà các thế lực thù địch tiến hành đối với Việt Nam là
-*A. xoá bỏ vai trò lãnh đạo của Đảng Cộng sản Việt Nam và chế độ xã hội chủ nghĩa ở Việt Nam.
-B. giúp Việt Nam phát triển kinh tế.
-C. tăng cường hợp tác văn hoá thuần tuý.
-D. hỗ trợ Việt Nam bảo vệ môi trường.
+*A. xoá bỏ vai trò lãnh đạo của Đảng và chế độ xã hội chủ nghĩa.
+B. giúp Việt Nam phát triển nền kinh tế nhanh và bền vững hơn.
+C. tăng cường hợp tác văn hoá, giáo dục giữa nhân dân các nước.
+D. hỗ trợ Việt Nam bảo vệ môi trường, ứng phó biến đổi khí hậu.
+LG: “Diễn biến hoà bình” dùng biện pháp phi quân sự nhằm làm suy yếu từ bên trong, tiến tới xoá bỏ vai trò lãnh đạo của Đảng và chế độ xã hội chủ nghĩa.
 
 Q mcq NB c3
 Lực lượng nòng cốt trong bảo vệ an ninh quốc gia, giữ gìn trật tự, an toàn xã hội là
@@ -532,6 +592,7 @@ Lực lượng nòng cốt trong bảo vệ an ninh quốc gia, giữ gìn trậ
 B. Hội Chữ thập đỏ.
 C. Đoàn Thanh niên.
 D. Hội Nông dân.
+LG: Công an nhân dân là lực lượng nòng cốt bảo vệ an ninh quốc gia, giữ gìn trật tự, an toàn xã hội; các tổ chức khác phối hợp tham gia.
 
 Q tf TH c3
 Xét tính đúng – sai của mỗi nhận định sau:
@@ -539,13 +600,15 @@ a) Bảo vệ an ninh quốc gia là nhiệm vụ của toàn Đảng, toàn dâ
 b) Học sinh cần cảnh giác với thông tin xấu, độc trên mạng xã hội. |Đ
 c) Chia sẻ thông tin chưa kiểm chứng, gây hoang mang dư luận không ảnh hưởng đến trật tự xã hội. |S
 d) Khi phát hiện hành vi vi phạm pháp luật, cần báo cho cơ quan chức năng. |Đ
+LG: Bảo vệ an ninh là nhiệm vụ của toàn dân, học sinh cần cảnh giác và báo tin cho cơ quan chức năng (a, b, d đúng). Tung tin chưa kiểm chứng gây hoang mang, có thể bị xử phạt nên c sai.
 
 Q mcq TH c4
 Khi vận chuyển người bị thương nghi bị tổn thương cột sống, cần
-*A. giữ thẳng trục cơ thể, dùng cáng cứng và hạn chế xoay vặn.
-B. bế người bị thương chạy thật nhanh.
-C. để người bị thương tự đi lại.
-D. cõng người bị thương trên lưng.
+*A. giữ thẳng trục cơ thể, dùng cáng cứng, không xoay vặn.
+B. bế xốc nạn nhân lên và chạy thật nhanh đến bệnh viện.
+C. động viên nạn nhân tự đứng dậy, đi lại cho đỡ đau.
+D. cõng nạn nhân trên lưng để di chuyển được dễ dàng hơn.
+LG: Cột sống bị tổn thương mà gập, xoay sẽ làm hỏng tuỷ sống, gây liệt. Vì vậy phải cố định thẳng trên cáng cứng, nhiều người cùng nâng.
 
 Q essay VD c2 d=1
 Học sinh cần làm gì để góp phần phòng, chống âm mưu “diễn biến hoà bình” trên không gian mạng?

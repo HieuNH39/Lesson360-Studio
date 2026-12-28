@@ -15,13 +15,15 @@ A. 2
 B. 4
 *C. 8
 D. 10
+LG: Theo quy ước, 1 byte = 8 bit; bit là đơn vị nhỏ nhất, nhận giá trị 0 hoặc 1.
 
 Q mcq NB b
 Một mạng máy tính gồm những thành phần cơ bản nào?
-*A. Thiết bị đầu cuối, thiết bị kết nối và phần mềm mạng
-B. Chỉ gồm các máy tính
-C. Chỉ gồm dây cáp mạng
-D. Bàn phím, chuột và màn hình
+*A. Thiết bị đầu cuối, thiết bị kết nối, phần mềm mạng
+B. Các máy tính để bàn đặt trong cùng một căn phòng
+C. Dây cáp mạng và ổ cắm điện cho từng máy tính
+D. Bàn phím, chuột, màn hình và loa của máy tính
+LG: Mạng máy tính gồm thiết bị đầu cuối (máy tính, điện thoại…), thiết bị kết nối (dây mạng, router, switch…) và phần mềm mạng.
 
 Q mcq NB c
 Phần mềm dùng để truy cập và xem các trang web được gọi là
@@ -29,6 +31,7 @@ Phần mềm dùng để truy cập và xem các trang web được gọi là
 B. phần mềm soạn thảo văn bản.
 C. phần mềm diệt virus.
 D. hệ điều hành.
+LG: Trình duyệt web (Chrome, Firefox, Edge…) dùng để truy cập, hiển thị trang web.
 
 Q mcq TH c
 Địa chỉ thư điện tử nào sau đây viết đúng quy cách?
@@ -36,6 +39,7 @@ Q mcq TH c
 B. lan nguyen@gmail.com
 C. lan@@gmail.com
 D. lan.gmail.com
+LG: Địa chỉ thư đúng có dạng tên@máy-chủ, có đúng một dấu @, không có dấu cách.
 
 Q mcq TH d
 Việc làm nào sau đây giúp bảo vệ thông tin cá nhân khi sử dụng Internet?
@@ -43,6 +47,7 @@ A. Chia sẻ mật khẩu cho bạn bè thân.
 *B. Không chia sẻ mật khẩu và thông tin cá nhân với người lạ.
 C. Đăng địa chỉ nhà lên mạng xã hội ở chế độ công khai.
 D. Mở mọi tệp đính kèm trong thư lạ.
+LG: Mật khẩu và thông tin cá nhân cần giữ kín; chia sẻ, đăng công khai hay mở tệp lạ đều có thể bị đánh cắp dữ liệu.
 
 Q tf TH f
 Về thuật toán, xét tính đúng – sai của mỗi nhận định sau:
@@ -50,10 +55,12 @@ a) Thuật toán là một dãy các chỉ dẫn rõ ràng, có trình tự đ�
 b) Có thể mô tả thuật toán bằng ngôn ngữ tự nhiên hoặc bằng sơ đồ khối. |Đ
 c) Ba cấu trúc điều khiển cơ bản là tuần tự, rẽ nhánh và lặp. |Đ
 d) Thuật toán không cần xác định đầu vào và đầu ra. |S
+LG: Thuật toán là dãy chỉ dẫn rõ ràng, mô tả bằng ngôn ngữ tự nhiên hoặc sơ đồ khối, dùng ba cấu trúc cơ bản (a, b, c đúng). Phải xác định đầu vào, đầu ra nên d sai.
 
 Q short VD a
 Biết 1 KB = 1 024 byte. Hỏi 2 KB bằng bao nhiêu byte?
 DA: 2048
+LG: 2 KB = 2 × 1 024 = 2 048 (byte).
 
 Q essay VD e d=1
 Nêu hai ưu điểm của sơ đồ tư duy và trình bày các bước tạo sơ đồ tư duy cho chủ đề “Kì nghỉ hè của em”.
@@ -75,6 +82,7 @@ Thiết bị nào sau đây là thiết bị vào của máy tính?
 B. Màn hình
 C. Máy in
 D. Loa
+LG: Bàn phím đưa dữ liệu vào máy tính; màn hình, máy in, loa đưa thông tin ra.
 
 Q mcq NB a
 Hệ điều hành Windows thuộc loại phần mềm nào?
@@ -82,6 +90,7 @@ Hệ điều hành Windows thuộc loại phần mềm nào?
 B. Phần mềm ứng dụng
 C. Phần mềm trò chơi
 D. Phần mềm soạn thảo
+LG: Hệ điều hành quản lí phần cứng, phần mềm và giao tiếp với người dùng nên là phần mềm hệ thống.
 
 Q mcq TH e
 Trong phần mềm bảng tính, công thức nào sau đây tính tổng các ô từ A1 đến A5?
@@ -89,6 +98,7 @@ Trong phần mềm bảng tính, công thức nào sau đây tính tổng các �
 B. SUM(A1:A5)
 C. =SUM(A1-A5)
 D. =TONG(A1:A5)
+LG: Công thức bắt đầu bằng dấu “=”, hàm SUM cộng các ô trong vùng A1:A5 (dấu hai chấm chỉ một vùng ô).
 
 Q mcq TH f
 Điều kiện để áp dụng thuật toán tìm kiếm nhị phân trên một dãy là
@@ -96,13 +106,15 @@ Q mcq TH f
 B. dãy có ít hơn 10 phần tử.
 C. dãy chỉ gồm số chẵn.
 D. dãy chưa được sắp xếp.
+LG: Tìm kiếm nhị phân so sánh với phần tử giữa rồi bỏ đi một nửa dãy, chỉ đúng khi dãy đã được sắp xếp.
 
 Q mcq NB d
 Việc làm nào sau đây thể hiện ứng xử có văn hoá trên mạng xã hội?
-*A. Không đăng tải thông tin sai sự thật, không xúc phạm người khác.
-B. Bình luận chê bai ảnh của bạn.
-C. Chia sẻ tin chưa kiểm chứng.
-D. Dùng tài khoản giả để trêu chọc bạn.
+*A. Không đăng tin sai sự thật, không xúc phạm người khác.
+B. Bình luận chê bai ngoại hình của bạn bè trong ảnh.
+C. Chia sẻ ngay tin hấp dẫn dù chưa kiểm chứng nguồn.
+D. Dùng tài khoản giả để trêu chọc, doạ nạt bạn bè.
+LG: Ứng xử có văn hoá là tôn trọng người khác, chịu trách nhiệm về thông tin mình đăng; ba hành vi còn lại gây tổn thương hoặc vi phạm pháp luật.
 
 Q tf TH e
 Về phần mềm bảng tính, xét tính đúng – sai của mỗi nhận định sau:
@@ -110,10 +122,12 @@ a) Công thức trong bảng tính bắt đầu bằng dấu “=”. |Đ
 b) Hàm AVERAGE dùng để tính trung bình cộng. |Đ
 c) Ô B3 là ô nằm ở cột 3, hàng B. |S
 d) Khi dữ liệu trong các ô thay đổi, kết quả công thức được tự động cập nhật. |Đ
+LG: Công thức bắt đầu bằng “=”, AVERAGE tính trung bình cộng, kết quả tự cập nhật khi dữ liệu đổi (a, b, d đúng). Ô B3 ở cột B, hàng 3 nên c sai.
 
 Q short VD f
 Dùng thuật toán tìm kiếm tuần tự trên một dãy gồm 5 phần tử, số lần so sánh nhiều nhất cần thực hiện là bao nhiêu?
 DA: 5
+LG: Trường hợp xấu nhất là phần tử cần tìm ở cuối hoặc không có trong dãy, phải so sánh cả 5 phần tử.
 
 Q essay VD e d=1
 Nêu bốn lưu ý giúp bài trình chiếu rõ ràng, hấp dẫn.
@@ -134,20 +148,23 @@ Máy tính điện tử thế hệ thứ nhất sử dụng linh kiện chính l
 B. bóng bán dẫn (transistor).
 C. mạch tích hợp.
 D. bộ vi xử lí.
+LG: Thế hệ thứ nhất dùng đèn điện tử chân không, thế hệ hai dùng transistor, thế hệ ba dùng mạch tích hợp, thế hệ bốn dùng bộ vi xử lí.
 
 Q mcq TH c
 Thông tin trên Internet được xem là đáng tin cậy hơn khi
-*A. được công bố bởi cơ quan, tổ chức uy tín và có nguồn rõ ràng.
-B. có nhiều lượt chia sẻ.
-C. có tiêu đề gây sốc.
-D. không ghi tác giả.
+*A. do cơ quan uy tín công bố, có nguồn rõ ràng.
+B. có nhiều lượt chia sẻ và bình luận khen ngợi.
+C. có tiêu đề gây sốc, thu hút nhiều người đọc.
+D. được gửi từ bạn bè, không cần biết tác giả.
+LG: Độ tin cậy dựa vào nguồn công bố, tác giả, chứng cứ, thời gian; số lượt chia sẻ hay tiêu đề hấp dẫn không bảo đảm thông tin đúng.
 
 Q mcq NB e
 Chức năng lọc dữ liệu trong phần mềm bảng tính giúp
-*A. chỉ hiển thị các hàng dữ liệu thoả mãn điều kiện.
-B. xoá vĩnh viễn các hàng dữ liệu.
-C. tự động vẽ biểu đồ.
-D. đổi màu toàn bộ bảng tính.
+*A. chỉ hiển thị các hàng thoả mãn điều kiện.
+B. xoá vĩnh viễn các hàng không cần dùng.
+C. tự động vẽ biểu đồ cho toàn bộ bảng.
+D. đổi màu nền cho tất cả các ô dữ liệu.
+LG: Lọc dữ liệu chỉ tạm ẩn các hàng không thoả mãn điều kiện, dữ liệu gốc vẫn còn nguyên.
 
 Q mcq TH e
 Để biểu diễn cơ cấu (tỉ lệ phần trăm của các thành phần trong một tổng thể), nên dùng loại biểu đồ nào?
@@ -155,13 +172,15 @@ A. Biểu đồ đường
 *B. Biểu đồ hình tròn
 C. Biểu đồ cột chồng nhiều năm
 D. Biểu đồ phân tán
+LG: Biểu đồ hình tròn thể hiện tỉ lệ từng phần trong tổng thể 100%; biểu đồ đường thể hiện xu hướng theo thời gian.
 
 Q mcq NB f
 Trong lập trình, biến được dùng để
-*A. lưu trữ dữ liệu có thể thay đổi trong quá trình chương trình thực hiện.
-B. trang trí giao diện chương trình.
-C. tắt máy tính.
-D. kết nối Internet.
+*A. lưu trữ dữ liệu có thể thay đổi khi chạy.
+B. trang trí giao diện của chương trình.
+C. kết nối chương trình với mạng Internet.
+D. dừng chương trình và tắt máy tính.
+LG: Biến là vùng nhớ có tên để lưu dữ liệu; giá trị của biến có thể thay đổi trong lúc chương trình thực hiện.
 
 Q tf TH e
 Về địa chỉ ô trong công thức bảng tính, xét tính đúng – sai của mỗi nhận định sau:
@@ -169,10 +188,12 @@ a) $A$1 là địa chỉ tuyệt đối. |Đ
 b) Khi sao chép công thức, địa chỉ tương đối thay đổi theo vị trí ô chứa công thức. |Đ
 c) A$1 là địa chỉ hỗn hợp. |Đ
 d) Địa chỉ tuyệt đối thay đổi khi sao chép công thức sang ô khác. |S
+LG: $A$1 là địa chỉ tuyệt đối, A$1 là địa chỉ hỗn hợp, địa chỉ tương đối thay đổi khi sao chép (a, b, c đúng). Địa chỉ tuyệt đối giữ nguyên khi sao chép nên d sai.
 
 Q short VD f
 Cho đoạn chương trình: gán x = 3, sau đó lặp lại 4 lần lệnh x = x + 2. Giá trị cuối cùng của x là bao nhiêu?
 DA: 11
+LG: Mỗi lần lặp x tăng 2, lặp 4 lần tăng 8. Giá trị cuối: 3 + 8 = 11.
 
 Q essay VD d d=1
 Nêu bốn biện pháp giúp học sinh sử dụng môi trường số an toàn và có trách nhiệm.
@@ -189,17 +210,19 @@ HDC:
 
 Q mcq NB a
 Ứng dụng nào sau đây là ứng dụng của máy tính trong lĩnh vực y tế?
-*A. Hỗ trợ chẩn đoán bệnh qua hình ảnh chụp cắt lớp.
-B. Gieo hạt bằng tay.
-C. Viết thư tay.
-D. Đo nhiệt độ bằng nhiệt kế thuỷ ngân.
+*A. Hỗ trợ chẩn đoán bệnh qua ảnh chụp.
+B. Gieo hạt giống bằng tay trên ruộng.
+C. Viết thư tay gửi cho người bệnh.
+D. Đo thân nhiệt bằng nhiệt kế thuỷ ngân.
+LG: Phần mềm phân tích ảnh chụp cắt lớp, cộng hưởng từ giúp bác sĩ phát hiện bệnh nhanh và chính xác hơn.
 
 Q mcq TH c
 Các tiêu chí thường dùng để đánh giá chất lượng thông tin là
-*A. tính mới, tính chính xác, tính đầy đủ và tính sử dụng được.
-B. độ dài, màu sắc và phông chữ.
-C. số lượt thích và lượt chia sẻ.
-D. tên miền có chữ “vn” hay không.
+*A. tính mới, chính xác, đầy đủ, sử dụng được.
+B. độ dài, màu sắc, phông chữ và hình ảnh.
+C. số lượt thích, chia sẻ và số bình luận.
+D. tên miền ngắn gọn, dễ nhớ, có chữ “vn”.
+LG: Chất lượng thông tin được đánh giá theo tính mới, tính chính xác, tính đầy đủ và tính sử dụng được, không theo hình thức hay độ phổ biến.
 
 Q mcq TH e
 Công thức =COUNTIF(B2:B10,">=8") cho kết quả là
@@ -207,6 +230,7 @@ Công thức =COUNTIF(B2:B10,">=8") cho kết quả là
 B. tổng các ô trong vùng B2:B10 lớn hơn hoặc bằng 8.
 C. giá trị lớn nhất trong vùng B2:B10.
 D. trung bình cộng các ô trong vùng B2:B10.
+LG: COUNTIF đếm số ô trong vùng thoả mãn điều kiện, ở đây là số ô có giá trị từ 8 trở lên. Tính tổng có điều kiện là SUMIF.
 
 Q mcq TH e
 Ô C2 có giá trị 4,5. Công thức =IF(C2>=5,"Đạt","Chưa đạt") cho kết quả là
@@ -214,13 +238,15 @@ A. Đạt
 *B. Chưa đạt
 C. 4,5
 D. 5
+LG: 4,5 < 5 nên điều kiện C2>=5 sai, hàm IF trả về giá trị thứ ba là “Chưa đạt”.
 
 Q mcq NB f
 Phần mềm mô phỏng thường được dùng để
-*A. quan sát, tìm hiểu những quá trình khó hoặc không thể thực hiện trực tiếp trong thực tế.
-B. soạn thảo văn bản.
-C. gửi thư điện tử.
-D. diệt virus máy tính.
+*A. tìm hiểu những quá trình khó làm trực tiếp.
+B. soạn thảo và trình bày văn bản nhiều trang.
+C. gửi, nhận thư điện tử có tệp đính kèm.
+D. phát hiện và diệt virus trên máy tính.
+LG: Phần mềm mô phỏng tái hiện hiện tượng khó quan sát, nguy hiểm hoặc tốn kém như phản ứng hoá học, chuyển động hành tinh.
 
 Q tf TH e
 Về các hàm trong phần mềm bảng tính, xét tính đúng – sai của mỗi nhận định sau:
@@ -228,10 +254,12 @@ a) Hàm SUMIF tính tổng các ô thoả mãn điều kiện cho trước. |Đ
 b) Hàm COUNTIF đếm số ô thoả mãn điều kiện cho trước. |Đ
 c) Hàm IF luôn chỉ trả về giá trị kiểu số. |S
 d) Điều kiện trong hàm COUNTIF có thể viết dạng ">5". |Đ
+LG: SUMIF tính tổng, COUNTIF đếm các ô thoả điều kiện, điều kiện viết trong nháy kép (a, b, d đúng). IF có thể trả về chữ, số hoặc kết quả công thức khác nên c sai.
 
 Q short VD e
 Các ô A1, A2, A3, A4, A5 lần lượt chứa 7, 9, 5, 8, 10. Công thức =COUNTIF(A1:A5,">=8") cho kết quả bằng bao nhiêu?
 DA: 3
+LG: Các giá trị từ 8 trở lên là 9, 8, 10 nên kết quả là 3.
 
 Q essay VD f d=1
 Trình bày các bước giải quyết một vấn đề với sự trợ giúp của máy tính, lấy ví dụ: quản lí điểm của lớp bằng bảng tính.
@@ -253,6 +281,7 @@ A. 9
 *B. 11
 C. 13
 D. 1011
+LG: 1011₂ = 1·2³ + 0·2² + 1·2¹ + 1·2⁰ = 8 + 0 + 2 + 1 = 11.
 
 Q mcq NB f
 Trong Python, câu lệnh dùng để đưa dữ liệu ra màn hình là
@@ -260,6 +289,7 @@ Trong Python, câu lệnh dùng để đưa dữ liệu ra màn hình là
 B. input()
 C. int()
 D. len()
+LG: print() đưa dữ liệu ra màn hình, input() nhập dữ liệu từ bàn phím, int() đổi sang số nguyên, len() cho độ dài.
 
 Q mcq TH f
 Trong Python, biểu thức 17 // 5 có giá trị là
@@ -267,6 +297,7 @@ Trong Python, biểu thức 17 // 5 có giá trị là
 B. 2
 C. 3.4
 D. 4
+LG: // là phép chia lấy phần nguyên: 17 : 5 được 3 dư 2 nên kết quả là 3; phép 17 % 5 cho số dư 2.
 
 Q mcq TH f
 Đoạn lệnh Python: for i in range(1, 5): print(i) in ra các giá trị
@@ -274,6 +305,7 @@ Q mcq TH f
 B. 1 2 3 4 5
 C. 0 1 2 3 4
 D. 2 3 4 5
+LG: range(1, 5) sinh các số từ 1 đến 4, không lấy giá trị cuối là 5.
 
 Q mcq NB f
 Trong Python, giá trị "10" (đặt trong dấu nháy) có kiểu dữ liệu là
@@ -281,6 +313,7 @@ A. int
 B. float
 *C. str
 D. bool
+LG: Giá trị đặt trong dấu nháy là xâu kí tự (str); số 10 không có dấu nháy mới là kiểu int.
 
 Q tf TH f
 Về ngôn ngữ lập trình Python, xét tính đúng – sai của mỗi nhận định sau:
@@ -288,6 +321,7 @@ a) Tên biến không được bắt đầu bằng chữ số. |Đ
 b) Hàm input() trả về dữ liệu kiểu xâu kí tự (str). |Đ
 c) Trong Python, khối lệnh được xác định bằng thụt lề. |Đ
 d) Toán tử == dùng để gán giá trị cho biến. |S
+LG: Tên biến không bắt đầu bằng chữ số, input() trả về str, khối lệnh nhận biết bằng thụt lề (a, b, c đúng). Phép gán dùng dấu =, còn == để so sánh bằng nên d sai.
 
 Q short VD f
 Cho đoạn chương trình Python:
@@ -297,6 +331,7 @@ for i in range(1, 6):
 print(s)
 Kết quả in ra màn hình là gì?
 DA: 15
+LG: Vòng lặp cộng lần lượt 1, 2, 3, 4, 5 vào s nên s = 15.
 
 Q essay VD f d=1
 Viết chương trình Python nhập vào một số nguyên n từ bàn phím và thông báo n là số chẵn hay số lẻ.
@@ -314,10 +349,11 @@ HDC:
 
 Q mcq NB f
 Hệ quản trị cơ sở dữ liệu là
-*A. phần mềm cung cấp môi trường để tạo lập, lưu trữ, cập nhật và khai thác cơ sở dữ liệu.
-B. một bảng tính lớn.
-C. thiết bị lưu trữ dữ liệu.
-D. một trang web bất kì.
+*A. phần mềm để tạo lập, cập nhật, khai thác cơ sở dữ liệu.
+B. bảng tính có nhiều trang tính liên kết với nhau.
+C. thiết bị lưu trữ dữ liệu dung lượng lớn trên máy chủ.
+D. trang web cho phép nhiều người cùng truy cập dữ liệu.
+LG: Hệ quản trị cơ sở dữ liệu (MySQL, SQL Server, Access…) cung cấp môi trường để tạo lập, lưu trữ, cập nhật, khai thác và bảo mật dữ liệu.
 
 Q mcq TH f
 Khoá chính của một bảng trong cơ sở dữ liệu quan hệ có vai trò
@@ -325,6 +361,7 @@ Khoá chính của một bảng trong cơ sở dữ liệu quan hệ có vai tr�
 B. sắp xếp bảng theo thứ tự chữ cái.
 C. bảo vệ bảng bằng mật khẩu.
 D. đếm số bản ghi trong bảng.
+LG: Giá trị khoá chính không được trùng, không được để trống nên xác định duy nhất mỗi bản ghi.
 
 Q mcq NB f
 Câu lệnh SQL dùng để truy vấn (lấy) dữ liệu từ bảng là
@@ -332,6 +369,7 @@ Câu lệnh SQL dùng để truy vấn (lấy) dữ liệu từ bảng là
 B. DELETE
 C. CREATE
 D. DROP
+LG: SELECT dùng để truy vấn dữ liệu; DELETE xoá bản ghi, CREATE tạo bảng, DROP xoá bảng.
 
 Q mcq TH f
 Độ phức tạp thời gian của thuật toán tìm kiếm tuần tự trên dãy n phần tử là
@@ -339,6 +377,7 @@ Q mcq TH f
 B. O(1)
 C. O(n²)
 D. O(log n)
+LG: Trường hợp xấu nhất phải duyệt hết n phần tử nên độ phức tạp là O(n); tìm kiếm nhị phân là O(log n).
 
 Q mcq TH f
 Thực hiện một lượt sắp xếp nổi bọt (so sánh và đổi chỗ các cặp phần tử kề nhau từ trái sang phải để đưa phần tử lớn nhất về cuối) trên dãy [5, 2, 4]. Dãy thu được sau lượt đầu tiên là
@@ -346,6 +385,7 @@ Thực hiện một lượt sắp xếp nổi bọt (so sánh và đổi chỗ c
 B. [2, 5, 4]
 C. [5, 4, 2]
 D. [4, 2, 5]
+LG: So 5 với 2: đổi chỗ được [2, 5, 4]; so 5 với 4: đổi chỗ được [2, 4, 5].
 
 Q tf TH f
 Về cơ sở dữ liệu quan hệ, xét tính đúng – sai của mỗi nhận định sau:
@@ -353,10 +393,12 @@ a) Dữ liệu được tổ chức thành các bảng. |Đ
 b) Mỗi hàng của bảng là một bản ghi. |Đ
 c) Mỗi cột của bảng là một trường (thuộc tính). |Đ
 d) Một bảng được phép có hai bản ghi trùng nhau ở giá trị khoá chính. |S
+LG: Dữ liệu tổ chức thành bảng, hàng là bản ghi, cột là trường (a, b, c đúng). Khoá chính phải khác nhau ở mỗi bản ghi nên d sai.
 
 Q short TH f
 Trong câu truy vấn SQL dạng SELECT … FROM …, mệnh đề nào được dùng để lọc các bản ghi theo điều kiện?
 DA: WHERE
+LG: WHERE đứng sau FROM, nêu điều kiện lọc; ORDER BY dùng để sắp xếp.
 
 Q essay VD f d=1
 Viết hàm Python tim_max(a) trả về giá trị lớn nhất của danh sách số a (không dùng hàm max có sẵn).
@@ -375,24 +417,27 @@ HDC:
 
 Q mcq NB a
 Trí tuệ nhân tạo (AI) là
-*A. khả năng của máy tính thực hiện các công việc đòi hỏi trí tuệ con người như học, suy luận, nhận dạng.
-B. một loại thiết bị lưu trữ.
-C. một hệ điều hành.
-D. một mạng máy tính.
+*A. khả năng máy tính làm được việc cần trí tuệ con người.
+B. thiết bị lưu trữ dữ liệu có dung lượng rất lớn.
+C. hệ điều hành dùng riêng cho điện thoại thông minh.
+D. mạng máy tính kết nối các trường học với nhau.
+LG: Trí tuệ nhân tạo là khả năng của máy tính thực hiện những việc đòi hỏi trí tuệ con người như học, suy luận, nhận dạng hình ảnh, hiểu ngôn ngữ.
 
 Q mcq TH a
 Ứng dụng nào sau đây là ứng dụng của trí tuệ nhân tạo?
-*A. Nhận dạng khuôn mặt để mở khoá điện thoại
-B. Bật tắt đèn bằng công tắc cơ
-C. In văn bản bằng máy in
-D. Cắm sạc điện thoại
+*A. Nhận dạng khuôn mặt để mở khoá máy
+B. Bật, tắt đèn bằng công tắc gắn tường
+C. In văn bản bằng máy in ở văn phòng
+D. Cắm sạc cho điện thoại khi hết pin
+LG: Nhận dạng khuôn mặt dùng mô hình học máy để so khớp đặc điểm khuôn mặt; ba việc còn lại chỉ là thao tác thiết bị.
 
 Q mcq NB b
 Thiết bị dùng để kết nối các mạng khác nhau và định tuyến các gói tin là
 *A. bộ định tuyến (router).
-B. bàn phím.
-C. loa.
-D. máy chiếu.
+B. bộ lưu điện (UPS).
+C. máy chiếu (projector).
+D. ổ đĩa cứng (HDD).
+LG: Router nối các mạng khác nhau và chọn đường đi cho các gói tin; các thiết bị còn lại không làm nhiệm vụ kết nối mạng.
 
 Q mcq NB e
 Trong HTML, thẻ dùng để tạo siêu liên kết là
@@ -400,6 +445,7 @@ Trong HTML, thẻ dùng để tạo siêu liên kết là
 B. <p>
 C. <img>
 D. <table>
+LG: Thẻ <a> với thuộc tính href tạo siêu liên kết; <p> tạo đoạn văn, <img> chèn ảnh, <table> tạo bảng.
 
 Q mcq TH e
 Trong CSS, thuộc tính dùng để thay đổi màu chữ là
@@ -407,6 +453,7 @@ Trong CSS, thuộc tính dùng để thay đổi màu chữ là
 B. font-size
 C. margin
 D. background-image
+LG: color đặt màu chữ; font-size đặt cỡ chữ, margin đặt lề ngoài, background-image đặt ảnh nền.
 
 Q tf TH b
 Xét tính đúng – sai của mỗi nhận định sau:
@@ -414,10 +461,12 @@ a) Địa chỉ IP dùng để định danh thiết bị trên mạng. |Đ
 b) Giao thức HTTPS bảo mật hơn HTTP nhờ mã hoá dữ liệu truyền đi. |Đ
 c) HTML là ngôn ngữ lập trình dùng để thực hiện các tính toán phức tạp. |S
 d) CSS dùng để định dạng cách trình bày của trang web. |Đ
+LG: IP định danh thiết bị, HTTPS mã hoá dữ liệu, CSS định dạng trang web (a, b, d đúng). HTML là ngôn ngữ đánh dấu, không dùng để tính toán nên c sai.
 
 Q short NB e
 Thẻ HTML dùng để tạo một đoạn văn là thẻ nào? (chỉ ghi tên thẻ, không ghi dấu < >)
 DA: p
+LG: Thẻ <p> (paragraph) tạo một đoạn văn trong trang HTML.
 
 Q essay VD d d=1 tl2=danh-gia
 Phân tích lợi ích và nguy cơ khi học sinh sử dụng công cụ trí tuệ nhân tạo trong học tập; đề xuất ba nguyên tắc sử dụng AI có trách nhiệm.
