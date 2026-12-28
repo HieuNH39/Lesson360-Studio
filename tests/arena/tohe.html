@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tò He – trang xem thử</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 "Be Vietnam Pro",system-ui,sans-serif;background:#1B1533;color:#F4EFFF}
+header{position:sticky;top:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 18px;background:#241C44}h1{font-size:19px;margin:0 14px 0 0}
+button,select{font:inherit;padding:8px 14px;border:0;border-radius:10px;background:#3A2F68;color:inherit;cursor:pointer}button.on{background:#FFC83D;color:#241C44;font-weight:700}
+main{padding:18px}.luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.o{background:#2C2352;border-radius:16px;padding:8px;text-align:center}.o img{width:100%;height:auto;display:block}.o small{opacity:.8}
+.song{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.song>div{height:260px;background:#2C2352;border-radius:16px}
+canvas.san{width:100%;height:calc(100vh - 150px);display:block;border-radius:18px;background:linear-gradient(#3B2F73,#7C5BB5 60%,#F2A65E)}#do{margin-left:auto;font-variant-numeric:tabular-nums}
+</style></head><body>
+<header><h1>Tò He</h1><button data-t="ban">40 bạn</button><button data-t="dang">Dáng, trạng thái</button><button data-t="song">Nhân vật sống</button><button data-t="san">Sân khấu 40 bạn</button><button data-t="do">Kho đồ</button><select id="khe"></select><button id="moi">Đổi bạn</button><span id="do"></span></header>
+<main id="m"></main>
+<script>window.L360={}</script>
+<script src="../../js/tohe/bot.js"></script><script src="../../js/tohe/do.js"></script><script src="../../js/tohe/trang.js"></script><script src="../../js/tohe/phu.js"></script><script src="../../js/tohe/ban.js"></script><script src="../../js/core/tohe.js"></script>
+<script>
+const TH=L360.TH,m=document.getElementById('m'),q=new URLSearchParams(location.search),khe=document.getElementById('khe'),doEl=document.getElementById('do');
+khe.innerHTML=TH.SLOTS.map((s,i)=>`<option value="${i}">${s[1]}</option>`).join('');khe.value=q.get('khe')||6;
+let hat=q.get('hat')||'a',tat=[];const huy=()=>{tat.forEach(f=>f());tat=[];m.innerHTML='';doEl.textContent=''};
+const T={
+ ban(){m.innerHTML=`<div class="luoi">${Array.from({length:40},(_,i)=>{const k=TH.rand(hat+i,{du:q.get('du')!=='0'});return`<div class="o">${TH.html(k,300,{khung:'than'})}<small>${k}</small></div>`}).join('')}</div>`},
+ dang(){const k=TH.rand(hat,{du:1});m.innerHTML=`<div class="luoi">${TH.TT.map(t=>`<div class="o">${TH.html(k,300,{khung:'than',tt:t})}<small>${t}</small></div>`).join('')}</div>`},
+ song(){m.innerHTML=`<div class="song">${TH.TT.map(t=>`<div data-s="${t}"></div>`).join('')}</div>`;m.querySelectorAll('[data-s]').forEach((e,i)=>{const n=TH.song(e,TH.rand(hat+i,{du:1}),{tt:e.dataset.s});tat.push(n.huy);e.onclick=()=>n.doi(TH.TT[(TH.TT.indexOf(n.tt)+1)%9])})},
+ san(){m.innerHTML='<canvas class="san"></canvas>';const c=m.firstChild,N=+(q.get('n')||40),s=TH.dan(c,{rong:1600,cao:900});tat.push(s.huy);const tt=q.get('tt');for(let i=0;i<N;i++)s.dat('b'+i,{ma:TH.rand(hat+i,{du:1}),x:70+(i%10)*162+(Math.floor(i/10)%2)*40,y:270+Math.floor(i/10)*195,co:225,tt:tt||TH.TT[i%9],lop:Math.floor(i/10)});
+  let n=0,t0=0;const f=t=>{if(!c.isConnected)return;n++;if(!t0)t0=t;if(t-t0>1000){window.FPS=Math.round(n*1000/(t-t0));doEl.textContent=window.FPS+' khung/giây';n=0;t0=t}requestAnimationFrame(f)};requestAnimationFrame(f);window.SAN=s},
+ do(){const s=+khe.value,k=TH.doc(q.get('ma')||TH.rand(hat));m.innerHTML=`<div class="luoi">${TH.SLOTS[s][2].map((x,i)=>{const o=Object.assign({},k,{ma:0});o[TH.SLOTS[s][0]]=i;return`<div class="o">${TH.html(TH.ma(o),300,{khung:q.get('khung')||(s<6||s===8||s===9?'dau':'than')})}<small>${i}. ${x[0]} · ${TH.gia(s,i)} xu</small></div>`}).join('')}</div>`}
+};
+const mo=t=>{huy();document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));T[t]();window.TRANG=t};
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>mo(b.dataset.t));khe.onchange=()=>mo('do');document.getElementById('moi').onclick=()=>{hat=Math.random().toString(36).slice(2,6);mo(window.TRANG)};
+mo(q.get('t')||'ban');
+</script></body></html>
