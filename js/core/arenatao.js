@@ -218,7 +218,7 @@
     AN && AN.dung();
     X.o.kind = "live";
     const el = E.root();
-    el.innerHTML = `<div class="cua"><header><a class="lui" href="#/">${ic("chevL") || "‹"} Thư viện</a><h1>${esc(X.set.title)}</h1><p>${X.qs0.length} câu${X.bad ? `, ${X.bad} câu chưa hoàn chỉnh không đưa vào` : ""}. Hôm nay lớp mình học theo cách nào?</p></header>
+    el.innerHTML = `<div class="cua"><header><a class="lui" href="#/"><i>‹</i>Thư viện</a><h1>${esc(X.set.title)}</h1><p>${X.qs0.length} câu${X.bad ? `, ${X.bad} câu chưa hoàn chỉnh không đưa vào` : ""}. Hôm nay lớp mình học theo cách nào?</p></header>
       <div class="cua-3">${Object.keys(CUA).map((k) => `<button type="button" class="cua-o" data-khu="${k}" style="--nd:${Canh.get(CUA[k].cd).mau.phien};--ch:${Canh.get(CUA[k].cd).mau.chu};--nh:${Canh.get(CUA[k].cd).mau.nhan}"><span class="cua-a"><img src="${Canh.anh(nho(`cd-${k}`) && Canh.get(nho(`cd-${k}`)).khu === k ? nho(`cd-${k}`) : CUA[k].cd, "doc")}" alt="" loading="eager"><span class="cua-n">${nhanvat(CUA[k].tt, k)}</span></span><span class="cua-t"><b>${A.KHU[k].ten}</b><em>${CUA[k].y}</em><span>${CUA[k].d}</span></span></button>`).join("")}</div>
       <div class="cua-d"><button type="button" class="cua-p" data-khu="thi"><b>Phòng Thi</b><span>Một đồng hồ chung, làm toàn màn hình, rà soát rồi mới nộp</span></button><button type="button" class="cua-p" data-khu="qr"><b>Thẻ giấy QR</b><span>Lớp không có máy: các em giơ thẻ, thầy cô quét bằng điện thoại</span></button><button type="button" class="cua-p" data-khu="nha"><b>Giao về nhà</b><span>Đặt hạn nộp, gửi link hoặc mã cho lớp</span></button></div></div>`;
     u.$$("[data-khu]", el).forEach((b) => (b.onclick = () => (b.dataset.khu === "nha" ? E.go(`#/giao/${id}`) : E.go(`#/tochuc/${id}/${b.dataset.khu}`))));
@@ -233,20 +233,20 @@
     if (X.khu !== k || (buoc === "qr") !== qr() || home()) doiKhu(k, { kind: buoc === "qr" ? "qr" : "live", pace: buoc === "qr" ? "gv" : "hs" });
     const el = E.root(), san = k === "san", thi = k === "thi", ch = () => (san ? X.c.tro : X.o.cd);
     const the = () => (san ? TRO().map((x) => ({ id: x.id, ten: x.ten, mo: x.mo, anh: x.the, nhac: x.nhac })) : Canh.ds(k === "tinh" ? "tinh" : "nhip").map((x) => ({ id: x.id, ten: x.ten, mo: x.mo, anh: Canh.anh(x.id, "the"), nhac: x.id })));
-    el.innerHTML = `<div class="tc ${thi ? "mot" : ""}"><header class="tc-h"><a class="lui" href="#/tochuc/${id}">${ic("chevL") || "‹"} Đổi cách học</a><h1>${buoc === "qr" ? "Thẻ giấy QR" : A.KHU[k].ten}</h1><p>${esc(X.set.title)}</p></header>
-      ${thi ? "" : `<section class="tc-t"><div class="tc-x"><div class="tc-c"></div><div class="tc-n"></div><div class="tc-m"><h2></h2><p></p></div><button type="button" class="tc-a" aria-pressed="false"></button></div><div class="tc-d" role="radiogroup" aria-label="${san ? "Trò chơi" : "Chủ đề"}"></div></section>`}
-      <section class="tc-s"></section></div>`;
+    el.innerHTML = `<div class="mph ${thi ? "mot" : ""}"><header class="mph-h"><a class="lui" href="#/tochuc/${id}"><i>‹</i>Đổi cách học</a><h1>${buoc === "qr" ? "Thẻ giấy QR" : A.KHU[k].ten}</h1><p>${esc(X.set.title)}</p></header>
+      ${thi ? "" : `<section class="mph-t"><div class="mph-x"><div class="mph-c"></div><div class="mph-n"></div><div class="mph-m"><h2></h2><p></p></div><button type="button" class="mph-a" aria-pressed="false"></button></div><div class="mph-d" role="radiogroup" aria-label="${san ? "Trò chơi" : "Chủ đề"}"></div></section>`}
+      <section class="mph-s"></section></div>`;
     dep();
-    const xem = u.$(".tc-c", el), s = u.$(".tc-s", el);
+    const xem = u.$(".mph-c", el), s = u.$(".mph-s", el);
     let dang = "", hen = 0;
-    const loa = () => { const b = u.$(".tc-a", el), on = AN && !AN.dangTat("nhac"); if (b) ((b.innerHTML = `${ic(on ? "sound" : "mute") || ""}<span>${on ? "Đang phát nhạc" : "Bật nhạc nghe thử"}</span>`), b.setAttribute("aria-pressed", !!on)); };
+    const loa = () => { const b = u.$(".mph-a", el), on = AN && !AN.dangTat("nhac"); if (b) ((b.innerHTML = `${ic(on ? "soundOn" : "soundOff")}<span>${on ? "Đang phát nhạc" : "Bật nhạc nghe thử"}</span>`), b.setAttribute("aria-pressed", !!on)); };
     const phat = (x) => AN && AN.phat(x, { vao: 500, to: 0.45 });
     const veCd = () => {
       if (thi) return;
       const l = the(), c = l.find((x) => x.id === ch()) || l[0];
-      thay(u.$(".tc-d", el), l.map((x) => `<button type="button" role="radio" aria-checked="${x.id === c.id}" data-cd="${x.id}"><img src="${x.anh}" alt="" loading="lazy"><b>${x.ten}</b></button>`).join(""));
-      u.$(".tc-m h2", el).textContent = c.ten;
-      u.$(".tc-m p", el).textContent = c.mo;
+      thay(u.$(".mph-d", el), l.map((x) => `<button type="button" role="radio" aria-checked="${x.id === c.id}" data-cd="${x.id}"><img src="${x.anh}" alt="" loading="lazy"><b>${x.ten}</b></button>`).join(""));
+      u.$(".mph-m h2", el).textContent = c.ten;
+      u.$(".mph-m p", el).textContent = c.mo;
       u.$$("[data-cd]", el).forEach((b) => {
         const v = l.find((x) => x.id === b.dataset.cd);
         b.onclick = () => {
@@ -257,8 +257,8 @@
           ve();
         };
         // Rê chuột vào thẻ là nghe thử, rời ra thì về bài đang chọn
-        b.onpointerenter = (e) => e.pointerType === "mouse" && (clearTimeout(hen), (hen = setTimeout(() => phat(v.nhac), 420)));
-        b.onpointerleave = (e) => e.pointerType === "mouse" && (clearTimeout(hen), (hen = setTimeout(() => phat((the().find((x) => x.id === ch()) || v).nhac), 300)));
+        b.onpointerenter = (e) => e.pointerType === "mouse" && (clearTimeout(hen), (hen = setTimeout(() => X && phat(v.nhac), 420)));
+        b.onpointerleave = (e) => e.pointerType === "mouse" && (clearTimeout(hen), (hen = setTimeout(() => X && phat((the().find((x) => x.id === ch()) || v).nhac), 300)));
       });
       if (dang === c.id) return;
       dang = c.id;
@@ -268,7 +268,7 @@
         xem.innerHTML = `<img src="${c.anh}" alt="" onerror="this.remove()">`;
         xem.style.background = "linear-gradient(#16303A,#0C1A22)";
       } else canh = Canh.dung(xem, c.id, { vai: "sanh", dong: true });
-      u.$(".tc-n", el).innerHTML = san ? "" : nhanvat(k === "tinh" ? ["leo", "vui", "thuong"] : ["vui", "chay", "reo"], c.id);
+      u.$(".mph-n", el).innerHTML = san ? "" : nhanvat(k === "tinh" ? ["leo", "vui", "thuong"] : ["vui", "chay", "reo"], c.id);
       phat(c.nhac);
       loa();
     };
@@ -279,7 +279,7 @@
       const d = u.$(".cs-k", s);
       if (d) d.ontoggle = () => (moKhac = d.open);
     };
-    if (u.$(".tc-a", el)) u.$(".tc-a", el).onclick = () => AN && (AN.tat(!AN.dangTat("nhac"), "nhac"), loa(), phat((the().find((x) => x.id === ch()) || {}).nhac));
+    if (u.$(".mph-a", el)) u.$(".mph-a", el).onclick = () => AN && (AN.tat(!AN.dangTat("nhac"), "nhac"), loa(), phat((the().find((x) => x.id === ch()) || {}).nhac));
     veCd();
     ve();
   }
@@ -295,12 +295,12 @@
     AN && AN.dung();
     if (!home()) doiKhu("tinh", { kind: "home", kieu: "tinh" });
     const HAN = [["0", "Tối nay", 0], ["1", "Tối mai", 1], ["3", "3 ngày", 3], ["7", "1 tuần", 7], ["14", "2 tuần", 14]].filter(([, , d]) => han(d).ok), el = E.root();
-    el.innerHTML = `<div class="tc mot"><header class="tc-h"><a class="lui" href="#/">${ic("chevL") || "‹"} Thư viện</a><h1>Giao về nhà</h1><p>${esc(X.set.title)}</p></header><section class="tc-s"></section></div>`;
-    const s = u.$(".tc-s", el);
+    el.innerHTML = `<div class="mph mot"><header class="mph-h"><a class="lui" href="#/"><i>‹</i>Thư viện</a><h1>Giao về nhà</h1><p>${esc(X.set.title)}</p></header><section class="mph-s"></section></div>`;
+    const s = u.$(".mph-s", el);
     const ve = (lai) => {
       const o = X.o, t = new Date(o.end);
       if (lai) o.kieu = khu();
-      const dau = `<div class="cs-2 ba">${Object.keys(KIEU).map((k) => `<button type="button" data-kieu="${k}" class="${o.kieu === k ? "on" : ""}" aria-pressed="${o.kieu === k}"><b>${KIEU[k][0]}</b><span>${KIEU[k][1]}</span></button>`).join("")}</div>${hang("Hạn nộp", `<div class="vien">${HAN.map(([k, x]) => `<button type="button" data-han="${k}" class="${o.hen === k ? "on" : ""}">${x}</button>`).join("")}<button type="button" data-han="khac" class="${o.hen === "khac" ? "on" : ""}">Chọn ngày</button></div>`, o.hen === "khac" ? "" : u.fmtDateTime(t.getTime()))}${o.hen === "khac" ? hang("Ngày giờ hết hạn", `<input type="datetime-local" id="de" value="${o.end}" aria-label="Hạn nộp">`) : ""}${hang("Bắt đầu", `<div class="vien"><button type="button" data-bd="0" class="${o.start ? "" : "on"}">Ngay bây giờ</button><button type="button" data-bd="1" class="${o.start ? "on" : ""}">Hẹn giờ</button></div>${o.start ? `<input type="datetime-local" id="ds" value="${o.start}" aria-label="Giờ bắt đầu">` : ""}`)}`;
+      const dau = `<div class="cs-2 b3">${Object.keys(KIEU).map((k) => `<button type="button" data-kieu="${k}" class="${o.kieu === k ? "on" : ""}" aria-pressed="${o.kieu === k}"><b>${KIEU[k][0]}</b><span>${KIEU[k][1]}</span></button>`).join("")}</div>${hang("Hạn nộp", `<div class="vien">${HAN.map(([k, x]) => `<button type="button" data-han="${k}" class="${o.hen === k ? "on" : ""}">${x}</button>`).join("")}<button type="button" data-han="khac" class="${o.hen === "khac" ? "on" : ""}">Chọn ngày</button></div>`, o.hen === "khac" ? "" : u.fmtDateTime(t.getTime()))}${o.hen === "khac" ? hang("Ngày giờ hết hạn", `<input type="datetime-local" id="de" value="${o.end}" aria-label="Hạn nộp">`) : ""}${hang("Bắt đầu", `<div class="vien"><button type="button" data-bd="0" class="${o.start ? "" : "on"}">Ngay bây giờ</button><button type="button" data-bd="1" class="${o.start ? "on" : ""}">Hẹn giờ</button></div>${o.start ? `<input type="datetime-local" id="ds" value="${o.start}" aria-label="Giờ bắt đầu">` : ""}`)}`;
       thay(s, khung(dau, "Giao bài"));
       gan(s, ve);
       u.$$("[data-kieu]", s).forEach((b) => (b.onclick = () => ((o.kieu = b.dataset.kieu), doiKhu(o.kieu), ve())));

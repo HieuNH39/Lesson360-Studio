@@ -71,7 +71,7 @@
     khungCanh();
   };
   // Lớp tối phủ lên cảnh: bảng số liệu cần nền êm, phòng chờ và đường lên núi thì để cảnh rõ
-  const phu = (x) => cm.style.setProperty("--phu", x);
+  const phu = (x, ria) => (cm.style.setProperty("--phu", x), cm.classList.toggle("vien0", !!ria)); // ria: bốn mép sáng hơn cho cảnh lộ ra
 
   /* ================= ÂM THANH ================= */
   const keu = (ten, o) => !calm() && AN && AN.hieu(ten, Object.assign({ cd: cdId }, o));
@@ -166,10 +166,10 @@
     const lop = BG.lop(u.$(".nh-l", e)), b = u.$(".nh-b", e);
     let bang = null, cu = "";
     let keuT = 0;
-    const LOAI = { xep: () => BG.xep(b, { rong: 1520, cao: 672, khiDan: () => keu("len"), khiDap: (r, it) => { if (Date.now() - keuT > 2600 && it && it.r === 1) ((keuT = Date.now()), keu("cong")); } }), cau: () => BG.cau(b), theo: () => BG.theo(b) };
+    const LOAI = { xep: () => BG.xep(b, { rong: 1520, cao: 644, khiDan: () => keu("len"), khiDap: (r, it) => { if (Date.now() - keuT > 2600 && it && it.r === 1) ((keuT = Date.now()), keu("cong")); } }), cau: () => BG.cau(b), theo: () => BG.theo(b) };
     return {
       ve(c) {
-        phu(0.5);
+        phu(0.6, 1);
         const k = xepRieng ? "xep" : the;
         if (k !== cu) {
           bang && bang.huy();
@@ -237,7 +237,7 @@
       ve(c) {
         const { m, rows, cf } = c, i = c.i, rv = c.rv, st = c.st, q = A.norm((D.q || {})[i] || {}), K = (D.key || {})[i] || {}, mo = rv ? !anDa : (st.open || {})[i] === 2, N = rows.length;
         const B = A.byQuestion(D, rows)[i], pc = B.n ? Math.round((B.sum / B.n) * 100) : 0, gui = rows.filter((r) => r.items[i].v != null).length, chon = A.choice(q.type), dung = String(B.key).split(",");
-        phu(0.45);
+        phu(0.52, 1);
         const than = q.type === "tf"
           ? `<div class="da-y">${q.opts.map((o, k) => { const d = B.key[k] === "1", tl = B.n ? Math.round(((d ? B.cnt[k] : B.n - B.cnt[k]) / B.n) * 100) : 0; return `<div class="${mo ? (d ? "d" : "s") : ""}" data-vua><b>${"abcdefgh"[k]}</b><p>${A.clean(o)}</p>${mo ? `<em>${d ? "Đúng" : "Sai"}<small>${tl}% trả lời đúng</small></em>` : ""}</div>`; }).join("")}</div>`
           : chon
@@ -322,16 +322,18 @@
   };
 
   /* ================= TỔNG KẾT ================= */
-  let tkT = "day", anDa = false, giaoMo = false;
+  let tkT = "day", anDa = false, giaoMo = false, tatCa = false;
+  const YEU = 0.6; // dưới 60 % là cần dạy lại
   const muc = (p) => (p == null ? "" : p >= 70 ? "tot" : p >= 50 ? "vua" : "kem");
   const mTong = (e) => ({
     ve(c) {
       const { m, rows } = c, khu = A.khu(m), qs = A.byQuestion(D, rows), pq = (x) => (x.n ? Math.round((x.sum / x.n) * 100) : null), nn = qs.reduce((s, x) => s + x.n, 0), S1 = qs.reduce((s, x) => s + x.sum, 0), S2 = qs.reduce((s, x) => s + (x.sum2 || x.sum), 0), va = A.va(m);
       const a1 = nn ? Math.round((S1 / nn) * 100) : 0, a2 = nn ? Math.round((S2 / nn) * 100) : 0, hd = H.hard(), kin = m.mode === "thi" || cfg().lb === false;
-      const lai = qs.filter((x) => x.q.type !== "essay" && !x.ks && x.n && x.sum / x.n < 0.7).sort((a, b) => a.sum / a.n - b.sum / b.n), khen = a2 >= 85 ? "Cả lớp nắm rất chắc bài này." : a2 >= 65 ? "Lớp làm tốt, chữa thêm vài câu là trọn vẹn." : a2 >= 40 ? "Lớp đã có phần cơ bản, nên dạy lại các câu bên dưới." : "Bài này còn khó với lớp, nên ôn lại từng phần.";
-      phu(0.62);
+      const cham = qs.filter((x) => x.q.type !== "essay" && !x.ks && x.n).sort((a, b) => a.sum / a.n - b.sum / b.n || a.i - b.i), lai = cham.filter((x) => x.sum / x.n < YEU), khen = a2 >= 85 ? "Cả lớp nắm rất chắc bài này." : a2 >= 65 ? "Lớp làm tốt, chữa thêm vài câu là trọn vẹn." : a2 >= 40 ? "Lớp đã có phần cơ bản, nên dạy lại các câu bên dưới." : "Bài này còn khó với lớp, nên ôn lại từng phần.";
+      phu(0.62, 1);
       SK.set([]);
-      const day = () => (lai.length ? `<div class="tk-l">${lai.slice(0, 8).map((x) => `<button data-a="cau" data-i="${x.i}" class="${muc(pq(x))}"><b>${x.i + 1}</b><span>${u.esc(A.plain(x.q.q)) || "Câu có hình"}</span><em>${pq(x)}%</em></button>`).join("")}</div>` : `<div class="tk-0"><b>Không câu nào dưới 70%</b><p>Lớp nắm khá đều, thầy cô có thể sang bài mới.</p></div>`);
+      const dong = (x) => `<button data-a="cau" data-i="${x.i}" class="${muc(pq(x))}"><b>${x.i + 1}</b><span>${u.esc(A.plain(x.q.q)) || "Câu có hình"}</span><em>${pq(x)}%</em></button>`, them = cham.length > lai.length ? `<button class="tk-m" data-a="tatCa">${tatCa ? "Chỉ hiện câu cần dạy lại" : `Xem cả ${cham.length} câu`}</button>` : "";
+      const day = () => `${tatCa || lai.length ? `<div class="tk-l ${tatCa && cham.length > 8 ? "day" : ""}">${(tatCa ? cham : lai).slice(0, 40).map(dong).join("")}</div>` : `<div class="tk-0"><b>Không câu nào dưới 60%</b><p>Lớp nắm khá đều, thầy cô có thể sang bài mới.</p></div>`}${them}`;
       const oq = (x) => (x.v == null ? "" : x.r === 1 ? "d" : x.r > 0 ? "m" : x.r === 0 ? "s" : "c");
       const mt = () => `<div class="tk-x"><table style="--n:${m.n}"><thead><tr><th></th>${qs.map((x) => `<th class="${muc(pq(x))}"><button data-a="cau" data-i="${x.i}" ${hd.includes(x.i) ? "" : "disabled"}>${x.i + 1}</button></th>`).join("")}<th>Đúng</th></tr></thead><tbody>${rows.slice().sort((a, b) => goiTen(a.show).localeCompare(goiTen(b.show), "vi")).map((r) => `<tr data-hs="${r.uid}"><td>${u.esc(ten[r.uid])}</td>${(r.first || r).items.map((x, i) => `<td><i class="${oq(x)}${va && oq(x) === "s" && r.items[i].r === 1 ? " sua" : ""}"></i></td>`).join("")}<td>${A.phanTram(r)}%</td></tr>`).join("")}</tbody></table></div>`;
       thay(e, `<section class="tk-a"><div class="tk-v">${vong(khu === "tinh" ? Math.round(A.climb(rows, m).cls * 100) : a2, 0, muc(a2))}<div><h1>${khu === "tinh" ? "Cả lớp đã vững" : "Cả lớp trả lời đúng"}</h1><p>${khen}</p></div></div>
@@ -627,10 +629,10 @@
   const lamLai = () => D && D.meta && dkVe({ m: D.meta, st: D.state || {}, cf: cfg(), khu: A.khu(D.meta), rows: H.rows() });
   const moB = (k) => ((mo = mo === k ? "" : k), lamLai(), thuc());
   let anH = 0;
-  const thuc = (ms = 3200) => {
+  const thuc = (ms = 3000) => {
     goc.classList.remove("an");
     clearTimeout(anH);
-    anH = setTimeout(() => goc.classList.contains("dk-mo") || u.$(".dk:hover") || u.$(".modal") ? thuc(ms) : goc.classList.add("an"), ms);
+    anH = setTimeout(() => goc.classList.contains("dk-mo") || u.$(".modal") ? thuc(ms) : goc.classList.add("an"), ms);
   };
   const phongTo = () => {
     const d = goc;
@@ -676,6 +678,7 @@
     },
     the: (b) => ((the = b.dataset.i), ve()),
     tkt: (b) => ((tkT = b.dataset.i), ve()),
+    tatCa: () => ((tatCa = !tatCa), ve()),
     giao: () => ((giaoMo = !giaoMo), ve()),
     giaoS: () => (location.href = `${NHA}#/baocao/${ma}/sai`),
     giaoC: () => (location.href = `${NHA}#/giao/${D.meta.set}`),
@@ -770,7 +773,7 @@
     });
     setInterval(nhip, 200);
     // Mỗi giây một lần: đồng hồ rời màn hình, tin "đang rời", nhân vật nhún
-    setInterval(() => { if (!D || !D.meta) return; tin.them(suKien({ D, m: D.meta, rows: H.rows() }).filter(() => D.meta.status === "run")); }, 2000);
+    setInterval(() => D && D.meta && chuyen(), 2000);
     setInterval(SK.nhun, 1500);
   })();
 })();

@@ -89,7 +89,7 @@
   /* ================= BẢNG XẾP HẠNG ================= */
   // o: { rong, cao } của khung (px trên màn 1600×900)
   BG.xep = (el, o = {}) => {
-    const W = o.rong || 1520, H0 = o.cao || 676, hang = new Map();
+    const W = o.rong || 1520, H0 = o.cao || 644, hang = new Map();
     let tt = [], hen = 0, luc = 0, L = {}, ctx = null, dau = true;
     el.classList.add("xb");
     const luoi = (N) => {
@@ -98,14 +98,14 @@
     };
     const cho = (i) => `translate3d(${Math.round(Math.floor(i / L.R) * (L.w + L.kc))}px,${Math.round((i % L.R) * L.bu)}px,0)`;
     const tao = (r) => {
-      const e = u.html(`<div class="xh" data-hs="${r.uid}"><b class="xh-h"></b><span class="xh-a"><img alt="" draggable="false"><i></i></span><span class="xh-t"><b></b><i></i></span><span class="xh-b"></span><span class="xh-c"></span><span class="xh-d"><b>0</b></span></div>`), $ = (s) => u.$(s, e);
-      const x = { uid: r.uid, e, h: $(".xh-h"), im: $(".xh-a img"), tr: $(".xh-a i"), ten: $(".xh-t b"), ch: $(".xh-t i"), b: $(".xh-b"), c: $(".xh-c"), d: $(".xh-d b"), dw: $(".xh-d"), n: 0, game: 0, sig: "", r };
+      const e = u.html(`<div class="xh" data-hs="${r.uid}"><b class="xh-h"></b><span class="xh-a"><img alt="" draggable="false"></span><span class="xh-t"><b></b></span><span class="xh-g"><span class="xh-b"></span><i class="xh-z"></i></span><span class="xh-c"></span><span class="xh-d"><b>0</b></span></div>`), $ = (s) => u.$(s, e);
+      const x = { uid: r.uid, e, h: $(".xh-h"), im: $(".xh-a img"), ten: $(".xh-t b"), ch: $(".xh-z"), b: $(".xh-b"), c: $(".xh-c"), d: $(".xh-d b"), dw: $(".xh-d"), n: 0, game: 0, sig: "", r };
       el.appendChild(e);
       hang.set(r.uid, x);
       return x;
     };
     // Một dòng: thanh điểm, số điểm, chuỗi, tình trạng
-    const dong = (x, r, D, ten) => {
+    const dong = (x, r, D, ten, goi) => {
       const T = A.thanh(r, D), m = D.meta, moi = !dau && r.done > x.n, them = r.game - x.game;
       const s = T.doan.map((q) => `${q.i}${q.k}${Math.round(q.p * 100)}`).join("|");
       if (s !== x.sig) {
@@ -137,16 +137,17 @@
       BG.so(x.d, r.game, moi ? 800 : 0);
       x.n = r.done;
       x.game = r.game;
-      const t = L.C === 1 ? r.show : ten[r.uid];
+      const t = L.C === 1 ? r.show : L.C === 4 ? goi[r.uid] : ten[r.uid];
       if (x.tv !== t) x.ten.textContent = x.tv = t;
       if (x.av !== r.p.av) x.im.src = A.thAnh((x.av = r.p.av), { khung: "dau" });
-      const c = r.streak >= 3 ? IC.chuoi + r.streak : "";
+      const c = r.streak >= 3 && !r.fin && r.done < m.n ? IC.chuoi + r.streak : "";
       if (x.cv !== c) x.ch.innerHTML = x.cv = c;
       tinh(x, r, m);
     };
     const tinh = (x, r, m) => {
-      const t = A.tinhTrang(r, m), k = t.k, g = k === "roi" ? `<b>${dongHo(t.lau)}</b>` : k === "xong" ? "xong" : m.pace === "gv" ? `${r.ok}/${r.done}` : `${Math.min(m.n, r.done + (k === "lam" ? 1 : 0))}/${m.n}`;
-      if (x.kt !== k) ((x.e.dataset.tt = x.kt = k), (x.tr.innerHTML = k === "lam" ? "" : IC[k]));
+      // Cột tình trạng: biểu tượng + chữ ngắn; lớp đông (3, 4 cột) chỉ còn biểu tượng
+      const t = A.tinhTrang(r, m), k = t.k, g = k === "roi" ? `${IC.roi}<b>${dongHo(t.lau)}</b>` : k === "mat" ? `${IC.mat}<b>mất</b>` : k === "xong" ? `${IC.xong}<b>xong</b>` : `<b>${m.pace === "gv" ? `${r.ok}/${r.done}` : `${Math.min(m.n, r.done + 1)}/${m.n}`}</b>`;
+      if (x.kt !== k) x.e.dataset.tt = x.kt = k;
       if (x.gv !== g) x.c.innerHTML = x.gv = g;
     };
     // Đặt lại thứ tự; ai vừa lên thì có mũi tên nhỏ
@@ -175,7 +176,7 @@
     return {
       ve(c) {
         ctx = c;
-        const { rows, D } = c, ten = BG.ten(rows), L2 = luoi(rows.length), doi = L2.C !== L.C || L2.R !== L.R;
+        const { rows, D } = c, ten = BG.ten(rows), goi = BG.goi(rows), L2 = luoi(rows.length), doi = L2.C !== L.C || L2.R !== L.R;
         if (doi) {
           L = L2;
           el.style.setProperty("--h", L.h + "px");
@@ -187,7 +188,7 @@
         rows.forEach((r) => {
           const x = hang.get(r.uid) || tao(r);
           x.r = r;
-          dong(x, r, D, ten);
+          dong(x, r, D, ten, goi);
         });
         const nay = rows.map((r) => r.uid).join();
         if (dau || doi || rows.length !== tt.length) (clearTimeout(hen), xep());
