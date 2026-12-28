@@ -1,7 +1,9 @@
 # Kiểm thử luật bảo mật nhánh l360/arena trên Firebase Database Emulator.
 # Chạy: cd tests/rules && firebase emulators:exec --only database --project demo-l360 "python3 rules_arena_test.py"
-import json, base64, time, urllib.request, urllib.error, sys
-B = "http://127.0.0.1:9000"; NS = "demo-l360-default-rtdb"
+# Máy chủ giả lập đang chạy sẵn ở cổng khác: DBP=9200 python3 tests/rules/rules_arena_test.py
+# Kiểm thử dùng một kho riêng (ns=luat-arena) và tự nạp luật trong kho mã, nên không đụng dữ liệu đang thử của người khác.
+import json, base64, time, urllib.request, urllib.error, sys, os
+B = "http://127.0.0.1:" + os.environ.get("DBP", "9000"); NS = "luat-arena"
 def tok(uid, prov="password"):
     if uid == "owner": return "owner"
     e = lambda o: base64.urlsafe_b64encode(json.dumps(o).encode()).rstrip(b"=").decode()
@@ -14,6 +16,8 @@ def req(method, path, uid, body=None):
     try:
         with urllib.request.urlopen(r) as resp: return resp.status, json.loads(resp.read() or b"null")
     except urllib.error.HTTPError as e: return e.code, e.read().decode()[:120]
+LUAT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../firebase/database.rules.json")
+urllib.request.urlopen(urllib.request.Request(f"{B}/.settings/rules.json?ns={NS}", data=open(LUAT, "rb").read(), method="PUT", headers={"Authorization": "Bearer owner"})).read()
 fails = total = 0
 def expect(name, ok, method, path, uid, body=None):
     global fails, total
@@ -118,7 +122,11 @@ expect("Hết hạn: trả lời", False, "PUT", s5 + "ans/h1/1/0", "h1", A("1")
 expect("Hết hạn, cho xem đáp án: đọc", True, "GET", s5 + "key", "h1")
 s6 = "arena/s/100006/"
 expect("Lớp: vào khi chưa nhận tên", False, "PUT", s6 + "p/h1", "h1", P("An", sid="S01"))
-expect("Lớp: nhận tên", True, "PUT", s6 + "claims/S01", "h1", "h1")
+expect("Lớp: giữ tên mà không vào phòng", False, "PUT", s6 + "claims/S01", "h1", "h1")
+expect("Lớp: nhận tên và vào phòng cùng lúc", True, "PATCH", s6, "h1", {"claims/S01": "h1", "p/h1": P("An", sid="S01")})
+expect("Lớp: một máy nhận thêm tên thứ hai", False, "PATCH", s6, "h1", {"claims/S02": "h1", "p/h1": P("Bình", sid="S02")})
+expect("Lớp: nhận tên này nhưng ghi mã khác", False, "PATCH", s6, "h2", {"claims/S02": "h2", "p/h2": P("An", sid="S01")})
+expect("Lớp: máy khác giành tên đã có", False, "PATCH", s6, "h2", {"claims/S01": "h2", "p/h2": P("An", sid="S01")})
 expect("Lớp: bạn khác lấy tên đã nhận", False, "PUT", s6 + "claims/S01", "h2", "h2")
 expect("Lớp: nhận tên ngoài danh sách", False, "PUT", s6 + "claims/S09", "h2", "h2")
 expect("Lớp: vào đúng tên", True, "PUT", s6 + "p/h1", "h1", P("An", sid="S01"))
@@ -193,5 +201,43 @@ expect("HS ghi suất của bạn", False, "PUT", "net/h2", "h1", NOW)
 expect("HS ghi số tuỳ ý", False, "PUT", "net/h1", "h1", 5)
 expect("HS đếm suất", True, "GET", "net", "h2")
 expect("HS trả suất", True, "DELETE", "net/h1", "h1")
+# ---- Chặn ghi bừa (L02): phiên không tồn tại, dữ liệu quá dài, sai kiểu
+to = "x" * 200000
+expect("Báo có mặt ở phiên không tồn tại", False, "PUT", "arena/s/999999/on/h1", "h1", {"d": 1, "t": TS})
+expect("Vào phiên không tồn tại", False, "PUT", "arena/s/999999/p/h1", "h1", P())
+expect("Ghi vi phạm ở phiên không tồn tại", False, "PUT", "arena/s/999999/viol/h1/a", "h1", {"k": "tab", "t": TS})
+expect("Nộp bài ở phiên không tồn tại", False, "PUT", "arena/s/999999/done/h1/1", "h1", TS)
+_req("PUT", "l360/arena/s/300002", "owner", {"meta": meta(tries=0, cfg={"khu": "tinh"}), "q": {"0": {"q": "a", "type": "mcq"}, "1": {"q": "b", "type": "essay"}, "2": {"q": "c", "type": "mcq"}}, "key": K, "p": {"h1": {"name": "An", "try": 1}}})
+sa = "arena/s/300002/"
+expect("Có mặt khi chưa vào phòng", False, "PUT", sa + "on/h9", "h9", {"d": 1, "t": TS})
+expect("Có mặt", True, "PUT", sa + "on/h1", "h1", {"d": 1, "h": 1, "t": TS})
+expect("Có mặt kèm điểm chơi (máy cũ)", True, "PUT", sa + "on/h1/g", "h1", {"s": 12, "p": 300})
+expect("Có mặt kèm dữ liệu lạ", False, "PUT", sa + "on/h1", "h1", {"d": 1, "t": TS, "x": to})
+expect("Có mặt là chuỗi dài", False, "PUT", sa + "on/h1", "h1", to)
+expect("Thả dây", True, "PUT", sa + "on/h1/day", "h1", TS)
+expect("Thả dây giờ giả", False, "PUT", sa + "on/h1/day", "h1", now + 999999)
+expect("Rời phòng", True, "DELETE", sa + "on/h1", "h1")
+expect("Câu trắc nghiệm gửi chữ dài", False, "PUT", sa + "ans/h1/1/0", "h1", A(to[:500]))
+expect("Câu tự luận gửi 5.000 chữ", True, "PUT", sa + "ans/h1/1/1", "h1", A(to[:5000]))
+expect("Câu tự luận gửi quá dài", False, "PUT", sa + "ans/h1/1/1", "h1", A(to[:7000]))
+expect("Tinh thông: lần làm lại thứ hai của câu 0 (ô 0 + 3·1)", True, "PUT", sa + "ans/h1/1/3", "h1", A("1"))
+expect("Tinh thông: ô quá số", False, "PUT", sa + "ans/h1/1/1003", "h1", A("1"))
+expect("Vi phạm kèm trường lạ", False, "PUT", sa + "viol/h1/b", "h1", {"k": "tab", "t": TS, "x": "y"})
+expect("Nhân vật mới", True, "PUT", sa + "p/h1/av", "h1", "~a1B2c3")
+expect("Nhân vật chứa mã HTML", False, "PUT", sa + "p/h1/av", "h1", "<img src=x>")
+expect("Google lưu nhân vật mới", True, "PUT", "arena/look/k1", "k1", "~a1b2c3d4")
+expect("Bạn ngoài phòng đọc bảng xếp hạng", False, "GET", sa + "lb", "h9")
+expect("Bạn trong phòng đọc bảng xếp hạng", True, "GET", sa + "lb", "h1")
+# ---- Sân chơi
+expect("Sân chơi: em ghi phiếu của mình", True, "PUT", sa + "san/hs/h1/3_lenh", "h1", "suon")
+expect("Sân chơi: em ghi số", True, "PUT", sa + "san/hs/h1/3_trong", "h1", 0.86)
+expect("Sân chơi: ghi thay bạn", False, "PUT", sa + "san/hs/h2/3_lenh", "h1", "suon")
+expect("Sân chơi: ghi chữ dài", False, "PUT", sa + "san/hs/h1/3_lenh", "h1", to[:300])
+expect("Sân chơi: ghi cả cục", False, "PUT", sa + "san/hs/h1/x", "h1", {"a": 1})
+expect("Sân chơi: chưa vào phòng", False, "PUT", sa + "san/hs/h9/1", "h9", 1)
+expect("Sân chơi: em sửa phần chung", False, "PUT", sa + "san/gv/o1", "h1", 2)
+expect("Sân chơi: giáo viên ghi phần chung", True, "PUT", sa + "san/gv/o1", "g", {"doi": 2})
+expect("Sân chơi: cả phòng đọc phần chung", True, "GET", sa + "san/gv", "h1")
+expect("Sân chơi: đọc phiếu của bạn", False, "GET", sa + "san/hs/h1", "h9")
 print("KẾT QUẢ:", total - fails, "/", total)
 sys.exit(1 if fails else 0)
