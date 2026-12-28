@@ -60,6 +60,16 @@ BOOT = (
     "var t=a.querySelector('#sbTog');if(t){var mi=r.classList.contains('sb-mini'),l=mi?'Mở rộng menu':'Thu gọn menu',n=t.querySelector('.nl');t.title=l;if(n)n.textContent=l}"
     "}catch(e){}})();"
 )
+# Cảnh Arena: js/canh/*.js và assets/canh/* nạp lúc chạy, không nằm trong trang, nên mã nội dung của chúng ghi thẳng vào js/core/canh.js (BAN)
+_cj = os.path.join(root, "js/core/canh.js")
+if os.path.exists(_cj):
+    _h = hashlib.md5()
+    for _f in sorted(glob.glob(os.path.join(root, "js/canh/*.js")) + glob.glob(os.path.join(root, "assets/canh/*"))):
+        _h.update(open(_f, "rb").read())
+    _t = open(_cj, encoding="utf-8").read()
+    _m = re.sub(r'const BAN = "[0-9a-f]+"', f'const BAN = "{_h.hexdigest()[:8]}"', _t, count=1)
+    if _m != _t:
+        open(_cj, "w", encoding="utf-8").write(_m)
 # ?v=<mã nội dung>: trình duyệt luôn tải bản mới sau mỗi lần cập nhật, không trộn mã cũ – mới.
 def V(path):
     try:
