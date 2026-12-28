@@ -23,6 +23,7 @@
     stage.style.transform = `translate(-50%,-50%) scale(${k})`;
   }
   window.addEventListener("resize", () => (fit(), (sigOld = ""), render()));
+  ["l360:nhandien", "l360:hinhdoc"].forEach((k) => document.addEventListener(k, () => ((sigOld = ""), render())));
   fit();
 
   const joinUrl = () => {
@@ -64,7 +65,6 @@
     const ten = co.sort((a, b) => a[0].localeCompare(b[0]));
     el.innerHTML = `<div class="lb"><div class="lb-q"><div class="lb-qr">${u.qr(joinUrl(), 8)}</div><p>Mã phòng</p><b>${u.esc(R)}</b></div>
       <div class="lb-t"><p class="lb-n">${[pm && pm.subject ? pm.subject + (pm.grade ? " " + pm.grade : "") : "", pm && pm.label, meta.className ? "Lớp " + meta.className : ""].filter(Boolean).map(u.esc).join(" · ")}</p>
-      <h2>${u.rich((pm && pm.title) || meta.title)}</h2>
       <p class="lb-c">Quét mã QR, hoặc mở <b>${u.esc(joinUrl().replace(/^https?:\/\//, "").replace(/\?.*$/, ""))}</b> rồi nhập mã phòng. Chọn tên của em${groups.length ? " và nhóm" : ""}.</p>
       <div class="lb-d"><div class="lb-s"><b>${co.length}/${meta.classSize}</b><span>bạn đã vào lớp</span></div>${nhan ? NL.tienDo(nhan, co.length, Number(meta.classSize) || 30, { kieu: "luoi" }) : ""}</div>
       ${ten.length ? `<div class="lb-te">${ten.slice(-24).map(([c, r]) => `<span>${u.esc(r.name || c)}</span>`).join("")}</div>` : ""}
@@ -240,6 +240,8 @@
     });
   }
   const boSan = (root) => root.querySelectorAll("[data-minfs]").forEach((e) => (e.style.removeProperty("font-size"), e.removeAttribute("data-minfs"), e.getAttribute("style") === "" && e.removeAttribute("style")));
+  // Trang có hình bên cạnh chữ: chỉ cuộn cột chữ, hình đứng yên
+  const cotCuon = (inner) => inner.querySelector(".sl-n .tr-hc:not(.tr-doc)>.tr-c") || inner.querySelector(".sl-c") || inner;
   function vua(box, inner) {
     if (!box || !inner) return;
     boSan(inner);
@@ -247,7 +249,7 @@
     inner.style.transform = "";
     // Bài giảng: phần nội dung tự có khung riêng để cuộn
     const o = inner.querySelector(".sl-n") || box;
-    const c = inner.querySelector(".sl-c") || inner;
+    const c = cotCuon(inner);
     c.style.transform = "";
     c.style.zoom = "";
     sanChu(inner);
@@ -268,7 +270,7 @@
   // Cuộn tới ý vừa hiện (hoặc theo nút cuộn của giáo viên)
   function cuon(inner) {
     const o = inner.querySelector(".sl-n") || u.$("#sm", stage);
-    const c = inner.querySelector(".sl-c") || inner;
+    const c = cotCuon(inner);
     const thua = c.scrollHeight - o.clientHeight;
     o.classList.toggle("co-cuon", thua > 6);
     if (thua <= 6) return void (c.style.transform = "");
@@ -348,7 +350,6 @@
     ui.timerState = st;
     ui.timerPlan = pm ? { steps: pm.steps } : null;
     if (pm) {
-      L360.Design.apply(pm, stage);
       nhan = NL.gan(pm, stage);
     }
     if (!stage.querySelector(".m-dau"))

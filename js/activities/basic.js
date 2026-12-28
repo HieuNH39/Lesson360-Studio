@@ -89,7 +89,8 @@
       if (pg.length > 6) warn("Nhiều hơn 6 trang trong một bước – cân nhắc tách bước.");
     },
     count: (s) => pagesOf(s).length,
-    subKey: (s, st) => `${s.id}__p${Math.max(0, Math.min(pagesOf(s).length - 1, Number(st.page) || 0))}`,
+    // Máy học sinh, màn chiếu chỉ biết số trang (pages là một con số), máy giáo viên có cả danh sách trang
+    subKey: (s, st) => `${s.id}__p${Math.max(0, Math.min((Array.isArray(s.pages) ? s.pages.length : Number(s.pages) || s.count || 1) - 1, Number(st.page) || 0))}`,
     // Trang có việc nhỏ: thống kê mức tham gia, không tính điểm
     keys: (s) => pagesOf(s).map((p, i) => ({ v: Viec.cua(s, i), key: `${s.id}__p${i}`, label: `${s.title} – ${p.title ? u.esc(p.title).slice(0, 60) : `trang ${i + 1}`}`, i })).filter((x) => x.v).map((x) => ({ key: x.key, label: x.label })),
     // Mở trang: trang có việc thì nhận bài ngay (không cần bấm mở), có "giay" thì đếm giờ
@@ -179,7 +180,9 @@
       if (v && v.kieu === "tu") u.$$(".tr-k-question", w).forEach((q) => u.fold(q.textContent).includes(u.fold(v.hoi).slice(0, 60)) && q.remove());
       const kieu = (w.firstElementChild && w.firstElementChild.dataset.kieu) || "c";
       // Hình và chữ cùng có: khung việc nằm ngang ở chân trang; chỉ hình hoặc chỉ chữ: khung việc bên phải
-      const cho = v ? (kieu === "hc" || pg.layout === "stack" ? "duoi" : "phai") : "khong";
+      const hinhDoc = kieu === "hc" && u.$$(".tr-h .anh-w>img", w).some((i) => L360.arAnh(i.getAttribute("src")) < 0.86);
+      const cho = v ? ((kieu === "hc" && !hinhDoc) || pg.layout === "stack" ? "duoi" : "phai") : "khong";
+      if (hinhDoc && w.firstElementChild) w.firstElementChild.classList.add("hinh-doc");
       // Điểm chạm của cả lớp trên hình
       if (v && v.kieu === "cham" && (st.kq || ctx.mode === "live" || st.phase !== "open")) {
         const a = u.$(`[data-b="${v.khoi}"] .anh-w`, w);
@@ -195,7 +198,8 @@
         const d = Nac.ds(pg).filter((x) => x.b === v.khoi);
         u.$$(f, u.$(`[data-b="${v.khoi}"]`, w) || w).forEach((e, j) => {
           const k = Nac.ds(pg).findIndex((x) => x.b === v.khoi && x.j === j);
-          if (k >= 0 && k < (st.hien || 0)) (e.tagName === "TR" ? e.lastElementChild : e).insertAdjacentHTML("beforeend", `<span class="doan-tl">${Viec.tiLeDoan(v, key, ctx.subs, j)}% đoán đúng</span>`);
+          const tl = Viec.tiLeDoan(v, key, ctx.subs, j);
+          if (tl != null && k >= 0 && k < (st.hien || 0)) (e.tagName === "TR" ? e.lastElementChild : e).insertAdjacentHTML("beforeend", `<span class="doan-tl">${tl}% đoán đúng</span>`);
         });
         void d;
       }
@@ -214,7 +218,7 @@
           const c = Viec.demChon(ctx.subs, v.luaChon.length);
           kq = ui.bars(v.luaChon.map((t, i) => ({ label: `${u.letter(i)}. ${u.esc(t)}`, value: c[i], correct: v.dapAn === i })), { total: n || 1 });
         } else if (v.kieu === "tu") kq = `<div class="gv-tu">${Viec.gopTu(ctx.subs, 60).map((x) => `<span class="pill">${u.esc(x.t)}${x.n > 1 ? ` <b>${x.n}</b>` : ""}</span>`).join(" ")}</div>`;
-        else if (v.kieu === "doan") kq = `<table class="t">${v.o.map((o, j) => `<tr><td>${u.esc(o.n)}</td><td><b>${u.esc(o.d)}</b></td><td class="num">${n ? Viec.tiLeDoan(v, ctx.key, ctx.subs, j) + "% đúng" : ""}</td></tr>`).join("")}</table>`;
+        else if (v.kieu === "doan") kq = `<table class="t">${v.o.map((o, j) => `<tr><td>${u.esc(o.n)}</td><td><b>${u.esc(o.d)}</b></td><td class="num">${Viec.tiLeDoan(v, ctx.key, ctx.subs, j) == null ? "" : Viec.tiLeDoan(v, ctx.key, ctx.subs, j) + "% đúng"}</td></tr>`).join("")}</table>`;
         else if (v.kieu === "dien") kq = u.entries(ctx.subs).map(([c, x]) => `<div class="small"><b>${u.esc(ten(c))}</b>: ${u.esc((Array.isArray(x.v) ? x.v : []).filter(Boolean).join("; "))}</div>`).join("");
         else if (v.kieu === "cham") kq = v.vung ? `<p class="small">${Viec.baiCua(ctx.subs).filter((p) => Array.isArray(p) && Math.hypot(p[0] - v.vung[0], p[1] - v.vung[1]) <= v.vung[2]).length}/${n} em chạm đúng vùng.</p>` : "";
       }
@@ -529,7 +533,7 @@
         const nO = kind === "tf" ? (it.statements || []).length : kind === "fill" ? (it.parts || []).length - 1 : kind === "sort" ? (it.items || []).length : 0;
         let sel = nO ? mang(nh, nO).map((x) => (x === "" || x === -1 ? null : x)) : nh != null && typeof nh !== "object" ? nh : null;
         let act = kind === "sort" ? null : Math.max(0, nO ? sel.findIndex((x) => x == null) : 0); // ô trống / mục đang chọn
-        const nhan = `${KIND_LABEL[kind]}${khongDiem(ctx) ? " · không chấm điểm" : ""}`;
+        const nhan = [kind === "mcq" ? "" : KIND_LABEL[kind], khongDiem(ctx) ? "Không chấm điểm" : ""].filter(Boolean).join(" · ");
         const tren = `${it.source ? B.one({ kind: "quote", text: it.source }) : ""}${it.image ? `<figure class="hq-a"><img src="${u.esc(it.image)}" alt="${u.esc(it.cap || "")}" data-xem></figure>` : ""}${veHinh(it.hinh, "student")}`;
         // Bài đang làm dở: hết giờ thì máy tự nộp phần đã chọn
         ctx.giu(() => {
@@ -808,7 +812,7 @@
       if (state.phase === "locked") c.push({ label: kd ? "✓ Hiện ý kiến của lớp" : "✓ Công bố đáp án", cls: "ok", fn: () => host.reveal() });
       if (state.phase === "revealed") {
         if (!last) c.push({ label: `Câu tiếp theo (${q + 2}) ›`, cls: "primary", fn: () => host.setQ(q + 1, true) });
-        else if (!kd) c.push({ label: "🏆 Bảng xếp hạng", cls: "primary", fn: () => host.setScreen("board") });
+        else if (!kd) c.push({ label: "Bảng xếp hạng", cls: "primary", fn: () => host.setScreen("board") });
         const e = (step.questions[q] || {}).explain;
         if (e && e.length > 260) c.push({ label: "Chiếu lời giải cỡ lớn", fn: () => host.showNote("Lời giải", e) });
       }

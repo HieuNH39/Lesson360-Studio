@@ -138,6 +138,15 @@
     return [...new Set(out.filter(Boolean))];
   }
   const khongDiem = (p) => !!(p && (p.khongDiem || p.subjectId === "hdtn"));
+  // Bộ nhận diện của bài: chọn một lần ở máy giáo viên, ghi vào phòng để màn chiếu và mọi máy học sinh dùng đúng bộ đó
+  const ndCua = (p) => {
+    try {
+      const n = L360.NhanDien && L360.NhanDien.chon(p);
+      return n ? { bo: n.bo, mau: n.mau, hat: n.hat } : null;
+    } catch (e) {
+      return null;
+    }
+  };
 
   const Room = {
     R,
@@ -183,11 +192,12 @@
         lock: lock !== false,
         live: live ? true : null,
         khongDiem: khongDiem(p) || null,
+        nd: ndCua(p),
         ppct: p.ppct ? { doc: p.ppct.doc, bai: p.ppct.bai, so: p.ppct.so } : null
       };
       await S().set(R(room, "meta"), meta);
       await S().set(`priv/${room}`, { pack: p });
-      const pub = await tachAnh(room, boGV(Object.assign(Pack.publicMeta(p), { khongDiem: khongDiem(p) || null })), {});
+      const pub = await tachAnh(room, boGV(Object.assign(Pack.publicMeta(p), { khongDiem: khongDiem(p) || null, nd: meta.nd })), {});
       await S().set(R(room, "pub/meta"), pub);
       await S().set(R(room, "state"), { step: -1, phase: "observe", q: 0, round: 1, screen: "content", v: 1 });
       if (ds) await S().update(R(room), Object.fromEntries(ds.map((x) => [`roster/${x.code}`, { name: x.name }])));
@@ -366,7 +376,7 @@
         p.kcAt = con ? S().TS : null;
         p.tr = step && step.type === "auction" && step.truongNhom !== false ? true : null;
       }
-      if (obj.phase === "locked" && cu.phase === "open") p.lockAt = S().TS;
+      if (obj.phase && obj.phase !== "open" && cu.phase === "open") p.lockAt = S().TS;
       if (obj.step != null || obj.page != null) p.pageAt = S().TS;
       const w = {};
       Object.keys(p).forEach((x) => (w["state/" + x] = p[x]));
@@ -469,9 +479,11 @@
       if (!step || this._cong) return;
       this._cong = true;
       try {
-        if (this.state.phase === "open") await this.lock();
+        // Việc nhỏ của bài giảng không tính điểm: hiện ngay, luật vẫn nhận thêm vài giây cho em đang gõ dở
+        const nhanh = step.type === "slide";
+        if (this.state.phase === "open" && !nhanh) await this.lock();
         const k0 = this.key();
-        const ms = this.choNop;
+        const ms = nhanh ? 0 : this.choNop;
         if (ms > 50) {
           this.onChange && this.onChange(this.data);
           await new Promise((r) => setTimeout(r, ms));

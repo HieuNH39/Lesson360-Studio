@@ -254,7 +254,7 @@
     if (S.onConnection) S.onConnection((c) => ((connected = c), setConn()));
     watch("pubmeta", `rooms/${R}/pub/meta`, async (v) => {
       pubMeta = v ? await Room.ghepAnh(v, layAnh) : v;
-      if (v) L360.Design.apply(v), (nhan = NL.gan(v));
+      if (v) nhan = NL.gan(v);
       render();
     });
     watch("meta", `rooms/${R}/meta`, (v) => ((meta = v || meta), render()));
@@ -455,7 +455,7 @@
       return joinView("Thầy cô đã giải phóng mã của em. Em chọn lại để vào lớp.");
     }
     if (!state || !pubMeta || state.step < 0) {
-      if (lastRender !== "lobby") main.innerHTML = HS.cho("Em đã vào lớp", "Chờ thầy cô bắt đầu. Em nhìn lên màn chiếu nhé.", { nhan });
+      if (lastRender !== "lobby") main.innerHTML = HS.cho("Em đã vào lớp", "Chờ thầy cô bắt đầu. Em nhìn lên màn chiếu nhé.", { nhan, sang: true });
       lastRender = "lobby";
       return;
     }

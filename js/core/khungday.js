@@ -76,7 +76,7 @@
     },
     cho(tieuDe, phu, ctx) {
       const n = ctx && ctx.nhan;
-      return `<div class="hq hq-x"><div class="hx">${n ? NL.veVat(n, false, "to") : ""}<div><h2>${u.esc(tieuDe)}</h2>${phu ? `<p>${u.rich(phu)}</p>` : ""}</div></div></div>`;
+      return `<div class="hq hq-x"><div class="hx">${n ? NL.veVat(n, !!ctx.sang, "to") : ""}<div><h2>${u.esc(tieuDe)}</h2>${phu ? `<p>${u.rich(phu)}</p>` : ""}</div></div></div>`;
     },
     pa: (o, { chon, dung, tat, ten = "opt" } = {}) =>
       `<div class="pas ${o.some((x) => String(x).length > 60) ? "dai" : ""}">${o.map((x, i) => `<button class="pa ${chon === i ? "chon" : ""} ${dung === i ? "dung" : ""} ${dung != null && chon === i && dung !== i ? "sai" : ""}" data-${ten}="${i}" ${tat ? "disabled" : ""} aria-pressed="${chon === i}"><span class="k">${u.letter(i)}</span><span>${u.rich(x)}</span>${dung === i ? `<i class="pa-d">${TICK}</i>` : ""}</button>`).join("")}</div>`,
@@ -87,11 +87,15 @@
   L360.HS = HS;
 
   /* Ảnh trong khung có tỉ lệ thật (để chấm đúng chỗ) và nút phóng to. Gọi sau khi vẽ. */
+  const ti = {}; // tỉ lệ ảnh đã biết: {địa chỉ: rộng/cao}
+  L360.arAnh = (src) => ti[src] || 1.5;
   L360.bocAnh = (root) => {
     u.$$(".tr-h .blk-fig>img,.tr-h .map-w>img", root).forEach((img) => {
       if (img.parentElement.classList.contains("anh-w")) return;
       const w = document.createElement("span");
       w.className = "anh-w";
+      const tl = ti[img.getAttribute("src")];
+      if (tl) w.style.setProperty("--ar", tl);
       img.replaceWith(w);
       w.appendChild(img);
       w.insertAdjacentHTML("beforeend", `<button class="anh-to" type="button" title="Phóng to" aria-label="Phóng to hình">${L360.icons.search}</button>`);
@@ -99,7 +103,13 @@
   };
   const tiLe = (img) => {
     const w = img.closest && img.closest(".anh-w");
-    if (w && img.naturalWidth) w.style.setProperty("--ar", (img.naturalWidth / img.naturalHeight).toFixed(4));
+    if (!w || !img.naturalWidth) return;
+    const r = (img.naturalWidth / img.naturalHeight).toFixed(4);
+    const k = img.getAttribute("src");
+    if (w.style.getPropertyValue("--ar") !== r) w.style.setProperty("--ar", r);
+    if (ti[k] === r) return;
+    ti[k] = r;
+    if (r < 0.86) document.dispatchEvent(new CustomEvent("l360:hinhdoc")); // hình dọc: bố cục trang đổi theo
   };
   L360.tiLeAnh = (root) => u.$$(".anh-w>img", root).forEach((i) => i.complete && tiLe(i));
   document.addEventListener("load", (e) => e.target && e.target.tagName === "IMG" && tiLe(e.target), true);

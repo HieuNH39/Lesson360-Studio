@@ -500,9 +500,9 @@
     L360.NhanLop.gan(host.pack);
     app.innerHTML =
       L360.shell.topbar(
-        `<span class="pill accent" style="font-size:.95rem">Phòng <b>${u.esc(room)}</b></span>${L360.shell.modeBadge()}
+        `<span class="pill accent gv-phong" style="font-size:.95rem"><span>Phòng&nbsp;</span><b>${u.esc(room)}</b></span>${L360.shell.modeBadge()}
         <a class="btn sm primary" href="${screenUrl(room)}" target="l360screen" id="scr">${L360.icon("layers")} Mở màn chiếu</a>
-        <button class="btn sm" id="menu">Minh chứng & kết thúc ▾</button>`,
+        <button class="btn sm" id="menu">${L360.icon("chart")} Minh chứng & kết thúc ▾</button>`,
         { sub: [Pack.label(host.pack), host.pack.title].filter(Boolean).join(" · ") }
       ) +
       `<main class="host-grid gv">
@@ -809,7 +809,7 @@
     const chung = loiGiang(step.script);
     const tuBuoc = !l.length && chung.length;
     if (!l.length) l = chung;
-    if (step.type === "groupwork") (step.fields || []).filter((f) => f.goiY).forEach((f) => l.push({ k: "luu", n: `Gợi ý mục ${f.key}`, t: String(f.goiY) }));
+    if (step.type === "groupwork") u.vals(step.goiY).concat(step.fields || []).filter((f) => f && f.goiY).forEach((f) => l.push({ k: "luu", n: `Gợi ý mục ${f.key}`, t: String(f.goiY) }));
     const ck = (pg && u.vals(pg.canKiemTra).concat([])) || [];
     put(box, `<div class="gv-ld"><h3>Lời giảng</h3><span class="spacer"></span><button class="btn sm" data-co="-2" title="Chữ nhỏ hơn" aria-label="Chữ nhỏ hơn">A−</button><button class="btn sm" data-co="2" title="Chữ to hơn" aria-label="Chữ to hơn">A+</button></div>
       ${tuBuoc && pg ? `<p class="tiny muted">Trang này chưa có lời giảng riêng, đây là lời dẫn chung của bước.</p>` : ""}
@@ -855,7 +855,7 @@
   }
   // Chế độ màn chiếu có nghĩa với từng loại hoạt động
   const CHE_DO = { quiz: ["live", "board"], video: ["live", "board"], crossword: ["board"], poll2: ["live"], text: ["live", "featured"], cards: ["live", "featured"], stance: ["live", "featured"], kwl: ["live"], explore: ["live"], matran: ["live"], bangkiem: ["live"], cungdo: ["live"], keohinh: ["live"], tinhhuong: ["live"] };
-  const TEN_CD = { content: "Nội dung", live: "Kết quả trực tiếp", board: "Bảng xếp hạng", featured: "Bài nổi bật" };
+  const TEN_CD = { content: "Nội dung", live: "Kết quả", board: "Xếp hạng", featured: "Bài hay" };
   let hctx = null;
 
   const drawNow = () => {
@@ -885,6 +885,12 @@
         })
         .join("")}
       <button class="hstep ${st.step >= steps.length ? "cur" : ""}" data-go="${steps.length}"><span class="n">✓</span><span>Tổng kết</span></button>`);
+    const dangO = u.$("#steps .hstep.cur");
+    if (dangO && u.$("#steps")._cur !== st.step) {
+      u.$("#steps")._cur = st.step;
+      const k = u.$("#steps");
+      k.scrollLeft = dangO.offsetLeft - k.clientWidth / 2 + dangO.offsetWidth / 2;
+    }
     // Điều khiển
     const ctrl = u.$("#ctrl");
     if (st.step < 0) {
@@ -910,13 +916,13 @@
       const cd = (CHE_DO[step.type] || []).filter((m) => !(kd && m === "board"));
       const giay = pg ? Room.giayTrang(step, st.page || 0) : 0;
       const phim = st.step >= 0 ? `<span class="gv-phim" title="Dùng được cả bút trình chiếu. Phím B: màn đen">Phím <kbd>→</kbd> tiếp, <kbd>←</kbd> lùi</span>` : "";
-      put(ctrl, `<div class="row gv-d1"><span class="ph ph-${step.phase}">${u.esc(L360.phase(step.phase).name)}</span><span class="pill">${st.step + 1}/${steps.length} · ${u.esc(T.label || step.type)}</span>${T.noSubmit ? "" : `<span class="pill ${st.phase === "open" ? "ok" : st.phase === "revealed" ? "accent" : ""}">${ui.phaseLabel(st, T)}</span>`}${step.type === "quiz" ? `<span class="pill">Câu ${(st.q || 0) + 1}/${step.questions.length}</span>` : ""}${step.type === "poll2" ? `<span class="pill">Vòng ${st.round === 2 ? 2 : 1}</span>` : ""}${kd ? `<span class="pill">Không chấm điểm</span>` : ""}${coVo ? `<span class="ghi-badge">${L360.icon("ghiBai")} Nhắc ghi vở</span>` : ""}<span class="spacer"></span>${giay ? `<span class="gv-gio"><small>Trang này</small>${L360.NhanLop.vong("", "trang").replace("data-vong", `data-tu="${st.pageAt || st.stepAt || 0}" data-tong="${giay}" data-vong`)}</span>` : ""}${ui.hourglass("mini").replace(/hg\d+/g, "hgx")}</div>
+      put(ctrl, `<div class="gv-d1"><div class="gv-dn"><span class="ph ph-${step.phase}">${u.esc(L360.phase(step.phase).name)}</span><span class="pill">${st.step + 1}/${steps.length} · ${u.esc(T.label || step.type)}</span>${T.noSubmit ? "" : `<span class="pill ${st.phase === "open" ? "ok" : st.phase === "revealed" ? "accent" : ""}">${ui.phaseLabel(st, T)}</span>`}${step.type === "quiz" ? `<span class="pill">Câu ${(st.q || 0) + 1}/${step.questions.length}</span>` : ""}${step.type === "poll2" ? `<span class="pill">Vòng ${st.round === 2 ? 2 : 1}</span>` : ""}${kd ? `<span class="pill">Không chấm điểm</span>` : ""}${coVo ? `<span class="ghi-badge">${L360.icon("ghiBai")} Nhắc ghi vở</span>` : ""}</div><div class="gv-2g">${giay ? `<span class="gv-gio"><small>Trang này</small>${L360.NhanLop.vong("", "trang").replace("data-vong", `data-tu="${st.pageAt || st.stepAt || 0}" data-tong="${giay}" data-vong`)}</span>` : ""}${ui.hourglass("mini").replace(/hg\d+/g, "hgx")}</div></div>
         <h2 style="margin-top:8px">${u.esc(step.title)}</h2>
         ${step.instructions ? `<p class="small"><b>Việc của học sinh:</b> ${u.rich(step.instructions)}</p>` : ""}
         <div class="row gv-nut">${cho || nutNow.map((b, i) => `<button class="btn ${b.cls || ""}" data-b="${i}">${u.esc(b.label)}</button>`).join("")}${phim}</div>
         <div class="row gv-d2"><button class="btn sm" id="prev" data-v="prev">‹ Bước trước</button><button class="btn sm dark" id="next" data-v="next">Bước tiếp theo ›</button>
         <button class="btn sm" id="pick" data-v="pick" title="Gọi một học sinh ngẫu nhiên lên màn chiếu">${L360.icon("dice")} Gọi ngẫu nhiên</button>${coVo ? `<button class="btn sm" id="noteBig" data-v="note" title="Chiếu phần ghi vở chữ cỡ lớn lên toàn màn chiếu">${L360.icon("ghiBai")} Chiếu ghi vở cỡ lớn</button>` : ""}${d.pub && d.pub.overlay ? `<button class="btn sm primary" id="ovx" data-v="ovx">Tắt lớp phủ</button>` : ""}
-        <span class="spacer"></span>${cd.length ? `<span class="small muted">Màn chiếu:</span>${["content"].concat(cd).map((m) => `<button class="btn sm ${(st.screen || "content") === m ? "primary" : ""}" data-sm="${m}">${TEN_CD[m]}</button>`).join("")}` : ""}${step.type === "slide" ? `<button class="btn sm ghost" data-v="len" title="Cuộn nội dung trên màn chiếu lên">▲</button><button class="btn sm ghost" data-v="xuong" title="Cuộn nội dung trên màn chiếu xuống">▼</button>` : ""}
+        <span class="spacer"></span>${cd.length ? `<span class="gv-mc"><span class="small muted">Màn chiếu</span>${["content"].concat(cd).map((m) => `<button class="btn sm ${(st.screen || "content") === m ? "primary" : ""}" data-sm="${m}">${TEN_CD[m]}</button>`).join("")}</span>` : ""}${step.type === "slide" ? `<button class="btn sm ghost" data-v="len" title="Cuộn nội dung trên màn chiếu lên">▲</button><button class="btn sm ghost" data-v="xuong" title="Cuộn nội dung trên màn chiếu xuống">▼</button>` : ""}
         <button class="btn sm ghost ${st.den ? "primary" : ""}" data-v="den" title="Màn chiếu đen (phím B)">${L360.icon("moon")}</button><button class="btn sm ghost" id="snd" data-v="snd" title="Âm thanh trên màn chiếu">${L360.icon(st.sound === false ? "soundOff" : "soundOn")}</button></div>`);
     }
     veLoi();
