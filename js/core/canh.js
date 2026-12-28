@@ -4,7 +4,7 @@
 (function () {
   const L360 = (window.L360 = window.L360 || {});
   const Canh = (L360.Canh = L360.Canh || {});
-  const BAN = "079a4a2c"; // mã nội dung của js/canh và assets/canh, do tools/build_pages.py ghi
+  const BAN = "be145f16"; // mã nội dung của js/canh và assets/canh, do tools/build_pages.py ghi
   const goc = (() => { const s = document.currentScript; return s && s.src ? s.src.replace(/js\/core\/canh\.js.*$/, "") : ""; })();
 
   /* ---------- Bảng màu ----------
@@ -31,7 +31,40 @@
       mau: { nen: "#142143", nen2: "#E08A5A", phien: "#18264A", chu: "#FFF4DF", chu2: "#C2CADB", nhan: "#FFB44F", nhan2: "#F2705A", chuNhan: "#2E1604", vien: "#43578A", o: ["#2C4E86", "#1C6374", "#854A33", "#6E5726"], dung: "#207053", sai: "#A73F41", dungS: "#66D7A4", saiS: "#FF938A" } },
     { id: "vucsau", khu: "tinh", ten: "Vực sâu", mo: "Tàu lặn nổi dần từ đáy đại dương lên mặt biển đầy nắng", toi: true,
       mau: { nen: "#031019", nen2: "#0F7E8E", phien: "#06232F", chu: "#ECFBF6", chu2: "#A8CCCE", nhan: "#FFD25A", nhan2: "#38C9C2", chuNhan: "#2A1D02", vien: "#1F5868", o: ["#0C5868", "#124D7A", "#3F5E2E", "#744728"], dung: "#0F7257", sai: "#A33F3A", dungS: "#55DDA9", saiS: "#FF9384" } }
-  ].map((x) => ({ ...x, nhac: x.id }));
+  ];
+  /* ---------- Ánh sáng ---------- để nhân vật, chữ, hiệu ứng ăn nhập với cảnh (toạ độ theo khung 1600×900)
+     den: màu đèn chính · vien: viền sáng hắt lên nhân vật · huong: hướng tia sáng đi tới, [phải, xuống] · troi: màu môi trường · phan: mặt đất soi bóng 0..1
+     dat: dải mặt đất đứng được · nguon: nguồn sáng nhìn thấy [{x, y, r, mau}] · nguonDoc, datDoc: bản dọc 900×1600 */
+  const N = (L) => L.map(([x, y, r, mau]) => ({ x, y, r, mau }));
+  const SANG = {
+    phoden: { den: "#FFB45A", vien: "#FFC88A", huong: [0.18, 0.98], troi: "#2C5458", phan: 0.45, dat: { y1: 606, y2: 864 }, datDoc: { y1: 1010, y2: 1500 },
+      nguon: N([[338, 114, 120, "#FF6A34"], [523, 153, 120, "#FF9A3C"], [708, 173, 120, "#FF9C8A"], [892, 173, 120, "#FFC24E"], [1077, 153, 120, "#FFE2A6"], [1262, 114, 120, "#FF5A34"], [800, 178, 84, "#FF9C8A"], [594, 158, 84, "#FF6A34"], [1006, 158, 84, "#FFE2A6"], [1286, 420, 190, "#FFB25A"], [500, 440, 120, "#FFB25A"], [1010, 92, 130, "#D8F0E4"]]),
+      nguonDoc: N([[222, 352, 100, "#FF6A34"], [374, 387, 100, "#FF9A3C"], [526, 387, 100, "#FF9C8A"], [678, 352, 100, "#FFC24E"], [830, 690, 150, "#FFB25A"], [600, 250, 130, "#D8F0E4"]]) },
+    gatroi: { den: "#FFB98A", vien: "#FFD2A8", huong: [0.42, 0.9], troi: "#2B5863", phan: 0.3, dat: { y1: 700, y2: 868 }, datDoc: { y1: 1160, y2: 1520 },
+      nguon: N([[222, 333, 64, "#FFB97E"], [1378, 333, 64, "#FFB97E"], [126, 305, 74, "#FFB97E"], [1474, 305, 74, "#FFB97E"], [360, 526, 300, "#FF9A5C"], [1412, 570, 170, "#FFB070"]]),
+      nguonDoc: N([[115, 583, 64, "#FFB97E"], [785, 583, 64, "#FFB97E"], [51, 530, 76, "#FFB97E"], [849, 530, 76, "#FFB97E"], [300, 920, 220, "#FF9A5C"], [748, 986, 140, "#FFB070"]]) },
+    domdom: { den: "#EAF5B8", vien: "#D4F08E", huong: [0.56, 0.83], troi: "#2A6652", phan: 0, dat: { y1: 700, y2: 866 }, datDoc: { y1: 1180, y2: 1520 },
+      nguon: N([[610, 150, 300, "#EAF7C0"], [226, 716, 80, "#6FE6C4"], [348, 744, 66, "#A6EFA0"], [1388, 716, 80, "#6FE6C4"], [1452, 686, 60, "#F2D27A"], [1246, 752, 60, "#F2D27A"], [1500, 616, 170, "#FFB45A"]]),
+      nguonDoc: N([[330, 330, 260, "#EAF7C0"], [190, 1238, 78, "#6FE6C4"], [724, 1238, 74, "#F2D27A"], [824, 1130, 130, "#FFB45A"]]) },
+    vinhdem: { den: "#9FF2E4", vien: "#C8FFF2", huong: [-0.06, 1], troi: "#0E5568", phan: 0.08, dat: { y1: 706, y2: 868 }, datDoc: { y1: 1190, y2: 1520 },
+      nguon: N([[860, 0, 380, "#CFFFF0"], [330, 620, 90, "#FF8E72"], [250, 640, 100, "#E8788A"], [1436, 630, 100, "#F2B44E"], [1526, 646, 90, "#FF8E72"], [1080, 560, 170, "#46D9CC"]]),
+      nguonDoc: N([[470, 0, 300, "#CFFFF0"], [60, 1010, 100, "#FF8E72"], [846, 1020, 96, "#E8788A"], [560, 930, 140, "#46D9CC"]]) },
+    sanhe: { den: "#FFC680", vien: "#FFDC9A", huong: [0.4, 0.92], troi: "#C08A7C", phan: 0.1, dat: { y1: 704, y2: 868 }, datDoc: { y1: 1262, y2: 1530 },
+      nguon: N([[610, 356, 340, "#FFE6A2"], [335, 256, 50, "#FFB45A"], [1275, 215, 50, "#FFB45A"], [1409, 328, 50, "#FFB45A"], [1010, 128, 150, "#FFE9BC"]]),
+      nguonDoc: N([[300, 690, 280, "#FFE6A2"], [754, 575, 50, "#FFB45A"], [604, 440, 130, "#FFE9BC"]]) },
+    chuyentau: { den: "#FFE9BE", vien: "#FFF6DC", huong: [0.45, 0.89], troi: "#9FC4BC", phan: 0.12, dat: { y1: 760, y2: 870 }, datDoc: { y1: 1250, y2: 1520 }, nguon: N([[1180, 150, 260, "#FFF3CC"]]), nguonDoc: N([[640, 260, 240, "#FFF3CC"]]) },
+    hoanglien: { den: "#FFD9A0", vien: "#FFE6BC", huong: [-0.78, 0.62], troi: "#5C8592", phan: 0, dat: { y1: 724, y2: 862 }, datDoc: { y1: 1230, y2: 1540 },
+      nguon: N([[1330, 300, 320, "#FFDFA0"], [1248, 636, 120, "#FFA53E"], [1382, 666, 90, "#FFA53E"], [236, 500, 100, "#FFA53E"], [1166, 340, 80, "#FFB070"], [1236, 346, 56, "#9FE0D2"]]),
+      nguonDoc: N([[730, 590, 260, "#FFDFA0"], [189, 1214, 110, "#FFA53E"], [170, 966, 90, "#FFA53E"], [192, 712, 74, "#FFB070"]]) },
+    caythan: { den: "#FFECAE", vien: "#FFF3C0", huong: [-0.62, 0.78], troi: "#6FA88C", phan: 0, dat: { y1: 800, y2: 872 }, datDoc: { y1: 1440, y2: 1560 },
+      nguon: N([[812, 140, 190, "#FFD25A"], [1290, 150, 320, "#FFF0B4"], [800, 706, 90, "#FFB04E"], [1276, 616, 90, "#FFB04E"], [208, 468, 90, "#FFB04E"]]),
+      nguonDoc: N([[486, 386, 180, "#FFD25A"], [720, 230, 260, "#FFF0B4"], [470, 1392, 90, "#FFB04E"], [152, 1220, 80, "#FFB04E"]]) },
+    dentroi: { den: "#FFC878", vien: "#FFE0AE", huong: [-0.7, 0.36], troi: "#6E86A8", phan: 0, dat: { y1: 716, y2: 868 }, datDoc: { y1: 1290, y2: 1540 },
+      nguon: N([[812, 104, 200, "#FFC05A"], [1300, 690, 300, "#FFE2A0"], [386, 720, 90, "#8FF0DC"], [522, 706, 90, "#FFC36A"], [657, 688, 90, "#FFC9A8"], [793, 668, 90, "#A8D4FF"], [802, 500, 84, "#8FF0DC"], [930, 536, 84, "#FFE08A"], [1060, 562, 84, "#FFB48A"], [462, 404, 80, "#FFC36A"], [584, 376, 80, "#FFC9A8"], [692, 350, 80, "#A8D4FF"], [903, 236, 76, "#FFE08A"], [1009, 262, 76, "#FFB48A"]]),
+      nguonDoc: N([[486, 352, 190, "#FFC05A"], [700, 1236, 240, "#FFE2A0"], [163, 1244, 84, "#FFB458"], [140, 970, 80, "#FFB458"], [176, 716, 76, "#FFB458"]]) },
+    vucsau: { den: "#BFF4EC", vien: "#D8FFF6", huong: [0.12, 0.99], troi: "#0F6472", phan: 0, dat: { y1: 790, y2: 866 }, datDoc: { y1: 1430, y2: 1550 }, nguon: N([[820, 60, 380, "#FFF6CC"]]), nguonDoc: N([[450, 80, 320, "#FFF6CC"]]) }
+  };
+  DS.forEach((x) => { x.nhac = x.id; x.sang = SANG[x.id]; });
   // Chủ đề cũ (phiên, báo cáo trước 12/2026) → thế giới mới gần nhất
   const CU = { vutru: "gatroi", tet: "phoden", noel: "domdom", fpt: "sanhe", kinhbac: "phoden", trungthu: "phoden", bien: "vinhdem", rung: "domdom", aicap: "chuyentau", neon: "gatroi", nui: "hoanglien", leo: "hoanglien", dinh: "hoanglien" };
   const M = new Map(DS.map((x) => [x.id, x]));
@@ -45,7 +78,7 @@
   const DUONG = {
     hoanglien: {ngang:[[[236,846,1],[350,850,1],[470,836,.99],[590,830,.98],[700,802,.97],[820,790,.95],[930,756,.94],[1040,728,.92],[1150,682,.9]],[[1150,682,.9],[1040,662,.88],[930,634,.87],[810,622,.86],[700,596,.85],[580,584,.84],[460,552,.82],[340,524,.8]],[[340,524,.8],[450,508,.78],[560,478,.77],[670,466,.75],[780,438,.74],[890,424,.72],[990,394,.7],[1090,364,.68]],[[1090,364,.68],[1000,344,.66],[910,318,.65],[820,304,.63],[740,278,.61],[676,250,.6],[712,220,.58],[770,196,.57],[812,172,.56]]],doc:[[[165,1496,1],[280,1500,1],[400,1476,1],[530,1462,.99],[650,1424,.98],[742,1384,.97],[645,1352,.96],[525,1332,.96],[400,1296,.95],[285,1268,.94]],[[285,1268,.94],[395,1240,.93],[510,1212,.92],[632,1172,.91],[738,1130,.9],[632,1096,.89],[512,1072,.88],[385,1032,.87],[262,996,.86]],[[262,996,.86],[370,970,.85],[482,936,.84],[592,908,.83],[690,864,.82],[592,830,.81],[486,808,.8],[385,768,.79],[292,732,.78]],[[292,732,.78],[385,710,.77],[476,676,.76],[560,650,.75],[622,606,.74],[550,576,.73],[470,548,.72],[396,500,.7],[430,458,.69],[486,420,.68]]]},
     caythan: {ngang:[[[236,848,1],[350,852,1],[470,842,.99],[590,820,.98],[700,796,.97],[820,772,.95],[930,738,.94],[1040,702,.92],[1150,664,.9]],[[1150,664,.9],[1040,652,.88],[930,630,.87],[810,610,.86],[700,590,.85],[580,566,.84],[460,534,.82],[340,508,.8]],[[340,508,.8],[450,494,.78],[560,470,.77],[670,452,.75],[780,432,.74],[890,410,.72],[990,382,.7],[1090,356,.68]],[[1090,356,.68],[1000,342,.66],[910,320,.65],[820,302,.63],[740,278,.61],[676,246,.6],[716,214,.58],[770,192,.57],[812,172,.56]]],doc:[[[165,1496,1],[280,1500,1],[400,1476,1],[530,1462,.99],[650,1424,.98],[742,1384,.97],[645,1352,.96],[525,1332,.96],[400,1296,.95],[285,1268,.94]],[[285,1268,.94],[395,1240,.93],[510,1212,.92],[632,1172,.91],[738,1130,.9],[632,1096,.89],[512,1072,.88],[385,1032,.87],[262,996,.86]],[[262,996,.86],[370,970,.85],[482,936,.84],[592,908,.83],[690,864,.82],[592,830,.81],[486,808,.8],[385,768,.79],[292,732,.78]],[[292,732,.78],[385,710,.77],[476,676,.76],[560,650,.75],[622,606,.74],[550,576,.73],[470,548,.72],[396,500,.7],[430,458,.69],[486,420,.68]]]},
-    dentroi: {ngang:[[[240,800,1],[560,760,1],[900,690,.95],[1160,620,.9]],[[1160,620,.9],[860,560,.88],[540,520,.85],[380,450,.82]],[[380,450,.82],[640,390,.8],[940,350,.76],[1150,290,.72]],[[1150,290,.72],[960,230,.7],[780,200,.66],[800,130,.64]]]},
+    dentroi: {ngang:[[[236,832,1],[350,846,1],[470,840,.99],[590,816,.98],[700,806,.97],[820,780,.95],[930,738,.94],[1040,706,.92],[1150,674,.9]],[[1150,674,.9],[1040,672,.88],[930,648,.87],[810,616,.86],[700,602,.85],[580,578,.84],[460,536,.82],[340,512,.8]],[[340,512,.8],[450,510,.78],[560,486,.77],[670,456,.75],[780,440,.74],[890,416,.72],[990,378,.7],[1090,356,.68]],[[1090,356,.68],[1000,352,.66],[910,328,.65],[820,300,.63],[736,284,.61],[676,250,.6],[712,216,.58],[764,196,.57],[812,184,.56]]],doc:[[[165,1486,1],[280,1504,1],[400,1486,1],[530,1456,.99],[650,1430,.98],[742,1384,.97],[645,1362,.96],[525,1328,.96],[400,1302,.95],[285,1262,.94]],[[285,1262,.94],[395,1250,.93],[510,1210,.92],[632,1178,.91],[738,1130,.9],[632,1106,.89],[512,1068,.88],[385,1040,.87],[262,992,.86]],[[262,992,.86],[370,980,.85],[482,934,.84],[592,914,.83],[690,864,.82],[592,840,.81],[486,804,.8],[385,776,.79],[292,730,.78]],[[292,730,.78],[385,718,.77],[476,678,.76],[560,654,.75],[622,606,.74],[550,584,.73],[470,548,.72],[396,504,.7],[430,460,.69],[486,432,.68]]]},
     vucsau: {ngang:[[[240,810,1],[560,780,1],[900,720,.95],[1180,640,.9]],[[1180,640,.9],[880,580,.88],[560,530,.86],[360,470,.84]],[[360,470,.84],[640,410,.82],[940,360,.8],[1180,300,.78]],[[1180,300,.78],[960,240,.76],[800,190,.74],[800,130,.72]]]}
   };
   Canh.DUONG = DUONG;
@@ -91,8 +124,12 @@
     gatroi: { ngang: [700, 868, 450, 1180, 140, 1460, 0.8, 1.06], doc: [1160, 1520, 150, 750, 120, 780, 0.8, 1.06] },
     domdom: { ngang: [700, 866, 420, 1180, 230, 1370, 0.8, 1.06], doc: [1180, 1520, 170, 730, 140, 760, 0.8, 1.06] },
     caythan: { ngang: [800, 872, 60, 1000, 60, 1080, 0.9, 1.05], doc: [1440, 1560, 120, 780, 110, 790, 0.86, 1.02] },
+    sanhe: { ngang: [704, 868, 330, 1230, 150, 1450, 0.8, 1.06], doc: [1262, 1530, 150, 750, 120, 780, 0.84, 1.06] },
+    vinhdem: { ngang: [712, 868, 420, 1240, 230, 1370, 0.8, 1.06], doc: [1200, 1520, 200, 720, 140, 760, 0.82, 1.06] },
     hoanglien: { ngang: [724, 862, 300, 1300, 200, 1400, 0.85, 1], doc: [1230, 1540, 150, 750, 130, 770, 0.8, 1] }
   };
+  // đường chân nhân vật khi đứng một hàng, theo tỉ lệ chiều cao khung: Canh.get(id).dat = {ngang, doc}
+  DS.forEach((x) => { const g = DAT[x.id] || {}, a = g.ngang || [624, 862], b = g.doc || [1010, 1500]; x.dat = { ngang: +((a[0] + (a[1] - a[0]) * 0.72) / 900).toFixed(3), doc: +((b[0] + (b[1] - b[0]) * 0.6) / 1600).toFixed(3) }; });
   Canh.cho = (id, n, doc) => {
     const g = DAT[Canh.get(id).id] || {}, [ya, yb, a0, a1, b0, b1, ka, kb] = (doc ? g.doc : g.ngang) || (doc ? [1010, 1500, 130, 770, 120, 780, 0.8, 1.05] : [624, 862, 240, 1360, 150, 1450, 0.78, 1.05]);
     n = Math.max(0, n | 0);
@@ -141,15 +178,18 @@
     d.style.cssText = `position:absolute;inset:0;overflow:hidden;z-index:0;contain:strict;background:linear-gradient(${m.nen},${m.nen2})`;
     cv.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .45s";
     lop.style.cssText = "position:absolute;left:0;top:0;transform-origin:0 0";
-    d.append(cv, lop);
+    const quay = document.createElement("div"); // khung máy quay: canvas và lớp nhân vật cùng lướt
+    quay.style.cssText = "position:absolute;inset:0;transform-origin:0 0";
+    quay.append(cv, lop); d.append(quay);
+    let Q = { z: 1, x: 0, y: 0 };
     if (getComputedStyle(el).position === "static") el.style.position = "relative";
     el.prepend(d);
     const x = cv.getContext("2d", { alpha: false }), dong = o.dong !== false && !calm(), may = vai === "may";
     // S: trạng thái cảnh, đưa cho js/canh/<mã>.js
-    const S = { id: c.id, vai, may, dong, mau: m, W: 1600, H: 900, doc: false, s: 1, ox: 0, oy: 0, w: 0, h: 0, p: kep(o.p == null ? 0 : +o.p || 0), chat: 2, anh: {}, lop, yen: may };
-    let mod = null, dich = S.p, raf = 0, dung = false, huy = false, xong = false, t0 = 0, truoc = 0, tg = 0, dem = 0, tong = 0, cham = 0, dpr = 1, nenP = -1, nenC = null, nenA = null, nenB = null, lan = 0;
+    const S = { id: c.id, vai, may, dong, mau: m, W: 1600, H: 900, doc: false, s: 1, ox: 0, oy: 0, w: 0, h: 0, p: kep(o.p == null ? (c.khu === "nhip" ? 1 : 0) : +o.p || 0), chat: 2, anh: {}, lop, yen: may };
+    let mod = null, dich = S.p, raf = 0, dung = false, huy = false, xong = false, t0 = 0, truoc = 0, tg = 0, dem = 0, tong = 0, cham = 0, ranh = 0, hoi = 0, dpr = 1, nenP = -1, nenC = null, nenA = null, nenB = null, lan = 0;
     const HD = { ngang: [1600, 900], doc: [900, 1600] };
-    const QS = {}; // quầng sáng vẽ sẵn theo cỡ điểm ảnh hiện tại
+    const NEN = new Map(), QS = {}; // ảnh nền đã phóng, quầng sáng vẽ sẵn theo cỡ điểm ảnh hiện tại
     const kich = () => {
       const w = Math.max(2, el.clientWidth || innerWidth), h = Math.max(2, el.clientHeight || innerHeight), doc = h > w * 1.05, doi = doc !== S.doc || !S.w;
       const mp = (may ? 1.35e6 : 2.3e6) * [0.5, 0.75, 1][S.chat];
@@ -162,7 +202,7 @@
       const W = Math.round(w * dpr), H = Math.round(h * dpr);
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       lop.style.width = S.W + "px"; lop.style.height = S.H + "px"; lop.style.transform = `translate(${S.ox / dpr}px,${S.oy / dpr}px) scale(${k})`;
-      nenP = -1; nenA = nenB = nenC = null; for (const q in QS) delete QS[q];
+      nenP = -1; nenA = nenB = nenC = null; NEN.clear(); for (const q in QS) delete QS[q];
       o.khiCo && o.khiCo(khung());
       return doi;
     };
@@ -170,13 +210,19 @@
     // phóng ảnh nền đúng cỡ khung, phủ hạt giấy, dịu xuống khi là máy học sinh
     const phong = (img) => { const v = mk(cv.width, cv.height), y = v.getContext("2d", { alpha: false }); y.imageSmoothingQuality = "high"; y.drawImage(img, S.ox, S.oy, S.W * S.s, S.H * S.s); if (o.hat !== false) { y.globalCompositeOperation = "overlay"; y.fillStyle = y.createPattern(hat(), "repeat"); y.fillRect(0, 0, v.width, v.height); } if (S.diu) { y.globalCompositeOperation = "source-over"; y.globalAlpha = S.diu; y.fillStyle = m.nen; y.fillRect(0, 0, v.width, v.height); } return v; };
     S.phong = (img, X, Y, w, h) => { const v = mk(w * S.s, h * S.s), y = v.getContext("2d"); y.imageSmoothingQuality = "high"; y.drawImage(img, 0, 0, v.width, v.height); v.o = [X, Y, w, h]; return v; };
-    // vẽ nền: một ảnh, hoặc trộn hai ảnh theo tiến độ
+    // vẽ nền: một ảnh, hoặc nhiều ảnh nối tiếp, trộn theo p (0..1). S.nen(a) · S.nen(a, b, p) · S.nen([a, b, c], p)
     S.nen = (a, b, p) => {
-      if (!nenA) { nenA = phong(a); nenB = b ? phong(b) : null; nenP = -1; }
-      let n = nenA;
-      if (nenB) { if (p <= 0.002) n = nenA; else if (p >= 0.998) n = nenB; else { if (!nenC) { nenC = mk(cv.width, cv.height); nenP = -1; } if (Math.abs(p - nenP) > 0.004) { const y = nenC.getContext("2d", { alpha: false }); y.globalAlpha = 1; y.drawImage(nenA, 0, 0); y.globalAlpha = p; y.drawImage(nenB, 0, 0); nenP = p; } n = nenC; } }
+      if (Array.isArray(a)) { const n = a.length - 1, q = kep(+b || 0) * n, i = Math.min(n - 1, Math.floor(q)); b = a[i + 1]; a = a[i]; p = q - i; }
+      const lay = (i) => { let v = NEN.get(i); if (!v) NEN.set(i, (v = phong(i))); return v; };
+      let n;
+      if (!b || p <= 0.0015) n = lay(a);
+      else if (p >= 0.9985) n = lay(b);
+      else { const A = lay(a), B = lay(b); if (!nenC) { nenC = mk(cv.width, cv.height); nenP = -1; } if (nenA !== a || nenB !== b || Math.abs(p - nenP) > 0.0025) { const y = nenC.getContext("2d", { alpha: false }); y.globalAlpha = 1; y.drawImage(A, 0, 0); y.globalAlpha = p; y.drawImage(B, 0, 0); nenP = p; nenA = a; nenB = b; } n = nenC; }
       x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.drawImage(n, 0, 0); he();
     };
+    // bản biến sắc của ảnh nền, vẽ một lần: S.bien(ảnh, (y, w, h, q) => …) với q là số điểm ảnh trên một đơn vị thiết kế
+    S.bien = (img, f) => { const c2 = mk(img.width, img.height), y = c2.getContext("2d"); y.drawImage(img, 0, 0); f(y, c2.width, c2.height, c2.height / S.H); return c2; };
+    S.loe = (y, q, X, Y, R, m, a, sy = 1) => { y.save(); y.globalCompositeOperation = "lighter"; y.globalAlpha = a; y.drawImage(Canh.ve.quang(m, 128), (X - R) * q, (Y - R * sy) * q, 2 * R * q, 2 * R * sy * q); y.restore(); };
     // quầng sáng vẽ sẵn đúng cỡ điểm ảnh (bán kính r theo khung thiết kế); S.dat đặt nguyên điểm, không phải phóng lại nên rất nhẹ
     S.vang = (mau, r, sy = 1) => { const R2 = Math.max(2, Math.round(r * S.s)), k = `${mau}|${R2}|${sy}`; if (QS[k]) return QS[k]; const v = mk(R2 * 2, R2 * 2 * sy), y = v.getContext("2d"); y.drawImage(Canh.ve.quang(mau, Math.min(128, Math.max(16, R2))), 0, 0, v.width, v.height); return (QS[k] = v); };
     S.dat = (img, X, Y, a = 1) => { if (a <= 0.004) return; x.globalAlpha = a > 1 ? 1 : a; x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(img, Math.round(S.ox + X * S.s - img.width / 2), Math.round(S.oy + Y * S.s - img.height / 2)); he(); };
@@ -190,17 +236,17 @@
       if (g < buoc) return;
       truoc = now;
       const dt = Math.min(0.06, g / 1000); tg += dt; S.dt = dt;
-      if (Math.abs(dich - S.p) > 0.0008) S.p += (dich - S.p) * (1 - Math.exp(-dt * 1.5)); else S.p = dich;
+      if (Math.abs(dich - S.p) > 0.0004) S.p += (dich - S.p) * (1 - Math.exp(-dt * 0.95)); else S.p = dich;
       veMot(tg);
       // máy yếu thì tự hạ độ mịn, không để giật
-      if (g < 400) { tong += g; if (++dem >= 45) { const tb = tong / dem; dem = tong = 0; if (tb > (may ? 46 : 23.5)) { if (++cham >= 2 && S.chat > 0) { cham = 0; S.chat--; kich(); mod.dung && mod.dung(S); } } else cham = 0; } }
+      if (g < 400) { tong += g; if (++dem >= 45) { const tb = tong / dem; dem = tong = 0; if (tb > (may ? 46 : 23.5)) { if (++cham >= 2 && S.chat > 0) { cham = 0; S.chat--; kich(); mod.dung && mod.dung(S); } } else { cham = 0; if (tb < (may ? 36 : 18) && S.chat < 2) { if (++ranh >= 14 && hoi < 2) { ranh = 0; hoi++; S.chat++; kich(); mod.dung && mod.dung(S); } } else ranh = 0; } } }
     };
     const chay = () => { if (!huy && !dung && xong && dong && !raf) { truoc = performance.now(); dem = tong = 0; raf = requestAnimationFrame(nhip); } };
     const nap = () => {
       const l = ++lan, A = mod.anh || {}, ds = [...((S.doc ? A.doc : A.ngang) || []), ...(A.chung || [])];
       return Promise.all(ds.map((f) => taiAnh(`${c.id}-${f}`).then((i) => [f, i]))).then((r) => {
         if (huy || l !== lan) return;
-        S.anh = Object.fromEntries(r); S.diu = may ? (mod.diu == null ? 0.3 : mod.diu) : 0; nenA = null;
+        S.anh = Object.fromEntries(r); S.diu = may ? (mod.diu == null ? 0.3 : mod.diu) : 0; NEN.clear(); nenA = null;
         mod.dung && mod.dung(S);
         xong = true; if (!tg) tg = mod.t0 || 8;
         veMot(tg); cv.style.opacity = 1; chay();
@@ -219,7 +265,14 @@
       id: c.id, el: d, lop, S, san,
       khung,
       // Điểm trên đường (0..1) → toạ độ điểm ảnh trong el, kèm cỡ đã nhân theo khung
-      vt: (p) => { const q = Canh.duong(c.id, S.doc).vt(p), K = khung(); return { ...q, x: K.x + q.x * K.s, y: K.y + q.y * K.s, k: q.k * K.s }; },
+      vt: (p) => { const q = Canh.duong(c.id, S.doc).vt(p), K = khung(); return { ...q, x: Q.x + (K.x + q.x * K.s) * Q.z, y: Q.y + (K.y + q.y * K.s) * Q.z, k: q.k * K.s * Q.z }; },
+      // Máy quay lướt tới điểm p trên đường (phóng z lần, mặc định 1,45 ở khung dọc); nhin(null) là về toàn cảnh. Trả về Promise khi lướt xong
+      nhin: (p, ms = 700, z = S.doc ? 1.45 : 1.3) => {
+        const K = khung(), q = p == null ? null : Canh.duong(c.id, S.doc).vt(p), k = q ? Math.max(1, z) : 1, X = q ? K.x + q.x * K.s : 0, Y = q ? K.y + (q.y - 40) * K.s : 0;
+        Q = { z: k, x: q ? kep(S.w / 2 - X * k, S.w - S.w * k, 0) : 0, y: q ? kep(S.h * 0.54 - Y * k, S.h - S.h * k, 0) : 0 };
+        const t = calm() ? 0 : Math.max(0, +ms || 0); quay.style.transition = t ? `transform ${t}ms cubic-bezier(.45,.05,.2,1)` : "none"; quay.style.transform = k === 1 ? "none" : `translate(${Q.x}px,${Q.y}px) scale(${k})`;
+        return new Promise((r) => setTimeout(r, t));
+      },
       nhan: (p) => { dich = kep(+p || 0); if (!dong || dung) { S.p = dich; if (xong) veMot(tg); } },
       ngung: (on) => { dung = !!on; if (dung) { cancelAnimationFrame(raf); raf = 0; } else chay(); },
       ve: (t) => { if (t != null) tg = t; if (xong) veMot(tg); }, // vẽ đúng một khung (chụp ảnh, chạy thử)
