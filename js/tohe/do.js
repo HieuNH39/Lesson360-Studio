@@ -104,6 +104,7 @@
   /* Quần, váy tự chọn (khe "quan"); số 0 "Theo bộ" lấy một kiểu theo số riêng của bạn. vay: vẽ thành mảnh phủ trước đùi */
   const DAM = ["#2B2E3D", "#4A5568", "#7A6B55", "#39506E"], KAKI = ["#C2A676", "#A89268", "#8E8A6A"];
   const vayLi = (c, v, soc) => { const o = "M69 196H131L141 236C128 243 72 243 59 236Z"; return P(o, BONG, 'opacity=".22" transform="translate(0 3)"') + P(o, kn(c, { d: 0.22 })) + (v ? phu(o, v, 0.7) : "") + `<g clip-path="${cat(o)}">${Array.from({ length: 9 }, (_, i) => { const k = i / 8, x0 = 70 + 60 * k, x1 = 58 + 84 * k; return P(`M${n1(x0)} 196L${n1(x1)} 244H${n1(x1 + 4.4)}L${n1(x0 + 1.6)} 196Z`, toi(c, 0.5), 'opacity=".34"') + L(`M${n1(x0 - 0.6)} 197L${n1(x1 - 0.8)} 243`, sang(c, 0.45), 0.9, 'opacity=".5"'); }).join("") + (soc ? L("M58 231.500C74 239 126 239 142 231.5", soc, 2.6) : "")}</g>` + L("M59.500 235.800C73 242.400 127 242.400 140.5 235.8", sang(c, 0.4), 1.2, 'opacity=".7"'); };
+  B.vayLi = vayLi;
   B.QUAN = [
     null,
     (c, so) => ({ d: 1, c: ["#4F74AE", "#34517F", "#7C99C4"][so % 3], v: V.denim("#4F74AE"), gau: "#A9BEDC", chi: "#E2A24A" }), // short jean lật gấu
@@ -232,5 +233,4 @@
       tay: { d: 2, c, r: 10.8, t1: () => L("M-5 -6Q-6.500 12 -5 30", W, 2.6, 'opacity=".22"'), t2: () => L("M-4.500 -4Q-6 10 -4.500 24", W, 2.4, 'opacity=".22"') }, quan: { d: 2, c: "#F6F1E7", loe: 17.5, t: () => L("M-6 -4Q-8 14 -7 34M4 0Q3 18 5 36", "#FFFFFF", 2.2, 'opacity=".6"') }, giay: GS("#F4F0E8", c)
     };
   } };
-  T[1] = T[0];
 })();
