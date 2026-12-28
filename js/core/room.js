@@ -36,7 +36,7 @@
     Object.keys(v).slice(0, 60).forEach((k) => {
       if (!/^[A-Za-z0-9_-]{1,12}$/.test(k)) return;
       const x = giaTri(v[k], sau + 1, k);
-      if (TEN_SO[k] && typeof x !== "number" && !(k === "o" && x && typeof x === "object")) return;
+      if (TEN_SO[k] && typeof x !== "number" && !(x && typeof x === "object")) return; // số, hoặc bảng nhiều số (số đo, mức từng tiêu chí)
       if (x !== null) o[k] = x;
     });
     return o;
