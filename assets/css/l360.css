@@ -861,7 +861,7 @@ html[data-theme='dark'] .ga-tb.bad{color:#FFB4AC}html[data-theme='dark'] .ga-tb.
 .ga-nhac{border:1px solid color-mix(in srgb,#E8930C 40%,transparent);background:color-mix(in srgb,#E8930C 8%,var(--c-surface));border-radius:12px;padding:8px 12px;font-size:.88rem}.ga-nhac summary{cursor:pointer}.ga-nhac ul{margin:8px 0 4px;padding-left:18px}.ga-nhac li{margin-bottom:3px}
 .ga-ai2{display:flex;flex-direction:column;gap:8px;align-items:stretch}.ga-ai2 select{width:100%;font-size:.84rem}.ga-ai2 textarea{width:100%;font-size:.84rem;margin-top:4px}
 .ga-cach{margin-top:12px}
-.ga-doclai{margin-top:12px;width:100%}
+.ga-doclai{margin-top:12px;width:100%}.ga-doclai[hidden],.ga-cach[hidden]{display:none}
 .ga-dan textarea{margin-top:0}
 .ga-tt{padding:24px 28px}.ga-tt h2{margin:4px 0 16px;font-size:1.5rem;line-height:1.25}.ga-tt h3{margin:20px 0 8px;font-size:1rem}
 .ga-tso{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.ga-tso>div{border:1px solid var(--line-2,var(--c-border));border-radius:12px;padding:10px 14px}.ga-tso small{display:block;color:var(--muted);font-size:.8rem}.ga-tso b{font-size:1.1rem}

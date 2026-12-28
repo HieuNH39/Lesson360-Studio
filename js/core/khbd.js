@@ -2078,7 +2078,7 @@
     const qt = L360.Mon ? L360.Mon.quyTac(mon) : { cau: [6, 10], may: true };
     const ds = k.tiet.flatMap((t) => dsNhiemVu(t));
     const ten = (l, f = (x) => `${x.ma} ${x.ten}`.slice(0, 48)) => l.slice(0, 3).map(f).join("; ") + (l.length > 3 ? "…" : "");
-    const daChieu = packs.some((p) => p.steps.length) && ds.some((n) => coChieu(n.x));
+    const daChieu = !o.choChieu && packs.some((p) => p.steps.length) && ds.some((n) => coChieu(n.x));
     // Khối, hoạt động lạ
     const khoiLa = ds.flatMap((n) => arr(n.x.trinhChieu).flatMap((pg) => pg.blocks.filter((b) => b.la).map((b) => `“${b.la}” ở ${n.ma}`)));
     const hdLa = ds.flatMap((n) => arr(n.x.la).filter((a) => !a.cho).map((a) => `“${a.type}” ở ${n.ma}`));
@@ -2142,13 +2142,13 @@
     if (cau.length) add(!hong.length, hong.length ? `${hong.length} câu hỏi hỏng: ${hong.slice(0, 2).map(([n, q]) => `${n.ma} “${str(q.q).slice(0, 40)}…” ${q.loi}`).join("; ")}` : `${cau.length} câu hỏi có đáp án rõ ràng`, hong.length ? `Câu hỏi hỏng: ${hong.map(([n, q]) => `[${n.ma}] “${str(q.q).slice(0, 80)}”: ${q.loi}`).join("; ")}. "answer" của mcq là số thứ tự từ 0; của tf là true/false.` : "");
     const lt = ds.filter((n) => phaCua(n.h) === "luyen-tap").reduce((a, n) => a + arr(n.x.cauHoi).length + arr(n.x.tuongTac).reduce((b, x) => b + arr(x.questions).length, 0), 0);
     const coLt = ds.some((n) => phaCua(n.h) === "luyen-tap");
-    if (coLt && qt.cau[1] && lt < qt.cau[0] && (daChieu || lt)) add(null, `Luyện tập mới có ${lt} câu (nên ${qt.cau[0]}–${qt.cau[1]})`, `Luyện tập cần ${qt.cau[0]}–${qt.cau[1]} câu, hiện có ${lt}.`);
+    if (coLt && qt.cau[1] && lt < qt.cau[0] && !o.choChieu && (daChieu || lt)) add(null, `Luyện tập mới có ${lt} câu (nên ${qt.cau[0]}–${qt.cau[1]})`, `Luyện tập cần ${qt.cau[0]}–${qt.cau[1]} câu, hiện có ${lt}.`);
     if (!qt.cau[1] && cau.length) add(null, "Môn này không chấm đúng – sai: các câu hỏi chỉ để thăm dò, không tính điểm");
     if (k.kichBan && L360.KichBan && L360.KichBan.get(k.kichBan.id) && daChieu) {
       const t = L360.KichBan.get(k.kichBan.id).kiem(ds.flatMap((n) => arr(n.x.tuongTac).map((a) => a.type)));
       add(!t, t || `Đúng chuỗi bước của kịch bản “${L360.KichBan.get(k.kichBan.id).ten}”`);
     }
-    if (k.canKiemTra.length) add(null, `${k.canKiemTra.length} chỗ thầy cô nên soát trước khi dạy (xem danh sách)`);
+    if (k.canKiemTra.length) out.push({ ok: null, t: `${k.canKiemTra.length} chỗ thầy cô nên soát trước khi dạy (xem danh sách)`, sua: "", nhac: true });
     return out;
   }
   function validate(raw, o = {}) {

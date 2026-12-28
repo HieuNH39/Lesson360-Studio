@@ -22,6 +22,7 @@
   let cut = ""; // đoạn cuối của câu trả lời bị cắt
   let thongBao = null; // { loai: ok|bad|warn, t, sua }
   let moThem = false, moFile = false;
+  let khopKho = false; // giáo án đang mở đúng bằng bản đã lưu: không cần lưu lại, không cần hỏi
 
   const save = () => {
     try {
@@ -201,6 +202,7 @@
   /* ---------- Dựng ---------- */
   function build() {
     if (!k) return null;
+    khopKho = false;
     const f = info();
     const b = f && f.b;
     if (!st.gaId) st.gaId = `ga-${u.slug((b && b.ten) || k.tenBai).slice(0, 40)}-${u.uid(4).toLowerCase()}`;
@@ -232,7 +234,8 @@
     k = built.k;
     return built;
   }
-  const soatDs = () => (built ? K.report(k, built.packs, { subjectId: st.mon }) : []);
+  // Đang chờ lượt 2 thì chưa soát phần trang chiếu, câu hỏi.
+  const soatDs = () => (built ? K.report(k, built.packs, { subjectId: st.mon, choChieu: st.can2 }).filter((x) => !x.nhac) : []);
   const loiDs = () => {
     const f = info();
     return K.validate(k, { caBai: !f || f.caBai, tong: f ? f.tong : 0 });
@@ -336,6 +339,7 @@
     }
     await loadSaved();
     save();
+    khopKho = true;
     return "de";
   }
   // Tự lưu sau khi nhận câu trả lời: không ghi đè bài đã sửa trong trình soạn.
@@ -345,20 +349,18 @@
       if (sua) return;
       await luu(false);
       const el = u.$("#gLuu");
-      if (el) el.textContent = "Đã lưu vào Bài đã soạn";
+      if (el) el.textContent = " · Đã lưu vào Bài đã soạn";
     } catch (e) {
       const el = u.$("#gLuu");
-      if (el) el.textContent = "Chưa lưu được: " + (e.message || e);
+      if (el) el.textContent = " · Chưa lưu được: " + (e.message || e);
     }
   }
   async function moSua(i, buoc) {
-    const chon = await luu(true);
-    if (!chon) return;
+    if (!khopKho && !(await luu(true))) return;
     location.href = `studio.html?tab=soan&sua=${encodeURIComponent(built.packs[i].id)}${buoc ? `&buoc=${encodeURIComponent(buoc)}` : ""}${dt}`;
   }
   async function moLop(i) {
-    const chon = await luu(true);
-    if (!chon) return;
+    if (!khopKho && !(await luu(true))) return;
     location.href = `giaovien.html?pack=${encodeURIComponent(built.packs[i].id)}${dt}`;
   }
 
@@ -393,12 +395,12 @@
     return `<section class="card"><h2 style="margin-top:0"><span class="ga-so">1</span> Chọn bài</h2>
       <div class="grid g2" style="gap:8px"><label class="field">Môn<select id="gMon"><option value="">– Chọn môn –</option>${C.subjects.map((s) => `<option value="${s.id}" ${st.mon === s.id ? "selected" : ""}>${u.esc(s.name)}</option>`).join("")}</select></label>
       <label class="field">Lớp<select id="gLop"><option value="">–</option>${grades.map((g) => `<option ${String(st.lop) === String(g) ? "selected" : ""}>${g}</option>`).join("")}</select></label></div>
-      ${Number(st.lop) >= 10 ? `<label class="row nowrap small" style="gap:6px;margin:-2px 0 8px"><input type="checkbox" id="gCd" ${st.cd ? "checked" : ""}> Chuyên đề học tập</label>` : ""}
+      ${Number(st.lop) >= 10 ? `<label class="row nowrap small" style="gap:6px;margin:8px 0 0"><input type="checkbox" id="gCd" ${st.cd ? "checked" : ""}> Chuyên đề học tập</label>` : ""}
       ${
         chonDuoc
           ? `<label class="field ga-cach"${ds.length ? "" : " hidden"}>Bài <span class="hint">${doc ? `theo Phụ lục 1 năm học ${u.esc((doc.nam || "").replace("-", "–"))}` : "theo mục lục SGK"}</span><select id="gBai"><option value="">– Chọn bài –</option>${nhomOpt(ds)}<option value="go" ${goTay ? "selected" : ""}>✎ Gõ tên bài khác…</option></select></label>
-          ${goTay ? `<label class="field ga-cach">Tên bài<input id="gTen" value="${u.esc(st.ten)}" placeholder="Gõ đúng tên bài trong SGK" maxlength="200" autocomplete="off"></label>` : ""}
-          ${goTay || (b && b.tay) ? `<div class="grid ga-3 ga-cach">${b && b.phan ? "" : `<label class="field">Số tiết<input id="gSo" type="number" min="1" max="20" value="${st.soTiet}"></label>`}<label class="field">Tiết PPCT<input id="gPp" value="${u.esc(st.ppct)}" placeholder="ví dụ 13" maxlength="60"></label><label class="field">Tuần<input id="gTu" value="${u.esc(st.tuan)}" placeholder="ví dụ 10" maxlength="40"></label></div>` : ""}
+          ${goTay ? `<label class="field ga-cach">Tên bài<input type="text" id="gTen" value="${u.esc(st.ten)}" placeholder="Gõ đúng tên bài trong SGK" maxlength="200" autocomplete="off"></label>` : ""}
+          ${goTay || (b && b.tay) ? `<div class="grid ga-3 ga-cach">${b && b.phan ? "" : `<label class="field">Số tiết<input id="gSo" type="number" min="1" max="20" value="${st.soTiet}"></label>`}<label class="field">Tiết PPCT<input type="text" id="gPp" value="${u.esc(st.ppct)}" placeholder="ví dụ 13" maxlength="60"></label><label class="field">Tuần<input type="text" id="gTu" value="${u.esc(st.tuan)}" placeholder="ví dụ 10" maxlength="40"></label></div>` : ""}
           ${kiem && !goTay ? `<p class="tiny muted" style="margin:-2px 0 6px">Mục lục môn này chưa được tổ đối chiếu với SGK${b && b.kiem ? "; <b>tên bài đang chọn cần kiểm tra lại</b>" : ""}. Tên bài chưa đúng thì chọn “Gõ tên bài khác”.</p>` : ""}`
           : ""
       }
@@ -525,7 +527,7 @@
     const fonts = (L360.Pptx.FONTS || ["Cambria + Calibri", "Times New Roman", "Arial"]).map((x) => (Array.isArray(x) ? x : [x, x]));
     if (!st.font || !fonts.some((x) => x[0] === st.font)) st.font = fonts[0][0];
     const to = K.toChuyenMon(st.mon, teacher);
-    return `<div class="card ga-bar"><div class="row" style="gap:10px;align-items:flex-start"><div class="grow"><h2 style="margin:0">${u.esc(k.tenBai)}</h2><p class="small muted" style="margin:3px 0 0">${k.tiet.length} tiết · ${slides} trang chiếu · ${packs.reduce((a, p) => a + p.steps.filter((s) => s.type !== "slide").length, 0)} hoạt động, bộ câu hỏi <span id="gLuu"></span></p></div></div>
+    return `<div class="card ga-bar"><div class="row" style="gap:10px;align-items:flex-start"><div class="grow"><h2 style="margin:0">${u.esc(k.tenBai)}</h2><p class="small muted" style="margin:3px 0 0">${k.tiet.length} tiết · ${slides} trang chiếu · ${packs.reduce((a, p) => a + p.steps.filter((s) => s.type !== "slide").length, 0)} hoạt động, bộ câu hỏi<span id="gLuu"></span></p></div></div>
         ${cho ? `<div class="ga-tb warn">Mới có giáo án (lượt 1). Tải Word được ngay; làm tiếp lượt 2 ở bên trái để có bài giảng${k.tiet.length > 1 ? ` tiết ${l.tiet + 1}` : ""}.</div>` : ""}
         <div class="ga-dl"><button class="btn primary" id="dWord">${ic("download")} Giáo án Word</button><button class="btn ${cho ? "" : "primary"}" id="dPpt" ${cho && !tietXong().some(Boolean) ? "disabled" : ""}>${ic("slides")} PowerPoint</button><button class="btn" id="dPdf">${ic("print")} Giáo án PDF</button></div>
         <div class="ga-mo">${packs
@@ -534,9 +536,9 @@
         ${nhac.length ? `<details class="ga-nhac" ${nhac.length <= 4 ? "open" : ""}><summary><b>${nhac.length} chỗ thầy cô nên soát trước khi dạy</b></summary><ul>${nhac.map((x) => `<li>${x.o ? `<b>${u.esc(x.o)}:</b> ` : ""}${u.esc(x.nd)}</li>`).join("")}</ul><p class="tiny muted">Danh sách này chỉ thầy cô thấy, không in vào giáo án, không hiện trên màn chiếu.</p></details>` : ""}
         ${theSoat()}
         <details class="ga-them" id="gFile" ${moFile ? "open" : ""}><summary>Tên tệp, phông chữ, tổ chuyên môn, năng lực AI</summary>
-          <label class="field">Tên tệp nộp Edoc<input id="gName" value="${u.esc(edoc())}" style="font-size:.85rem"></label>
+          <label class="field">Tên tệp nộp Edoc<input type="text" id="gName" value="${u.esc(edoc())}" style="font-size:.85rem"></label>
           <div class="grid ga-3"><label class="field">Phiên bản<input id="gV" type="number" min="1" value="${st.v}"></label><label class="field">Phông PowerPoint<select id="gFont">${fonts.map(([v, t]) => `<option value="${u.esc(v)}" ${st.font === v ? "selected" : ""}>${u.esc(t)}</option>`).join("")}</select></label></div>
-          <div class="grid g2" style="gap:8px"><label class="field">Tổ chuyên môn<input id="gTo" value="${u.esc(to.to)}" maxlength="80"></label><label class="field">Tổ trưởng kí<input id="gTt" value="${u.esc(to.toTruong)}" maxlength="60" placeholder="để trống nếu kí tay"></label></div>
+          <div class="grid g2" style="gap:8px"><label class="field">Tổ chuyên môn<input type="text" id="gTo" value="${u.esc(to.to)}" maxlength="80"></label><label class="field">Tổ trưởng kí<input type="text" id="gTt" value="${u.esc(to.toTruong)}" maxlength="60" placeholder="để trống nếu kí tay"></label></div>
           <label class="row nowrap small" style="gap:6px;margin:4px 0 8px"><input type="checkbox" id="gDay" ${st.day ? "checked" : ""}> Giáo án Word in cả nội dung trình chiếu, đề bài, đáp án và lời giải</label>
           ${nlaiView()}</details>
         <div id="gProg" class="small muted" aria-live="polite"></div><div id="gDone">${doneBar()}</div></div>
@@ -799,6 +801,7 @@
     on("#gTt", "onchange", luuTo);
     // Năng lực AI
     const doiAi = (ve) => {
+      khopKho = false;
       k = K.normalize(k);
       built.k = k;
       built.packs.forEach((p) => (p.khbd = k));
@@ -903,6 +906,7 @@
     k = K.dongBo(p0.khbd, packs).k;
     packs.forEach((p) => (p.khbd = k));
     built = { packs, k, gaId: id };
+    khopKho = true;
     if (!giuNguyen) {
       Object.assign(st, { mon: p0.subjectId, lop: String(p0.grade), cd: false, gaId: id, v: Number(p0.meta.khbdV) || 1, raw: "", done: "", kichBan: (k.kichBan && k.kichBan.id) || "", tiets: [], ten: "", ppct: "", tuan: "", extra: "" });
       thongBao = null;
@@ -944,6 +948,8 @@
     return true;
   }
 
+  // Quay lại bằng nút Back của trình duyệt: tải lại để có bản vừa sửa trong trình soạn.
+  addEventListener("pageshow", (e) => e.persisted && location.reload());
   (async function init() {
     teacher = await L360.Auth.requireTeacher(app, { title: "Đăng nhập để soạn bài" });
     if (L360.Lib.khoa) SKEY = L360.Lib.khoa(SKEY);
