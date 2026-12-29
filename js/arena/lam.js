@@ -29,18 +29,18 @@
   C.bangXep = (el, K, o = {}) => {
     el.innerHTML = `<div class="xh-d"><span>Thứ hạng</span><span>Tên</span><span>Điểm số</span></div><div class="xh-c" tabindex="-1"><div class="xh-l"></div></div>`;
     const cuon = u.$(".xh-c", el), ds = u.$(".xh-l", el), hang = new Map();
-    let tt = [], hen = 0, luc = 0, V = null, truoc = null, L = {}, yenTu = Date.now(), chamT = 0, nghi = 0, trang = 7;
+    let tt = [], no = [], hen = 0, luc = 0, V = null, truoc = null, L = {}, yenTu = Date.now(), chamT = 0, nghi = 0, trang = 7;
     // Lưới: một cột (cuộn), hoặc cả lớp trên một màn
     const luoi = (n, ca) => {
       if (!ca) return { C: 1, R: Math.max(1, n), b: BUOC, h: BUOC - 6 };
       const C1 = n <= 30 ? 2 : n <= 48 ? 3 : 4, R = Math.max(8, Math.ceil(n / C1)), b = Math.min(62, cuon.clientHeight / R);
       return { C: C1, R, b, h: Math.floor(b - 6) };
     };
-    const rong = () => (ds.clientWidth - (L.C - 1) * 14) / L.C;
+    const rong = () => (L.w - (L.C - 1) * 14) / L.C; // L.w đo một lần khi xếp lưới, vẽ từng hàng không hỏi lại trình duyệt
     const cho = (i) => `translate(${Math.round(Math.floor(i / L.R) * (rong() + 14))}px,${Math.round((i % L.R) * L.b)}px)`;
     const tao = (b) => {
-      const e = u.html(`<div class="xh" data-hs="${b.uid}"><b class="xh-h"></b><img class="dau" alt="" draggable="false"><span class="xh-t"></span><span class="xh-s"><b>0</b></span><span class="xh-b"><span></span><em></em></span><i class="xh-tt"></i></div>`), $ = (s) => u.$(s, e);
-      const x = { e, h: $(".xh-h"), im: $(".dau"), t: $(".xh-t"), s: $(".xh-s b"), sw: $(".xh-s"), b: $(".xh-b span"), bw: $(".xh-b"), l: $(".xh-b em"), tt: $(".xh-tt"), sig: "" };
+      const e = u.html(`<div class="xh" data-hs="${b.uid}"><b class="xh-h"></b><img class="dau" alt="" draggable="false"><span class="xh-t"></span><span class="xh-s"><b>0</b></span><span class="xh-b"><span></span><em></em></span></div>`), $ = (s) => u.$(s, e);
+      const x = { e, h: $(".xh-h"), im: $(".dau"), t: $(".xh-t"), s: $(".xh-s b"), sw: $(".xh-s"), b: $(".xh-b span"), bw: $(".xh-b"), l: $(".xh-b em"), sig: "", moi: true };
       ds.appendChild(e);
       hang.set(b.uid, x);
       return x;
@@ -53,13 +53,11 @@
         if (noi) x.b.insertAdjacentHTML("beforeend", dn.slice(cu.length).map((q) => mot(q, 1)).join(""));
         else x.b.innerHTML = dn.map((q) => mot(q)).join("");
         x.sig = sig;
-        x.l.style.setProperty("--vt", dai.toFixed(2) + "%");
+        x.l.style.setProperty("--vt", (dai / 100).toFixed(4));
       }
       if (vua) {
         if (vua.them > 0 && !yen()) { const f = u.html(`<em data-de-duoc>+${vn(vua.them)}</em>`); x.sw.appendChild(f); setTimeout(() => f.remove(), 1250); }
-        // đầu thanh nở sáng, chỉ với hàng đang nhìn thấy
-        const r = x.bw.getBoundingClientRect(), c = cuon.getBoundingClientRect();
-        if (r.top >= c.top - 4 && r.bottom <= c.bottom + 4) { const q = K.diem(r.left + (r.width * dai) / 100, r.top + r.height / 2); K.tren.no(q.x, q.y, { mau: vua.dung === false ? "#FF8A84" : "#7CF2B8", co: vua.dung === false ? 90 : 150, t: 520 }); }
+        no.push([x, dai, vua.dung === false]);
         o.khiDap && o.khiDap(b, vua);
       }
       chaySo(x.s, b.diem, vua ? 700 : 0);
@@ -68,10 +66,23 @@
       if (x.av !== b.av) x.im.src = A.thAnh((x.av = b.av), { khung: "dau" });
       tinhTrang(x, b);
     };
-    // Đầu thanh: ngọn lửa và số câu đúng liền; bạn rời màn hình thì chỗ ấy đếm giờ rời
+    // Đầu thanh nở sáng, chỉ với hàng đang nhìn thấy; cỡ dưới 90 là quầng dịu, không loé tia che mất thanh.
+    // Gom cả lớp vào một lần đo sau khi vẽ xong: đo xen kẽ từng hàng bắt trình duyệt xếp lại bố cục mấy chục lần
+    const noSang = () => {
+      const l = no.splice(0);
+      if (!l.length || !el.isConnected) return;
+      const c = cuon.getBoundingClientRect();
+      l.map(([x, dai, sai]) => [x.b.getBoundingClientRect(), dai, sai]).forEach(([v, dai, sai]) => {
+        if (v.top < c.top - 4 || v.bottom > c.bottom + 4) return;
+        const q = K.diem(v.left + (v.width * dai) / 100, v.top + v.height / 2);
+        K.tren.no(q.x, q.y, { mau: sai ? "#FF8A84" : "#7CF2B8", co: sai ? 56 : 88, t: 460 });
+      });
+    };
+    // Ngay sau đầu thanh: ngọn lửa và số câu đúng liền; bạn rời màn hình thì chỗ ấy đếm giờ rời; làm xong thì dấu tích.
+    // Thanh chừa sẵn một khoảng cuối cho chữ này nên không bao giờ đè lên ô xanh, ô đỏ
     const tinhTrang = (x, b) => {
-      const k = b.tt, g = k === "roi" ? `rời ${dongHo(b.lau + S.now() - V.luc)}` : k === "mat" ? "mất mạng" : k === "xong" || V.tt === "het" ? "" : `${IC.lua}${b.chuoi}`;
-      if (x.kt !== k) ((x.e.dataset.tt = x.kt = k), (x.tt.innerHTML = k === "xong" ? IC.xong : k === "roi" ? IC.mat : k === "mat" ? IC.song : ""));
+      const k = b.tt, g = k === "roi" ? `rời ${dongHo(b.lau + S.now() - V.luc)}` : k === "mat" ? "mất mạng" : k === "xong" ? IC.xong : V.tt === "het" ? "" : `${IC.lua}${b.chuoi}`;
+      if (x.kt !== k) x.e.dataset.tt = x.kt = k;
       if (x.gv !== g) x.l.innerHTML = x.gv = g;
     };
     const xep = () => {
@@ -81,7 +92,9 @@
       tt = V.ban.map((b) => b.uid);
       V.ban.forEach((b, i) => {
         const x = hang.get(b.uid), len = !dau && cu[b.uid] > i;
+        if (x.moi) ((x.e.style.transition = "none"), x.e.classList.add("hien"), x.e.style.setProperty("--tre", Math.min(i, 12) * 35 + "ms"));
         x.e.style.transform = cho(i);
+        if (x.moi) ((x.moi = false), requestAnimationFrame(() => requestAnimationFrame(() => (x.e.style.transition = ""))));
         x.e.style.zIndex = len ? 5 : 1;
         if (x.hg !== i + 1) x.h.textContent = x.hg = i + 1;
         x.e.dataset.top = b.diem > 0 && i < 3 ? i + 1 : "";
@@ -116,15 +129,16 @@
         const doi = dat(v.ban.length), con = new Set(v.ban.map((b) => b.uid));
         hang.forEach((x, id) => con.has(id) || (x.e.remove(), hang.delete(id)));
         v.ban.forEach((b) => dong(hang.get(b.uid) || tao(b), b, vua[b.uid]));
+        if (no.length) requestAnimationFrame(noSang);
         if (doi || v.ban.length !== tt.length) (clearTimeout(hen), xep());
-        else if (v.ban.map((b) => b.uid).join() !== tt.join() && !hen) hen = setTimeout(xep, Math.max(420, 950 - (Date.now() - luc))); // thấy điểm cộng rồi mới đổi chỗ
+        else if (v.ban.map((b) => b.uid).join() !== tt.join() && !hen) hen = setTimeout(xep, Math.max(520, 2600 - (Date.now() - luc))); // thấy điểm cộng rồi mới đổi chỗ; dồn các lần vượt nhau vào một nhịp để bảng còn đứng yên mà đọc
       },
       nhip() {
         if (!V) return;
         if (++chamT % 5 === 0) V.ban.forEach((b) => hang.get(b.uid) && tinhTrang(hang.get(b.uid), b));
         // Tự lật trang: yên tay 6 giây thì sang các hàng kế tiếp, tới cuối thì về đầu (trang đầu ở lại lâu hơn)
-        const het = cuon.scrollHeight - cuon.clientHeight;
-        if (L.C !== 1 || het < 8 || Date.now() - yenTu < 6000 || Date.now() < nghi) return;
+        if (L.C !== 1 || V.ban.length <= trang || Date.now() - yenTu < 6000 || Date.now() < nghi) return;
+        const het = (V.ban.length - trang) * BUOC;
         const dau = cuon.scrollTop >= het - 4;
         cuon.scrollTo({ top: dau ? 0 : Math.min(het, Math.round(cuon.scrollTop / BUOC) * BUOC + trang * BUOC), behavior: yen() ? "auto" : "smooth" });
         nghi = Date.now() + (dau ? 9000 : 6000);
@@ -150,7 +164,7 @@
           <h3>${c.i + 1}. ${A.dien(A.clean(q.q)) || esc(c.de)}</h3>${q.img ? `<img src="${esc(q.img)}" alt="" loading="lazy">` : ""}${lc ? `<ul>${q.opts.map((o, i) => { const d = !c.ks && (q.type === "tf" ? c.c.key[i] === "1" : key.includes(String(i))); return `<li class="${dap && d ? "d" : ""}"><i></i><span>${A.clean(o)}</span>${dap ? `<b>${c.c.cnt[i]}</b>` : ""}</li>`; }).join("")}</ul>` : dap && q.type !== "essay" && !c.ks ? `<ul><li class="d"><i></i><span>${esc(A.vText(q, c.c.key))}</span></li></ul>` : ""}</article>`;
       }).join(""));
     };
-    el.onclick = (ev) => { const b = ev.target.closest("[data-nhay]"); if (b) { const a = u.$(`.ca[data-k="${b.dataset.nhay}"]`, ds); if (a) el.scrollTo({ top: a.offsetTop - 70, behavior: "smooth" }); } };
+    el.onclick = (ev) => { const b = ev.target.closest("[data-nhay]"); if (b) { const a = u.$(`.ca[data-k="${b.dataset.nhay}"]`, ds); if (a) ds.scrollTo({ top: a.offsetTop - ds.offsetTop, behavior: "smooth" }); } };
     return { ve(v) { V = v; ve(); }, kho: (x) => ((kho = x), V && ve()), mo: (x) => ((mo = x), V && ve()), huy() {} };
   };
 
@@ -174,7 +188,7 @@
     let bang = null, cu = "", keuT = 0, V = null, kho = false, mo = false;
     const ca = () => K.nho("ca") === "1";
     const TAO = {
-      xep: () => C.bangXep(b, K, { rieng, ca: () => g.classList.contains("ca"), khiDan: () => K.keu("len"), khiDap: (x, v) => { if (Date.now() - keuT > 2600 && v.dung) ((keuT = Date.now()), K.keu("cong")); } }),
+      xep: () => C.bangXep(b, K, { rieng, ca: () => g.classList.contains("rong"), khiDan: () => K.keu("len"), khiDap: (x, v) => { if (Date.now() - keuT > 2600 && v.dung) ((keuT = Date.now()), K.keu("cong")); } }),
       cau: () => { const x = C.bangCau(b, K); x.kho(kho); x.mo(mo); return x; },
       theo: () => C.bangTheo(b, K)
     };
@@ -187,8 +201,8 @@
     });
     const ve = (v) => {
       V = v;
-      const k = rieng ? "xep" : K.the(), rong = k === "xep" && ca() && v.ban.length > 6, doiKhung = g.classList.contains("ca") !== rong;
-      g.classList.toggle("ca", rong);
+      const k = rieng ? "xep" : K.the(), rong = k === "xep" && ca() && v.ban.length > 6, doiKhung = g.classList.contains("rong") !== rong;
+      g.classList.toggle("rong", rong);
       if (k !== cu) {
         bang && bang.huy();
         b.className = "lm-b b-" + k;

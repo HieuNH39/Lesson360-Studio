@@ -24,6 +24,13 @@
     thi: { ten: "Phòng Thi", mo: "Một đồng hồ chung, rà soát rồi mới nộp.", luat: ["Làm bài trong một đồng hồ chung.", "Được đánh dấu câu và quay lại sửa trước khi nộp."] }
   };
   A.TRO = { trongtran: "Trống Trận", vuan: "Vụ án 0 giờ", thuongcang: "Thương cảng", lattranh: "Lật tranh" };
+  // Trò chưa chơi được trọn trận: không mời ở trang mở phòng (phiên cũ vẫn mở được). Nhóm trò chơi báo xong trò nào thì bỏ tên trò đó khỏi đây, hoặc ghi chua:false ở San.DS
+  A.TRO_CHUA = ["vuan", "thuongcang", "lattranh"];
+  A.dsTro = () => ((L360.San && L360.San.DS) || []).filter((x) => (x.chua == null ? !A.TRO_CHUA.includes(x.id) : !x.chua));
+  // Tranh của trò (assets/san/<id>-the.webp). Chưa có tệp thì mượn tranh Sân trống đồng, để không ô nào trơn màu
+  const coTranh = {};
+  A.napTranhTro = () => Promise.all(A.dsTro().map((x) => x.id in coTranh || new Promise((r) => { const i = new Image(); i.onload = () => r((coTranh[x.id] = true)); i.onerror = () => r((coTranh[x.id] = false)); i.src = x.the; })));
+  A.anhTro = (id, loai = "the") => (coTranh[id] ? `assets/san/${id}-the.webp` : L360.Canh.anh("sandau", loai));
   A.khu = (m) => {
     if (!m) return "nhip";
     if (m.mode === "thi") return "thi";
@@ -411,15 +418,17 @@
   };
   // Gọi đều đặn tối đa mỗi ms một lần, kể cả khi dữ liệu đổi liên tục (debounce sẽ bị hoãn mãi khi lớp đông)
   A.every = (f, ms) => {
-    let h = 0, last = 0, gap = ms;
+    let h = 0, last = 0, gap = ms, truoc = 0;
     return () => {
       if (h) return;
       h = setTimeout(() => {
         h = 0;
         const a = performance.now();
         f();
-        // Vẽ càng nặng thì càng thưa, để trang luôn bấm được
-        gap = Math.min(4000, Math.max(ms, (performance.now() - a) * 5));
+        // Vẽ càng nặng thì càng thưa, để trang luôn bấm được. Lấy lần nhẹ hơn trong hai lần gần nhất: máy khựng một nhịp vì việc khác thì không bắt cả lớp chờ thêm mấy giây
+        const t = performance.now() - a;
+        gap = Math.min(4000, Math.max(ms, Math.min(t, truoc || t) * 5));
+        truoc = t;
         last = Date.now();
       }, Math.max(30, gap - (Date.now() - last)));
     };

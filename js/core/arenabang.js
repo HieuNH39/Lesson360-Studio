@@ -1,9 +1,8 @@
-/* 360° Arena – các bảng trực tiếp dùng chung cho màn chiếu và trang điều khiển:
-     BG.lop(el)   thanh cả lớp: xanh từ trái, đỏ từ phải, vòng % ở giữa, số bạn xong
-     BG.xep(el)   bảng xếp hạng: mỗi bạn một thanh điểm tối đa, "+850" bay ra, đổi hạng trượt mượt
-     BG.cau(el)   từng câu cả lớp làm thế nào      BG.theo(el)  ai rời màn hình, bao lâu
-     BG.tin(el)   dòng tin ra, vào, rời màn hình, đã xong
-   Mỗi bảng: { ve(V), nhip()?, huy() }, V do Nhin.tinh (js/core/arenanhin.js) tính sẵn: tệp này chỉ VẼ. Dòng nào đổi mới chạm vào dòng đó nên cả lớp cùng trả lời vẫn mượt. */
+/* 360° Arena – đồ dùng chung cho màn chiếu và trang điều khiển: biểu tượng, cách đọc giây, số chạy, chuyện vừa xảy ra, dòng tin.
+     BG.suKien()  so hai lần dữ liệu để biết ai vào, ra, rời màn hình, mất mạng, đã xong, đúng liền, lên trại, lên đỉnh
+     BG.tin(el)   dòng tin: mỗi lúc một viên nhỏ, nhiều bạn cùng một việc thì gộp
+     BG.so(e, b)  chữ số chạy tới giá trị mới
+   Các bảng của màn chiếu nằm ở js/arena/*.js. */
 (function () {
   const L360 = window.L360;
   const u = L360.u;
@@ -11,7 +10,7 @@
   const S = L360.store;
   const N = L360.Nhin;
   const BG = (L360.BG = {});
-  const vn = (BG.vn = (x) => Math.round(x).toLocaleString("vi-VN"));
+  const NF = new Intl.NumberFormat("vi-VN"), vn = (BG.vn = (x) => NF.format(Math.round(x)));
   const yen = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches);
   const I = (p, w = 24) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const IC = (BG.IC = {
@@ -51,160 +50,6 @@
     if (a === b || yen()) return void (e.textContent = vn(b));
     chay.add((e._so = { e, a, b, ms, t0: 0 }));
     if (!vong) vong = requestAnimationFrame(lap);
-  };
-
-  /* ================= THANH CẢ LỚP ================= */
-  BG.lop = (el) => {
-    el.innerHTML = `<div class="tl"><span class="tl-n">Cả lớp</span><div class="tl-t"><i class="d"></i><i class="s"></i><b><em>–</em></b></div><span class="tl-x"></span></div>`;
-    const [d, s, b] = u.$$(".tl-t>*", el), em = b.firstElementChild, x = u.$(".tl-x", el);
-    return {
-      ve(V) {
-        const c = V.caLop;
-        d.style.transform = `scaleX(${c.dung})`;
-        s.style.transform = `scaleX(${c.sai})`;
-        b.style.left = `${Math.max(3.5, Math.min(96.5, ((c.dung + 1 - c.sai) / 2) * 100))}%`;
-        const t = c.p == null ? "–" : `${c.p}%`;
-        if (em.textContent !== t) em.textContent = t;
-        const tx = V.gv && V.tt !== "het" ? `Câu <b>${V.i + 1}/${V.n}</b>` : `<b>${c.xong}/${c.N}</b> bạn xong`;
-        if (x._h !== tx) x.innerHTML = x._h = tx;
-        el.title = c.p == null ? "Chưa ai trả lời" : `Cả lớp trả lời đúng ${c.p}%`;
-      },
-      huy() { el.innerHTML = ""; }
-    };
-  };
-
-  /* ================= BẢNG XẾP HẠNG ================= */
-  // o: { rong, cao } của khung (px trên màn 1600×900), khiDap(b, dung, them), khiDan(b)
-  BG.xep = (el, o = {}) => {
-    const W = o.rong || 1520, H0 = o.cao || 644, hang = new Map();
-    let tt = [], hen = 0, luc = 0, L = {}, V = null, truoc = null;
-    el.classList.add("xb");
-    // 1 cột tới 7 bạn, 2 cột tới 28, 3 cột tới 45, 4 cột tới 60; hàng tự thu chiều cao cho vừa khung
-    const luoi = (n) => {
-      const C = n <= 7 ? 1 : n <= 28 ? 2 : n <= 45 ? 3 : 4, R = Math.max(n <= 7 ? 5 : 7, Math.ceil(n / C)), kc = C > 2 ? 16 : 24, bu = Math.min(94, H0 / R), h = Math.floor(bu - Math.min(8, Math.max(5, bu * 0.12)));
-      return { C, R, kc, bu, h, w: (W - (C - 1) * kc) / C };
-    };
-    const cho = (i) => `translate3d(${Math.round(Math.floor(i / L.R) * (L.w + L.kc))}px,${Math.round((i % L.R) * L.bu)}px,0)`;
-    const tao = (b) => {
-      const e = u.html(`<div class="xh" data-hs="${b.uid}"><b class="xh-h"></b><span class="xh-a"><img alt="" draggable="false"></span><span class="xh-t"><b></b></span><span class="xh-g"><span class="xh-b"></span><i class="xh-z"></i></span><span class="xh-c"></span><span class="xh-d"><b>0</b></span></div>`), $ = (s) => u.$(s, e);
-      const x = { e, h: $(".xh-h"), im: $(".xh-a img"), ten: $(".xh-t b"), ch: $(".xh-z"), b: $(".xh-b"), c: $(".xh-c"), d: $(".xh-d b"), sig: "" };
-      el.appendChild(e);
-      hang.set(b.uid, x);
-      return x;
-    };
-    // Một dòng: thanh điểm, số điểm, chuỗi, tình trạng. vua: thay đổi vừa xảy ra của bạn này (Nhin.doi) hoặc undefined
-    const dong = (x, b, vua) => {
-      const dn = b.thanh.doan, s = dn.map((q) => `${q.i}${q.k}${Math.round(q.p * 100)}`).join("|");
-      if (s !== x.sig) {
-        // Chỉ thêm đoạn mới; đoạn cũ đổi màu (sửa bài, thầy cô chấm) thì vẽ lại cả thanh
-        const cu = x.sig ? x.sig.split("|") : [], nay = s ? s.split("|") : [], noi = nay.length > cu.length && cu.every((v, i) => v === nay[i]);
-        const mot = (q, vao) => `<i class="${q.k}${vao ? " vao" : ""}" style="width:${(q.w * 100).toFixed(3)}%"><u style="width:${Math.round(q.p * 100)}%"></u></i>`;
-        if (noi && vua) x.b.insertAdjacentHTML("beforeend", dn.slice(cu.length).map((q) => mot(q, 1)).join(""));
-        else x.b.innerHTML = dn.map((q) => mot(q)).join("");
-        x.b.classList.toggle("day", dn.length > 24);
-        x.sig = s;
-      }
-      if (vua) {
-        x.e.classList.remove("vd", "vs");
-        void x.e.offsetWidth;
-        x.e.classList.add(vua.dung === false ? "vs" : "vd");
-        clearTimeout(x.hv);
-        x.hv = setTimeout(() => x.e.classList.remove("vd", "vs"), 620);
-        if (vua.them > 0 && !yen()) {
-          const f = u.html(`<em class="xh-p ${vua.dung ? "" : "mot"}">+${vn(vua.them)}</em>`), dai = dn.reduce((a, q) => a + q.w, 0);
-          // Nằm trong hàng, ngay sau đầu thanh; gần cuối thanh thì lùi vào trong
-          if (dai < 0.7) f.style.left = `calc(${(dai * 100).toFixed(1)}% + 10px)`;
-          else ((f.style.right = "8px"), f.classList.add("trong"));
-          x.b.appendChild(f);
-          setTimeout(() => f.remove(), 1300);
-        }
-        o.khiDap && o.khiDap(b, vua.dung, vua.them);
-      }
-      BG.so(x.d, b.diem, vua ? 800 : 0);
-      const t = L.C === 1 ? b.du : L.C === 4 ? b.goi : b.ten;
-      if (x.tv !== t) x.ten.textContent = x.tv = t;
-      if (x.av !== b.av) x.im.src = A.thAnh((x.av = b.av), { khung: "dau" });
-      const c = b.chuoi >= 3 ? IC.chuoi + b.chuoi : "";
-      if (x.cv !== c) x.ch.innerHTML = x.cv = c;
-      tinhTrang(x, b);
-    };
-    // Cột tình trạng: biểu tượng + chữ ngắn; lớp đông (3, 4 cột) chỉ còn biểu tượng
-    const tinhTrang = (x, b) => {
-      const k = b.tt, g = k === "roi" ? `${IC.roi}<b>${dongHo(b.lau + S.now() - V.luc)}</b>` : k === "mat" ? `${IC.mat}<b>mất</b>` : k === "xong" ? `${IC.xong}<b>xong</b>` : `<b>${V.gv ? `${b.dung}/${b.lam}` : `${b.dang}/${b.n}`}</b>`;
-      if (x.kt !== k) x.e.dataset.tt = x.kt = k;
-      if (x.gv !== g) x.c.innerHTML = x.gv = g;
-    };
-    // Đặt lại thứ tự; ai vừa lên thì có mũi tên nhỏ
-    const xep = () => {
-      hen = 0;
-      luc = Date.now();
-      const cu = Object.fromEntries(tt.map((id, i) => [id, i])), dau = !tt.length;
-      tt = V.ban.map((b) => b.uid);
-      V.ban.forEach((b, i) => {
-        const x = hang.get(b.uid), len = cu[b.uid] != null && cu[b.uid] > i;
-        x.e.style.transform = cho(i);
-        x.e.style.zIndex = len ? 5 : 1;
-        if (x.hg !== i + 1) x.h.textContent = x.hg = i + 1;
-        x.e.dataset.top = b.diem > 0 && i < 3 ? i + 1 : "";
-        if (len && !dau) {
-          x.e.classList.add("len");
-          clearTimeout(x.hl);
-          x.hl = setTimeout(() => x.e.classList.remove("len"), 1500);
-          if (i === 0 && cu[b.uid] > 0 && o.khiDan) o.khiDan(b);
-        }
-      });
-    };
-    return {
-      ve(v) {
-        const vua = Object.fromEntries(N.doi(truoc, v).filter((x) => x.k === "dap").map((x) => [x.b.uid, x]));
-        V = truoc = v;
-        const L2 = luoi(v.ban.length), doi = L2.C !== L.C || L2.R !== L.R;
-        if (doi) {
-          L = L2;
-          el.style.setProperty("--h", L.h + "px");
-          el.style.setProperty("--w", Math.floor(L.w) + "px");
-          el.dataset.cot = L.C;
-        }
-        const con = new Set(v.ban.map((b) => b.uid));
-        hang.forEach((x, id) => con.has(id) || (x.e.remove(), hang.delete(id)));
-        v.ban.forEach((b) => dong(hang.get(b.uid) || tao(b), b, vua[b.uid]));
-        if (doi || v.ban.length !== tt.length) (clearTimeout(hen), xep());
-        else if (v.ban.map((b) => b.uid).join() !== tt.join() && !hen) hen = setTimeout(xep, Math.max(420, 950 - (Date.now() - luc))); // thấy điểm cộng rồi mới đổi chỗ, chậm nhất một giây
-      },
-      // Mỗi giây: đồng hồ "đang rời màn hình"
-      nhip() { V && V.ban.forEach((b) => hang.get(b.uid) && tinhTrang(hang.get(b.uid), b)); },
-      huy() { clearTimeout(hen); hang.clear(); el.innerHTML = ""; el.classList.remove("xb"); }
-    };
-  };
-
-  /* ================= TỪNG CÂU ================= */
-  BG.cau = (el) => {
-    let kho = false, V = null;
-    const ve = () => {
-      const n = V.cau.length, l = kho ? V.kho.concat(V.cau.filter((c) => !V.kho.includes(c))) : V.cau, C = n <= 7 ? 1 : n <= 20 ? 2 : n <= 40 ? 3 : 4, R = Math.max(5, Math.ceil(n / C));
-      const h = `<header class="cq-h"><p>${V.vuong.length ? `Cả lớp đang vướng <b>câu ${V.vuong.map((i) => i + 1).join(", ")}</b>` : V.cau.some((c) => c.n) ? "Chưa có câu nào vướng nhiều" : "Chờ các bạn trả lời"}</p><button type="button" data-kho aria-pressed="${kho}">${kho ? "Xếp theo thứ tự" : "Xếp câu khó trước"}</button></header>
-        <div class="cq-l" data-cot="${C}" style="grid-template-columns:repeat(${C},minmax(0,1fr));grid-template-rows:repeat(${R},minmax(0,1fr))">${l.map((c) => `<div class="cq ${c.muc} ${V.vuong.includes(c.i) ? "vuong" : ""}" data-k="${c.i}"><b class="cq-n">${c.i + 1}</b><div class="cq-t"><p>${u.esc(c.de)}</p><span class="cq-b"><i class="d" style="transform:scaleX(${c.dung.toFixed(3)})"></i><i class="s" style="transform:scaleX(${c.sai.toFixed(3)})"></i></span></div><div class="cq-p"><b>${c.ks ? c.tl : c.p == null ? "–" : c.p + "%"}</b><small>${c.ks ? "ý kiến" : c.n ? `${c.n} bạn · ${c.giay} giây` : "chưa ai làm"}</small></div></div>`).join("")}</div>`;
-      const t = document.createElement("div");
-      t.innerHTML = h;
-      u.morph(el, t);
-      u.$("[data-kho]", el).onclick = () => ((kho = !kho), ve());
-    };
-    return { ve(v) { V = v; ve(); }, huy() { el.innerHTML = ""; } };
-  };
-
-  /* ================= THEO DÕI: ra vào, rời màn hình ================= */
-  const hm = (t) => (t ? new Date(t).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "");
-  BG.theo = (el) => {
-    let V = null;
-    const ve = () => {
-      const them = S.now() - V.luc, dang = V.ban.filter((b) => b.tt === "roi"), mat = V.ban.filter((b) => b.tt === "mat"), tong = (b) => b.roi.tong + (b.tt === "roi" ? them : 0), co = V.ban.filter((b) => b.roi.lan || b.tt === "mat").sort((a, b) => (b.tt === "roi") - (a.tt === "roi") || b.roi.tong - a.roi.tong), lan = V.ban.reduce((a, b) => a + b.roi.lan, 0);
-      const C = co.length <= 9 ? 1 : co.length <= 18 ? 2 : 3;
-      const h = `<div class="td-s"><p class="${dang.length ? "nong" : ""}"><b>${dang.length}</b>đang rời màn hình</p><p><b>${mat.length}</b>mất kết nối</p><p><b>${lan}</b>lượt rời trong trận</p></div>${co.length ? `<div class="td-l" data-cot="${C}" style="grid-template-columns:repeat(${C},minmax(0,1fr))">${co.slice(0, 27).map((b) => `<div class="td-r" data-k="${b.uid}" data-hs="${b.uid}" data-tt="${b.tt}"><span class="td-a"><img src="${A.thAnh(b.av, { khung: "dau" })}" alt=""></span><p><b>${u.esc(C === 1 ? b.du : b.ten)}</b><small>${b.tt === "roi" ? `đang rời ${dongHo(b.lau + them)}` : b.tt === "mat" ? "mất kết nối" : b.roi.cuoi ? `lần cuối lúc ${hm(b.roi.cuoi)}` : ""}</small></p><em>${b.roi.lan ? `${b.roi.lan} lần` : "–"}</em><em>${b.roi.lan ? giay(tong(b)) : ""}</em></div>`).join("")}</div>` : `<div class="td-0"><b>Cả lớp đang tập trung</b><p>Chưa bạn nào rời màn hình làm bài.</p></div>`}`;
-      const t = document.createElement("div");
-      t.innerHTML = h;
-      u.morph(el, t);
-    };
-    return { ve(v) { V = v; ve(); }, nhip() { V && ve(); }, huy() { el.innerHTML = ""; } };
   };
 
   /* ================= DÒNG TIN ================= */
