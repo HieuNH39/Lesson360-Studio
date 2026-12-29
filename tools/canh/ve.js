@@ -134,3 +134,14 @@
     }
   };
 })();
+/* ---------- Khối tròn xoay ---------- chiếu trực giao, có che khuất: V.xoay(K, X, Y, w, h, {C, A, prof, n, m})
+   C: gốc [x, y] trên giấy · A: trục [phải, xuống, về phía người xem] (đơn vị) · prof(t) → [cao dọc trục, bán kính], t 0..1
+   Trả { W, H, t, g, B } : với mỗi điểm ảnh, t là vị trí trên biên dạng (-1: trống), g là góc quanh trục (0 = phía người xem). V.phap: pháp tuyến ở (t, g). */
+V.truc = (A) => { const l = Math.hypot(...A), a = A.map((v) => v / l), k = a[2], b2 = [-a[0] * k, -a[1] * k, 1 - k * k], m = Math.hypot(...b2) || 1, B2 = b2.map((v) => v / m), B1 = [B2[1] * a[2] - B2[2] * a[1], B2[2] * a[0] - B2[0] * a[2], B2[0] * a[1] - B2[1] * a[0]]; if (B1[0] < 0) for (let i = 0; i < 3; i++) B1[i] = -B1[i]; return { A: a, B1, B2 }; };
+V.xoay = (K, X, Y, w, h, { C, A, prof, n = 2200, m = 900, nua = 1 }) => {
+  const s = K.s, W = Math.round(w * s), H = Math.round(h * s), B = V.truc(A), T = new Float32Array(W * H).fill(-1), Gc = new Float32Array(W * H), Z = new Float32Array(W * H).fill(-1e9);
+  const sn = new Float32Array(n), cs = new Float32Array(n), go = new Float32Array(n); for (let i = 0; i < n; i++) { const g = ((i + 0.5) / n - 0.5) * V.TAU * nua; go[i] = g; sn[i] = Math.sin(g); cs[i] = Math.cos(g); }
+  for (let j = 0; j <= m; j++) { const t = j / m, [d, r] = prof(t), px = C[0] + B.A[0] * d, py = C[1] + B.A[1] * d, pz = B.A[2] * d; for (let i = 0; i < n; i++) { const x = ((px + r * (B.B1[0] * sn[i] + B.B2[0] * cs[i]) - X) * s) | 0, y = ((py + r * (B.B1[1] * sn[i] + B.B2[1] * cs[i]) - Y) * s) | 0; if (x < 0 || y < 0 || x >= W || y >= H) continue; const z = pz + r * (B.B1[2] * sn[i] + B.B2[2] * cs[i]), k = y * W + x; if (z > Z[k]) { Z[k] = z; T[k] = t; Gc[k] = go[i]; } } }
+  return { W, H, t: T, g: Gc, B, s, prof };
+};
+V.phap = (q, t, g) => { const e = 0.004, a = q.prof(Math.max(0, t - e)), b = q.prof(Math.min(1, t + e)), dd = b[0] - a[0], dr = b[1] - a[1], l = Math.hypot(dd, dr) || 1, nr = Math.abs(dd) / l, na = (-dr / l) * (dd < 0 ? -1 : 1), s = Math.sin(g), c = Math.cos(g), { A, B1, B2 } = q.B; return [0, 1, 2].map((i) => nr * (B1[i] * s + B2[i] * c) + na * A[i]); };
