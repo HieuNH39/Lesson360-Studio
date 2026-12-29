@@ -4,7 +4,7 @@
 (function () {
   const L360 = (window.L360 = window.L360 || {});
   const Canh = (L360.Canh = L360.Canh || {});
-  const BAN = "a2589f6c"; // mã nội dung của js/canh và assets/canh, do tools/build_pages.py ghi
+  const BAN = "53108be1"; // mã nội dung của js/canh và assets/canh, do tools/build_pages.py ghi
   const goc = (() => { const s = document.currentScript; return s && s.src ? s.src.replace(/js\/core\/canh\.js.*$/, "") : ""; })();
 
   /* ---------- Bảng màu ----------
@@ -129,12 +129,12 @@
   // [y hàng sau, y hàng trước, x trái–phải ở hàng sau, x trái–phải ở hàng trước, cỡ sau, cỡ trước]
   const DAT = {
     sandau: { ngang: [600, 866, 290, 1310, 270, 1330, 0.92, 1.04], doc: [940, 1480, 130, 770, 120, 780, 0.9, 1.04] },
-    phoden: { ngang: [606, 864, 400, 1200, 130, 1470, 0.74, 1.06], doc: [1010, 1500, 150, 750, 120, 780, 0.74, 1.06] },
-    gatroi: { ngang: [700, 868, 450, 1180, 140, 1460, 0.8, 1.06], doc: [1160, 1520, 150, 750, 120, 780, 0.8, 1.06] },
-    domdom: { ngang: [700, 866, 420, 1180, 230, 1370, 0.8, 1.06], doc: [1180, 1520, 170, 730, 140, 760, 0.8, 1.06] },
+    phoden: { ngang: [606, 866, 290, 1310, 270, 1330, 0.92, 1.04], doc: [1010, 1500, 130, 770, 120, 780, 0.9, 1.04] },
+    gatroi: { ngang: [640, 868, 290, 1310, 270, 1330, 0.92, 1.04], doc: [1100, 1520, 130, 770, 120, 780, 0.9, 1.04] },
+    domdom: { ngang: [640, 866, 290, 1310, 270, 1330, 0.92, 1.04], doc: [1120, 1520, 130, 770, 120, 780, 0.9, 1.04] },
     caythan: { ngang: [800, 872, 60, 1000, 60, 1080, 0.9, 1.05], doc: [1440, 1560, 120, 780, 110, 790, 0.86, 1.02] },
-    sanhe: { ngang: [704, 868, 330, 1230, 150, 1450, 0.8, 1.06], doc: [1262, 1530, 150, 750, 120, 780, 0.84, 1.06] },
-    vinhdem: { ngang: [712, 868, 420, 1240, 230, 1370, 0.8, 1.06], doc: [1200, 1520, 200, 720, 140, 760, 0.82, 1.06] },
+    sanhe: { ngang: [640, 868, 290, 1310, 270, 1330, 0.92, 1.04], doc: [1180, 1530, 130, 770, 120, 780, 0.9, 1.04] },
+    vinhdem: { ngang: [640, 868, 290, 1310, 270, 1330, 0.92, 1.04], doc: [1120, 1520, 130, 770, 120, 780, 0.9, 1.04] },
     hoanglien: { ngang: [640, 866, 290, 1310, 270, 1330, 0.92, 1.04], doc: [1100, 1520, 130, 770, 120, 780, 0.9, 1.04] }
   };
   // đường chân nhân vật khi đứng một hàng, theo tỉ lệ chiều cao khung: Canh.get(id).dat = {ngang, doc}
@@ -235,7 +235,14 @@
     };
     const khung = () => ({ s: S.k, x: S.ox / dpr, y: S.oy / dpr, w: S.w, h: S.h, doc: S.doc });
     // phóng ảnh nền đúng cỡ khung, phủ hạt giấy, dịu xuống khi là máy học sinh
-    const phong = (img) => { const v = mk(cv.width, cv.height), y = v.getContext("2d", { alpha: false }); y.imageSmoothingQuality = "high"; if (tinhLang()) { const a = mk(S.W / 9, S.H / 9), b = mk(S.W / 18, S.H / 18), za = a.getContext("2d"), zb = b.getContext("2d"), k = 1.16; za.imageSmoothingQuality = zb.imageSmoothingQuality = "high"; za.drawImage(img, 0, 0, a.width, a.height); zb.drawImage(a, 0, 0, b.width, b.height); za.drawImage(b, 0, 0, a.width, a.height); y.drawImage(a, S.ox - ((k - 1) * S.W * S.s) / 2, S.oy - (k - 1) * S.H * S.s * 0.8, S.W * S.s * k, S.H * S.s * k); } /* sân chờ: cảnh lùi xa, nhoè dịu */ else y.drawImage(img, S.ox, S.oy, S.W * S.s, S.H * S.s); if (o.hat !== false && !(mod && mod.hat === 0)) { y.globalCompositeOperation = "overlay"; y.fillStyle = y.createPattern(hat(), "repeat"); y.fillRect(0, 0, v.width, v.height); } if (S.diu) { y.globalCompositeOperation = "source-over"; y.globalAlpha = S.diu; y.fillStyle = m.nen; y.fillRect(0, 0, v.width, v.height); } return v; };
+    const phong = (img) => { const v = mk(cv.width, cv.height), y = v.getContext("2d", { alpha: false }); y.imageSmoothingQuality = "high"; if (tinhLang()) { const a = mk(S.W / 9, S.H / 9), b = mk(S.W / 18, S.H / 18), za = a.getContext("2d"), zb = b.getContext("2d"), k = 1.16; za.imageSmoothingQuality = zb.imageSmoothingQuality = "high"; za.drawImage(img, 0, 0, a.width, a.height); zb.drawImage(a, 0, 0, b.width, b.height); za.drawImage(b, 0, 0, a.width, a.height); y.drawImage(a, S.ox - ((k - 1) * S.W * S.s) / 2, S.oy - (k - 1) * S.H * S.s * 0.8, S.W * S.s * k, S.H * S.s * k); } /* sân chờ: cảnh lùi xa, nhoè dịu */ else y.drawImage(img, S.ox, S.oy, S.W * S.s, S.H * S.s); if (mod.em && !S.diu) emGiua(v, y); if (o.hat !== false && !(mod && mod.hat === 0)) { y.globalCompositeOperation = "overlay"; y.fillStyle = y.createPattern(hat(), "repeat"); y.fillRect(0, 0, v.width, v.height); } if (S.diu) { y.globalCompositeOperation = "source-over"; y.globalAlpha = S.diu; y.fillStyle = m.nen; y.fillRect(0, 0, v.width, v.height); } return v; };
+    // vùng giữa êm lại cho khung và nhân vật: nhoè theo chiều sâu, hạ tương phản, hai bên vẫn sắc nét
+    const emGiua = (v, y) => {
+      const n = 7, a = mk(v.width / n, v.height / n), b = mk(v.width / n / 2.2, v.height / n / 2.2), za = a.getContext("2d"), zb = b.getContext("2d"), [cx, cy, rx, ry] = S.doc ? [450, 640, 430, 560] : [800, 410, 700, 400]; za.imageSmoothingQuality = zb.imageSmoothingQuality = "high"; za.drawImage(v, 0, 0, a.width, a.height); zb.drawImage(a, 0, 0, b.width, b.height); za.drawImage(b, 0, 0, a.width, a.height); za.globalAlpha = mod.emDam || 0.5; za.fillStyle = mod.emMau || m.nen; za.fillRect(0, 0, a.width, a.height); za.globalAlpha = 1;
+      const q = S.s / n; za.globalCompositeOperation = "destination-in"; za.setTransform(rx * q, 0, 0, ry * q, (S.ox + cx * S.s) / n, (S.oy + cy * S.s) / n); const g = za.createRadialGradient(0, 0, 0, 0, 0, 1); [[0, 1], [0.45, 0.94], [0.72, 0.56], [0.9, 0.14], [1, 0]].forEach(([p, k]) => g.addColorStop(p, `rgba(0,0,0,${k * mod.em})`)); za.fillStyle = g; za.fillRect(-9, -9, 18, 18); za.setTransform(1, 0, 0, 1, 0, 0); y.globalAlpha = 1; y.drawImage(a, 0, 0, v.width, v.height);
+    };
+    // chi tiết động đi qua vùng giữa thì mờ bớt: nhân độ đậm với S.em(X, Y)
+    S.em = (X, Y) => { if (S.may || !mod.em) return 1; const [cx, cy, rx, ry] = S.doc ? [450, 760, 400, 620] : [800, 520, 620, 420], d = Math.hypot((X - cx) / rx, (Y - cy) / ry); return 1 - 0.68 * kep((1.05 - d) / 0.45); };
     S.phong = (img, X, Y, w, h) => { const v = mk(w * S.s, h * S.s), y = v.getContext("2d"); y.imageSmoothingQuality = "high"; y.drawImage(img, 0, 0, v.width, v.height); v.o = [X, Y, w, h]; return v; };
     // vẽ nền: một ảnh, hoặc nhiều ảnh nối tiếp, trộn theo p (0..1). S.nen(a) · S.nen(a, b, p) · S.nen([a, b, c], p)
     S.nen = (a, b, p) => {
