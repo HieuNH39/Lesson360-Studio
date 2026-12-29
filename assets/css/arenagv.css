@@ -129,7 +129,7 @@ html.gvien :focus-visible{outline:3px solid color-mix(in srgb,var(--gp) 55%,tran
 
 /* ---------- Tông chung ---------- */
 .gvien .ar .gv-h h1{font:800 34px/1.15 var(--fd);letter-spacing:0}.ba button:hover{box-shadow:inset 0 0 0 1px var(--gp)}.bh.bh{box-shadow:none}
-.phi-n p{display:block!important;font-size:14.5px;line-height:1.5;color:var(--gm2)}.phi-n p .bc-s{margin-right:8px}
+.phi-n p{display:flex!important;flex-wrap:wrap;align-items:center;gap:5px 8px;font-size:14.5px;line-height:1.5;color:var(--gm2)}
 .gvien .ar .thn{flex:none}
 
 /* ===== Không để vật nổi nào che hàng, che nút của danh sách =====

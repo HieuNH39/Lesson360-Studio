@@ -58,7 +58,9 @@
     if (v === "quet" && id) return L360.Quet.scan(id, root(), { listen, upd, tick: (h) => (tick = h) });
     if (v === "the") return L360.Quet.cards(root(), id ? decodeURIComponent(id) : "");
     if (v === "vao") return vao();
-    home(v === "kho" ? "kho" : v === "lichsu" ? "ph" : "bo");
+    const h = v === "kho" ? "kho" : v === "lichsu" ? "ph" : "bo"; // địa chỉ lạ hoặc thiếu mã: về Thư viện, vẫn có thanh bên
+    danhDau(h);
+    home(h);
   }
 
   /* ================= DANH SÁCH ================= */
@@ -259,7 +261,7 @@
       u.$(".phi-t .tabs", el).innerHTML = PT.map(([k, t]) => `<button role="tab" data-pt="${k}" class="${PF.t === k ? "on" : ""}">${t}${dem[k] ? ` <small>${dem[k]}</small>` : ""}</button>`).join("");
       u.$$("[data-pt]", el).forEach((b) => (b.onclick = () => ((PF.t = b.dataset.pt), draw())));
       const ls = all.filter(([c, x]) => v[c] && (!PF.t || tt(x) === PF.t) && (!PF.q || u.fold(`${x.title} ${x.cls || ""} ${c}`).includes(u.fold(PF.q)))).slice(0, 200), g = u.$(".phs", el);
-      g.innerHTML = ls.length ? ls.map(([c, x]) => { const k = tt(x), di = k === "xong" ? `#/baocao/${c}` : `#/phien/${c}`; return `<article class="phi"><a class="phi-a" href="${di}" tabindex="-1" aria-hidden="true"><img src="${cover(x, x.setId || c)}" alt="" loading="lazy"></a><div class="phi-n"><h2><a href="${di}">${esc(x.title)}</a></h2><p><span class="bc-s ${lui(k)}">${PT.find((z) => z[0] === k)[1]}</span>${loaiP(x)}, ${x.n} câu${x.cls ? `, lớp ${esc(x.cls)}` : ""}</p></div>
+      g.innerHTML = ls.length ? ls.map(([c, x]) => { const k = tt(x), di = k === "xong" ? `#/baocao/${c}` : `#/phien/${c}`; return `<article class="phi"><a class="phi-a" href="${di}" tabindex="-1" aria-hidden="true"><img src="${cover(x, x.setId || c)}" alt="" loading="lazy"></a><div class="phi-n"><h2><a href="${di}">${esc(x.title)}</a></h2><p><span class="bc-s ${lui(k)}">${PT.find((z) => z[0] === k)[1]}</span><span>${loaiP(x)}, ${x.n} câu${x.cls ? `, lớp ${esc(x.cls)}` : ""}</span></p></div>
         <div class="phi-d"><b>${u.fmtDateTime(x.at)}</b><small>${k === "hen" ? "Mở " + u.fmtDateTime(x.start) : x.end ? "Hạn " + u.fmtDateTime(x.end) : `Mã <span class="ar-num">${c.slice(0, 3)} ${c.slice(3)}</span>`}</small></div>
         <div class="phi-s"><b class="ar-num">${x.hs == null ? "–" : x.hs}</b><small>học sinh</small></div><div class="phi-x">${x.ac == null ? `<b>–</b>` : `<b class="ar-num">${x.ac}%</b><i><u class="${x.ac >= 70 ? "tot" : x.ac >= 40 ? "vua" : "kem"}" style="transform:scaleX(${x.ac / 100})"></u></i>`}<small>trả lời đúng</small></div>
         <div class="phi-b">${k === "xong" ? `<a class="btn primary" href="#/baocao/${c}">${ic("chart")} Báo cáo</a>` : `<a class="btn primary" href="#/phien/${c}">${ic("play")} ${x.kind === "home" ? "Theo dõi" : "Điều khiển"}</a>`}${x.setId ? `<button class="btn" data-gn="${x.setId}">${ic("home")} Giao về nhà</button>` : ""}<button class="gv-ic" data-pm="${c}" aria-label="Thêm lựa chọn cho phiên">⋯</button></div></article>`; }).join("") : `<div class="card ar-empty">${nhom()}<h2>Không có phiên nào ở mục này</h2></div>`;
