@@ -7,6 +7,7 @@
   const Ed = L360.ArenaEdit;
   const H = L360.AHost;
   const Tao = L360.ArenaTao;
+  const nhom = (tt = ["vui", "reo", "vui"]) => Tao.nhom(tt, "lop minh"); // tranh Tò He ở trang chưa có gì
   const ic = L360.icon;
   const { Canh } = L360;
   const app = u.$("#app");
@@ -144,7 +145,7 @@
     if (!el || tab !== "bo") return;
     const all = u.entries(v);
     if (!all.length) {
-      el.innerHTML = `<div class="card ar-empty"><h2>Chưa có bộ câu hỏi nào</h2><p>Tải tệp Word có tô đỏ đáp án đúng, hệ thống tự tách câu và nhận đáp án. Thầy cô rà lại rồi cho học sinh chơi.</p></div>`;
+      el.innerHTML = `<div class="card ar-empty">${nhom()}<h2>Chưa có bộ câu hỏi nào</h2><p>Tải tệp Word có tô đỏ đáp án đúng, hệ thống tự tách câu và nhận đáp án. Thầy cô rà lại rồi cho học sinh chơi.</p></div>`;
       return;
     }
     const patch = async (id, o) => {
@@ -220,7 +221,7 @@
     const el = u.$("#ls");
     if (!el || tab !== "kho") return;
     const all = u.entries(v);
-    if (!all.length) return void (el.innerHTML = `<div class="card ar-empty"><h2>Kho trường chưa có bộ nào</h2><p>Trong Thư viện của tôi, bấm ⋯ ở một bộ rồi chọn “Chia sẻ vào kho của trường”.</p><a class="btn primary" href="#/">Mở Thư viện</a></div>`);
+    if (!all.length) return void (el.innerHTML = `<div class="card ar-empty">${nhom()}<h2>Kho trường chưa có bộ nào</h2><p>Trong Thư viện của tôi, bấm ⋯ ở một bộ rồi chọn “Chia sẻ vào kho của trường”.</p><a class="btn primary" href="#/">Mở Thư viện</a></div>`);
     el.innerHTML = `${bar(all)}<div class="bos" id="sg"></div>`;
     const paint = () => {
       const g = u.$("#sg"), ls = filt(all);
@@ -248,7 +249,7 @@
     if (all.some(([, x]) => x.tro)) await A.napTranhTro();
     const el = u.$("#ls");
     if (!el || tab !== "ph") return;
-    if (!all.length) return void (el.innerHTML = `<div class="card ar-empty"><h2>Chưa có phiên nào</h2><p>Mở một bộ câu hỏi trong Thư viện và bấm “Bắt đầu ngay” hoặc “Giao bài”.</p><a class="btn primary" href="#/">Mở Thư viện</a></div>`);
+    if (!all.length) return void (el.innerHTML = `<div class="card ar-empty">${nhom()}<h2>Chưa có phiên nào</h2><p>Mở một bộ câu hỏi trong Thư viện và bấm “Bắt đầu ngay” hoặc “Giao bài”.</p><a class="btn primary" href="#/">Mở Thư viện</a></div>`);
     const nay = S.now(), tt = (x) => (x.st === "end" || (x.end && nay > x.end) ? "xong" : x.start && x.start > nay ? "hen" : "chay");
     el.innerHTML = `<div class="phi-t"><div class="tabs" role="tablist"></div><input type="text" id="pq" placeholder="Tìm theo tên, lớp, mã phòng" value="${esc(PF.q)}" aria-label="Tìm phiên">${all.some(([, x]) => x.at < nay - 90 * 864e5) ? `<button class="btn" id="pdon">${ic("trash")} Dọn phiên cũ</button>` : ""}</div><div class="phs"></div>`;
     const lui = (k) => (k === "chay" ? "on" : k === "hen" ? "hen" : "");
@@ -261,7 +262,7 @@
       g.innerHTML = ls.length ? ls.map(([c, x]) => { const k = tt(x), di = k === "xong" ? `#/baocao/${c}` : `#/phien/${c}`; return `<article class="phi"><a class="phi-a" href="${di}" tabindex="-1" aria-hidden="true"><img src="${cover(x, x.setId || c)}" alt="" loading="lazy"></a><div class="phi-n"><h2><a href="${di}">${esc(x.title)}</a></h2><p><span class="bc-s ${lui(k)}">${PT.find((z) => z[0] === k)[1]}</span>${loaiP(x)}, ${x.n} câu${x.cls ? `, lớp ${esc(x.cls)}` : ""}</p></div>
         <div class="phi-d"><b>${u.fmtDateTime(x.at)}</b><small>${k === "hen" ? "Mở " + u.fmtDateTime(x.start) : x.end ? "Hạn " + u.fmtDateTime(x.end) : `Mã <span class="ar-num">${c.slice(0, 3)} ${c.slice(3)}</span>`}</small></div>
         <div class="phi-s"><b class="ar-num">${x.hs == null ? "–" : x.hs}</b><small>học sinh</small></div><div class="phi-x">${x.ac == null ? `<b>–</b>` : `<b class="ar-num">${x.ac}%</b><i><u class="${x.ac >= 70 ? "tot" : x.ac >= 40 ? "vua" : "kem"}" style="transform:scaleX(${x.ac / 100})"></u></i>`}<small>trả lời đúng</small></div>
-        <div class="phi-b">${k === "xong" ? `<a class="btn primary" href="#/baocao/${c}">${ic("chart")} Báo cáo</a>` : `<a class="btn primary" href="#/phien/${c}">${ic("play")} ${x.kind === "home" ? "Theo dõi" : "Điều khiển"}</a>`}${x.setId ? `<button class="btn" data-gn="${x.setId}">${ic("home")} Giao về nhà</button>` : ""}<button class="gv-ic" data-pm="${c}" aria-label="Thêm lựa chọn cho phiên">⋯</button></div></article>`; }).join("") : `<div class="card ar-empty"><h2>Không có phiên nào ở mục này</h2></div>`;
+        <div class="phi-b">${k === "xong" ? `<a class="btn primary" href="#/baocao/${c}">${ic("chart")} Báo cáo</a>` : `<a class="btn primary" href="#/phien/${c}">${ic("play")} ${x.kind === "home" ? "Theo dõi" : "Điều khiển"}</a>`}${x.setId ? `<button class="btn" data-gn="${x.setId}">${ic("home")} Giao về nhà</button>` : ""}<button class="gv-ic" data-pm="${c}" aria-label="Thêm lựa chọn cho phiên">⋯</button></div></article>`; }).join("") : `<div class="card ar-empty">${nhom()}<h2>Không có phiên nào ở mục này</h2></div>`;
       u.$$("[data-gn]", g).forEach((b) => (b.onclick = () => go(`#/giao/${b.dataset.gn}`)));
       u.$$("[data-pm]", g).forEach((b) => (b.onclick = () => them(b.dataset.pm)));
     };
@@ -341,11 +342,11 @@
   function vao() {
     const dc = A.diaChi(), lk = A.linkVao(), qr = u.qr(lk, 8), loi = `Để vào 360° Arena, các em mở ${dc} rồi nhập mã 6 chữ số trên màn chiếu. Mở được rồi thì bấm “Thêm biểu tượng 360° Arena vào máy” để lần sau vào nhanh.`;
     root().innerHTML = `<header class="gv-h no-print"><div class="grow"><h1>Cách vào phòng</h1><p>Học sinh tự tới trang nhập mã, không cần thầy cô gửi link.</p></div></header>
-      <div class="vp no-print"><section class="vp-o"><h2>Gõ địa chỉ</h2><p class="vp-d">${esc(dc)}</p><p>Mở trình duyệt, gõ địa chỉ này rồi nhập mã phòng. Ở trang chủ Lesson 360° cũng có ô nhập mã.</p><button class="btn" data-v="dc">${ic("copy")} Sao chép</button></section>
+      <div class="vp no-print"><section class="vp-o"><h2>Gõ địa chỉ</h2><p class="vp-d">${esc(dc).replace(/\//g, "/<wbr>")}</p><p>Mở trình duyệt, gõ địa chỉ này rồi nhập mã phòng. Ở trang chủ Lesson 360° cũng có ô nhập mã.</p><button class="btn" data-v="dc">${ic("copy")} Sao chép</button></section>
         <section class="vp-o"><h2>Quét mã dán ở lớp</h2><div class="vp-q">${qr}</div><p>Mã này dùng mãi, không đổi theo phiên. In một lần, dán ở bảng hoặc trên bàn.</p><div class="row"><button class="btn primary" data-v="to">${ic("print")} In tờ A4</button><button class="btn" data-v="nhan">${ic("print")} In 8 nhãn nhỏ</button></div></section>
         <section class="vp-o"><h2>Bấm biểu tượng trên máy</h2><img src="assets/img/arena-192.png" alt="" width="96" height="96"><p>Ở trang nhập mã, học sinh bấm “Thêm biểu tượng 360° Arena vào máy”. Lần sau bấm biểu tượng là tới thẳng ô nhập mã.</p><button class="btn" data-v="loi">${ic("copy")} Sao chép lời nhắn cho lớp</button></section></div>
-      <div class="vp-in"><article class="vp-a"><img class="vp-l" src="assets/arena/lg-arena.webp" alt="360 Arena"><h2>Vào phòng chơi, ôn tập</h2><div class="vp-m">${qr}</div><p class="vp-u">hoặc gõ <b>${esc(dc)}</b></p><ol><li><b>1</b>Quét mã hoặc gõ địa chỉ</li><li><b>2</b>Nhập mã 6 chữ số trên màn chiếu</li><li><b>3</b>Ghi họ tên rồi vào phòng</li></ol><img class="vp-n" src="assets/arena/nhom.webp" alt=""></article>
-        <div class="vp-s">${Array(8).fill(`<div><span>${qr}</span><p><b>360° Arena</b>Quét mã, nhập mã phòng trên màn chiếu<em>${esc(dc)}</em></p></div>`).join("")}</div></div>`;
+      <div class="vp-in"><article class="vp-a"><img class="vp-l" src="assets/img/logo-arena-sang.svg" alt="360° Arena"><h2>Vào phòng chơi, ôn tập</h2><div class="vp-m">${qr}</div><p class="vp-u">hoặc gõ <b>${esc(dc).replace(/\//g, "/<wbr>")}</b></p><ol><li><b>1</b>Quét mã hoặc gõ địa chỉ</li><li><b>2</b>Nhập mã 6 chữ số trên màn chiếu</li><li><b>3</b>Ghi họ tên rồi vào phòng</li></ol><div class="vp-n">${nhom()}</div></article>
+        <div class="vp-s">${Array(8).fill(`<div><span>${qr}</span><p><b>360° Arena</b>Quét mã, nhập mã phòng trên màn chiếu<em>${esc(dc).replace(/\//g, "/<wbr>")}</em></p></div>`).join("")}</div></div>`;
     const chep = (t, m) => u.copy(t).then(() => u.toast(m, "ok"));
     u.$$("[data-v]").forEach((b) => (b.onclick = () => {
       const k = b.dataset.v;
@@ -444,7 +445,7 @@
   async function editor(id) {
     root().innerHTML = `<p class="muted">Đang tải bộ câu hỏi…</p>`;
     const [info, qs] = await Promise.all([S.get(setP(`l/${id}`)), S.get(setP(`q/${id}`))]).catch((e) => (fail(e, "Chưa tải được bộ câu hỏi."), [null, null]));
-    if (!info) return (root().innerHTML = `<div class="card ar-empty"><h2>Không tìm thấy bộ câu hỏi</h2><a class="btn" href="#/">Về danh sách</a></div>`);
+    if (!info) return (root().innerHTML = `<div class="card ar-empty">${nhom(["nghi"])}<h2>Không tìm thấy bộ câu hỏi</h2><a class="btn" href="#/">Về danh sách</a></div>`);
     E = { id, info, qs: u.vals(qs).map(A.norm), open: new Set(), f: {}, review: false };
     drawEd();
     if (askKind && !E.qs.length) addQ(0);
@@ -612,7 +613,7 @@
   function drawQs(keep) {
     if (!keep) lim = 40;
     const el = u.$("#qs"), ls = vis();
-    el.innerHTML = ls.slice(0, lim).map(card).join("") + (ls.length > lim ? `<button class="btn block" id="more">Hiện thêm ${ls.length - lim} câu</button>` : "") + (ls.length ? `<button class="ar-last" id="ad2">+ Thêm câu hỏi</button>` : E.qs.length ? `<p class="card muted">Không có câu nào khớp bộ lọc.</p>` : `<div class="card ar-empty"><h2>Bộ này chưa có câu nào</h2><p>Bấm “Thêm câu hỏi” để chọn dạng câu và soạn, hoặc nhập từ tệp Word.</p></div>`);
+    el.innerHTML = ls.slice(0, lim).map(card).join("") + (ls.length > lim ? `<button class="btn block" id="more">Hiện thêm ${ls.length - lim} câu</button>` : "") + (ls.length ? `<button class="ar-last" id="ad2">+ Thêm câu hỏi</button>` : E.qs.length ? `<p class="card muted">Không có câu nào khớp bộ lọc.</p>` : `<div class="card ar-empty">${nhom()}<h2>Bộ này chưa có câu nào</h2><p>Bấm “Thêm câu hỏi” để chọn dạng câu và soạn, hoặc nhập từ tệp Word.</p></div>`);
     if (u.$("#more")) u.$("#more").onclick = () => ((lim += 60), drawQs(true));
     if (u.$("#ad2")) u.$("#ad2").onclick = () => addQ(E.qs.length);
     u.$$("[data-q]", el).forEach(bindCard);
@@ -732,7 +733,7 @@
   // Câu điền khuyết: các câu trả lời nhiều nhất
   const txBars = (c) => (c.tx ? `<div class="ct-bars">${u.entries(c.tx).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t, n]) => `<div class="${A.ratio("dien", c.key, t) ? "ok" : ""}"><span>${esc(t)}</span><i style="--p:${u.pct(n, c.n)}%"></i><b>${n}</b></div>`).join("")}</div>` : "");
   let D = null;
-  const missing = () => (root().innerHTML = `<div class="card ar-empty"><h2>Không tìm thấy phiên này</h2><p>Phiên đã bị xoá hoặc thuộc tài khoản khác.</p><a class="btn" href="#/">Về danh sách</a></div>`);
+  const missing = () => (root().innerHTML = `<div class="card ar-empty">${nhom(["nghi"])}<h2>Không tìm thấy phiên này</h2><p>Phiên đã bị xoá hoặc thuộc tài khoản khác.</p><a class="btn" href="#/">Về danh sách</a></div>`);
   // Trang điều khiển: js/core/arenadk.js. Việc ghi dữ liệu của trận: js/core/arenahost.js, dùng chung với màn chiếu
   const control = (ma) => L360.ArenaDK.mo(ma, { root, listen, thieu: missing, tick: (h) => (tick = h) });
   const upd = (ma, o) => (H.code() === ma ? H.upd(o) : S.update(A.p(ma), o).catch(fail));
@@ -792,7 +793,7 @@
           <section class="card bc-c"><h3>${can.length ? `${can.length} em cần giúp thêm` : "Không em nào dưới 5 điểm"}</h3>${can.length ? `<div class="bc-e">${can.slice(0, 6).map((r) => `<button data-row="${r.uid}" title="${esc(fn(r))}">${A.av(r.p.av, 44)}<span class="ellipsis">${esc(A.short(fn(r)))}</span><b>${n1(r.d10)}</b></button>`).join("")}${can.length > 6 ? `<em>+${can.length - 6}</em>` : ""}</div>` : `<p>Cả lớp đã đạt mức cơ bản.</p>`}</section>
           <section class="card bc-c"><h3>${kho.length ? `${kho.length} câu cần dạy lại` : "Không câu nào dưới 60%"}</h3>${kho.length ? `<div class="bc-q">${kho.slice(0, 8).map((c) => `<button data-cau="${c.i}" title="${esc(A.plain(c.q.q).slice(0, 160))}">Câu ${c.i + 1}<b>${u.pct(c.sum, c.n)}%</b></button>`).join("")}</div>` : `<p>Lớp nắm khá đều các câu.</p>`}</section>
           <section class="bc-3"><div class="card"><b>${rows.length}${m.ls ? "/" + Object.keys(m.ls).length : ""}</b><span>học sinh</span></div><div class="card"><b>${rows.length ? u.pct(xong, rows.length) : 0}%</b><span>làm hết bài</span></div><div class="card"><b>${m.n}</b><span>câu hỏi</span></div><div class="card"><b>${rows.reduce((x, r) => x + r.viol.length, 0)}</b><span>lần rời màn hình</span></div></section></div>
-        ${nTm ? `<div class="ct-doi">${A.teams(rows, m).map((t, i) => `<div class="ct-tm" style="--tm:${t.mau}"><b>${i + 1}. ${t.icon} ${t.ten}</b><span>${t.n} em</span><em class="ar-num">${t.s.toLocaleString("vi-VN")}</em></div>`).join("")}</div>` : ""}<div class="tabs no-print">${Object.keys(T).map((k) => `<button data-rt="${k}" class="${rtab === k ? "on" : ""}">${T[k]}</button>`).join("")}</div><div id="rb">${rows.length ? tb[rtab]() : `<div class="card ar-empty"><h2>Chưa có bài làm nào</h2></div>`}</div>`;
+        ${nTm ? `<div class="ct-doi">${A.teams(rows, m).map((t, i) => `<div class="ct-tm" style="--tm:${t.mau}"><b>${i + 1}. ${t.icon} ${t.ten}</b><span>${t.n} em</span><em class="ar-num">${t.s.toLocaleString("vi-VN")}</em></div>`).join("")}</div>` : ""}<div class="tabs no-print">${Object.keys(T).map((k) => `<button data-rt="${k}" class="${rtab === k ? "on" : ""}">${T[k]}</button>`).join("")}</div><div id="rb">${rows.length ? tb[rtab]() : `<div class="card ar-empty">${nhom()}<h2>Chưa có bài làm nào</h2></div>`}</div>`;
       u.$$("[data-rt]").forEach((b) => (b.onclick = () => ((rtab = b.dataset.rt), draw())));
       u.$$("[data-row]").forEach((x) => (x.onclick = () => detail(rows.find((r) => r.uid === x.dataset.row), fn)));
       u.$$("[data-cau]").forEach((x) => (x.onclick = () => { rtab = "cau"; draw(); const c = u.$$(".ar-rq")[Number(x.dataset.cau)]; c && c.scrollIntoView({ behavior: "smooth", block: "center" }); }));

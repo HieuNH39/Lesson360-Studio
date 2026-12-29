@@ -215,6 +215,7 @@
   /* ================= BA CỬA ================= */
   T.hop = async (set, all) => (await T.prep(set, all)) && E.go(`#/tochuc/${set.id || "tam"}`);
   const nhanvat = (tt, hat) => (L360.TH ? tt.map((x, i) => `<i style="--i:${i}">${A.th(L360.TH.rand(hat + i), 200, { khung: "than", tt: x })}</i>`).join("") : "");
+  T.nhom = (tt, hat) => `<div class="to-nhom" aria-hidden="true">${nhanvat(tt, hat)}</div>`; // mấy bạn Tò He đứng cạnh nhau, dùng ở trang trống và tờ dán lớp
   T.trang = async (id, buoc) => {
     E.root().innerHTML = "";
     if (!(await mo(id, false))) return;
