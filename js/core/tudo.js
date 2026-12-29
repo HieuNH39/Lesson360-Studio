@@ -228,7 +228,7 @@
         return ve();
       }
       const n0 = S0[s][0], ma = maCua(cfg.map((v, x) => (x === s ? i : v))), S2 = HS.sang();
-      o.innerHTML = `<div class="mon khung">${SW[n0] ? `<i class="o-mau" style="background:${TH.MAU[n0][i]}"></i>` : `<div class="mon-a">${TH.svg(ma, { khung: DAU.includes(n0) ? "dau" : "than", tt: "reo" })}</div>`}<p style="color:${MAUH[k][0]}">${HIEM[k]} · ${S0[s][1]}</p><h2>${u.esc(S0[s][2][i][0])}</h2><div class="hop-nut">${HS.nut("", "Để sau", "phu", "", "data-m=0")}${HS.nut("", "Mặc ngay", "chinh", "", "data-m=1")}</div></div>`;
+      o.innerHTML = `<div class="mon khung">${SW[n0] ? `<i class="o-mau" style="background:${TH.MAU[n0][i]}"></i>` : `<div class="mon-a ${DAU.includes(n0) ? "dau" : ""}">${TH.svg(ma, { khung: DAU.includes(n0) ? "dau" : "than", tt: "reo" })}</div>`}<p style="color:${MAUH[k][0]}">${HIEM[k]} · ${S0[s][1]}</p><h2>${u.esc(S0[s][2][i][0])}</h2><div class="hop-nut">${HS.nut("", "Để sau", "phu", "", "data-m=0")}${HS.nut("", "Mặc ngay", "chinh", "", "data-m=1")}</div></div>`;
       HS.am("dich");
       const z = o.firstChild.getBoundingClientRect(), x = z.left + z.width / 2, y = z.top + z.height * 0.36;
       if (S2) (S2.no(x, y, { mau: MAUH[k][0], co: 620, t: 800 }), S2.vong(x, y, { mau: MAUH[k][0], co: 700, t: 900, manh: 0.8 }));

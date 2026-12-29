@@ -98,6 +98,7 @@
     goc.dataset.cd = c.id || "";
     if (canh) canh.huy();
     canh = null;
+    if (C) de.style.setProperty("--canh", `linear-gradient(rgb(7 6 14/.55),rgb(7 6 14/.55)),url("${C.anh(c.id, "the")}")`); // hiện tạm trong lúc tranh lớn đang tải
     if (!nghiem && C && vai !== "mo") try { canh = C.dung(lopCanh, c.id, { vai, dong: dong && !mq.matches }); } catch (e) { console.warn(e); }
     HS.canh = canh;
     return c;

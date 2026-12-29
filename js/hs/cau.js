@@ -421,7 +421,7 @@
     if (hop) hop.classList.remove("be");
     if (doc) {
       if (hop) (hop.style.removeProperty("--cot"), hop.style.setProperty("--n", pas.length));
-      const cu = u.$(".h-cuon", goc) || goc, tran = () => cu.scrollHeight > cu.clientHeight + 2 || pas.some((b) => b.scrollWidth > b.clientWidth + 1);
+      const cu = u.$(".h-cuon", goc) || goc, tran = () => cu.scrollHeight > cu.clientHeight + 2 || pas.some((b) => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1);
       chu("--cq", DQ[i]); chu("--ct", DP[j]);
       if (tran()) goc.classList.add("chat");
       while (tran() && (i < h || j < h)) { i < h && (i <= j + 2 || j >= h) ? i++ : j++; chu("--cq", DQ[i]); chu("--ct", DP[j]); }
