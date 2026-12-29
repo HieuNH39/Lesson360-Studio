@@ -276,7 +276,7 @@ def ma_hoa_tep(w, f, ten, kb):
     if f.endswith('.mp3'): return ma_hoa_mp3(w, f, ten, kb)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', w, '-map_metadata', '-1', '-c:a', 'aac', '-aac_coder', 'twoloop', '-b:a', f'{kb}k', '-cutoff', '17500', '-movflags', '+faststart', '-metadata', f'title={ten}', '-metadata', 'artist=Nhạc của Lesson 360° Studio', f], check=True)
 def ghi_danh_muc(id, muc, nhom='bai'):
-    J = f'{RA}/nhac.json'; D = json.load(open(J, encoding='utf-8')) if os.path.exists(J) else {'v': 1, 'bai': {}, 'muon': {}, 'khuc': {}, 'hieu': {}}; D.setdefault(nhom, {})[id] = muc; json.dump(D, open(J, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    J = f'{RA}/nhac.json'; D = json.load(open(J, encoding='utf-8')) if os.path.exists(J) else {'v': 1, 'bai': {}, 'muon': {}, 'khuc': {}, 'hieu': {}}; D.setdefault(nhom, {})[id] = muc; nhom == 'bai' and D.get('muon', {}).pop(id, None); json.dump(D, open(J, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 BANG = np.array([31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000])
 _MAU_PHO = np.array([-7, -1, 3.5, 6, 6.8, 6.8, 6.4, 6, 5.5, 5, 4.2, 3.2, 2.2, 1.2, .5, 0, -.9, -2.2, -3.9, -5.6, -6.9, -7.6, -8.4, -9.8, -11.8, -14.2, -17.5, -23]) # 2–4 kHz thoáng để không đè giọng thầy cô
