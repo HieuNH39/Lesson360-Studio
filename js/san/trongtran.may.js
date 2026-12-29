@@ -143,7 +143,7 @@
 
     /* ---------- Mạch ---------- */
     const nhip = () => {
-      s = ctx.san; if (!san || dong) return;
+      s = ctx.san; if (dong) return; San.nhanDau(); if (!san) return;
       if (!s) { if (buoc !== "cho") { buoc = "cho"; the({ de: tm() == null ? "Đang chia đội" : `Em ở đội ${doi().ten}`, chu: "Nhìn lên màn chiếu, trận đấu sắp bắt đầu." }, "vui"); } return; }
       const L = s.b === "danh" ? lich(s) : null, e = e0(), b = s.b === "xem" ? "hoi" : s.b, k = `${s.h}|${b}|${b === "ket" ? s.t : ""}`;
       if (k !== buoc) { buoc = k; if (b === "danh") e < L.tran ? goTrong() : man("man-hoi play tt-go", `<div class="tt-san"></div>`); else if (b === "ket") ket(); else if (s.b === "hoi") cauHoi(); else chuaLai(); }
@@ -154,6 +154,6 @@
     const chuaLai = async () => { if (s.i < 0) return void the({ de: "Chuẩn bị gõ trống", chu: "Cả đội cùng gõ đúng nhịp nhé." }, "vui"); const h = s.h, i = s.i, q = await ctx.layCau(i); if (dong || !q || !s || s.h !== h || s.b !== "xem") return; const m = man("man-hoi play", `<div class="h-cuon"><div class="h-de"><article class="de ac-qbox"></article></div><div class="tl ac-tl"></div></div>`); m.q = q; m.R = { i, o: i }; m.h = h; m.buoc = "xong"; m.cau = HS.Cau.dung(m.goc, q, { v: AN[i] ? AN[i].v : null, so: `${s.h + 1} / ${s.N}` }); m.huy = () => m.cau.huy(); m.cau.khoa(true); chua(m); };
     const h = setInterval(nhip, 120);
     window.__vat = () => (M && M.vat && S ? (() => { const r = S.hop.getBoundingClientRect(), k = S.w / S.VW, [X, Y, R] = M.vat; return [{ loai: "trống", ten: "của em", x: r.left + (X - R) * k, y: r.top + (Y - R) * k, w: R * 2 * k, h: R * 2 * k }]; })() : []);
-    return { capNhat: nhip, huy() { dong = true; clearInterval(h); bo(); window.__vat = null; el.innerHTML = ""; }, get S() { return S; } };
+    return { capNhat: nhip, huy() { dong = true; clearInterval(h); San.nhanDau(true); bo(); window.__vat = null; el.innerHTML = ""; }, get S() { return S; } };
   };
 })();

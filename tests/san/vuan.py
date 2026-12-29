@@ -88,10 +88,10 @@ async def bien(M, C, HS, L, s, e, bc, ma, DEM):
             if dem() > cu: ok = True; break
             await g.evaluate(TAY); await asyncio.sleep(.25)
         bc["mất mạng"] = f"điện thoại rớt mạng 9 giây, bài tới máy chủ sau khi có mạng lại: {ok}"; kt("mất mạng 9 giây, bài vẫn tới", ok, (cu, giua, dem()))
-    if b == "dieutra" and e > 45 and "tải lại" not in bc:
+    if b == "dieutra" and e > 48 and "tải lại" not in bc:
         t0 = time.time(); await C.reload(); ok = await cho(C, "document.querySelector('[data-canh=dieutra],[data-canh=hop]')", 20000); await C.evaluate(DEM); bc["tải lại"] = f"tải lại màn chiếu, hiện lại cảnh sau {time.time() - t0:.1f} giây"; kt("tải lại màn chiếu, vụ án chạy tiếp", ok)
         if HS: await HS[-1].reload(); ok = await cho(HS[-1], "document.querySelector('.tt-hop .man')", 20000); await HS[-1].evaluate("window.__san=()=>{const G=L360.HS.G;return (G.ST||{}).san}"); kt("tải lại máy học sinh, làm tiếp được", ok)
-    if b == "dieutra" and e > 66 and "tạm dừng" not in bc:
+    if b == "dieutra" and e > 36 and "tạm dừng" not in bc:
         await C.locator('[data-a="pause"]').first.click(); t0 = time.time(); await C.wait_for_timeout(1500); a = db(f"arena/s/{ma}/state/san"); await C.wait_for_timeout(4500); await anh(C, "tam_dung"); await C.locator('.nghi [data-a="pause"]').first.click(); lau = time.time() - t0; await C.wait_for_timeout(1500); z = db(f"arena/s/{ma}/state/san")
-        bc["tạm dừng"] = f"nghỉ {lau:.1f} giây, đồng hồ được dời {(z['t'] - a['t']) / 1000:.1f} giây"; kt("tạm dừng giữ nguyên thời gian còn lại", abs((z["t"] - a["t"]) / 1000 - lau) < 1.5, bc["tạm dừng"])
+        bc["tạm dừng"] = f"nghỉ {lau:.1f} giây, đồng hồ được dời {(z['t'] - a['t']) / 1000:.1f} giây"; kt("tạm dừng giữ nguyên thời gian còn lại", z["b"] == a["b"] and abs((z["t"] - a["t"]) / 1000 - lau) < 1.5, (a["b"], z["b"], bc["tạm dừng"]))
 chay(tran)

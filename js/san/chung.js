@@ -38,7 +38,7 @@
       caiDat: [{ k: "time", ten: "Thời gian mỗi câu", kieu: "chon", chon: [[20, "20 giây"], [30, "30 giây"], [45, "45 giây"], [60, "60 giây"]], md: 30 }, { k: "team", ten: "Số đội", kieu: "chon", chon: [[2, "2 đội"]], md: 2 }]
     },
     {
-      id: "vuan", ten: "Vụ án 0 giờ", nhip: "hs", nhac: "vuan", doi: [2, 6], cau: [6, 12], phut: 15,
+      id: "vuan", chua: false, ten: "Vụ án 0 giờ", nhip: "hs", nhac: "vuan", doi: [2, 6], cau: [6, 12], phut: 15,
       mo: "Nửa đêm có chuyện lạ. Trả lời đúng để mở từng ngăn hồ sơ, mỗi bạn trong tổ giữ vài manh mối. Ghép lại, tổ em sẽ phá án.",
       luat: ["Trả lời đúng để mở ngăn hồ sơ và nhận manh mối.", "Mỗi bạn giữ manh mối khác nhau, phải kể cho cả tổ nghe.", "Hết giờ điều tra, cả tổ cùng chỉ ra đáp án."],
       caiDat: [{ k: "team", ten: "Số tổ", kieu: "chon", chon: [[2, "2 tổ"], [3, "3 tổ"], [4, "4 tổ"], [5, "5 tổ"], [6, "6 tổ"]], md: 4, goiY: "Mỗi tổ nên có 4 đến 8 bạn" }, { k: "vu", ten: "Vụ án", kieu: "chon", chon: [["", "Máy chọn"]], md: "" }, { k: "total", ten: "Thời gian điều tra", kieu: "chon", chon: [[6, "6 phút"], [8, "8 phút"], [10, "10 phút"], [15, "15 phút"]], md: 8 }]
@@ -158,6 +158,14 @@
     const tat = c.nghe("san/ds", (v) => { c.nguoi = San.dsMo(v); c.xepDoi(); c.sigNguoi = v; o.doiDs && o.doiDs(); }, () => (c.meta.status === "run" ? 45000 : 12000));
     c.tatDs = tat;
     return c;
+  };
+
+  // Nhãn đội cạnh tên trò trên thanh đầu của máy học sinh; khung vẽ lại thanh đầu thì gắn lại
+  San.nhanDau = (bo) => {
+    const HS = L360.HS, t = HS && HS.lopDau && HS.lopDau.querySelector(".d-ten"), c = t && t.nextElementSibling, co = c && c.classList.contains("d-doi"), h = !bo && t && HS.nhanDoi ? HS.nhanDoi() : "";
+    if (!t || (co && c._h === h)) return;
+    if (co) c.remove();
+    if (h) { t.insertAdjacentHTML("afterend", h); t.nextElementSibling._h = h; }
   };
 
   /* ---------- Mở trò ---------- */

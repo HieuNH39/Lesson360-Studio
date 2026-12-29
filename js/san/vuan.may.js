@@ -100,7 +100,7 @@
 
     /* ---------- Mạch ---------- */
     const nhip = () => {
-      s = ctx.san; if (!san || dong) return;
+      s = ctx.san; if (dong) return; San.nhanDau(); if (!san) return;
       if (!s) { if (buoc !== "cho") { buoc = "cho"; the({ de: tm() == null ? "Đang chia tổ" : `Em ở tổ ${doi().ten}`, chu: tm() == null ? "" : "Tìm các bạn cùng tổ và ngồi gần nhau nhé." }, "vui"); } return; }
       if (!W || W.V.id !== s.v) W = vu(ctx);
       const e = (ctx.gio() - s.t) / 1000;
@@ -115,6 +115,6 @@
       else { if (buoc === "hop" || buoc === "dt") HS.Dau.gio(0, 0); if (s.b === "pha") pha(e); else if (s.b === "ket" && buoc !== "ket") { buoc = "ket"; HS.Dau.gio(0, 0); ket(); } }
     };
     const h = setInterval(nhip, 200);
-    return { capNhat: nhip, huy() { dong = true; clearInterval(h); tat.forEach((f) => f()); don(); HS.Dau.gio(0, 0); el.innerHTML = ""; } };
+    return { capNhat: nhip, huy() { dong = true; clearInterval(h); San.nhanDau(true); tat.forEach((f) => f()); don(); HS.Dau.gio(0, 0); el.innerHTML = ""; } };
   };
 })();
