@@ -77,7 +77,7 @@
   HS.chuDe = (id, { nghiem = false, dong = true, vai = "mo" } = {}) => {
     const C = L360.Canh, c = C ? C.get(id) : { id: "", mau: {} }, m = Object.assign({ nen: "#12101C", nen2: "#241C3A" }, c.mau), p = HS.phieu(c);
     const bien = {
-      nen: nghiem ? "#14131C" : m.nen, nen2: nghiem ? "#1B1A26" : m.nen2, p1: p[0], p2: p[1],
+      nen: nghiem ? "#14131C" : m.nen, nen2: nghiem ? "#1B1A26" : m.nen2, p1: p[0], p2: p[1], vp: (!nghiem && m.vienPhieu) || "#FFFFFF", // vp: nét sáng ở mép trên phiến
       phien: "#14131C", "phien-a": "rgb(9 8 16/.86)", "phien-m": "rgb(255 255 255/.1)", chu: "#FFFFFF", chu2: "#CDCADA", nhan: "#FFC04D", nhan2: "#F2622E", "chu-nhan": "#2A1400", "nhan-canh": "#B4481C", "nhan-ro": "#FFC04D", vien: "rgb(255 255 255/.16)",
       giay: "#FFFFFF", "giay-canh": "#D6D3E2", "giay-2": "#F1EFF7", "giay-3": "#DCD9E7", muc: "#1A1824", muc2: "#565267", dung: "#2B8A3C", sai: "#CB3A38", dungs: "#5FDB7C", sais: "#FF8B80", "dung-nhat": "#DDF3E0", "sai-nhat": "#FBE1DE", "dung-canh": "#175A24"
     };

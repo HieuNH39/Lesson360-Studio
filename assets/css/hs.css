@@ -82,7 +82,7 @@ math{font-size:1.16em}math mspace{width:.25em}math mfrac{padding-inline:.08em}
 
 /* ===== Menu cài đặt ===== */
 .menu-n{position:fixed;inset:0;z-index:58}
-.menu{position:absolute;width:300px;max-width:calc(100vw - 16px);padding:8px;border-radius:var(--r1);background:rgb(20 19 28/.97);box-shadow:0 18px 50px rgb(0 0 0/.5);display:grid;gap:4px;animation:hien .12s linear}
+.menu{position:absolute;width:300px;max-width:calc(100vw - 16px);padding:8px;border-radius:var(--r1);background:#14131C;box-shadow:0 18px 50px rgb(0 0 0/.5);display:grid;gap:4px;animation:hien .12s linear}
 .ct{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:50px;width:100%;padding:0 14px;border-radius:var(--r3);text-align:left;font-size:17px}.ct:hover{background:var(--k3)}.ct .ic{width:23px;height:23px}
 .ct>i{width:42px;height:22px;border-radius:11px;background:rgb(255 255 255/.24);position:relative;transition:background .15s}.ct>i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
 .ct[aria-checked=true]>i{background:#2FA35A}.ct[aria-checked=true]>i::after{transform:translateX(20px)}
@@ -116,7 +116,7 @@ math{font-size:1.16em}math mspace{width:.25em}math mfrac{padding-inline:.08em}
 .tl{position:relative;min-height:0;padding-bottom:20px}
 .pas{display:grid;grid-template-columns:repeat(var(--cot,4),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:12px;height:var(--ph)}
 .pa{position:relative;display:grid;place-items:center;min-width:0;min-height:0;padding:46px 20px 24px;border-radius:var(--r3);background:linear-gradient(180deg,var(--p1),var(--p2));box-shadow:inset 0 -7px 0 rgb(0 0 0/.16);text-align:center;transition:transform .09s,filter .15s;overflow:hidden}
-.pa::before{content:"";position:absolute;left:12%;right:12%;top:6px;height:2px;border-radius:1px;background:linear-gradient(90deg,transparent,rgb(255 255 255/.75),transparent)}
+.pa::before{content:"";position:absolute;left:12%;right:12%;top:6px;height:2px;border-radius:1px;background:linear-gradient(90deg,transparent,var(--vp),transparent);opacity:.85}
 .pa-t{font-size:var(--ct);line-height:1.28;font-weight:600;max-width:100%;text-wrap:balance}.be .pa-t{overflow-wrap:anywhere}
 .pa-t img{display:block;max-width:100%;max-height:calc(var(--ph) - 70px);border-radius:6px;background:#fff}
 .pa-t math,.gh-t math,.gh-p math,.the-k math,.ds-h math{font-size:1.4em}
@@ -245,8 +245,8 @@ math{font-size:1.16em}math mspace{width:.25em}math mfrac{padding-inline:.08em}
 .bay-d{position:absolute}.bay-d b{position:absolute;display:block;margin:-20px 0 0 -70px;width:140px;text-align:center;font:900 40px/1 var(--td);color:var(--nhan);text-shadow:0 3px 0 var(--nhan-canh),0 8px 22px rgba(0,0,0,.4)}
 .bc{display:flex;gap:8px;justify-content:center;padding:8px 12px;border-radius:26px;background:var(--phien-a);width:max-content;max-width:100%;margin-inline:auto;overflow-x:auto;scrollbar-width:none}
 .bc button{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform .1s}.bc button:active{transform:scale(.84)}.bc img{width:34px;height:34px;display:block}
-.bc-b{position:absolute;bottom:-70px;animation:bbay 2.8s cubic-bezier(.2,.7,.4,1) both;text-align:center}.bc-b img{width:58px;height:58px;display:block;margin:auto}.bc-b span{font-size:16px;font-weight:700;background:var(--phien-a);border-radius:10px;padding:2px 9px}
-@keyframes bbay{0%{transform:translate(0,0) scale(.4);opacity:0}14%{opacity:1;transform:translate(0,-12vh) scale(1.1)}75%{opacity:1}100%{transform:translate(var(--d),calc(var(--c)*-1)) scale(.92);opacity:0}}
+.bc-b{position:absolute;width:110px;margin:-27px 0 0 -55px;animation:bbay 2.6s cubic-bezier(.2,.7,.4,1) both;text-align:center}.bc-b img{width:54px;height:54px;display:block;margin:auto}.bc-b span{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:700;background:rgb(9 8 16/.72);border-radius:7px;padding:1px 8px}
+@keyframes bbay{0%{transform:translate(0,0) scale(.3);opacity:0}16%{opacity:1;transform:translate(0,-5vh) scale(1.1)}72%{opacity:1}100%{transform:translate(var(--d),calc(var(--c)*-1)) scale(.92);opacity:0}}
 
 /* ===== Hộp nổi, dải báo ===== */
 .hop-n{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:color-mix(in srgb,var(--nen) 74%,transparent);animation:hien .16s linear;color:var(--chu)}
@@ -315,6 +315,7 @@ html[data-nen=sang] .logo{content:url(../img/logo-arena-sang.svg)}
 .cho-tu{position:absolute;left:calc(20px + var(--al));top:calc(134px + var(--at));display:flex;align-items:center;text-align:left;border-radius:var(--r1);background:rgb(9 8 16/.72);padding-right:20px;overflow:hidden}.cho-tu i{display:grid;place-items:center;width:62px;height:62px;background:linear-gradient(180deg,#3E7FD6,#22458F);font-size:25px;margin-right:14px}.cho-tu span{display:grid;line-height:1.25}.cho-tu b{font-size:18px}.cho-tu small{font-size:16px;color:var(--chu2)}.man-cho:not(:has(.cho-tr)) .cho-tu{top:calc(20px + var(--at))}
 .cho-gi{position:absolute;left:50%;top:calc(18px + var(--at));transform:translateX(-50%);display:grid;justify-items:center;gap:6px;text-align:center;white-space:nowrap}.cho-w{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700;text-shadow:0 1px 8px rgb(0 0 0/.6)}.cho-n{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px 0 10px;border-radius:var(--r3);background:rgb(9 8 16/.62);font-size:17px}.cho-n .ic{width:20px;height:20px}.cho-b{display:flex;max-width:24vw}.cho-b span{overflow:hidden;text-overflow:ellipsis;display:inline-block;max-width:100%;vertical-align:middle;text-shadow:0 1px 6px rgb(0 0 0/.7)}.cho-b .dau-th{display:inline-block;vertical-align:middle;margin-right:6px}.dau-th svg{display:block;width:100%;height:100%}
 .cho-ph{position:absolute;right:0;top:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:264px;padding:calc(18px + var(--at)) calc(16px + var(--ar)) 14px 22px;border-radius:0 0 0 22px;background:rgb(9 8 16/.72)}.cho-m{flex-basis:100%;text-align:right;font-size:16px;color:var(--nhan);line-height:1.35;min-height:2.7em;text-wrap:balance}
+.mo-menu .cho-m{visibility:hidden}
 .cho-em{position:absolute;transform:translateX(-50%);display:block}.cho-em>div,.cho-em svg{width:100%;height:100%;display:block;overflow:visible}
 .cho-te{position:absolute;left:50%;top:calc(var(--buc) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;white-space:nowrap}
 .te{display:flex;align-items:center;gap:9px;height:44px;padding:0 16px;border-radius:var(--r3);background:rgb(9 8 16/.78);font-size:17px;font-weight:700}button.te:hover{background:rgb(40 36 58/.92)}.te .ic{width:19px;height:19px;color:var(--nhan)}
@@ -444,6 +445,7 @@ html[data-nen=sang] .logo{content:url(../img/logo-arena-sang.svg)}
   .cho-gi{top:calc(78px + var(--at));gap:2px;padding:10px 20px 12px;border-radius:var(--r1);background:rgb(9 8 16/.62)}.cho-w{font-size:18px}.cho-n{height:auto;padding:0;background:none}.cho-b{max-width:78vw}
   .cho-e{gap:9px;padding:14px 14px calc(12px + var(--ab));width:100%;justify-content:center;border-radius:18px 18px 0 0}.cho-e button{width:58px;height:58px}
   .cho-te{flex-direction:column}
+  .mo-menu .cho-gi{visibility:hidden}
   .dem-o{height:92px}.dem-m{top:calc(46% + 136px);font-size:18px;padding-inline:28px}.dem-m span{text-wrap:balance}
 }
 /* Chuyển động tối thiểu */

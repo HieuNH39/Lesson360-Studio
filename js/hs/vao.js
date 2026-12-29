@@ -194,26 +194,37 @@
   HS.coBan = (l) => veBan(l);
 
   /* ---------- Biểu cảm: bay trên máy mình ngay, màn chiếu nhận rồi gửi tiếp tới máy các bạn ---------- */
-  let emT = 0, emN = 0;
-  const bay = (k, tenB, x, tre = 0) => {
+  let emT = 0, emN = 0, emB = 0;
+  // Bay lên từ hai bên bục (màn kết quả: hai bên cột thẻ), không bao giờ ngang qua ô tên hay chữ
+  const bay = (k, tenB, tre = 0) => {
     if (!A.EM[k] || emN > 36 || HS.yen()) return;
+    const cho = HS.tenMan() === "cho", K = cho && HS.canh && HS.canh.buc && HS.canh.buc(), g = !cho && u.$(".kq-g", HS.manEl()), ben = emB++ % 2 ? 1 : -1;
+    let x, y, rong;
+    if (K) { const r = K.dai ? K.dai.rx : K.cao * 0.6; rong = Math.max(0, Math.min(130, innerWidth / 2 - r - 66)); x = K.x + ben * (r + 32 + Math.random() * rong); y = K.y + 20; }
+    else {
+      const a = g && u.$(".kq-c", g), z = a && a.getBoundingClientRect(), t = g && u.$(".kq-p", g), p = t && t.children.length ? t.getBoundingClientRect() : z, le = z ? Math.min(z.left, innerWidth - 96 - p.right) : 0;
+      if (le < 74) return; // màn hẹp: hai bên không còn chỗ trống
+      rong = Math.min(110, le - 74);
+      x = ben < 0 ? z.left - 37 - Math.random() * rong : p.right + 37 + Math.random() * rong;
+      y = innerHeight * 0.86;
+    }
     emN++;
-    const e = u.html(`<div class="bc-b" style="left:${x == null ? 8 + Math.random() * 84 : x}vw;--d:${((Math.random() - 0.5) * 90).toFixed(0)}px;--c:${(46 + Math.random() * 30).toFixed(0)}vh;animation-delay:${tre}ms">${A.EM[k]}${tenB ? `<span>${u.esc(tenB)}</span>` : ""}</div>`);
+    const e = u.html(`<div class="bc-b" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;--d:${(ben * Math.random() * Math.min(30, rong / 2)).toFixed(0)}px;--c:${(cho ? 26 + Math.random() * 14 : 40 + Math.random() * 24).toFixed(0)}vh;animation-delay:${tre}ms">${A.EM[k]}${tenB ? `<span>${u.esc(tenB)}</span>` : ""}</div>`);
     HS.lopBay().append(e);
     setTimeout(() => (e.remove(), emN--), 3000 + tre);
   };
   // Chỉ hiện biểu cảm của bạn ở phòng chờ và màn kết quả để khỏi che câu hỏi. Gói tin: "dấu|loại~em~tên,…"
   HS.nhanEm = (v) => {
     if (!G.cfg().em || document.hidden || !/^(cho|kq)$/.test(HS.tenMan())) return;
-    String(v).split("|")[1].split(",").forEach((x, i) => { const [k, id, t] = x.split("~"); if (id !== G.uid.slice(-6)) bay(k, t, null, i * 160); });
+    String(v).split("|")[1].split(",").forEach((x, i) => { const [k, id, t] = x.split("~"); if (id !== G.uid.slice(-6)) bay(k, t, i * 160); });
   };
   const ganBc = (Vao.ganBc = (r) => u.$$("[data-em]", r).forEach((b) => (b.onclick = () => {
     if (Date.now() - emT < 750) return;
     emT = Date.now();
     HS.am("bam");
     if (sCho && HS.tenMan() === "cho") sCho.doi({ wow: "ngac", cuoi: "vui" }[b.dataset.em] || "reo", { giu: 1000 });
-    const z = b.getBoundingClientRect(), x = ((z.left + z.width / 2) / innerWidth) * 100;
-    [0, 1, 2].forEach((i) => bay(b.dataset.em, "", Math.max(6, Math.min(94, x + (i - 1) * 5)), i * 110));
+    HS.dong(b, [{ transform: "scale(.8)" }, { transform: "scale(1.2)" }, { transform: "none" }], 320);
+    [0, 1, 2, 3].forEach((i) => bay(b.dataset.em, "", i * 110));
     navigator.vibrate && navigator.vibrate(12);
     G.bieuCam(b.dataset.em);
   })));

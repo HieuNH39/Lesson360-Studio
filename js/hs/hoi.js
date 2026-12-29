@@ -113,11 +113,12 @@
     const ds = G.P && G.M && HS.tenMan() === "hoi" && Dau.khu() === "nhip", n = u.html(`<div class="menu-n"><div class="menu" role="menu">${HS.caiDat.html(["hieu", "nhac", "doc", "chu"])}${ds ? `<button type="button" class="ct" data-ds>${HS.ic("luoi")}<span>Các câu trong bài</span>${HS.ic("phai")}</button>` : ""}</div></div>`), r = nut.getBoundingClientRect();
     n.firstElementChild.style.cssText = `top:${Math.round(r.bottom + 10)}px;right:${Math.round(Math.max(8, innerWidth - r.right))}px`;
     const phim = (x) => x.key === "Escape" && (x.stopPropagation(), n.tat());
-    n.tat = () => { document.removeEventListener("keydown", phim, true); nut.setAttribute("aria-expanded", "false"); HS.goc.removeAttribute("aria-hidden"); n.remove(); nut.isConnected && nut.focus({ preventScroll: true }); };
+    n.tat = () => { document.removeEventListener("keydown", phim, true); nut.setAttribute("aria-expanded", "false"); HS.goc.removeAttribute("aria-hidden"); HS.goc.classList.remove("mo-menu"); n.remove(); nut.isConnected && nut.focus({ preventScroll: true }); };
     n.onclick = (x) => x.target === n && n.tat();
     document.addEventListener("keydown", phim, true);
     document.body.append(n);
     HS.goc.setAttribute("aria-hidden", "true");
+    HS.goc.classList.add("mo-menu");
     nut.setAttribute("aria-expanded", "true");
     HS.caiDat.gan(n);
     if (u.$("[data-ds]", n)) u.$("[data-ds]", n).onclick = () => (n.tat(), HS.Lam.ds());
