@@ -12,7 +12,11 @@ TENMAN = "()=>{const m=document.querySelector('.man');return m&&m.dataset.ten||d
 CANH = "()=>{const c=[...document.querySelectorAll('.canh canvas')].filter(e=>e.offsetWidth);return c.length?c.every(e=>+getComputedStyle(e).opacity>.9):!!document.querySelector('.hs-canh,.canh')}"
 VET = "()=>{const c=[...document.querySelectorAll('.canh canvas')].find(e=>e.offsetWidth);if(!c)return '';const v=document.createElement('canvas');v.width=160;v.height=90;const x=v.getContext('2d');x.drawImage(c,0,0,160,90);return [...x.getImageData(0,0,160,90).data].reduce((h,a)=>(h*31+a)|0,7)}"
 async def soi(g, ten, cd):
-    r = await g.evaluate(DE); kt(f"{cd} · {ten}: không đè ({r['n']} vật)", not r["tong"], [f"{a} × {b} {s}px² {p}%" for a, b, s, p in r["loi"][:5]])
+    for _ in range(6):  # nhân vật còn đang chạy vào chỗ thì đợi đứng yên rồi mới đo
+        r = await g.evaluate(DE)
+        if not r["tong"]: break
+        await g.wait_for_timeout(900)
+    kt(f"{cd} · {ten}: không đè ({r['n']} vật)", not r["tong"], [f"{a} × {b} {s}px² {p}%" for a, b, s, p in r["loi"][:5]])
     if YEN: a = await g.evaluate(VET); await g.wait_for_timeout(900); b = await g.evaluate(VET); kt(f"{cd} · {ten}: giảm chuyển động thì cảnh đứng yên", a == b, [a, b])
     await g.screenshot(path=f"{RA}/{cd}-{ten}{DUOI}.jpg", type="jpeg", quality=88)
 async def ham(M):

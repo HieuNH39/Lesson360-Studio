@@ -4,7 +4,7 @@
 (function () {
   const L360 = (window.L360 = window.L360 || {});
   const Canh = (L360.Canh = L360.Canh || {});
-  const BAN = "53b07e50"; // mã nội dung của js/canh và assets/canh, do tools/build_pages.py ghi
+  const BAN = "967bcdb6"; // mã nội dung của js/canh và assets/canh, do tools/build_pages.py ghi
   const goc = (() => { const s = document.currentScript; return s && s.src ? s.src.replace(/js\/core\/canh\.js.*$/, "") : ""; })();
 
   /* ---------- Bảng màu ----------
@@ -236,7 +236,7 @@
       const W = Math.round(w * dpr), H = Math.round(h * dpr);
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       lop.style.width = S.W + "px"; lop.style.height = S.H + "px"; lop.style.transform = `translate(${S.ox / dpr}px,${S.oy / dpr}px) scale(${k})`;
-      nenP = -1; nenA = nenB = nenC = null; NEN.clear(); for (const q in QS) delete QS[q];
+      nenP = -1; nenA = nenB = nenC = null; choA = null; NEN.clear(); for (const q in QS) delete QS[q];
       o.khiCo && o.khiCo(khung());
       return doi;
     };
@@ -269,7 +269,16 @@
     S.dat = (img, X, Y, a = 1) => { if (a <= 0.004) return; x.globalAlpha = a > 1 ? 1 : a; x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(img, Math.round(S.ox + X * S.s - img.width / 2), Math.round(S.oy + Y * S.s - img.height / 2)); he(); };
     // về hệ toạ độ thiết kế
     const he = (S.he = () => x.setTransform(S.s, 0, 0, S.s, S.ox, S.oy));
-    const veMot = (t) => { x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; he(); S.t = t; tinhLang() ? S.nen(S.anh[S.doc ? "doc" : "nen"]) : mod.ve(S, x, t); if (laSan) { x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; he(); KHO.buc.ve(S, x, t); } x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; };
+    // Phòng chờ của khu tinh thông (màn chiếu gọi codong(false)): cảnh lùi xa, nhoè dịu cho hàng nhân vật nổi lên; vào leo thì rõ dần
+    let choK = 0, choA = null, choP = 0;
+    const nhoeCho = () => { const a = mk(cv.width / 8, cv.height / 8), b = mk(cv.width / 17, cv.height / 17), v = mk(cv.width, cv.height), za = a.getContext("2d"), zb = b.getContext("2d"), y = v.getContext("2d", { alpha: false }); za.imageSmoothingQuality = zb.imageSmoothingQuality = y.imageSmoothingQuality = "high"; za.drawImage(cv, 0, 0, a.width, a.height); zb.drawImage(a, 0, 0, b.width, b.height); za.drawImage(b, 0, 0, a.width, a.height); y.drawImage(a, 0, 0, v.width, v.height); y.globalAlpha = 0.2; y.fillStyle = m.nen; y.fillRect(0, 0, v.width, v.height); return v; };
+    const veMot = (t) => {
+      const choT = c.khu === "tinh" && !may && S.codong === "tren" ? 1 : 0; choK = dong && !dung ? choK + (choT - choK) * Math.min(1, (S.dt || 0.016) * 3.4) : choT; if (choA && Math.abs(choP - S.p) > 0.03) choA = null;
+      const xaHan = choK > 0.99 && choA; x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; he(); S.t = t;
+      if (!xaHan) { tinhLang() ? S.nen(S.anh[S.doc ? "doc" : "nen"]) : mod.ve(S, x, t); if (laSan) { x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; he(); KHO.buc.ve(S, x, t); } }
+      if (choK > 0.004) { if (!choA) { choA = nhoeCho(); choP = S.p; } x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.globalAlpha = xaHan ? 1 : choK; x.drawImage(choA, 0, 0); he(); }
+      x.globalAlpha = 1; x.globalCompositeOperation = "source-over";
+    };
     const tinhLang = () => laSan && !mod.anhSan; // sân chờ dùng ảnh tĩnh của cảnh
     const dungLai = () => { mod.dung && !tinhLang() && mod.dung(S); laSan && KHO.buc.dung(S); };
     const nhip = (now) => {
@@ -320,7 +329,7 @@
       // Bục chờ (vai "san"), đã đổi ra điểm ảnh trong el: {x, y chỗ đặt chân, cao nhân vật, dai: đường ellipse mép trên dải tên và chiều cao dải}
       buc: () => { const b = Canh.buc(c.id, S.doc), K = khung(), f = (e) => ({ x: K.x + b.x * K.s, y: K.y + e.y * K.s, rx: e.rx * K.s, ry: e.ry * K.s }); return { x: K.x + b.x * K.s, y: K.y + b.y * K.s, k: K.s, cao: b.nv * K.s, tren: f(b.tren), dai: Object.assign(f(b.giua), { cao: b.cao1 * K.s }), duoi: f(b.duoi) }; },
       ten: (t) => { S.ten = String(t || ""); const lam = () => { if (huy || !S.b) return; S.b.chu = S.ten; KHO.buc.chu(S); if (xong && (!dong || dung)) veMot(tg); }; lam(); if (S.ten && document.fonts && document.fonts.load) document.fonts.load("800 25px Nunito", S.ten).then(lam, () => {}); }, // tên chạy quanh bục
-      codong: (on) => { S.codong = on ? "du" : "tren"; }, // hiện thêm cổ động viên ở hai lề dưới (khi hai lề trống)
+      codong: (on) => { S.codong = on ? "du" : "tren"; if (xong && (!dong || dung)) veMot(tg); }, // hiện thêm cổ động viên ở hai lề dưới (khi hai lề trống)
       nhan: (p) => { dich = kep(+p || 0); if (!dong || dung) { S.p = dich; if (xong) veMot(tg); } },
       ngung: (on) => { dung = !!on; if (dung) { cancelAnimationFrame(raf); raf = 0; } else chay(); },
       ve: (t) => { if (t != null) tg = t; if (xong) veMot(tg); }, // vẽ đúng một khung (chụp ảnh, chạy thử)
