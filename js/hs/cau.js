@@ -21,6 +21,7 @@
     chotrong: "Kéo từ vào chỗ trống, hoặc chạm để điền lần lượt", essay: "Viết câu trả lời của em", khaosat: "Hỏi ý kiến, câu này chưa tính đúng sai", maytu: "Gõ tối đa ba từ hoặc cụm từ ngắn"
   };
   Cau.DAN = DAN;
+  Cau.viet = viet;
   Cau.ngay = Loai.ngay;
   Cau.du = Loai.du;
   const dau = (k) => HS.ic(k === "ok" ? "dung" : "sai");
@@ -147,6 +148,7 @@
   // Tự luận
   VE.essay = (C) => {
     const { M } = C;
+    if (C.o.xem) return void (C.tl.innerHTML = `<p class="bai-v">${M.nhin().chu ? u.esc(M.nhin().chu) : "Em chưa viết gì."}</p>`) || {}; // xem lại: chỉ là chữ
     C.tl.innerHTML = `<div class="viet"><textarea class="ar-essay" maxlength="5000" placeholder="${C.o.xem ? "" : "Viết câu trả lời của em…"}" aria-label="Bài viết">${u.esc(M.nhin().chu)}</textarea><p class="viet-n"></p></div>`;
     const t = u.$("textarea", C.tl);
     t.oninput = () => M.go(t.value) && (C.ve(), C.doi());
@@ -156,6 +158,7 @@
   // Đám mây từ
   VE.maytu = (C) => {
     const { M } = C, a = M.nhin().tu;
+    if (C.o.xem) return void (C.tl.innerHTML = `<div class="tu-v">${a.filter(Boolean).map((x) => `<b>${u.esc(x)}</b>`).join("") || "Em chưa gửi từ nào."}</div>`) || {};
     C.tl.innerHTML = `<div class="tu3">${a.map((x, i) => (C.o.xem && !x ? "" : `<label class="o-go"><b>${i + 1}</b><input class="ar-tu1" data-tu="${i}" type="text" autocomplete="off" spellcheck="false" maxlength="30" enterkeyhint="${i < 2 ? "next" : "send"}" placeholder="${C.o.xem ? "" : i ? "Thêm một ý nữa" : "Ý đầu tiên em nghĩ tới"}" value="${u.esc(x)}" aria-label="Ý thứ ${i + 1}"></label>`)).join("")}</div>`;
     const l = u.$$("input", C.tl);
     l.forEach((e, i) => {

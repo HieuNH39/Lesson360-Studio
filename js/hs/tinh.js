@@ -90,9 +90,9 @@
     nen();
     Dau.dung();
     Dau.cao(false, T);
-    const lop = G.ST.lop, r = HS.man("conlai", `<div class="cl"><p class="nhan">Xong một lượt đủ câu</p><h1>Còn phải chinh phục <b>${T.con.length} câu</b></h1><p>Em đã vững ${T.vung} trên ${T.tong} câu. Những câu dưới đây sẽ quay lại, phương án được đảo chỗ, cho tới khi em làm đúng.</p>
-      <ol class="cl-d">${hang.filter((i) => T.con.includes(i)).slice(0, 8).map((i) => `<li><span>${u.esc(tom(A.plain(G.Q[i].q) || "Câu có hình"))}</span>${T.cau[i].sai > 1 ? `<em>đã thử ${T.cau[i].sai} lần</em>` : ""}</li>`).join("")}</ol>${lop && lop.n > 2 ? `<p class="cl-l">Cả lớp đã vững <b>${Math.round((lop.p || 0) * 100)}%</b>, mục tiêu ${Math.round((lop.g || 0.8) * 100)}%</p>` : ""}${HS.nut("di", "Chinh phục tiếp", "chinh", ">tiep")}</div><div class="cl-n" id="nv"></div>`, { che: "mo", dau: true });
-    HS.song(u.$("#nv", r), G.P.av, "nghi");
+    const lop = G.ST.lop, r = HS.man("conlai", HS.theGiua({ nhan: "Xong một lượt đủ câu", de: `Còn phải chinh phục <b>${T.con.length} câu</b>`, chu: `Em đã vững ${T.vung} trên ${T.tong} câu.`, them: `
+      <ol class="cl-d">${hang.filter((i) => T.con.includes(i)).slice(0, 8).map((i) => `<li><span>${u.esc(tom(A.plain(G.Q[i].q) || "Câu có hình"))}</span>${T.cau[i].sai > 1 ? `<em>đã thử ${T.cau[i].sai} lần</em>` : ""}</li>`).join("")}</ol>${lop && lop.n > 2 ? `<p class="cl-l">Cả lớp đã vững <b>${Math.round((lop.p || 0) * 100)}%</b>, mục tiêu ${Math.round((lop.g || 0.8) * 100)}%</p>` : ""}`, nut: HS.nut("di", "Chinh phục tiếp", "chinh") }), { che: "mo", dau: true });
+    HS.ganThe(r, G.P.av, "nghi");
     HS.am("mo");
     u.$("#di", r).onclick = () => { HS.man("leo", ""); HS.ve(true); };
     u.$("#di", r).focus({ preventScroll: true });

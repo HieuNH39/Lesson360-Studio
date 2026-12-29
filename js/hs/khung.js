@@ -29,6 +29,7 @@
     nui: '<path d="M2.500 19.500L9 7l4 7 2.500-4 6 9.500z"/><path d="M7.300 10.300L9 12l1.700-1.800"/>', trai2: '<path d="M12 5L3 19.500h18z"/><path d="M12 11.500l-4 8M12 11.500l4 8M12 5V2.500"/>', co: '<path d="M6 21V4M6 4.500c4-2 7 2 12 0v9c-5 2-8-2-12 0"/>',
     lap: '<path d="M4 11a8 8 0 0 1 13.700-4.700L20 8.500M20 4v4.500h-4.500M20 13a8 8 0 0 1-13.700 4.700L4 15.500M4 20v-4.500h4.500"/>', the: '<rect x="4" y="7.500" width="12" height="13" rx="2.500"/><path d="M8.500 4h9.200A2.300 2.300 0 0 1 20 6.300V16"/>', nha: '<path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
     lua: '<path d="M12 3c.6 3.700 5.500 5.600 5.500 10.800A5.500 5.500 0 0 1 12 19.500a5.500 5.500 0 0 1-5.500-5.700c0-2 .9-3.300 2-4.300.2 1.500.9 2.300 1.700 2.600C9.700 8.700 10.300 5.500 12 3z"/>', sao: '<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+    nua: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>', bo: '<circle cx="12" cy="12" r="8" stroke-dasharray="3.200 3.400"/>', xuong: '<path d="M6 9.500l6 6 6-6"/>',
     luoi: '<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>', tin: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.01"/>', but: '<path d="M4.500 19.500l1-4L16.700 4.300a1.700 1.700 0 0 1 2.400 0l.6.600a1.700 1.700 0 0 1 0 2.400L8.500 18.500z"/>',
     tai: '<path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/>', anh: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>', nguoi: '<circle cx="12" cy="8.500" r="4"/><path d="M4.500 20c.8-3.700 3.800-5.500 7.500-5.500s6.700 1.800 7.500 5.500"/>', dau: '<path d="M6 3.500h12V20l-6-4.200L6 20z"/>',
     x2: '<path d="M4 8l7 8M11 8l-7 8M14.500 9.500c.2-1.700 1.300-2.500 2.700-2.500 1.500 0 2.600.9 2.600 2.400 0 2.600-5.300 3.600-5.300 7.100h5.500"/>', bang: '<path d="M18 5L6 19"/><circle cx="7.500" cy="7.500" r="2.800"/><circle cx="16.500" cy="16.500" r="2.800"/>', khien: '<path d="M12 3l7.500 2.500v6c0 4.500-3 7.600-7.500 9.500-4.500-1.900-7.500-5-7.500-9.500v-6z"/><path d="M8.800 11.800l2.300 2.300 4.200-4.400"/>', cong300: '<path d="M7 5v8M3 9h8"/><path d="M13.500 19.500l3.700-9 3.800 9M14.800 16.500h5"/>', chia: '<path d="M12 15V4M7.500 8L12 3.500 16.500 8M5 13v6.500h14V13"/>', thoat: '<path d="M14 4H6a1.500 1.500 0 0 0-1.500 1.500v13A1.500 1.500 0 0 0 6 20h8M10 12h10.500M17 8.500l3.500 3.500-3.500 3.500"/>', noi: '<path d="M4 6h5v5H4zM15 13h5v5h-5zM9 8.500c5 0 1 7 6 7"/>'
@@ -105,7 +106,7 @@
     const id = HS.cd(), d = HS.doc(), k = id + d, C = L360.Canh;
     if (!C || !id || moId === k) return;
     moId = k;
-    const src = id === "sandau" ? C.anh(id, "toi", d) : C.anh(id, d ? "doc" : "nen"), dat = (x, c = "") => moId === k && goc.style.setProperty("--mo", `${c}url("${x}")`), toi = "linear-gradient(rgb(7 6 14/.56),rgb(7 6 14/.56)),";
+    const src = id === "sandau" ? C.anh(id, "toi", d) : C.anh(id, d ? "doc" : "nen"), dat = (x, c = "") => moId === k && de.style.setProperty("--mo", `${c}url("${x}")`), toi = "linear-gradient(rgb(7 6 14/.56),rgb(7 6 14/.56)),";
     if (id === "sandau") return dat(src);
     const im = new Image();
     im.onload = () => {
@@ -154,6 +155,12 @@
     HS.don(() => s.huy());
     return s;
   };
+  /* Thẻ giữa màn: Tò He nửa người đứng trên mép thẻ, một tiêu đề, một hai câu, một nút. Dùng cho báo tin, bắt đầu, xong một chặng, tạm dừng */
+  HS.theGiua = ({ nhan = "", de, chu = "", them = "", nut = "", nv = true }) => `<div class="tg">${nv ? `<div class="tg-nv" aria-hidden="true"></div>` : ""}<div class="tg-t khung">${nhan ? `<p class="nho">${nhan}</p>` : ""}<h1>${de}</h1>${chu ? `<p class="tg-c">${chu}</p>` : ""}${them}${nut}</div></div>`;
+  HS.ganThe = (r, av, tt = "vui") => HS.song(u.$(".tg-nv", r), av, tt, { khung: "ban" });
+  // Thanh mảnh ở mép trên các màn không phải câu hỏi: rời phòng (hoặc biểu trưng) bên trái; mã phòng, cài đặt, toàn màn hình bên phải
+  HS.thanhGoc = ({ ra = true, menu = true } = {}) => `<header class="goc-t">${ra ? `<button type="button" class="d-n" id="thoat" aria-label="Rời phòng, nhập mã khác">${HS.ic("sai")}</button>` : `<img class="d-logo" src="assets/img/logo-arena.svg" alt="360° Arena">`}<div class="d-p">${L360.xem ? "" : `<p class="d-o d-ma" aria-label="Mã phòng">${HS.maPhong(HS.G.ma)}</p>`}${menu ? `<button type="button" class="d-n" id="menu" aria-label="Cài đặt" aria-haspopup="true">${HS.ic("menu")}</button>` : ""}${menu && HS.GS && HS.GS.toanMan() ? `<button type="button" class="d-n d-full" id="full" aria-label="Toàn màn hình">${HS.ic("phong")}</button>` : ""}</div></header>`;
+  HS.ganGoc = (r) => { const m = u.$("#menu", r), f = u.$("#full", r); if (m) m.onclick = () => HS.menu(m); if (f) f.onclick = () => HS.GS.doiFs(); };
   HS.dau = (ma, co = 48, tt = "thuong") => `<span class="dau-th" style="width:${co}px;height:${co}px">${L360.TH.svg(ma, { khung: "dau", tt })}</span>`;
 
   /* ---------- Âm thanh ---------- */

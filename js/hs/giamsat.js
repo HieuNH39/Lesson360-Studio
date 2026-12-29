@@ -47,7 +47,8 @@
   function hien() {
     if (!man) { man = u.html(`<div class="che-gs ac-veil" role="alertdialog" aria-modal="true"></div>`); document.body.append(man); }
     const n = Math.max(tinh(), xa ? xa.n - (Number(G.C.free) || 0) : 0, 1), k = khoa();
-    man.innerHTML = `<div class="bao-t"><div class="bao-n">${HS.dau(G.P.av, 116, k ? "buon" : "ngac")}</div>${k ? `<h1>Bài làm đang khoá</h1><p>Em đã rời màn hình ${lan()} lần. Em giơ tay báo thầy cô để mở lại nhé.</p>` : `<h1>Em vừa rời màn hình</h1><p class="lan">Lần ${n}${G.cfg().act === "bao" ? "" : `/${N()}`}</p><p>${xa ? `Máy ghi nhận: ${TEN[xa.k]}. ` : ""}Thầy cô đã nhận được tin.</p>${HS.nut("vback", "Quay lại bài làm")}`}</div>`;
+    man.innerHTML = HS.theGiua(k ? { de: "Bài làm đang khoá", chu: `Em đã rời màn hình ${lan()} lần. Em giơ tay báo thầy cô để mở lại nhé.` } : { nhan: `<b class="lan">Lần ${n}${G.cfg().act === "bao" ? "" : ` trên ${N()}`}</b>`, de: "Em vừa rời màn hình", chu: `${xa ? `Máy ghi nhận: ${TEN[xa.k]}. ` : ""}Thầy cô đã nhận được tin.`, nut: HS.nut("vback", "Quay lại bài làm") });
+    u.$(".tg-nv", man).innerHTML = L360.TH.svg(G.P.av, { khung: "ban", tt: k ? "buon" : "ngac" });
     const b = u.$("#vback", man);
     if (b) b.onclick = () => { if (GS.toanMan() && !fs()) vaoFs(); setTimeout(() => (nho2() ? u.toast("Em mở rộng cửa sổ ra hết màn hình nhé.", "bad", 3000) : tha()), 350); };
   }
@@ -88,7 +89,8 @@
   GS.nghi = (bat) => {
     if (!bat) { if (dung) ((dung.classList.add("ra")), setTimeout(((d) => () => d.remove())(dung), 200), (dung = null)); return; }
     if (dung) return;
-    dung = u.html(`<div class="che-nghi" role="status"><div class="bao-t"><div class="bao-n">${HS.dau(G.P ? G.P.av : L360.TD.look, 116, "thuong")}</div><h1>Tạm dừng</h1><p>Cả lớp nhìn lên bảng, nghe thầy cô nhé.</p></div></div>`);
+    dung = u.html(`<div class="che-nghi" role="status">${HS.theGiua({ de: "Tạm dừng", chu: "Cả lớp nhìn lên bảng, nghe thầy cô nhé." })}</div>`);
+    u.$(".tg-nv", dung).innerHTML = L360.TH.svg(G.P ? G.P.av : L360.TD.look, { khung: "ban", tt: "thuong" });
     HS.goc.append(dung);
   };
 
