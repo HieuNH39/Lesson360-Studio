@@ -1,0 +1,14 @@
+{
+  "ghi_chu": "Cấu hình riêng của màn chiếu 360° Arena (nhóm arena giữ). build_pages.py lấy nguyên danh sách ở đây, bỏ qua danh sách trong PAGES. \"@tohe\" = các tệp js/tohe/*.js của trang arena.html rồi tới js/core/tohe.js.",
+  "css": ["assets/css/anhsang.css", "assets/css/arenachieu.css"],
+  "font": ["assets/fonts/nunito.woff2", "assets/fonts/nunito-vi.woff2"],
+  "mau": "#0B0A14",
+  "js": [
+    "js/config.js", "js/vendor/qrcode.js", "js/vendor/firebase/firebase-app-compat.js", "js/vendor/firebase/firebase-auth-compat.js", "js/vendor/firebase/firebase-database-compat.js",
+    "js/core/util.js", "js/core/congthuc.js", "js/core/store.js",
+    "@tohe", "js/core/arena.js", "js/core/canh.js", "js/core/anhsang.js", "js/core/amnhac.js", "js/san/chung.js",
+    "js/core/arenahost.js", "js/core/arenanhin.js", "js/core/arenabang.js",
+    "js/arena/chung.js", "js/arena/cho.js", "js/arena/dem.js", "js/arena/lam.js", "js/arena/dan.js", "js/arena/thi.js", "js/arena/buc.js", "js/arena/tong.js", "js/arena/tinh.js",
+    "js/pages/arenachieu.js"
+  ]
+}

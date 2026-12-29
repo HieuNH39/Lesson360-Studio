@@ -17,7 +17,7 @@
 
   /* ================= KHU VÀ LUẬT ================= */
   const CUA = {
-    nhip: { y: "Luyện nhanh, biết ngay chỗ hổng", d: "Mỗi câu em trả lời một lần, đúng sai hiện ngay. Hết bài xem lại câu sai.", cd: "phoden", tt: ["chay", "vui", "chay"] },
+    nhip: { y: "Luyện nhanh, biết ngay chỗ hổng", d: "Mỗi câu em trả lời một lần, đúng sai hiện ngay. Hết bài xem lại câu sai.", cd: "sandau", tt: ["chay", "vui", "chay"] },
     tinh: { y: "Làm tới khi vững hết", d: "Câu sai làm lại ngay, rồi hỏi lại ở chốt sau. Cả lớp cùng leo, không so nhanh chậm.", cd: "hoanglien", tt: ["leo", "nghi", "vui"] },
     san: { y: "Vừa chơi vừa học, có đội", d: "Trống Trận, Vụ án 0 giờ, Thương cảng, Lật tranh. Trả lời đúng để đội chơi được nước hay.", cd: "sanhe", tt: ["trong", "reo", "trong"] }
   };
