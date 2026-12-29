@@ -427,7 +427,7 @@
         f();
         // Vẽ càng nặng thì càng thưa, để trang luôn bấm được. Lấy lần nhẹ hơn trong hai lần gần nhất: máy khựng một nhịp vì việc khác thì không bắt cả lớp chờ thêm mấy giây
         const t = performance.now() - a;
-        gap = Math.min(4000, Math.max(ms, Math.min(t, truoc || t) * 5));
+        gap = Math.min(1500, Math.max(ms, Math.min(t, truoc || t) * 5));
         truoc = t;
         last = Date.now();
       }, Math.max(30, gap - (Date.now() - last)));
