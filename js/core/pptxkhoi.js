@@ -780,7 +780,7 @@
       cao: () => 4.2,
       co: () => true,
       ve(D, s, b, v0, o = {}) {
-        const v = chuc(D, s, b, v0), ld = k === "luocdo", cap = txt(b.caption) || (ld ? "Lược đồ vẽ trên nền Natural Earth" : ""), hc = cap ? 0.34 : 0;
+        const v = chuc(D, s, b, v0), ld = k === "luocdo", cap = txt(b.caption) || (ld && b.nen !== "so-do" ? "Lược đồ vẽ trên nền Natural Earth" : ""), hc = cap ? 0.34 : 0;
         if (!ld) D.the(s, v.x, v.y, v.w, v.h - hc, { ten: "Khung_hinh" });
         const g = ld ? 0.06 : 0.14, r = KHh().ppt(D, s, b, { x: v.x + g, y: v.y + g, w: v.w - 2 * g, h: v.h - hc - 2 * g }, Object.assign({ neoY: 0.5 }, o));
         if (cap) D.capChu(s, cap, ld ? r.x : v.x, ld ? r.y + r.h + 0.08 : v.y + v.h - 0.3, Math.max(4, ld ? r.w : v.w));

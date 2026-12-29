@@ -255,10 +255,13 @@
   const giaiMa = (s, k) => { const n = s.split(" ").map(Number), o = []; let x = 0, y = 0; for (let i = 0; i < n.length; i += 2) { x += n[i]; y += n[i + 1]; o.push([x / k, y / k]); } return o; };
   // Các địa danh nằm sát nhau (một trận đánh, một khúc sông): phóng to quanh cụm điểm cho dễ đọc
   function cumNho(b) {
-    if (!["bac-bo", "trung-bo", "nam-bo"].includes(b.nen) || b._phong === false) return null;
+    if (!NEN[b.nen] || b.nen === "the-gioi" || b._phong === false) return null;
     const P = arr(b.diem).concat(arr(b.mui).flatMap((m) => [m.tu, ...arr(m.qua), m.den])).map((d) => (d == null || Array.isArray(d) ? null : viTri(d))).filter(Boolean).map((x) => x.p);
-    if (P.length < 2) return null;
+    if (!P.length) return null;
     const x = P.map((p) => p[0]), y = P.map((p) => p[1]), a = [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)], N = NEN[b.nen];
+    // Có địa danh nằm ngoài nền đã chọn: nới khung cho đủ
+    if (a[0] < N[0] || a[1] < N[1] || a[2] > N[2] || a[3] > N[3]) { const lx = (Math.max(a[2], N[2]) - Math.min(a[0], N[0])) * 0.06, ly = (Math.max(a[3], N[3]) - Math.min(a[1], N[1])) * 0.06; return [Math.min(a[0] - lx, N[0]), Math.min(a[1] - ly, N[1]), Math.max(a[2] + lx, N[2]), Math.max(a[3] + ly, N[3])]; }
+    if (P.length < 2 || !["bac-bo", "trung-bo", "nam-bo"].includes(b.nen)) return null;
     if (a[3] - a[1] > (N[3] - N[1]) * 0.42 || a[2] - a[0] > (N[2] - N[0]) * 0.42) return null;
     const cy = (a[1] + a[3]) / 2, cx = (a[0] + a[2]) / 2, ry = Math.max((a[3] - a[1]) * 0.95, ((a[2] - a[0]) * 0.95) / 1.42, 0.58);
     return [cx - ry * 1.42, cy - ry, cx + ry * 1.42, cy + ry];
@@ -287,50 +290,128 @@
     const dd = K.rong < 25 ? 3.2 : K.rong < 60 ? 1.9 : 1.1; B.dao.forEach((p) => { const [x, y] = K.X(p); if (x > 0 && y > 0 && x < w && y < h) s += `<circle cx="${f2(x * 96)}" cy="${f2(y * 96)}" r="${dd}" fill="${m("vnam")}" stroke="${m("vienvn")}" stroke-width="${K.rong < 25 ? 1.4 : 0.8}"/>`; });
     return (nhoNen[k] = s);
   }
+  // Hình bao ôm sát một nhóm điểm, nới ra r inch
+  function baoQuanh(P, r) {
+    const Q = P.flatMap((p) => Array.from({ length: 10 }, (_, i) => [p[0] + r * Math.cos((i * PI) / 5), p[1] + r * Math.sin((i * PI) / 5)])).sort((a, c) => a[0] - c[0] || a[1] - c[1]);
+    const nua = (L) => { const o = []; L.forEach((p) => { while (o.length > 1 && (o[o.length - 1][0] - o[o.length - 2][0]) * (p[1] - o[o.length - 2][1]) - (o[o.length - 1][1] - o[o.length - 2][1]) * (p[0] - o[o.length - 2][0]) <= 1e-9) o.pop(); o.push(p); }); return o.slice(0, -1); };
+    return nua(Q).concat(nua(Q.slice().reverse()));
+  }
+  const theoDoan = (P, t) => { const L = P.slice(1).map((p, i) => Math.hypot(p[0] - P[i][0], p[1] - P[i][1])); let c = L.reduce((a, x) => a + x, 0) * t; for (let i = 0; i < L.length; i++) { if (c <= L[i]) { const k = c / (L[i] || 1); return [P[i][0] + (P[i + 1][0] - P[i][0]) * k, P[i][1] + (P[i + 1][1] - P[i][1]) * k]; } c -= L[i]; } return P[P.length - 1]; };
+  const laCuLao = (d) => !!d && (d.kieu === "culao" || (d.kieu !== "tran" && /^(cù lao|cồn|bãi giữa|đảo)\s/i.test(txt(d))));
+  // Cắt đa giác gọn trong khung chữ nhật
+  function catKhung(P, x0, y0, x1, y1) {
+    const cat = (Q, trong, giao) => { const o = []; Q.forEach((p, i) => { const a = Q[(i + Q.length - 1) % Q.length], A = trong(a), C = trong(p); if (A !== C) o.push(giao(a, p)); if (C) o.push(p); }); return o; };
+    const gx = (v) => (a, c) => [v, a[1] + ((c[1] - a[1]) * (v - a[0])) / (c[0] - a[0])], gy = (v) => (a, c) => [a[0] + ((c[0] - a[0]) * (v - a[1])) / (c[1] - a[1]), v];
+    return cat(cat(cat(cat(P, (p) => p[0] >= x0, gx(x0)), (p) => p[0] <= x1, gx(x1)), (p) => p[1] >= y0, gy(y0)), (p) => p[1] <= y1, gy(y1));
+  }
+  // Dòng sông trên sơ đồ: song = [[x%,y%],…] hoặc [{d:[[x%,y%],…], rong:%, ten}]; có mũi tên đường thuỷ, hoặc tên lược đồ nhắc tới sông, mà quên khai sông thì tự vẽ
+  function dongSong(b, w, h) {
+    const o = (p) => [(so(p[0]) / 100) * w, (so(p[1]) / 100) * h], hop = (p) => arr(p).length === 2 && p.every((v) => isFinite(so(v, NaN)));
+    let S = arr(b.song); if (S.length && S.every(hop)) S = [{ d: S }];
+    S = S.map((x) => (Array.isArray(x) ? { d: x } : x)).filter((x) => x && arr(x.d).filter(hop).length > 1).map((x) => ({ P: x.d.filter(hop).map(o), rong: (Math.max(4, Math.min(48, so(x.rong, 15))) / 100) * h, ten: txt(x.ten || x.chu) }));
+    if (S.length || b.nen !== "so-do") return S;
+    const co = new Map(arr(b.diem).filter((d) => d && hop(d.o)).map((d) => [chuan(txt(d)), d.o])), tua = `${txt(b.title)} ${txt(b.caption)}`, coSong = /(^|[^\p{L}])(khúc sông|dòng sông|sông|cửa biển|kênh|rạch)\s+\p{Lu}/iu.test(tua); let Q = arr(b.mui).filter((m) => m && m.duong === "thuy").flatMap((m) => [m.tu, ...arr(m.qua), m.den]).map((d) => (hop(d) ? d : co.get(chuan(txt(d) || d)))).filter(Boolean);
+    if (Q.length < 2 && coSong) Q = [...co.values()]; if (Q.length < 2) return [];
+    const tenS = (tua.match(/sông\s+(\p{Lu}\p{L}*(?:\s+\p{Lu}\p{L}*)?)/u) || [])[1];
+    const x = Q.map((p) => so(p[0])), y = Q.map((p) => so(p[1])), ngang = Math.max(...x) - Math.min(...x) >= Math.max(...y) - Math.min(...y), V = ngang ? y : x, t = Math.min(...V) + 3, d = Math.min(96, Math.max(...V) + 12), r = Math.max(16, Math.min(46, d - t)), g = (t + d) / 2;
+    return [{ P: (ngang ? [[-4, g + 3], [28, g - 1], [62, g + 1], [104, g - 3]] : [[g + 3, -4], [g - 1, 28], [g + 1, 62], [g - 3, 104]]).map(o), rong: (r / 100) * (ngang ? h : w), ten: tenS ? `Sông ${tenS}` : "" }];
+  }
   const TINH_LE = { "viet-nam": 0.958, "trung-bo": 0.88 };
   const coCum = (b) => !!cumNho(b) || arr(b.khung).length === 4;
+  // Một đường cong (điểm và đoạn bậc ba) → các điểm cách đều để dò chỗ đè
+  function mauDuong(P) {
+    const o = []; let a = P[0];
+    P.slice(1).forEach((p) => { const c = p.length === 6 ? p : [a[0], a[1], p[0], p[1], p[0], p[1]], n = Math.max(3, Math.ceil(Math.hypot(c[4] - a[0], c[5] - a[1]) / 0.12)); for (let i = 1; i <= n; i++) { const t = i / n, m = 1 - t; o.push([m * m * m * a[0] + 3 * m * m * t * c[0] + 3 * m * t * t * c[2] + t * t * t * c[4], m * m * m * a[1] + 3 * m * m * t * c[1] + 3 * m * t * t * c[3] + t * t * t * c[5]]); } a = [c[4], c[5]]; });
+    return o;
+  }
+  // Đa giác → các dải ngang (để chữ trên biển tránh vùng tô)
+  function daiNgang(G) {
+    const y = G.map((p) => p[1]), o = []; for (let v = Math.min(...y); v < Math.max(...y); v += 0.16) { const X = []; G.forEach((p, i) => { const q = G[(i + 1) % G.length]; if ((p[1] <= v + 0.08) !== (q[1] <= v + 0.08)) X.push(p[0] + ((v + 0.08 - p[1]) / (q[1] - p[1])) * (q[0] - p[0])); }); if (X.length > 1) o.push([Math.min(...X), v, Math.max(...X) - Math.min(...X), 0.16]); }
+    return o;
+  }
   function luocdo(b, w, h, o = {}) {
     const B = But(w, h), sodo = b.nen === "so-do", K = sodo ? null : khungNen(b, w, h), nho = {};
     const trongO = (d) => { const x = typeof d === "object" && d ? d : null; return x && arr(x.o).length === 2 ? [(so(x.o[0]) / 100) * w, (so(x.o[1]) / 100) * h] : null; };
     arr(b.diem).forEach((d) => { if (!d) return; const q = trongO(d) || (!sodo && viTri(d) ? K.X(viTri(d).p) : null); if (q) nho[chuan(txt(d))] = q; });
     const tim = (d) => (Array.isArray(d) && d.length === 2 && d.every((v) => isFinite(so(v, NaN))) ? (sodo ? [(so(d[0]) / 100) * w, (so(d[1]) / 100) * h] : K.X(d.map(Number))) : trongO(d) || nho[chuan(txt(d) || d)] || (!sodo && viTri(d) ? K.X(viTri(d).p) : null));
     B.nen = sodo ? null : { b, w, h };
-    if (sodo) { B.hop(0, 0, w, h, { fill: "dat", c: "line", lw: 1 }); if (arr(b.song).length > 1) B.net(tron(b.song.map((p) => [(p[0] / 100) * w, (p[1] / 100) * h])), { c: "#9CC5DB", lw: 46 }); }
-    const hopChu = [], de = (x, y, w1, h1) => hopChu.some((q) => x < q[0] + q[2] && q[0] < x + w1 && y < q[1] + q[3] && q[1] < y + h1) || x < 0.04 || y < 0.04 || x + w1 > w - 0.04 || y + h1 > h - 0.04;
-    const VUNGC = ["gold", "them", "cam", "main"];
-    arr(b.vung).forEach((v, i) => { const P = arr(v.tinh).map((t) => tim({ ten: t })).filter(Boolean); if (!P.length) return; const x = P.reduce((a, p) => a + p[0], 0) / P.length, y = P.reduce((a, p) => a + p[1], 0) / P.length, rx = Math.max(0.35, ...P.map((p) => Math.abs(p[0] - x))) + 0.22, ry = Math.max(0.35, ...P.map((p) => Math.abs(p[1] - y))) + 0.22, c = v.mau ? mauSo(v.mau) : VUNGC[i % 4]; B.tron(x, y, rx, ry, { fill: c, tr: 62, c, lw: 1.5, dash: "dash" }); if (v.ten) B.chu(txt(v), x, y, { pt: 18, b: 1, c: "dark", al: "c", va: "m", nen: 1 }); });
-    // Tên biển, quần đảo
-    if (!sodo) {
-      const trong = (p) => { const q = K.X(p); return q[0] > 0.3 && q[1] > 0.2 && q[0] < w - 0.3 && q[1] < h - 0.2 ? q : null; };
-      const p1 = K.rong < 25 ? 14 : 13, hs = trong([112.0, 16.5]), ts = trong([113.6, 9.7]), bd = trong([K.rong < 25 ? 112.2 : 113.5, 13.4]);
-      if (bd && K.rong < 60) (B.chu("BIỂN ĐÔNG", bd[0], bd[1], { pt: K.rong < 25 ? 18 : 14, i: 1, b: 1, c: "#3D6E8C", al: "c", va: "m", cap: 1 }), hopChu.push([bd[0] - 0.8, bd[1] - 0.15, 1.6, 0.3]));
-      [[hs, "Quần đảo Hoàng Sa", 0.3], [ts, "Quần đảo Trường Sa", 0.42]].forEach(([q, t, d]) => { if (!q || K.rong > 120) return; const rw = rongChu(t, p1, 1), x = Math.max(rw / 2 + 0.05, Math.min(w - rw / 2 - 0.05, q[0])), dy = q[1] + d + 0.35 > h ? -0.62 : K.rong < 25 ? d : 0.2; B.chu(t, x, q[1] + dy, { pt: p1, b: 1, c: "do", al: "c", va: "m", cap: 1 }); B.chu("(Việt Nam)", x, q[1] + dy + 0.2, { pt: p1, b: 1, c: "do", al: "c", va: "m", cap: 1 }); hopChu.push([x - rw / 2, q[1] + Math.min(dy, -0.2) - 0.12, rw, Math.abs(dy) + 0.55]); });
-      if (K.rong > 120) { const q = K.X([113, 13]); B.chu("Hoàng Sa, Trường Sa (Việt Nam)", Math.min(w - 1.4, q[0] + 0.1), q[1] + 0.02, { pt: 13, b: 1, c: "do", al: "l", va: "m", cap: 1, nen: 1 }); }
-      // Nền vùng: khung phụ có hai quần đảo
-      if (K.rong < 14 && !(hs && ts)) { const kw = 2.0, kh = 1.75, QQ = arr(b.diem).map(tim).filter(Boolean), dem = (a, c) => QQ.filter((q) => q[0] > a - 0.7 && q[0] < a + kw + 0.7 && q[1] > c - 0.25 && q[1] < c + kh + 0.25).length, [kx, ky] = [[w - kw - 0.1, h - kh - 0.1], [w - kw - 0.1, 0.1], [0.1, h - kh - 0.1], [0.1, 0.1]].map((g) => [g, dem(...g)]).sort((a, c) => a[1] - c[1])[0][0]; B.hop(kx, ky, kw, kh, { fill: "bien", c: "vienvn", lw: 1.25 }); BD() && BD().dao.forEach((p) => B.tron(kx + 1.42 + ((p[0] - 111) / 5) * 0.46, ky + 0.14 + ((17.2 - p[1]) / 9.4) * (kh - 0.28), 0.035, 0.035, { fill: "vnam", c: "vienvn", lw: 0.75 })); [["Quần đảo", 0.24], ["Hoàng Sa", 0.42], ["(Việt Nam)", 0.6], ["Quần đảo", 1.1], ["Trường Sa", 1.28], ["(Việt Nam)", 1.46]].forEach(([t, y]) => B.chu(t, kx + 0.68, ky + y, { pt: 13, b: 1, c: "do", al: "c", va: "m", cap: 1 })); hopChu.push([kx, ky, kw, kh]); }
+    // Vật cản: chữ, điểm, mũi tên, đảo, vùng tô. Mỗi nhãn chọn chỗ ít đè nhất trong các chỗ thử.
+    const can = [], G0 = { chu: 60, diem: 26, mui: 4, dao: 12, vung: 0 }, GB = { chu: 60, diem: 26, mui: 6, dao: 14, vung: 18 };
+    const chan = (k, x, y, w1, h1) => can.push({ k, x, y, w: w1, h: h1 });
+    const phi = (x, y, w1, h1, G) => can.reduce((a, r) => { const e = r.k === "chu" ? 0.05 : 0, dx = Math.min(x + w1, r.x + r.w) - Math.max(x, r.x) + e, dy = Math.min(y + h1, r.y + r.h) - Math.max(y, r.y) + e * 0.6; return dx > 0.01 && dy > 0.01 && G[r.k] ? a + G[r.k] * (0.35 + Math.min(1, (dx * dy) / Math.min(w1 * h1, r.w * r.h))) : a; }, 0) + 90 * (Math.max(0, 0.05 - x) + Math.max(0, x + w1 - w + 0.05) + Math.max(0, 0.05 - y) + Math.max(0, y + h1 - h + 0.05));
+    const chon = (C, w1, h1, G = G0) => C.reduce((t, c) => { const v = phi(c[0], c[1], w1, h1, G) + (c[2] || 0); return !t || v < t.v - 1e-6 ? { v, c } : t; }, null).c;
+    // Chỗ gần đều kín: dò cả khung, chọn chỗ trống gần nhất, có gạch dẫn về vật
+    const chonXa = (C, w1, h1, q) => { const c = chon(C, w1, h1), v0 = phi(c[0], c[1], w1, h1, G0); if (v0 < 14 || !q) return c; const L = []; for (let X = 0.08; X + w1 < w - 0.06; X += 0.22) for (let Y = 0.08; Y + h1 < h - 0.06; Y += 0.16) L.push([X, Y, 6 + Math.hypot(X + w1 / 2 - q[0], Y + h1 / 2 - q[1]) * 3, 1]); if (!L.length) return c; const x = chon(L, w1, h1), v1 = phi(x[0], x[1], w1, h1, G0); return v1 < v0 - 6 ? [x[0], x[1], 0, null, q] : c; };
+    const danVe = (v, w1, h1, c, n) => { if (!v[4]) return; const q = v[4], x = Math.max(v[0], Math.min(v[0] + w1, q[0])), y = Math.max(v[1], Math.min(v[1] + h1, q[1])); if (Math.hypot(x - q[0], y - q[1]) > 0.12) B.doan(q, [x, y], { c, lw: 1.25 }, n); };
+    const tenSong = [], tenVung = [], VUNGC = ["gold", "them", "cam", "main"];
+    if (sodo) {
+      B.hop(0, 0, w, h, { fill: "dat", c: "line", lw: 1 });
+      const S = dongSong(b, w, h).map((g) => { const M = [g.P[0]].concat(mauDuong(tron(g.P))), r = g.rong / 2, N = M.map((p, i) => { const a = M[i - 1] || p, e = M[i + 1] || p, l = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1; return [(-(e[1] - a[1]) / l) * r, ((e[0] - a[0]) / l) * r]; }); return { g, L: M.map((p, i) => [p[0] + N[i][0], p[1] + N[i][1]]), R: M.map((p, i) => [p[0] - N[i][0], p[1] - N[i][1]]) }; });
+      const trongK = (p) => p[0] >= 0.02 && p[0] <= w - 0.02 && p[1] >= 0.02 && p[1] <= h - 0.02;
+      S.forEach(({ L, R }) => [L, R].forEach((V) => { let c = []; const xong = () => { if (c.length > 1) B.net(c, { c: "#7FB2CC", lw: 3 }); c = []; }; V.forEach((p) => (trongK(p) ? c.push(p) : xong())); xong(); }));
+      S.forEach(({ g, L, R }) => { const P = catKhung(L.concat(R.slice().reverse()), 0.015, 0.015, w - 0.015, h - 0.015); if (P.length > 2) B.net(P, { kin: 1, fill: "#A9D0E2" }); if (g.ten) tenSong.push(g); });
+      arr(b.diem).forEach((d) => { if (!laCuLao(d)) return; const q = trongO(d); if (q) B.tron(q[0], q[1], Math.max(0.3, (so(d.rong, 21) / 200) * w), Math.max(0.11, (so(d.cao, 8) / 200) * h), { fill: "#DCE3B4", c: "#8FA05A", lw: 1.5 }); });
     }
-    const D = arr(b.diem).filter(Boolean).map((d) => ({ d, q: tim(d) })).filter((x) => x.q);
-    D.forEach(({ q }) => hopChu.push([q[0] - 0.09, q[1] - 0.09, 0.18, 0.18]));
-    // mũi tên, mỗi mũi một nấc
-    D.forEach(({ d, q }) => { const rw = rongChu(txt(d), 16, 1) + 0.08; hopChu.push([q[0] - 0.05, q[1] - 0.14, Math.min(rw * 0.6, 0.7), 0.28]); d._t = hopChu.length - 1; });
+    arr(b.vung).forEach((v, i) => {
+      const P = arr(v.tinh).concat(arr(v.o).length && arr(v.o[0]).length === 2 ? v.o.map((q) => ({ o: q })) : []).map((t) => tim(typeof t === "object" ? t : { ten: t })).filter(Boolean); if (!P.length) return;
+      const c = v.mau ? mauSo(v.mau) : VUNGC[i % 4], bao = baoQuanh(P, 0.24); B.net(tron(bao, 1), { kin: 1, fill: c, tr: 62, c, lw: 1.5, dash: "dash" }); daiNgang(bao).forEach((r) => chan("vung", ...r));
+      const x = bao.map((p) => p[0]), y = bao.map((p) => p[1]); if (v.ten) tenVung.push({ ten: txt(v), a: [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)] });
+    });
+    const KD = { thudo: "sao", tran: "no", cancu: "co", cang: "vuong", thanh: "vuong", culao: "khong" };
+    const D = arr(b.diem).filter(Boolean).map((d) => ({ d, q: tim(d), k: sodo && laCuLao(d) ? "khong" : KD[d.kieu] || "cham" })).filter((x) => x.q);
+    D.forEach(({ q, k }) => { const r = { no: 0.2, sao: 0.18, vuong: 0.1, cham: 0.1 }[k]; if (r) chan("diem", q[0] - r, q[1] - r, 2 * r, 2 * r); else if (k === "co") chan("diem", q[0] - 0.05, q[1] - 0.38, 0.38, 0.42); });
+    const MUI = [];
     arr(b.mui).forEach((m, i) => {
-      const P = [m.tu, ...arr(m.qua), m.den].map(tim).filter(Boolean); if (P.length < 2) return; const dich = /dich|giac|địch/i.test(m.phe || ""), c = m.mau ? mauSo(m.mau) : dich ? "xanh" : ["main", "cam"][0], n = i + 1;
+      const P = [m.tu, ...arr(m.qua), m.den].map(tim).filter(Boolean); if (P.length < 2) return; const dich = /dich|giac|địch/i.test(m.phe || ""), c = m.mau ? mauSo(m.mau) : dich ? "xanh" : "main";
       if (P.length === 2) { const [a, e] = P, d = [e[0] - a[0], e[1] - a[1]], l = Math.hypot(...d) || 1, k = Math.min(0.35, l * 0.14) * (i % 2 ? -1 : 1); P.splice(1, 0, [(a[0] + e[0]) / 2 - (d[1] / l) * k, (a[1] + e[1]) / 2 + (d[0] / l) * k]); }
       const z = P.length - 1, d = [P[z][0] - P[z - 1][0], P[z][1] - P[z - 1][1]], l = Math.hypot(...d) || 1; P[z] = [P[z][0] - (d[0] / l) * 0.13, P[z][1] - (d[1] / l) * 0.13];
-      B.net(tron(P), { c, lw: K && K.rong > 60 ? 3.5 : 5, cuoi: 1, dash: dich ? "sysDash" : m.duong === "thuy" ? "lgDash" : undefined, bong: 1 }, n);
-      const nh = [txt(m.moc), txt(m.chu)].filter(Boolean).join(" · "); if (nh) { const rw = rongChu(nh, 16, 1) + 0.16; let x = null, y; const giua = P.slice(1, -1).concat(P.slice(1).map((p, j) => [(p[0] + P[j][0]) / 2, (p[1] + P[j][1]) / 2])); tim: for (const xa of [0.14, 0.45, 0.85]) for (const g of giua) for (const [sx, sy] of [[1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, -1], [0, 1]]) { const X1 = g[0] + (sx > 0 ? xa : sx < 0 ? -rw - xa : -rw / 2), Y1 = g[1] - 0.145 + sy * (xa + 0.1); if (!de(X1, Y1, rw, 0.29)) { x = X1; y = Y1; break tim; } } if (x == null) (x = giua[0][0] + 0.2), (y = giua[0][1] + 0.3); x = Math.max(0.05, Math.min(w - rw - 0.05, x)); B.hop(x, y, rw, 0.29, { fill: "trang", c, lw: 1.25, r: 0.06, s: nh, pt: 16, b: 1, mc: c }, n); hopChu.push([x, y, rw, 0.29]); }
+      const T = tron(P), M = mauDuong(T); M.forEach((p) => chan("mui", p[0] - 0.05, p[1] - 0.05, 0.1, 0.1)); MUI.push({ m, T, M, c, dich, n: i + 1 });
     });
-    const KD = { thudo: "sao", tran: "no", cancu: "co", cang: "vuong", thanh: "vuong" };
-    D.forEach(({ d }) => { if (d._t != null) (hopChu[d._t] = [-9, -9, 0, 0]), delete d._t; });
-    D.forEach(({ d, q }) => {
-      const k = KD[d.kieu] || "cham", c = k === "no" ? "do" : "dark", t = txt(d) + (d.nay && !o.gon ? "" : ""), pt = K && K.rong > 60 ? 15 : 16, rw = rongChu(t, pt, 1) + 0.08;
-      if (k === "no") B.net(Array.from({ length: 16 }, (_, i) => { const a = (i * PI) / 8, r = i % 2 ? 0.09 : 0.19; return [q[0] + r * Math.cos(a), q[1] + r * Math.sin(a)]; }), { kin: 1, fill: "#F0602A", c: "trang", lw: 1.25 }); else if (k === "sao") B.net(Array.from({ length: 10 }, (_, i) => { const a = -PI / 2 + (i * PI) / 5, r = i % 2 ? 0.07 : 0.17; return [q[0] + r * Math.cos(a), q[1] + r * Math.sin(a)]; }), { kin: 1, fill: "do", c: "trang", lw: 1 }); else if (k === "co") (B.doan([q[0], q[1]], [q[0], q[1] - 0.36], { c: "dark", lw: 2 }), B.net([[q[0], q[1] - 0.36], [q[0] + 0.3, q[1] - 0.27], [q[0], q[1] - 0.17]], { kin: 1, fill: "do", c: "gold", lw: 1 })); else if (k === "vuong") B.hop(q[0] - 0.075, q[1] - 0.075, 0.15, 0.15, { fill: c, c: "trang", lw: 1.25 }); else B.tron(q[0], q[1], 0.08, 0.08, { fill: c, c: "trang", lw: 1.25 });
-      let x = q[0] + 0.17, y = q[1] - 0.14, al = "l"; for (const [dx, dy, a] of [[0.17, -0.14, "l"], [-rw - 0.17, -0.14, "l"], [-rw / 2, 0.12, "l"], [-rw / 2, -0.42, "l"], [0.1, 0.1, "l"], [-rw - 0.1, 0.1, "l"], [0.1, -0.38, "l"], [-rw - 0.1, -0.38, "l"], [0.1, 0.34, "l"], [-rw - 0.1, 0.34, "l"], [0.1, -0.62, "l"], [-rw - 0.1, -0.62, "l"]]) if (!de(q[0] + dx, q[1] + dy, rw, 0.28)) { x = q[0] + dx; y = q[1] + dy; al = a; break; }
-      if (de(x, y, rw, 0.28)) { ngoai: for (const R of [0.6, 0.95, 1.35]) for (let g = 0; g < 12; g++) { const a = (g * PI) / 6 - PI / 2, X1 = q[0] + R * Math.cos(a) - (Math.cos(a) < -0.3 ? rw : Math.cos(a) > 0.3 ? 0 : rw / 2), Y1 = q[1] + R * Math.sin(a) - 0.14; if (!de(X1, Y1, rw, 0.28)) { x = X1; y = Y1; B.doan([q[0], q[1]], [Math.max(X1, Math.min(X1 + rw, q[0])), Y1 + (Math.sin(a) > 0 ? 0.02 : 0.26)], { c: "dark", lw: 1.25 }); break ngoai; } } }
-      x = Math.max(0.04, Math.min(w - rw, x)); hopChu.push([x, y, rw, 0.28]); B.chu(t, x + 0.04, y + 0.14, { pt, b: 1, c: k === "no" ? "do" : "dark", al, va: "m", nen: 1, cap: 1 });
+    // Tên biển, quần đảo
+    if (!sodo) {
+      const p1 = K.rong < 25 ? 14 : 13, trong = (p) => { const q = K.X(p); return q[0] > 0.3 && q[1] > 0.2 && q[0] < w - 0.3 && q[1] < h - 0.2 ? q : null; };
+      const DAO = BD() ? BD().dao.map((p) => ({ p, q: K.X(p) })) : [], cum = (hs) => DAO.filter(({ p }) => p[1] > 14.5 === hs).map((x) => x.q), hs = trong([112.0, 16.5]), ts = trong([113.6, 9.7]);
+      if (hs || ts) DAO.forEach(({ q }) => chan("dao", q[0] - 0.05, q[1] - 0.05, 0.1, 0.1));
+      [[hs, "Quần đảo Hoàng Sa", cum(true)], [ts, "Quần đảo Trường Sa", cum(false)]].forEach(([q, t, C]) => {
+        if (!q || K.rong > 120) return; const rw = rongChu(t, p1, 1) + 0.06, X = C.length ? C.map((p) => p[0]) : [q[0]], Y = C.length ? C.map((p) => p[1]) : [q[1]], x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), gx = (v) => Math.max(0.05, Math.min(w - rw - 0.05, v)), cx = (x0 + x1) / 2 - rw / 2;
+        const [x, y] = chon([[gx(cx), y1 + 0.1], [gx(cx), y0 - 0.52, 0.4], [gx(cx + 0.3), y1 + 0.1, 1], [gx(cx - 0.3), y1 + 0.1, 1.2], [gx(cx + 0.3), y0 - 0.52, 1.4], [gx(x1 + 0.1), (y0 + y1) / 2 - 0.2, 2], [gx(cx + 0.6), y1 + 0.1, 2.4], [gx(cx + 0.6), y0 - 0.52, 2.6]], rw, 0.42, GB);
+        B.chu(t, x + rw / 2, y + 0.11, { pt: p1, b: 1, c: "do", al: "c", va: "m", cap: 1 }); B.chu("(Việt Nam)", x + rw / 2, y + 0.31, { pt: p1, b: 1, c: "do", al: "c", va: "m", cap: 1 }); chan("chu", x, y, rw, 0.42);
+      });
+      if (K.rong > 120) { const q = K.X([113, 13]), x = Math.min(w - 2.9, q[0] + 0.1); B.chu("Hoàng Sa, Trường Sa (Việt Nam)", x, q[1] + 0.02, { pt: 13, b: 1, c: "do", al: "l", va: "m", cap: 1, nen: 1 }); chan("chu", x, q[1] - 0.12, 2.8, 0.26); }
+      else if (K.rong < 60) { const pt = K.rong < 25 ? 18 : 14, rw = rongChu("BIỂN ĐÔNG", pt, 1) + 0.1, hh = (pt * 1.25) / 72, C = [[112.4, 13.4], [113, 12.7], [113.6, 13.6], [113.2, 14.6], [114.4, 13], [115, 14.4], [112.2, 11.6], [111.4, 12.6]].map(trong).filter(Boolean).map((q, i) => [q[0] - rw / 2, q[1] - hh / 2, i * 0.3]); if (C.length) { const [x, y] = chon(C, rw, hh, GB); B.chu("BIỂN ĐÔNG", x + rw / 2, y + hh / 2, { pt, i: 1, b: 1, c: "#3D6E8C", al: "c", va: "m", cap: 1 }); chan("chu", x, y, rw, hh); } }
+      // Nền vùng: khung phụ có hai quần đảo
+      if (K.rong < 14 && !(hs && ts)) { const kw = 2.0, kh = 1.75, [kx, ky] = chon([[w - kw - 0.1, h - kh - 0.1], [w - kw - 0.1, 0.1, 0.1], [0.1, h - kh - 0.1, 0.2], [0.1, 0.1, 0.3]], kw, kh); B.hop(kx, ky, kw, kh, { fill: "bien", c: "vienvn", lw: 1.25 }); DAO.forEach(({ p }) => B.tron(kx + 1.42 + ((p[0] - 111) / 5) * 0.46, ky + 0.14 + ((17.2 - p[1]) / 9.4) * (kh - 0.28), 0.035, 0.035, { fill: "vnam", c: "vienvn", lw: 0.75 })); [["Quần đảo", 0.24], ["Hoàng Sa", 0.42], ["(Việt Nam)", 0.6], ["Quần đảo", 1.1], ["Trường Sa", 1.28], ["(Việt Nam)", 1.46]].forEach(([t, y]) => B.chu(t, kx + 0.68, ky + y, { pt: 13, b: 1, c: "do", al: "c", va: "m", cap: 1 })); chan("chu", kx, ky, kw, kh); }
+    }
+    // Thứ tự vẽ: mũi tên, kí hiệu điểm, rồi mọi nhãn chữ nằm trên cùng
+    MUI.forEach(({ m, T, c, dich, n }) => B.net(T, { c, lw: K && K.rong > 60 ? 3.5 : 5, cuoi: 1, dash: dich ? "sysDash" : m.duong === "thuy" ? "lgDash" : undefined, bong: 1 }, n));
+    D.forEach(({ q, k }) => {
+      const c = k === "no" ? "do" : "dark";
+      if (k === "no") B.net(Array.from({ length: 16 }, (_, i) => { const a = (i * PI) / 8, r = i % 2 ? 0.09 : 0.19; return [q[0] + r * Math.cos(a), q[1] + r * Math.sin(a)]; }), { kin: 1, fill: "#F0602A", c: "trang", lw: 1.25 });
+      else if (k === "sao") B.net(Array.from({ length: 10 }, (_, i) => { const a = -PI / 2 + (i * PI) / 5, r = i % 2 ? 0.07 : 0.17; return [q[0] + r * Math.cos(a), q[1] + r * Math.sin(a)]; }), { kin: 1, fill: "do", c: "trang", lw: 1 });
+      else if (k === "co") (B.doan([q[0], q[1]], [q[0], q[1] - 0.36], { c: "dark", lw: 2 }), B.net([[q[0], q[1] - 0.36], [q[0] + 0.3, q[1] - 0.27], [q[0], q[1] - 0.17]], { kin: 1, fill: "do", c: "gold", lw: 1 }));
+      else if (k === "vuong") B.hop(q[0] - 0.075, q[1] - 0.075, 0.15, 0.15, { fill: c, c: "trang", lw: 1.25 });
+      else if (k !== "khong") B.tron(q[0], q[1], 0.08, 0.08, { fill: c, c: "trang", lw: 1.25 });
     });
+    D.forEach(({ d, q, k }) => {
+      const t = txt(d), pt = K && K.rong > 60 ? 15 : 16, rw = rongChu(t, pt, 1) + 0.08, r = k === "no" ? 0.23 : 0.17, C = k === "khong" ? [[-rw / 2, -0.14], [-rw / 2, 0.16, 1], [-rw / 2, -0.44, 1.2]] : [[r, -0.14], [-rw - r, -0.14, 0.4], [-rw / 2, r - 0.05, 0.6], [-rw / 2, k === "co" ? -0.68 : -0.24 - r, 0.8], [0.1, 0.1, 1], [-rw - 0.1, 0.1, 1.1], [0.1, -0.4, 1.2], [-rw - 0.1, -0.4, 1.2], [0.1, 0.32, 2.4], [-rw - 0.1, 0.32, 2.4], [0.1, -0.62, 2.6], [-rw - 0.1, -0.62, 2.6]];
+      const G = C.map(([dx, dy, g]) => [q[0] + dx, q[1] + dy, g || 0]); for (const R of [0.6, 0.95, 1.35]) for (let g = 0; g < 12; g++) { const a = (g * PI) / 6 - PI / 2; G.push([q[0] + R * Math.cos(a) - (Math.cos(a) < -0.3 ? rw : Math.cos(a) > 0.3 ? 0 : rw / 2), q[1] + R * Math.sin(a) - 0.14, 7 + R * 3, a]); }
+      const v = chonXa(G, rw, 0.28, q), x = Math.max(0.04, Math.min(w - rw - 0.02, v[0])), y = v[1]; danVe(v, rw, 0.28, "dark"); if (v[3] != null) B.doan([q[0], q[1]], [Math.max(x, Math.min(x + rw, q[0])), y + (Math.sin(v[3]) > 0 ? 0.02 : 0.26)], { c: "dark", lw: 1.25 });
+      chan("chu", x, y, rw, 0.28); B.chu(t, x + 0.04, y + 0.14, { pt, b: 1, c: k === "no" ? "do" : "dark", al: "l", va: "m", nen: 1, cap: 1 });
+    });
+    MUI.forEach(({ m, M, c, n }) => {
+      const nh = [txt(m.moc), txt(m.chu)].filter(Boolean).join(" · "); if (!nh) return; const rw = rongChu(nh, 16, 1) + 0.18, hh = 0.29, C = [];
+      for (const t of [0.5, 0.38, 0.62, 0.26, 0.74, 0.14, 0.86]) { const i = Math.max(1, Math.min(M.length - 2, Math.round(t * (M.length - 1)))), p = M[i], a = M[i - 1] || p, e = M[i + 1] || p, l = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1, N = [-(e[1] - a[1]) / l, (e[0] - a[0]) / l]; for (const d of [0.1, 0.28, 0.6]) for (const g of [1, -1]) { const k = d + (Math.abs(N[0]) * rw) / 2 + (Math.abs(N[1]) * hh) / 2; C.push([Math.max(0.06, Math.min(w - rw - 0.06, p[0] + g * N[0] * k - rw / 2)), Math.max(0.06, Math.min(h - hh - 0.06, p[1] + g * N[1] * k - hh / 2)), Math.abs(t - 0.5) * 3 + d * 6]); } }
+      const v = chonXa(C, rw, hh, M[Math.round((M.length - 1) / 2)]), [x, y] = v; danVe(v, rw, hh, c, n); B.hop(x, y, rw, hh, { fill: "trang", c, lw: 1.25, r: 0.06, s: nh, pt: 16, b: 1, mc: c }, n); chan("chu", x, y, rw, hh);
+    });
+    tenVung.forEach(({ ten, a }) => {
+      const L = rongChu(ten, 16, 1) > 1.9 ? ngat(ten, 1.7, 16, 1) : [ten], rw = Math.max(...L.map((t) => rongChu(t, 16, 1))) + 0.1, hh = L.length * 0.27, cx = (a[0] + a[2]) / 2 - rw / 2, cy = (a[1] + a[3]) / 2 - hh / 2, C = [[cx, cy]];
+      for (const t of [0.3, 0.7, 0.15, 0.85]) C.push([cx, a[1] + (a[3] - a[1]) * t - hh / 2, 0.6]); for (const d of [0.16, 0.45, 0.8, 1.2]) for (const y of [cy, a[1], a[3] - hh]) C.push([a[0] - rw - d, y, 3 + d * 4, 1], [a[2] + d, y, 3 + d * 4, 1]); C.push([cx, a[1] - hh - 0.12, 4], [cx, a[3] + 0.12, 4]);
+      const v = chon(C, rw, hh), [x, y] = v; if (v[3]) { const trai = x < a[0]; B.doan([trai ? x + rw : x, y + hh / 2], [trai ? a[0] + 0.14 : a[2] - 0.14, Math.max(a[1] + 0.2, Math.min(a[3] - 0.2, y + hh / 2))], { c: "dark", lw: 1.25 }); }
+      chan("chu", x, y, rw, hh); L.forEach((t, i) => B.chu(t, x + rw / 2, y + 0.135 + i * 0.27, { pt: 16, b: 1, c: "dark", al: "c", va: "m", nen: 1, cap: 1 }));
+    });
+    tenSong.forEach((g) => { const rw = rongChu(g.ten, 16, 1) + 0.1, r = g.rong * 0.3, C = []; [0.5, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9].forEach((t, i) => { const q = theoDoan(g.P, t); [0, r, -r].forEach((d, j) => C.push([q[0] - rw / 2, q[1] + d - 0.14, i * 0.3 + j * 0.2])); }); const [x, y] = chon(C, rw, 0.28); chan("chu", x, y, rw, 0.28); B.chu(g.ten, x + rw / 2, y + 0.14, { pt: 16, i: 1, b: 1, c: "#2C6E9E", al: "c", va: "m", cap: 1 }); });
     const ph = b.phe && typeof b.phe === "object" ? Object.entries(b.phe).filter(([, v]) => v) : [];
-    if (ph.length) { const rw = Math.max(...ph.map(([, v]) => rongChu(txt(v), 15))) + 0.75, hh = ph.length * 0.3 + 0.12; const goc4 = [[w - rw - 0.1, 0.1], [0.1, 0.1], [0.1, h - hh - 0.1], [w - rw - 0.1, h - hh - 0.1]]; const [x, y] = goc4.find(([a, c]) => !de(a, c, rw, hh)) || goc4[1]; B.hop(x, y, rw, hh, { fill: "card", c: "line", lw: 1, r: 0.05 }); ph.forEach(([k, v], i) => { const c = /dich|giac/i.test(k) ? "xanh" : "main"; B.doan([x + 0.1, y + 0.21 + i * 0.3], [x + 0.52, y + 0.21 + i * 0.3], { c, lw: 4, cuoi: 1, dash: c === "xanh" ? "sysDash" : undefined }); B.chu(txt(v), x + 0.62, y + 0.21 + i * 0.3, { pt: 15, c: "ink", al: "l", va: "m", cap: 1 }); }); }
+    if (ph.length) { const rw = Math.max(...ph.map(([, v]) => rongChu(txt(v), 15))) + 0.75, hh = ph.length * 0.3 + 0.12, [x, y] = chon([[w - rw - 0.1, 0.1], [0.1, 0.1, 0.1], [0.1, h - hh - 0.1, 0.2], [w - rw - 0.1, h - hh - 0.1, 0.3]], rw, hh); B.hop(x, y, rw, hh, { fill: "card", c: "line", lw: 1, r: 0.05 }); ph.forEach(([k, v], i) => { const c = /dich|giac/i.test(k) ? "xanh" : "main"; B.doan([x + 0.1, y + 0.21 + i * 0.3], [x + 0.52, y + 0.21 + i * 0.3], { c, lw: 4, cuoi: 1, dash: c === "xanh" ? "sysDash" : undefined }); B.chu(txt(v), x + 0.62, y + 0.21 + i * 0.3, { pt: 15, c: "ink", al: "l", va: "m", cap: 1 }); }); }
     return B;
   }
   function kiemLuocdo(b) {
