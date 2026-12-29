@@ -44,7 +44,8 @@ async def tran(M):
     for g in HS: await cho(g, "document.querySelector('.man-cho')", 15000); await g.evaluate("window.__san=()=>{const G=L360.HS.G;return (G.ST||{}).san}")
     await C.wait_for_timeout(2500); de = [(await khong_de(C, "chờ"))["tong"]]
     threading.Thread(target=L.choi, args=(8,), daemon=True).start(); await C.keyboard.press("Enter") if not await C.locator('[data-a="start"]').count() else await C.locator('[data-a="start"]').first.click()
-    await cho(C, "document.querySelector('[data-canh=mo]')", 25000); xong = set(); t0 = time.time(); bc = {}; so = False
+    await cho(C, "document.querySelector('[data-canh=mo]')", 25000); xong = set(); t0 = time.time(); bc = {}; nhac = {}
+    W = "const h=setInterval(()=>{const A=window.L360&&L360.AN;if(A&&A.diu&&!A.__d){A.__d=1;const f=A.diu;A.diu=function(x){window.__diu=!!x;return f.apply(A,arguments)};clearInterval(h)}},5)"; await C.add_init_script(W); await C.evaluate("(()=>{%s})()" % W) # theo dõi lệnh nhạc lắng
     DEM = "(()=>{window.__f=[];let n=0,t0=performance.now();const f=t=>{n++;if(t-t0>=1000){window.__f.push([document.querySelector('[data-canh]')?.dataset.canh,Math.round(n*1000/(t-t0))]);n=0;t0=t}requestAnimationFrame(f)};requestAnimationFrame(f)})()"; await C.evaluate(DEM)
     async def mot(g, ten, nhan):
         if ten in xong or (CHI and not re.search(CHI, ten)): return
@@ -64,6 +65,7 @@ async def tran(M):
                 xong.add(f"so{i}"); await g.locator("#so").first.click(); await g.wait_for_timeout(900); await mot(g, f"5_sotay_hs{i}", KHO[i][0]); await g.locator("#cau").first.click()
         if b == "dieutra" and e > 30: await mot(C, "2_dieutra", "màn chiếu")
         if b == "dieutra" and e > 80: await mot(C, "2b_dieutra", "màn chiếu")
+        if b in ("dieutra", "hop", "pha") and b not in nhac and e > 2: nhac[b] = await C.evaluate("window.__diu")
         if b == "hop" and 2.5 < e: await chup("6_hop")
         if b == "hop" and e > 14: await chup("6b_chon")
         if b == "pha" and e > 7.6: await chup("7_pha")
@@ -74,6 +76,7 @@ async def tran(M):
     await C.wait_for_timeout(5200); await chup("9_ket"); L.dung = True; d = db(f"arena/s/{ma}"); st = d["state"]["san"]; to = d["san"]["kq"]["to"]; to = to if isinstance(to, list) else [to[k] for k in sorted(to)]
     kt("vụ án chạy tới vinh danh", st["b"] == "ket", st); kt("0 chỗ đè ở mọi cảnh, mọi máy", sum(de) == 0, de); kt("mỗi ngăn mở ra đều có người giữ manh mối", all(len([y for y in x.split("|")[1].split(",") if y]) == min(8, int(x.split("|")[0]) // int(st["need"].split(",")[i])) for i, x in enumerate(to)), (to, st["need"]))
     ngan = [x.split("|")[1].split(",") for x in to]; kt("manh mối chia đều trong tổ", all(max(l.count(y) for y in l) - min(l.count(y) for y in set(l)) <= 1 for l in ngan if l != [""]), ngan); kt("mọi tổ có kết luận", "-1" not in st["kl"].split(","), st["kl"])
+    kt("nhạc lắng đúng lúc họp tổ", nhac.get("hop") is True and nhac.get("pha") is False, nhac)
     n = sum(len([z for z in (y.values() if isinstance(y, dict) else y) if z]) for x in d["ans"].values() for y in [x["1"] if isinstance(x, dict) else x[1]]); F = {}; [F.setdefault(a, []).append(b) for a, b in await C.evaluate("window.__f||[]")]
     print("khung hình/giây", {a: (round(statistics.mean(b)), min(b)) for a, b in F.items() if a}, "· thời gian", round(time.time() - t0), "s · lượt trả lời", n, "· ngăn", [len([y for y in l if y]) for l in ngan], "· cần", st["need"], "· dữ liệu phiên", round(len(json.dumps(d)) / 1024), "KB"); [print("  ", a, b) for a, b in bc.items()]
 async def bien(M, C, HS, L, s, e, bc, ma, DEM):
@@ -91,6 +94,8 @@ async def bien(M, C, HS, L, s, e, bc, ma, DEM):
     if b == "dieutra" and e > 48 and "tải lại" not in bc:
         t0 = time.time(); await C.reload(); ok = await cho(C, "document.querySelector('[data-canh=dieutra],[data-canh=hop]')", 20000); await C.evaluate(DEM); bc["tải lại"] = f"tải lại màn chiếu, hiện lại cảnh sau {time.time() - t0:.1f} giây"; kt("tải lại màn chiếu, vụ án chạy tiếp", ok)
         if HS: await HS[-1].reload(); ok = await cho(HS[-1], "document.querySelector('.tt-hop .man')", 20000); await HS[-1].evaluate("window.__san=()=>{const G=L360.HS.G;return (G.ST||{}).san}"); kt("tải lại máy học sinh, làm tiếp được", ok)
+    if b == "hop" and e > 17 and "tải lại lúc họp" not in bc:
+        await C.reload(); ok = await cho(C, "document.querySelector('[data-canh=hop]')", 20000); await C.evaluate(DEM); await C.wait_for_timeout(600); d = await C.evaluate("window.__diu"); bc["tải lại lúc họp"] = f"nhạc vẫn lắng: {d}"; kt("tải lại giữa lúc họp tổ, nhạc vẫn lắng", ok and d is True, d)
     if b == "dieutra" and e > 36 and "tạm dừng" not in bc:
         await C.locator('[data-a="pause"]').first.click(); t0 = time.time(); await C.wait_for_timeout(1500); a = db(f"arena/s/{ma}/state/san"); await C.wait_for_timeout(4500); await anh(C, "tam_dung"); await C.locator('.nghi [data-a="pause"]').first.click(); lau = time.time() - t0; await C.wait_for_timeout(1500); z = db(f"arena/s/{ma}/state/san")
         bc["tạm dừng"] = f"nghỉ {lau:.1f} giây, đồng hồ được dời {(z['t'] - a['t']) / 1000:.1f} giây"; kt("tạm dừng giữ nguyên thời gian còn lại", z["b"] == a["b"] and abs((z["t"] - a["t"]) / 1000 - lau) < 1.5, (a["b"], z["b"], bc["tạm dừng"]))
