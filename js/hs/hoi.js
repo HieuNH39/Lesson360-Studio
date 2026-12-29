@@ -93,10 +93,10 @@
   Dau.oDiem = () => (e(".d-diem") || e(".d-vung") || HS.lopDau).getBoundingClientRect();
   // Đồng hồ: một nét sáng mảnh chạy lùi ngay dưới thanh trên; số giây nằm cạnh số câu trên khung câu hỏi. Phòng Thi hiện phút giây ở thanh trên
   Dau.gio = (con, lim) => {
-    const n = e(".d-net"), tg = e(".d-tg"), c = Math.max(0, con), so = u.$(".de-gio", HS.manEl() || document.body), gap = lim > 0 && c <= Math.min(10, lim * 0.25);
+    const n = e(".d-net"), tg = e(".d-tg"), c = Math.max(0, con), so = u.$(".de-gio", HS.manEl() || document.body), gap = lim > 0 && c <= 5;
     if (tg) { tg.hidden = !lim; u.$("b", tg).textContent = lim ? HS.phut(Math.ceil(c)) : ""; tg.classList.toggle("gap", lim > 0 && c <= 60); }
     if (n) { n.hidden = !lim; if (lim) n.firstElementChild.style.transform = `scaleX(${Math.min(1, c / lim).toFixed(4)})`; n.classList.toggle("gap", gap); }
-    if (so) { so.hidden = !lim; const t = lim >= 100 ? HS.phut(Math.ceil(c)) : String(Math.ceil(c)); if (so.textContent !== t) so.textContent = t; so.classList.toggle("gap", gap); }
+    if (so) { so.hidden = !lim; const t = lim >= 100 ? HS.phut(Math.ceil(c)) : String(Math.ceil(c)); const b = u.$("b", so); if (b.textContent !== t) b.textContent = t; so.classList.toggle("gap", gap); }
   };
 
   /* ---------- Menu cài đặt: mở từ thanh trên và phòng chờ ---------- */
@@ -113,10 +113,11 @@
     const ds = G.P && G.M && HS.tenMan() === "hoi" && Dau.khu() === "nhip", n = u.html(`<div class="menu-n"><div class="menu" role="menu">${HS.caiDat.html(["hieu", "nhac", "doc", "chu"])}${ds ? `<button type="button" class="ct" data-ds>${HS.ic("luoi")}<span>Các câu trong bài</span>${HS.ic("phai")}</button>` : ""}</div></div>`), r = nut.getBoundingClientRect();
     n.firstElementChild.style.cssText = `top:${Math.round(r.bottom + 10)}px;right:${Math.round(Math.max(8, innerWidth - r.right))}px`;
     const phim = (x) => x.key === "Escape" && (x.stopPropagation(), n.tat());
-    n.tat = () => { document.removeEventListener("keydown", phim, true); nut.setAttribute("aria-expanded", "false"); n.remove(); nut.isConnected && nut.focus({ preventScroll: true }); };
+    n.tat = () => { document.removeEventListener("keydown", phim, true); nut.setAttribute("aria-expanded", "false"); HS.goc.removeAttribute("aria-hidden"); n.remove(); nut.isConnected && nut.focus({ preventScroll: true }); };
     n.onclick = (x) => x.target === n && n.tat();
     document.addEventListener("keydown", phim, true);
     document.body.append(n);
+    HS.goc.setAttribute("aria-hidden", "true");
     nut.setAttribute("aria-expanded", "true");
     HS.caiDat.gan(n);
     if (u.$("[data-ds]", n)) u.$("[data-ds]", n).onclick = () => (n.tat(), HS.Lam.ds());

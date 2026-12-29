@@ -12,12 +12,12 @@
   HS.thongBao = (tt, ten, chu, nut = "") => {
     const k = tt + ten + chu;
     if (HS.tenMan() === "bao" && HS.manEl()._k === k) return HS.manEl();
-    const r = HS.man("bao msg", `<div class="bao-t"><div class="bao-n" id="nv"></div><h1>${ten}</h1><p>${chu}</p>${nut}</div>`, { che: "vua" });
+    const r = HS.man("bao msg", `<div class="bao-t"><div class="bao-n" id="nv"></div><h1>${ten}</h1><p>${chu}</p>${nut}</div>`, { che: "mo" });
     r._k = k;
     HS.song(u.$("#nv", r), (G.P && G.P.av) || (L360.TD && L360.TD.look) || "", tt);
     return r;
   };
-  const cho = (t) => { if (HS.tenMan() !== "cho-tai") HS.man("cho-tai msg", HS.cho(t), { che: "vua" }); };
+  const cho = (t) => { if (HS.tenMan() !== "cho-tai") HS.man("cho-tai msg", HS.cho(t), { che: "mo" }); };
   HS.bao2 = () => (HS.GS.tat(), HS.thongBao("buon", "Phòng đã đóng", "Thầy cô đã đóng phòng này.", `<a class="nut chinh" href="arenachoi.html"><span>Nhập mã khác</span></a>`));
 
   /* ---------- Nhạc trên máy em: bài về nhà, hoặc khi thầy cô bật ---------- */
@@ -79,11 +79,10 @@
     HS.GS.nghi(M.status === "pause" && !!G.P && !G.DONE && G.begun);
     if (!G.P) return het ? HS.thongBao("thuong", "Phiên này đã kết thúc", "Mã phòng đã hết hiệu lực.", `<a class="nut chinh" href="arenachoi.html"><span>Nhập mã khác</span></a>`) : HS.Vao.dangGo() ? undefined : HS.Vao.ten(); // đang gõ tên thì giữ nguyên, tránh mất chữ và đóng bàn phím
     // Sân chơi giữ cảnh vinh danh của trò tới khi em bấm xem bài làm
-    if (khu === "san" && M.status !== "wait" && !(het && (G.xemKq || !(ST.san || HS.tenMan() === "san")))) return dem(sau) || ((G.begun = true), HS.Vao.thoiGap(), san());
+    if (khu === "san" && M.status !== "wait" && !(het && (G.xemKq || !(ST.san || HS.tenMan() === "san")))) return dem(sau) || ((G.begun = true), san());
     if (G.DONE || het) return HS.GS.tat(), HS.Hoi.thoi(), HS.KQ.dangLuyen ? undefined : HS.KQ.mo();
-    if (M.status === "wait" || (M.start && S.now() < M.start)) return HS.Vao.conGap() ? HS.Vao.gap() : HS.Vao.cho();
+    if (M.status === "wait" || (M.start && S.now() < M.start)) return HS.Vao.cho();
     if (dem(sau)) return;
-    HS.Vao.thoiGap();
     // Trận trực tiếp không giám sát màn hình thì vào thẳng câu hỏi, đỡ một lần bấm
     if (!G.begun && M.kind === "live" && M.mode === "toc" && !G.cfg().guard) G.begun = true;
     if (!G.begun) return sanSang();
@@ -125,7 +124,7 @@
     HS.chuDe(A.cd(M), { nghiem: thi || !!c.calm });
     const y = [`${G.WR ? `Sửa ${G.WR.length} câu sai` : `${M.n} câu`}`, c.total ? `${c.total} phút` : "", M.end ? `Hạn ${u.fmtDateTime(M.end)}` : "", G.tr > 1 && G.khu() !== "tinh" ? `Lượt ${G.tr}` : ""].filter(Boolean);
     const dan = c.guard ? ["Bài làm mở toàn màn hình.", "Rời màn hình sẽ được ghi lại và báo ngay cho thầy cô.", c.act === "nop" ? `Rời ${c.nv || 3} lần: bài tự nộp.` : c.act === "khoa" ? `Rời ${c.nv || 3} lần: bài bị khoá, chờ thầy cô mở.` : "", HS.GS.toanMan() ? "" : "Em giữ nguyên trang này trong lúc làm bài."] : (A.KHU[A.khu(M)] || {}).luat || [];
-    const r = HS.man("ss ready", `<div class="ss-t"><p class="nhan">${u.esc(A.tenKhu(M))}</p><h1>${u.esc(M.title)}</h1><p class="ss-y">${y.map((x) => `<span>${x}</span>`).join("")}</p><ul class="ss-l">${dan.filter(Boolean).map((x) => `<li>${HS.ic("dung")}<span>${x}</span></li>`).join("")}</ul>${HS.nut("go", dl ? "Làm tiếp" : "Bắt đầu", "chinh", ">tiep")}</div><div class="ss-n" id="nv"></div>`, { che: thi ? "dam" : "vua" });
+    const r = HS.man("ss ready", `<div class="ss-t"><p class="nhan">${u.esc(A.tenKhu(M))}</p><h1>${u.esc(M.title)}</h1><p class="ss-y">${y.map((x) => `<span>${x}</span>`).join("")}</p><ul class="ss-l">${dan.filter(Boolean).map((x) => `<li>${HS.ic("dung")}<span>${x}</span></li>`).join("")}</ul>${HS.nut("go", dl ? "Làm tiếp" : "Bắt đầu", "chinh", ">tiep")}</div><div class="ss-n" id="nv"></div>`, { che: "mo" });
     if (!thi) HS.song(u.$("#nv", r), G.P.av, "vui");
     u.$("#go", r).onclick = HS.batDau;
   }

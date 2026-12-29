@@ -6,7 +6,14 @@
 (function () {
   const L360 = window.L360, u = L360.u, A = L360.Arena, HS = L360.HS, Loai = HS.Loai;
   const Cau = (HS.Cau = {});
-  const viet = (h) => A.clean(h).replace(/<math>/g, '<math displaystyle="true">'); // phân số hiện cỡ lớn, không thu nhỏ như trong dòng chữ
+  /* Ngắt dòng cho dễ đọc: gạch nối dài dính vào từ trước (không dòng nào bắt đầu bằng "–"), không tách tên riêng, năm trong ngoặc, số và đơn vị */
+  const NB = "\u00a0", noi = (t) => t.replace(/ ([–—]) /g, `${NB}$1 `)
+    .replace(/\p{Lu}[\p{L}]*(?: \p{Lu}[\p{L}]*){1,3}(?! ?\p{Lu})/gu, (m) => m.replace(/ /g, NB))
+    .replace(/ (\([^()]{1,12}\))/g, `${NB}$1`)
+    .replace(/(^|[^\p{L}])(năm|thế kỉ|thế kỷ|kỉ|ngày|tháng|mồng|mùng|điều|bài|lớp|câu|hình|bảng) (\d|[IVX]+(?!\p{L}))/giu, `$1$2${NB}$3`)
+    .replace(/(\d) (vạn|nghìn|triệu|tỉ|tỷ|km²|km|cm|mm|kg|m|g|%|°C)(?!\p{L})/gu, `$1${NB}$2`);
+  // Phân số hiện cỡ lớn, không thu nhỏ như trong dòng chữ
+  const viet = (h) => { let toan = 0; return A.clean(h).split(/(<[^>]+>)/).map((x) => (x[0] === "<" ? ((toan += /^<math/.test(x) ? 1 : /^<\/math/.test(x) ? -1 : 0), x) : toan ? x : noi(x))).join("").replace(/<math>/g, '<math displaystyle="true">'); };
   const anhOk = (x) => (/^(https:\/\/|data:image\/(png|jpe?g|gif|webp|bmp);base64,)/i.test(String(x || "")) ? String(x) : "");
   // Lời dặn theo dạng câu; câu một đáp án thì khỏi dặn
   const DAN = {
@@ -93,7 +100,9 @@
         const b = bs[p];
         b.classList.remove("chon");
         b.classList.add(y.kq || "mo");
-        if (y.sot) (b.classList.add("sot"), b.insertAdjacentHTML("beforeend", `<small>Em chưa chọn</small>`));
+        // Khi chưa đúng thì ghi rõ bằng chữ ô nào là gì, không chỉ dựa vào màu
+        const t = x.k == null || x.r === 1 ? "" : y.kq === "no" ? "Em chọn" : y.kq === "ok" ? (y.em ? "Em chọn đúng" : "Đáp án đúng") : "";
+        if (t) b.insertAdjacentHTML("afterbegin", `<small>${t}</small>`);
       }),
       moc: () => u.$(".pa.ok", C.tl) || u.$(".pa.on", C.tl) || C.tl
     };
@@ -111,7 +120,7 @@
       cham: (x) => x.k != null && M.kq(x).y.forEach((y) => {
         const h = hs[y.i];
         h.classList.add(y.kq);
-        u.$$("button", h).forEach((b) => (b.classList.remove("on"), b.classList.add(b.dataset.x === y.dung ? "ok" : b.dataset.x === y.em ? "no" : "mo")));
+        u.$$("button", h).forEach((b) => { const c = b.dataset.x === y.dung ? "ok" : b.dataset.x === y.em ? "no" : "mo"; b.classList.remove("on"); b.classList.add(c); if (c !== "mo") b.insertAdjacentHTML("afterbegin", dau(c)); });
         if (A.plain(y.es)) h.insertAdjacentHTML("beforeend", `<div class="ds-g">${viet(y.es)}</div>`);
       })
     };
@@ -353,7 +362,7 @@
   const deBai = (q, o) => {
     const mat = A.plain(q.mat) ? viet(q.mat) : "", anh = anhOk(q.img), md = A.media(q), dan = o.phu != null ? o.phu : DAN[q.type] || "";
     const cauHoi = viet(q.q).replace(/\[\[(\d+)\]\]/g, (_, n) => `<span class="lo" data-lo="${n - 1}"><i>${n}</i></span>`);
-    return `${o.so ? `<p class="de-so" data-nhom="de"><span>${o.so}</span><span class="de-gio" hidden></span></p>` : ""}<div class="de-n ${anh || md ? "co-anh" : ""} ${mat ? "co-mat" : ""}">${anh ? `<button type="button" class="de-a" data-phong aria-label="Phóng to ảnh"><img src="${u.esc(anh)}" alt="Ảnh trong câu hỏi" draggable="false"><span>${HS.ic("phong")}</span></button>` : ""}${md ? `<div class="de-v">${md}</div>` : ""}${mat ? `<div class="de-m">${mat}</div>` : ""}${cauHoi ? `<div class="de-q ar-q">${cauHoi}</div>` : ""}</div>${dan ? `<p class="de-l">${dan}</p>` : ""}${o.xem ? "" : `<button type="button" class="d-n de-doc" data-doc hidden aria-label="Đọc câu hỏi">${HS.ic("loa")}</button>`}`;
+    return `${o.so ? `<p class="de-so" data-nhom="de"><span>${o.so}</span><span class="de-gio" hidden>${HS.ic("gio")}<b></b></span></p>` : ""}<div class="de-n ${anh || md ? "co-anh" : ""} ${mat ? "co-mat" : ""}">${anh ? `<button type="button" class="de-a" data-phong aria-label="Phóng to ảnh"><img src="${u.esc(anh)}" alt="Ảnh trong câu hỏi" draggable="false"><span>${HS.ic("phong")}</span></button>` : ""}${md ? `<div class="de-v">${md}</div>` : ""}${mat ? `<div class="de-m">${mat}</div>` : ""}${cauHoi ? `<div class="de-q ar-q">${cauHoi}</div>` : ""}</div>${dan ? `<p class="de-l">${dan}</p>` : ""}${o.xem ? "" : `<button type="button" class="d-n de-doc" data-doc hidden aria-label="Đọc câu hỏi">${HS.ic("loa")}</button>`}`;
   };
 
   /* ---------- Đọc câu hỏi thành tiếng ---------- */
@@ -401,9 +410,11 @@
     goc.classList.add("dang-do"); // chuyển động lúc vào màn không được tính là tràn khung
     goc.classList.remove("chat");
     nd.classList.remove("cuon");
+    u.$(".de-q", nd).style.width = "";
+    if (hop) hop.classList.remove("be");
     if (doc) {
       if (hop) (hop.style.removeProperty("--cot"), hop.style.setProperty("--n", pas.length));
-      const cu = u.$(".h-cuon", goc) || goc, tran = () => cu.scrollHeight > cu.clientHeight + 2;
+      const cu = u.$(".h-cuon", goc) || goc, tran = () => cu.scrollHeight > cu.clientHeight + 2 || pas.some((b) => b.scrollWidth > b.clientWidth + 1);
       chu("--cq", DQ[i]); chu("--ct", DP[j]);
       if (tran()) goc.classList.add("chat");
       while (tran() && (i < h || j < h)) { i < h && (i <= j + 2 || j >= h) ? i++ : j++; chu("--cq", DQ[i]); chu("--ct", DP[j]); }
@@ -430,6 +441,15 @@
       while (tran() && j < h) chu("--ct", CP[++j]);
       while (tran() && i < h) chu("--cq", CQ[++i]);
     }
+    // Đề xuống dòng thì khung ôm sát dòng dài nhất, không để thừa hai bên
+    if (!doc && !q.img && !A.plain(q.mat) && !u.$(".lo,math,img", nd)) {
+      const e = u.$(".de-q", nd), rg = document.createRange();
+      rg.selectNodeContents(e);
+      const l = [...rg.getClientRects()].filter((x) => x.width > 1);
+      if (l.length && e.offsetHeight > l[0].height * 1.6) e.style.width = `${Math.ceil(Math.max(...l.map((x) => x.right)) - Math.min(...l.map((x) => x.left))) + 6}px`;
+    }
+    // Từ dài hơn cả phiến ở cỡ nhỏ nhất: đành cho ngắt giữa từ
+    if (hop) hop.classList.toggle("be", pas.some((b) => b.scrollWidth > b.clientWidth + 1));
     goc.classList.remove("dang-do");
     return [i, j];
   }
