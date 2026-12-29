@@ -175,7 +175,7 @@
     const xepTo = () => {
       HG = ctx.doi.map((d, i) => {
         const l = d.nguoi.filter((x) => x.on).slice(0, 24), rong = rCot() * 0.92, [cao, hang, c1, o] = [1, 2, 3].map((h) => { const c = Math.ceil(l.length / h) || 1, o = Math.min(128, rong / c); return [Math.min(o * 1.32, 276 / h - 10), h, c, o]; }).sort((p, q) => q[0] - p[0])[0];
-        return l.map((x, j) => { const h = Math.floor(j / c1), dong = Math.min(c1, l.length - h * c1); return { ma: v.gon(x.av), ten: x.ten, x: cot(i) + ((j % c1) - (dong - 1) / 2) * o, y: (hang === 1 ? 776 : 828 - (hang - 1 - h) * (cao + 9)), cao, pha: (j * 0.37 + i * 0.21) % 1, kieu: (o > 104 ? ["soi", "thuong", "chi", "thuong"] : ["nghi", "thuong", "thuong", "nghi"])[u.hash(x.uid) % 4] }; });
+        return l.map((x, j) => { const h = Math.floor(j / c1), dong = Math.min(c1, l.length - h * c1); return { ma: v.gon(x.av), ten: x.ten, x: cot(i) + ((j % c1) - (dong - 1) / 2) * o, y: (hang === 1 ? 776 : 828 - (hang - 1 - h) * (cao + 9)), cao, pha: (j * 0.37 + i * 0.21) % 1, kieu: o > 104 ? ["soi", "thuong", "chi", "thuong"][u.hash(x.uid) % 4] : "thuong" }; });
       });
     };
     const veDieuTra = (x, dt, t) => {
