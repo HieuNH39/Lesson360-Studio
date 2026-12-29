@@ -23,7 +23,7 @@
     dung: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', sai: '<path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/>', cong: '<path d="M12 5v14M5 12h14"/>',
     loa: '<path d="M4 9.500v5h3.600L12 18.500v-13L7.600 9.500z"/><path d="M15.800 9.200a4 4 0 0 1 0 5.600M18.400 6.800a7.400 7.400 0 0 1 0 10.400"/>', loatat: '<path d="M4 9.500v5h3.600L12 18.500v-13L7.600 9.500z"/><path d="M16.500 9.500l5 5M21.500 9.500l-5 5"/>',
     doc: '<path d="M4 5.500c3-1.200 5.600-1 8 .700 2.400-1.700 5-1.900 8-.700v12.800c-3-1.200-5.600-1-8 .700-2.400-1.700-5-1.900-8-.700z"/><path d="M12 6.200V19"/>', chu: '<path d="M3 18l4.500-12L12 18M4.600 14h5.800"/><path d="M14 18l2.700-7 2.800 7M15 15.700h3.600"/>',
-    phong: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', gio: '<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4.200l2.600 1.600M9.500 2.500h5"/>', keo: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
+    cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500V7A4 4 0 0 0 7.500 11M17 5.500h3.500V7a4 4 0 0 1-4 4M12 14v3.500M8 20.500h8M9.500 17.500h5v3h-5z"/>', menu: '<path d="M5 7h14M5 12h14M5 17h14"/>', nhac: '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>', trong: '<ellipse cx="12" cy="9" rx="8" ry="3.500"/><path d="M4 9v6c0 2 3.600 3.500 8 3.500s8-1.500 8-3.500V9M7 11.800v5.400M12 12.500v6M17 11.800v5.400M14 6.500l5-4"/>', nhom: '<circle cx="9" cy="9" r="3.200"/><path d="M3.500 19c.6-3.200 2.800-4.800 5.500-4.800s4.900 1.600 5.500 4.800M15.500 6.200a3 3 0 0 1 0 5.700M17 14.600c2 .5 3.200 2 3.600 4.400"/>', phong: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', gio: '<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4.200l2.600 1.600M9.500 2.500h5"/>', keo: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
     khoa: '<rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', nghi: '<path d="M9 6v12M15 6v12" stroke-width="3"/>', mang: '<path d="M3 9.500a13 13 0 0 1 18 0M6.200 13a8.400 8.400 0 0 1 11.600 0M9.400 16.400a3.800 3.800 0 0 1 5.200 0"/><path d="M12 19.500h.01" stroke-width="3"/>', matmang: '<path d="M3 9.500a13 13 0 0 1 5-3M21 9.500a13 13 0 0 0-8.500-3.600M6.200 13a8.400 8.400 0 0 1 3.600-2.200M9.400 16.400a3.800 3.800 0 0 1 5.200 0M4 4l16 16"/><path d="M12 19.500h.01" stroke-width="3"/>',
     tudo: '<path d="M12 8.500V7a2.300 2.300 0 1 0-2.300-2.300"/><path d="M12 8.500l8.300 6.300c1.200.9.600 2.700-.9 2.700H4.600c-1.500 0-2.100-1.800-.9-2.700z"/>', xucxac: '<rect x="4" y="4" width="16" height="16" rx="4.500"/><path d="M8.700 8.700h.01M15.300 15.300h.01M15.300 8.700h.01M8.700 15.300h.01M12 12h.01" stroke-width="2.800"/>',
     nui: '<path d="M2.500 19.500L9 7l4 7 2.500-4 6 9.500z"/><path d="M7.300 10.300L9 12l1.700-1.800"/>', trai2: '<path d="M12 5L3 19.500h18z"/><path d="M12 11.500l-4 8M12 11.500l4 8M12 5V2.500"/>', co: '<path d="M6 21V4M6 4.500c4-2 7 2 12 0v9c-5 2-8-2-12 0"/>',
@@ -72,21 +72,24 @@
   };
 
   /* ---------- Chủ đề ---------- */
+  // Phiến đáp án: một dải hai màu theo chủ đề (mau.phieu), chủ đề chưa có thì pha từ màu nhấn và màu nền của nó. Chữ trắng luôn đọc được
+  const PHIEU = { phoden: ["#B8432F", "#1C5560"], gatroi: ["#B04A3C", "#22497F"], domdom: ["#66701C", "#14544A"], vinhdem: ["#1B7A86", "#3A3F8C"], sanhe: ["#BF4A2A", "#245E78"], chuyentau: ["#1F7A6C", "#2C4F86"], hoanglien: ["#A9563A", "#234F73"], caythan: ["#7C6A1C", "#1D5A44"], dentroi: ["#B4503F", "#3A3F90"], vucsau: ["#12707F", "#2B3C86"] };
+  HS.phieu = (c) => ((c.mau || {}).phieu || PHIEU[c.id] || [tron((c.mau || {}).nhan2 || "#B8323F", "#200810", 0.2), tron((c.mau || {}).nen2 || "#27397F", "#101030", 0.2)]).map((x) => ro(x, "#FFFFFF", 4.7, "#05050A"));
   HS.chuDe = (id, { nghiem = false, dong = true } = {}) => {
-    const C = L360.Canh, c = C ? C.get(id) : { id: "", mau: {} }, m = Object.assign({ nen: "#0F1B2D", nen2: "#1B3350", phien: "#12213A", chu: "#F6F3EA", chu2: "#B9C5D6", nhan: "#FFB84D", nhan2: "#5CC8BE", chuNhan: "#2A1702", vien: "#33486A", o: ["#2C4E86", "#1C6374", "#854A33", "#6E5726"], dung: "#1F7046", sai: "#A33A33", dungS: "#5FD08C", saiS: "#FF8A78" }, c.mau);
-    const toi = sang(m.phien) < 0.3, muc = toi ? tron(m.phien, "#0A0A12", 0.35) : m.chu, giay = toi ? tron("#FFFDF7", m.nhan, 0.045) : tron("#FFFFFF", m.phien, 0.35);
+    const C = L360.Canh, c = C ? C.get(id) : { id: "", mau: {} }, m = Object.assign({ nen: "#12101C", nen2: "#241C3A" }, c.mau), p = HS.phieu(c);
     const bien = {
-      nen: m.nen, nen2: m.nen2, phien: m.phien, "phien-a": HS.rgba(m.phien, 0.94), "phien-m": HS.rgba(m.phien, 0.72), chu: m.chu, chu2: ro(m.chu2 || tron(m.chu, m.phien, 0.3), m.phien, 4.6, m.chu), nhan: m.nhan, nhan2: m.nhan2, "chu-nhan": tuong(m.chuNhan || "#fff", m.nhan) >= 4.5 ? m.chuNhan : tuong("#14111E", m.nhan) > tuong("#fff", m.nhan) ? "#14111E" : "#fff", "nhan-canh": tron(m.nhan, "#0B0710", 0.36), "nhan-ro": ro(m.nhan, m.phien, 4.6, m.chu), vien: m.vien,
-      giay, "giay-canh": tron(giay, muc, 0.3), "giay-2": tron(giay, muc, 0.07), "giay-3": tron(giay, muc, 0.16), muc, muc2: ro(tron(muc, giay, 0.34), giay, 4.6, muc),
-      dung: ro(toi ? m.dung : m.dungS, "#FFFFFF", 4.6, "#04120B"), sai: ro(toi ? m.sai : m.saiS, "#FFFFFF", 4.6, "#1B0504"), dungs: m.dungS, sais: m.saiS, "dung-nhat": tron(giay, toi ? m.dung : m.dungS, 0.16), "sai-nhat": tron(giay, toi ? m.sai : m.saiS, 0.17), "dung-canh": tron(ro(toi ? m.dung : m.dungS, "#FFFFFF", 4.6, "#04120B"), "#04120B", 0.4)
+      nen: nghiem ? "#14131C" : m.nen, nen2: nghiem ? "#1B1A26" : m.nen2, p1: p[0], p2: p[1],
+      phien: "#14131C", "phien-a": "rgb(9 8 16/.86)", "phien-m": "rgb(255 255 255/.1)", chu: "#FFFFFF", chu2: "#CDCADA", nhan: "#FFC04D", nhan2: "#F2622E", "chu-nhan": "#2A1400", "nhan-canh": "#B4481C", "nhan-ro": "#FFC04D", vien: "rgb(255 255 255/.16)",
+      giay: "#FFFFFF", "giay-canh": "#D6D3E2", "giay-2": "#F1EFF7", "giay-3": "#DCD9E7", muc: "#1A1824", muc2: "#565267", dung: "#2B8A3C", sai: "#CB3A38", dungs: "#5FDB7C", sais: "#FF8B80", "dung-nhat": "#DDF3E0", "sai-nhat": "#FBE1DE", "dung-canh": "#175A24"
     };
-    m.o.forEach((x, i) => { const d = toi ? tron(x, m.nhan, 0.05) : ro(tron(x, m.chu, 0.45), "#FFFFFF", 4.6, m.chu); bien["o" + (i + 1)] = ro(d, "#FFFFFF", 4.7, "#07060C"); });
+    [p[0], tron(p[0], p[1], 0.4), tron(p[0], p[1], 0.7), p[1]].forEach((x, i) => (bien["o" + (i + 1)] = x));
     Object.keys(bien).forEach((k) => de.style.setProperty("--" + k, bien[k]));
-    de.dataset.nen = toi ? "toi" : "sang";
+    de.dataset.nen = "toi";
+    if (L360.Sang) L360.Sang.mau(goc, c.id);
     HS.nghiem = nghiem;
     goc.classList.toggle("nghiem", nghiem);
     const tc = u.$('meta[name="theme-color"]');
-    if (tc) tc.content = m.nen;
+    if (tc) tc.content = "#0B0A14";
     const k = (nghiem ? "" : c.id) + (dong ? "" : "-");
     if (k === cdId) return c;
     cdId = k;
@@ -97,9 +100,17 @@
     return c;
   };
   HS.cd = () => cdId.replace("-", "");
+  let moId = "";
+  const moCanh = () => {
+    const id = HS.cd(), k = id + HS.doc();
+    if (!L360.Sang || !id || moId === k) return;
+    moId = k;
+    L360.Sang.kinh(goc, id, { rong: innerWidth, cao: innerHeight, doc: HS.doc() }).catch((e) => console.warn(e));
+  };
+  window.addEventListener("resize", () => goc && goc.dataset.che === "mo" && moCanh());
 
   /* ---------- Đổi màn ----------
-     ten: tên màn, cũng là tên lớp css; che: độ che cảnh ("" thấy rõ cảnh, "vua", "dam"). Việc dọn dẹp của màn cũ đăng kí bằng HS.don(f). */
+     ten: tên màn, cũng là tên lớp css; che: độ che cảnh ("" thấy rõ cảnh, "vua", "dam", "mo": ảnh tĩnh làm mờ, phủ tối). Việc dọn dẹp của màn cũ đăng kí bằng HS.don(f). */
   HS.don = (f) => (viec.push(f), f);
   HS.tenMan = () => (man ? man.dataset.ten : "");
   HS.manEl = () => man;
@@ -117,7 +128,9 @@
     goc.dataset.man = t;
     goc.dataset.che = che;
     lopDau.hidden = !dau;
-    if (canh && canh.ngung) canh.ngung(che === "dam");
+    // Lúc trả lời: cảnh động nghỉ, thay bằng một ảnh tĩnh đã làm mờ sẵn để chữ trong cảnh không lẫn với câu hỏi
+    if (che === "mo") moCanh();
+    if (canh && canh.ngung) canh.ngung(/dam|mo/.test(che));
     return man;
   };
   // Nhân vật sống trong một ô của màn đang mở, tự dọn khi đổi màn
@@ -162,59 +175,16 @@
     };
     requestAnimationFrame(f);
   };
-  // Chữ điểm bật ra ở mép phiến vừa chọn rồi bay ngay về ô điểm, nửa giây, không đứng lại trên chữ
-  HS.bayDiem = (tu, den, chu, xong) => {
-    if (!tu || !den || HS.yen()) return void (xong && xong());
-    const x0 = tu.right - Math.min(90, tu.width * 0.2), y0 = tu.top + 4, x1 = den.left + den.width / 2, y1 = den.top + den.height / 2, ms = 520;
-    const e = u.html(`<span class="bay-d" style="left:${x0}px;top:${y0}px"><b>${chu}</b></span>`), b = e.firstElementChild;
-    lopBay.append(e);
-    b.animate([{ transform: "translateY(16px) scale(.6)", opacity: 0 }, { transform: "translateY(0) scale(1.1)", opacity: 1, offset: 0.16 }, { transform: `translateY(${y1 - y0}px) scale(.62)`, opacity: 1 }], { duration: ms, easing: "cubic-bezier(.35,0,.45,1)", fill: "forwards" });
-    e.animate([{ transform: "translateX(0)" }, { transform: "translateX(0)", offset: 0.12 }, { transform: `translateX(${x1 - x0}px)` }], { duration: ms, easing: "cubic-bezier(.5,0,.75,1)", fill: "forwards" }).onfinish = () => (e.remove(), xong && xong());
-  };
-  /* Bột màu bắn ra: những mẩu bột tròn, dẹt và sợi ngắn theo màu chủ đề. Một canvas dùng chung, chỉ chạy khi có hạt. */
-  let cv = null, cx = null, hat = [], rf = 0, tl = 1;
-  const mauBot = () => { const s = getComputedStyle(de); return ["--nhan", "--nhan2", "--dungs", "--giay", "--nhan"].map((k) => s.getPropertyValue(k).trim() || "#fff"); };
-  HS.no = (x, y, n = 28, { mau, manh = 1, len = 0 } = {}) => {
-    if (HS.yen()) return;
-    if (!cv) {
-      cv = document.createElement("canvas");
-      cv.className = "hs-bot";
-      cx = cv.getContext("2d");
-      goc.append(cv);
-    }
-    if (!hat.length) ((tl = Math.min(1.5, devicePixelRatio || 1)), (cv.width = innerWidth * tl), (cv.height = innerHeight * tl), (cv.style.display = "block"));
-    const m = mau || mauBot(), H = Math.min(900, innerHeight);
-    for (let i = 0; i < n; i++) {
-      const g = -Math.PI / 2 + (Math.random() - 0.5) * (len ? 1.2 : 2.7), v = H * (0.28 + Math.random() * 0.62) * manh;
-      hat.push({ x: x * tl, y: y * tl, vx: Math.cos(g) * v * tl, vy: Math.sin(g) * v * tl, r: (3.5 + Math.random() * 5.5) * tl, a: Math.random() * 6.3, w: (Math.random() - 0.5) * 11, c: m[i % m.length], k: i % 3, t: 0, d: 0.85 + Math.random() * 0.6 });
-    }
-    if (rf) return;
-    let l = performance.now();
-    const f = (t) => {
-      const q = Math.min(0.033, (t - l) / 1000);
-      l = t;
-      cx.clearRect(0, 0, cv.width, cv.height);
-      hat = hat.filter((p) => (p.t += q) < p.d);
-      hat.forEach((p) => {
-        p.vy += H * 2.1 * tl * q;
-        p.vx *= 1 - 1.5 * q;
-        p.x += p.vx * q;
-        p.y += p.vy * q;
-        p.a += p.w * q;
-        cx.globalAlpha = Math.min(1, (p.d - p.t) * 4);
-        cx.fillStyle = p.c;
-        cx.save();
-        cx.translate(p.x, p.y);
-        cx.rotate(p.a);
-        cx.beginPath();
-        p.k === 2 ? (cx.roundRect ? cx.roundRect(-p.r * 1.7, -p.r * 0.38, p.r * 3.4, p.r * 0.76, p.r * 0.38) : cx.rect(-p.r * 1.7, -p.r * 0.38, p.r * 3.4, p.r * 0.76)) : cx.ellipse(0, 0, p.r, p.r * (p.k ? 0.62 : 0.92), 0, 0, 6.3);
-        cx.fill();
-        cx.restore();
-      });
-      hat.length ? (rf = requestAnimationFrame(f)) : ((rf = 0), cx.clearRect(0, 0, cv.width, cv.height), (cv.style.display = "none"));
-    };
-    rf = requestAnimationFrame(f);
-  };
+  /* Ánh sáng, pháo giấy: hệ dùng chung js/core/anhsang.js, vẽ trên lớp bay phủ cả màn. Toạ độ theo màn hình */
+  let lopSang = null;
+  HS.sang = () => (HS.yen() || !L360.Sang ? null : lopSang || (lopSang = L360.Sang.lop(lopBay, { z: 1 })));
+  // Pháo giấy phụt lên từ (x, y); n: số mẩu, xoe: độ toả, goc: hướng (−90 là thẳng lên)
+  HS.no = (x, y, n = 28, { manh = 1, xoe = 44, goc = -90 } = {}) => { const s = HS.sang(); s && s.phao(x, y, { so: Math.round(n * 1.5), luc: 0.72 * manh * Math.min(1, innerHeight / 760), xoe, goc }); };
+  // Đốm sáng bay từ khung a tới khung b (kết quả getBoundingClientRect), tới nơi thì gọi xong
+  HS.bay = (a, b, xong, mau = "#FFD27A") => { const s = HS.sang(); if (!s || !a || !b) return void (xong && xong()); let da = 0; const f = () => da++ || (xong && xong()); s.bay({ x: a.left + a.width / 2, y: a.top + a.height / 2 }, { x: b.left + b.width / 2, y: b.top + b.height / 2 }, { mau, so: 4, t: 520, xong: f }); setTimeout(f, 900); };
+  // Dọn ánh sáng, giấy kim còn đang bay: mờ đi trong 150 ms
+  HS.tanSang = () => { const s = lopSang; if (!s) return; lopSang = null; u.$$(".sg-lop", lopBay).forEach((c) => ((c.style.transition = "opacity .15s"), (c.style.opacity = 0))); setTimeout(() => s.huy(), 170); };
+  HS.quet = (el, o) => HS.yen() || !L360.Sang || L360.Sang.quet(el, o);
   HS.lopBay = () => lopBay;
 
   /* ---------- Hộp nổi: điện thoại trồi từ dưới lên, máy lớn nằm giữa ---------- */

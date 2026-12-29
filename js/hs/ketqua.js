@@ -96,54 +96,35 @@
 
   /* ---------- Luyện lại câu sai ---------- ngay trên máy em, không ghi gì lên phòng: sai thì câu quay lại cuối hàng, đúng hết thì xong */
   KQ.luyen = (ds) => {
-    const n = ds.length, lan = {};
+    const n = ds.length, lan = {}, Hoi = HS.Hoi, Dau = HS.Dau;
     let hang = ds.slice(), xong = 0;
-    HS.lopDau.hidden = true;
+    const thoat = () => { KQ.dangLuyen = false; kyCu = ""; Hoi.thoi(); HS.ve(true); };
     const ve = () => {
+      Hoi.thoi();
       if (!hang.length) {
         const r = HS.man("conlai xongl", `<div class="cl"><p class="nhan">Luyện lại câu sai</p><h1>Xong cả <b>${n} câu</b>!</h1><p>Những câu từng sai giờ em đã làm đúng. Mai xem lại một lần nữa là nhớ rất lâu.</p>${HS.nut("ve", "Về kết quả", "chinh")}</div><div class="cl-n" id="nv"></div>`, { che: "vua" });
         HS.song(u.$("#nv", r), G.P.av, "reo");
         HS.am("dich");
-        HS.no(innerWidth / 2, innerHeight * 0.4, 80);
+        HS.no(innerWidth / 2, innerHeight * 0.7, 80);
         u.$("#ve", r).onclick = thoat;
         return;
       }
-      const i = hang[0], q = G.Q[i], k = G.K[i], l = (lan[i] = (lan[i] || 0) + 1), ngay = HS.Cau.ngay(q);
-      const r = HS.man("hoi luyen", `<article class="de"></article><div class="tl"></div><div class="nv"><div class="nv-h"></div></div><div class="nv-b" role="status"></div><div class="dk"></div><div class="luyen-t"><button type="button" class="tron" id="thoat" aria-label="Thôi luyện">${HS.ic("sai")}</button><i><u style="transform:scaleX(${xong / n})"></u></i><b>${xong}/${n}</b></div>`, { che: "dam" });
-      const nv = HS.song(u.$(".nv-h", r), G.P.av, "thuong"), dk = u.$(".dk", r), tl = u.$(".tl", r);
-      let khoa = false;
-      const cham = (v) => {
-        if (khoa) return;
-        khoa = true;
-        const x = A.ratio(q.type, k.k, v, G.cfg().tf), ok = x === 1;
-        c.cham({ k: k.k, es: k.es, r: x, lo: true });
-        hang.shift();
-        ok ? xong++ : hang.push(i);
-        r.classList.add("fb", ok ? "fb-ok" : "fb-no");
-        nv.doi(ok ? "vui" : "buon");
-        HS.am(ok ? "dung" : "sai");
-        u.$(".luyen-t u", r).style.transform = `scaleX(${xong / n})`;
-        u.$(".luyen-t b", r).textContent = `${xong}/${n}`;
-        u.$(".nv-b", r).innerHTML = `${HS.doc() ? HS.dau(G.P.av, 56, ok ? "reo" : "buon") : ""}<div class="loi-n"><b>${ok ? "Đúng rồi!" : "Chưa đúng"}</b><span>${ok ? (l > 1 ? "Lần này em nhớ rồi." : "") : "Câu này sẽ quay lại lần nữa."}</span></div>`;
-        r.classList.add("co-loi");
-        const lg = HS.Cau.loiGiai(k.e);
-        if (lg) setTimeout(() => { if (!r.isConnected) return; const e = u.html(lg), pas = u.$$(".pa", tl), giu = pas.filter((b) => b.matches(".ok,.no")); giu.forEach((b) => (b.style.height = "auto")); HS.truot(giu, () => { tl.classList.add("gon"); pas.forEach((b) => giu.includes(b) || (b.hidden = true)); tl.append(e); c.vua(); }, 260); }, /^(ghep|sapxep|phanloai)$/.test(q.type) && !ok ? 1500 : 300);
-        dk.innerHTML = HS.nut("next", hang.length ? "Câu tiếp" : "Hoàn thành", "chinh", ">tiep");
-        r.classList.add("co-dk");
-        u.$("#next", dk).onclick = ve;
-        u.$("#next", dk).focus({ preventScroll: true });
-        c.vua();
-      };
-      const c = HS.Cau.dung(r, q, { ord: /^(mcq|multi)$/.test(q.type) && !q.fix ? u.shuffle(q.opts.map((_, j) => j), `${G.uid}luyen${i}.${l}`) : null, so: `${HS.ic("lap")} Luyện lại`, gui: () => c.du() && cham(c.v()), doi: (v, luon) => { const b = u.$("#send", dk); if (b) b.disabled = !c.du(); luon && cham(v); } });
-      HS.don(() => c.huy());
-      if (!ngay) { dk.innerHTML = HS.nut("send", "Trả lời", "chinh", "", c.du() ? "" : "disabled"); r.classList.add("co-dk"); u.$("#send", dk).onclick = () => cham(c.v()); c.vua(); }
-      u.$("#thoat", r).onclick = thoat;
-      r._so = (j) => c.so(j);
+      const i = hang[0], q = G.Q[i], k = G.K[i], l = (lan[i] = (lan[i] || 0) + 1);
+      Dau.dung();
+      u.$("#thoat", HS.lopDau).onclick = thoat;
+      Dau.tien(xong, n);
+      Hoi.mo({
+        khoaMan: `luyen${i}.${l}`, i, dem: `${xong + 1} / ${n}`, nhan: l > 1 ? `Lần ${l}` : "", ord: /^(mcq|multi)$/.test(q.type) && !q.fix ? u.shuffle(q.opts.map((_, j) => j), `${G.uid}luyen${i}.${l}`) : null,
+        tra: async (v) => ({ r: A.ratio(q.type, k.k, v, G.cfg().tf) }),
+        xong: ({ r }, v) => {
+          const ok = r === 1, y = HS.Loai.dem(q, k.k, v);
+          hang.shift();
+          ok ? xong++ : hang.push(i);
+          Hoi.phanHoi({ r, lo: true, ve: ok ? "ok" : r > 0 ? "mid" : "no", dau: ok ? "Đúng rồi" : r > 0 && y ? `Đúng ${y.ok}/${y.n} ${y.ten}` : "Chưa đúng", phu: ok ? (l > 1 ? "Lần này em nhớ rồi." : "") : "Câu này sẽ quay lại lần nữa.", tu: ok ? Hoi.TU : 0, nut: hang.length ? "Câu tiếp" : "Hoàn thành", tiep: ve, cap: () => Dau.tien(xong, n) });
+        }
+      });
     };
-    const phim = (e) => { const m = HS.manEl(); if (!m || !m._so || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || u.$(".hop-n,.anh-n")) return; const s = /^(?:Digit|Numpad)([1-6])$/.exec(e.code || ""); if (s) m._so(s[1] - 1); else if (e.key === "Enter" && e.target.tagName !== "BUTTON") { const b = u.$("#next,#send", m); b && !b.disabled && b.click(); } };
-    const thoat = () => { KQ.dangLuyen = false; document.removeEventListener("keydown", phim); kyCu = ""; HS.ve(true); };
     KQ.dangLuyen = true;
-    document.addEventListener("keydown", phim);
     ve();
   };
 

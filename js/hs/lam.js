@@ -17,8 +17,8 @@
     if (r === 1) return { ve: "ok", dau: Hoi.DUNG[(i + n) % Hoi.DUNG.length], phu: n > 1 ? `Chuỗi ${n} câu đúng` : "", lo };
     if (v === "") return { ve: "no", dau: "Hết giờ", phu: "Câu sau mình nhanh tay hơn nhé.", lo };
     const sua = A.va(G.M) && !G.suaSai() && !lo ? "Em sẽ được sửa câu này ở vòng sau." : "";
-    if (r > 0) { return { ve: "mid", dau: y ? `Đúng ${y.ok}/${y.n} ${y.ten}` : "Đúng một phần", phu: sua || `Được ${Math.round(r * 100)}% số điểm của câu.`, lo }; }
-    return { ve: "no", dau: "Chưa đúng", phu: sua || (lo && A.plain((k || {}).e) && G.cfg().exp !== false ? "Đọc lời giải rồi đi tiếp nhé." : LOI[i % LOI.length]), lo };
+    if (r > 0) { return { ve: "mid", dau: y ? `Đúng ${y.ok}/${y.n} ${y.ten}` : "Đúng một phần", phu: sua || `Được ${Math.round(r * 100)}% số điểm`, lo }; }
+    return { ve: "no", dau: "Chưa đúng", phu: sua || (lo && A.plain((k || {}).e) && G.cfg().exp !== false ? "" : LOI[i % LOI.length]), lo };
   };
 
   /* ================= Em tự làm ================= */
@@ -37,11 +37,9 @@
     G.thay(i);
     nenCanh();
     Dau.dung();
-    Dau.cau(o.indexOf(i) + 1, o.length);
     khoCu = G.vpKho().length;
     Hoi.mo({
-      khoaMan: `nhip${G.tr}.${O}`, i, o: O, ord: G.pa(i), v: lai && q.type !== "mcq" ? G.cua(i).v : null, guiNgay: G.canGui(O), cls: lai ? "lai" : "",
-      so: lai ? `${HS.ic("khien")} Em được chọn lại` : G.suaSai() ? `${HS.ic("lap")} Sửa câu sai` : "",
+      khoaMan: `nhip${G.tr}.${O}`, i, o: O, dem: `${o.indexOf(i) + 1} / ${o.length}`, nhan: lai ? "Chọn lại" : G.suaSai() ? "Sửa câu sai" : "", ord: G.pa(i), v: lai && q.type !== "mcq" ? G.cua(i).v : null, guiNgay: G.canGui(O), cls: lai ? "lai" : "",
       lim: () => G.han(i), t0: () => G.moc()[i] || S.now(), khoaGio: G.cfg().lockQ, vp: G.vpCo() && !lai, bo: G.vpBo(i), lai: lai && q.type === "mcq" ? Number(G.cua(i).v) : null,
       boQua: G.cfg().skip && !lai && con.length > 1 ? () => { nav = tiepTheo(i); Hoi.thoi(); Lam.nhip(); } : null,
       tra: (v) => G.tra(i, O, v, G.han(i) > 0),
@@ -59,15 +57,10 @@
     if (!G.biet() && !A.ks(q.type)) { u.toast("Đã gửi câu trả lời.", "", 1200); return setTimeout(tiep, 250); }
     const R = G.run(), r = kq.r, x = phan(i, v, r, R), d = G.diemCau(R, i), kho = G.vpKho(), moi = kho.length > khoCu ? kho[kho.length - 1] : "", n = (R.items[i] || {}).st || 0, dang = G.vp()[i];
     if (dang && r === 1 && /^(x2|lua)$/.test(dang)) x.phu = [A.pwSet(G.M)[dang][0], x.phu].filter(Boolean).join(" · ");
-    const kqH = Hoi.phanHoi(Object.assign(x, { r, diem: d, lon: r === 1 && n > 0 && n % 5 === 0, qua: moi ? A.pwSet(G.M)[moi][0] : "", tu: x.ve === "ok" ? 1250 + (moi ? 700 : 0) : x.ve === "cho" ? 1100 : 0, nut: con ? "Câu tiếp" : "Xem kết quả", tiep }));
-    const cap = () => { Dau.thanh(); Dau.diem(R); };
-    if (d && kqH) setTimeout(() => HS.bayDiem(kqH.r0, dich(), `+${HS.so(d)}`, () => { cap(); HS.am("cong"); }), 60);
-    else cap();
+    Hoi.phanHoi(Object.assign(x, { r, diem: d, lon: r === 1 && n > 0 && n % 5 === 0, qua: moi ? A.pwSet(G.M)[moi][0] : "", tu: x.ve === "ok" ? Hoi.TU + (moi ? 700 : 0) : x.ve === "cho" ? 1100 : 0, nut: con ? "Câu tiếp" : HS.doc() ? "Kết quả" : "Xem kết quả", tiep, cap: () => { Dau.thanh(); Dau.diem(R); } }));
     // Hạng: hỏi thưa, lúc này em đang xem đáp án nên khỏi phải chờ
-    if (G.cfg().lb !== false && G.M.kind === "live") G.layLb(20000).then(() => { const v2 = Dau.hang(); if (v2 > 0 && Hoi.khoa() === `nhip${G.tr}.${i}`) HS.bao("hang", `${HS.ic("sao")}<span>${v2 > 1 ? `Em vừa vượt <b>${v2} bạn</b>` : "Em vừa vượt <b>một bạn</b>"}</span>`, { ms: 2200, cls: "tot" }); });
+    if (G.cfg().lb !== false && G.M.kind === "live") G.layLb(20000).then(() => { const v2 = Dau.hang(); if (v2 > 0 && Hoi.khoa() === `nhip${G.tr}.${i}`) Hoi.phu(v2 > 1 ? `vượt ${v2} bạn` : "vượt một bạn"); });
   }
-  const dich = () => { const l = u.$(".d-diem", HS.lopDau); return (l || HS.lopDau).getBoundingClientRect(); };
-
   /* ================= Thầy cô dẫn từng câu ================= */
   Lam.dan = async () => {
     const i = G.ST.i, q = G.Q[i], op = (G.ST.open || {})[i], km = `dan${i}`;
@@ -76,10 +69,9 @@
     if (!H || H.khoaMan !== km) {
       nenCanh();
       Dau.dung();
-      Dau.cau(i + 1, G.M.n);
       const lim = () => (G.han(i) ? G.han(i) + (Number((G.ST.more || {})[i]) || 0) : 0);
       Hoi.mo({
-        khoaMan: km, i, o: i, ord: G.pa(i), v: a ? a.v : null, guiNgay: !a && op === 1 ? G.canGui(i) : null, lim, t0: () => (G.ST.at || {})[i] || S.now(), khoaGio: G.cfg().lockQ,
+        khoaMan: km, i, o: i, dem: `${i + 1} / ${G.M.n}`, ord: G.pa(i), v: a ? a.v : null, guiNgay: !a && op === 1 ? G.canGui(i) : null, lim, t0: () => (G.ST.at || {})[i] || S.now(), khoaGio: G.cfg().lockQ,
         cho: op !== 2 && a ? "Chờ cả lớp, rồi mình cùng xem đáp án." : null,
         tra: (v) => G.gui(i, v).then((ok) => (ok ? { r: null } : null)),
         xong: () => { Hoi.cho("Chờ cả lớp, rồi mình cùng xem đáp án."); Dau.thanh(); HS.ve(true); }
@@ -95,9 +87,7 @@
     if (!G.K[i]) await Promise.all([G.khoa(i), G.cua(i).mc ? 0 : S.get(G.p(`ans/${G.uid}/${G.tr}/${i}`)).then((x) => x && (G.bay()[i] = x)).catch(() => {})]);
     if (Hoi.khoa() !== km) return;
     const R = G.run(), r = G.cham(i), d = G.diemCau(R, i), x = phan(i, G.cua(i).v, r, R);
-    const kq = Hoi.phanHoi(Object.assign(x, { r, diem: d, lon: r === 1 && (R.items[i].st || 0) % 5 === 0 && R.items[i].st > 0, choChu: cho }));
-    const cap = () => { Dau.thanh(); Dau.diem(R); };
-    d && kq ? setTimeout(() => HS.bayDiem(kq.r0, dich(), `+${HS.so(d)}`, () => { cap(); HS.am("cong"); }), 90) : cap();
+    Hoi.phanHoi(Object.assign(x, { r, diem: d, lon: r === 1 && (R.items[i].st || 0) % 5 === 0 && R.items[i].st > 0, choChu: cho, cap: () => { Dau.thanh(); Dau.diem(R); } }));
   };
 
   /* ================= Danh sách câu: xem lại câu đã làm, nhảy tới câu để sau ================= */

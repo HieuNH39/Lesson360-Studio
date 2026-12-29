@@ -118,6 +118,16 @@ for name, (title, extra, packs, page, kind) in PAGES.items():
 {body}
 <div id="toast"></div>
 ''' + "\n".join(f'<script src="{V(s)}"></script>' for s in scripts) + "\n</body>\n</html>\n"
+    # Trang có cấu hình riêng ở tools/trang/<tên>.json: danh sách tệp, giao diện, phông do nhóm làm trang đó giữ, thay hẳn danh sách chung ở trên
+    _r = os.path.join(root, "tools/trang", name.replace(".html", ".json"))
+    if os.path.exists(_r):
+        rg = json.load(open(_r, encoding="utf-8"))
+        ds = [y for x in rg["js"] for y in ([z for z in PAGES["arena.html"][1] if z.startswith("js/tohe/")] + ["js/core/tohe.js"] if x == "@tohe" else [x])]
+        assert all(os.path.exists(os.path.join(root, x)) for x in ds + rg["css"] + rg.get("font", [])), f"{_r}: có tệp không tồn tại"
+        html = re.sub(r'<link rel="(preload|stylesheet)"[^>]*>\n', "", html).replace("</head>", "".join(f'<link rel="preload" href="{x}" as="font" type="font/woff2" crossorigin>\n' for x in rg.get("font", [])) + "".join(f'<link rel="stylesheet" href="{V(x)}">\n' for x in rg["css"]) + "</head>", 1)
+        html = re.sub(r'(<script src="[^"]*"></script>\n?)+(?=\n*</body>)', lambda _: "\n".join(f'<script src="{V(x)}"></script>' for x in ds) + "\n", html)
+        if rg.get("mau"):
+            html = re.sub(r'(<meta name="theme-color" content=")[^"]*', lambda m: m[1] + rg["mau"], html)
     TRANG[name] = html
 # Mã bản cập nhật: đổi khi bất kì tệp mã, giao diện, dữ liệu nào đổi. Trang ghi mã đang chạy, phienban.json ghi mã trên máy chủ
 # kèm nội dung các lần cập nhật (data/capnhat.json); js/core/capnhat.js so hai mã để báo cho giáo viên.
