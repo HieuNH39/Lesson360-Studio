@@ -5,8 +5,8 @@
    TH.rand("mã học sinh")            → "~…" (13 kí tự; cùng hạt giống ra cùng bạn). TH.rand(s, {du:1}) mặc đủ đồ, chỉ để trưng bày.
                                        TH.rand(null, {tranh:[mã các bạn trong phòng]}) khác màu và chỏm với những bạn ấy.
    TH.doc(ma)                        → {da, loai, toc, …, ma}; nhận "~…", mã cũ "@…", mã phẳng cũ, đối tượng.  TH.ma(o) → chuỗi mã.
-   TH.svg(ma, {khung, tt, pha, mau2, co, nhin, trong})  → chuỗi SVG. khung: than (4:5, chừa chỗ nhảy) | sat (sát người, cho ô hàng) | dau (vuông, cận mặt) | ban (vuông, nửa người).
-                                       tt: thuong vui reo buon nghi chay leo trong ngac (thêm: danh gio chi soi ngoi covu vay tut). pha 0..1: thời điểm trong một nhịp.
+   TH.svg(ma, {khung, tt, pha, mau2, co, nhin, trong})  → chuỗi SVG. khung: than (4:5, chừa chỗ nhảy) | sat (sát người, cho ô hàng) | dau (vuông, chỉ có đầu; cỡ ≤ 76 hoặc không ghi co thì là hình biểu tượng viền hai lớp, nho:0 lấy hình đầy đủ) | ban (vuông, nửa người, đặt sát đáy màn).
+                                       tt: thuong vui reo buon nghi chay leo trong ngac (thêm: danh gio chi soi ngoi bam du roi covu vay tut). pha 0..1: thời điểm trong một nhịp.
                                        dui:false bỏ dùi trống; bong:false bỏ bóng đất. TH.tay(ma, {tt, pha}) → {T, P}: chỗ hai bàn tay để tự vẽ đồ cầm.
    TH.html(ma, cỡ px, {khung, tt})   → thẻ <img> dùng ảnh đã nhớ (danh sách, bảng xếp hạng).
    await TH.canvas(ma, {khung, tt, pha, co})  → canvas rộng co px, có bộ nhớ đệm. Trong trò chơi: ctx.drawImage(c, x - c.width / 2, y - c.height * TH.CHAN).
@@ -16,6 +16,8 @@
        s.dat(id, {ma, x, y, co, tt, lat, lop}); s.di(id, {x, y}, ms, "chay"); s.doi(id, "reo", {giu:1200}); s.bo(id); s.tim(x, y); s.huy().
    Ánh sáng: thêm sang: {vien:"#FFD9A0", huong:[-1,-1], troi:"#2A3A7A"} vào canvas, dai, song, dan: viền sáng mảnh phía đèn, ám nhẹ màu cảnh. toi:true: thân gần đen, chỉ còn viền sáng.
        await TH.phan(ma, {co, tt, sang, dai, mo, gon}) → ảnh phản chiếu, mép trên là mặt đất. b = await TH.bong(ma, {co, huong, tt}); b.ve(ctx, x, y, cao) → bóng đổ mềm theo hướng đèn (khi đó gọi canvas với bong:false).
+   Bục, mặt trống: TH.song(el, ma, {tt, sang:{vien, huong, vien2, huong2}, dat:{rx, ry}}) → bóng và phản chiếu cắt gọn trong mặt bục rx × ry quanh điểm giữa hai chân.
+   Hộp ôm sát phần nhìn thấy: TH.hop(ma, {khung, tt, co}) → {x, y, w, h}; n.hop(), s.hop(id), s.vat() theo toạ độ màn hình. Bạn mới vào sân khấu: s.xuong(id).
    Quy ước: chay hướng sang PHẢI (lat:true để sang trái). trong: hai tay cầm dùi, thêm {trong:1} thì có trống con trước bụng.
    Món đồ: TH.SLOTS [khe, tên, [[tên món, bậc]…]]; TH.mon(khe, i) → mã máy chủ "c_ao7"; TH.gia(khe, i) → số xu. Không đổi bậc và số thứ tự món đã có. */
 (function () {
@@ -615,7 +617,8 @@
       [0, 1].forEach((i) => { const len = kep((CN - q["by" + i] - q.y) / 30, 0, 1); vet(q.x + q["bx" + i] - 100 + (i ? 6 : -6), 27, 27 * ti * 1.1, dam * 1.5 * (1 - len) * (1 - len)); });
     };
     const tam = () => { hop.innerHTML = TH.svg(m, { tt: v.tt, khung, lat, mau2 }).replace("<svg ", '<svg preserveAspectRatio="xMidYMax meet" style="position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible" '); };
-    const ve = () => { if (!r || !W) return; const S1 = khung === "ban" ? S * vuaBan(v.o) : S, g = [lat ? -S1 : S1, 0, 0, S1, W / 2 - (lat ? -1 : 1) * (kk[0] + kk[2] / 2) * S1, H - (kk[1] + kk[3]) * S1]; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); dan1(x, r, dat ? v.khung(yen).filter((z) => z[0] !== "bong") : v.khung(yen), g); if (dat) veNen(); if (sang || den) phuSang(c, sang, { toi: den, n: 2 }); };
+    const ve = () => { if (!r || !W) return; const S1 = khung === "ban" ? S * vuaBan(v.o) : S, g = [lat ? -S1 : S1, 0, 0, S1, W / 2 - (lat ? -1 : 1) * (kk[0] + kk[2] / 2) * S1, H - (kk[1] + kk[3]) * S1]; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); const l = v.khung(yen).filter((z) => !dat || z[0] !== "bong"), i = sang && !den ? l.findIndex((z) => z[0] === "day") : -1; dan1(x, r, i < 0 ? l : l.filter((z) => z[0] !== "day"), g); if (dat) veNen(); if (sang || den) phuSang(c, sang, { toi: den, n: 2 });
+      if (i >= 0) { x.globalCompositeOperation = v.tt === "du" ? "destination-over" : "source-over"; dan1(x, r, v.tt === "du" ? l.filter((z) => z[0] === "day") : l.slice(i), g); x.globalCompositeOperation = "source-over"; } }; // dây mảnh giữ nguyên màu, không ăn viền sáng
     let don = 0, tb = 16, le = 0;
     const nang = () => sang || den || dat, buoc = (dt) => { if (!song || !thay || !c.isConnected) return; tb += (Math.min(100, dt * 1000) - tb) * 0.05; don += dt; if (tb > 23 && nang() && (le ^= 1)) return; v.buoc(don); don = 0; ve(); }; // máy chậm: hình có ánh sáng vẽ cách nhịp
     const nap = () => { const k = ++luot; if (!W) return; TH.roi(m, S, { mau2 }).then((z) => { if (k !== luot || !song) return; r = z; ve(); if (!c.isConnected) { hop.innerHTML = ""; if (dat) hop.append(nen); hop.append(c); } if (!yen) vao(buoc); }).catch(() => {}); };
