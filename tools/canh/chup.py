@@ -5,7 +5,7 @@
 import argparse, asyncio, os, sys
 from playwright.async_api import async_playwright as P
 G = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(G, "../..")
-a = argparse.ArgumentParser(); a.add_argument("ma"); a.add_argument("--co", default="1600x900"); a.add_argument("--p", default="0"); a.add_argument("--t", default="12"); a.add_argument("--ng", type=int, default=0); a.add_argument("--do", action="store_true"); a.add_argument("--vai", default="chieu"); a.add_argument("--ra", default="/tmp/canh"); a.add_argument("--ten", default=""); a.add_argument("--tile", type=float, default=1); a.add_argument("--q", type=int, default=88); a.add_argument("--khonghat", action="store_true"); a.add_argument("--cau", action="store_true", help="đặt câu hỏi mẫu lên cảnh để xem chữ và bảng màu"); a = a.parse_args()
+a = argparse.ArgumentParser(); a.add_argument("ma"); a.add_argument("--co", default="1600x900"); a.add_argument("--p", default="0"); a.add_argument("--t", default="12"); a.add_argument("--ng", type=int, default=0); a.add_argument("--do", action="store_true"); a.add_argument("--vai", default="chieu"); a.add_argument("--ra", default="/tmp/canh"); a.add_argument("--ten", default=""); a.add_argument("--tile", type=float, default=1); a.add_argument("--q", type=int, default=88); a.add_argument("--khonghat", action="store_true"); a.add_argument("--duong", type=int, default=1, help="0: không vẽ nét đứt đường lên"); a.add_argument("--cau", action="store_true", help="đặt câu hỏi mẫu lên cảnh để xem chữ và bảng màu"); a = a.parse_args()
 MT = {"js": "text/javascript", "webp": "image/webp", "css": "text/css", "woff2": "font/woff2"}
 NGUOI = r"""([n,id,doc,lop])=>{const C=L360.Canh,tinh=C.get(id).khu==='tinh',D=tinh?C.duong(id,doc):null,m=['#E4603F','#3B8EA5','#E9B44C','#6A9A4B','#C9738A','#7C6BB0'],L=[];
  if(tinh)for(let i=0;i<n;i++){const p=[0,0.04,0.09,0.13,0.17,0.21,0.25,0.29,0.33,0.36,0.4,0.43,0.46,0.5,0.54,0.58,0.62,0.66,0.7,0.75,0.8,0.86,0.92,1][i%24]+(i>=24?0.018:0);L.push(D.vt(Math.min(1,p)))}else L.push(...C.cho(id,n,doc));
@@ -26,7 +26,7 @@ async def main():
                 if not os.path.isfile(f): return await r.fulfill(status=404, body="")
                 await r.fulfill(path=f, headers={"Content-Type": MT.get(f.rsplit(".", 1)[-1], "application/octet-stream"), "Access-Control-Allow-Origin": "*"})
             await t.route("https://canh.test/**", pv); await t.goto("https://canh.test/"); await t.add_script_tag(url="https://canh.test/js/core/canh.js"); await t.add_style_tag(content="".join("@font-face{font-family:'Be Vietnam Pro';font-weight:%d;src:url(https://canh.test/assets/fonts/be-vietnam-pro-%d-normal.woff2)}" % (w2, w2) for w2 in (400, 600, 700, 800))); await t.evaluate("Promise.all([400,600,700,800].map(w=>document.fonts.load(w+' 20px \"Be Vietnam Pro\"','Ệ')))")
-            await t.evaluate("async([id,vai,hat])=>{window.X=L360.Canh.dung(document.getElementById('san'),id,{vai,hat});await X.san;await new Promise(r=>setTimeout(r,600))}", [a.ma, a.vai, not a.khonghat])
+            await t.evaluate("async([id,vai,hat,duong])=>{window.X=L360.Canh.dung(document.getElementById('san'),id,{vai,hat,duong:!!duong&&vai==='chieu'});await X.san;await new Promise(r=>setTimeout(r,600))}", [a.ma, a.vai, not a.khonghat, a.duong])
             def cpu():  # tổng thời gian xử lí (ms) của mọi tiến trình con: không phụ thuộc máy đang bận
                 ds2, cha = {}, {}
                 for q in os.listdir("/proc"):

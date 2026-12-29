@@ -9,7 +9,7 @@
     doc: { a: 3.05, tx: 450, ty: 730, f: 930, cy: 1.65, day: [[7.2, 5.2, 4], [9.4, 5.9, 4], [12.5, 5.3, 5], [17, 5.6, 5], [23, 5.5, 5], [31, 5.7, 5]] }
   };
   C.them("phoden", {
-    anh: { ngang: ["n0", "n1", "nr"], doc: ["d0", "d1", "dr"], chung: ["v"] }, t0: 14, diu: 0.36,
+    anh: { ngang: ["n0", "n1", "nr"], doc: ["d0", "d1", "dr"], chung: ["v"] }, t0: 14, diu: 0.55, em: 0.86,
     dung(S) {
       const g = S.g || (S.g = {}), r = rd(9), D = (g.D = S.doc ? G.doc : G.ngang), { a, tx, ty, f, cy } = D, v = S.anh.v;
       g.chieu = (X, Y, Z) => [tx + (X * f) / Z, ty - ((Y - cy) * f) / Z, f / Z];
