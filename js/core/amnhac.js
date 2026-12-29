@@ -5,11 +5,12 @@
 
      AN.phat(id, {vao:900, to:.55, tu:0})   phát nhạc chủ đề (gọi lại cùng id: chỉ chỉnh độ to)
      AN.dung({ra:700})                      tắt dần
-     AN.diu(true|false)                     hạ nhỏ và làm mờ tiếng khi giảng
+     AN.diu(true|false)                     lúc học sinh làm bài hoặc thầy cô giảng: bài có bản lắng (cùng nhịp, không trống, không kèn) thì hoà sang bản ấy,
+                                            bài chưa có thì hạ nhỏ và làm mờ tiếng
      AN.hieu(ten, {cd, bac, to, dai})       bam chon dung sai cong chuoi len xuong trai dich dem batdau het vao ra nhan quay trong mo
                                             bac: chuoi = số câu đúng liên tiếp; dem = số giây còn lại; trong = 0 trống cái, 1 trống con, 2 cắc. dai: giây, cho quay
      AN.khuc(ten, {to})                     khúc ngắn, nhạc nền tự nhường → {dai, moc, dung()}
-                                            vinhdanh 14 giây (vỡ oà ở giây 8) · demnguoc: 3, 2, 1 ở giây 0, 1, 2, "Bắt đầu" ở giây 3 · xungtran 8 giây (bùng nổ ở giây 5)
+                                            nhachieu 3,8 giây (mở màn 360° Arena) · vinhdanh 9,5 giây (vỡ oà ở giây 4) · demnguoc: 3, 2, 1 ở giây 0, 1, 2, "Bắt đầu" ở giây 3 · xungtran 8 giây (bùng nổ ở giây 5)
      AN.chuanBi(id, {nhac:true})            chọn chủ đề cho tiếng động và tải trước (thêm nhac:true để tải cả bài)
      AN.tat(true|false, "nhac"|"hieu")      nhớ theo máy; bỏ trống tham số hai là cả hai
      AN.dangTat("nhac"|"hieu") · AN.amLuong(0..1) · AN.dangPhat()
@@ -19,9 +20,9 @@
   const L360 = (window.L360 = window.L360 || {});
   const GOC = "assets/nhac/";
   const HS = /arenachoi/.test(location.pathname); // máy học sinh: giải mã nhẹ hơn, ẩn trang thì tạm ngưng
-  const CHU_DE = ["phoden", "gatroi", "domdom", "vinhdem", "sanhe", "chuyentau", "hoanglien", "caythan", "dentroi", "vucsau", "trongtran", "vuan", "thuongcang", "sanh"];
+  const CHU_DE = ["sandau", "phoden", "gatroi", "domdom", "vinhdem", "sanhe", "chuyentau", "hoanglien", "caythan", "dentroi", "vucsau", "trongtran", "vuan", "thuongcang", "sanh"];
   // chủ đề, trò cũ → chủ đề gần nhất
-  const CU = { vutru: "gatroi", neon: "gatroi", tet: "phoden", trungthu: "phoden", noel: "sanh", fpt: "sanh", kinhbac: "thuongcang", bien: "vinhdem", rung: "domdom", aicap: "chuyentau", lattranh: "sanh", dinh: "hoanglien" };
+  const CU = { vutru: "gatroi", neon: "gatroi", tet: "phoden", trungthu: "phoden", noel: "sanh", fpt: "sandau", kinhbac: "thuongcang", bien: "vinhdem", rung: "domdom", aicap: "chuyentau", lattranh: "sanh", dinh: "hoanglien" };
   const ma = (id) => {
     if (CHU_DE.includes(id)) return id;
     try {
@@ -29,7 +30,7 @@
       if (c && CHU_DE.includes(c.nhac)) return c.nhac;
       if (c && CHU_DE.includes(c.id)) return c.id;
     } catch (e) {}
-    return CU[id] || "sanh";
+    return CU[id] || "sandau";
   };
 
   /* ---------- Lựa chọn, nhớ theo máy ---------- */
@@ -98,7 +99,8 @@
 
   /* ---------- Nhạc nền ---------- */
   let can = null;  // bài đang muốn phát {id, vao, to, tu}
-  let dang = null; // bài đang kêu {id, B, src, g, t0}
+  let dang = null; // bài đang kêu {id, B, src, g, gF, gL, srcL, t0}: gF bản đủ, gL bản lắng
+  let diuOn = false;
   let lan = 0;
   const kho = new Map(); // giữ tối đa hai bài đã giải mã
   function gonNhe(b) { // máy học sinh: gộp một kênh cho nhẹ bộ nhớ
@@ -107,22 +109,23 @@
     for (let i = 0; i < o.length; i++) o[i] = (l[i] + r[i]) * 0.5;
     return m;
   }
-  function taiBai(B) {
-    if (kho.has(B.k)) { const p = kho.get(B.k); kho.delete(B.k); kho.set(B.k, p); return p; }
-    const p = layTep(B).then((b) => {
+  function taiBai(B, lang) {
+    const K = B.k + (lang ? "#lang" : "");
+    if (kho.has(K)) { const p = kho.get(K); kho.delete(K); kho.set(K, p); return p; }
+    const p = layTep(lang ? B.lang : B).then((b) => {
       const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       if (HS && OC) { try { const c = new OC(1, 1, 32000); return giaiMa(c, b.slice(0)).catch(() => giaiMa(ac, b)); } catch (e) {} }
       return giaiMa(ac, b);
     }).then(gonNhe);
-    p.catch(() => kho.delete(B.k));
-    kho.set(B.k, p);
-    for (const k of [...kho.keys()]) { if (kho.size <= 2) break; if (k !== B.k && !(dang && dang.B.k === k)) kho.delete(k); }
+    p.catch(() => kho.delete(K));
+    kho.set(K, p);
+    for (const k of [...kho.keys()]) { if (kho.size <= 2) break; const g = k.split("#")[0]; if (g !== B.k && !(dang && dang.B.k === g)) kho.delete(k); }
     return p;
   }
   function thoi(x, ra) {
     if (!x) return;
     toi(x.g.gain, 0, ra);
-    setTimeout(() => { try { x.src.stop(); } catch (e) {} try { x.g.disconnect(); x.src.disconnect(); } catch (e) {} }, ra * 1500 + 300);
+    setTimeout(() => { [x.src, x.srcL].forEach((y) => { try { y && y.stop(); } catch (e) {} }); try { x.g.disconnect(); x.src.disconnect(); } catch (e) {} }, ra * 1500 + 300);
   }
   function batNhac() {
     if (!can || nho.n || !mach() || ac.state !== "running") return;
@@ -134,24 +137,48 @@
       if (dang && dang.B.k === B.k) { dang.id = c.id; return toi(dang.g.gain, c.to, 0.4); }
       return taiBai(B).then((b) => {
         if (n !== lan || can !== c || nho.n) return;
-        const cu = dang, g = ac.createGain(), s = ac.createBufferSource(), d = B.dau + Math.max(0, Math.min(B.b - B.dau - 1, c.tu || 0));
+        const cu = dang, g = ac.createGain(), gF = ac.createGain(), s = ac.createBufferSource(), d = B.dau + Math.max(0, Math.min(B.b - B.dau - 1, c.tu || 0));
         g.gain.value = 0;
         g.connect(busK);
         s.buffer = b;
         s.loop = true;
         s.loopStart = B.a;
         s.loopEnd = Math.min(b.duration, B.b);
-        s.connect(g);
+        s.connect(gF);
+        gF.connect(g);
         s.start(0, d);
-        dang = { id: c.id, B, src: s, g, t0: ac.currentTime - (d - B.dau) };
+        dang = { id: c.id, B, src: s, g, gF, t0: ac.currentTime - (d - B.dau) };
+        if (B.lang && !HS) { const x = dang; diuOn ? napLang() : setTimeout(() => dang === x && napLang(), 3000); }
+        apDiu(0.05);
         toi(g.gain, c.to, c.vao / 1000);
         thoi(cu, Math.max(0.35, c.vao / 1000));
       });
     }).catch((e) => console.warn("Âm nhạc:", e.message || e));
   }
-  function viTri() { // giây trong tệp
+  function napLang() { // bản lắng chạy song song, đúng cùng vị trí với bản đủ
+    const x = dang;
+    if (!x || x.srcL || x.cho || !x.B.lang || HS) return;
+    x.cho = 1;
+    taiBai(x.B, true).then((b) => {
+      if (dang !== x) return;
+      const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + 0.08;
+      s.buffer = b; s.loop = true; s.loopStart = x.B.a; s.loopEnd = Math.min(b.duration, x.B.b);
+      g.gain.value = 0; s.connect(g); g.connect(x.g); s.start(t, viTri(t));
+      x.srcL = s; x.gL = g;
+      apDiu(0.9);
+    }).catch(() => { x.cho = 0; });
+  }
+  function apDiu(giay) {
+    if (!ac) return;
+    const L = dang && dang.gL, q = giay || 0.9;
+    if (dang) toi(dang.gF.gain, diuOn && L ? 0 : 1, q);
+    if (L) toi(L.gain, diuOn ? 1 : 0, q);
+    toi(busD.gain, diuOn ? (L ? 0.85 : 0.3) : 1, diuOn ? q * 0.6 : q * 1.3);
+    toi(loc.frequency, diuOn && !L ? 1300 : 20000, q);
+  }
+  function viTri(luc_) { // giây trong tệp
     if (!dang) return 0;
-    const B = dang.B, t = B.dau + ac.currentTime - dang.t0;
+    const B = dang.B, t = B.dau + (luc_ || ac.currentTime) - dang.t0;
     return t < B.b ? t : B.a + ((t - B.a) % (B.b - B.a));
   }
   const muc = (ds, t) => { let r = null; for (const x of ds || []) { if (x[0] <= t + 0.02) r = x; else break; } return r; };
@@ -220,6 +247,7 @@
   }
   /* Câu nhạc riêng của từng chủ đề. Mỗi phần tử: [bậc hoặc tên tiếng chung, giây, lực, {ngat, uon}] */
   const DUNG = {
+    sandau: [["cac", 0, 0.25], [3, 0, 0.55], [5, 0.07, 0.65], [7, 0.14, 0.72], [8, 0.2, 0.95]],               // nhạc hiệu rút gọn
     phoden: [[2, 0, 0.45], [3, 0.034, 0.5], [4, 0.068, 0.55], [5, 0.102, 0.95], [7, 0.25, 0.5]],              // vuốt đàn tranh
     gatroi: [[5, 0, 0.8], [10, 0.09, 0.85], [10, 0.27, 0.3], [10, 0.45, 0.12]],                                // nhảy quãng tám, vọng lại
     domdom: [[5, 0, 0.75], [7, 0.075, 0.75], [8, 0.15, 0.95]],
@@ -318,7 +346,7 @@
   const khoK = {};
   const taiKhuc = (ten) => khoK[ten] || (khoK[ten] = danhMuc().then((d) => { const t = (d.khuc || {})[ten]; if (!t) throw new Error("Chưa có khúc " + ten); return layTep(t).then((b) => giaiMa(ac, b)).then((b) => ({ t, b })); }).catch((e) => { delete khoK[ten]; throw e; }));
   function khuc(ten, o) {
-    const T = DM && DM.khuc && DM.khuc[ten], kq = { dai: T ? T.dai : ten === "demnguoc" ? 4 : 5, moc: ten === "demnguoc" ? [0, 1, 2, 3] : [0], dung() {} };
+    const T = DM && DM.khuc && DM.khuc[ten], kq = { dai: T ? T.dai : { nhachieu: 3.8, vinhdanh: 9.5, demnguoc: 4.6, xungtran: 8 }[ten] || 5, moc: ten === "demnguoc" ? [0, 1, 2, 3] : [0], dung() {} };
     if (!mach() || nho.n) return kq;
     let bo = false, x = null;
     const hen = [];
@@ -363,9 +391,10 @@
     },
     to(v) { if (can) can.to = v; if (dang) toi(dang.g.gain, v, 0.3); },
     diu(on) {
+      diuOn = !!on;
       if (!mach()) return;
-      toi(busD.gain, on ? 0.3 : 1, on ? 0.5 : 1.2);
-      toi(loc.frequency, on ? 1300 : 20000, on ? 0.6 : 1.5);
+      if (on) napLang();
+      apDiu(on ? 0.9 : 1.1);
     },
     hieu,
     khuc,

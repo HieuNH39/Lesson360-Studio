@@ -274,3 +274,8 @@ sax = _mot('sax', lambda: Tap(quet(_SX, 'Vibrato/*.wav', r'Main_(?P<n>[A-G]#?\d)
 _HM = VC + '/Aerophones/Free Aerophones/Harmonica-Hohner-Super64/Sustains'
 luoi_ga = _mot('harm', lambda: Tap(quet(_HM, 'Normal/*.wav', r'Normal\s*_(?P<n>[A-G]#?\d)', .7, 1), 6., song=True, dong=16)); luoi_ga_rung = _mot('harmv', lambda: Tap(quet(_HM, 'Vib/*.wav', r'Vib_(?P<n>[A-G]#?\d)', .7, 1), 5.9, song=True, dong=16)) # lưỡi gà tự do: gốc cho khèn, sáo Mông, phong cầm
 tranh = _mot('tranh', Tranh)
+clav = _mot('clav', lambda: Tap(quet(VC + '/Electrophones/TX81Z/Clavisynth', '*.wav', r'_(?P<n>[A-G]#?-?\d)_vl(?P<v>\d)', {'1': .35, '2': .65, '3': .95}, 2), 3., dong=18))
+ghita_chat = _mot('ghitachat', lambda: Tap(quet(GH + '/karoryfer.black-and-green-guitars/Samples/black/stac', '*.wav', r'staccato_(?P<n>[a-g]b?\d)_', .7, -1), 1.5, dong=18)) # gảy chặn dây, kiểu funk
+bass_ngan = _mot('bassngan', lambda: Tap(quet(GH + '/karoryfer.growlybass/staccato', '*.wav', r'^(?P<n>[a-g]b?\d)_staccato', .75, -1), 1.5, dong=14))
+def bass_funk(ds, n): # nốt chặn dùng mẫu staccato, nốt ngân dùng mẫu thường
+    return gay_(bass_dien, [d for d in ds if not (d[4] or {}).get('tat')], n, rel=.045, lech=3) + gay_(bass_ngan, [d for d in ds if (d[4] or {}).get('tat')], n, rel=.03, lech=3)
