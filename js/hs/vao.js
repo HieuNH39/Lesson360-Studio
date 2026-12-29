@@ -145,8 +145,8 @@
       em.style.cssText = `left:${K.x.toFixed(1)}px;top:${(K.y - cao * L360.TH.CHAN).toFixed(1)}px;height:${cao.toFixed(1)}px;width:${(cao * 0.8).toFixed(1)}px`;
       // Hàng nhãn dưới bục luôn cách khay biểu cảm: chật thì gộp hàng, vẫn chật thì nhích lên sát bục
       const te = u.$(".cho-te", r), khay = u.$(".cho-e", r), buc = Math.round(K.duoi ? K.duoi.y + K.duoi.ry : K.y + 60), day = () => (khay ? khay.offsetTop : r.clientHeight) - 12 - te.offsetHeight;
-      // Màn thấp nằm ngang (điện thoại xoay ngang, cửa sổ nhỏ): nhãn về góc trái dưới, khay biểu cảm về góc phải dưới
-      const thap = innerHeight <= 590 && innerWidth > innerHeight * 1.02;
+      // Màn ngang mà thấp hoặc hẹp (điện thoại xoay ngang, cửa sổ nhỏ): nhãn về góc trái dưới, khay biểu cảm về góc phải dưới
+      const thap = innerWidth > innerHeight * 1.02 && (innerHeight <= 590 || innerWidth < 1000);
       r.classList.toggle("thap", thap);
       r.style.setProperty("--rong", `${Math.max(150, Math.round(K.x - (K.duoi ? K.duoi.rx : 120) - 24))}px`);
       te.classList.remove("gon");
