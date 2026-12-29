@@ -201,8 +201,9 @@
     else x = khu === "tinh" ? vao("tinh", (e) => C.tinh(e, K)) : vao("lam", (e) => C.lam(e, K));
     const mk = manK.split(":")[0];
     phu(PHU[mk] || 0);
-    canhDong(/^(cho|dem|tinh|buc|dinh)$/.test(mk));
-    canhGon(/^(lam|xep|dan|thi|tong)$/.test(mk)); // khung giữa dài xuống đáy: cảnh dạt đồ vật ra sát hai mép
+    goc.dataset.khu = khu;
+    canhDong(/^(cho|dem|tinh|buc)$/.test(mk));
+    canhGon(/^(lam|xep|dan|thi|tong|tinh)$/.test(mk)); // khung giữa dài xuống đáy: cảnh dạt đồ vật ra sát hai mép
     x.ve(V);
     x.nhip && x.nhip(Nhin.gio(D));
     dauVe();

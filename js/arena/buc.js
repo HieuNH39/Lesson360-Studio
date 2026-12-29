@@ -4,24 +4,12 @@
 (function () {
   const L360 = window.L360, u = L360.u, A = L360.Arena, C = L360.Chieu, { IC, vn } = C, esc = u.esc, { Canh } = L360;
   const CAO = [322, 276, 258], CHU = [31, 27, 27], TU = 26; // chiều cao nhân vật, cỡ chữ tên theo hạng; số giây rồi tự sang Tổng kết
-  // Ảnh khung "than" nhìn thấy từ đâu: đỉnh chỏm, mũ, cánh tay giơ cao nhất tới gót chân (đo trên chính ảnh, nhớ theo mã)
-  const nhoD = new Map();
-  const dinh = async (src) => {
-    if (nhoD.has(src)) return nhoD.get(src);
-    const im = new Image();
-    im.src = src;
-    await im.decode();
-    const w = 152, h = 190, c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true });
-    c.width = w; c.height = h;
-    x.drawImage(im, 0, 0, w, h);
-    const d = x.getImageData(0, 0, w, h).data;
-    let y = 0;
-    for (; y < h; y++) { let n = 0; for (let i = 0; i < w; i++) if (d[(y * w + i) * 4 + 3] > 90) n++; if (n > 1) break; }
-    nhoD.set(src, y / h);
-    return y / h;
-  };
+  // Điểm cao nhất của nhân vật trong cả nhịp chuyển động (chỏm tóc, mũ, tay giơ), tính từ mép trên khung hình cao `cao`
+  const dinh = (ma, tt, cao) => { const co = (cao * 304) / 380; return Math.min(...[0, 0.2, 0.4, 0.6, 0.8].map((pha) => L360.TH.hop(ma, { khung: "than", tt, co, pha, dauHieu: false }).y)); };
+  const SANG = { vien: "#FFC98A", huong: [-0.8, -0.6], vien2: "#8FD0E8", huong2: [0.8, -0.6], troi: "#3A2208", dam: 0.1 };
   C.buc = (e, K, dien) => {
     const hen = [], toi = (ms, f) => hen.push(setTimeout(f, ms)), VD = Canh.bucVD, T = [1, 2, 3].map(Canh.trong);
+    const nv = [null, null, null]; // nhân vật sống trên ba mặt trống
     let b = dien ? 0 : 3, V = null, tu = dien ? Date.now() + TU * 1000 + 8000 : 0;
     e.innerHTML = `<div class="bu"><div class="bu-t"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24"/><circle class="v" cx="28" cy="28" r="24" pathLength="100"/></svg><b></b></div><header class="bu-h"><img src="assets/img/logo-arena-toi.svg" alt="360° Arena" width="150" height="39"><p></p></header><div class="bu-p"><button type="button" class="t-n vuong" data-a="phat" title="Xem lại" aria-label="Xem lại">${IC.lui}</button><button type="button" class="t-n" data-a="step">Tiếp</button></div><div class="bu-n">${[1, 2, 0].map((k) => `<img class="bu-tr" src="${T[k].src}" alt="Hạng ${k + 1}" draggable="false" data-de-duoc>`).join("")}<div></div><div></div><div></div></div></div>`;
     const n = u.$(".bu-n", e), tr = [...n.querySelectorAll(".bu-tr")], cho = [...n.children].slice(3), dem = u.$(".bu-t", e), ten = u.$(".bu-h p", e), H = () => K.H();
@@ -55,12 +43,21 @@
       [1, 2, 0].forEach((k, i) => { const q = VD[k], t = T[k]; tr[i].style.cssText = `left:${(q.x - t.mat.x * q.k).toFixed(1)}px;top:${(h - q.mat - t.mat.y * q.k).toFixed(1)}px;width:${(t.w * q.k).toFixed(1)}px`; });
       // mỗi hạng một ô riêng: bạn này đáp xuống không làm bạn kia vẽ lại
       v.ban.slice(0, 3).forEach((x, k) => {
-        if (b < 3 - k) return K.thay(cho[k], "");
-        const q = VD[k], cao = CAO[k], y = h - q.mat - cao * A.CHAN(); // hai chân chạm đúng mặt trống
-        K.thay(cho[k], `<div class="bu-b" data-k="${x.uid}" style="left:${q.x}px;top:${y.toFixed(1)}px;--cao:${cao}px"><img src="${A.thAnh(x.av, { khung: "than", tt: k ? "vui" : "reo" })}" alt="" draggable="false" data-de-duoc></div><p class="bu-c h${k + 1}" data-k="t${x.uid}" style="left:${q.x}px;top:${y.toFixed(1)}px"><b style="font-size:${CHU[k]}px">${esc(C.tenVua(x, 330, CHU[k], "du"))}</b><span>${vn(x.diem)} điểm</span></p>`);
-        // tên nằm trên điểm cao nhất của nhân vật (chỏm tóc, mũ, bàn tay giơ), cách ít nhất 12
-        const im = u.$("img", cho[k]), p = u.$(".bu-c", cho[k]), dat = (t) => p.isConnected && (p.style.setProperty("--d", (t * cao - 13).toFixed(1) + "px"), p.classList.add("co"));
-        dinh(im.src).then(dat, () => dat(0));
+        if (b < 3 - k) return;
+        const q = VD[k], cao = CAO[k], tt = k ? "vui" : "reo", w = (cao * 304) / 380, y = h - q.mat - cao * A.CHAN(), o = cho[k]; // hai chân chạm đúng mặt trống
+        if (!nv[k] || nv[k].uid !== x.uid) {
+          nv[k] && nv[k].n.huy();
+          o.innerHTML = `<div class="bu-b" data-hs="${x.uid}"></div><p class="bu-c h${k + 1}" data-de-duoc><b></b><span></span></p>`;
+          o.firstElementChild.style.cssText = `width:${w}px;height:${cao}px`;
+          nv[k] = { uid: x.uid, av: x.av, n: L360.TH.song(o.firstElementChild, x.av, { tt, nhan: x.du, sang: SANG, dat: { rx: T[k].mat.rx * q.k, ry: T[k].mat.ry * q.k, mau: "#1E0D03", bong: 0.62, phan: 0.16 } }), t: dinh(x.av, tt, cao) };
+        } else if (nv[k].av !== x.av) (nv[k].n.dat((nv[k].av = x.av)), (nv[k].t = dinh(x.av, tt, cao)));
+        const [nguoi, ten1] = o.children;
+        Object.assign(nguoi.style, { left: `${q.x - w / 2}px`, top: `${y.toFixed(1)}px` });
+        // tên nằm trên điểm cao nhất của nhân vật, cách 12
+        Object.assign(ten1.style, { left: `${q.x}px`, top: `${(y + nv[k].t - 12).toFixed(1)}px` });
+        const t1 = C.tenVua(x, 330, CHU[k], "du"), d1 = `${vn(x.diem)} điểm`;
+        if (ten1.firstElementChild.textContent !== t1) ((ten1.firstElementChild.style.fontSize = CHU[k] + "px"), (ten1.firstElementChild.textContent = t1));
+        if (ten1.lastElementChild.textContent !== d1) ten1.lastElementChild.textContent = d1;
       });
     };
     return {
@@ -71,7 +68,7 @@
         if (hien) ((dem.lastElementChild.textContent = Math.ceil(c)), (u.$(".v", dem).style.strokeDasharray = `${(c / TU) * 100} 100`));
         if (tu && c <= 0) ((tu = 0), K.lam("step"));
       },
-      huy() { hen.forEach(clearTimeout); ["t", "p", "b0", "b1", "b2"].forEach((x) => K.duoi.den(x, null)); K.duoi.tia("w", null); K.tren.kim(null); }
+      huy() { hen.forEach(clearTimeout); nv.forEach((x) => x && x.n.huy()); ["t", "p", "b0", "b1", "b2"].forEach((x) => K.duoi.den(x, null)); K.duoi.tia("w", null); K.tren.kim(null); }
     };
   };
 })();
