@@ -51,7 +51,7 @@
     const phu = T ? (T.dinh ? (T.sua ? `Có ${T.sua} câu em từng sai rồi tự sửa đúng.` : "Đúng hết ngay từ lần đầu.") : "Những câu còn lại vẫn chờ em chinh phục.") : pt == null ? "Kết quả hiện khi thầy cô cho xem." : pt >= 90 ? "Em nắm rất chắc bài này." : pt >= 70 ? "Chỉ còn vài chỗ cần xem lại." : pt >= 40 ? "Em xem lại câu sai rồi thử lần nữa nhé." : "Em đọc lời giải từng câu rồi luyện lại nhé.";
     const diem = khu !== "nhip" ? null : het && row ? row.s : biet && !G.dan() ? G.tong(R) : row ? row.s : biet ? R.game : null, cham10 = khu === "thi" && pt != null;
     const o = (b, t, c = "") => `<p class="${c}"><b>${b}</b><span>${t}</span></p>`;
-    const so = T ? [o(`${T.vung}<small>/${T.tong}</small>`, "Câu đã vững"), T.sua ? o(T.sua, "Câu tự sửa đúng") : ""] : pt == null ? [o(`${daLam}<small>/${M.n}</small>`, "Câu đã làm")]
+    const so = T ? [o(`${T.vung}<small>/${T.tong}</small>`, "Đã vững"), T.sua ? o(T.sua, "Tự sửa đúng") : ""] : pt == null ? [o(`${daLam}<small>/${M.n}</small>`, "Câu đã làm")]
       : cham10 ? [o(`${u.round1(R.d10)}<small>/10</small>`.replace(".", ","), "Điểm"), o(`${daDung}<small>/${nT}</small>`, "Câu đúng")]
       : [row && row.h ? o(oHang(row), het ? "Thứ hạng" : "Hạng lúc này", "kq-h") : "", diem != null ? o(HS.so(diem), "Điểm số", "kq-m") : "", row && row.h && diem != null ? "" : o(`${daDung}<small>/${nT}</small>`, "Câu đúng")];
     const doi = G.C.tm != null && G.cfg().team ? `<p class="kq-doi">${A.team(G.C.tm)}</p>` : "";

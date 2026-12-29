@@ -61,23 +61,28 @@
     }
     chuoiCu = n;
   };
-  // Tinh thông: lều → mỗi câu một đoạn, qua 25, 50, 75% có trại → đỉnh. Đầu Tò He đứng ở độ cao hiện tại
-  Dau.cao = (dong = true, T = G.tinh()) => {
+  /* Tinh thông: lều → các đoạn, mỗi câu một ô, cuối mỗi đoạn là chốt (thanh chắn mở ra khi qua) → đỉnh có cờ. Đầu Tò He đi trên thanh.
+     Ô xanh: đã vững; vàng: đã sửa đúng, chờ hỏi lại; đỏ: đang làm lại. giu: số chốt được hiện là đã mở (giữ chốt đóng tới khoảnh khắc qua chốt) */
+  const CHOT = `<svg viewBox="0 0 16 22" aria-hidden="true"><path d="M2.500 5v16M13.500 5v16"/><path class="g" d="M2.500 9.500h11M2.500 14.500h11"/></svg>`;
+  Dau.cao = (dong = true, T = G.tinh(), giu) => {
     const d = e(".d-cao");
     if (!d) return;
-    if (d.dataset.n !== String(T.tong)) {
-      d.dataset.n = T.tong;
-      const tr = A.TRAI.slice(1, -1).map((x) => Math.ceil(x * T.tong - 1e-9));
-      d.innerHTML = `${HS.ic("trai2")}<div class="d-doan" data-nhom="leo">${Array.from({ length: T.tong }, (_, i) => `<i></i>${i + 1 < T.tong && tr.includes(i + 1) ? `<b class="d-trai" data-c="${i + 1}">${HS.ic("co")}</b>` : ""}`).join("")}<span class="d-toi">${HS.dau(G.P.av, 34)}</span></div>${HS.ic("nui")}`;
+    const ord = G.ord(), L = A.lichTinh(ord, T.kq, G.D()), tt = (i) => (T.cau[i] || {}).tt || 0, chot = giu != null ? giu : L.hang.length ? L.doan : L.tong;
+    if (d.dataset.n !== ord.join()) {
+      d.dataset.n = ord.join();
+      d.innerHTML = `${HS.ic("trai2")}<div class="d-doan ${ord.length > 24 ? "day" : ""}">${A.doan(ord).map((x) => `<span style="flex:${x.length}">${x.map((i) => `<i data-i="${i}"></i>`).join("")}</span><b class="d-chot">${CHOT}</b>`).join("")}<span class="d-toi">${HS.dau(G.P.av, 30)}</span></div>${HS.ic("dinh")}`;
     }
-    u.$$("i", d).forEach((x, i) => x.classList.toggle("xong", i < T.vung));
-    u.$$(".d-trai", d).forEach((x) => x.classList.toggle("toi", T.vung >= Number(x.dataset.c)));
-    const t = u.$(".d-toi", d);
+    u.$$("i[data-i]", d).forEach((x) => (x.className = "t" + tt(x.dataset.i)));
+    const cs = u.$$(".d-chot", d);
+    cs.forEach((x, j) => x.classList.toggle("mo", j < chot));
+    // Đầu Tò He: đang làm câu nào thì đứng trên ô ấy; hỏi lại ở chốt nào thì đứng ở chốt ấy; xong hết thì ở đỉnh
+    const cu = L.hang[0], hop = u.$(".d-doan", d), moc = cu == null ? null : tt(cu) < 2 ? u.$(`[data-i="${cu}"]`, d) : cs[Math.min(L.doan, cs.length - 1)], t = u.$(".d-toi", d);
     t.style.transitionDuration = dong && !HS.yen() ? "" : "0s";
-    t.style.left = `${(Math.max(0, Math.min(1, T.vt)) * 100).toFixed(2)}%`;
+    t.style.left = moc ? `${(((moc.offsetLeft + moc.offsetWidth / 2) / (hop.offsetWidth || 1)) * 100).toFixed(2)}%` : "calc(100% + 22px)";
     if (e(".d-vung b")) e(".d-vung b").textContent = `${T.vung}/${T.tong} câu vững`;
-    d.setAttribute("aria-label", `Đã vững ${T.vung} trên ${T.tong} câu`);
+    d.setAttribute("aria-label", `Đã vững ${T.vung} trên ${T.tong} câu, qua ${L.doan} trên ${L.tong} chốt`);
   };
+  window.addEventListener("resize", () => HS.lopDau && !HS.lopDau.hidden && e(".d-cao") && G.M && Dau.cao(false));
   // Hạng của em (chỉ khi thầy cô bật bảng xếp hạng): tính theo bản mới nhất máy em có. Trả về số bạn vừa vượt
   let hangCu = 0;
   Dau.hang = () => {
@@ -298,7 +303,7 @@
       const s = HS.sang();
       s && s.no(rm.left + rm.width / 2, rm.top + rm.height / 2, { mau: "#B9FF9A", co: Math.max(rm.width, rm.height) * 1.5, t: 620, manh: 0.7 });
       if (phien) HS.quet(phien, { t: 640, manh: 0.6 });
-      HS.no(rn.left + rn.width * 0.6, rn.top + rn.height * 0.45, x.lon ? 80 : 46, HS.doc() ? { goc: -84, xoe: 26, manh: 0.5 } : { goc: -48, xoe: 40, manh: x.lon ? 0.55 : 0.4 }); // phụt thấp dọc theo dải, không che chữ trên phiến; màn dọc thì phụt thẳng lên vì chữ đứng sát bên
+      HS.no(rn.left + rn.width * (HS.doc() ? 0.4 : 0.6), rn.top + rn.height * (HS.doc() ? 0.1 : 0.45), HS.doc() ? (x.lon ? 40 : 26) : x.lon ? 80 : 46, HS.doc() ? { goc: -90, xoe: 20, manh: 0.55 } : { goc: -48, xoe: 40, manh: x.lon ? 0.55 : 0.4 }); // phụt thấp dọc theo dải, không che chữ trên phiến; màn dọc thì phụt thẳng lên vì chữ đứng sát bên
       x.diem ? setTimeout(() => (goc.isConnected ? HS.bay(rm, Dau.oDiem(), () => { cap(); HS.am("cong"); }) : cap()), 240) : cap();
     } else {
       if (x.ve === "no") (HS.am("sai"), HS.dong(moc, [{ transform: "none" }, { transform: "translateX(-7px)" }, { transform: "translateX(6px)" }, { transform: "translateX(-3px)" }, { transform: "none" }], 260, { easing: "linear" }), navigator.vibrate && navigator.vibrate(30));

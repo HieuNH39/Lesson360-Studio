@@ -118,12 +118,16 @@
     bs.forEach((b) => (b.onclick = () => C.khoaRoi || lam(C, M.chon(Number(b.dataset.tf), b.dataset.x))));
     return {
       ve: () => { const y = M.nhin().y; bs.forEach((b) => { const c = y[b.dataset.tf].em === b.dataset.x; b.classList.toggle("on", c); b.setAttribute("aria-pressed", c); }); hs.forEach((h, i) => h.classList.toggle("xong", !!y[i].em)); },
-      cham: (x) => x.k != null && M.kq(x).y.forEach((y) => {
-        const h = hs[y.i];
-        h.classList.add(y.kq);
-        u.$$("button", h).forEach((b) => { const c = b.dataset.x === y.dung ? "ok" : b.dataset.x === y.em ? "no" : "mo"; b.classList.remove("on"); b.classList.add(c); if (c !== "mo") b.insertAdjacentHTML("afterbegin", dau(c)); });
-        if (A.plain(y.es)) h.insertAdjacentHTML("beforeend", `<div class="ds-g">${viet(y.es)}</div>`);
-      })
+      cham: (x) => {
+        if (x.k == null) return;
+        M.kq(x).y.forEach((y) => {
+          const h = hs[y.i];
+          h.classList.add(y.kq);
+          u.$$("button", h).forEach((b) => { const c = b.dataset.x === y.dung ? "ok" : b.dataset.x === y.em ? "no" : "mo"; b.classList.remove("on"); b.classList.add(c); if (c !== "mo") b.insertAdjacentHTML("afterbegin", dau(c)); });
+          if (A.plain(y.es)) h.insertAdjacentHTML("beforeend", `<div class="ds-g">${viet(y.es)}</div>`);
+        });
+        C.vua && C.vua(); // lời giải từng ý làm các hàng cao thêm thì đo lại cỡ chữ
+      }
     };
   };
 

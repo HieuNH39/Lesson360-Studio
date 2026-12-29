@@ -29,6 +29,7 @@
     nui: '<path d="M2.500 19.500L9 7l4 7 2.500-4 6 9.500z"/><path d="M7.300 10.300L9 12l1.700-1.800"/>', trai2: '<path d="M12 5L3 19.500h18z"/><path d="M12 11.500l-4 8M12 11.500l4 8M12 5V2.500"/>', co: '<path d="M6 21V4M6 4.500c4-2 7 2 12 0v9c-5 2-8-2-12 0"/>',
     lap: '<path d="M4 11a8 8 0 0 1 13.700-4.700L20 8.500M20 4v4.500h-4.500M20 13a8 8 0 0 1-13.700 4.700L4 15.500M4 20v-4.500h4.500"/>', the: '<rect x="4" y="7.500" width="12" height="13" rx="2.500"/><path d="M8.500 4h9.200A2.300 2.300 0 0 1 20 6.300V16"/>', nha: '<path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
     lua: '<path d="M12 3c.6 3.700 5.500 5.600 5.500 10.800A5.500 5.500 0 0 1 12 19.500a5.500 5.500 0 0 1-5.500-5.700c0-2 .9-3.300 2-4.300.2 1.500.9 2.300 1.700 2.600C9.700 8.700 10.300 5.500 12 3z"/>', sao: '<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+    dinh: '<path d="M2.500 20.500L10 9.500l4.200 6 2.300-3 5 8z"/><path d="M10 9.500V2.500l5.500 2L10 6.500" fill="currentColor"/>',
     nua: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>', bo: '<circle cx="12" cy="12" r="8" stroke-dasharray="3.200 3.400"/>', xuong: '<path d="M6 9.500l6 6 6-6"/>',
     luoi: '<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>', tin: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.01"/>', but: '<path d="M4.500 19.500l1-4L16.700 4.300a1.700 1.700 0 0 1 2.400 0l.6.600a1.700 1.700 0 0 1 0 2.400L8.500 18.500z"/>',
     tai: '<path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/>', anh: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>', nguoi: '<circle cx="12" cy="8.500" r="4"/><path d="M4.500 20c.8-3.700 3.800-5.500 7.500-5.500s6.700 1.800 7.500 5.500"/>', dau: '<path d="M6 3.500h12V20l-6-4.200L6 20z"/>',
@@ -93,6 +94,7 @@
     const k = (nghiem ? "" : c.id) + "|" + vai + (dong ? "" : "-");
     if (k === cdId) return c;
     cdId = k;
+    goc.dataset.cd = c.id || "";
     if (canh) canh.huy();
     canh = null;
     if (!nghiem && C && vai !== "mo") try { canh = C.dung(lopCanh, c.id, { vai, dong: dong && !mq.matches }); } catch (e) { console.warn(e); }
@@ -100,23 +102,23 @@
     return c;
   };
   HS.cd = () => cdId.split("|")[0];
-  /* Nền lúc trả lời: ảnh tĩnh bản tối của chủ đề. Sân trống đồng vẽ sẵn để trống giữa nên giữ nguyên nét; cảnh nhiều chi tiết thì làm mờ một lần rồi dùng mãi */
+  /* Nền lúc trả lời: ảnh tĩnh bản tối của chủ đề. Sân trống đồng vẽ sẵn để trống giữa nên giữ nguyên nét; cảnh nhiều chi tiết thì làm mờ nhẹ, tối bớt một lần rồi dùng mãi */
   let moId = "";
   const moCanh = () => {
     const id = HS.cd(), d = HS.doc(), k = id + d, C = L360.Canh;
     if (!C || !id || moId === k) return;
     moId = k;
-    const src = id === "sandau" ? C.anh(id, "toi", d) : C.anh(id, d ? "doc" : "nen"), dat = (x, c = "") => moId === k && de.style.setProperty("--mo", `${c}url("${x}")`), toi = "linear-gradient(rgb(7 6 14/.56),rgb(7 6 14/.56)),";
+    const src = id === "sandau" ? C.anh(id, "toi", d) : C.anh(id, d ? "doc" : "nen"), dat = (x, c = "") => moId === k && de.style.setProperty("--mo", `${c}url("${x}")`), toi = "linear-gradient(rgb(7 6 14/.52) 0,rgb(7 6 14/.36) 26%,rgb(7 6 14/.36) 70%,rgb(7 6 14/.84) 93%),"; // chữ ở thanh đáy đứng trên phần tối
     if (id === "sandau") return dat(src);
     const im = new Image();
     im.onload = () => {
       try {
-        const w = d ? 90 : 160, h = d ? 160 : 90, a = document.createElement("canvas"), x = a.getContext("2d");
+        const w = d ? 270 : 480, h = d ? 480 : 270, a = document.createElement("canvas"), x = a.getContext("2d");
         a.width = w; a.height = h; x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, w, h);
         const b = document.createElement("canvas"), y = b.getContext("2d");
-        b.width = w * 4; b.height = h * 4; y.imageSmoothingQuality = "high";
+        b.width = w * 2; b.height = h * 2; y.imageSmoothingQuality = "high";
         // chồng nhiều bản lệch nhau quanh một vòng tròn: mờ êm, không cần filter nên máy nào cũng nhẹ
-        for (let i = 0; i < 13; i++) { const g = (i / 12) * 6.283, r = i ? 9 : 0; y.globalAlpha = 1 / (i + 1); y.drawImage(a, Math.cos(g) * r, Math.sin(g) * r, b.width, b.height); }
+        for (let i = 0; i < 9; i++) { const g = (i / 8) * 6.283, r = i ? 3.4 : 0; y.globalAlpha = 1 / (i + 1); y.drawImage(a, Math.cos(g) * r, Math.sin(g) * r, b.width, b.height); }
         dat(b.toDataURL("image/jpeg", 0.85), toi);
       } catch (e) { dat(src, toi); }
     };
