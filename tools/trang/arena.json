@@ -9,9 +9,6 @@
   "js": [
     "@loi",
     "js/core/lophoc.js",
-    "js/core/ve2d.js",
-    "js/core/ve2dao.js",
-    "js/core/ve2dtrum.js",
     "js/tohe/bot.js",
     "js/tohe/do.js",
     "js/tohe/trang.js",
@@ -23,7 +20,6 @@
     "js/core/nhanvat.js",
     "js/core/arena.js",
     "js/core/canh.js",
-    "js/core/chude.js",
     "js/core/amnhac.js",
     "js/san/chung.js",
     "js/core/arenahost.js",
