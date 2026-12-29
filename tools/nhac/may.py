@@ -11,6 +11,7 @@ MAU = os.environ.get('MAU', '/home/claude/nhac-lam/mau/g')
 KHO = os.environ.get('KHO_NHAC', '/home/claude/nhac-lam/kho')
 os.makedirs(KHO, exist_ok=True)
 nj = nb.njit(cache=True, fastmath=True, nogil=True)
+KHOI = 1 << 19
 TAU = 2 * math.pi
 db = lambda x: 10 ** (x / 20)
 hz = lambda p: 440.0 * 2 ** ((np.asarray(p, dtype=np.float64) - 69) / 12)
@@ -28,7 +29,11 @@ def bq(k, f, q=.707, g=0.):
 def eq(y, *ds):
     """eq(y, ('hp',80), ('pk',3000,1.,2.5), …)"""
     if not ds: return y
-    return signal.sosfilt(np.vstack([bq(*d) for d in ds]), y, axis=0).astype(np.float32)
+    S = np.vstack([bq(*d) for d in ds])
+    if len(y) <= KHOI: return signal.sosfilt(S, y, axis=0).astype(np.float32)
+    z = np.zeros((len(S), 2, *y.shape[1:])); o = np.empty(y.shape, np.float32) # bài dài: lọc từng khúc, giữ trạng thái, đỡ tốn bộ nhớ
+    for i in range(0, len(y), KHOI): o[i:i + KHOI], z = signal.sosfilt(S, y[i:i + KHOI], axis=0, zi=z)
+    return o
 
 @nj
 def _nen(y, sc, th, tl, att, rel, knee, mk):
@@ -45,7 +50,14 @@ def nen(y, th=-18., tl=3., att=.008, rel=.12, knee=6., mk=0., sc=None):
     return _nen(y, (d / p).astype(np.float32), th, tl, att, rel, knee, mk)
 def bao_hoa(y, day=1.5, lech=0., kho=1.):
     """Bão hoà mềm (lấy mẫu gấp đôi để không răng cưa); lech tạo hoạ âm chẵn như đèn điện tử."""
-    p = np.percentile(np.abs(y[::5]), 99.7) + 1e-9; u = signal.resample_poly(y / p, 2, 1, axis=0).astype(np.float32)
+    p = np.percentile(np.abs(y[::5]), 99.7) + 1e-9
+    if len(y) > KHOI: # từng khúc, chồng mép 256 mẫu
+        o = np.empty(y.shape, np.float32)
+        for i in range(0, len(y), KHOI): x = max(0, i - 256); o[i:i + KHOI] = _bao_hoa(y[x:i + KHOI + 256], day, lech, kho, p)[i - x:i - x + KHOI]
+        return o
+    return _bao_hoa(y, day, lech, kho, p)
+def _bao_hoa(y, day, lech, kho, p):
+    u = signal.resample_poly(y / p, 2, 1, axis=0).astype(np.float32)
     w = np.tanh(u * day + lech) - math.tanh(lech); w = signal.resample_poly(w, 1, 2, axis=0)[:len(y)] * p / math.tanh(day)
     return (w * kho + y * (1 - kho)).astype(np.float32)
 @nj
@@ -115,7 +127,9 @@ def tre_nhip(y, giay, fb=.42, lan=6, lp=3600., hp=280., dau=.5, rong=1.):
 _K = np.array([[1.53512485958697, -2.69169618940638, 1.19839281085285, 1, -1.69065929318241, .73248077421585], [1, -2, 1, 1, -1.99004745483398, .99007225036621]])
 def may_K(): return _K
 def khoi_do(y):
-    a = signal.sosfilt(_K, y, axis=0); n = int(.4 * SR); h = n // 4; c = np.concatenate([[0], np.cumsum((a ** 2).sum(1))]); i = np.arange(0, max(1, len(y) - n), h); return (c[np.minimum(i + n, len(y))] - c[i]) / n
+    n = int(.4 * SR); h = n // 4; c = np.zeros(len(y) + 1); z = np.zeros((2, 2, y.shape[1]))
+    for j in range(0, len(y), KHOI): a, z = signal.sosfilt(_K, y[j:j + KHOI], axis=0, zi=z); c[j + 1:j + 1 + len(a)] = c[j] + np.cumsum((a ** 2).sum(1))
+    i = np.arange(0, max(1, len(y) - n), h); return (c[np.minimum(i + n, len(y))] - c[i]) / n
 def lufs(y):
     e = khoi_do(y); l = -.691 + 10 * np.log10(e + 1e-12); e = e[l > -70]; l = l[l > -70]
     if not len(e): return -99.
