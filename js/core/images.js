@@ -309,7 +309,7 @@
   const NGUOI = /\b(students?|people|crowds?|pupils?|classrooms?|man|men|woman|women|girls?|boys?|child|children|kids?|family|families|tourists?|visitors?|teachers?|selfie)\b/;
   const NOI_NGUOI = /học sinh|sinh viên|người|nghệ nhân|nông dân|công nhân|trẻ em|gia đình|lớp học|bác sĩ|phụ nữ|đàn ông|em bé|cư dân|dân tộc|du khách|thầy|cô giáo|chân dung/i;
   const nguoiLa = (mt, b) => {
-    const h = chuan(mt), ct = `${b.captionAi || ""} ${b.caption || ""} ${b.alt || ""}`, tu = new Set(words(mt));
+    const h = chuan(mt), ct = `${b.captionAi || ""} ${b.caption || ""}`.trim() || String(b.alt || ""), tu = new Set(words(mt));
     return NGUOI.test(h) && !NOI_NGUOI.test(ct) && !NGUOI.test(chuan(ct)) && !words(ct).some((w) => w.length > 3 && tu.has(w));
   };
   function hopTrang(b, trang = "", mon = "") {
