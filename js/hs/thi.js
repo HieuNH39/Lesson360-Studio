@@ -17,7 +17,7 @@
   // Ghi câu đang sửa. Mất mạng thì bài nằm trong máy, em vẫn làm tiếp câu khác, có mạng là tự gửi
   Thi.cat = async () => {
     clearTimeout(hen);
-    const s = luu, lan = ++soLan, bao = (t, c = "") => { const e = u.$("#sv"); if (e && lan === soLan) ((e.textContent = t), (e.className = "thi-s " + c)); };
+    const s = luu, lan = ++soLan, bao = (t, c = "") => { const e = u.$("#sv"); if (e && lan === soLan) ((e.textContent = t), (e.className = "thi-s " + c)); if (c && HS.doc()) HS.bao("luu", `${HS.ic("matmang")}<span>${t}</span>`, { ms: 3500, cls: c === "loi" ? "xau" : "" }); }; // điện thoại hẹp: chỉ báo khi có chuyện
     luu = null;
     if (!s) return;
     const cham = setTimeout(() => bao("Chờ mạng, máy đã giữ bài", "cho"), 2500);
@@ -28,6 +28,9 @@
   };
   ["pagehide", "visibilitychange"].forEach((x) => (x === "pagehide" ? window : document).addEventListener(x, () => (x === "pagehide" || document.hidden) && luu && Thi.cat()));
   const den = (k) => { Thi.cat(); cur = k; Thi.mo(true); };
+  const luoi = (o) => `<div class="thi-l">${o.map((x, k) => `<button type="button" data-go="${k}" class="${k === cur ? "cur" : ""} ${daLam(x) ? "xong" : ""} ${co.has(x) ? "co" : ""}" aria-label="Câu ${k + 1}${daLam(x) ? ", đã làm" : ""}${co.has(x) ? ", đã đánh dấu" : ""}">${k + 1}</button>`).join("")}</div>`;
+  // Điện thoại: danh sách câu mở thành hộp
+  Thi.ds = () => { const o = G.ord(), h = HS.hop(`<h2>Đã làm ${o.filter(daLam).length} trên ${o.length} câu</h2>${luoi(o)}<div class="hop-nut">${HS.nut("", "Làm tiếp", "phu", "", "data-x")}${HS.nut("", "Rà soát và nộp", "chinh", "", "data-ra")}</div>`, { ten: "Các câu trong bài", tro: "[data-x]" }); u.$("[data-ra]", h.el).onclick = () => (h.tat(), setTimeout(Thi.ra, 0)); u.$$("[data-go]", h.el).forEach((b) => (b.onclick = () => (h.tat(), den(Number(b.dataset.go))))); };
 
   Thi.mo = (moi) => {
     const o = G.ord();
@@ -44,11 +47,11 @@
     G.dungO(i);
     HS.chuDe(A.cd(G.M), { nghiem: true });
     Dau.dung();
-    const r = HS.man("thi hoi exam", `<article class="de ac-qbox"></article><div class="tl"></div>
-      <aside class="thi-b"><p><b id="nd"></b> câu đã làm</p><div class="thi-l">${o.map((x, k) => `<button type="button" data-go="${k}" class="${k === cur ? "cur" : ""} ${daLam(x) ? "xong" : ""} ${co.has(x) ? "co" : ""}" aria-label="Câu ${k + 1}${daLam(x) ? ", đã làm" : ""}${co.has(x) ? ", đã đánh dấu" : ""}">${k + 1}</button>`).join("")}</div>${HS.nut("sub", "Rà soát và nộp", "phu")}</aside>
-      <div class="dk">${HS.nut("pv", "Câu trước", "phu", "lui", cur ? "" : "disabled")}<button type="button" class="nut phu thi-c ${co.has(i) ? "on" : ""}" id="flag" aria-pressed="${co.has(i)}">${HS.ic("dau")}<span>${co.has(i) ? "Đã đánh dấu" : "Đánh dấu"}</span></button><span class="thi-s" id="sv" role="status"></span>${HS.nut("nx", cur + 1 < o.length ? "Câu sau" : "Rà soát và nộp", "chinh", ">tiep")}</div>`, { che: "dam", dau: true, vao: false });
+    const cuoi = cur + 1 >= o.length;
+    const r = HS.man("thi man-hoi toi exam", `<div class="h-cuon"><div class="h-de"><article class="de ac-qbox"></article></div><div class="tl"></div></div>
+      <aside class="thi-b"><p><b id="nd"></b> câu đã làm</p>${luoi(o)}${HS.nut("sub", "Rà soát và nộp", "phu")}</aside>
+      <footer class="thi-d">${HS.nut("pv", "Câu trước", "phu", "lui", cur ? "" : "disabled")}<button type="button" class="nut phu thi-c ${co.has(i) ? "on" : ""}" id="flag" aria-pressed="${co.has(i)}">${HS.ic("dau")}<span>${co.has(i) ? "Đã đánh dấu" : "Đánh dấu"}</span></button><button type="button" class="nut phu thi-m" id="ds">${HS.ic("luoi")}<span>Các câu</span></button><span class="thi-s" id="sv" role="status"></span>${HS.nut("nx", cuoi ? (HS.doc() ? "Nộp bài" : "Rà soát và nộp") : "Câu sau", "chinh", cuoi ? "" : ">tiep")}</footer>`, { che: "mo", dau: true, vao: false });
     r._i = i;
-    r.classList.add("co-dk");
     const c = HS.Cau.dung(r, q, {
       ord: G.pa(i), v: gia(i), so: `Câu ${cur + 1}`, gui: () => u.$("#nx", r).click(),
       doi: (v) => {
@@ -65,6 +68,7 @@
     u.$("#pv", r).onclick = () => den(cur - 1);
     u.$("#nx", r).onclick = () => (cur + 1 < o.length ? den(cur + 1) : Thi.ra());
     u.$("#sub", r).onclick = () => Thi.ra();
+    u.$("#ds", r).onclick = () => Thi.ds();
     u.$("#flag", r).onclick = () => { co.has(i) ? co.delete(i) : co.add(i); HS.nho(kCo(), JSON.stringify([...co])); den(cur); };
     u.$$("[data-go]", r).forEach((b) => (b.onclick = () => den(Number(b.dataset.go))));
     dongHo();
@@ -84,7 +88,7 @@
   }
   // Bàn phím: 1–6 hoặc A–F chọn phương án, mũi tên trái phải sang câu, Enter sang câu kế
   document.addEventListener("keydown", (ev) => {
-    if (!Thi.dang() || ev.defaultPrevented || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || u.$(".hop-n,.anh-n,.che-gs") || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
+    if (!Thi.dang() || ev.defaultPrevented || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || u.$(".hop-n,.anh-n,.che-gs,.che-nghi,.menu-n") || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
     const r = HS.manEl(), so = /^(?:Digit|Numpad)([1-6])$/.exec(ev.code || "") || /^([1-6])$/.exec(ev.key), n = so && !ev.shiftKey ? so[1] - 1 : /^[a-f]$/i.test(ev.key) ? "abcdef".indexOf(ev.key.toLowerCase()) : -1;
     if (n >= 0) return ev.preventDefault(), void (r._c && r._c.so(n));
     const b = ev.key === "ArrowLeft" ? u.$("#pv", r) : ev.key === "ArrowRight" || (ev.key === "Enter" && ev.target.tagName !== "BUTTON") ? u.$("#nx", r) : null;
@@ -92,10 +96,10 @@
   });
   // Rà soát trước khi nộp
   Thi.ra = () => {
-    if (u.$(".hop-n")) return; // bấm liền hai lần chỉ mở một bảng
+    if (u.$(".hop-n:not(.ra)")) return; // bấm liền hai lần chỉ mở một bảng
     Thi.cat();
     const o = G.ord(), chua = o.filter((x) => !daLam(x)), thieu = o.filter((x) => daLam(x) && /^(tf|ghep|phanloai|chotrong)$/.test(G.Q[x].type) && /\?/.test(gia(x))), dd = o.filter((x) => co.has(x)), ds = (a) => `<div class="thi-l">${a.map((x) => `<button type="button" data-go="${o.indexOf(x)}">${o.indexOf(x) + 1}</button>`).join("")}</div>`;
-    const h = HS.hop(`<h2>Rà soát trước khi nộp</h2>${chua.length ? `<p class="canh">Còn ${chua.length} câu chưa làm</p>${ds(chua)}` : `<p>Em đã làm đủ ${o.length} câu.</p>`}${thieu.length ? `<p>Câu chưa trả lời đủ ý</p>${ds(thieu)}` : ""}${dd.length ? `<p>Câu em đánh dấu xem lại</p>${ds(dd)}` : ""}<div class="hop-nut">${HS.nut("", "Làm tiếp", "phu", "", "data-x")}${HS.nut("", "Nộp bài", "chinh", "", "data-ok")}</div>`, { ten: "Rà soát", tro: ".hop-nut [data-x]" }); // con trỏ đứng ở "Làm tiếp": bấm Enter liền tay không nộp nhầm
+    const h = HS.hop(`<h2>Rà soát trước khi nộp</h2>${chua.length ? `<p class="loi">Còn ${chua.length} câu chưa làm</p>${ds(chua)}` : `<p>Em đã làm đủ ${o.length} câu.</p>`}${thieu.length ? `<p>Câu chưa trả lời đủ ý</p>${ds(thieu)}` : ""}${dd.length ? `<p>Câu em đánh dấu xem lại</p>${ds(dd)}` : ""}<div class="hop-nut">${HS.nut("", "Làm tiếp", "phu", "", "data-x")}${HS.nut("", "Nộp bài", "chinh", "", "data-ok")}</div>`, { ten: "Rà soát", tro: ".hop-nut [data-x]" }); // con trỏ đứng ở "Làm tiếp": bấm Enter liền tay không nộp nhầm
     u.$("[data-ok]", h.el).onclick = () => (h.tat(), G.nop());
     u.$$("[data-go]", h.el).forEach((b) => (b.onclick = () => (h.tat(), den(Number(b.dataset.go)))));
   };

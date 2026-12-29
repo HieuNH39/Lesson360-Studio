@@ -138,7 +138,7 @@
     u.$("#dgg").onclick = async () => (await L360.TD.login()) && (clearTimeout(h), lai());
   }
   (async function init() {
-    HS.chuDe("phoden");
+    HS.chuDe("sandau");
     cho("Đang mở Arena…");
     await S.ready;
     try {

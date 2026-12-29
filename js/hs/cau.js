@@ -412,7 +412,7 @@
   function vuaKhung(goc, de, tl, q, tu) {
     const doc = HS.doc(), to = document.documentElement.classList.contains("chu-to") ? 1.15 : 1, hop = u.$(".pas", tl), pas = u.$$(".pa:not([hidden])", tl), dai1 = (h) => A.plain(h).length + (/<mfrac|<msqrt|<img/.test(h) ? 8 : 0);
     const n = dai1(q.q) + (A.plain(q.mat) ? 90 : 0) + (q.img ? 24 : 0), t = hop ? Math.max(0, ...q.opts.map(dai1)) : q.type === "tf" ? Math.max(...q.opts.map(dai1)) * 0.75 : 50, h = 7;
-    const dat = (k, v) => goc.style.setProperty(k, v + "px"), chu = (k, v) => dat(k, Math.max(16, Math.round(v * to))), hde = de.parentNode, nd = u.$(".de-n", de), W = goc.clientWidth;
+    const dat = (k, v) => goc.style.setProperty(k, v + "px"), chu = (k, v) => dat(k, Math.max(16, Math.round(v * to))), hde = de.parentNode, nd = u.$(".de-n", de), W = tl.clientWidth || goc.clientWidth;
     let i = Math.min(h, Math.max(tu[0], muc(n, DAI))), j = Math.min(h, Math.max(tu[1], muc(t, DAIT)));
     goc.classList.add("dang-do"); // chuyển động lúc vào màn không được tính là tràn khung
     goc.classList.remove("chat");
