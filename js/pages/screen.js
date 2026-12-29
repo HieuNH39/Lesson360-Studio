@@ -26,6 +26,14 @@
   }
   window.addEventListener("resize", () => (fit(), (sigOld = ""), render()));
   ["l360:nhandien", "l360:hinhdoc"].forEach((k) => document.addEventListener(k, () => ((sigOld = ""), render())));
+  // Phông chữ nạp xong sau khi trang đã vẽ: đo lại để chữ vừa khung
+  if (document.fonts && document.fonts.addEventListener) {
+    let doi = 0;
+    document.fonts.addEventListener("loadingdone", () => {
+      clearTimeout(doi);
+      doi = setTimeout(() => ((sigOld = ""), render()), 120);
+    });
+  }
   fit();
 
   const joinUrl = () => {
@@ -302,6 +310,17 @@
     }
     const sl = inner.querySelector(".sl-n");
     // Đoạn tư liệu ngắn: chữ to hơn cho cân với cột câu hỏi
+    const hh = inner.querySelector(".kh-hai");
+    const gn = hh && hh.querySelector(".kh-gn");
+    if (gn) {
+      // Phần giải nghĩa từ khó: đặt ở cột đang ngắn hơn
+      const [than, cot] = [hh.querySelector(".kh-than"), hh.querySelector(".kh-cot")];
+      gn.remove();
+      (than.offsetHeight <= cot.offsetHeight ? than : cot).append(gn);
+      inner.classList.remove("gon", "gon2");
+      if (tran()) inner.classList.add("gon");
+      if (tran()) inner.classList.add("gon2");
+    }
     const tl = inner.querySelector(".kh-hai>.kh-than>.blk-quote blockquote");
     if (tl && !tran()) {
       const than = tl.closest(".kh-than");
