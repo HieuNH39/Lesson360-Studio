@@ -530,7 +530,7 @@ html,body{height:100%;overflow:hidden;background:#0B1220}
 .ghv.ghv-to p,.ghv.ghv-to b{font-size:calc(var(--gd)*.61);line-height:var(--gd)}.ghv.ghv-to.co>div{grid-template-columns:calc(var(--gd)*4.6) minmax(0,1fr)}
 
 /* Đoạn tư liệu dài: chữ thường, dễ đọc từ cuối lớp */
-.s-main .blk-tulieu .blk-quote blockquote,.s-main .blk-tulieu .blk-quote blockquote p{font-family:inherit;font-style:normal;font-weight:500;font-size:34px;line-height:1.46}
+.s-main .blk-tulieu .blk-quote blockquote,.s-main .blk-tulieu .blk-quote blockquote p{font-family:inherit;font-style:normal;font-weight:500;font-size:var(--qz,34px);line-height:1.46}
 .gon .blk-tulieu .blk-quote blockquote,.gon .blk-tulieu .blk-quote blockquote p{font-size:32px;line-height:1.36}.gon .kh-gn{padding:8px 20px}.gon .blk-tulieu .q-src{font-size:22px}
 .s-main .blk-tulieu .q-src{font-size:24px;line-height:1.3}
 

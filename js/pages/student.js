@@ -595,7 +595,7 @@
     if (L360.Lock && L360.Lock.active) L360.Lock.disable();
     const hw = live.homework;
     const kd = (meta && meta.khongDiem) || (pubMeta && pubMeta.khongDiem);
-    main.innerHTML = `<div class="hq hq-x"><div class="hx">${nhan ? NL.veVat(nhan, true, "to") : ""}<div><h2>Cảm ơn em!</h2><p>Tiết học đã kết thúc.${!kd && Object.keys(pts).length ? ` Điểm của em: <b>${myScore()}</b>.` : ""}</p>${nb.length ? `<button class="btn primary" id="onb">${L360.icon("ghiBai")} Xem lại Vở ghi (${nb.length})</button>` : ""}</div></div>
+    main.innerHTML = `<div class="hq hq-x"><div class="hx">${nhan ? NL.veVat(nhan, true, "to") : ""}<div><h2>Cảm ơn em!</h2><p>Tiết học đã kết thúc.${!kd && Number(myScore()) > 0 ? ` Điểm của em: <b>${myScore()}</b>.` : ""}</p>${nb.length ? `<button class="btn primary" id="onb">${L360.icon("ghiBai")} Xem lại Vở ghi (${nb.length})</button>` : ""}</div></div>
       ${hw && (hw.tasks || []).length ? `<div class="hx-b"><small>Nhiệm vụ về nhà</small><ol>${hw.tasks.map((t) => `<li>${u.rich(t)}</li>`).join("")}</ol>${hw.prepare ? `<p><b>Chuẩn bị cho tiết sau.</b> ${u.rich(hw.prepare)}</p>` : ""}</div>` : ""}${fbCard()}</div>`;
     if (u.$("#onb")) u.$("#onb").onclick = openNotebook;
     u.$$("[data-fbq]").forEach((b) => (b.onclick = async () => {

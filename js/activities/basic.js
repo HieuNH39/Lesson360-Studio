@@ -206,8 +206,8 @@
         e.classList.add("kh-hai");
       });
       if (v && v.kieu === "tu") u.$$(".tr-k-question", w).forEach((q) => u.fold(q.textContent).includes(u.fold(v.hoi).slice(0, 60)) && q.remove());
-      // Trang chỉ còn khung việc (ảnh chưa có tệp, câu hỏi đã nằm trong khung): đặt tranh của bài vào phần trống
-      if (v && !u.$(".tr-b", w)) {
+      // Trang chỉ còn khung việc (ảnh chưa có tệp, nội dung chờ các em trả lời xong mới hiện): đặt tranh của bài vào phần trống
+      if (v && !u.$(".tr-b:not(.nac-an)", w)) {
         const tr = Man.tranh(ctx.nhan, i);
         if (tr) w.innerHTML = `<div class="tr tr-h" data-kieu="h"><div class="tranh-the">${tr}</div></div>`;
       }

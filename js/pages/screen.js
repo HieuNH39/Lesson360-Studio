@@ -301,6 +301,17 @@
         }
     }
     const sl = inner.querySelector(".sl-n");
+    // Đoạn tư liệu ngắn: chữ to hơn cho cân với cột câu hỏi
+    const tl = inner.querySelector(".kh-hai>.kh-than>.blk-quote blockquote");
+    if (tl && !tran()) {
+      const than = tl.closest(".kh-than");
+      const cot = than.nextElementSibling;
+      for (const z of [46, 42, 38]) {
+        tl.style.setProperty("--qz", z + "px");
+        if (!tran() && than.offsetHeight <= Math.max(cot.offsetHeight, o.clientHeight * 0.72)) break;
+        tl.style.removeProperty("--qz");
+      }
+    }
     // Trang ghi vở ít chữ: chữ to hơn, dòng kẻ giãn theo để đầy trang
     const vo = inner.querySelector(".ghv");
     if (vo && !tran())
