@@ -10,18 +10,26 @@
   const A = L360.Architect;
   const app = u.$("#app");
   const dt = /che-do=dien-tap/.test(location.search) ? "&che-do=dien-tap" : "";
+  // Từ 28/12/2026 việc soạn bắt đầu ở trang Soạn bài (giaoan.html); trang này là bước "Xem và sửa". Đường dẫn cũ tự chuyển.
+  if (!u.qs("sua") && !u.qs("id") && u.qs("cu") !== "1" && (!u.qs("tab") || u.qs("tab") === "tao")) {
+    const q = new URLSearchParams(location.search);
+    q.delete("tab");
+    location.replace("giaoan.html" + (q.toString() ? "?" + q : ""));
+    return;
+  }
   let teacher = null;
   let tab = u.qs("tab") || (u.qs("sua") ? "soan" : u.qs("bai") || u.qs("mon") ? "tao" : "cua-toi");
   let cur = null;
   let dirty = false;
   const TABS = [
-    ["cua-toi", "Tiết của tôi", "grid"],
-    ["tao", "Tạo tiết mới", "spark"],
-    ["soan", "Soạn & chỉnh sửa", "edit"],
+    ["soan", "Xem và sửa", "edit"],
     ["giaoan", "Giáo án Word", "doc"],
     ["ppt", "PowerPoint", "slides"],
-    ["in", "In phiếu", "print"]
+    ["in", "In phiếu", "print"],
+    ["cua-toi", "Bài của tôi", "grid"]
   ];
+  // Quay về trang Soạn bài, đúng bài đang mở.
+  const veSoanBai = () => "giaoan.html" + (cur && cur.meta && cur.meta.gaId ? `?ga=${encodeURIComponent(cur.meta.gaId)}${dt}` : dt ? "?" + dt.slice(1) : "");
   const AI_LINKS = [
     ["Claude", "https://claude.ai/new"],
     ["ChatGPT", "https://chatgpt.com/"],
@@ -33,13 +41,16 @@
   /* ================= Khung trang ================= */
   function frame() {
     app.innerHTML =
-      L360.shell.topbar(`${L360.shell.modeBadge()}${L360.shell.userMenu(teacher)}`, { sub: "Studio soạn bài", nav: "studio" }) +
-      `<main class="wrap"><div class="tabs no-print st-tabs"><button class="btn sm ghost st-back" id="stBack" title="Quay lại thao tác trước (hoặc phím ← của trình duyệt)">‹ Quay lại</button>${TABS.map(([k, l, ic]) => `<button class="tab ${tab === k ? "on" : ""}" data-tab="${k}">${icon(ic)}${l}</button>`).join("")}
+      L360.shell.topbar(`${L360.shell.modeBadge()}${L360.shell.userMenu(teacher)}`, { sub: "Xem và sửa bài", nav: "giaoan" }) +
+      `<main class="wrap"><div class="tabs no-print st-tabs"><button class="btn sm ghost st-back" id="stBack" title="Về trang Soạn bài">‹ Soạn bài</button>${TABS.map(([k, l, ic]) => `<button class="tab ${tab === k ? "on" : ""}" data-tab="${k}">${icon(ic)}${l}</button>`).join("")}
         <span class="spacer"></span><span id="curLbl" class="small muted ellipsis" style="max-width:380px"></span></div><div id="pane"></div></main>` +
       L360.shell.footer();
     L360.shell.bindUserMenu(teacher);
     u.$$("[data-tab]").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
-    u.$("#stBack").onclick = () => (navDepth > 0 ? history.back() : (location.href = "index.html" + (dt ? "?che-do=dien-tap" : "")));
+    u.$("#stBack").onclick = async () => {
+      if (dirty) await saveDraft(true);
+      location.href = veSoanBai();
+    };
     render();
   }
   // Lịch sử điều hướng trong Studio: mỗi lần đổi thẻ/bước là một mục, nút Quay lại (và nút ← trình duyệt) trở về mục trước.
@@ -83,8 +94,8 @@
   }
   const needPack = (pane, what) => {
     pane.innerHTML = `<div class="card center" style="padding:40px"><h2>Chưa mở tiết học nào</h2><p class="muted">${what}</p>
-      <div class="row" style="justify-content:center"><button class="btn primary" id="n1">${icon("spark")} Tạo tiết mới</button><button class="btn" id="n2">Tiết của tôi</button></div></div>`;
-    u.$("#n1").onclick = () => go("tao");
+      <div class="row" style="justify-content:center"><button class="btn primary" id="n1">${icon("spark")} Soạn bài mới</button><button class="btn" id="n2">Bài của tôi</button></div></div>`;
+    u.$("#n1").onclick = () => (location.href = "giaoan.html" + (dt ? "?" + dt.slice(1) : ""));
     u.$("#n2").onclick = () => go("cua-toi");
   };
 
@@ -93,8 +104,8 @@
     pane.innerHTML = `<div class="empty">Đang tải…</div>`;
     const list = (await Lib.drafts.list(teacher)).map((p) => Pack.normalize(p));
     list.sort((a, b) => ((b.meta && b.meta.savedAt) || 0) - ((a.meta && a.meta.savedAt) || 0));
-    pane.innerHTML = `<div class="row" style="margin:6px 0 16px"><div class="grow"><h1 style="margin:0">Tiết học của tôi</h1><p class="muted" style="margin:4px 0 0">Bản nháp riêng của thầy cô. Khi hoàn thiện, bấm <b>Đăng lên thư viện</b> để mọi giáo viên trong trường cùng dùng.</p></div>
-      <button class="btn primary" id="nw">${icon("spark")} Tạo tiết mới</button><a class="btn" href="thuvien.html${dt ? "?" + dt.slice(1) : ""}">${icon("grid")} Thư viện trường</a>
+    pane.innerHTML = `<div class="row" style="margin:6px 0 16px"><div class="grow"><h1 style="margin:0">Bài của tôi</h1><p class="muted" style="margin:4px 0 0">Bản nháp riêng của thầy cô. Khi hoàn thiện, bấm <b>Đăng lên thư viện</b> để mọi giáo viên trong trường cùng dùng.</p></div>
+      <a class="btn primary" id="nw" href="giaoan.html${dt ? "?" + dt.slice(1) : ""}">${icon("spark")} Soạn bài mới</a><a class="btn" href="thuvien.html${dt ? "?" + dt.slice(1) : ""}">${icon("grid")} Thư viện trường</a>
       <label class="btn">${icon("upload")} Nhập tệp .json<input type="file" accept=".json,application/json" id="imp" hidden></label></div>
       ${
         list.length
@@ -112,9 +123,8 @@
                   <button class="btn sm ghost" data-del="${u.esc(p.id)}" title="Xoá bản nháp">✕</button></div></article>`;
               })
               .join("")}</div>`
-          : `<div class="card center" style="padding:40px"><h2>Chưa có tiết học nào</h2><p class="muted">Bắt đầu từ một bài trong SGK: chọn hoạt động, để trợ lý AI dựng tiết học, rồi chỉnh sửa trực quan.</p></div>`
+          : `<div class="card center" style="padding:40px"><h2>Chưa có tiết học nào</h2><p class="muted">Bấm “Soạn bài mới”, chọn bài rồi nhờ trợ lý AI soạn.</p></div>`
       }`;
-    u.$("#nw").onclick = () => ((cur = null), go("tao"));
     u.$$("[data-open]").forEach((b) => (b.onclick = () => openPack(list.find((p) => p.id === b.dataset.open), "soan")));
     u.$$("[data-go]").forEach((b) => (b.onclick = () => openPack(list.find((p) => p.id === b.dataset.go), b.dataset.t)));
     u.$$("[data-del]").forEach(
@@ -565,7 +575,7 @@
     out.innerHTML = `${catGiua}<div class="ml-kq"><div class="ml-h">${icon("check")}<div><b>${u.esc(built.k.tenBai || o.bai.ten)}</b><span>${built.packs.length} tiết · ${slides} trang chiếu · ${built.packs.reduce((a, p) => a + p.steps.length, 0)} hoạt động</span></div></div>
       <div class="ml-n"><button class="btn primary" id="mlW">${icon("download")} Giáo án Word</button><button class="btn primary" id="mlP" disabled>${icon("slides")} PowerPoint</button></div>
       <div class="ml-t">${built.packs.map((p, i) => `<button class="btn" data-mo="${i}">${icon("play")} Mở tiết ${p.tiet.so}${p.tiet.tong > 1 ? "/" + p.tiet.tong : ""}: sửa, dạy tương tác</button>`).join("")}</div>
-      <div class="small muted" id="mlS">Đang lưu vào “Tiết của tôi”…</div>
+      <div class="small muted" id="mlS">Đang lưu vào “Bài của tôi”…</div>
       <div class="ga-rp">${rp.map((x) => `<div class="${x.ok ? "ok" : x.ok === false ? "bad" : "warn"}">${x.ok ? "✓" : x.ok === false ? "✕" : "!"} ${u.esc(x.t)}</div>`).join("")}${v.errors.map((e) => `<div class="bad">✕ ${u.esc(e)}</div>`).join("")}${L360.DocAI.daSua(r.fixes) ? `<div class="ok">✓ Đã tự sửa lỗi định dạng của AI: ${u.esc(L360.DocAI.daSua(r.fixes))}</div>` : ""}</div>
       ${loi.length ? `<div class="row">${nut("fix", "Sao chép lời nhắc sửa lỗi")}</div>` : ""}</div>`;
     ganTiep();
@@ -578,7 +588,7 @@
         const s = await Lib.drafts.save(p, teacher);
         p.id = s.id;
       }
-    })().catch((e) => tt("Chưa lưu được vào “Tiết của tôi”: " + (e.message || e)));
+    })().catch((e) => tt("Chưa lưu được vào “Bài của tôi”: " + (e.message || e)));
     const anh = luu.then(async () => {
       let tim = 0, thieu = 0;
       for (const p of packs) {
@@ -586,7 +596,7 @@
         if (k) (tim += (k.verified || 0) + (k.found || 0)), (thieu += k.missing || 0);
         if (!moRoi.has(p.id)) await Lib.drafts.save(p, teacher).catch(() => null);
       }
-      tt(`Đã lưu vào “Tiết của tôi”. ${tim} ảnh minh hoạ${thieu ? `, còn ${thieu} chỗ chưa có ảnh (chọn ảnh trong trình soạn)` : ""}.`);
+      tt(`Đã lưu vào “Bài của tôi”. ${tim} ảnh minh hoạ${thieu ? `, còn ${thieu} chỗ chưa có ảnh (chọn ảnh trong trình soạn)` : ""}.`);
       if (u.$("#mlP")) u.$("#mlP").disabled = false;
     });
     const ten = (loai2) => {
@@ -656,7 +666,7 @@
   let openStep = 0;
   let openPage = 0;
   function editor(pane) {
-    if (!cur) return needPack(pane, "Mở một tiết trong “Tiết của tôi”, nhân bản từ Thư viện trường, hoặc tạo tiết mới.");
+    if (!cur) return needPack(pane, "Mở một tiết trong “Bài của tôi”, nhân bản từ Thư viện trường, hoặc soạn bài mới.");
     const p = cur;
     const subjOpts = C.subjects.map((s) => `<option value="${s.id}" ${s.id === p.subjectId ? "selected" : ""}>${u.esc(s.name)}</option>`).join("");
     pane.innerHTML = `<div class="st-ed">
@@ -868,6 +878,24 @@
     experiment: [(b) => `${(b.tools || []).map(L360.blocks.str).join("; ")}\n${(b.steps || []).map(L360.blocks.str).join("\n")}`, (t, b) => { const l = String(t || "").split("\n"); b.tools = (l[0] || "").split(";").map((x) => x.trim()).filter(Boolean); b.steps = lines(l.slice(1).join("\n")); }, "Dòng đầu: dụng cụ; hoá chất (cách nhau dấu ;) – các dòng sau: mỗi dòng một bước"],
     map: [(b) => (b.pins || []).map((x) => [x.x, x.y, x.label].join(" | ")).join("\n"), (t, b) => (b.pins = rows(t).map((r) => ({ x: Number(r[0]) || 0, y: Number(r[1]) || 0, label: r[2] || "" }))), "Ghim: x% | y% | tên địa danh"]
   };
+  // Khối mới: các ô chữ hay sửa; phần dữ liệu hình sửa ở "Dữ liệu của khối".
+  const hoiLines = [(b) => (Array.isArray(b.hoi) ? b.hoi : b.hoi ? [{ q: b.hoi, dap: b.dap }] : []).map((h) => [h.q || "", h.dap || ""].join(" | ")).join("\n"), (t, b) => { b.hoi = rows(t).map((r) => ({ q: r[0], dap: r.slice(1).join(" | ") })); delete b.dap; }, "Câu hỏi | đáp án (đáp án hiện khi bấm)"];
+  const SUA = {
+    loigiai: { o: [["de", "Đề bài", 2]], l: { cach: [(b) => (b.cach || []).map((c, i) => `# ${c.ten || "Cách " + (i + 1)}${c.kq ? " = " + c.kq : ""}\n` + (c.buoc || []).map((x) => [x.lam || x, x.vi || ""].join(" | ")).join("\n")).join("\n"), (t, b) => { const out = []; lines(t).forEach((l) => { const m = l.match(/^#\s*(.*?)(?:\s=\s(.*))?$/); if (m) out.push({ ten: m[1], buoc: [], kq: m[2] || "" }); else { if (!out.length) out.push({ ten: "", buoc: [], kq: "" }); const r = l.split("|"); out[out.length - 1].buoc.push({ lam: r[0].trim(), vi: r.slice(1).join("|").trim() }); } }); b.cach = out; }, "Lời giải: mỗi dòng “bước | căn cứ”; dòng “# Cách 1 = đáp số” mở một cách giải", 6] } },
+    tulieu: { o: [["text", "Tư liệu", 3], ["nguon", "Nguồn"]], l: { hoi: hoiLines, giaiNghia: [(b) => (b.giaiNghia || []).map((x) => (Array.isArray(x) ? x : [x.tu, x.nghia]).join(" | ")).join("\n"), (t, b) => (b.giaiNghia = rows(t).map((r) => [r[0], r[1] || ""])), "Từ khó | nghĩa", 2] } },
+    docvan: { o: [["tacgia", "Tác giả"], ["nguon", "Nguồn"]], l: { danhDau: [(b) => (b.danhDau || []).map((x) => [x.chu, x.giai].join(" | ")).join("\n"), (t, b) => (b.danhDau = rows(t).map((r, i) => Object.assign({}, (b.danhDau || [])[i], { chu: r[0], giai: r[1] || "" }))), "Từ ngữ đánh dấu | tác dụng", 3], hoi: hoiLines } },
+    bangsolieu: { o: [["nguon", "Nguồn"]], l: { dong: [(b) => [(b.cot || []).map((c) => (c && typeof c === "object" ? c.ten + (c.donvi ? ` (${c.donvi})` : "") : c))].concat(b.dong || []).map((r) => (r || []).map((v) => (v == null ? "" : String(v).replace(".", ","))).join(" | ")).join("\n"), (t, b) => { const r = rows(t); b.cot = (r[0] || []).map((h, i) => { const m = h.match(/^(.*?)\s*\(([^)]*)\)$/); return Object.assign({}, typeof (b.cot || [])[i] === "object" ? b.cot[i] : {}, m ? { ten: m[1], donvi: m[2] } : { ten: h, donvi: undefined }); }); b.dong = r.slice(1).map((x) => x.map((v) => (v === "" ? null : /^-?\d+([.,]\d+)?$/.test(v) ? Number(v.replace(",", ".")) : v))); }, "Dòng đầu: tên cột (đơn vị); các dòng sau là số liệu, cách nhau dấu |", 5], yeuCau: [(b) => (b.yeuCau || []).join("\n"), (t, b) => (b.yeuCau = lines(t)), "Yêu cầu, mỗi dòng một ý", 2], dap: [(b) => [].concat(b.dap || []).join("\n"), (t, b) => (b.dap = lines(t)), "Đáp án, mỗi dòng một ý", 2] } },
+    dieuluat: { o: [["trich", "Trích điều luật", 3], ["vanBan", "Tên văn bản"], ["dieu", "Điều, khoản"], ["nam", "Năm"]] },
+    cards: { l: { items: [(b) => (b.items || []).map((x) => (typeof x === "string" ? x : [x.title, x.text].filter(Boolean).join(" | "))).join("\n"), (t, b) => (b.items = rows(t).map((r) => ({ title: r[0], text: r[1] || "" }))), "Tên thẻ | nội dung", 4] } },
+    khungnoi: { l: { mau: [(b) => (b.mau || []).join("\n"), (t, b) => (b.mau = lines(t)), "Mỗi dòng một mẫu câu", 3], tu: [(b) => (b.tu || []).join("; "), (t, b) => (b.tu = String(t).split(/[;\n]/).map((x) => x.trim()).filter(Boolean)), "Từ gợi ý, cách nhau dấu ;", 1] } },
+    nghe: { o: [["tep", "Tệp âm thanh (đường dẫn .mp3)"]], l: { loi: [(b) => (b.loi || []).map((x) => `${x.who || ""}: ${x.text || ""}`).join("\n"), (t, b) => (b.loi = lines(t).map((l) => ({ who: l.split(":")[0].trim(), text: l.split(":").slice(1).join(":").trim() }))), "Lời thoại, mỗi dòng “Người nói: lời”", 4], hoi: hoiLines } },
+    lienket: { l: { items: [(b) => (b.items || []).map((x) => [x.ten, x.url, x.mota].filter(Boolean).join(" | ")).join("\n"), (t, b) => (b.items = rows(t).map((r) => ({ ten: r[0], url: r[1] || "", mota: r[2] || "" }))), "Tên trang | đường dẫn | mô tả", 3] } },
+    chaytungbuoc: { o: [["text", "Mã lệnh", 5], ["out", "Kết quả chạy", 1]] },
+    cochet: { o: [["noi", "Nơi diễn ra"]], l: { giaidoan: [(b) => (b.giaidoan || []).map((x) => [x.ten, x.dienbien, x.thaydoi, x.giunguyen].map((v) => v || "").join(" | ")).join("\n"), (t, b) => (b.giaidoan = rows(t).map((r) => ({ ten: r[0], dienbien: r[1] || "", thaydoi: r[2] || "", giunguyen: r[3] || "" }))), "Giai đoạn | diễn biến | thay đổi | giữ nguyên", 4] } },
+    dongtac: { o: [["ten", "Tên động tác"]], l: { buoc: [(b) => (b.buoc || []).map((x) => [x.nhip, x.tt].join(" | ")).join("\n"), (t, b) => (b.buoc = rows(t).map((r) => ({ nhip: r[0], tt: r[1] || "" }))), "Nhịp | cách thực hiện", 4], sai: [(b) => (b.sai || []).map((x) => [x.loi, x.sua].join(" | ")).join("\n"), (t, b) => (b.sai = rows(t).map((r) => ({ loi: r[0], sua: r[1] || "" }))), "Lỗi hay mắc | cách sửa", 2] } }
+  };
+  ["hinhve", "dothi", "luocdo", "hatvimo", "mach", "luudo", "latcat", "sodolai", "hinhchuthich", "santap", "tiettau", "khuongnhac"].forEach((x) => (SUA[x] = { l: { hoi: hoiLines }, hinh: true }));
+  const MAU_KHOI = { loigiai: { de: "", cach: [{ ten: "Cách 1", buoc: [{ lam: "", vi: "" }], kq: "" }] }, tulieu: { text: "", nguon: "", hoi: [{ q: "", dap: "" }] }, docvan: { dong: [""], danhDau: [], hoi: [] }, bangsolieu: { cot: [{ ten: "Năm" }, { ten: "Giá trị", donvi: "" }], dong: [["", null]] }, hinhve: { khung: [0, 0, 10, 7], diem: { A: [5, 6], B: [1, 1], C: [9, 1] }, doan: [["A", "B"], ["B", "C"], ["A", "C"]] }, dothi: { x: { ten: "x" }, y: { ten: "y" }, ham: [{ bt: "x^2", ten: "$y=x^2$", tu: -3, den: 3 }] }, luocdo: { nen: "viet-nam", diem: [{ ten: "Hà Nội", kieu: "diadanh" }], mui: [] }, cards: { items: [{ title: "", text: "" }] }, luudo: { nut: [{ id: "a", loai: "batdau", chu: "Bắt đầu" }, { id: "b", loai: "ketthuc", chu: "Kết thúc" }], noi: [["a", "b"]] }, mach: { nguon: { loai: "pin", tri: "6 V" }, noi: ["K", "Đ"], linhkien: { K: { loai: "khoa", dong: true }, Đ: { loai: "den" } } }, hatvimo: { trangthai: [{ ten: "Ban đầu", hat: { H2: 2, O2: 1 } }, { ten: "Sau", hat: { H2O: 2 } }] }, dieuluat: { vanBan: "", nam: "", dieu: "", trich: "" } };
   // Khối dạng hàng: hiện thành các ô nhập, không phải gõ dấu "|".
   const COLS = {
     timeline: ["Mốc thời gian", "Sự kiện", "Mô tả ngắn"],
@@ -963,15 +991,19 @@
     else if (LINES[k]) body = `${k === "mindmap" || k === "cycle" ? f("center", "Ở giữa") : ""}<label class="field">${LINES[k][2]}<textarea data-si="${i}" data-bl="${path}" data-lk="${k}" rows="4">${u.esc(LINES[k][0](b))}</textarea></label>${
         k === "formula" ? f("note", "Chú thích (điều kiện, đơn vị…)") : k === "steps" ? f("de", "Đề bài", true, 2) + f("kq", "Kết luận / đáp số") : k === "chart" ? `<label class="field">Loại biểu đồ<select data-si="${i}" data-bp="${path}.type">${[["bar", "Cột"], ["line", "Đường"], ["pie", "Tròn"]].map(([v, l]) => `<option value="${v}" ${b.type === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>${f("unit", "Đơn vị")}${f("source", "Nguồn số liệu")}` : k === "experiment" ? f("observe", "Quan sát, trả lời", true, 2) + f("safety", "Lưu ý an toàn", true, 2) : ""
       }`;
-    else if (k === "passage") body = f("text", "Ngữ liệu", true, 6) + f("source", "Nguồn");
+    else if (SUA[k]) {
+      const x = SUA[k];
+      body = (x.o || []).map(([key, l, r]) => f(key, l, !!r, r)).join("") + Object.entries(x.l || {}).map(([key, v]) => `<label class="field">${v[2]}<textarea data-si="${i}" data-bsua="${path}" data-lk="${k}.${key}" rows="${v[3] || 3}">${u.esc(v[0](b))}</textarea></label>`).join("") + `<details class="st-more" ${x.hinh ? "open" : ""}><summary class="small muted">Dữ liệu của khối${x.hinh ? " (ứng dụng vẽ theo dữ liệu này)" : ""}</summary><textarea class="mono" data-si="${i}" data-bjson="${path}" rows="${x.hinh ? 10 : 6}" spellcheck="false">${u.esc(JSON.stringify(b, null, 1))}</textarea></details>`;
+    } else if (k === "passage") body = f("text", "Ngữ liệu", true, 6) + f("source", "Nguồn");
     else if (k === "code") body = f("lang", "Ngôn ngữ (Python, C++…)") + f("text", "Mã lệnh", true, 6) + f("out", "Kết quả chạy", true, 2);
     else if (k === "quote") body = f("text", "Tư liệu", true) + f("source", "Nguồn");
     else if (k === "text") body = f("md", "Nội dung (dòng bắt đầu bằng - là gạch đầu dòng; **đậm**)", true, 4);
     else if (k === "chude") body = `<div class="grid g2">${f("so", "Số chủ đề (ví dụ: Chủ đề 2)")}${f("ten", "Tên chủ đề")}</div>${f("mota", "Câu dẫn ngắn")}`;
     else if (k === "tenbai") body = `<div class="grid g2">${f("so", "Số bài (ví dụ: Bài 4)")}${f("ten", "Tên bài (đúng SGK)")}</div>${f("chude", "Thuộc chủ đề/chương")}`;
     else if (k === "muc") body = `<div class="grid g2">${f("so", "Số mục (1, 2, 3…)")}${f("ten", "Tên mục (đúng SGK)")}</div>`;
+    else if (k === "question") body = f("text", "Câu hỏi", true) + f("dap", "Đáp án (hiện khi giáo viên bấm)", true, 2);
     else body = f("text", k === "note" ? `${icon("ghiBai")} Nội dung học sinh ghi vở` : k === "question" ? "Câu hỏi" : "Nội dung", true);
-    const titled = !["image", "note", "conclusion", "question", "chude", "tenbai", "muc"].includes(k);
+    const titled = !["image", "note", "conclusion", "question", "chude", "tenbai", "muc", "dieuluat"].includes(k);
     const mmHint = k === "mindmap" ? `<p class="tiny muted" style="margin:4px 0 0">Quy ước sơ đồ tư duy: ở giữa là tên bài/mục (≤ 6 chữ); 3–6 nhánh, tên nhánh ≤ 5 chữ, xếp theo logic nội dung; mỗi nhánh ≤ 3 ý từ khoá ≤ 8 chữ. Màn chiếu tự tô màu và đánh số nhánh theo chiều kim đồng hồ.</p>` : "";
     const on = openBlk.has(i + ":" + path);
     return `<div class="st-blk ${on ? "on" : ""}" data-kind="${k}" data-blk="${path}"><div class="row nowrap"><button class="st-blk-t grow" data-btog="${path}" data-si="${i}" aria-expanded="${on}"><i>${on ? "▾" : "▸"}</i><b>${u.esc(KIND_NAME[k] || k)}</b><span class="ellipsis">${on ? "" : u.esc(blkSum(b))}</span></button>
@@ -981,6 +1013,8 @@
     const pages = s.pages || [];
     const pi = Math.min(openPage, pages.length - 1);
     const pg = pages[pi] || { blocks: [] };
+    if (typeof pg.loi !== "object" || !pg.loi) pg.loi = pg.loi ? { giang: String(pg.loi) } : {};
+    const LOI = [["giang", "Lời giảng"], ["hoi", "Câu hỏi gợi mở"], ["chot", "Chốt kiến thức, đáp án"], ["chuyenY", "Chuyển ý"], ["thaoTac", "Thao tác (bấm gì, lúc nào)"]];
     return `<div class="st-pages"><div class="row"><b>Trang</b>${pages
       .map((x, j) => `<button class="btn sm ${j === pi ? "primary" : ""}" data-pg="${j}" data-si="${i}">${j + 1}${L360.blocks.hasNote(x) ? " ✎" : ""}</button>`)
       .join("")}<button class="btn sm" data-pgadd data-si="${i}">+ Trang</button><span class="spacer"></span>${pages.length > 1 ? `<button class="btn sm ghost" data-pgrm="${pi}" data-si="${i}">Xoá trang ${pi + 1}</button>` : ""}</div>
@@ -988,7 +1022,8 @@
         <label class="field">Bố cục<select data-si="${i}" data-bp="pages.${pi}.layout"><option value="">Tự động</option><option value="split" ${pg.layout === "split" ? "selected" : ""}>Ảnh bên trái – chữ bên phải</option><option value="stack" ${pg.layout === "stack" ? "selected" : ""}>Xếp dọc</option></select></label></div>
       ${(pg.blocks || []).map((b, j) => blockEd(b, `pages.${pi}.blocks.${j}`, i)).join("")}
       <div class="row" style="margin-top:8px"><select id="newBlk" aria-label="Loại khối" data-si="${i}">${L360.blocks.kinds.map(([k, l]) => `<option value="${k}">${u.esc(l)}</option>`).join("")}</select><button class="btn sm" data-blkadd="${pi}" data-si="${i}">+ Thêm khối</button>
-        <span class="small muted">Gợi ý: mỗi trang có 1 hình ảnh/sơ đồ + khung Kết luận hoặc Ghi vở.</span></div></div>`;
+        <span class="small muted">Gợi ý: mỗi trang có 1 hình ảnh/sơ đồ + khung Kết luận hoặc Ghi vở.</span></div>
+      <details class="st-more" ${Object.values(pg.loi).some(Boolean) ? "open" : ""}><summary><b>Lời giảng của trang ${pi + 1}</b> <span class="small muted">chỉ giáo viên thấy; vào ghi chú PowerPoint</span></summary>${LOI.map(([f, l]) => `<label class="field">${l}<textarea rows="2" data-si="${i}" data-bp="pages.${pi}.loi.${f}">${u.esc(Array.isArray(pg.loi[f]) ? pg.loi[f].join("\n") : pg.loi[f] || "")}</textarea></label>`).join("")}${(pg.canKiemTra || []).length ? `<p class="tiny" style="color:var(--c-warn)">Cần soát: ${u.esc(pg.canKiemTra.join("; "))}</p>` : ""}</details></div>`;
   }
   const BLANK = {
     text: { md: "" },
@@ -1193,6 +1228,7 @@
           }
         }
         setP(s, k, v);
+        if (k === "script") delete s.loi; // lời dẫn đã sửa tay thay cho bản nhiều phần
         if (k === "keyword" && s.type === "crossword") s.keyword = L360.upWord ? L360.upWord(v || "") : v;
         if (k === "phase") return changed(), drawSteps();
         changed();
@@ -1231,6 +1267,27 @@
       changed();
       preview();
     });
+    on("[data-bsua]", "input", (el) => {
+      const [kd, key] = el.dataset.lk.split(".");
+      SUA[kd].l[key][1](el.value, getP(S0(el), el.dataset.bsua));
+      changed();
+      preview();
+    });
+    on("[data-bjson]", "change", (el) => {
+      try {
+        const v = JSON.parse(el.value);
+        if (!v || typeof v !== "object" || Array.isArray(v)) throw 0;
+        const b = getP(S0(el), el.dataset.bjson);
+        Object.keys(b).forEach((x) => delete b[x]);
+        Object.assign(b, v, { kind: v.kind || el.closest("[data-kind]").dataset.kind });
+        el.style.borderColor = "";
+        changed();
+        redraw();
+      } catch (e) {
+        el.style.borderColor = "var(--bad)";
+        u.toast("Dữ liệu của khối chưa đúng: kiểm tra dấu phẩy, dấu ngoặc.", "bad", 4000);
+      }
+    });
     on("[data-bl]", "input", (el) => {
       const b = getP(S0(el), el.dataset.bl);
       LINES[el.dataset.lk][1](el.value, b);
@@ -1262,7 +1319,7 @@
       (b) =>
         (b.onclick = () => {
           const k = u.$("#newBlk", box).value;
-          S0(b).pages[Number(b.dataset.blkadd)].blocks.push(Object.assign({ kind: k }, u.clone(BLANK[k] || {})));
+          S0(b).pages[Number(b.dataset.blkadd)].blocks.push(Object.assign({ kind: k }, u.clone(BLANK[k] || MAU_KHOI[k] || {})));
           openBlk.add(`${b.dataset.si}:pages.${b.dataset.blkadd}.blocks.${S0(b).pages[Number(b.dataset.blkadd)].blocks.length - 1}`);
           changed();
           redraw();
@@ -1678,7 +1735,8 @@
     if (!cur) return needPack(pane, "Giáo án được dựng từ tiết học (hoặc các tiết của cùng một bài).");
     if (dirty) await saveDraft(true);
     const list = await siblings();
-    const st = { sel: list.map((p) => p.id), k: cur.khbd ? L360.Khbd.normalize(cur.khbd) : null, ppct: (cur.meta && cur.meta.ppct) || (cur.ppct && cur.ppct.cacTiet ? cur.ppct.cacTiet.join(", ") : ""), tuan: (cur.meta && cur.meta.tuan) || (cur.ppct && cur.ppct.tuanBai ? cur.ppct.tuanBai.join(", ") : ""), extra: "" };
+    // Phần vừa sửa ở trang chiếu, câu hỏi được đưa vào giáo án theo mã nhiệm vụ.
+    const st = { sel: list.map((p) => p.id), k: cur.khbd ? L360.Khbd.dongBo(cur.khbd, list).k : null, ppct: (cur.meta && cur.meta.ppct) || (cur.ppct && cur.ppct.cacTiet ? cur.ppct.cacTiet.join(", ") : ""), tuan: (cur.meta && cur.meta.tuan) || (cur.ppct && cur.ppct.tuanBai ? cur.ppct.tuanBai.join(", ") : ""), extra: "" };
     const chosen = () => list.filter((p) => st.sel.includes(p.id));
     st.v = Number((cur.meta && cur.meta.khbdV) || 1);
     // Tên tệp Edoc: lấy môn, lớp, tuần, tiết theo Phụ lục 1, tên bài theo SGK, tên giáo viên.
@@ -1695,11 +1753,11 @@
           <div class="grid g2" style="margin-top:10px"><label class="field">Tiết theo PPCT<input id="ppct" value="${u.esc(st.ppct)}" placeholder="44, 45, 46"></label><label class="field">Tuần<input id="tuan" value="${u.esc(st.tuan)}" placeholder="33, 34"></label></div></section>
         <section class="card"><h3>2. Soạn giáo án</h3>
           <button class="btn block" id="skel">${icon("doc")} Tạo khung ngay từ tiết học (không cần AI)</button>
-          <p class="small muted" style="margin:8px 0">Khung có đủ tiến trình, 4 bước của từng nhiệm vụ, câu hỏi, đáp án và số slide khớp bài giảng PowerPoint. Phần mục tiêu, năng lực số đánh dấu […] để thầy cô điền.</p>
+          <p class="small muted" style="margin:8px 0">Khung có đủ tiến trình, 4 bước của từng nhiệm vụ, nội dung trình chiếu, câu hỏi, đáp án khớp bài giảng PowerPoint. Phần mục tiêu, năng lực số đánh dấu […] để thầy cô điền.</p>
           <hr><b class="small">Giáo án đầy đủ bằng trợ lý AI</b>
           <label class="field">Yêu cầu thêm (không bắt buộc)<input id="extra" value="${u.esc(st.extra)}" placeholder="Ví dụ: liên hệ địa phương Bắc Ninh"></label>
           <div class="row"><button class="btn primary" id="kp">${icon("copy")} Sao chép lời nhắc</button>${AI_LINKS.map(([n, l]) => `<a class="btn sm" href="${l}" target="_blank" rel="noopener">${n} ↗</a>`).join("")}</div>
-          <p class="small muted" style="margin-top:6px">Lời nhắc đã gồm toàn bộ hoạt động, câu hỏi, số slide; kèm khung năng lực số TT 02/2025 và năng lực AI QĐ 2422. Có thể đính kèm giáo án cũ để AI giữ văn phong.</p>
+          <p class="small muted" style="margin-top:6px">Lời nhắc đã gồm toàn bộ hoạt động, câu hỏi; kèm khung năng lực số TT 02/2025 và năng lực AI QĐ 2422. Có thể đính kèm giáo án cũ để AI giữ văn phong.</p>
           <textarea id="kres" rows="5" placeholder="Dán câu trả lời của trợ lý AI (khối \`\`\`json\`\`\`)…"></textarea><button class="btn" id="kread" style="margin-top:6px">Đọc giáo án</button></section>
         ${
           st.k
@@ -1791,14 +1849,15 @@
     if (!cur) return needPack(pane, "Bài giảng PowerPoint được dựng từ tiết học đã soạn.");
     if (dirty) await saveDraft(true);
     const list = await siblings();
-    const st = { sel: [cur.id], font: localStorage.getItem("l360:pptFont") || "Arial" };
+    const PHONG = [["", "Cambria + Calibri"], ["Times New Roman", "Times New Roman"]];
+    const st = { sel: [cur.id], font: localStorage.getItem("l360:pptFont") === "Times New Roman" ? "Times New Roman" : "" };
     const draw = () => {
       const chosen = list.filter((p) => st.sel.includes(p.id));
       const pl = chosen.length ? L360.Pptx.plan(chosen) : { slides: [] };
       const NAMES = { title: "Trang bìa", goals: "Mục tiêu", phase: "Chuyển pha", page: "Bài giảng", video: "Video", q: "Câu hỏi", qans: "Đáp án", cw: "Ô chữ", match: "Ghép nối", order: "Sắp xếp", group: "Nhiệm vụ nhóm", sheet: "Phiếu học tập", cards: "Chọn thẻ", auction: "Đấu giá", task: "Nhiệm vụ", recap: "Ghi nhớ", end: "Kết thúc" };
       const per = chosen.length ? Math.round(pl.slides.length / chosen.length) : 0;
       pane.innerHTML = `<div class="st-kh"><aside class="col" style="gap:14px"><section class="card"><h3>Các tiết</h3>${packPicker(list, st.sel)}
-          <label class="field" style="margin-top:10px">Phông chữ<select id="font">${["Arial", "Calibri", "Times New Roman", "Be Vietnam Pro"].map((f) => `<option ${f === st.font ? "selected" : ""}>${f}</option>`).join("")}</select><span class="hint">Arial có sẵn trên mọi máy (Windows, Mac, iPad, Google Trang trình bày) nên trình chiếu offline không lỗi phông; Calibri cần máy có cài Office. Be Vietnam Pro chỉ đúng khi máy chiếu đã cài phông này.</span></label>
+          <label class="field" style="margin-top:10px">Phông chữ<select id="font">${PHONG.map(([v, ten]) => `<option value="${v}" ${v === st.font ? "selected" : ""}>${ten}</option>`).join("")}</select><span class="hint">Cả hai đều có sẵn trong Microsoft Office.</span></label>
           <div class="note small" style="margin-top:10px">${L360.icon("info")} Tệp dùng được <b>không cần mạng</b>: ảnh đã nhúng sẵn, có hiệu ứng bấm để hiện (từng ý, đáp án đúng, giải thích, ô chữ lật từng hàng, ghép nối, sơ đồ hiện từng nhánh) và <b>thanh đếm giờ</b> ở trang hoạt động: bấm để chạy, hết giờ hiện “Hết giờ!”. Video cần mạng khi chiếu.</div>
           <button class="btn primary block lg" id="mk" style="margin-top:10px">${icon("download")} Tải PowerPoint (.pptx)</button><p class="small muted" id="mkmsg" style="margin-top:8px"></p></section>
         <section class="card small"><b>Có gì trong tệp?</b><ul><li>Trang bìa, mục tiêu, trang chuyển pha theo màu Khởi động – Hình thành – Luyện tập – Vận dụng.</li><li>Bài giảng trực quan: ảnh, dòng thời gian, sơ đồ tư duy, bảng so sánh, quy trình, số liệu, khung <b>✎ Ghi vào vở</b>.</li><li>Câu hỏi 4 lựa chọn, Đúng/Sai, trả lời ngắn kèm trang đáp án; ô chữ có trang đáp án.</li><li>Lời dẫn và đáp án nằm trong phần <b>Ghi chú</b> của từng trang.</li></ul></section></aside>
@@ -1945,11 +2004,13 @@
 
   (async function init() {
     await L360.store.ready;
-    teacher = await L360.Auth.requireTeacher(app, { title: "Studio – đăng nhập giáo viên" });
+    teacher = await L360.Auth.requireTeacher(app, { title: "Đăng nhập để xem và sửa bài" });
     const id = u.qs("sua") || u.qs("id");
     if (id) {
       const f = (await Lib.drafts.get(id, teacher)) || (await Lib.getPack(id));
       if (f) cur = Pack.normalize(f);
+      const b = cur && u.qs("buoc") ? cur.steps.findIndex((x) => x.id === u.qs("buoc")) : -1;
+      if (b >= 0) openStep = b;
     }
     if (!cur && ["soan", "giaoan", "ppt", "in"].includes(tab)) {
       const d = await Lib.drafts.list(teacher);

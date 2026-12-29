@@ -134,7 +134,7 @@
   L360.shortCap = shortCap;
   R.image = (b) =>
     `<figure class="blk-fig ${b.fit === "cover" ? "cover" : ""}" ${b.credit ? `title="Nguồn: ${esc(b.credit)}"` : ""}${b.src ? ` style="--im:url('${esc(encodeURI(decodeURI2(b.src)).replace(/['()]/g, (c) => "%" + c.charCodeAt(0).toString(16)))}')"` : ""}>${
-      b.src ? `<img src="${esc(b.src)}" alt="${esc(b.alt || b.caption || "")}" loading="lazy">` : `<div class="blk-noimg">${L360.icon("image")}<span>${esc(b.query ? "Ảnh: " + b.query : "Chưa có ảnh")}</span></div>`
+      b.src ? `<img src="${esc(b.src)}" alt="${esc(b.alt || b.caption || "")}" loading="lazy">` : `<div class="blk-noimg">${L360.icon("image")}<span>${esc(b.caption || b.alt || "Chưa có ảnh")}</span></div>`
     }${b.caption ? `<figcaption>${rich(shortCap(b.caption))}</figcaption>` : ""}</figure>`;
   R.gallery = (b) => `${head(b)}<div class="blk-gal n${Math.min(4, arr(b.images).length)}">${arr(b.images).map((im) => R.image(im)).join("")}</div>`;
   R.timeline = (b) => {
@@ -216,7 +216,7 @@
   R.stats = (b) => `${head(b)}<div class="blk-stats">${arr(b.items).map((x) => `<div class="st-i"><b>${rich(x.value)}</b><span>${rich(x.label || "")}</span></div>`).join("")}</div>`;
   R.quote = (b) => `<div class="blk-quote">${head(b, "Tư liệu", "tuLieu")}<blockquote>${ui.md(b.text || "")}</blockquote>${b.source ? `<div class="q-src">— ${rich(b.source)}</div>` : ""}</div>`;
   R.map = (b) =>
-    `${head(b, "", "pin")}<div class="blk-map"><div class="map-w">${b.src ? `<img src="${esc(b.src)}" alt="${esc(b.caption || "")}" loading="lazy">` : `<div class="blk-noimg">${L360.icon("globe")}<span>${esc(b.query || "Bản đồ")}</span></div>`}${arr(b.pins)
+    `${head(b, "", "pin")}<div class="blk-map"><div class="map-w">${b.src ? `<img src="${esc(b.src)}" alt="${esc(b.caption || "")}" loading="lazy">` : `<div class="blk-noimg">${L360.icon("globe")}<span>${esc(b.caption || "Chưa có bản đồ")}</span></div>`}${arr(b.pins)
       .map((p, i) => `<span class="map-pin" style="left:${Number(p.x) || 0}%;top:${Number(p.y) || 0}%" title="${esc(p.label || "")}">${i + 1}</span>`)
       .join("")}</div>${arr(b.pins).length ? `<ol class="map-leg">${arr(b.pins).map((p) => `<li>${rich(p.label || "")}</li>`).join("")}</ol>` : ""}${b.caption || b.credit ? `<div class="blk-cap">${rich(b.caption || "")} ${credit(b)}</div>` : ""}</div>`;
   R.conclusion = (b) => `<div class="blk-box blk-concl">${head(b, "Kết luận", "ketLuan")}<div class="md">${ui.md(b.text || "")}</div></div>`;
@@ -229,7 +229,7 @@
     return `${head(b, "", "video")}<a class="blk-vlink" href="${esc(v.page || v.url || "#")}" target="_blank" rel="noopener">${v.poster ? `<img src="${esc(v.poster)}" alt="" loading="lazy">` : ""}<span>${L360.icon("play")} ${esc(b.caption || v.title || "Xem video")}</span></a>`;
   };
 
-  const VISUAL = ["image", "gallery", "map", "video"];
+  const VISUAL = ["image", "gallery", "map", "video", "hinhve", "dothi", "luocdo", "mach", "santap"];
   const blocks = {
     kinds: [
       ["text", "Đoạn văn"],

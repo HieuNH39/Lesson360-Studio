@@ -1,0 +1,11 @@
+{
+  "ten": "Ngân hàng câu hỏi (lớp 6–12) – Lesson 360°",
+  "css": [
+    "assets/css/l360.css"
+  ],
+  "js": [
+    "@loi",
+    "@nganhang",
+    "js/pages/nganhang.js"
+  ]
+}

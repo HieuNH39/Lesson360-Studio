@@ -1,5 +1,5 @@
 # Khoa học tự nhiên 6–9 – chủ đề theo nội dung Chương trình GDPT 2018 (tên chương tham khảo SGK Kết nối tri thức với cuộc sống).
-# Câu hỏi do AI (Claude) soạn mới, trạng thái “AI đề xuất”, cần giáo viên kiểm duyệt.
+# Câu hỏi soạn mới, chưa thẩm định, cần giáo viên kiểm duyệt trước khi dùng chính thức.
 
 @shard khtn 6
 @cd c1 | Mở đầu về Khoa học tự nhiên
@@ -19,6 +19,7 @@ A. Thước dây
 B. Cân đồng hồ
 *C. Ống đong
 D. Nhiệt kế
+LG: Ống đong có vạch chia thể tích (ml) nên dùng để đo thể tích chất lỏng. Thước đo độ dài, cân đo khối lượng, nhiệt kế đo nhiệt độ.
 
 Q mcq NB c2
 Quá trình chuyển từ thể lỏng sang thể hơi được gọi là
@@ -26,13 +27,15 @@ A. sự nóng chảy.
 B. sự đông đặc.
 *C. sự bay hơi.
 D. sự ngưng tụ.
+LG: Lỏng → hơi là sự bay hơi; rắn → lỏng là nóng chảy; lỏng → rắn là đông đặc; hơi → lỏng là ngưng tụ.
 
 Q mcq TH c4
 Để tách muối ăn ra khỏi nước muối, người ta dùng phương pháp nào?
-A. Lọc
-*B. Cô cạn (làm bay hơi nước)
-C. Chiết
-D. Dùng nam châm
+A. Lọc qua giấy lọc
+*B. Cô cạn dung dịch
+C. Chiết bằng phễu chiết
+D. Dùng nam châm hút
+LG: Muối tan trong nước và không bay hơi, nên đun cho nước bay hơi hết thì thu được muối. Lọc chỉ tách được chất rắn không tan.
 
 Q mcq NB c5
 Đơn vị cơ bản cấu tạo nên mọi cơ thể sống là
@@ -40,6 +43,7 @@ Q mcq NB c5
 B. mô.
 C. cơ quan.
 D. hệ cơ quan.
+LG: Mọi cơ thể sống đều cấu tạo từ tế bào; mô, cơ quan, hệ cơ quan đều do nhiều tế bào hợp thành.
 
 Q mcq NB c7
 Đối tượng nào sau đây chưa có cấu tạo tế bào?
@@ -47,6 +51,7 @@ A. Vi khuẩn
 *B. Virus
 C. Nấm men
 D. Trùng roi
+LG: Virus chỉ gồm vỏ protein và vật chất di truyền, chưa có cấu tạo tế bào nên phải sống kí sinh nội bào.
 
 Q tf TH c8
 Về lực, xét tính đúng – sai của mỗi nhận định sau:
@@ -54,10 +59,12 @@ a) Lực có thể làm vật bị biến dạng. |Đ
 b) Lực có thể làm thay đổi tốc độ chuyển động của vật. |Đ
 c) Đơn vị đo lực là ki-lô-gam (kg). |S
 d) Trọng lực có phương thẳng đứng, chiều từ trên xuống dưới. |Đ
+LG: Lực làm vật biến dạng hoặc thay đổi tốc độ; trọng lực hướng thẳng đứng xuống dưới (a, b, d đúng). Đơn vị lực là niu-tơn (N), còn kg là đơn vị khối lượng nên c sai.
 
 Q short TH c8
 Một vật có khối lượng 2 kg thì có trọng lượng khoảng bao nhiêu niu-tơn? (lấy trọng lượng P = 10 · m)
 DA: 20
+LG: P = 10 · m = 10 · 2 = 20 (N).
 
 Q essay VD c9 d=1
 Nêu ba biện pháp tiết kiệm năng lượng điện trong gia đình và giải thích ý nghĩa của việc tiết kiệm năng lượng.
@@ -85,13 +92,15 @@ A. Proton
 B. Neutron
 *C. Electron
 D. Hạt nhân
+LG: Electron mang điện tích âm, proton mang điện tích dương, neutron không mang điện nên hạt nhân mang điện tích dương.
 
 Q mcq NB c3
 Các nguyên tố trong bảng tuần hoàn được sắp xếp theo chiều tăng dần của
-A. khối lượng riêng.
+A. khối lượng riêng của đơn chất.
 *B. điện tích hạt nhân nguyên tử.
-C. nhiệt độ nóng chảy.
-D. số neutron.
+C. nhiệt độ nóng chảy của đơn chất.
+D. số neutron trong hạt nhân.
+LG: Bảng tuần hoàn xếp các nguyên tố theo chiều tăng dần điện tích hạt nhân (số proton).
 
 Q mcq TH c4
 Liên kết giữa các nguyên tử trong sodium chloride (NaCl) là
@@ -99,6 +108,7 @@ Liên kết giữa các nguyên tử trong sodium chloride (NaCl) là
 B. liên kết cộng hoá trị.
 C. liên kết kim loại.
 D. liên kết hydrogen.
+LG: Na nhường 1 electron thành ion Na⁺, Cl nhận 1 electron thành ion Cl⁻; hai ion trái dấu hút nhau tạo liên kết ion.
 
 Q mcq TH c5
 Một ô tô đi được quãng đường 120 km trong 2 giờ. Tốc độ trung bình của ô tô là
@@ -106,13 +116,15 @@ A. 240 km/h
 *B. 60 km/h
 C. 30 km/h
 D. 122 km/h
+LG: v = s : t = 120 : 2 = 60 (km/h).
 
 Q mcq NB c6
-Âm thanh không truyền được trong môi trường nào?
+Âm thanh **không** truyền được trong môi trường nào?
 A. Chất rắn
 B. Chất lỏng
 C. Chất khí
 *D. Chân không
+LG: Âm truyền được nhờ dao động của các hạt vật chất trong chất rắn, lỏng, khí. Chân không không có hạt vật chất nên không truyền âm.
 
 Q tf TH c7
 Về ánh sáng và gương phẳng, xét tính đúng – sai của mỗi nhận định sau:
@@ -120,10 +132,12 @@ a) Trong môi trường trong suốt và đồng tính, ánh sáng truyền theo
 b) Góc phản xạ bằng góc tới. |Đ
 c) Ảnh của một vật tạo bởi gương phẳng là ảnh thật. |S
 d) Ảnh của một vật tạo bởi gương phẳng lớn bằng vật. |Đ
+LG: Ánh sáng truyền thẳng trong môi trường trong suốt, đồng tính; góc phản xạ bằng góc tới; ảnh qua gương phẳng lớn bằng vật (a, b, d đúng). Ảnh đó không hứng được trên màn chắn nên là ảnh ảo, c sai.
 
 Q short NB c9
 Trong quá trình quang hợp, cây xanh thải ra môi trường khí gì?
 DA: oxygen
+LG: Quang hợp dùng nước, carbon dioxide và năng lượng ánh sáng để tạo glucose và thải ra khí oxygen.
 
 Q essay VD c12 d=1
 Phân biệt sinh sản vô tính và sinh sản hữu tính ở sinh vật. Mỗi hình thức cho một ví dụ.
@@ -147,6 +161,7 @@ Theo định luật bảo toàn khối lượng, trong một phản ứng hoá h
 B. tổng khối lượng các sản phẩm lớn hơn tổng khối lượng các chất phản ứng.
 C. tổng khối lượng các sản phẩm nhỏ hơn tổng khối lượng các chất phản ứng.
 D. khối lượng các chất luôn bằng không.
+LG: Trong phản ứng hoá học, các nguyên tử chỉ sắp xếp lại nên tổng khối lượng sản phẩm bằng tổng khối lượng chất phản ứng.
 
 Q mcq TH c2
 Dung dịch acid làm giấy quỳ tím chuyển sang màu
@@ -154,6 +169,7 @@ Dung dịch acid làm giấy quỳ tím chuyển sang màu
 B. xanh.
 C. vàng.
 D. không đổi màu.
+LG: Dung dịch acid làm quỳ tím chuyển đỏ, dung dịch base làm quỳ tím chuyển xanh.
 
 Q mcq TH c3
 Một khối kim loại có khối lượng 540 g và thể tích 200 cm³. Khối lượng riêng của kim loại đó là
@@ -161,6 +177,7 @@ A. 0,37 g/cm³
 *B. 2,7 g/cm³
 C. 27 g/cm³
 D. 108 g/cm³
+LG: D = m : V = 540 : 200 = 2,7 (g/cm³), đúng bằng khối lượng riêng của nhôm.
 
 Q mcq NB c3
 Đơn vị đo áp suất trong hệ SI là
@@ -168,6 +185,7 @@ A. niu-tơn (N)
 *B. pa-xcan (Pa)
 C. jun (J)
 D. oát (W)
+LG: Áp suất p = F/S có đơn vị N/m², gọi là pa-xcan (Pa). Niu-tơn đo lực, jun đo năng lượng, oát đo công suất.
 
 Q mcq NB c5
 Vật liệu nào sau đây dẫn điện tốt?
@@ -175,6 +193,7 @@ Vật liệu nào sau đây dẫn điện tốt?
 B. Nhựa
 C. Thuỷ tinh
 D. Cao su
+LG: Đồng là kim loại có nhiều electron tự do nên dẫn điện tốt; nhựa, thuỷ tinh, cao su là chất cách điện.
 
 Q tf TH c7
 Về cơ thể người, xét tính đúng – sai của mỗi nhận định sau:
@@ -182,10 +201,12 @@ a) Tim người có 4 ngăn. |Đ
 b) Hồng cầu có chức năng vận chuyển oxygen. |Đ
 c) Ruột non là nơi hấp thụ chất dinh dưỡng chủ yếu. |Đ
 d) Phổi là cơ quan thuộc hệ tiêu hoá. |S
+LG: Tim có 4 ngăn, hồng cầu vận chuyển oxygen, ruột non hấp thụ phần lớn chất dinh dưỡng (a, b, c đúng). Phổi thuộc hệ hô hấp nên d sai.
 
 Q short VD c1
 Hoà tan 20 g muối ăn vào 80 g nước. Nồng độ phần trăm của dung dịch thu được là bao nhiêu? (chỉ ghi số)
 DA: 20
+LG: Khối lượng dung dịch: 20 + 80 = 100 (g). C% = 20 : 100 × 100% = 20%.
 
 Q essay VD c8 d=1
 Quần thể sinh vật là gì? Lấy một ví dụ và nêu hai biện pháp bảo vệ quần thể sinh vật ở địa phương.
@@ -214,6 +235,7 @@ Q mcq NB c1
 B. khối lượng và độ cao của vật.
 C. màu sắc và hình dạng của vật.
 D. nhiệt độ của vật.
+LG: Động năng Wđ = ½mv² nên phụ thuộc khối lượng và tốc độ. Khối lượng và độ cao quyết định thế năng trọng trường.
 
 Q mcq TH c3
 Đặt hiệu điện thế 12 V vào hai đầu một điện trở 6 Ω. Cường độ dòng điện chạy qua điện trở là
@@ -221,6 +243,7 @@ A. 0,5 A
 *B. 2 A
 C. 18 A
 D. 72 A
+LG: Theo định luật Ohm: I = U : R = 12 : 6 = 2 (A).
 
 Q mcq NB c2
 Thấu kính hội tụ có đặc điểm
@@ -228,6 +251,7 @@ Thấu kính hội tụ có đặc điểm
 B. phần rìa dày hơn phần giữa.
 C. hai mặt đều phẳng.
 D. luôn tạo ảnh ảo nhỏ hơn vật.
+LG: Thấu kính hội tụ có phần rìa mỏng hơn phần giữa; thấu kính phân kì có phần rìa dày hơn phần giữa.
 
 Q mcq NB c6
 Kim loại nào sau đây tác dụng với dung dịch hydrochloric acid giải phóng khí hydrogen?
@@ -235,6 +259,7 @@ A. Cu
 B. Ag
 *C. Zn
 D. Au
+LG: Zn đứng trước H trong dãy hoạt động hoá học nên phản ứng: Zn + 2HCl → ZnCl₂ + H₂. Cu, Ag, Au đứng sau H.
 
 Q mcq NB c8
 Công thức của ethylic alcohol là
@@ -242,6 +267,7 @@ A. CH₃COOH
 *B. C₂H₅OH
 C. CH₄
 D. C₂H₄
+LG: Ethylic alcohol là C₂H₅OH; CH₃COOH là acetic acid, CH₄ là methane, C₂H₄ là ethylene.
 
 Q tf TH c11
 Về di truyền, xét tính đúng – sai của mỗi nhận định sau:
@@ -249,10 +275,12 @@ a) DNA được cấu tạo từ các đơn phân là nucleotide. |Đ
 b) Gene là một đoạn DNA mang thông tin di truyền. |Đ
 c) Tế bào sinh dưỡng của người bình thường có 46 nhiễm sắc thể. |Đ
 d) Đột biến luôn có lợi cho sinh vật. |S
+LG: DNA gồm các nucleotide, gene là một đoạn DNA, tế bào sinh dưỡng của người có 46 nhiễm sắc thể (a, b, c đúng). Đột biến có thể có lợi, có hại hoặc trung tính nên d sai.
 
 Q short VD c1
 Một vật có khối lượng 2 kg ở độ cao 5 m so với mặt đất. Chọn mốc thế năng tại mặt đất, lấy trọng lượng P = 10 · m. Thế năng trọng trường của vật là bao nhiêu jun?
 DA: 100
+LG: Wt = P · h = 10 · m · h = 10 · 2 · 5 = 100 (J).
 
 Q essay VD c5 d=1
 So sánh ưu điểm và hạn chế của năng lượng tái tạo với năng lượng từ nhiên liệu hoá thạch.

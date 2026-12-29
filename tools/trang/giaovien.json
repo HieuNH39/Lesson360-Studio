@@ -1,0 +1,14 @@
+{
+  "ten": "Dạy học – Lesson 360°",
+  "css": [
+    "assets/css/l360.css",
+    "assets/css/lop.css"
+  ],
+  "js": [
+    "@loi",
+    "@baimau",
+    "js/core/nhanxet.js",
+    "js/core/lophoc.js",
+    "js/pages/host.js"
+  ]
+}

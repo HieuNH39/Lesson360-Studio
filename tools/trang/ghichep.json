@@ -1,0 +1,11 @@
+{
+  "ten": "Ghi chép cuộc họp – Lesson 360°",
+  "css": [
+    "assets/css/l360.css"
+  ],
+  "js": [
+    "@loi",
+    "js/core/ghichep.js",
+    "js/pages/ghichep.js"
+  ]
+}

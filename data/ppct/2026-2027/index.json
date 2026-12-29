@@ -193,7 +193,7 @@
 "1 dòng không ghi số tiết – đã đánh số nối tiếp, cần kiểm tra.",
 "Số tiết bị trùng: 21."
 ],
-"canKiem": 1
+"canKiem": 2
 },
 {
 "id": "ngu-van-12",
@@ -212,7 +212,7 @@
 "tep": "PL1_NVAN_12.docx"
 },
 "canhBao": [],
-"canKiem": 0
+"canKiem": 1
 },
 {
 "id": "cd-ngu-van-12",
@@ -290,7 +290,7 @@
 "canhBao": [
 "1 dòng không ghi số tiết – đã đánh số nối tiếp, cần kiểm tra."
 ],
-"canKiem": 0
+"canKiem": 1
 },
 {
 "id": "gdcd-9",
@@ -659,7 +659,7 @@
 "canhBao": [
 "1 dòng không ghi số tiết – đã đánh số nối tiếp, cần kiểm tra."
 ],
-"canKiem": 0
+"canKiem": 1
 },
 {
 "id": "ngu-van-9",

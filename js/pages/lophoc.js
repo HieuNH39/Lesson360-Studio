@@ -37,7 +37,7 @@
         <label class="field" style="min-width:170px">Năm học<select id="nam">${st.years.map((y) => `<option value="${y}" ${y === st.nam ? "selected" : ""}>${yl(y)}</option>`).join("")}</select></label></div>
       ${
         canEdit()
-          ? `<div class="row" style="margin:14px 0;gap:8px;flex-wrap:wrap"><button class="btn primary" id="up">${L360.icon("upload")} Tải danh sách lên (cả trường / theo khối / theo lớp)</button><button class="btn" id="paste">Dán danh sách một lớp</button><button class="btn ghost" id="tpl">⬇ Tệp mẫu Excel</button><input type="file" id="file" accept=".xlsx,.xls,.csv,.txt" multiple hidden>
+          ? `<div class="row" style="margin:14px 0;gap:8px;flex-wrap:wrap"><button class="btn primary" id="up">${L360.icon("upload")} Tải danh sách lên</button><button class="btn" id="paste">Dán danh sách một lớp</button><button class="btn ghost" id="tpl">⬇ Tệp mẫu Excel</button><input type="file" id="file" accept=".xlsx,.xls,.csv,.txt" multiple hidden>
             <span class="spacer"></span><span class="small muted">${st.list.length} lớp · ${total} học sinh · năm học ${yl(st.nam)}</span></div>`
           : `<p class="pill" style="margin:14px 0;white-space:normal">Chỉ quản trị viên cập nhật danh sách lớp. Thầy cô chọn lớp khi mở tiết học ở trang Dạy học.</p>`
       }
@@ -106,7 +106,7 @@
       }
     }
     u.$("#file").value = "";
-    if (!found.length) return u.toast(`Không đọc được danh sách học sinh trong ${bad.join(", ")}. Kiểm tra cột “Họ và tên” hoặc dùng tệp mẫu.`, "bad", 6000);
+    if (!found.length) return u.toast(`${bad.join(", ")} không phải danh sách học sinh. Tệp cần có cột “Họ và tên”; thầy cô có thể tải tệp mẫu để đối chiếu.`, "bad", 7000);
     const mode = Object.assign({}, upMode);
     if (mode.kind === "lop") {
       // Theo lớp: lấy đúng lớp đó nếu tệp có nhiều lớp; tệp một lớp (tên trang tính bất kì) thì đưa hết vào lớp đã chọn.

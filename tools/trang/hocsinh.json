@@ -1,0 +1,14 @@
+{
+  "ten": "Vào lớp – Lesson 360°",
+  "sanKhau": true,
+  "css": [
+    "assets/css/l360.css",
+    "assets/css/lop.css"
+  ],
+  "js": [
+    "@loi",
+    "@baimau",
+    "js/core/lock.js",
+    "js/pages/student.js"
+  ]
+}

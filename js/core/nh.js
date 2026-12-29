@@ -215,6 +215,44 @@
     });
     return o;
   };
+  /* Vị trí đáp án: câu nhiều lựa chọn mới vào kho được xếp để A, B, C, D ra đều nhau trong cả môn – lớp (người soạn và trợ lý AI hay để ở A).
+     Phương án dẫn chiếu (“Cả A và B”) giữ nguyên chỗ, phương án toàn số xếp tăng dần, chữ cái nhắc trong lời giải đổi theo. */
+  const CHU = "ABCDEFGH";
+  const DAN = /(cả\s+[A-H]\s*(và|,|lẫn)|[A-H]\s+và\s+[A-H]\b|(tất\s+)?cả\s+(các\s+)?(phương án|đáp án|ý|câu)\s*(trên|đều)|(ba|bốn|các)\s+(phương án|đáp án|ý)\s+trên|không\s+(có\s+)?(phương án|đáp án|ý)\s+nào)/i;
+  const LA_SO = /^\s*(năm\s+|khoảng\s+)?[-–−]?\d[\d.,]*\s*([%‰°a-zà-ỹ²³/]{0,12})\s*(TCN)?\s*\.?$/i;
+  NH.xepDapAn = (q, dem = {}) => {
+    const n = (q.pa || []).length, a = CHU.indexOf(q.da);
+    if (q.dang !== "mcq" || n < 3 || a < 0 || a >= n || q.pa.some((x) => DAN.test(x))) return q;
+    let tt;
+    if (q.pa.every((x) => LA_SO.test(x))) {
+      const gt = (x) => (/TCN/i.test(x) ? -1 : 1) * Number((x.replace(/[–−]/g, "-").replace(/\.(?=\d{3}\b)/g, "").replace(",", ".").match(/-?\d+(\.\d+)?/) || [0])[0]);
+      tt = q.pa.map((_, i) => i).sort((x, y) => gt(q.pa[x]) - gt(q.pa[y]) || x - y);
+    } else {
+      const it = Math.min(...[...Array(n).keys()].map((i) => dem[CHU[i]] || 0));
+      const cho = [...Array(n).keys()].filter((i) => (dem[CHU[i]] || 0) === it); // các vị trí đang ít đáp án nhất
+      const vt = cho[u.hash(q.de + q.pa.join("|")) % cho.length];
+      tt = q.pa.map((_, i) => i).filter((i) => i !== a);
+      tt.splice(vt, 0, a);
+    }
+    const moi = {};
+    tt.forEach((cu, i) => (moi[CHU[cu]] = CHU[i]));
+    dem[moi[q.da]] = (dem[moi[q.da]] || 0) + 1;
+    return Object.assign({}, q, {
+      pa: tt.map((i) => q.pa[i]),
+      da: moi[q.da],
+      lg: q.lg && q.lg.replace(/((?:[Đđ]áp án|[Pp]hương án|[Ll]ựa chọn|[Cc]họn|[Ýý])\s+)([A-H])(?![\p{L}\p{N}])/gu, (m, t, c) => t + (moi[c] || c))
+    });
+  };
+  const demVt = {};
+  async function demDapAn(mon, lop) {
+    const k = NH.shardKey(mon, lop);
+    if (!demVt[k]) {
+      const sh = await NH.loadShard(mon, lop).catch(() => null);
+      demVt[k] = {};
+      ((sh && sh.q) || []).forEach((q) => q.dang === "mcq" && (demVt[k][q.da] = (demVt[k][q.da] || 0) + 1));
+    }
+    return demVt[k];
+  }
   // Lưu câu hỏi vào một kho (kiểm tra hợp lệ trước; câu thiếu dữ liệu không được để trạng thái Đã kiểm duyệt).
   NH.saveQ = async (q, scope) => {
     if (!NH.okGrade(q.lop)) throw new Error("Chỉ nhận câu hỏi lớp 6–12.");
@@ -223,7 +261,7 @@
     if (issues.length) throw new Error("Câu hỏi chưa hợp lệ: " + issues.map((x) => x.msg).join("; "));
     const me = NH.ME;
     const isNew = !q.id || q._scope !== scope;
-    const o = CLEAN(q);
+    const o = CLEAN(isNew && q.dang === "mcq" && !q.from && !q._giuCho ? NH.xepDapAn(q, await demDapAn(q.mon, q.lop)) : q);
     o.cap = NH.capOf(o.lop);
     if (isNew) {
       o.id = NH.newId(o.mon, o.lop);

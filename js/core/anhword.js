@@ -1287,7 +1287,7 @@
       styles: { default: { document: { run: { font: FONT, size: 24 } } } },
       sections: [{ properties: { page: { size: { width: PAGE_W, height: 16838 }, margin: { top: 850, bottom: 850, left: ML, right: MR } } }, children: kids }]
     });
-    return D.Packer.toBlob(d);
+    return u.sachDocx(await D.Packer.toBlob(d));
   }
   function keyDocx(doc, D, P, FONT, TW) {
     const A = doc.answers;

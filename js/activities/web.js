@@ -89,7 +89,7 @@
       render(el, ctx) {
         const it = ctx.item || {};
         if (!it.url) {
-          el.innerHTML = `<div class="card center"><div style="font-size:2.4rem">🎮</div><h2>${u.esc(it.title || ctx.step.title)}</h2><p class="muted">Theo dõi trò chơi trên màn chiếu.</p></div>`;
+          el.innerHTML = L360.HS.cho(it.title || ctx.step.title, "Theo dõi trò chơi trên màn chiếu nhé.", ctx);
           return;
         }
         const frame = it.studentOpen && it.embed;
@@ -104,13 +104,7 @@
       const k = it.embed + "|" + it.url;
       if (el.dataset.web === k && u.$(".web-scr", el)) return;
       el.dataset.web = k;
-      el.innerHTML = `<div class="web-scr ${it.embed ? "" : "noembed"}">${
-        it.embed
-          ? `<div class="web-frame big"><iframe src="${u.esc(it.embed)}" allow="fullscreen; autoplay" allowfullscreen></iframe></div>`
-          : `<div class="web-hero"><div style="font-size:84px">🎮</div><h1>${u.esc(it.title || "")}</h1><p class="muted" style="font-size:24px">${u.esc(it.toolName || "")}${it.template ? " · " + u.esc(it.template) : ""}</p></div>`
-      }<aside class="web-side">${it.url ? `<div class="web-qr">${u.qr(it.url, 5)}</div><p class="small muted" style="word-break:break-all">${u.esc(it.url)}</p>` : `<p class="muted">Giáo viên chưa dán đường dẫn trò chơi.</p>`}${
-        it.code ? `<div class="web-code"><span>Mã tham gia</span><b>${u.esc(it.code)}</b></div>` : ""
-      }${it.instructions ? `<p style="font-size:20px">${u.esc(it.instructions)}</p>` : ""}</aside></div>`;
+      el.innerHTML = `<div class="web-scr wb">${it.embed ? `<div class="wb-f"><iframe src="${u.esc(it.embed)}" allow="fullscreen; autoplay" allowfullscreen></iframe></div>` : `<div class="wb-t">${L360.Man.cau(u.esc(it.title || ""))}<p class="mc-ghi">${u.esc(it.toolName || "")}${it.template ? " · " + u.esc(it.template) : ""}</p></div>`}<aside class="qr-t">${it.url ? `<div>${u.qr(it.url, 5)}</div><p>Quét mã để chơi trên máy của em</p>` : `<p>Thầy cô chưa dán đường dẫn trò chơi.</p>`}${it.code ? `<p>Mã tham gia</p><b>${u.esc(it.code)}</b>` : ""}</aside></div>`;
     },
     host(el, ctx) {
       const s = ctx.step;

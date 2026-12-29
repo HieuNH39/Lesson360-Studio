@@ -1,0 +1,9 @@
+# Nhân vật Tò He, đúng thứ tự nạp
+js/tohe/bot.js
+js/tohe/do.js
+js/tohe/trang.js
+js/tohe/phu.js
+js/tohe/mu.js
+js/tohe/mang.js
+js/tohe/ban.js
+js/core/tohe.js

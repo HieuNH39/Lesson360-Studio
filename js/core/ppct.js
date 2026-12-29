@@ -495,7 +495,7 @@
     const hasTuan = all.filter((x) => Number(x.t.tuan) > 0);
     if (hasTuan.length) {
       const noT = all.filter((x) => !(Number(x.t.tuan) > 0)).map((x) => x.t.so);
-      if (noT.length) out.push({ lv: "info", so: noT[0], msg: `${noT.length} tiết chưa ghi tuần: tiết ${rangeText(noT)}.` });
+      if (noT.length) out.push({ lv: "warn", so: noT[0], msg: `${noT.length} tiết chưa ghi tuần: tiết ${rangeText(noT)}. Lịch báo giảng không xếp được các tiết này.` });
       let lastT = 0;
       let lastX = null;
       let back = 0;
@@ -1125,7 +1125,8 @@
         .map((t) => Object.assign(t, { nls: arr(t.nls), ai: arr(t.ai) }))
         .flatMap(unglue)
         .sort((x, y) => x.so - y.so);
-      return Object.assign(b, { tiet });
+      // Mô tả cả bài dồn vào ô của tiết đầu ("… Tiết 2: … Tiết 3: …") thì trả về đúng từng tiết
+      return Object.assign(b, { tiet: L360.Curr && L360.Curr.chiaTiet ? L360.Curr.chiaTiet(tiet) : tiet });
     });
     d.kt = arr(d.kt);
     if (Number(d.tongTiet) >= 1000) d.tongTiet = Math.max(0, ...d.bai.flatMap((b) => b.tiet.map((t) => t.so)).filter((n) => n < 1000));

@@ -99,6 +99,10 @@ def xep(H, n=4, lo=52, hi=72, bo_goc=False, rong=17):
     for i in range(len(U) - 1, -1, -1): r.append(list(U[i][j][0])); j = D[i][j][1]
     return r[::-1]
 
+def nha_bo_nho(): # bỏ mẫu nhạc cụ đã nạp, trả bộ nhớ cho máy
+    import gc, ctypes; T = sys.modules.get('tap')
+    if T: T._kho.clear()
+    gc.collect(); ctypes.CDLL('libc.so.6').malloc_trim(0)
 _L = {'X': 1., 'x': .8, 'o': .6, '-': .42, 'g': .28}
 class Be:
     def __init__(s, ten, ve, them): s.ten = ten; s.ve = ve; s.n = []; s.c = dict(to=0., pan=0., eq=(), nen=None, sat=None, rong=None, cho=None, p=0., t=0., s=0., tre=None, duck=0., td=(), tg=0., rt=.005, rl=.035, xu=None, chinh=False, trong=False, nhuong=0., got=15.); s.c.update(them)
@@ -183,13 +187,13 @@ class Bai:
         for B in s.be.values(): B.n += [(x[0] + d, *x[1:5], x[5] + (s.o - a) * s.nhip) for x in B.n if u0 - .3 <= x[5] < u1 - .3]
     def ve_be(s, B, n):
         ds = sorted([x[:5] for x in B.n], key=lambda x: x[0]); k = hashlib.md5(repr((s.id, B.ten, n, ds, B.c.get('ma'), repr(B.ve))).encode()).hexdigest()[:12]; f = f'{KHO}/{s.id}-{B.ten}-{k}.npy'
-        if os.path.exists(f): return np.load(f)
-        y = B.ve(ds, n).astype(np.float32)
+        if os.path.exists(f): return np.load(f, mmap_mode='r')
+        y = B.ve(ds, n).astype(np.float32); nha_bo_nho()
         for c in (x for x in os.listdir(KHO) if x.startswith(f'{s.id}-{B.ten}-')): os.remove(f'{KHO}/{c}')
-        np.save(f, y); return y
+        np.save(f, y); del y; nha_bo_nho(); return np.load(f, mmap_mode='r')
     def tron(s, noi=False):
         """Trộn: xử lí riêng từng bè, cân độ to theo LUFS từng bè, vang theo ba phòng, nhường theo trống, bus trống nén chung."""
-        s._noi_vong(); n = int((s.L + s.T + s.duoi) * SR); mix = np.zeros((n, 2), np.float32); bt = np.zeros((n, 2), np.float32); gui = {k: np.zeros((n, 2), np.float32) for k in 'pts'}; s.bang = {}; dk = None; ml = np.zeros((n, 2), np.float32)
+        s._noi_vong(); n = int((s.L + s.T + s.duoi) * SR); o_ = lambda k: np.lib.format.open_memmap(f'{KHO}/_tam-{k}.npy', 'w+', np.float32, (n, 2)); mix, bt, ml = o_('mix'), o_('bt'), o_('ml'); gui = {k: o_('g' + k) for k in 'pts'}; s.bang = {}; dk = None # để trên đĩa cho nhẹ bộ nhớ
         duck = [x[0] for B in s.be.values() for x in B.n if B.c['trong'] and x[1] in ('k', 'k2')]
         if duck and any(B.c['duck'] for B in s.be.values()):
             dk = np.zeros(n, np.float32); m = int(.5 * SR); tt = np.arange(m) / SR; c = np.minimum(1, tt / .006) * np.exp(-np.clip(tt - .03, 0, 9) / .1)
@@ -211,7 +215,9 @@ class Bai:
             if c['cho']: y = chorus(y, *(c['cho'] if isinstance(c['cho'], tuple) else (c['cho'],)))
             if c['rong'] is not None: y = be_rong(y, c['rong'])
             L = lufs(y); y = pan(y, c['pan']) * db(-20 + c['to'] - L)
-            if c['got']: h = db(-20 + c['to'] + c['got']); e = np.abs(y); y = np.where(e > h * .5, np.sign(y) * h * (.5 + .5 * np.tanh((e / h - .5) / .5)), y).astype(np.float32) # gọt đầu tiếng gảy, gõ quá nhọn
+            if c['got']:
+                h = db(-20 + c['to'] + c['got']); y = np.array(y, np.float32)
+                for i in range(0, n, KHOI): u = y[i:i + KHOI]; e = np.abs(u); u[:] = np.where(e > h * .5, np.sign(u) * h * (.5 + .5 * np.tanh((e / h - .5) / .5)), u) # gọt đầu tiếng gảy, gõ quá nhọn
             if c['td']: # tự động âm lượng theo ô nhịp
                 x = np.array([o * s.nhip * s.q for o, _ in c['td']]); w = np.array([g for _, g in c['td']], float); y = y * db(np.interp(np.arange(0, n, 512) / SR, x, w)).repeat(512)[:n, None].astype(np.float32)
             if c['duck'] and dk is not None: y = y * (1 - c['duck'] * dk)[:, None]
@@ -223,7 +229,8 @@ class Bai:
             if c['chinh']: ml += y
             if c['trong']: bt += y
             else: mix += y
-            if noi: print(f'  {B.ten:9} {len(B.n):5} nốt  gốc {L:6.1f}  đặt {-20 + c["to"]:6.1f} LUFS  đỉnh {np.abs(y).max():.2f}', flush=True)
+            y_ = float(np.abs(y).max()); del y; nha_bo_nho()
+            if noi: print(f'  {B.ten:9} {len(B.n):5} nốt  gốc {L:6.1f}  đặt {-20 + c["to"]:6.1f} LUFS  đỉnh {y_:.2f}', flush=True)
         if np.abs(bt).max() > 0: mix += nen(bt, *getattr(s, 'nen_trong', (-14., 2.2, .012, .11)))
         s.noi_bat = []  # độ nổi của giai điệu từng đoạn: LUFS giai điệu trừ LUFS phần còn lại, chỉ tính lúc giai điệu kêu
         if np.abs(ml).max() > 0:
@@ -239,7 +246,7 @@ class Bai:
     def hoan_thien(s, mix, muc=-16., can=(0, 0), ep=1.):
         """Nén dính, cân phổ theo đường mẫu, bão hoà nhẹ, chặn đỉnh, đưa về −16 LUFS, rồi nối vòng. → tệp (đệm 0,2 s + bài + 0,35 s lặp lại), s.song là phần nghe được."""
         N = int(round(s.L * SR)); nn = getattr(s, 'nen_san', None); X = int(5 * SR)
-        if s.vong: M = N + int(round(s.T * SR)); v = mix[:M + SR].copy(); v += nn(len(v)) if nn else 0; y = np.concatenate([np.zeros((SR, 2), np.float32), v]); T, E = SR, SR + M
+        if s.vong: M = N + int(round(s.T * SR)); v = mix[:M + SR].copy(); v += nn(len(v)) if nn else 0; y = np.concatenate([np.zeros((SR, 2), np.float32), v]); del mix; nha_bo_nho(); T, E = SR, SR + M
         else: # nối cuối về đầu: cộng đuôi vang vào đầu
             v = mix[:N].copy(); d = mix[N:]
             while len(d): m = min(len(d), N); v[:m] += d[:m]; d = d[m:]

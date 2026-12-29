@@ -1,0 +1,10 @@
+{
+  "ten": "Phụ lục 1 – Kế hoạch dạy học môn – Lesson 360°",
+  "css": [
+    "assets/css/l360.css"
+  ],
+  "js": [
+    "@loi",
+    "js/pages/ppct.js"
+  ]
+}

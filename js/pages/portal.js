@@ -9,17 +9,17 @@
   const packs = L360.Local.samples();
   const ic = (n) => L360.icon(n);
   const pillars = [
-    ["spark", "Soạn bài cùng AI", "Chọn bài trong SGK, tích 12–15 hoạt động, trợ lý AI dựng tiết học trực quan. Xuất luôn giáo án Word theo CV 5512 có năng lực số và PowerPoint 20–40 trang.", "studio.html?tab=tao", "Tạo tiết mới"],
-    ["doc", "Giáo án (Phụ lục 4)", "Trợ lý AI soạn giáo án đúng mẫu của tổ theo Phụ lục 1, hoặc chuyển giáo án Word có sẵn; tải ngay Word, PDF và PowerPoint giảng dạy dùng offline.", "giaoan.html", "Soạn giáo án"],
+    ["spark", "Soạn bài", "Chọn bài theo Phụ lục 1, sao chép lời nhắc, dán câu trả lời: có ngay giáo án Word theo Phụ lục IV Công văn 5512, PowerPoint dùng offline và tiết học tương tác, khớp nhau từng nhiệm vụ.", "giaoan.html", "Soạn bài mới"],
+    ["doc", "Bài của tôi", "Mọi bài đã soạn, tự lưu trên máy và trên máy chủ; mở lại ở máy khác, sửa từng trang, tải lại Word, PowerPoint hoặc đăng lên thư viện trường.", "studio.html?tab=cua-toi", "Xem bài đã soạn"],
     ["play", "Lớp học 360", "Giáo viên điều khiển; học sinh làm trên laptop/iPad; màn chiếu hiện ảnh, sơ đồ, kết quả cả lớp, đồng hồ có âm thanh, gọi tên ngẫu nhiên, vở ghi tự động.", "giaovien.html", "Mở tiết học"],
     ["grid", "Thư viện trường", "Theo môn → đủ bài SGK từ bài 1 → các tiết thầy cô đã soạn kèm tên người tạo. Mở SGK đúng trang; Lịch sử 6–9 có sẵn video EduHistory.", "thuvien.html", "Vào thư viện"],
     ["chart", "Dữ liệu 360", "Mỗi tiết tự sinh minh chứng: tỉ lệ tham gia, mức hiểu bài, câu học sinh sai nhiều. Tổ trưởng xem cả tổ và ghi phiếu nhận xét tiết dạy.", "insight.html", "Xem dữ liệu"]
   ];
   const steps = [
     ["1", "Chọn bài SGK", "Thư viện có mục lục Bộ SGK thống nhất lớp 6–12 và tài liệu GDĐP"],
-    ["2", "Tích hoạt động", "12–15 lựa chọn: ô chữ, video có câu hỏi, Đúng/Sai 4 ý, nhiệm vụ nhóm…"],
-    ["3", "Trợ lý AI dựng tiết", "Claude/ChatGPT/Gemini trả về gói bài học; Studio kiểm tra, tự tìm ảnh mở"],
-    ["4", "Giáo viên duyệt", "Sửa trực quan từng trang; xuất Word, PowerPoint, phiếu học tập"],
+    ["2", "Sao chép lời nhắc", "Soạn nhanh hoặc Soạn kĩ; lời nhắc viết riêng cho từng môn, từng bài"],
+    ["3", "Dán câu trả lời", "Ứng dụng dựng giáo án, bài giảng, tiết học; tự tìm ảnh, soát đáp án"],
+    ["4", "Giáo viên duyệt", "Sửa trực quan từng trang; tải Word, PowerPoint, phiếu học tập"],
     ["5", "Dạy & lưu minh chứng", "Học sinh tương tác trên máy; số liệu tự lưu cho giáo viên và tổ trưởng"]
   ];
   app.innerHTML =
@@ -28,7 +28,7 @@
     <section class="pt-hero">
       <div><div class="row nowrap pt-brand"><img src="assets/img/logo-l360.svg" alt="" class="pt-logo"><div><h1 class="pt-h1">Lesson 360° <span>Studio</span></h1>
         <p class="pt-sub">Xưởng AI kiến tạo bài học số từ giáo án</p></div></div>
-        <div class="row" style="margin-top:26px"><a class="btn primary lg" href="${q("studio.html?tab=tao")}">${ic("spark")} Tạo tiết học từ SGK</a><a class="btn lg" href="${q("giaoan.html")}">${ic("doc")} Soạn giáo án (PL4)</a></div></div>
+        <div class="row" style="margin-top:26px"><a class="btn primary lg" href="${q("giaoan.html")}">${ic("spark")} Soạn bài</a><a class="btn lg" href="${q("giaovien.html")}">${ic("play")} Mở lớp</a></div></div>
       <div class="card pt-join"><div class="row"><span class="pt-ji">${ic("users")}</span><div><h2 style="font-size:1.2rem;margin:0">Học sinh vào lớp</h2><p class="small muted" style="margin:0">Nhập mã trên màn chiếu, dùng chung cho Lớp học 360 và 360° Arena</p></div></div>
         <div class="row nowrap" style="margin-top:12px"><input id="rc" type="text" placeholder="MÃ PHÒNG" autocomplete="off" style="text-transform:uppercase;font-weight:800;letter-spacing:.12em;font-size:1.25rem"><button class="btn primary lg" id="go">Vào</button></div>
         <p class="tiny muted" style="margin:10px 0 0">Không cần tài khoản. Học sinh chỉ nhập tên hiển thị; không thu thập email, số điện thoại.</p></div>
