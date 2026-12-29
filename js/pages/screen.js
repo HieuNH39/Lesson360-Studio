@@ -269,6 +269,10 @@
     const cho = (q(o).bottom - q(s).top - (q(cot).bottom - q(s).bottom)) / tl - 6;
     s.style.height = Math.max(240, Math.min(cho, ((q(cot).width / tl - 30) * vb[3]) / vb[2], 680)) + "px";
   }
+  function conTran(box, inner) {
+    const o = inner.querySelector(".sl-n") || box;
+    return !inner.classList.contains("gon2") && cotCuon(inner).scrollHeight > o.clientHeight + 2;
+  }
   function vua(box, inner) {
     if (!box || !inner) return;
     boSan(inner);
@@ -409,6 +413,8 @@
     main.dataset.step = kc;
     L360.tiLeAnh(main);
     vua(box, main);
+    // Phông chữ, ảnh tới muộn làm chữ dài ra: xem lại hai lần, còn tràn thì đo lại
+    if (moi) [450, 1500].forEach((ms) => setTimeout(() => main.dataset.step === kc && conTran(box, main) && vua(box, main), ms));
   }
   // Màn chờ, tổng kết, xếp hạng: chỉ ghép khi nội dung khác
   function flat(box, main, name, fn) {

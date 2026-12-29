@@ -347,7 +347,8 @@
 
   /* ---------------- Gắn tên lên hình ---------------- */
   const tronTen = (s) => u.shuffle(s.hinh.diem.map((_, i) => i), `${s.id}|${s.title}`);
-  const hinhGan = (it, noi, cls = "") => `<div class="gt ${cls}"><img src="${u.esc(it.src)}" alt="${u.esc(it.cap || "")}">${it.diem.map((d, i) => `<${noi.the || "span"} class="gt-d ${d.x > 62 ? "trai" : ""} ${noi.lop ? noi.lop(i) : ""}" data-i="${i}" style="left:${d.x}%;top:${d.y}%">${noi.chu ? noi.chu(i) : i + 1}</${noi.the || "span"}>`).join("")}</div>`;
+  // Trên hình chỉ đặt số; tên nằm ở danh sách bên cạnh, nên không chữ nào đè lên hình hay đè lên nhau
+  const hinhGan = (it, noi, cls = "") => `<div class="gt anh-w ${cls}" data-nhom="hinh" style="--ar:${L360.arAnh(it.src)}"><img src="${u.esc(it.src)}" alt="${u.esc(it.cap || "")}">${it.diem.map((d, i) => `<${noi.the || "span"} class="gt-d ${noi.lop ? noi.lop(i) : ""}" data-i="${i}" style="left:${d.x}%;top:${d.y}%"><i>${i + 1}</i></${noi.the || "span"}>`).join("")}</div>`;
   L360.registerType({
     type: "gannhan",
     label: "Gắn tên lên hình",
@@ -363,6 +364,7 @@
     validate(s, err, warn) {
       if (!s.hinh || s.hinh.diem.length < 2) err("Cần ít nhất 2 điểm có tên trên hình.");
       if (s.hinh && !s.hinh.src && warn) warn(`“${s.title}”: chưa có ảnh.`);
+      if (s.hinh && warn) s.hinh.diem.some((a, i) => s.hinh.diem.some((b, j) => j > i && Math.abs(a.x - b.x) < 5 && Math.abs(a.y - b.y) < 7 && (warn(`“${s.title}”: điểm ${i + 1} và điểm ${j + 1} quá gần nhau, hai số sẽ chồng lên nhau trên hình.`), true)));
     },
     publicPayload: (s) => ({ question: s.question || "", src: s.hinh.src, credit: s.hinh.credit || "", cap: s.hinh.title || "", diem: s.hinh.diem.map((d) => ({ x: d.x, y: d.y })), ten: tronTen(s).map((i) => s.hinh.diem[i].ten) }),
     answerPayload: (s) => { const p = tronTen(s); return { map: s.hinh.diem.map((_, i) => p.indexOf(i)), vaitro: s.hinh.diem.map((d) => d.vaitro), explain: s.explain || "" }; },
@@ -381,11 +383,13 @@
         const cu = (ctx.nhap || bai(ctx)).m || {};
         const m = it.diem.map((_, i) => (cu[i] >= 0 ? Number(cu[i]) : -1));
         let act = m.findIndex((x) => x < 0);
-        el.innerHTML = HS.khung(ctx, { hoi: u.rich(it.question), than: `<div class="gt-w"><div class="gt-h"></div><div class="gt-t"></div></div>`, chi: "Chạm một điểm trên hình, rồi chạm tên của nó." });
+        el.innerHTML = HS.khung(ctx, { hoi: u.rich(it.question), than: `<div class="gt-w"><div class="gt-h"></div><div class="gt-p"><div class="gt-s"></div><div class="gt-t"></div></div></div>`, chi: "Chạm một số trên hình, rồi chạm tên của nó." });
         const lay = () => ({ m: Object.assign({}, m) });
         ctx.giu(() => (m.some((x) => x >= 0) ? lay() : null));
         const ve = () => {
-          u.$(".gt-h", el).innerHTML = hinhGan(it, { the: "button", lop: (i) => `${act === i ? "act" : ""} ${m[i] >= 0 ? "co" : ""}`, chu: (i) => `<i>${i + 1}</i>${m[i] >= 0 ? `<b>${u.esc(it.ten[m[i]])}</b>` : ""}` });
+          u.$(".gt-h", el).innerHTML = hinhGan(it, { the: "button", lop: (i) => `${act === i ? "act" : ""} ${m[i] >= 0 ? "co" : ""}` });
+          L360.tiLeAnh(el);
+          u.$(".gt-s", el).innerHTML = it.diem.map((_, i) => `<button class="gt-k ${act === i ? "act" : ""} ${m[i] >= 0 ? "co" : ""}" data-i="${i}"><i>${i + 1}</i><span>${m[i] >= 0 ? u.rich(it.ten[m[i]]) : "…"}</span></button>`).join("");
           u.$(".gt-t", el).innerHTML = it.ten.map((t, j) => [t, j]).filter(([, j]) => !m.includes(j)).map(([t, j]) => `<button class="dd-chip" data-j="${j}">${u.rich(t)}</button>`).join("") || `<p class="hq-p">Đã gắn hết. Kiểm tra lại rồi gửi.</p>`;
           u.$$("[data-i]", el).forEach((b) => (b.onclick = () => ((act = Number(b.dataset.i)), (m[act] = -1), ve())));
           u.$$("[data-j]", el).forEach((b) => (b.onclick = () => { if (act < 0) return; m[act] = Number(b.dataset.j); act = m.findIndex((x) => x < 0); ve(); }));
@@ -399,7 +403,10 @@
         const a = ctx.answer;
         const m = bai(ctx).m || {};
         const n = a ? it.diem.filter((_, i) => Number(m[i]) === a.map[i]).length : 0;
-        el.innerHTML = `<div class="hq hq-kq">${a && ctx.sub ? HS.dai(n === it.diem.length ? "dung" : n ? "phan" : "sai", `Em gắn đúng ${n}/${it.diem.length} tên`, "") : nhan(ctx)}<div class="gt-h">${hinhGan(it, { lop: (i) => (a ? (ctx.sub && Number(m[i]) !== a.map[i] ? "sai co" : "dung co") : m[i] >= 0 ? "co" : ""), chu: (i) => `<i>${i + 1}</i>${a ? `<b>${u.esc(it.ten[a.map[i]])}</b>` : m[i] >= 0 ? `<b>${u.esc(it.ten[m[i]])}</b>` : ""}` })}</div>${a && a.explain ? HS.giai("Ghi nhớ.", ui.md(a.explain)) : ""}</div>`;
+        el.innerHTML = `<div class="hq hq-kq">${a && ctx.sub ? HS.dai(n === it.diem.length ? "dung" : n ? "phan" : "sai", `Em gắn đúng ${n}/${it.diem.length} tên`, "") : nhan(ctx)}<div class="gt-w"><div class="gt-h">${hinhGan(it, { lop: (i) => (a ? (ctx.sub && Number(m[i]) !== a.map[i] ? "sai" : "dung") : m[i] >= 0 ? "co" : "") })}</div><div class="gt-s">${it.diem.map((_, i) => {
+          const sai = a && ctx.sub && Number(m[i]) !== a.map[i];
+          return `<div class="gt-k ${a ? (sai ? "sai" : "dung") : ""}"><i>${i + 1}</i><span>${u.rich(it.ten[a ? a.map[i] : m[i]] || "–")}${sai && it.ten[m[i]] ? `<small>Em chọn: ${u.rich(it.ten[m[i]])}</small>` : ""}</span></div>`;
+        }).join("")}</div></div>${a && a.explain ? HS.giai("Ghi nhớ.", ui.md(a.explain)) : ""}</div>`;
       }
     },
     screen(el, ctx) {
@@ -409,7 +416,7 @@
       const l = u.vals(ctx.subs).map((x) => (x.v || {}).m).filter(Boolean);
       const dung = a ? it.diem.map((_, i) => l.filter((m) => Number(m[i]) === a.map[i]).length) : [];
       const kem = a && l.length ? dung.map((n, i) => [n, i]).sort((x, y) => x[0] - y[0])[0] : null;
-      el.innerHTML = `${Man.cau(u.rich(it.question), "nho")}<div class="gtm">${hinhGan(it, { lop: () => (a ? "co" : ""), chu: (i) => `<i>${i + 1}</i>${a ? `<b>${u.esc(it.ten[a.map[i]])}</b>` : ""}` }, "to")}<div class="mk-ph">${a ? `<div class="gtm-l">${it.diem.map((_, i) => `<p><i>${i + 1}</i><span>${u.rich(it.ten[a.map[i]])}${arr(a.vaitro)[i] ? `<small>${u.rich(arr(a.vaitro)[i])}</small>` : ""}</span><b>${dung[i]}/${l.length}</b></p>`).join("")}</div>${kem && kem[0] < l.length ? Man.goi(`Điểm ${kem[1] + 1} nhiều bạn nhầm nhất.`, "Dựa vào đâu để nhận ra?") : ""}` : `<div class="gtm-t">${it.ten.map((t) => `<span>${u.rich(t)}</span>`).join("")}</div>`}</div></div>${it.credit ? `<p class="nguon">Nguồn ảnh: ${u.esc(it.credit)}</p>` : ""}`;
+      el.innerHTML = `${Man.cau(u.rich(it.question), "nho")}<div class="gtm">${hinhGan(it, { lop: () => (a ? "co" : "") }, "to")}<div class="mk-ph">${a ? `<div class="gtm-l">${it.diem.map((_, i) => `<p><i>${i + 1}</i><span>${u.rich(it.ten[a.map[i]])}${arr(a.vaitro)[i] ? `<small>${u.rich(arr(a.vaitro)[i])}</small>` : ""}</span><b>${dung[i]}/${l.length}</b></p>`).join("")}</div>${kem && kem[0] < l.length ? Man.goi(`Điểm ${kem[1] + 1} nhiều bạn nhầm nhất.`, "Dựa vào đâu để nhận ra?") : ""}` : `<div class="gtm-t">${it.ten.map((t) => `<span>${u.rich(t)}</span>`).join("")}</div>`}</div></div>${it.credit ? `<p class="nguon">Nguồn ảnh: ${u.esc(it.credit)}</p>` : ""}`;
     },
     host(el, ctx) {
       const s = ctx.step, p = tronTen(s), l = u.vals(ctx.subs).map((x) => (x.v || {}).m).filter(Boolean);
