@@ -35,7 +35,7 @@ _c = re.sub(r'(apiKey\s*:\s*)"[^"]*"', r'\1"fake"', _c); _c = re.sub(r'(database
 _c += '\ndocument.addEventListener("DOMContentLoaded",()=>document.head.insertAdjacentHTML("beforeend","<style>.firebase-emulator-warning,.cn-the{display:none!important}</style>"));'
 _c += '\n(window.L360_CONFIG||(window.L360&&L360.cfg)||{}).emulator={host:"127.0.0.1",dbPort:%s,authPort:%s};' % (DBP, AUP)
 async def ngu_canh(br, w=1600, h=900, **k):
-    c = await br.new_context(service_workers="block", bypass_csp=True, viewport={"width": w, "height": h}, **k)
+    c = await br.new_context(service_workers="block", bypass_csp=os.environ.get("CSP") != "1", viewport={"width": w, "height": h}, **k)
     async def phuc_vu(r):
         u = r.request.url
         if u.startswith(("data:", "blob:")) or re.match(r"(https?|wss?)://(localhost|127\.0\.0\.1)", u): return await r.continue_()
@@ -43,6 +43,8 @@ async def ngu_canh(br, w=1600, h=900, **k):
         f = urllib.parse.unquote(u[len(B):].split("?")[0].split("#")[0]) or "index.html"
         if f == "js/config.js": return await r.fulfill(content_type="text/javascript", body=_c)
         if not os.path.isfile(f"{GOC}/{f}"): return await r.fulfill(status=404, body="")
+        if f.endswith(".html") and os.environ.get("CSP") == "1": # CSP=1: giữ chính sách bảo mật như trang thật, chỉ thêm máy chủ giả lập
+            return await r.fulfill(content_type="text/html; charset=utf-8", body=open(f"{GOC}/{f}", encoding="utf-8").read().replace("https://*.firebaseio.com;", "https://*.firebaseio.com http://127.0.0.1:*;", 1))
         await r.fulfill(path=f"{GOC}/{f}", headers={"Content-Type": MIME.get(f.rsplit(".", 1)[-1], "application/octet-stream"), "Access-Control-Allow-Origin": "*"})
     await c.route("**/*", phuc_vu)
     return c
@@ -118,13 +120,21 @@ async def anh(g, ten):
     if ANH: await g.screenshot(path=f"{ANH}/{ten}.jpg", type="jpeg", quality=82)
 async def cho(g, js, ms=9000, arg=None):
     """Đợi điều kiện đúng; trả về True/False thay vì ném lỗi."""
+    if os.environ.get("CSP") == "1": # chính sách bảo mật của trang chặn eval mà wait_for_function cần, nên tự hỏi lại theo nhịp
+        het = time.time() + ms / 1000
+        while time.time() < het:
+            try:
+                if await g.evaluate(js, arg): return True
+            except Exception: pass
+            await asyncio.sleep(.1)
+        return False
     try: await g.wait_for_function(js, arg=arg, timeout=ms); return True
     except Exception: return False
 
 class May:
     """Các máy trong một buổi thử: gv (trang quản lí, điều khiển), chieu(ma), hs(ma, tên)."""
     def __init__(s, br): s.br, s.loi = br, []
-    def nghe(s, g, ten): g.on("pageerror", lambda e: s.loi.append(f"{ten}: {str(e)[:240]}")); return g
+    def nghe(s, g, ten): g.on("pageerror", lambda e: s.loi.append(f"{ten}: {str(e)[:240]}")); g.on("console", lambda m: s.loi.append(f"{ten}: {m.text[:240]}") if "Content Security Policy" in m.text else None); return g
     async def vao_gv(s, w=1366, h=768):
         s.T = await ngu_canh(s.br, w, h, accept_downloads=True); t = s.nghe(await s.T.new_page(), "giáo viên")
         await t.goto(B + "arena.html"); await t.wait_for_function("window.L360 && L360.store"); await t.wait_for_timeout(800)
