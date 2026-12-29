@@ -20,11 +20,6 @@ def giot(f, dai=.09, len_=1.9): # giọt nước: sin vút lên
     t = np.arange(S(dai)) / SR; q = f * (1 + (len_ - 1) * (t / dai) ** 1.6); return np.sin(TAU * np.cumsum(q) / SR) * np.exp(-t / (dai * .32)) * np.minimum(1, t / .003)
 def cat_ngan(y, t, r=.12): # tắt dần sau t giây
     n = len(y); i = np.arange(n) / SR; return y * np.where(i > t, np.exp(-(i - t) / r), 1)
-_ghita = _hac = None
-def ghita(p):
-    global _ghita; _ghita = _ghita or tone('guitar-acoustic'); return _ghita.ve(not_(p, .8), S(1.3))
-def hac(p):
-    global _hac; _hac = _hac or tone('harp'); return _hac.ve(not_(p, 1.), S(1.6))
 def that(t, p, l=.8, v=.8, r=.25): return TP.gay_(t, [(0., p, l, v, {})], S(l + r * 5 + .1), rel=r, lech=0) # nhạc cụ thu thật
 def hat(t, p, l=.2, v=.8): return TP.ngan_(t, [(0., p, l, v, {'nhanh': 1})], S(l + .5), mem=.012, rel=.06, vuot=0.)
 def dan_tranh(p, l=.9): return TP.tranh().dung([(0., p, l, .8, {'dut': 1})], S(l + 1.2), ngan=.3)

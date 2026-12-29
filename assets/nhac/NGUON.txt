@@ -1,14 +1,14 @@
 ÂM NHẠC VÀ TIẾNG ĐỘNG 360° ARENA
 
-Tác quyền: Nhạc của Lesson 360° Studio. Toàn bộ các bài, ba khúc ngắn và tiếng động được soạn, phối riêng cho ứng dụng.
+Tác quyền: Nhạc của Lesson 360° Studio. Mười hai bài, ba bản lắng, bốn khúc ngắn và toàn bộ tiếng động được soạn, phối riêng cho ứng dụng.
 Mã nguồn bản phối: tools/nhac (b_*.py là từng bài, khuc.py, tieng_dong.py).
 
 Mẫu nhạc cụ thu thật dùng khi phối (không có tệp mẫu nào nằm trong ứng dụng):
-  VCSL và VSCO 2 Community Edition, Versilian Studios (đàn tranh, dàn dây, kèn, sáo, đàn hạc, bộ gõ…): CC0 1.0
-  Virtuosity Drums, Meatbass, Growlybass, Shinyguitar, Emilyguitar, Black And Green Guitars, Swirly Drums, Karoryfer Lecolds: CC0 1.0
-  jRhodes3d, Jeff Learman: người làm nhạc được dùng tự do (CC0)
-  Spanish Classical Guitar, FreePats: CC0 1.0
-  Mẫu Sonic Pi, từ freesound.org: CC0 1.0
-  MuseScore General SoundFont 0.2.1 và FluidR3 (S. Christian Collins, Frank Wen): giấy phép MIT
-  tonejs-instruments, Nicholaus Brosowsky (tiếng động chủ đề chuyentau, dentroi): CC BY 3.0
-Các tiếng tổng hợp (mưa, sóng điện tử, một số tiếng gõ): tools/nhac/may.py.
+  VCSL và VSCO 2 Community Edition, Versilian Studios (đàn tranh, dàn dây, kèn, sáo, đàn hạc, marimba, chuông, bộ gõ…): CC0 1.0
+  Virtuosity Drums, Versilian Studios và các cộng sự (trống bộ): CC0 1.0
+  Meatbass, Growlybass, Shinyguitar, Emilyguitar, Black And Green Guitars, Swirly Drums, Karoryfer Lecolds: CC0 1.0
+  jRhodes3d, Jeff Learman (đàn Rhodes): tác giả cho người làm nhạc dùng theo CC0
+  Spanish Classical Guitar, FreePats (ghi-ta dây ni lông): CC0 1.0
+  Mẫu Sonic Pi, từ freesound.org (búng tay, xước đĩa): CC0 1.0
+  MuseScore General SoundFont 0.2.1, S. Christian Collins, dựa trên FluidR3 của Frank Wen: giấy phép MIT; chỉ dùng cho một lớp dây phụ của Đỉnh Hoàng Liên và tiếng động hai chủ đề caythan, thuongcang
+Tiếng tổng hợp do dự án tự viết (mưa, gió, dế, ve, bóng nảy, giọt nước, tiếng điện tử của Ga Trời): tools/nhac/may.py và khuon.py.

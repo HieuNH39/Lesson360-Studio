@@ -173,7 +173,7 @@
     const L = dang && dang.gL, q = giay || 0.9;
     if (dang) toi(dang.gF.gain, diuOn && L ? 0 : 1, q);
     if (L) toi(L.gain, diuOn ? 1 : 0, q);
-    toi(busD.gain, diuOn ? (L ? 0.85 : 0.3) : 1, diuOn ? q * 0.6 : q * 1.3);
+    toi(busD.gain, diuOn ? (L ? 0.62 : 0.3) : 1, diuOn ? q * 0.6 : q * 1.3);
     toi(loc.frequency, diuOn && !L ? 1300 : 20000, q);
   }
   function viTri(luc_) { // giây trong tệp
