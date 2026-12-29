@@ -25,13 +25,16 @@
     return items.map((t) => Math.max(0.64, D.cao(t, tw, pt) + 0.24));
   }
   function hang(D, s, items, v, o = {}) {
-    const n = items.length, g = o.g == null ? 0.15 : o.g, co = o.so !== false;
+    const n = items.length, co = o.so !== false;
+    let g = o.g == null ? 0.15 : o.g;
     let pt = n <= 4 && !o.max ? 30 : o.max || 26, hs;
     for (;;) {
       hs = caoHang(D, items, v.w, pt, o.so);
       if (tong(hs) + g * (n - 1) <= v.h || pt <= M20) break;
       pt--;
     }
+    // Vẫn chật: thu lề và khoảng cách giữa các thẻ trước, không để chạm đáy trang
+    if (tong(hs) + g * (n - 1) > v.h + 0.02) (g = Math.min(g, 0.08)), (hs = items.map((t) => Math.max(0.5, D.cao(t, v.w - (co ? 1.0 : 0.44), pt) + 0.1)));
     const du = v.h - tong(hs) - g * (n - 1);
     const them = Math.max(0, Math.min(du / n, o.gian == null ? (n <= 4 ? 1.1 : 0.6) : o.gian));
     hs = hs.map((h) => h + them);

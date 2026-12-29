@@ -308,7 +308,7 @@
             const nd = [];
             pg.blocks.forEach((b) => {
               if (b.kind === "tenbai" || b.kind === "chude") {
-                if (!hanhTrinh && b.kind === "tenbai") trang({ k: "hanhtrinh", pg, muc: mucCa });
+                if (!hanhTrinh && b.kind === "tenbai" && (mucCa.length > 1 || arr(b.muc).length > 1 || arr(p.objectives).length > 1)) trang({ k: "hanhtrinh", pg, muc: mucCa });
                 hanhTrinh = hanhTrinh || b.kind === "tenbai";
               } else if (b.kind === "muc") trang({ k: "momuc", pg, b, i: nMuc++, nhom: p.steps.filter((x) => x.muc && x.muc === s.muc) });
               else if (b.kind === "note") chiaVo(M, b).forEach((ds, i, a) => trang({ k: "ghibai", pg, b, ds, phan: a.length > 1 ? i + 1 : 0, muc: s.muc }));
@@ -325,7 +325,7 @@
           if (thap && !gonThap(M, qs) && s.keyword) trang({ k: "matlenh", qs });
         } else if (T === "match") {
           const ps = arr(s.pairs).filter((x) => txt(x.left) && txt(x.right));
-          for (let i = 0; i < ps.length; i += 6) trang({ k: "ghep", ps: ps.slice(i, i + 6), i });
+          chiaGhep(M, ps, txt(s.question)).reduce((i, x) => (trang({ k: "ghep", ps: x, i }), i + x.length), 0);
         } else if (T === "order") {
           trang({ k: "xep" });
           trang({ k: "xepkq" });
@@ -476,6 +476,8 @@
     if (ngoac) ten = ngoac[1];
     const phan = !phuDe && ten.match(/^(.{4,}?)\s+[–-]\s+((?:Lesson|Tiết|Part|Phần|Period|Skills|A closer look|Getting started|Quản lí|Chủ đề)[\s\S]{4,})$/i);
     if (phan) (ten = phan[1]), (phuDe = phan[2]);
+    const gon = (t) => thuan(t || "").toLowerCase().replace(/[^\p{L}\d]+/gu, " ").trim(), g1 = gon(b.ten), g2 = gon(p.title);
+    if (!phuDe && !dMo && g1 && g2 && !g1.includes(g2) && !g2.includes(g1) && g2.length <= 70 && !g2.split(" ").every((w) => g1.includes(w))) phuDe = thuan(p.title).trim();
     const TEN = ten.length <= 60 ? ten.toUpperCase() : ten;
     let y = 1.75;
     if (so) (D.chu(s, so.toUpperCase(), MX, y, 5, 0.62, { f: "H", dam: true, pt: 34, c: sang ? T.CAM : T.GOLDD || T.GOLD, ten: "So_bai", va: "m" }), (y += 0.62));
@@ -498,7 +500,13 @@
     const lon = txt((p.kichBan || {}).cauHoiLon) || "";
     const n = Math.max(1, m.length), nay = new Set(p.steps.flatMap((x) => arr(x.pages).flatMap((pg) => pg.blocks.filter((b) => b.kind === "muc").map((b) => txt(b.ten)))));
     const hD = lon ? 1.15 : 0, y0 = s._y0 + 0.1, H1 = Y1 - y0 - (hD ? hD + 0.25 : 0);
-    if (n <= 5) {
+    if (n < 2) {
+      // Bài chỉ có một mục: nêu điều em làm được sau bài, tranh của bài ở bên
+      const mt = arr(p.objectives).map((t) => thuan(t).replace(/\s*\([^)]*\)/g, "").replace(/[.;]\s*$/, "").trim()).filter(Boolean).slice(0, 4);
+      D.chu(s, L_("Sau bài học, em có thể", "By the end of the lesson, you can"), MX, y0 - 0.1, 7.7, 0.55, { f: "H", dam: true, pt: 26, c: T.CAM, va: "m", ten: "Cap_nhan" });
+      XK.hang(D, s, mt, { x: MX, y: y0 + 0.6, w: 7.7, h: H1 - 0.6 }, {});
+      D.tranh(s, MX + 8.15, y0, CW - 8.15, H1);
+    } else if (n <= 5) {
       // Đường đi lượn sóng qua từng mục
       const g = 0.28, cw = Math.min(3.6, (CW - g * (n - 1)) / n), x0 = MX + (CW - cw * n - g * (n - 1)) / 2;
       const cx = (i) => x0 + i * (cw + g) + cw / 2, cy = (i) => y0 + (i % 2 ? 1.12 : 0.62);
@@ -820,17 +828,17 @@
     }
     const kt = Object.assign({ t: tDung }, {});
     if (q.kind === "mcq") {
-      const moi = q.answer == null, cot1 = nOp > 4 && w > 9 ? 3 : 2;
+      const moi = q.answer == null, cot1 = nOp > 4 && w > 9 && q.options.every((o) => D.cao(o, (w - 0.4) / 3 - 1.8, 24, { dam: true }) < (24 / 72) * 2.6) ? 3 : 2;
       let gt = moi ? "" : rutGon(D, q.explain, w - 0.5, 1.2), hg = gt ? D.cao(`**${L_("Vì sao?", "Why?")}** ${gt}`, w - 0.4, 22) + 0.24 : 0;
       const H1 = Y1 - y - (hg ? hg + 0.18 : 0), g = 0.2;
       // hai cột nếu vừa; phương án dài thì xếp một cột
-      const caoO = (wo, p) => Math.max(...q.options.map((o) => D.cao(o, wo - 1.62, p, { dam: true }))) + 0.24;
+      const caoO = (wo, p) => Math.max(...q.options.map((o) => D.cao(o, wo - 1.8, p, { dam: true }))) + 0.24;
       let m = nOp === 3 ? (q.options.every((o) => D.rong(o, 24, { dam: true }) < (w - 2 * g) / 3 - 1.8) ? 3 : 1) : cot1, wo = (w - g * (m - 1)) / m, hg2 = Math.ceil(nOp / m);
       if (hg2 * Math.max(0.8, caoO(wo, 21)) + g * (hg2 - 1) > H1 || w < 7) (m = 1), (wo = w), (hg2 = nOp);
       if (m === 1 && w > 9 && hg2 * Math.max(0.7, caoO(wo, 21)) + g * (hg2 - 1) > H1) (m = 2), (wo = (w - g) / 2), (hg2 = Math.ceil(nOp / 2));
       let p = 27;
       while (p > M20 && hg2 * caoO(wo, p) + g * (hg2 - 1) > H1) p--;
-      const ho = Math.min(1.55, (H1 - g * (hg2 - 1)) / hg2), dy = Math.max(0, (H1 - ho * hg2 - g * (hg2 - 1)) / 2);
+      const ho = Math.min(Math.max(1.55, caoO(wo, p)), (H1 - g * (hg2 - 1)) / hg2), dy = Math.max(0, (H1 - ho * hg2 - g * (hg2 - 1)) / 2);
       const vePA = (o, i, dung) => {
         const x = X + (i % m) * (wo + g), Y = y + dy + Math.floor(i / m) * (ho + g), t = i + 1, d1 = Math.min(0.72, ho - 0.14);
         const pre = dung ? `A1+T${t}_fxok` : `T${t}_btn`;
@@ -972,15 +980,29 @@
   };
 
   /* ===== Hoạt động khác ===== */
+  // Bề ngang hai cột: chữ bên trái ngắn thì nhường chỗ cho bên phải
+  const cotGhep = (D, ps) => { const a = Math.max(...ps.map((x) => D.rong(x.left, 23, { dam: true }))) * 1.06 + 1.05, wl = Math.max(2.7, Math.min(CW * 0.43, a)); return [wl, Math.min(CW - wl - 1.75, Math.max(CW * 0.42, Math.min(7.6, Math.max(...ps.map((x) => D.rong(x.right, 23))) * 1.06 + 1.1)))]; };
+  const caoGhep = (D, ps, z) => { const [wl, wr] = cotGhep(D, ps); return Math.max(...ps.map((x) => Math.max(D.cao(x.left, wl - 1.0, z, { dam: true }), D.cao(x.right, wr - 1.0, z)))) + 0.2; };
+  function chiaGhep(D, ps, q) {
+    const H1 = Y1 - PX.Y0 - (q ? Math.max(0.6, D.cao(q, CW - 0.6, 23, { dam: true }) + 0.2) + 0.2 : 0);
+    let out = [ps];
+    for (let m = Math.min(6, ps.length); m > 1; m--) {
+      const k = Math.ceil(ps.length / m), it = Math.floor(ps.length / k), du = ps.length % k;
+      out = [];
+      for (let i = 0, a = 0; i < k; i++) { const c = it + (i < du ? 1 : 0); out.push(ps.slice(a, a + c)); a += c; }
+      if (out.every((x) => (caoGhep(D, x, M20) - 0.15) * x.length + 0.15 * (x.length - 1) <= H1)) break;
+    }
+    return out.filter((x) => x.length);
+  }
   R.ghep = (D, d) => {
     const T = D.T, ps = d.ps, n = ps.length, s = D.trang("sang", { phan: phanCua(d) });
     D.dau(s, tenHoat(d, "Ghép đôi"), "manh", { phai: d.i ? 0 : D.gio(s, d.s.minutes) });
     let y = s._y0;
     const q = txt(d.s.question);
     if (q) { const h = Math.max(0.6, D.cao(q, CW - 0.6, 23, { dam: true }) + 0.2); D.hop(s, q, MX, y, CW, h, { max: 24, min: M20, dam: true, fill: T.SOFT, line: T.GOLD, al: "c", nhan: T.MAIN, ten: "Yeu_cau" }); y += h + 0.2; }
-    const xao = tron(ps.map((_, i) => i), (d.s.id || "") + q + d.i), wl = CW * 0.4, wr = CW * 0.42, g = 0.15, H1 = Y1 - y, xr = MX + CW - wr;
+    const xao = tron(ps.map((_, i) => i), (d.s.id || "") + q + d.i), [wl, wr] = cotGhep(D, ps), g = 0.15, H1 = Y1 - y, xr = MX + CW - wr;
     let p = 25;
-    const can = (z) => Math.max(...ps.map((x) => Math.max(D.cao(x.left, wl - 1.0, z, { dam: true }), D.cao(x.right, wr - 0.95, z)))) + 0.2;
+    const can = (z) => caoGhep(D, ps, z);
     while (p > M20 && can(p) * n + g * (n - 1) > H1) p--;
     const h = Math.min(1.1, (H1 - g * (n - 1)) / n), dy = (H1 - h * n - g * (n - 1)) / 2, Y = (i) => y + dy + i * (h + g), t0 = s._t;
     ps.forEach((x, i) => {
@@ -1155,8 +1177,10 @@
     else if (vai.length || tl.length) {
       const hai = vai.length && tl.length, w = hai ? (CW - 0.4) / 2 : CW;
       const khoi = (t, ds, X) => { D.chu(s, t, X, y, w, 0.46, { f: "H", dam: true, pt: 24, c: T.CAM, va: "m", ten: "De_muc" }); (w > 9 && ds.length > 3 ? K.text.ve(D, s, { kind: "list", items: ds }, { x: X, y: y + 0.55, w, h: Y1 - y - 0.55 }, { bam: false }) : XK.hang(D, s, ds, { x: X, y: y + 0.55, w, h: Y1 - y - 0.55 }, { bam: false })); };
-      if (vai.length) khoi("Vai trò trong nhóm", vai, MX);
-      if (tl.length) khoi("Tư liệu", tl, hai ? MX + w + 0.4 : MX);
+      const chat = (ds) => ds.reduce((a, t) => a + Math.max(0.5, D.cao(t, w - 1.0, M20) + 0.1) + 0.08, 0) > Y1 - y - 0.55;
+      const gop = (t, ds, X) => { D.chu(s, t, X, y, w, 0.46, { f: "H", dam: true, pt: 24, c: T.CAM, va: "m", ten: "De_muc" }); D.hop(s, ds.map((z) => "- " + z).join("\n"), X, y + 0.55, w, Y1 - y - 0.55, { max: 24, min: M20, va: "m", ten: "Gop" }); };
+      if (vai.length) (chat(vai) && w < 9 ? gop : khoi)("Vai trò trong nhóm", vai, MX);
+      if (tl.length) (chat(tl) && w < 9 ? gop : khoi)("Tư liệu", tl, hai ? MX + w + 0.4 : MX);
     } else if (f.length) K.text.ve(D, s, { kind: "list", title: "Sản phẩm cần có", items: f }, v, { bam: false });
     return s;
   };
