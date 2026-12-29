@@ -209,7 +209,10 @@
     b.innerHTML = `${L360.icon("ghiBai")}<span>Vở ghi</span> <b>${nb.length}</b>`;
     if (bump) {
       if (b.animate) b.animate([{ transform: "scale(1)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: 450 });
-      u.toast("Đã thêm vào Vở ghi", "ok", 1600);
+      // Báo ngay trên nút Vở ghi, không hiện bảng nổi đè lên bài
+      b.classList.remove("vua");
+      void b.offsetWidth;
+      b.classList.add("vua");
     }
   }
   function openNotebook() {
@@ -448,7 +451,7 @@
     datT("#soHS", String(Number(String(code).slice(1))));
     datT("#tenHS", u.esc((roster[code] && roster[code].name) || `Học sinh số ${Number(String(code).slice(1))}`));
     const cau = step && step.count > 1 && ["quiz", "video", "crossword"].includes(step.type) ? ` · Câu ${Math.min(step.count, (state.q || 0) + 1)}/${step.count}` : step && step.type === "slide" && step.pages > 1 ? ` · Trang ${(state.page || 0) + 1}/${step.pages}` : "";
-    datT("#who", `${g ? `<i style="--g:${u.esc(g.color)}">${u.esc(g.name)}</i>` : ""}<span>${u.esc(step ? step.title : (meta && meta.title) || "")}${cau}</span>`);
+    datT("#who", `${g ? `<i style="--g:${u.esc(g.color)}">${u.esc(g.name)}</i>` : ""}<span class="hs-bt">${u.esc(step ? step.title : (meta && meta.title) || "")}${cau}</span>`);
     datT("#sgk", sgkBtn());
     datT("#gio", state && state.phase === "open" && state.dur ? NL.vong("hs-gio") : "");
     if (roster[code] && roster[code].uid && S.auth.user && roster[code].uid !== S.auth.user.uid) return void (main.innerHTML = HS.cho("Mã của em đang dùng trên máy khác", "Em báo thầy cô nhé."));

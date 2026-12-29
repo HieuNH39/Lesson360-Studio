@@ -116,6 +116,8 @@
     const s = el.style;
     Object.keys(o.mau).forEach((k) => s.setProperty("--n-" + k, o.mau[k]));
     s.setProperty("--n-toi-a", `rgba(${rgb(o.mau.toi).join(",")},.12)`);
+    // Khối hình dựng từ dữ liệu (lược đồ, đồ thị, mạch điện…) lấy màu từ các biến --nd-*
+    if (o.nd && ND() && ND().gan) ND().gan(el, o.nd);
     const du = hinh(o, s);
     el._nd = o;
     el._ndv = !!o.url;

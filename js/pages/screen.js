@@ -247,9 +247,25 @@
   const boSan = (root) => root.querySelectorAll("[data-minfs]").forEach((e) => (e.style.removeProperty("font-size"), e.removeAttribute("data-minfs"), e.getAttribute("style") === "" && e.removeAttribute("style")));
   // Trang có hình bên cạnh chữ: chỉ cuộn cột chữ, hình đứng yên
   const cotCuon = (inner) => inner.querySelector(".sl-n .tr-hc:not(.tr-doc)>.tr-c") || inner.querySelector(".sl-c") || inner;
+  // Hình dựng từ dữ liệu (lược đồ, đồ thị…): cao vừa đúng chỗ trống của trang, rộng theo tỉ lệ của hình
+  function hinhVua(inner, o) {
+    const ds = inner.querySelectorAll(".tr-h .kh-svg");
+    if (ds.length !== 1) return;
+    const s = ds[0];
+    const vb = (s.getAttribute("viewBox") || "").split(/[ ,]+/).map(Number);
+    if (!(vb[3] > 0)) return;
+    const q = (x) => x.getBoundingClientRect();
+    const cot = s.closest(".kh-than") || s.closest(".tr-h");
+    const tl = q(o).height / o.clientHeight || 1;
+    s.style.height = "";
+    const cho = (q(o).bottom - q(s).top - (q(cot).bottom - q(s).bottom)) / tl - 6;
+    s.style.height = Math.max(240, Math.min(cho, ((q(cot).width / tl - 30) * vb[3]) / vb[2], 680)) + "px";
+  }
   function vua(box, inner) {
     if (!box || !inner) return;
     boSan(inner);
+    // Đang chạy hiệu ứng vào trang: đo ở vị trí cuối, không tính đoạn trượt
+    inner.classList.add("do");
     inner.classList.remove("gon", "gon2");
     inner.style.transform = "";
     // Bài giảng: phần nội dung tự có khung riêng để cuộn
@@ -258,9 +274,18 @@
     c.style.transform = "";
     c.style.zoom = "";
     sanChu(inner);
+    hinhVua(inner, o);
     const tran = () => c.scrollHeight > o.clientHeight + 2 || c.scrollWidth > o.clientWidth + 2;
     if (tran()) inner.classList.add("gon");
     if (tran()) inner.classList.add("gon2");
+    // Trang kết quả ít phương án: các hàng cao lên cho cân với cột phải
+    const hai = inner.querySelector(".mk-hai");
+    if (hai) {
+      const l = hai.querySelectorAll(":scope>.mk-tr>.mk-l>.mk").length;
+      hai.style.setProperty("--sm", l || 1);
+      hai.classList.toggle("cao", l > 0 && l < 5 && !tran());
+      if (tran()) hai.classList.remove("cao");
+    }
     // Cột phải của trang kết quả còn trống nhiều: chữ to hơn, đứng giữa theo chiều cao
     const ph = inner.querySelector(".mk-hai>.mk-ph");
     if (ph) {
@@ -276,7 +301,17 @@
         }
     }
     const sl = inner.querySelector(".sl-n");
-    if (sl && !tran() && !inner.querySelector(".tr-h,iframe,video")) {
+    // Trang ghi vở ít chữ: chữ to hơn, dòng kẻ giãn theo để đầy trang
+    const vo = inner.querySelector(".ghv");
+    if (vo && !tran())
+      for (const g of [68, 62, 56]) {
+        vo.style.setProperty("--gd", g + "px");
+        vo.classList.add("ghv-to");
+        if (!tran()) break;
+        vo.style.removeProperty("--gd");
+        vo.classList.remove("ghv-to");
+      }
+    else if (sl && !tran() && !inner.querySelector(".tr-h,iframe,video")) {
       // Trang chỉ có chữ mà còn trống nhiều: phóng to cho dễ đọc từ cuối lớp
       for (const z of [1.3, 1.2, 1.1]) {
         c.style.zoom = z;
@@ -285,6 +320,7 @@
       }
     }
     cuon(inner);
+    inner.classList.remove("do");
   }
   // Cuộn tới ý vừa hiện (hoặc theo nút cuộn của giáo viên)
   function cuon(inner) {

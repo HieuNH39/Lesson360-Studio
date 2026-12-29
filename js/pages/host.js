@@ -936,6 +936,9 @@
       u.$("#steps")._cur = st.step;
       const k = u.$("#steps");
       k.scrollLeft = dangO.offsetLeft - k.clientWidth / 2 + dangO.offsetWidth / 2;
+      k.scrollTop = dangO.offsetTop - k.clientHeight / 2 + dangO.offsetHeight / 2;
+      // Bấm chuột vào bước rồi dùng phím mũi tên: viền chọn không nằm lại ở bước cũ
+      if (document.activeElement && document.activeElement.classList.contains("hstep")) document.activeElement.blur();
     }
     // Điều khiển
     const ctrl = u.$("#ctrl");
