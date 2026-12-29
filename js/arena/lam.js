@@ -40,7 +40,7 @@
     const cho = (i) => `translate(${Math.round(Math.floor(i / L.R) * (rong() + 14))}px,${Math.round((i % L.R) * L.b)}px)`;
     const tao = (b) => {
       const e = u.html(`<div class="xh" data-hs="${b.uid}"><b class="xh-h"></b><img class="dau" alt="" draggable="false"><span class="xh-t"></span><span class="xh-s"><b>0</b></span><span class="xh-b"><span></span><em></em></span></div>`), $ = (s) => u.$(s, e);
-      const x = { e, h: $(".xh-h"), im: $(".dau"), t: $(".xh-t"), s: $(".xh-s b"), sw: $(".xh-s"), b: $(".xh-b span"), bw: $(".xh-b"), l: $(".xh-b em"), sig: "" };
+      const x = { e, h: $(".xh-h"), im: $(".dau"), t: $(".xh-t"), s: $(".xh-s b"), sw: $(".xh-s"), b: $(".xh-b span"), bw: $(".xh-b"), l: $(".xh-b em"), sig: "", moi: true };
       ds.appendChild(e);
       hang.set(b.uid, x);
       return x;
@@ -82,7 +82,9 @@
       tt = V.ban.map((b) => b.uid);
       V.ban.forEach((b, i) => {
         const x = hang.get(b.uid), len = !dau && cu[b.uid] > i;
+        if (x.moi) ((x.e.style.transition = "none"), x.e.classList.add("hien"), x.e.style.setProperty("--tre", Math.min(i, 12) * 35 + "ms"));
         x.e.style.transform = cho(i);
+        if (x.moi) ((x.moi = false), requestAnimationFrame(() => requestAnimationFrame(() => (x.e.style.transition = ""))));
         x.e.style.zIndex = len ? 5 : 1;
         if (x.hg !== i + 1) x.h.textContent = x.hg = i + 1;
         x.e.dataset.top = b.diem > 0 && i < 3 ? i + 1 : "";

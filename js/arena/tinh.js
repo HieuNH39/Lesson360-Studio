@@ -2,17 +2,44 @@
    Đầu Tò He đi trên đường lên (Canh.duong); nhiều bạn cùng chỗ thì xếp quây sát nhau, quá sáu thì gom "+N". Trái ba ô số lớn, phải danh sách theo nhóm Lên đỉnh · Gần đỉnh · Đang leo.
    Kết thúc: diều sáo chở ba bạn được ghi nhận (lên đỉnh đầu tiên, bền chí nhất, tiến bộ nhất), không xếp hơn thua. */
 (function () {
-  const L360 = window.L360, u = L360.u, A = L360.Arena, C = L360.Chieu, { IC } = C, esc = u.esc, { Canh } = L360;
+  const L360 = window.L360, u = L360.u, A = L360.Arena, C = L360.Chieu, { vn } = C, esc = u.esc, { Canh } = L360;
   const DAU = 48, NS = "http://www.w3.org/2000/svg"; // cỡ một đầu nhân vật trên đường
   // Cách xếp trong một cụm: toạ độ tính theo cỡ đầu, không chạm nhau
   const CUM = { 1: [[0, 0]], 2: [[-0.53, 0], [0.53, 0]], 3: [[0, -0.5], [-0.55, 0.46], [0.55, 0.46]], 4: [[-0.53, -0.53], [0.53, -0.53], [-0.53, 0.53], [0.53, 0.53]], 5: [[-0.55, -0.53], [0.55, -0.53], [-1.08, 0.53], [0, 0.53], [1.08, 0.53]], 6: [[-1.07, -0.53], [0, -0.53], [1.07, -0.53], [-1.07, 0.53], [0, 0.53], [1.07, 0.53]] };
   const TAM = { 1: 0.52, 2: 1.06, 3: 1.06, 4: 1.06, 5: 1.6, 6: 1.6 }; // nửa bề ngang của cụm
 
   C.tinh = (e, K) => {
-    e.innerHTML = `<div class="ti"><svg class="ti-d" aria-hidden="true"><path/></svg><div class="ti-n"></div><section class="ti-o"></section><aside class="ti-l"><div></div></aside></div>`;
-    const g = e.firstElementChild, svg = u.$(".ti-d", e), n = u.$(".ti-n", e), o = u.$(".ti-o", e), al = u.$(".ti-l", e), ds = al.firstElementChild, co = new Map(), gom = new Map();
-    let cuoi = null, cdCu = "", yenTu = Date.now(), nghi = 0, pha = 0;
-    ["wheel", "pointermove", "pointerdown"].forEach((k) => al.addEventListener(k, () => ((yenTu = Date.now()), (pha = 0)), { passive: true }));
+    e.innerHTML = `<div class="ti"><svg class="ti-d" aria-hidden="true"><path/></svg><div class="ti-n"></div><section class="ti-o"></section><aside class="ti-l"></aside></div>`;
+    const g = e.firstElementChild, svg = u.$(".ti-d", e), n = u.$(".ti-n", e), o = u.$(".ti-o", e), al = u.$(".ti-l", e), co = new Map(), gom = new Map();
+    let cuoi = null, cdCu = "", luc = 0, hen = 0, V1 = null, tr = [], trang = 0, lat = Date.now(), mung = false;
+    // ----- Danh sách chia trang: hàng nào cũng hiện trọn; nhóm dài sang trang sau thì nhắc lại tên nhóm. Bảy giây lật một trang, lăn chuột để lật tay
+    const HD = 44, HR = 46, NHOM = [["Lên đỉnh", (b) => b.tinh.dinh], ["Gần đỉnh", (b) => !b.tinh.dinh && b.tinh.p >= 0.75], ["Đang leo", (b) => b.tinh.p < 0.75]];
+    const chia = (V, cao) => {
+      const l = [[]];
+      let con = cao;
+      NHOM.forEach(([t, f], i) => {
+        const x = V.theoTen.filter(f);
+        x.forEach((b, k) => {
+          let moi = !k;
+          if (con < (k ? HR : HD + HR)) (l.push([]), (con = cao), (moi = true));
+          if (moi) (l[l.length - 1].push({ i, t, n: x.length, b: [] }), (con -= HD));
+          l[l.length - 1][l[l.length - 1].length - 1].b.push(b);
+          con -= HR;
+        });
+      });
+      return l;
+    };
+    const dsVe = () => {
+      if (!V1) return;
+      const cao = K.H() - 98 - 24;
+      tr = chia(V1, cao);
+      if (tr.length > 1) tr = chia(V1, cao - 26);
+      trang %= tr.length;
+      const hep = K.H() > 1040; // màn 4:3: danh sách hẹp lại để không chạm khúc ngoặt của đường
+      al.classList.toggle("hep", hep);
+      K.thay(al, `${tr[trang].map((g) => `<section class="n${g.i}" data-k="${trang}-${g.i}"><h2>${g.t}<i>${g.n}</i></h2>${g.b.map((b) => `<div data-k="${b.uid}" data-hs="${b.uid}">${C.dau(b)}<b>${esc(C.tenVua(b, hep ? 122 : 176, 18))}</b><span>${b.tinh.vung}<i>/${b.tinh.tong}</i></span></div>`).join("")}</section>`).join("")}${tr.length > 1 ? `<footer data-k="chan">${tr.map((_, i) => `<i class="${i === trang ? "on" : ""}"></i>`).join("")}</footer>` : ""}`);
+    };
+    al.addEventListener("wheel", (ev) => { if (tr.length < 2 || Date.now() - lat < 260) return; lat = Date.now() + 6000; trang = (trang + (ev.deltaY > 0 ? 1 : tr.length - 1)) % tr.length; dsVe(); setTimeout(() => (lat -= 5800), 280); }, { passive: true });
     const cho = (duong, p) => { const q = duong.vt(p); return K.canhKhung(q.x, q.y); };
     // Gom những bạn đứng gần nhau thành cụm, cụm nào chạm nhau thì nhập lại
     const cum = (V, duong) => {
@@ -34,9 +61,10 @@
       }
       return l;
     };
-    return {
-      ve(V) {
-        const duong = Canh.duong(V.cd), T = V.tinh, H = K.H(), canh = K.canh();
+    const duongVe = () => {
+        hen = 0;
+        luc = Date.now();
+        const V = V1, duong = Canh.duong(V.cd), T = V.tinh, H = K.H(), canh = K.canh();
         canh && canh.nhan && canh.nhan(T.p / 100);
         // ----- đường lên: nét đứt trắng
         const kh = `${V.cd}|${H}|${K.canhKhung(0, 0).x}|${innerWidth}`;
@@ -72,7 +100,17 @@
             for (let i = 1; i < m; i++) { const z = cho(duong, cu + ((b.tinh.vt - cu) * i) / m); K1.push({ transform: f({ x: z.x, y: z.y - 6 }) }); }
             K1.push({ transform: f(t) });
             q.el.animate(K1, { duration: len ? Math.min(1800, 800 + (b.tinh.vt - cu) * 2600) : 520, easing: "cubic-bezier(.3,.1,.3,1)" });
-            if (len) setTimeout(() => { K.tren.no(t.x, t.y, { mau: b.tinh.dinh ? "#FFD98A" : "#9CF5CB", co: b.tinh.dinh ? 260 : 120, t: 560 }); if (b.tinh.dinh && !q.dinh) (K.keu("dich"), K.tren.phao(t.x, t.y, { luc: 0.7, so: 40 })); else if (b.tinh.trai > q.trai) K.keu("trai"); q.dinh = b.tinh.dinh; q.trai = b.tinh.trai; }, 900);
+            if (len) setTimeout(() => {
+              const toi = b.tinh.dinh && !q.dinh;
+              K.tren.no(t.x, t.y, { mau: toi ? "#FFD98A" : "#9CF5CB", co: toi ? 200 : 84, t: 560 });
+              if (toi) {
+                K.keu("dich");
+                K.tren.vong(t.x, t.y, { mau: "#FFE3B0", co: 260, t: 700 });
+                if (!mung) ((mung = true), K.tren.phao(t.x, t.y - 30, { luc: 0.55, so: 34 })); // giấy kim chỉ dành cho bạn đầu tiên, để đỉnh núi không lúc nào cũng rối
+              } else if (b.tinh.trai > q.trai) K.keu("trai");
+              q.dinh = b.tinh.dinh;
+              q.trai = b.tinh.trai;
+            }, 900);
           }
           if (moi || !len) ((q.dinh = b.tinh.dinh), (q.trai = b.tinh.trai));
           q.el.style.transform = f(t);
@@ -85,41 +123,51 @@
         nhom.forEach((x, i) => { let q = gom.get(i); if (!q) gom.set(i, (q = n.appendChild(u.html(`<b class="ti-g"></b>`)))); con.add(i); q.textContent = `+${x.n}`; q.style.transform = `translate(${x.x - DAU / 2}px,${x.y - DAU / 2}px)`; });
         gom.forEach((q, i) => con.has(i) || (q.remove(), gom.delete(i)));
         cuoi = V;
-        // ----- ba ô số
+    };
+    return {
+      ve(V) {
+        const T = V.tinh, dau = !V1, doi = V1 && V1.cd !== V.cd;
+        V1 = V;
+        // Nhiều bạn cùng trả lời: dồn lại, tối đa 1,6 giây xếp chỗ một lần, để các cụm kịp đứng yên
+        if (dau) mung = T.dinh > 0;
+        if (dau || doi) (clearTimeout(hen), duongVe());
+        else if (!hen) hen = setTimeout(duongVe, Math.max(60, 1600 - (Date.now() - luc)));
         const roi = V.ban.reduce((s, b) => s + b.roi.lan, 0);
-        K.thay(o, `<div class="${T.dat ? "dat" : ""}"><b>${T.dinh}<i>/${V.ban.length}</i></b><span>bạn đã vững hết</span></div><div class="lop"><b>${T.p}<i>%</i></b><span>cả lớp đã vững, mục tiêu ${T.muc}%</span><em><u style="width:${T.p}%"></u><s style="left:${T.muc}%"></s></em></div><div class="lai"><b>${V.ban.reduce((s, b) => s + b.r.tinh.kq.filter((x) => x.r !== 1 && x.r != null).length, 0)}</b><span>câu đã làm lại</span></div><div class="roi"><b>${roi}</b><span>lượt rời màn hình</span></div>`);
-        // ----- danh sách theo nhóm
-        const N = [["Lên đỉnh", (b) => b.tinh.dinh], ["Gần đỉnh", (b) => !b.tinh.dinh && b.tinh.p >= 0.75], ["Đang leo", (b) => b.tinh.p < 0.75]];
-        K.thay(ds, N.map(([t, f], i) => { const x = V.theoTen.filter(f); return x.length ? `<section class="n${i}"><h2>${t}<i>${x.length}</i></h2>${x.map((b) => `<div data-k="${b.uid}" data-hs="${b.uid}">${C.dau(b)}<b>${esc(C.tenVua(b, 176, 18))}</b><span>${b.tinh.vung}<i>/${b.tinh.tong}</i></span></div>`).join("")}</section>` : ""; }).join(""));
+        K.thay(o, `<div data-nhom="o1"><b>${T.dinh}<i>/${V.ban.length}</i></b><span>lên đỉnh</span></div><div class="lai" data-nhom="o2"><b>${vn(T.lai)}</b><span>câu phải làm lại</span></div><div class="roi" data-nhom="o3"><b>${roi}</b><span>lượt rời màn hình</span></div>`);
+        dsVe();
       },
       nhip() {
-        const het = al.scrollHeight - al.clientHeight;
-        if (het < 8 || Date.now() - yenTu < 6000 || Date.now() < nghi) return;
-        if (al.scrollTop >= het - 2) { if (pha !== 2) ((pha = 2), (nghi = Date.now() + 4000)); else (al.scrollTo({ top: 0, behavior: "smooth" }), (pha = 0), (nghi = Date.now() + 6500)); return; }
-        pha = 1;
-        al.scrollBy({ top: 8 });
+        if (tr.length > 1 && Date.now() - lat > 7000) ((lat = Date.now()), (trang = (trang + 1) % tr.length), dsVe());
       },
-      huy() {}
+      huy() { clearTimeout(hen); }
     };
   };
 
   /* ================= VINH DANH: DIỀU SÁO ================= */
-  // Diều sáo làng quê: thân lá cong như trăng khuyết, ba ống sáo gác trên lưng, hai dải đuôi. Vẽ quanh gốc (0, 0) là chỗ buộc dây.
-  const dieu = (m1, m2, m3) => `<svg viewBox="-190 -150 380 300" aria-hidden="true"><path d="M-176 10C-120 -96 120 -96 176 10C96 -34 -96 -34 -176 10Z" fill="${m1}"/><path d="M-176 10C-120 -96 120 -96 176 10C110 -64 -110 -64 -176 10Z" fill="${m2}"/><path d="M0 -70V-12M-88 -52C-60 -36 -34 -28 0 -24M88 -52C60 -36 34 -28 0 -24" fill="none" stroke="#FFF6DF" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/><g fill="${m3}" stroke="#3A2413" stroke-width="2"><rect x="-62" y="-106" width="124" height="13" rx="6"/><rect x="-46" y="-122" width="92" height="12" rx="6"/><rect x="-30" y="-137" width="60" height="11" rx="5.500"/></g><path d="M0 -106V-66" stroke="#3A2413" stroke-width="4"/><path d="M-150 -6c-26 34 6 60-16 96M150 -6c26 34-6 60 16 96" fill="none" stroke="${m2}" stroke-width="7" stroke-linecap="round"/><path d="M-60 -34L0 128M60 -34L0 128" stroke="#FFF6DF" stroke-opacity=".75" stroke-width="2"/></svg>`;
-  const MAU = [["#F2A93B", "#D9582F", "#E8C98C"], ["#2FA58A", "#1D6F7A", "#E8C98C"], ["#E4785C", "#A33B57", "#E8C98C"]];
+  // Diều sáo làng quê: thân lá cong như trăng khuyết căng trên khung tre, ba ống sáo gác trên lưng, hai dải đuôi. Vẽ quanh gốc (0, 0).
+  const dieu = (i, m1, m2, m3) => {
+    const gan = Array.from({ length: 9 }, (_, k) => { const t = (k - 4) / 4.6, x = t * 176, y = 10 - 79 * (1 - t * t), y2 = 10 - 33 * (1 - t * t); return `M${x.toFixed(1)} ${y.toFixed(1)}L${(x * 0.93).toFixed(1)} ${y2.toFixed(1)}`; }).join("");
+    const sao = (y, r, h) => `<rect x="${-r}" y="${y}" width="${2 * r}" height="${h}" rx="${h / 2}" fill="url(#sa${i})" stroke="#5B3A17" stroke-width="1.500"/><ellipse cx="${-r + 5}" cy="${y + h / 2}" rx="4" ry="${h / 2 - 1}" fill="#5B3A17"/><ellipse cx="${r - 5}" cy="${y + h / 2}" rx="4" ry="${h / 2 - 1}" fill="#5B3A17"/><path d="M-16 ${y}h32v3h-32z" fill="#8A5A24"/>`;
+    return `<svg viewBox="-190 -150 380 300" aria-hidden="true"><defs><linearGradient id="di${i}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${m1}"/><stop offset=".55" stop-color="${m2}"/><stop offset="1" stop-color="${m3}"/></linearGradient><linearGradient id="sa${i}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F6DDA2"/><stop offset=".5" stop-color="#D9A94F"/><stop offset="1" stop-color="#9C6A28"/></linearGradient><linearGradient id="du${i}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${m3}"/><stop offset="1" stop-color="${m1}"/></linearGradient></defs>
+      <path d="M-62 -30L0 132M62 -30L0 132" stroke="#FFF6DF" stroke-opacity=".8" stroke-width="1.800"/>
+      <path d="M-158 0c-24 30 8 52-10 92-4 12-14 18-20 14M158 0c24 30-8 52 10 92 4 12 14 18 20 14" fill="none" stroke="url(#du${i})" stroke-width="8" stroke-linecap="round"/>
+      <path d="M-178 12C-120 -98 120 -98 178 12C98 -36 -98 -36 -178 12Z" fill="url(#di${i})"/><path d="${gan}" stroke="#FFF3D6" stroke-opacity=".42" stroke-width="2" stroke-linecap="round"/><path d="M-178 12C-120 -98 120 -98 178 12" fill="none" stroke="#FFF3D6" stroke-opacity=".85" stroke-width="3" stroke-linecap="round"/><path d="M-178 12C-98 -36 98 -36 178 12" fill="none" stroke="#3B2110" stroke-opacity=".28" stroke-width="3"/>
+      <circle cy="-46" r="13" fill="#FFF3D6" fill-opacity=".92"/><path d="M0 -56l2.700 6.400 6.900.6-5.200 4.500 1.600 6.700L0 -41.300l-6 3.500 1.600-6.700-5.200-4.500 6.900-.6z" fill="${m2}"/>
+      <path d="M0 -146V-68" stroke="#8A5A24" stroke-width="6" stroke-linecap="round"/>${sao(-102, 66, 15)}${sao(-120, 48, 13)}${sao(-136, 31, 11)}</svg>`;
+  };
+  const MAU = [["#FFD166", "#F08A2E", "#C9402B"], ["#8FE3B8", "#23A08A", "#125E73"], ["#FFC2A1", "#E2645A", "#8E2F5B"]];
   C.dinh = (e, K, dien) => {
-    e.innerHTML = `<div class="vd"><header class="bu-h"><img src="assets/img/logo-arena-toi.svg" alt="360° Arena" width="150" height="39"><p></p></header><div class="bu-p"><button type="button" class="t-n" data-a="step">Tiếp</button></div><div class="vd-l"></div><p class="vd-c"></p></div>`;
-    const l = u.$(".vd-l", e), c = u.$(".vd-c", e), ten = u.$(".bu-h p", e);
+    e.innerHTML = `<div class="vd"><div class="vd-l"></div><p class="vd-c"></p></div>`;
+    const l = u.$(".vd-l", e), c = u.$(".vd-c", e);
     if (dien) (K.khuc("vinhdanh"), setTimeout(() => K.tren.kim({ so: 60 }), 1500));
     return {
       ve(V) {
-        ten.textContent = V.ten;
         const T = V.tinh, dinh = V.ban.filter((b) => b.tinh.dinh).sort((a, b) => a.r.tinh.luc - b.r.tinh.luc), da = new Set(), lay = (x) => (x && !da.has(x.uid) ? (da.add(x.uid), x) : null);
         // tiến bộ nhất: phần câu vững thêm được so với lần làm đầu
         const lan1 = (b) => { const f = b.r.first ? b.r.first.items : []; return f.filter((x) => x.r === 1).length; };
         const G = [["Lên đỉnh đầu tiên", lay(dinh[0]), (b) => `Vững cả ${b.tinh.tong} câu`], ["Bền chí nhất", lay(V.ban.filter((b) => b.tinh.sua && !da.has(b.uid)).sort((a, b) => b.tinh.sua - a.tinh.sua)[0]), (b) => `Sửa đúng ${b.tinh.sua} câu từng sai`], ["Tiến bộ nhất", lay(V.ban.filter((b) => !da.has(b.uid) && b.tinh.vung > lan1(b)).sort((a, b) => b.tinh.vung - lan1(b) - (a.tinh.vung - lan1(a)))[0]), (b) => `Từ ${lan1(b)} lên ${b.tinh.vung} câu`]].filter((x) => x[1]);
         const n = G.length, x0 = n === 1 ? [800] : n === 2 ? [540, 1060] : [330, 800, 1270];
-        K.thay(l, G.map(([t, b, f], i) => `<div class="vd-d" data-k="${b.uid}" style="left:${x0[i]}px;--i:${i}"><b class="vd-t">${esc(C.tenVua(b, 330, 30, "du"))}</b><div class="vd-n">${dieu(...MAU[i])}<img src="${A.thAnh(b.av, { khung: "sat", tt: "reo" })}" alt="" draggable="false"></div><p><b>${t}</b>${f(b)}</p></div>`).join(""));
+        K.thay(l, G.map(([t, b, f], i) => `<div class="vd-d" data-k="${b.uid}" style="left:${x0[i]}px;--i:${i}"><b class="vd-t">${esc(C.tenVua(b, 330, 30, "du"))}</b><div class="vd-n">${dieu(i, ...MAU[i])}<img src="${A.thAnh(b.av, { khung: "than", tt: "reo" })}" alt="" draggable="false" data-de-duoc></div><p><b>${t}</b>${f(b)}</p></div>`).join(""));
         K.thay(c, `<b>${T.p}%</b> số câu cả lớp đã vững${T.dat ? `, vượt mục tiêu ${T.muc}%` : `, mục tiêu là ${T.muc}%`}. <b>${T.dinh}</b> bạn lên tới đỉnh, <b>${T.sua}</b> câu sai đã sửa đúng.`);
       },
       huy() { K.tren.kim(null); }

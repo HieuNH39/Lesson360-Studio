@@ -75,8 +75,6 @@
   const datCanh = (id) => {
     datMau(id);
     const k = calm() ? "" : id;
-    // Tinh thông trên màn 4:3: giữ cảnh đúng 16:9 để đường lên không tràn ra ngoài
-    cc.style.height = V.khu === "tinh" && innerWidth / innerHeight < 1.55 ? `${(innerWidth * 9) / 16}px` : "";
     if (k === cdId && (canh || !k)) return;
     cdId = k;
     const cu2 = canh;
@@ -214,15 +212,15 @@
   let mo = ""; // bảng đang mở ở lề phải: chude | tro
   function dauVe() {
     const mk = manK.split(":")[0];
-    kh.hidden = /^(dem|buc|dinh)$/.test(mk);
+    kh.hidden = /^(dem|buc)$/.test(mk);
     if (!V) return thay(kh, `<div class="t-l"><img src="assets/img/logo-arena-toi.svg" alt="360° Arena" width="128" height="33"></div>`);
     const m = D.meta, cho = V.tt === "cho", het = V.tt === "het", run = !cho && !het, rv = K.chua(), sn = V.khu === "san", v = sn && run ? viecSan() : null;
     thanh.ve(V, {
       mo, tieng: coTieng(), chude: (cho || run) && !sn && !calm(), phao: !calm() && !sn && !V.thi, ma: run && !V.giay,
       tam: run && m.kind === "live", ket: run,
       truoc: v ? { ten: v.ten + (v.con > 0 && v.con < 100 ? ` (${Math.ceil(v.con)})` : ""), a: "san", off: v.off } : null,
-      phuTro: rv ? [["back", "Câu trước"], ["an", anDa ? "Hiện đáp án" : "Ẩn đáp án"]] : sn && run && tro && tro.dangDung ? [["giang", tro.dangDung() ? "Chơi tiếp" : "Dừng để giảng"]] : mk === "tong" && m.mode === "toc" && !V.kin ? [["phat", "Xem vinh danh"]] : [],
-      roi: cho ? ["dongP", "Kết thúc", "do"] : het ? ["thoat", "Thoát"] : null
+      phuTro: rv ? [["back", "Câu trước"], ["an", anDa ? "Hiện đáp án" : "Ẩn đáp án"]] : sn && run && tro && tro.dangDung ? [["giang", tro.dangDung() ? "Chơi tiếp" : "Dừng để giảng"]] : mk === "tong" && m.mode === "toc" && !V.kin ? [["phat", "Xem vinh danh"]] : mk === "dinh" ? [["phat", "Xem lại"]] : [],
+      roi: cho ? ["dongP", "Kết thúc", "do"] : mk === "dinh" ? ["step", "Tiếp", "cam"] : het ? ["thoat", "Thoát"] : null
     });
   }
 
@@ -242,6 +240,7 @@
     if (!(V.tt === "cho" || V.tt === "chay") && mo === "chude") mo = "";
     thay(kl, `${mo === "chude" ? C.bangChuDe(V) : mo === "tro" ? C.bangTro(V, tg) : ""}${buoc ? `<button type="button" class="nc le-n" data-a="${buoc[0]}">${buoc[1]}</button>` : tg.length && mo !== "tro" ? `<button type="button" class="le-t" data-a="tro" title="Hỗ trợ cả lớp" aria-label="Hỗ trợ cả lớp">${IC.sao}</button>` : ""}${bo ? `<p class="le-s"><b>×${String(bo.k).replace(".", ",")}</b><span>điểm mỗi câu đúng</span><em id="boT"></em></p>` : ""}`);
     ck.classList.toggle("co-nut", !!buoc);
+    ck.classList.toggle("co-mo", !!mo);
   }
 
   /* ================= THẺ MỘT BẠN: bấm vào nhân vật hay một hàng ================= */
