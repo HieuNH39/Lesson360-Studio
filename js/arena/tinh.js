@@ -106,7 +106,8 @@
             q.el.animate(K1, { duration: len ? Math.min(1800, 800 + (b.tinh.vt - cu) * 2600) : 520, easing: "cubic-bezier(.3,.1,.3,1)" });
             if (len) setTimeout(() => {
               const toi = b.tinh.dinh && !q.dinh;
-              K.tren.no(t.x, t.y, { mau: toi ? "#FFD98A" : "#9CF5CB", co: toi ? 200 : 84, t: 560 });
+              if (toi) K.tren.no(t.x, t.y, { mau: "#FFD98A", co: 200, t: 560 });
+              else { const s = u.html(`<i class="ti-s" style="left:${t.x.toFixed(1)}px;top:${t.y.toFixed(1)}px"></i>`); n.prepend(s); setTimeout(() => s.remove(), 700); }
               if (toi) {
                 K.keu("dich");
                 K.tren.vong(t.x, t.y, { mau: "#FFE3B0", co: 260, t: 700 });

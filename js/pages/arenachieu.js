@@ -21,10 +21,22 @@
 
   /* ---------- Khung ---------- rộng 1600, cao cao (≥ 900), dính mép trên; màn 4:3 thì khung cao hơn chứ không thừa dải đen */
   let tl = 1, cao = 900, trai = 0;
-  const oS = { rong: 1600, cao: 900 }, duoi = Sang.lop(cs, oS);
-  let tren = Sang.lop(cu, oS);
+  const oS = { rong: 1600, cao: 900 };
+  // Lớp ánh sáng phủ kín màn hình, chỉ hiện khi đang có hiệu ứng: lúc rảnh mà vẫn để đó thì máy không card hình phải hoà thêm mấy tấm trong suốt ở từng khung hình
+  const lopSang = (el) => {
+    const l = Sang.lop(el, oS), giu = new Set(), tam = [...el.children].filter((c) => c.classList.contains("sg-lop"));
+    let hen = 0;
+    const hien = (v) => tam.forEach((c) => (c.style.display = v ? "" : "none"));
+    const bat = (ms) => (hien(true), clearTimeout(hen), (hen = setTimeout(() => giu.size || hien(false), ms)));
+    const nhay = (f, t) => (x, y, o = {}) => (bat((o.t || t) + (o.cho || 0) + 300), l[f](x, y, o));
+    const giuLai = (f) => (k, o) => (o ? giu.add(f + k) : giu.delete(f + k), bat(1500), l[f](k, o));
+    hien(false);
+    return { no: nhay("no", 620), vong: nhay("vong", 720), phao: nhay("phao", 7000), den: giuLai("den"), tia: giuLai("tia"), kim: (o) => (o ? giu.add("kim") : giu.delete("kim"), bat(6000), l.kim(o)), huy: () => (clearTimeout(hen), l.huy()), _kich: () => l._kich() };
+  };
+  const duoi = lopSang(cs);
+  let tren = lopSang(cu);
   // Rời màn vinh danh: giấy kim đang bay biến mất cùng lúc, không rơi lên bảng số của màn sau
-  const donTren = () => { tren.huy(); K.tren = tren = Sang.lop(cu, oS); };
+  const donTren = () => { tren.huy(); K.tren = tren = lopSang(cu); };
   const co1 = () => {
     tl = Math.min(innerWidth / 1600, innerHeight / 900);
     cao = Math.round(innerHeight / tl);
@@ -91,13 +103,64 @@
     if (cu2) setTimeout(() => (cu2.huy(), cu2.o && cu2.o.remove()), 700);
   };
   // Cảnh chỉ chuyển động ở màn lấy cảnh làm chính; lúc hiện bảng số thì đứng yên cho máy nhẹ
+  // Cảnh đã đứng yên thì chụp lại thành một tấm ảnh thay cho khung vẽ: trình duyệt trải ảnh ra một lần, còn khung vẽ thì phải phóng lại ở từng khung hình
+  const chupYen = (c) => {
+    const cv = c.o && c.o.querySelector("canvas");
+    if (!cv || !cv.toBlob || c.yen) return;
+    cv.toBlob((b) => {
+      if (!b || canh !== c || dong) return;
+      const i = (c.yen = new Image());
+      i.className = "cx-yen";
+      i.alt = "";
+      i.dataset.deDuoc = ""; // là nền, mọi thứ nằm trên nó
+      i.onload = () => { URL.revokeObjectURL(i.src); if (c.yen === i && canh === c && !dong) (c.o.appendChild(i), (cv.style.display = "none")); };
+      i.src = URL.createObjectURL(b);
+    }, "image/webp", 0.92);
+  };
+  const boYen = (c) => { if (!c || !c.yen) return; c.yen.remove(); c.yen = null; const cv = c.o.querySelector("canvas"); if (cv) cv.style.display = ""; };
   const canhDong = (on) => {
     if (!canh || !canh.ngung || dong === on) return;
     dong = on;
-    if (on) return canh.ngung(false);
+    if (on) return boYen(canh), canh.ngung(false);
     // chờ cảnh vẽ xong và đồ vật dạt ra mép rồi mới cho đứng yên
     const c = canh;
-    Promise.resolve(c.san).then(() => setTimeout(() => canh === c && !dong && c.ngung(true), 4000)).catch(() => {});
+    Promise.resolve(c.san).then(() => setTimeout(() => canh === c && !dong && (c.ngung(true), goc.dataset.man !== "tinh" && chupYen(c)), 4000)).catch(() => {});
+  };
+  // Vinh danh và Tổng kết của Tinh thông: núi nhoè dịu sau lưng. Chụp cảnh vào một ảnh nhỏ, làm nhoè một lần rồi phóng lên;
+  // không dùng bộ lọc blur của trình duyệt vì máy phải lọc lại cả màn hình ở từng khung hình
+  let mo0 = null, moH = 0;
+  const nhoeVe = () => {
+    const c = canh && canh.o && canh.o.querySelector("canvas");
+    if (!mo0 || !c || !c.width) return;
+    const w = 320, h = Math.round((w * c.height) / c.width), x = mo0.getContext("2d", { willReadFrequently: true });
+    if (mo0.width !== w || mo0.height !== h) ((mo0.width = w), (mo0.height = h));
+    x.imageSmoothingQuality = "high";
+    x.drawImage(c, 0, 0, w, h);
+    const im = x.getImageData(0, 0, w, h), d = im.data, r = 2, n = 2 * r + 1;
+    // trung bình trượt: ngang rồi dọc, hai lượt
+    const truot = (dai, so, buoc, nhay) => {
+      const t = new Uint8Array(dai);
+      for (let a = 0; a < so; a++) for (let k = 0; k < 3; k++) {
+        const o = a * nhay + k;
+        for (let i = 0; i < dai; i++) t[i] = d[o + i * buoc];
+        let s = t[0] * (r + 1);
+        for (let i = 1; i <= r; i++) s += t[Math.min(i, dai - 1)];
+        for (let i = 0; i < dai; i++) { d[o + i * buoc] = s / n; s += t[Math.min(i + r + 1, dai - 1)] - t[Math.max(i - r, 0)]; }
+      }
+    };
+    for (let lan = 0; lan < 2; lan++) (truot(w, h, 4, w * 4), truot(h, w, w * 4, 4));
+    x.putImageData(im, 0, 0);
+  };
+  const nhoe = (on) => {
+    const k = on && canh ? `${cdId}|${innerWidth}|${innerHeight}` : "";
+    if ((mo0 ? mo0.k : "") === k) return;
+    clearInterval(moH);
+    if (!k) return mo0.remove(), void (mo0 = null);
+    if (!mo0) mo0 = cc.appendChild(Object.assign(document.createElement("canvas"), { className: "cx-mo" }));
+    mo0.k = k;
+    nhoeVe();
+    let lan = 0;
+    moH = setInterval(() => (nhoeVe(), ++lan > 12 && clearInterval(moH)), 450); // cảnh còn sáng dần thêm vài giây rồi mới đứng yên
   };
   let gon = null;
   const canhGon = (on) => { if (canh && canh.codong && (gon !== on || canh._gon !== on)) ((gon = canh._gon = on), canh.codong(on)); };
@@ -202,7 +265,10 @@
     const mk = manK.split(":")[0];
     phu(PHU[mk] || 0);
     goc.dataset.khu = khu;
-    canhDong(/^(cho|dem|tinh|buc)$/.test(mk));
+    // Máy yếu (cảnh đã tự hạ tới mức thấp nhất mà vẫn chậm): cảnh đứng yên ở phòng chờ và đường leo, nhường sức cho nhân vật; trời vẫn sáng dần theo cả lớp
+    const yeu = canh && canh.S && canh.S.chat === 0;
+    canhDong(/^(dem|buc)$/.test(mk) || (/^(cho|tinh)$/.test(mk) && !yeu));
+    nhoe(khu === "tinh" && /^(dinh|tong)$/.test(mk));
     canhGon(/^(lam|xep|dan|thi|tong|tinh)$/.test(mk)); // khung giữa dài xuống đáy: cảnh dạt đồ vật ra sát hai mép
     x.ve(V);
     x.nhip && x.nhip(Nhin.gio(D));
@@ -482,7 +548,7 @@ giao: () => ((K.tk.giao = !K.tk.giao), ve()),
     thuc();
   }
 
-  window.addEventListener("resize", () => (co1(), clearTimeout(co1.h), (co1.h = setTimeout(ve, 200))));
+  window.addEventListener("resize", () => (co1(), boYen(canh), clearTimeout(co1.h), (co1.h = setTimeout(() => (ve(), canh && !dong && setTimeout(() => canh && !dong && chupYen(canh), 1500)), 200))));
   (async function init() {
     datMau("sandau");
     co1();

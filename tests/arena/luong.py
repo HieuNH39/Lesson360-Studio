@@ -167,7 +167,7 @@ async def dong(M):
         # Máy thử dùng chung với việc khác nên so với một trang trống đo cùng lúc
         kt(f"  {so} bạn cùng trả lời: khung hình ít nhất bằng 40% một trang trống", v["fps"] >= min(24, nen["fps"] * .4), [v, nen]); print("       màn chiếu", v, "· trang trống", nen); await anh(g, f"l_dong_{khu}")
         await asyncio.sleep(3); L.dung = True; await asyncio.sleep(2.5)
-        if khu == "nhip": kt("  số trên màn khớp máy chủ", await g.evaluate("(()=>{const D=L360.AHost.rows();return D.every(r=>{const e=document.querySelector(`.xh[data-hs=\"${r.uid}\"] .xh-s b`);return e&&Number(e.dataset.v)===r.game})})()"))
+        if khu == "nhip": kt("  số trên màn khớp máy chủ", await cho(g, "(()=>{const D=L360.AHost.rows();return D.every(r=>{const e=document.querySelector(`.xh[data-hs=\"${r.uid}\"] .xh-s b`);return e&&Number(e.dataset.v)===r.game})})()"))
         await g.close()
 
 async def ham(M):
