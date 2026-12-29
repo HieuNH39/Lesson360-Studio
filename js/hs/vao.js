@@ -65,11 +65,10 @@
   /* ================= Tên của em ================= khung giữa: tên và nút vào phòng; dưới là cài đặt âm thanh. Lớp có danh sách thì em chọn tên mình */
   let ten = HS.nho("l360:ar-name") || "", sid = "", dangVao = false;
   Vao.dangGo = () => HS.tenMan() === "ten";
-  const nutGoc = () => `<header class="goc-t"><button type="button" class="d-n" id="thoat" aria-label="Nhập mã khác">${HS.ic("sai")}</button><p class="d-o d-ma" aria-label="Mã phòng">${HS.maPhong(G.ma)}</p></header>`;
   Vao.ten = (loi = "") => {
     const ls = G.M.ls && u.entries(G.M.ls).sort((a, b) => a[0].localeCompare(b[0], "vi", { numeric: true })), n = ls ? ls.length : 0;
     HS.chuDe(A.cd(G.M), { nghiem: G.khu() === "thi" });
-    const r = HS.man("ten join", `${nutGoc()}<div class="ten-g ${ls ? "co-ds" : ""}"><form id="f" class="khung"><p class="nho ten-b">${u.esc(G.M.title)}</p>${ls ? `<h1>Em là ai?</h1><div class="ds-ten ac-names" role="listbox" aria-label="Danh sách lớp" style="--h:${Math.ceil(n / 5)};--h3:${Math.ceil(n / 3)}">${ls.map(([k, t]) => { const co = G.claims[k] && G.claims[k] !== G.uid; return `<button type="button" role="option" data-sid="${u.esc(k)}" aria-selected="${sid === k}" class="${sid === k ? "on" : ""}" ${co ? "disabled" : ""}><span>${u.esc(t)}</span></button>`; }).join("")}</div>` : `<label for="nm"><h1>Tên của em</h1></label><input id="nm" class="o-lon" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ví dụ: Minh Anh" value="${u.esc(ten)}">`}
+    const r = HS.man("ten join", `${HS.thanhGoc({ menu: false })}<div class="ten-g ${ls ? "co-ds" : ""}"><form id="f" class="khung"><p class="nho ten-b">${u.esc(G.M.title)}</p>${ls ? `<h1>Em là ai?</h1><div class="ds-ten ac-names" role="listbox" aria-label="Danh sách lớp" style="--h:${Math.ceil(n / 5)};--h3:${Math.ceil(n / 3)}">${ls.map(([k, t]) => { const co = G.claims[k] && G.claims[k] !== G.uid; return `<button type="button" role="option" data-sid="${u.esc(k)}" aria-selected="${sid === k}" class="${sid === k ? "on" : ""}" ${co ? "disabled" : ""}><span>${u.esc(t)}</span></button>`; }).join("")}</div>` : `<label for="nm"><h1>Tên của em</h1></label><input id="nm" class="o-lon" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ví dụ: Minh Anh" value="${u.esc(ten)}">`}
         <p class="loi ac-err" role="alert">${loi}</p><button class="nut xanh ac-btn chinh-x" ${ls && !sid ? "disabled" : ""}><span>Vào phòng</span></button></form>
       <section class="khung ten-c" aria-label="Cài đặt"><h2>Cài đặt</h2>${HS.caiDat.html(["nhac", "hieu", "doc"])}</section></div>`);
     HS.caiDat.gan(r);
@@ -113,7 +112,7 @@
   };
 
   /* ================= Phòng chờ ================= Tò He của em đứng trên bục, tên chạy quanh bục, đèn rọi từ trên xuống. Bạn bè chỉ hiện bằng con số và một dòng "vừa vào" cho đỡ rối */
-  const EM5 = ["tim", "cuoi", "vo", "lua", "sao"], QUYEN = [["x2", "x2", "Nhân đôi"], ["bang", "bang", "50:50"], ["khien", "khien", "Chọn lại"], ["lua", "cong300", "+300 điểm"]];
+  const EM5 = (Vao.EM5 = ["tim", "cuoi", "vo", "lua", "sao"]), QUYEN = [["x2", "x2", "Nhân đôi"], ["bang", "bang", "50:50"], ["khien", "khien", "Chọn lại"], ["lua", "cong300", "+300 điểm"]];
   let sCho = null, soBan = 0, banCu = null;
   Vao.cho = () => {
     const m = G.M, c = G.cfg(), khu = G.khu(), hen = m.start && S.now() < m.start, thi = khu === "thi", toc = m.mode === "toc" && !L360.xem, k = [m.status, hen ? 1 : 0, G.C.tm, G.ten(), G.P.av, G.begun ? 1 : 0, m.title].join("|");
@@ -127,7 +126,7 @@
       <div class="cho-ph"><p class="d-o d-ma" aria-label="Mã phòng">${HS.maPhong(G.ma)}</p><button type="button" class="d-n" id="menu" aria-label="Cài đặt" aria-haspopup="true">${HS.ic("menu")}</button>${HS.GS.toanMan() ? `<button type="button" class="d-n d-full" id="full" aria-label="Toàn màn hình">${HS.ic("phong")}</button>` : ""}${luat.length ? `<p class="cho-m">${u.esc(luat[0])}</p>` : ""}</div>
       <button type="button" class="cho-em" aria-label="Tò He của em" data-im="1"><div></div></button>
       <div class="cho-te">${doi ? `<span class="d-doi" style="--d:${doi.m}">${L360.San.hieu(G.C.tm)}<span>${doi.ten}</span></span>` : ""}${m.ls || c.anon ? `<b class="te">${u.esc(G.ten())}</b>` : `<button type="button" class="te" id="st" aria-label="Sửa tên">${u.esc(G.ten())}${HS.ic("but")}</button>`}${toc ? `<button type="button" class="te" id="doi">${HS.ic("xucxac")}<span>Đổi bạn khác</span></button>` : ""}${!G.begun && c.guard ? HS.nut("go", "Sẵn sàng", "chinh") : ""}</div>
-      ${toc && m.kind === "live" && c.em ? `<div class="cho-e ac-em" role="group" aria-label="Thả biểu cảm">${EM5.map((x) => `<button type="button" data-em="${x}" data-im="1">${A.EM[x]}</button>`).join("")}</div>` : ""}`, { che: thi ? "mo" : "san", vao: !lan2 });
+      ${toc && m.kind === "live" && c.em ? `<div class="em5 cho-e ac-em" role="group" aria-label="Thả biểu cảm">${EM5.map((x) => `<button type="button" data-em="${x}" data-im="1">${A.EM[x]}</button>`).join("")}</div>` : ""}`, { che: thi ? "mo" : "san", vao: !lan2 });
     r._k = k;
     const em = u.$(".cho-em", r), hinh = em.firstElementChild;
     sCho = HS.song(hinh, G.P.av, lan2 ? "thuong" : "vui");
@@ -194,26 +193,37 @@
   HS.coBan = (l) => veBan(l);
 
   /* ---------- Biểu cảm: bay trên máy mình ngay, màn chiếu nhận rồi gửi tiếp tới máy các bạn ---------- */
-  let emT = 0, emN = 0;
-  const bay = (k, tenB, x, tre = 0) => {
+  let emT = 0, emN = 0, emB = 0;
+  // Bay lên từ hai bên bục (màn kết quả: hai bên cột thẻ), không bao giờ ngang qua ô tên hay chữ
+  const bay = (k, tenB, tre = 0) => {
     if (!A.EM[k] || emN > 36 || HS.yen()) return;
+    const cho = HS.tenMan() === "cho", K = cho && HS.canh && HS.canh.buc && HS.canh.buc(), g = !cho && u.$(".kq-g", HS.manEl()), ben = emB++ % 2 ? 1 : -1;
+    let x, y, rong;
+    if (K) { const r = K.dai ? K.dai.rx : K.cao * 0.6; rong = Math.max(0, Math.min(130, innerWidth / 2 - r - 66)); x = K.x + ben * (r + 32 + Math.random() * rong); y = K.y + 20; }
+    else {
+      const a = g && u.$(".kq-c", g), z = a && a.getBoundingClientRect(), t = g && u.$(".kq-p", g), p = t && t.children.length ? t.getBoundingClientRect() : z, le = z ? Math.min(z.left, innerWidth - 96 - p.right) : 0;
+      if (le < 74) return; // màn hẹp: hai bên không còn chỗ trống
+      rong = Math.min(110, le - 74);
+      x = ben < 0 ? z.left - 37 - Math.random() * rong : p.right + 37 + Math.random() * rong;
+      y = innerHeight * 0.86;
+    }
     emN++;
-    const e = u.html(`<div class="bc-b" style="left:${x == null ? 8 + Math.random() * 84 : x}vw;--d:${((Math.random() - 0.5) * 90).toFixed(0)}px;--c:${(46 + Math.random() * 30).toFixed(0)}vh;animation-delay:${tre}ms">${A.EM[k]}${tenB ? `<span>${u.esc(tenB)}</span>` : ""}</div>`);
+    const e = u.html(`<div class="bc-b" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;--d:${(ben * Math.random() * Math.min(30, rong / 2)).toFixed(0)}px;--c:${(cho ? 26 + Math.random() * 14 : 40 + Math.random() * 24).toFixed(0)}vh;animation-delay:${tre}ms">${A.EM[k]}${tenB ? `<span>${u.esc(tenB)}</span>` : ""}</div>`);
     HS.lopBay().append(e);
     setTimeout(() => (e.remove(), emN--), 3000 + tre);
   };
   // Chỉ hiện biểu cảm của bạn ở phòng chờ và màn kết quả để khỏi che câu hỏi. Gói tin: "dấu|loại~em~tên,…"
   HS.nhanEm = (v) => {
     if (!G.cfg().em || document.hidden || !/^(cho|kq)$/.test(HS.tenMan())) return;
-    String(v).split("|")[1].split(",").forEach((x, i) => { const [k, id, t] = x.split("~"); if (id !== G.uid.slice(-6)) bay(k, t, null, i * 160); });
+    String(v).split("|")[1].split(",").forEach((x, i) => { const [k, id, t] = x.split("~"); if (id !== G.uid.slice(-6)) bay(k, t, i * 160); });
   };
   const ganBc = (Vao.ganBc = (r) => u.$$("[data-em]", r).forEach((b) => (b.onclick = () => {
     if (Date.now() - emT < 750) return;
     emT = Date.now();
     HS.am("bam");
     if (sCho && HS.tenMan() === "cho") sCho.doi({ wow: "ngac", cuoi: "vui" }[b.dataset.em] || "reo", { giu: 1000 });
-    const z = b.getBoundingClientRect(), x = ((z.left + z.width / 2) / innerWidth) * 100;
-    [0, 1, 2].forEach((i) => bay(b.dataset.em, "", Math.max(6, Math.min(94, x + (i - 1) * 5)), i * 110));
+    HS.dong(b, [{ transform: "scale(.8)" }, { transform: "scale(1.2)" }, { transform: "none" }], 320);
+    [0, 1, 2, 3].forEach((i) => bay(b.dataset.em, "", i * 110));
     navigator.vibrate && navigator.vibrate(12);
     G.bieuCam(b.dataset.em);
   })));

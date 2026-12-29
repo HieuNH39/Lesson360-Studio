@@ -21,6 +21,7 @@
     chotrong: "Kéo từ vào chỗ trống, hoặc chạm để điền lần lượt", essay: "Viết câu trả lời của em", khaosat: "Hỏi ý kiến, câu này chưa tính đúng sai", maytu: "Gõ tối đa ba từ hoặc cụm từ ngắn"
   };
   Cau.DAN = DAN;
+  Cau.viet = viet;
   Cau.ngay = Loai.ngay;
   Cau.du = Loai.du;
   const dau = (k) => HS.ic(k === "ok" ? "dung" : "sai");
@@ -117,12 +118,16 @@
     bs.forEach((b) => (b.onclick = () => C.khoaRoi || lam(C, M.chon(Number(b.dataset.tf), b.dataset.x))));
     return {
       ve: () => { const y = M.nhin().y; bs.forEach((b) => { const c = y[b.dataset.tf].em === b.dataset.x; b.classList.toggle("on", c); b.setAttribute("aria-pressed", c); }); hs.forEach((h, i) => h.classList.toggle("xong", !!y[i].em)); },
-      cham: (x) => x.k != null && M.kq(x).y.forEach((y) => {
-        const h = hs[y.i];
-        h.classList.add(y.kq);
-        u.$$("button", h).forEach((b) => { const c = b.dataset.x === y.dung ? "ok" : b.dataset.x === y.em ? "no" : "mo"; b.classList.remove("on"); b.classList.add(c); if (c !== "mo") b.insertAdjacentHTML("afterbegin", dau(c)); });
-        if (A.plain(y.es)) h.insertAdjacentHTML("beforeend", `<div class="ds-g">${viet(y.es)}</div>`);
-      })
+      cham: (x) => {
+        if (x.k == null) return;
+        M.kq(x).y.forEach((y) => {
+          const h = hs[y.i];
+          h.classList.add(y.kq);
+          u.$$("button", h).forEach((b) => { const c = b.dataset.x === y.dung ? "ok" : b.dataset.x === y.em ? "no" : "mo"; b.classList.remove("on"); b.classList.add(c); if (c !== "mo") b.insertAdjacentHTML("afterbegin", dau(c)); });
+          if (A.plain(y.es)) h.insertAdjacentHTML("beforeend", `<div class="ds-g">${viet(y.es)}</div>`);
+        });
+        C.vua && C.vua(); // lời giải từng ý làm các hàng cao thêm thì đo lại cỡ chữ
+      }
     };
   };
 
@@ -147,6 +152,7 @@
   // Tự luận
   VE.essay = (C) => {
     const { M } = C;
+    if (C.o.xem) return void (C.tl.innerHTML = `<p class="bai-v">${M.nhin().chu ? u.esc(M.nhin().chu) : "Em chưa viết gì."}</p>`) || {}; // xem lại: chỉ là chữ
     C.tl.innerHTML = `<div class="viet"><textarea class="ar-essay" maxlength="5000" placeholder="${C.o.xem ? "" : "Viết câu trả lời của em…"}" aria-label="Bài viết">${u.esc(M.nhin().chu)}</textarea><p class="viet-n"></p></div>`;
     const t = u.$("textarea", C.tl);
     t.oninput = () => M.go(t.value) && (C.ve(), C.doi());
@@ -156,6 +162,7 @@
   // Đám mây từ
   VE.maytu = (C) => {
     const { M } = C, a = M.nhin().tu;
+    if (C.o.xem) return void (C.tl.innerHTML = `<div class="tu-v">${a.filter(Boolean).map((x) => `<b>${u.esc(x)}</b>`).join("") || "Em chưa gửi từ nào."}</div>`) || {};
     C.tl.innerHTML = `<div class="tu3">${a.map((x, i) => (C.o.xem && !x ? "" : `<label class="o-go"><b>${i + 1}</b><input class="ar-tu1" data-tu="${i}" type="text" autocomplete="off" spellcheck="false" maxlength="30" enterkeyhint="${i < 2 ? "next" : "send"}" placeholder="${C.o.xem ? "" : i ? "Thêm một ý nữa" : "Ý đầu tiên em nghĩ tới"}" value="${u.esc(x)}" aria-label="Ý thứ ${i + 1}"></label>`)).join("")}</div>`;
     const l = u.$$("input", C.tl);
     l.forEach((e, i) => {

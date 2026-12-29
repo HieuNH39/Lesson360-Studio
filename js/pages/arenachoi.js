@@ -12,9 +12,9 @@
   HS.thongBao = (tt, ten, chu, nut = "") => {
     const k = tt + ten + chu;
     if (HS.tenMan() === "bao" && HS.manEl()._k === k) return HS.manEl();
-    const r = HS.man("bao msg", `<div class="bao-t"><div class="bao-n" id="nv"></div><h1>${ten}</h1><p>${chu}</p>${nut}</div>`, { che: "mo" });
+    const r = HS.man("bao msg", HS.theGiua({ de: ten, chu, nut }), { che: "mo" });
     r._k = k;
-    HS.song(u.$("#nv", r), (G.P && G.P.av) || (L360.TD && L360.TD.look) || "", tt);
+    HS.ganThe(r, (G.P && G.P.av) || (L360.TD && L360.TD.look) || "", tt);
     return r;
   };
   const cho = (t) => { if (HS.tenMan() !== "cho-tai") HS.man("cho-tai msg", HS.cho(t), { che: "mo" }); };
@@ -124,8 +124,9 @@
     HS.chuDe(A.cd(M), { nghiem: thi || !!c.calm });
     const y = [`${G.WR ? `Sửa ${G.WR.length} câu sai` : `${M.n} câu`}`, c.total ? `${c.total} phút` : "", M.end ? `Hạn ${u.fmtDateTime(M.end)}` : "", G.tr > 1 && G.khu() !== "tinh" ? `Lượt ${G.tr}` : ""].filter(Boolean);
     const dan = c.guard ? ["Bài làm mở toàn màn hình.", "Rời màn hình sẽ được ghi lại và báo ngay cho thầy cô.", c.act === "nop" ? `Rời ${c.nv || 3} lần: bài tự nộp.` : c.act === "khoa" ? `Rời ${c.nv || 3} lần: bài bị khoá, chờ thầy cô mở.` : "", HS.GS.toanMan() ? "" : "Em giữ nguyên trang này trong lúc làm bài."] : (A.KHU[A.khu(M)] || {}).luat || [];
-    const r = HS.man("ss ready", `<div class="ss-t"><p class="nhan">${u.esc(A.tenKhu(M))}</p><h1>${u.esc(M.title)}</h1><p class="ss-y">${y.map((x) => `<span>${x}</span>`).join("")}</p><ul class="ss-l">${dan.filter(Boolean).map((x) => `<li>${HS.ic("dung")}<span>${x}</span></li>`).join("")}</ul>${HS.nut("go", dl ? "Làm tiếp" : "Bắt đầu", "chinh", ">tiep")}</div><div class="ss-n" id="nv"></div>`, { che: "mo" });
-    if (!thi) HS.song(u.$("#nv", r), G.P.av, "vui");
+    const r = HS.man("ss ready", HS.thanhGoc({ ra: false }) + HS.theGiua({ nhan: u.esc(A.tenKhu(M)), de: u.esc(M.title), nv: !thi, them: `<p class="ss-y">${y.map((x) => `<span>${x}</span>`).join("")}</p><ul class="ss-l">${dan.filter(Boolean).map((x) => `<li>${HS.ic("dung")}<span>${x}</span></li>`).join("")}</ul>`, nut: HS.nut("go", dl ? "Làm tiếp" : "Bắt đầu", "chinh") }), { che: "mo" });
+    HS.ganGoc(r);
+    if (!thi) HS.ganThe(r, G.P.av, "vui");
     u.$("#go", r).onclick = HS.batDau;
   }
 
