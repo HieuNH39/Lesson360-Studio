@@ -115,6 +115,8 @@
     }
     const che = b.che === true ? (i, j) => j > 0 : Array.isArray(b.che) ? (i, j) => b.che.some((c) => Number(c[0]) === i && Number(c[1]) === j) : () => false;
     const nhieu = k.rows.length > 5;
+    // Cả bảng căn một kiểu: ô nào cũng không quá hai dòng thì căn giữa, có ô dài thì căn trái
+    const giua = k.rows.every((q) => q.every((c, j) => !j || D.rong(c, pt) < (k.cw[j] - 0.3) * 1.85));
     let r = "";
     k.rows.forEach((row, i) => {
       if (!nhieu || i % 2 === 0) r = bac(D, s, i, o);
@@ -126,7 +128,7 @@
           D.hop(s, "?", X[j], y, k.cw[j], h, { pt: 24, f: "H", dam: true, al: "c", c: D.T.MUTED, line: D.T.LINE, dash: "dash", ten: `${r ? r.replace(/_$/, "") + "+" : ""}T${t}_btn_o`, r: 0.07, le: 0.05 });
           D.hop(s, c || " ", X[j], y, k.cw[j], h, { pt, al: j ? "c" : "l", fill: D.T.VANGN, line: D.T.GOLD, lw: 1.5, le: [0.04, 0.13, 0.04, 0.13], ten: `A${D.bam(s)}+T${t}_fx_o`, r: 0.07, nhan: D.T.MAIN });
         } else if (j === 0) D.hop(s, c || " ", X[j], y, k.cw[j], h, { pt, dam: true, al: k.cw[0] < 2.4 ? "c" : "l", c: "FFFFFF", fill: D.soi(i), line: null, le: [0.04, 0.13, 0.04, 0.13], ten: r + "o", r: 0.07, nhan: "FFFFFF" });
-        else D.hop(s, c || " ", X[j], y, k.cw[j], h, { pt, al: D.rong(c, pt) < k.cw[j] - 0.3 && k.rows.every((q) => D.rong(q[j], pt) < k.cw[j] - 0.3) ? "c" : "l", le: [0.04, 0.13, 0.04, 0.13], ten: r + "o", r: 0.07, nhan: D.T.MAIN, bong: true });
+        else D.hop(s, c || " ", X[j], y, k.cw[j], h, { pt, al: giua ? "c" : "l", le: [0.04, 0.13, 0.04, 0.13], ten: r + "o", r: 0.07, nhan: D.T.MAIN, bong: true });
       });
       y += h + k.g;
     });

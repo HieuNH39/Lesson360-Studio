@@ -86,6 +86,15 @@
     x.title = toStr(p.title) || "Bài học";
     x.objectives = strs(p.objectives);
     x.steps = arr(p.steps).filter((st) => st && typeof st === "object").map(sachBuoc);
+    // Ảnh tìm tự động không đúng nội dung trang thì bỏ, trang chuyển sang hình vẽ của bài
+    const mon = `${toStr(p.subject)} ${toStr(p.subjectId)}`, dia = /địa l[íý]|dia-li/i.test(mon) && !/khởi nghĩa|phong trào|chiến tranh|cách mạng|triều|vua|nhà nước|thế kỉ|kháng chiến|văn minh|đế quốc|trung đại|cổ đại/i.test(x.title + " " + x.steps.map((s) => toStr(s.title)).join(" "));
+    const hop = (b, t) => dia || !L360.Images || !L360.Images.hopTrang || L360.Images.hopTrang(b, t, mon);
+    x.steps.forEach((s) => (s.pages = Array.isArray(s.pages) ? s.pages.map((pg) => Object.assign({}, pg, { blocks: arr(pg.blocks).map((b) => {
+      const t = `${toStr(pg.title)} ${toStr(b.title)}`;
+      if (b.kind === "image" && !hop(b, t)) return Object.assign({}, b, { src: "" });
+      if (b.kind === "gallery") return Object.assign({}, b, { images: arr(b.images).filter((im) => hop(im, t)) });
+      return b;
+    }) })) : s.pages));
     return x;
   }
 
@@ -246,7 +255,15 @@
     const h = mucLoi(x, /hỏi/i).split("\n")[0].trim();
     if (h) return h.length <= 170 ? h : (h.match(/[^.?!]*\?/) || [""])[0].trim();
     const L = (loiCua(x).filter(([k]) => /giảng|dẫn/i.test(k)).map(([, t]) => t).join(" ").match(/[^.?!…:]*\?/g) || []).map((t) => t.replace(/^[\s”"]+/, "").trim()).filter((t) => t.length > 14 && t.length <= 150);
-    return L.length ? L[L.length - 1].charAt(0).toUpperCase() + L[L.length - 1].slice(1) : "";
+    if (L.length) return L[L.length - 1].charAt(0).toUpperCase() + L[L.length - 1].slice(1);
+    // Câu hỏi cụt ("Vì sao?"): lấy cả câu đứng trước cho đủ ý
+    const c = loiCua(x).filter(([k]) => /giảng|dẫn/i.test(k)).map(([, t]) => t).join(" ").match(/([^.?!:]{12,120}[.!])\s+((?:Vì sao|Tại sao|Để làm gì|Nhằm mục đích gì|Như thế nào)[^.?!]*\?)/);
+    return c ? `${c[1].trim()} ${c[2]}` : "";
+  }
+  // Đáp án nằm trong lời giảng: "Đáp án: …" (bấm mới hiện)
+  function dapLoi(x) {
+    const m = loiCua(x).map(([, t]) => t).join("\n").match(/Đáp án\s*:\s*([^\n]+)/i);
+    return m && m[1].length <= 190 ? m[1].trim().replace(/[.;]\s*$/, "") : "";
   }
   const nhieuNhom = (M, q) => q.groups.length > 3 || q.items.length > 8 || q.items.some((x) => M.rong(txt(x), M20) > 5.4) || (q.groups.length === 3 && q.items.length > 6);
   const NGAN = (t) => { const x = thuan(t).trim(); return x.length <= 28 && !/\n/.test(x); };
@@ -470,7 +487,7 @@
     y += hT + 0.12;
     if (phuDe) { const h = D.cao(phuDe, 6.8, 26, { f: "H" }) + 0.1; D.chu(s, phuDe, MX, y, 6.8, h, { f: "H", nghieng: true, pt: 26, c: sang ? T.INK : T.KEMD, ten: "Phu_de" }); y += h; }
     y += 0.1;
-    const gv = D.o.author ? `**Giáo viên: ${D.o.author}**` : "", tr = D.o.truong || "";
+    const gv = D.o.author ? `**${L_("Giáo viên", "Teacher")}: ${D.o.author}**` : "", tr = D.o.truong || "";
     if (gv || tr) D.chu(s, [gv, tr].filter(Boolean).join("\n"), MX, y, 6.8, 0.9, { pt: 21, c: c1, ten: "Giao_vien" });
     return s;
   };
@@ -564,9 +581,12 @@
     const q = pg.flatMap((x) => x.blocks).find((b) => b.kind === "question");
     return t || (q ? thuan(q.text).split("\n")[0] : "");
   }
+  // Ảnh đứng ở trang mở mục phải nói đúng mục: tranh, tượng, di tích; hoặc tên ảnh trùng ít nhất hai từ với tên mục
+  const tuNgu = (t) => new Set((thuan(t).toLowerCase().match(/[\p{L}\d]{2,}/gu) || []).filter((w) => !/^(các|của|những|một|trong|với|cho|và|đến|theo|khi|là|được|về|ở|từ|có|bài|mục|sự|cuộc)$/.test(w)));
+  const anhMuc = (b, muc) => { const a = tuNgu(muc); return (L360.Images && L360.Images.laVatSu && L360.Images.laVatSu(b)) || [...tuNgu(`${b.caption || ""}`)].filter((w) => a.has(w)).length > 1; };
   R.momuc = (D, d) => {
     const T = D.T, s = D.trang("muc", { phan: phanCua(d) }), k = d.i % 4, trai = k === 1;
-    const vis = arr(d.nhom).flatMap((x) => arr(x.pages).flatMap((pg) => pg.blocks)).find((b) => b.kind === "image" && D.anhGoc[b.src] && D.tiLe(b.src) < 1.9 && !/lược đồ|bản đồ|sơ đồ|biểu đồ|mô hình|trận|diagram|\bmap\b|\.svg|hình vẽ|cấu tạo/i.test(`${b.caption || ""} ${b.alt || ""} ${b.src} ${b.moTaAnh || ""}`));
+    const vis = arr(d.nhom).flatMap((x) => arr(x.pages).flatMap((pg) => pg.blocks)).find((b) => b.kind === "image" && D.anhGoc[b.src] && D.tiLe(b.src) < 1.9 && !/lược đồ|bản đồ|sơ đồ|biểu đồ|mô hình|trận|diagram|\bmap\b|\.svg|hình vẽ|cấu tạo/i.test(`${b.caption || ""} ${b.alt || ""} ${b.src} ${b.moTaAnh || ""}`) && anhMuc(b, txt(d.b.ten || d.b.title)));
     // Tranh: cửa vòm, khung tròn; mục nào có ảnh thật thì ảnh nằm trong khung cửa vòm
     const x = trai ? MX + 6.2 : MX, wT = 6.1;
     if (k === 2) D.hinh(s, D.du("canhTron"), 7.15, 0.98, 5.75, 5.75, { alt: "Tranh mở mục", ten: "Tranh" });
@@ -616,9 +636,9 @@
     while (pt > 24 && L360.DoChu.rong(t, pt, "camb") > w) pt--;
     D.tua(s, pt <= 24 ? D.canDong(t, w, 24) : t, pt < 32 ? { x: 2.95, y: 0.6, w, h: 0.92, fontSize: pt } : null);
     const ds = d.ds, nh = ds.filter((x) => x[0]).length >= ds.length / 2;
-    let p = 27, hs;
+    let p = ds.length < 4 ? 30 : 27, hs;
     for (hs = caoVo(D, ds, p); p > M20 && (tong(hs) > 4.95 || (nh && ds.some(([a]) => a && a.split(/\s+/).some((z) => D.rong(z, p, { f: "H", dam: true }) > 2.5)))); ) hs = caoVo(D, ds, --p);
-    const them = Math.min(0.55, (5.05 - tong(hs)) / ds.length);
+    const them = Math.min(ds.length < 3 ? 1.35 : ds.length < 4 ? 1 : 0.6, (5.05 - tong(hs)) / ds.length);
     let y = 1.8;
     ds.forEach(([a, x], i) => {
       const r = i ? `A${D.bam(s)}_` : "", h = hs[i] + them;
@@ -692,10 +712,20 @@
         const w = r > 1.7 ? 8.6 : r < 0.95 ? 5.2 : 7.7, dao = D.uid % 2;
         const X = dao ? MX + CW - w : MX, X2 = dao ? MX : MX + w + 0.45, w2 = CW - w - 0.45;
         K[n0.kind].ve(D, s, n0, { x: X, y: y0, w, h: H1 }, {});
-        const q = hoiLoi || (XK.dsHoi(n0)[0] || {}).q || "";
+        const dh = XK.dsHoi(n0)[0] || {}, dl = dapLoi(pg.loi), q = dh.q || hoiLoi, y4 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+        const yDap = !q && dl ? dl.split(/\s*[;,]\s+/).filter(Boolean).map(y4) : [], dd = arr(n0.diem).map((x) => txt(x && (x.ten || x))).filter(Boolean);
+        const ds = yDap.length > 1 && yDap.length < 5 && yDap.every((t) => t.length < 60) ? yDap : !q && n0.kind === "luocdo" && dd.length > 1 ? dd.slice(0, 5) : [];
+        if (ds.length) {
+          // Không có câu hỏi riêng: ý trả lời cho tên trang, hoặc các địa danh cần tìm, bấm hiện từng ý
+          const nh = ds === yDap ? (/\?\s*$/.test(ten) ? "Trả lời" : "Ghi nhớ") : "Tìm trên lược đồ";
+          D.chu(s, L_(nh, "Key points"), X2, y0, w2, 0.55, { f: "H", dam: true, pt: 26, c: D.T.MAIN, va: "m", ten: "Cap_nhan" });
+          const cc = XK.caoHang(D, ds, w2 - 0.45, 24, false), dc = tong(cc) + 0.16 * (ds.length - 1), con = H1 - 0.7;
+          K.steps.ve(D, s, { kind: "steps", items: ds.map((t) => ({ text: t })) }, { x: X2, y: y0 + 0.7, w: w2, h: Math.min(con, Math.max(dc + 0.4, con * (ds.length > 2 ? 1 : 0.7))) }, {});
+          return s;
+        }
         const vh = 2.5;
         D.vatGiua(s, chonVat(), X2 + w2 / 2, y0 + vh / 2 + 0.05, Math.min(vh, w2 - 0.5), { ten: "Vat" });
-        if (q) K.question.ve(D, s, { kind: "question", text: q, dap: (XK.dsHoi(n0)[0] || {}).dap }, { x: X2, y: y0 + vh + 0.25, w: w2, h: H1 - vh - 0.25 }, { day: 1, max: 28 });
+        if (q) K.question.ve(D, s, { kind: "question", text: q, dap: dh.dap || dl }, { x: X2, y: y0 + vh + 0.25, w: w2, h: H1 - vh - 0.25 }, { day: 1, max: 28 });
         else D.dai(s, XK.capAnh(n0) || ten, X2, y0 + vh + 0.25, w2, H1 - vh - 0.25, { max: 30 });
         return s;
       }
@@ -1180,14 +1210,18 @@
     if (w < CW) D.tranh(s, MX + w + 0.45, y0, CW - w - 0.45, H1);
     return s;
   };
+  function nguonAnh(D, packs) {
+    const L = [];
+    packs.forEach((p) => p.steps.forEach((x) => arr(x.pages).forEach((pg) => pg.blocks.forEach((b) => (b.kind === "gallery" ? arr(b.images) : [b]).forEach((im) => im.src && D.anhGoc[im.src] && L.push(`${thuan(L360.shortCap ? L360.shortCap(im.caption || im.alt || "Ảnh") : im.caption || "Ảnh")}: ${thuan(L360.Images && L360.Images.tacGia ? L360.Images.tacGia(im.credit || im.source || "") : im.credit || im.source || "").trim() || "giáo viên cung cấp"}`))))));
+    return [...new Set(L)];
+  }
   R.nguon = (D, d) => {
-    const s = D.trang("sang", { phan: "Về nhà" }), L = [];
-    d.packs.forEach((p) => p.steps.forEach((x) => arr(x.pages).forEach((pg) => pg.blocks.forEach((b) => (b.kind === "gallery" ? arr(b.images) : [b]).forEach((im) => im.src && (im.credit || D.anhGoc[im.src]) && L.push(`${thuan(L360.shortCap ? L360.shortCap(im.caption || im.alt || "Ảnh") : im.caption || "Ảnh")}: ${thuan(im.credit || im.source || "").trim() || "giáo viên cung cấp"}`))))));
-    const ds = [...new Set(L)];
-    D.dau(s, "Nguồn ảnh trong bài", "mat");
+    const s = D.trang("sang", { phan: "Về nhà" }), ds = nguonAnh(D, d.packs);
+    D.dau(s, L_("Nguồn ảnh trong bài", "Image credits"), "mat");
     const hai = ds.length > 11, k = Math.ceil(ds.length / (hai ? 2 : 1)), w = hai ? (CW - 0.8) / 2 : CW - 0.6;
-    D.the(s, MX, s._y0, CW, Y1 - s._y0, { ten: "Khung" });
-    [ds.slice(0, k), ds.slice(k)].forEach((x, i) => x.length && D.chu(s, x.map((t) => "- " + t).join("\n"), MX + 0.3 + i * (w + 0.2), s._y0 + 0.2, w, Y1 - s._y0 - 0.4, { cap: true, max: 20, min: 13, ps: 5, ten: "Nguon" }));
+    const md0 = ds.map((t) => "- " + t).join("\n"), hN = hai ? Y1 - s._y0 : Math.min(Y1 - s._y0, D.cao(md0, w, 20, { ps: 5 }) + 0.6);
+    D.the(s, MX, s._y0, CW, hN, { ten: "Khung" });
+    [ds.slice(0, k), ds.slice(k)].forEach((x, i) => x.length && D.chu(s, x.map((t) => "- " + t).join("\n"), MX + 0.3 + i * (w + 0.2), s._y0 + 0.2, w, hN - 0.4, { cap: true, max: 20, min: 13, ps: 5, ten: "Nguon" }));
     return s;
   };
 
@@ -1252,6 +1286,9 @@
     opt.onProgress && opt.onProgress("Đang vẽ hoạ tiết của bài…");
     await D.nap();
     for (const [v] of arr(L360.HT.bo[nd.bo].roi)) await D.napVat(v);
+    // Không ảnh nào dùng được thì thôi trang nguồn ảnh
+    if (!nguonAnh(D, pl.packs).length) pl.slides = pl.slides.filter((d) => d.k !== "nguon");
+    D.nhan = { gio: L_("Hết giờ", "Time’s up"), phut: L_("phút", "min") };
     for (let i = 0; i < pl.slides.length; i++) {
       if (opt.only && !opt.only.includes(i)) continue;
       const d = pl.slides[i];
@@ -1282,7 +1319,7 @@
   function fileName(packs) {
     const p = plan(packs).packs[0], b = p.bai || {};
     const cut = (t, n) => (t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "").replace(/[\s.,;:–-]+$/, ""));
-    return `${b.so ? "Bài " + b.so + " - " : ""}${cut(thuan(b.ten || p.title).replace(/[\\/:*?"<>|]+/g, " "), 90)}${packs.length === 1 && (p.tiet || {}).tong > 1 ? ` - Tiết ${p.tiet.so}` : ""}.pptx`;
+    return `${b.so ? "Bài " + b.so + " - " : ""}${cut(thuan(b.ten || p.title).replace(/\s*[:|]\s*/g, " - ").replace(/[\\/*?"<>]+/g, " ").replace(/\s+/g, " "), 90)}${packs.length === 1 && (p.tiet || {}).tong > 1 ? ` - Tiết ${p.tiet.so}` : ""}.pptx`;
   }
   async function download(packs, opt = {}) {
     const blob = await blobOf(packs, opt);

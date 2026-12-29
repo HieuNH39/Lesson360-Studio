@@ -6,6 +6,8 @@
   const enc = encodeURIComponent;
   const COMMONS = "https://commons.wikimedia.org/w/api.php";
   const VIWIKI = "https://vi.wikipedia.org/w/api.php";
+  // Tên tác giả gọn: bỏ tên tệp, tiền tố người dùng của Wikipedia
+  const tacGia = (t) => String(t || "").replace(/^.*\.(jpe?g|png|gif|svg|tiff?|webp)\s*:\s*/i, "").replace(/^.*?original uploader was\s+/i, "").replace(/\b(?:[a-z]{2,3}:)?User:/gi, "").replace(/\s+(?:at|tại)\s+[\p{L} ]*Wikipedia[\p{L} ]*\.?(?=,|$)/iu, "").replace(/\s+/g, " ").trim();
   const strip = (h) => {
     const d = document.createElement("div");
     d.innerHTML = String(h || "");
@@ -44,7 +46,7 @@
       .map((p) => {
         const ii = p.imageinfo[0];
         const md = ii.extmetadata || {};
-        const artist = strip(md.Artist && md.Artist.value).slice(0, 80);
+        const artist = tacGia(strip(md.Artist && md.Artist.value)).slice(0, 80);
         const lic = strip(md.LicenseShortName && md.LicenseShortName.value);
         const desc = strip(md.ImageDescription && md.ImageDescription.value).slice(0, 160);
         return {
@@ -258,6 +260,7 @@
       const info = (await fileInfo([title], 1280).catch(() => []))[0];
       const svg = info && /svg/.test(info.mime || "");
       // Hình vẽ SVG luôn nét (máy chủ trả bản PNG); khối bản đồ chỉ nhận đúng bản đồ.
+      if (info && b.kind !== "map" && nguoiLa(`${info.title} ${info.desc}`, b)) return null;
       if (info && b.kind === "map" && !LA_BANDO.test(`${info.title} ${info.desc}`)) return null;
       if (info && (svg || (info.ow || info.w) >= 800)) return { src: info.src, credit: info.credit, page: info.page, w: info.ow, h: info.oh };
       return null;
@@ -295,6 +298,35 @@
     // Bỏ danh từ chung đứng đầu ("Sông Gianh" → "gianh") để khớp cả tên tiếng Anh
     return out.map((x) => { const w = chuan(x).split(" "); while (w.length && DANHTU.has(w[0])) w.shift(); return w.join(" "); }).filter((x) => x.length > 2 && !STOPW.has(x));
   }
+  // Tên riêng trong từ khoá (nơi, người) phải có mặt trong mô tả ảnh: sông Trường Giang ở Quảng Nam khác Dương Tử (Yangtze)
+  const riengTu = (q) => [...new Set(String(q || "").split(/[\s,.;:()"“”–\-|/]+/).filter((w) => /^\p{Lu}/u.test(w)).map(chuan).filter((w) => w.length > 1 && !STOPW.has(w) && !LOAI.some(([e]) => e === w || e + "s" === w)))];
+  const dungNoi = (q, tu) => { const r = riengTu(q); return !r.length || r.some((w) => tu.has(w)); };
+  /* Ảnh tìm tự động có hợp với trang không. Bài Lịch sử, Ngữ văn: ảnh phong cảnh ngày nay (sông, núi, đèo…)
+     chỉ dùng khi tên trang nhắc đúng nơi ấy; tranh, tượng, di tích, bản đồ, hiện vật thì dùng được. */
+  const CANH = /\b(song|nui|day nui|deo|doi|canh dong|bai bien|phong canh|vung|rung|thung lung|river|mountains?|pass|hills?|landscape|view|valley|fields?)\b/;
+  const VAT_SU = /\b(tuong|dai tuong niem|tuong niem|tranh|di tich|hien vat|chan dung|bao tang|den tho|chua|mieu|thanh co|kinh thanh|trong dong|sung|ban do|luoc do|statue|monument|memorial|painting|portrait|museum|temple|citadel|drum|map|relic|engraving|woodblock|scroll|manuscript)\b/;
+  // Ảnh chụp người lạ (học sinh, đám đông…) mà chú thích không nói tới người thì không dùng
+  const NGUOI = /\b(students?|people|crowds?|pupils?|classrooms?|man|men|woman|women|girls?|boys?|child|children|kids?|family|families|tourists?|visitors?|teachers?|selfie)\b/;
+  const NOI_NGUOI = /học sinh|sinh viên|người|nghệ nhân|nông dân|công nhân|trẻ em|gia đình|lớp học|bác sĩ|phụ nữ|đàn ông|em bé|cư dân|dân tộc|du khách|thầy|cô giáo|chân dung/i;
+  const nguoiLa = (mt, b) => {
+    const h = chuan(mt), ct = `${b.captionAi || ""} ${b.caption || ""} ${b.alt || ""}`, tu = new Set(words(mt));
+    return NGUOI.test(h) && !NOI_NGUOI.test(ct) && !NGUOI.test(chuan(ct)) && !words(ct).some((w) => w.length > 3 && tu.has(w));
+  };
+  function hopTrang(b, trang = "", mon = "") {
+    // Ảnh giáo viên tự chọn hoặc đã kiểm thì giữ nguyên
+    if (!b || !b.src || (b.auto !== true && b.verified === true) || !/wikimedia\.org/.test(b.src)) return true;
+    let tep = "";
+    try { tep = decodeURIComponent(String(b.src).split("/").pop()); } catch (e) {}
+    const mt = `${b.moTaAnh || ""} ${tep}`, tu = new Set(words(mt)), hay = chuan(mt + " " + (b.caption || ""));
+    if (nguoiLa(mt, b)) return false;
+    if (b.moTaAnh && !dungNoi(b.query, tu)) return false;
+    if (/lịch sử|ngữ văn|lich-su|ngu-van/i.test(mon) && CANH.test(hay) && !VAT_SU.test(hay)) {
+      const t = " " + chuan(trang) + " ";
+      return tenRieng(`${b.captionAi || ""}|${b.caption || ""}`).some((x) => t.includes(" " + x + " ") || x.split(" ").slice(0, 2).every((w) => w.length > 1 && t.includes(" " + w + " ")));
+    }
+    return true;
+  }
+  const laVatSu = (b) => VAT_SU.test(chuan(`${b.moTaAnh || ""} ${b.caption || ""} ${b.alt || ""}`));
   // Xếp hạng kết quả tìm: khớp tên riêng, đúng loại vật, đủ nét. Không chắc thì loại:
   // thà để trống cho giáo viên chọn còn hơn chiếu ảnh sai nội dung.
   function rank(list, b) {
@@ -321,7 +353,7 @@
         if (!isMap && bad.test(x.title)) sc -= 5;
         if (!isMap && LA_BANDO.test(x.title)) sc -= 5;
         if (LE.test(hay) && !LE.test(qn + " " + chuan(vn))) sc -= 5;
-        const dat = tenOk && (isMap ? LA_BANDO.test(goc) : !loai.length || loaiOk) && !(LE.test(hay) && !LE.test(qn + " " + chuan(vn))) && (qhit >= Math.min(2, qw.size) || (tenOk && tenQ.length && hit >= 2));
+        const dat = tenOk && (isMap || (dungNoi(b.query, tu) && !nguoiLa(goc, b))) && (isMap ? LA_BANDO.test(goc) : !loai.length || loaiOk) && !(LE.test(hay) && !LE.test(qn + " " + chuan(vn))) && (qhit >= Math.min(2, qw.size) || (tenOk && tenQ.length && hit >= 2));
         return Object.assign({ score: sc, qhit, dat }, x);
       })
       .filter((x) => x.dat && x.score > 2)
@@ -360,7 +392,7 @@
         if (b.src || b.commons) {
           const v = await verify(b);
           if (v) {
-            Object.assign(b, { src: v.src, credit: b.credit || v.credit, page: v.page || b.page || "", verified: true, auto: false });
+            Object.assign(b, { src: v.src, credit: v.credit || b.credit, page: v.page || b.page || "", verified: true, auto: false });
             verified++;
             continue;
           }
@@ -383,5 +415,5 @@
     return { verified, found, replaced, total: todo.length, filled: verified + found, missing: slots(pack).filter((x) => !x.block.src).length };
   }
 
-  L360.Images = { doiCo, search, pick, shrink, slots, autoFill, verify, probe, rank };
+  L360.Images = { doiCo, search, pick, shrink, slots, autoFill, verify, probe, rank, hopTrang, laVatSu, tacGia };
 })();
