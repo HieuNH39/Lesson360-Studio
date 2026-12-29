@@ -52,7 +52,7 @@
   }
   // "Times New Roman (đúng phông của máy)"…
   const CACH = { may: "đúng phông của máy", dung: "đúng phông", giong: "phông cùng dáng, cùng cỡ" };
-  const phongHtml = (ds) => "Phông: " + ds.slice(0, 5).map((p) => `<b>${u.esc(p.ten)}</b> (${p.kieu === "thay" ? `máy không có, thay bằng ${u.esc(p.bang)}` : CACH[p.kieu]})`).join(", ") + (ds.length > 5 ? ` và ${ds.length - 5} phông khác` : "");
+  const phongHtml = (ds) => "Phông: " + ds.slice(0, 5).map((p) => `<b>${u.esc(p.ten)}</b> (${p.kieu === "thay" ? `${W().docDuoc() && st.may ? "máy không có, " : ""}thay bằng ${u.esc(p.bang)}` : CACH[p.kieu]})`).join(", ") + (ds.length > 5 ? ` và ${ds.length - 5} phông khác` : "");
   async function mau() {
     const el = u.$("#pdMau"), ghi = u.$("#pdMayGhi");
     if (!el) return;
