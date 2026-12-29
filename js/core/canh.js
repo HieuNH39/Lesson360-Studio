@@ -4,7 +4,7 @@
 (function () {
   const L360 = (window.L360 = window.L360 || {});
   const Canh = (L360.Canh = L360.Canh || {});
-  const BAN = "967bcdb6"; // mã nội dung của js/canh và assets/canh, do tools/build_pages.py ghi
+  const BAN = "254630ca"; // mã nội dung của js/canh và assets/canh, do tools/build_pages.py ghi
   const goc = (() => { const s = document.currentScript; return s && s.src ? s.src.replace(/js\/core\/canh\.js.*$/, "") : ""; })();
 
   /* ---------- Bảng màu ----------
@@ -273,7 +273,7 @@
     let choK = 0, choA = null, choP = 0;
     const nhoeCho = () => { const a = mk(cv.width / 8, cv.height / 8), b = mk(cv.width / 17, cv.height / 17), v = mk(cv.width, cv.height), za = a.getContext("2d"), zb = b.getContext("2d"), y = v.getContext("2d", { alpha: false }); za.imageSmoothingQuality = zb.imageSmoothingQuality = y.imageSmoothingQuality = "high"; za.drawImage(cv, 0, 0, a.width, a.height); zb.drawImage(a, 0, 0, b.width, b.height); za.drawImage(b, 0, 0, a.width, a.height); y.drawImage(a, 0, 0, v.width, v.height); y.globalAlpha = 0.2; y.fillStyle = m.nen; y.fillRect(0, 0, v.width, v.height); return v; };
     const veMot = (t) => {
-      const choT = c.khu === "tinh" && !may && S.codong === "tren" ? 1 : 0; choK = dong && !dung ? choK + (choT - choK) * Math.min(1, (S.dt || 0.016) * 3.4) : choT; if (choA && Math.abs(choP - S.p) > 0.03) choA = null;
+      const choT = c.khu === "tinh" && !may && S.codong === "tren" ? 1 : 0; choK = dong && !dung ? choK + (choT - choK) * Math.min(1, (S.dg || 0.016) * 3.4) : choT; if (choA && Math.abs(choP - S.p) > 0.03) choA = null;
       const xaHan = choK > 0.99 && choA; x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; he(); S.t = t;
       if (!xaHan) { tinhLang() ? S.nen(S.anh[S.doc ? "doc" : "nen"]) : mod.ve(S, x, t); if (laSan) { x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; he(); KHO.buc.ve(S, x, t); } }
       if (choK > 0.004) { if (!choA) { choA = nhoeCho(); choP = S.p; } x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.globalAlpha = xaHan ? 1 : choK; x.drawImage(choA, 0, 0); he(); }
@@ -287,7 +287,7 @@
       const g = now - truoc, buoc = (may ? 32 : 0) - 3;
       if (g < buoc) return;
       truoc = now;
-      const dt = Math.min(0.06, g / 1000); tg += dt; S.dt = dt;
+      const dt = Math.min(0.06, g / 1000); tg += dt; S.dt = dt; S.dg = Math.min(0.4, g / 1000);
       if (Math.abs(dich - S.p) > 0.0004) S.p += (dich - S.p) * (1 - Math.exp(-dt * 0.95)); else S.p = dich;
       veMot(tg);
       // máy yếu thì tự hạ độ mịn, không để giật
