@@ -12,7 +12,7 @@ const so=(o)=>Object.fromEntries(Object.entries(o).map(([w,rows])=>[w,{src:'tep'
 const ra=(r,lop,mon)=>r.rows.filter(x=>x.lop===lop&&(!mon||x.mon===mon)).map(x=>x.out);
 const F=(t,o)=>BG.fill(t,Object.assign({syl,sotiet:st},o));
 const N5=[[2,'SANG',1],[3,'SANG',4],[4,'CHIEU',2],[5,'SANG',3],[6,'SANG',5]];
-// 1. Ví dụ của thầy: Văn 5 tiết → 3 chính khoá rồi TH1, TH2
+// 1. Ví dụ: Văn 5 tiết → 3 chính khoá rồi TH1, TH2
 let r=F(tuan(1,tiet(N5,'Ngữ Văn','10A1')),{});kt('Văn 10 tuần 1, 5 tiết: 1 2 3 TH1 TH2',ra(r,'10A1'),['1','2','3','TH1','TH2']);
 // 2. Mất một tiết: 3 chính khoá + TH1, tuần sau 4 5 6 TH2 TH3
 r=F(tuan(1,tiet(N5.slice(0,4),'Ngữ Văn','10A1')),{});kt('  còn 4 tiết: 1 2 3 TH1',ra(r,'10A1'),['1','2','3','TH1']);
@@ -31,17 +31,17 @@ const N6=[...N5,[6,'CHIEU',1]];r=F(tuan(1,tiet(N6,'Toán','7A1')),{});kt('Toán 
 r=F(tuan(1,tiet(N5,'Toán','6A1')),{});kt('Toán 6 học kì I, 5 tiết: 4 + 1 TH',ra(r,'6A1'),['1','2','3','4','TH1']);
 r=F(tuan(1,tiet(N5.slice(0,4),'Toán','6E1')),{});kt('Toán 6E1 (năng khiếu Anh) không có TH: 1 2 3 4',ra(r,'6E1'),['1','2','3','4']);
 // 6. Lớp 12 tự chọn
-r=F(tuan(9,tiet([[2,'CHIEU',1],[4,'SANG',4]],'Lịch sử','12A1')),{last:{'12|Lịch sử|12A1':'15'}});kt('Lịch sử 12 của thầy, 2 tiết: 16 17 như đã báo',ra(r,'12A1'),['16','17']);
+r=F(tuan(9,tiet([[2,'CHIEU',1],[4,'SANG',4]],'Lịch sử','12A1')),{last:{'12|Lịch sử|12A1':'15'}});kt('Lịch sử 12, 2 tiết: 16 17 như đã báo',ra(r,'12A1'),['16','17']);
 r=F(tuan(9,tiet([[2,'CHIEU',1],[4,'SANG',4],[5,'SANG',1],[6,'SANG',2]],'Lịch sử','12A1')),{last:{'12|Lịch sử|12A1':'15'}});kt('  4 tiết: 16 17 TH1 TH2',ra(r,'12A1'),['16','17','TH1','TH2']);
-// 7. Cô Hà tuần 17 (sổ thật tuần 14, 15, 16)
+// 7. Giáo viên Văn báo theo cách cũ, mọi tiết là chính khoá
 const W=(a)=>a;const ha=so({15:tiet([[2,'CHIEU',2,'47'],[3,'SANG',5,'48'],[4,'CHIEU',3,'49'],[6,'SANG',2,'OTCHK1']],'Ngữ Văn','11A2'),16:tiet([[2,'CHIEU',2,'50'],[3,'SANG',5,'51'],[4,'CHIEU',3,'52'],[6,'SANG',2,'53']],'Ngữ Văn','11A2')});
-r=F(tuan(17,tiet([[3,'CHIEU',1],[4,'SANG',3],[5,'SANG',2]],'Ngữ Văn','11A2')),{ledger:ha});kt('Cô Hà 11A2 tuần 17, sổ cũ đã báo lấn sang học kì II: còn lại là TH',ra(r,'11A2'),['TH1','TH2','TH3']);kt('  đang nhanh 6 tiết',r.info['11|Ngữ Văn|11A2'].khoach.lech,6);
+r=F(tuan(17,tiet([[3,'CHIEU',1],[4,'SANG',3],[5,'SANG',2]],'Ngữ Văn','11A2')),{ledger:ha});kt('Giáo viên Văn 11A2 tuần 17, sổ cũ đã báo lấn sang học kì II: còn lại là TH',ra(r,'11A2'),['TH1','TH2','TH3']);kt('  đang nhanh 6 tiết',r.info['11|Ngữ Văn|11A2'].khoach.lech,6);
 r=F(tuan(17,tiet([[3,'CHIEU',1],[4,'SANG',3],[5,'SANG',2]],'Ngữ Văn','11A2')),{ledger:ha,cq:{'11|Ngữ Văn|11A2':3}});kt('  đặt tay 3 tiết chính khoá: 54 55 56',ra(r,'11A2'),['54','55','56']);
 r=F(tuan(17,tiet([[3,'CHIEU',1],[4,'SANG',3],[5,'SANG',2]],'Ngữ Văn','11A2')),{ledger:ha,cq:{'11|Ngữ Văn|11A2':0}});kt('  đặt 0 tiết chính khoá: TH1 TH2 TH3',ra(r,'11A2'),['TH1','TH2','TH3']);
-// 8. Cô Tới: sổ có tuần 11, thiếu 12–16, tính bù theo bảng số tiết
+// 8. Giáo viên Địa: sổ có tuần 11, thiếu 12–16, tính bù theo bảng số tiết
 const toi=so({11:[...tiet([[2,'SANG',2,'14'],[4,'CHIEU',2,'15']],'Địa lí','6A1'),...tiet([[2,'CHIEU',1,'14']],'Địa lí','7A1'),...tiet([[2,'CHIEU',3,'14']],'Địa lí','9A3'),...tiet([[6,'SANG',4,'10']],'GDĐP','7A1')]});
 const t17=[...tiet([[4,'CHIEU',2]],'Địa lí','6A1'),...tiet([[2,'CHIEU',1],[4,'SANG',2]],'Địa lí','7A1'),...tiet([[2,'CHIEU',3],[5,'SANG',1]],'Địa lí','9A3'),...tiet([[5,'SANG',4]],'GDĐP','7A1')];
-r=F(tuan(17,t17),{ledger:toi});kt('Cô Tới tuần 17, thiếu tuần 12–16: Địa 6 = OTCHK1',ra(r,'6A1','Địa lí'),['OTCHK1']);kt('  Địa 7 = 22 23',ra(r,'7A1','Địa lí'),['22','23']);kt('  Địa 9 = 22 23',ra(r,'9A3','Địa lí'),['22','23']);kt('  GDĐP 7 = 16',ra(r,'7A1','GDĐP'),['16']);kt('  tuần phải xử lí',r.chan,[12,13,14,15,16]);
+r=F(tuan(17,t17),{ledger:toi});kt('Giáo viên Địa tuần 17, thiếu tuần 12–16: Địa 6 = OTCHK1',ra(r,'6A1','Địa lí'),['OTCHK1']);kt('  Địa 7 = 22 23',ra(r,'7A1','Địa lí'),['22','23']);kt('  Địa 9 = 22 23',ra(r,'9A3','Địa lí'),['22','23']);kt('  GDĐP 7 = 16',ra(r,'7A1','GDĐP'),['16']);kt('  tuần phải xử lí',r.chan,[12,13,14,15,16]);
 r=F(tuan(17,t17.map(x=>({...x}))),{ledger:Object.assign({},toi,so({16:[...tiet([[4,'CHIEU',2,'23']],'Địa lí','6A1'),...tiet([[2,'CHIEU',1,'20'],[4,'SANG',2,'21']],'Địa lí','7A1'),...tiet([[2,'CHIEU',3,'20'],[5,'SANG',1,'21']],'Địa lí','9A3'),...tiet([[5,'SANG',4,'15']],'GDĐP','7A1')]}))});kt('  có tệp tuần 16: không còn bắt xử lí tuần 12–15',[r.chan,ra(r,'7A1','Địa lí'),ra(r,'7A1','GDĐP')],[[],['22','23'],['16']]);
 r=F(tuan(17,t17.map(x=>({...x}))),{});kt('  chưa có sổ: gợi ý theo bảng số tiết',r.rows.map(x=>x.alt),['OTCHK1','22','23','22','23','16']);
 r=F(tuan(17,t17.map(x=>({...x}))),{theoKH:Object.fromEntries(['6|Địa lí|6A1','7|Địa lí|7A1','9|Địa lí|9A3','7|GDĐP|7A1'].map(k=>[k,1]))});kt('  bấm dùng theo bảng số tiết',r.rows.map(x=>x.out),['OTCHK1','22','23','22','23','16']);
