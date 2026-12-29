@@ -152,7 +152,7 @@
         const mx = B.xt + B.h * 44; if (o.danh > 0.02) Z.den(x, mx, YT, 280, "#FFC060", o.danh * 0.42 * o.m);
         o.vong = o.vong.filter((q) => { q.t += dt; Z.vong(x, mx, YT, R0 * 0.44, R0 * 0.94, q.t / 0.4, "#FFF3CF", { k0: 0.12, k1: 1, day: 13, a: q.m }); Z.vong(x, mx, YT, R0 * 0.47, R0, (q.t - 0.08) / 0.6, d.s, { k0: 1, k1: 1.9, day: 12, a: q.m * 0.8 }); return q.t < 0.75; });
         if (ng) {
-          const tt = w === i ? "reo" : w >= 0 ? "buon" : "danh", ph = tt === "danh" ? (o.danh > 0.42 ? PHA(o.dem) : 0) : undefined, op = { tt, pha: ph, co: 300, mau: d.m, sang: SANGD }, hinh = v.nv(ng.av, op) || v.nv(ng.av, Object.assign({}, op, { pha: 0, tt: "danh" })), nh = w === i && !it ? Math.abs(Math.sin(t * 6)) * 16 : 0;
+          const tt = w === i ? "reo" : w >= 0 ? "buon" : "danh", ph = tt === "danh" ? (o.danh > 0.42 ? PHA(o.dem) : 0) : undefined, op = { tt, pha: ph, co: 300, mau: d.m, sang: SANGD, nguocSo: B.h > 0 }, hinh = v.nv(ng.av, op) || v.nv(ng.av, Object.assign({}, op, { pha: 0, tt: "danh" })), nh = w === i && !it ? Math.abs(Math.sin(t * 6)) * 16 : 0;
           [0, 0.25, 0.75].forEach((p) => v.nv(ng.av, Object.assign({}, op, { tt: "danh", pha: p })));
           Z.bong(x, B.xn, YN - 4, 58, 22, 0, 0.6); v.datNv(x, hinh, B.xn, YN - 4 - nh, CN, { lat: B.h > 0, mau: d.m, sy: 1 + Math.sin(t * 2.1 + i) * 0.01 });
           VAT.push({ loai: "người", ten: ng.ten, hinh, X: B.xn, Y: YN - 4, cao: CN, lat: B.h > 0, nhom: "d" + i });

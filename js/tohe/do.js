@@ -157,7 +157,8 @@
   const T = (B.TRANG = {});
   const soAo = (n, x, y, k, c, v) => { // số áo dạng khối, vẽ bằng nét
     const S = { 0: "M-5 -8Q-5 -11 0 -11T5 -8V8Q5 11 0 11T-5 8Z", 1: "M-4 -7L1 -11V11M-4 11H6", 2: "M-5 -7Q-5 -11 0 -11T5 -7Q5 -3 0 2L-5 11H6", 3: "M-5 -9Q-3 -11 0 -11Q5 -11 5 -6T0 -1Q6 -1 6 5T0 11Q-4 11 -6 8", 5: "M5 -11H-4L-5 -1Q-2 -3 1 -3Q6 -3 6 4T0 11Q-4 11 -6 8", 7: "M-6 -11H5L-1 11", 8: "M0 -1Q-5 -2 -5 -6T0 -11T5 -6T0 -1Q-6 0 -6 5T0 11T6 5T0 -1Z", 9: "M5 -4Q4 1 0 1T-5 -5T0 -11T5 -5V2Q5 11 -3 11" };
-    return [...String(n)].map((z, i, t) => G(L(S[z], v, 6.6) + L(S[z], c, 4), `translate(${n1(x + (i - (t.length - 1) / 2) * 16 * k)} ${y}) scale(${k})`)).join("");
+    const so = [...String(n)].map((z, i, t) => G(L(S[z], v, 6.6) + L(S[z], c, 4), `translate(${n1(x + (i - (t.length - 1) / 2) * 16 * k)} ${y}) scale(${k})`)).join("");
+    return B.nguocSo ? G(so, `matrix(-1 0 0 1 ${n1(2 * x)} 0)`) : so; // người bị lật sang trái: lật sẵn con số để nhìn vẫn xuôi
   };
   B.soAo = soAo;
   const coTron = (c, c2) => P("M80 137C86 149 114 149 120 137L117 134H83Z", toi(c, 0.55)) + bo([[79.5, 138], [88, 146.5], [100, 149], [112, 146.5], [120.5, 138]], 2.9, c2 || c, { n: 22 });

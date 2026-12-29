@@ -210,9 +210,9 @@
   };
   const cx = (co) => Math.round(co / 20) * 20;
   // sang: kiểu nắng trong V.S.KIEU (bỏ bóng có sẵn dưới chân, sân khấu tự đổ bóng); den: "t" | "p" chỉ lấy phần ánh lửa hắt từ bên ấy
-  V.nv = (ma, { tt = "thuong", pha, co = 200, mau, khung = "than", sang, den, dui } = {}) => {
+  V.nv = (ma, { tt = "thuong", pha, co = 200, mau, khung = "than", sang, den, dui, nguocSo } = {}) => {
     co = cx(co);
-    return lay(["n", ma, tt, pha, co, mau, khung, sang, den, dui].join("|"), () => L360.TH.canvas(ma, Object.assign({ tt, pha, co, mau2: mau, khung, dui }, sang ? { bong: false } : {})).then((k) => (den && V.S ? V.S.hat(k, den) : sang && V.S ? V.S.vien(k, V.S.KIEU[sang]) : k)));
+    return lay(["n", ma, tt, pha, co, mau, khung, sang, den, dui, nguocSo ? 1 : 0].join("|"), () => L360.TH.canvas(ma, Object.assign({ tt, pha, co, mau2: mau, khung, dui, nguocSo }, sang ? { bong: false } : {})).then((k) => (den && V.S ? V.S.hat(k, den) : sang && V.S ? V.S.vien(k, V.S.KIEU[sang]) : k)));
   };
   // Dựng dải nhiều khung: xếp hàng, mỗi lúc một dải để màn hình không khựng
   let hang = Promise.resolve();

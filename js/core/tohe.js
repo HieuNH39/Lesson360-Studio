@@ -328,8 +328,8 @@
   const trongBan = (id, m, o) => !/^(hs|ht|thu)/.test(id) || (![6, 7, 8, 12, 14].includes(o.hieu) || id.startsWith("thu")) && (m[4] > -14 && m[4] < 214 && m[5] > -46); // hạt hiệu ứng sát mép khung, hiệu ứng to dưới đất (lửa, cầu vồng, sen, vòng phép, hào quang) thì bỏ cho khỏi bị cắt
   const vuaBan = (o) => Math.min(VUA_MU[o.c.mu] || 1, VUA_LUNG[o.c.lung] || 1);
   const dangCua = (o, tt, t) => { const k = TT[tt] || TT.thuong, [q, f] = k.f(t, o); if (o.khongDui && f.dui) { f.dui = 0; f.dh = 0; f.trang = 1; } if (o.nhe) { if (q.y) q.y *= 0.35; if (tt === "buon" || tt === "nghi") f.dh = 0; } return [Object.assign({}, GOC, q), f]; };
-  TH.svg = (ma, { khung = "than", tt = "thuong", pha, mau2, co: rong, nhin, trong, lat, bong = true, gon, dui, nho, vien } = {}) => {
-    const truocG = B.gon; B.gon = gon == null ? (rong && rong / (Array.isArray(khung) ? khung : KH[khung] || KH.than)[2] < 0.6 ? 1 : 0) : gon;
+  TH.svg = (ma, { khung = "than", tt = "thuong", pha, mau2, co: rong, nhin, trong, lat, bong = true, gon, dui, nho, vien, nguocSo } = {}) => { // nguocSo: trò tự lật cả hình thì con số trên áo được lật sẵn
+    const truocG = B.gon, truocS = B.nguocSo; B.nguocSo = nguocSo || lat ? 1 : 0; B.gon = gon == null ? (rong && rong / (Array.isArray(khung) ? khung : KH[khung] || KH.than)[2] < 0.6 ? 1 : 0) : gon;
     const o = nguoi(ma, mau2), k = TT[tt] || TT.thuong, t = (pha == null ? k.dep : pha) * k.T; o.nhe = khung === "ban";
     const [q, f] = dangCua(o, tt, t), kk = Array.isArray(khung) ? khung : KH[khung] || KH.than, vua = o.nhe ? vuaBan(o) : 1;
     if (dui === false) { o.khongDui = 1; if (f.dui) { f.dui = 0; f.dh = 0; } }
@@ -337,11 +337,11 @@
     if (khung === "dau" && (nho == null ? (rong || 40) <= NHO : nho)) { // cỡ nhỏ: hình biểu tượng
       B.gon = 1;
       const [h, v] = dauNho(nguoi(ma, null, sangDen(o.a), sangDen(o.b)), tt, { vien: vien === false ? "" : vien });
-      B.gon = truocG;
+      B.gon = truocG; B.nguocSo = truocS;
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.join(" ")}"${rong ? ` width="${Math.round(rong)}" height="${Math.round(rong)}"` : ""} aria-hidden="true">${B.dong()}${lat ? G(h, `matrix(-1 0 0 1 ${n1(2 * v[0] + Number(v[2]))} 0)`) : h}</svg>`;
     }
     const s = xep(o, q, f, { nhinX: nhin ? nhin[0] : 0, nhinY: nhin ? nhin[1] : 0, t: o.hieu === 11 ? 0.3 : t + (o.c.so % 97) / 9 }).filter(([id, m]) => (bong || id !== "bong") && (khung !== "dau" || !/^(lung|cam|thu|hs|ht|bong)/.test(id)) && (!o.nhe || trongBan(id, m, o))).map(([id, m, a]) => `<g transform="${mt(m)}"${a < 1 ? ` opacity="${Math.round(a * 100) / 100}"` : ""}>${o.ve(id)}</g>`).join("") + (trong ? B.trongCon() : "");
-    B.gon = truocG;
+    B.gon = truocG; B.nguocSo = truocS;
     const s2 = vua < 1 ? G(s, `translate(${n1(100 * (1 - vua))} ${n1((kk[1] + kk[3]) * (1 - vua))}) scale(${vua})`) : s;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${kk.join(" ")}"${rong ? ` width="${Math.round(rong)}" height="${Math.round((rong * kk[3]) / kk[2])}"` : ""} aria-hidden="true">${B.dong()}${lat ? G(s2, "matrix(-1 0 0 1 200 0)") : s2}</svg>`;
   };
@@ -403,7 +403,7 @@
   TH.phuSang = phuSang;
   const chepCanvas = (c) => { const [q, y] = moc(); q.width = c.width; q.height = c.height; y.drawImage(c, 0, 0); return q; };
   TH.canvas = (ma, op = {}) => {
-    const cx = Math.max(8, Math.round(op.co || 200)), sg = op.sang || op.toi ? JSON.stringify([op.sang, op.toi ? 1 : 0]) : "", k = [TH.doc(ma).ma, op.khung, op.tt, op.pha, op.mau2, op.trong, op.lat, op.nhin, op.bong, op.dui, op.nho, op.vien, cx, sg].join("|");
+    const cx = Math.max(8, Math.round(op.co || 200)), sg = op.sang || op.toi ? JSON.stringify([op.sang, op.toi ? 1 : 0]) : "", k = [TH.doc(ma).ma, op.khung, op.tt, op.pha, op.mau2, op.trong, op.lat, op.nhin, op.bong, op.dui, op.nho, op.vien, op.nguocSo ? 1 : 0, cx, sg].join("|");
     if (khoAnh.co(k)) return khoAnh.lay(k);
     if (op.khung === "dau" && op.nho == null) op = Object.assign({}, op, { nho: cx <= 1.6 * NHO });
     const kk = Array.isArray(op.khung) ? op.khung : KH[op.khung] || KH.than, S = cx / kk[2], cy = Math.round(cx * kk[3] / kk[2]);
