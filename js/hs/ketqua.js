@@ -58,7 +58,7 @@
         ${vong ? `<p class="kq-g">Sửa đúng câu nào, em được cộng nửa số điểm câu đó.</p>` : luyen ? `<p class="kq-g">Luyện thêm để nhớ lâu, phần này để tự luyện, giữ nguyên điểm.</p>` : thaDuoc ? `<p class="kq-g">Bạn đang kẹt sẽ được bớt một phương án sai.</p>` : ""}
         <div class="kq-d">${chinh}${phuNut}</div>
         ${bds.length ? `<div class="kq-h"><h2>Huy hiệu em đạt được</h2><div>${bds.map((x) => `<figure>${A.badge(x, 72)}<figcaption>${A.BD[x].ten}</figcaption></figure>`).join("")}</div></div>` : ""}${xu}</div>
-      ${M.mode === "toc" && M.kind === "live" && !het && G.cfg().em ? `<div class="bc ac-em" role="group" aria-label="Thả biểu cảm">${u.entries(A.EM).map(([x, h]) => `<button type="button" data-em="${x}" data-im="1">${h}</button>`).join("")}</div>` : ""}`, { che: "vua", vao: dau });
+      ${M.mode === "toc" && M.kind === "live" && !het && G.cfg().em ? `<div class="bc ac-em" role="group" aria-label="Thả biểu cảm">${u.entries(A.EM).map(([x, h]) => `<button type="button" data-em="${x}" data-im="1">${h}</button>`).join("")}</div>` : ""}`, { che: "mo", vao: dau });
     const vui = pt == null || pt >= 40, s = HS.song(u.$("#nv", r), G.P.av, vui ? "reo" : "thuong");
     setTimeout(() => u.$("#nv", r) && r.isConnected && s.doi("vui"), 2200);
     if (dau) HS.am(vui ? "dich" : "mo");
@@ -102,7 +102,7 @@
     const ve = () => {
       Hoi.thoi();
       if (!hang.length) {
-        const r = HS.man("conlai xongl", `<div class="cl"><p class="nhan">Luyện lại câu sai</p><h1>Xong cả <b>${n} câu</b>!</h1><p>Những câu từng sai giờ em đã làm đúng. Mai xem lại một lần nữa là nhớ rất lâu.</p>${HS.nut("ve", "Về kết quả", "chinh")}</div><div class="cl-n" id="nv"></div>`, { che: "vua" });
+        const r = HS.man("conlai xongl", `<div class="cl"><p class="nhan">Luyện lại câu sai</p><h1>Xong cả <b>${n} câu</b>!</h1><p>Những câu từng sai giờ em đã làm đúng. Mai xem lại một lần nữa là nhớ rất lâu.</p>${HS.nut("ve", "Về kết quả", "chinh")}</div><div class="cl-n" id="nv"></div>`, { che: "mo" });
         HS.song(u.$("#nv", r), G.P.av, "reo");
         HS.am("dich");
         HS.no(innerWidth / 2, innerHeight * 0.7, 80);

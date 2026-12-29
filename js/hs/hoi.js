@@ -93,10 +93,10 @@
   Dau.oDiem = () => (e(".d-diem") || e(".d-vung") || HS.lopDau).getBoundingClientRect();
   // Đồng hồ: một nét sáng mảnh chạy lùi ngay dưới thanh trên; số giây nằm cạnh số câu trên khung câu hỏi. Phòng Thi hiện phút giây ở thanh trên
   Dau.gio = (con, lim) => {
-    const n = e(".d-net"), tg = e(".d-tg"), c = Math.max(0, con), so = u.$(".de-gio", HS.manEl() || document.body), gap = lim > 0 && c <= Math.min(10, lim * 0.25);
+    const n = e(".d-net"), tg = e(".d-tg"), c = Math.max(0, con), so = u.$(".de-gio", HS.manEl() || document.body), gap = lim > 0 && c <= 5;
     if (tg) { tg.hidden = !lim; u.$("b", tg).textContent = lim ? HS.phut(Math.ceil(c)) : ""; tg.classList.toggle("gap", lim > 0 && c <= 60); }
     if (n) { n.hidden = !lim; if (lim) n.firstElementChild.style.transform = `scaleX(${Math.min(1, c / lim).toFixed(4)})`; n.classList.toggle("gap", gap); }
-    if (so) { so.hidden = !lim; const t = lim >= 100 ? HS.phut(Math.ceil(c)) : String(Math.ceil(c)); if (so.textContent !== t) so.textContent = t; so.classList.toggle("gap", gap); }
+    if (so) { so.hidden = !lim; const t = lim >= 100 ? HS.phut(Math.ceil(c)) : String(Math.ceil(c)); const b = u.$("b", so); if (b.textContent !== t) b.textContent = t; so.classList.toggle("gap", gap); }
   };
 
   /* ---------- Menu cài đặt: mở từ thanh trên và phòng chờ ---------- */
@@ -113,10 +113,11 @@
     const ds = G.P && G.M && HS.tenMan() === "hoi" && Dau.khu() === "nhip", n = u.html(`<div class="menu-n"><div class="menu" role="menu">${HS.caiDat.html(["hieu", "nhac", "doc", "chu"])}${ds ? `<button type="button" class="ct" data-ds>${HS.ic("luoi")}<span>Các câu trong bài</span>${HS.ic("phai")}</button>` : ""}</div></div>`), r = nut.getBoundingClientRect();
     n.firstElementChild.style.cssText = `top:${Math.round(r.bottom + 10)}px;right:${Math.round(Math.max(8, innerWidth - r.right))}px`;
     const phim = (x) => x.key === "Escape" && (x.stopPropagation(), n.tat());
-    n.tat = () => { document.removeEventListener("keydown", phim, true); nut.setAttribute("aria-expanded", "false"); n.remove(); nut.isConnected && nut.focus({ preventScroll: true }); };
+    n.tat = () => { document.removeEventListener("keydown", phim, true); nut.setAttribute("aria-expanded", "false"); HS.goc.removeAttribute("aria-hidden"); n.remove(); nut.isConnected && nut.focus({ preventScroll: true }); };
     n.onclick = (x) => x.target === n && n.tat();
     document.addEventListener("keydown", phim, true);
     document.body.append(n);
+    HS.goc.setAttribute("aria-hidden", "true");
     nut.setAttribute("aria-expanded", "true");
     HS.caiDat.gan(n);
     if (u.$("[data-ds]", n)) u.$("[data-ds]", n).onclick = () => (n.tat(), HS.Lam.ds());
@@ -287,9 +288,9 @@
     const phien = u.$(".pa.ok.on", tl) || u.$(".pa.on", tl), moc = phien || tl, rm = moc.getBoundingClientRect(), rn = u.$(".nv", goc).getBoundingClientRect(), cap = x.cap || (() => {});
     // Dải đúng/sai ở đáy
     const nut = x.tiep && (x.tu ? (lg ? HS.nut("giu", "Lời giải", "phu", "tin") : "") : HS.nut("next", x.nut || "Câu tiếp", "chinh", ">tiep"));
-    H.dai(x.ve === "ok" ? "dung" : x.ve === "no" ? "sai" : x.ve === "mid" ? "nua" : "cho", `<p class="dai-c"><b>${x.ve === "cho" ? "" : HS.ic(x.ve === "no" ? "sai" : "dung")}<span>${x.dau}</span>${x.diem && !phien ? `<em>+${HS.so(x.diem)}</em>` : ""}</b>${x.qua ? `<small>Thêm quyền ${x.qua}</small>` : x.phu || x.choChu ? `<small>${[x.phu, x.choChu].filter(Boolean).join(" ")}</small>` : ""}</p><div class="dk">${nut || ""}</div>`);
+    H.dai(x.ve === "ok" ? "dung" : x.ve === "no" ? "sai" : x.ve === "mid" ? "nua" : "cho", `<p class="dai-c"><b>${x.ve === "cho" ? "" : HS.ic(x.ve === "no" ? "sai" : "dung")}<span>${x.dau}</span>${x.diem && (HS.doc() ? x.ve === "ok" : !phien) ? `<em>+${HS.so(x.diem)}</em>` : ""}</b>${x.diem && x.ve !== "ok" && HS.doc() ? `<small>+${HS.so(x.diem)} điểm</small>` : x.qua ? `<small>Thêm quyền ${x.qua}</small>` : x.phu || x.choChu ? `<small>${[x.phu, x.choChu].filter(Boolean).join(" ")}</small>` : ""}</p><div class="dk">${nut || ""}</div>`);
     // Điểm nổi trên phiến rồi đốm sáng bay về ô điểm
-    if (x.diem && phien) phien.insertAdjacentHTML("beforeend", `<i class="cong" data-de-duoc>+${HS.so(x.diem)}</i>`);
+    if (x.diem && phien && !HS.doc()) phien.insertAdjacentHTML("beforeend", `<i class="cong" data-de-duoc>+${HS.so(x.diem)}</i>`);
     if (x.im) cap();
     else if (x.ve === "ok") {
       HS.am(x.lon ? "chuoi" : "dung", { bac: x.lon ? 6 : 2 });
