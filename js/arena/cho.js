@@ -13,12 +13,13 @@
     e.innerHTML = `<section class="ch-k"></section><section class="ch-b"></section><p class="ch-d"></p><p class="ch-0"><b>Chờ các bạn vào…</b><span></span></p><div class="ch-n"></div>`;
     const [k, b, d, o0, n] = [...e.children], co = new Map();
     let dau = true, D = null, quetT = 0;
+    const roi = new Map(); // đèn đang rọi: mã → các hẹn giờ
     const vao = (x) => {
-      // đèn rọi tắt dần sau khi bạn ấy đáp xuống; nhiều bạn vào cùng lúc thì chỉ rọi vài bạn cuối
+      // đèn rọi tắt dần sau khi bạn ấy đáp xuống; nhiều bạn vào cùng lúc thì chỉ rọi vài bạn, không dồn thành quầng lớn
+      if (roi.size >= 3) return;
       const id = "v" + x.id;
       K.duoi.den(id, { x: x.x, y: 60, tx: x.x, ty: x.y + x.cao, rong: x.cao * 1.6, mau: "#FFE9C4", manh: 1 });
-      setTimeout(() => K.duoi.vong(x.x, x.y + x.cao, { mau: "#FFE3B0", co: x.cao * 1.7, det: 0.3, t: 620 }), 600);
-      setTimeout(() => K.duoi.den(id, null), 1000);
+      roi.set(id, [setTimeout(() => K.duoi.vong(x.x, x.y + x.cao, { mau: "#FFE3B0", co: x.cao * 1.7, det: 0.3, t: 620 }), 600), setTimeout(() => (K.duoi.den(id, null), roi.delete(id)), 1000)]);
     };
     return {
       ve(V) {
@@ -75,7 +76,8 @@
       },
       // nhân vật của một bạn, để biểu cảm bay lên từ đó
       cho: (uid) => { const q = co.get(uid); return q ? { x: q.x, y: q.y } : null; },
-      vui: (uid) => { const q = co.get(uid); if (q) (q.el.classList.remove("nhun"), void q.el.offsetWidth, q.el.classList.add("nhun")); }
+      vui: (uid) => { const q = co.get(uid); if (q) (q.el.classList.remove("nhun"), void q.el.offsetWidth, q.el.classList.add("nhun")); },
+      huy() { roi.forEach((h, id) => (h.forEach(clearTimeout), K.duoi.den(id, null))); roi.clear(); }
     };
   };
 })();

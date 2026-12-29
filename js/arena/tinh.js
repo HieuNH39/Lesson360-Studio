@@ -8,7 +8,7 @@
   const CUM = { 1: [[0, 0]], 2: [[-0.53, 0], [0.53, 0]], 3: [[0, -0.5], [-0.55, 0.46], [0.55, 0.46]], 4: [[-0.53, -0.53], [0.53, -0.53], [-0.53, 0.53], [0.53, 0.53]], 5: [[-0.55, -0.53], [0.55, -0.53], [-1.08, 0.53], [0, 0.53], [1.08, 0.53]], 6: [[-1.07, -0.53], [0, -0.53], [1.07, -0.53], [-1.07, 0.53], [0, 0.53], [1.07, 0.53]] };
   const TAM = { 1: 0.52, 2: 1.06, 3: 1.06, 4: 1.06, 5: 1.6, 6: 1.6 }; // nửa bề ngang của cụm
 
-  const CONG = { hoanglien: 46 }; // nửa bề ngang cổng Xuất phát của cảnh: bạn chưa vững câu nào đứng chờ trước cổng, không che chữ trên cổng
+  const CONG = 46; // nửa bề ngang cổng Xuất phát của cảnh (cả ba cảnh cùng một chỗ): bạn chưa vững câu nào đứng chờ trước cổng, không che chữ trên cổng
 
   C.tinh = (e, K) => {
     e.innerHTML = `<div class="ti"><svg class="ti-d" aria-hidden="true"><path/></svg><div class="ti-n"></div><section class="ti-o"></section><aside class="ti-l"></aside></div>`;
@@ -45,9 +45,23 @@
     const cho = (duong, p) => { const q = duong.vt(p); return K.canhKhung(q.x, q.y); };
     // Gom những bạn đứng gần nhau thành cụm, cụm nào chạm nhau thì nhập lại
     const cum = (V, duong) => {
-      const cong = CONG[Canh.get(V.cd).id], s = K.canhKhung(1, 0).x - K.canhKhung(0, 0).x, doi = cong ? V.theoVao.filter((b) => !b.tinh.vt) : [];
-      const l = V.theoVao.filter((b) => !doi.includes(b)).map((b) => ({ p: b.tinh.vt, b: [b] }));
-      const dat = (c) => { const q = cho(duong, c.p); c.r = TAM[Math.min(6, c.b.length)] * DAU; c.x = q.x - (c.b === doi ? cong * s + c.r + 10 : 0); c.y = q.y; };
+      // Ba bảng chữ trong cảnh (cổng Xuất phát, bảng "100% vững", cổng trên đỉnh) luôn đọc được: chưa vững câu nào thì đứng chờ trước cổng,
+      // lên đỉnh rồi thì đứng một hàng dưới cổng, cụm nào tới gần bảng "100% vững" thì né sang trái hoặc xuống dưới bảng
+      const g0 = K.canhKhung(0, 0), s = K.canhKhung(1, 0).x - g0.x, bx = (x) => g0.x + x * s, by = (y) => g0.y + y * s;
+      const doi = V.theoVao.filter((b) => !b.tinh.vt), dinh = V.theoVao.filter((b) => b.tinh.dinh);
+      const l = V.theoVao.filter((b) => b.tinh.vt && !b.tinh.dinh).map((b) => ({ p: Math.min(b.tinh.vt, 0.935), b: [b] }));
+      const dat = (c) => {
+        const q = cho(duong, c.p), n = c.b.length;
+        c.x = q.x;
+        c.y = q.y;
+        if (c.b === dinh) return (c.hang = true), void (c.y = Math.max(q.y, by(176) + DAU / 2 + 8));
+        c.r = TAM[Math.min(6, n)] * DAU;
+        if (c.b === doi) return void (c.x -= CONG * s + c.r + 10);
+        const h = (n > 2 ? 1.03 : 0.5) * DAU, tren = c.y - 6 - h;
+        if (c.x + c.r <= bx(650) || c.x - c.r >= bx(784) || tren >= by(306) || c.y + h <= by(258)) return;
+        if (c.p >= 0.885) c.x = bx(650) - c.r;
+        else c.y += by(306) - tren;
+      };
       l.forEach(dat);
       for (let lap = 0; lap < 60; lap++) {
         let i, j, hit = null;
@@ -62,7 +76,7 @@
         dat(a);
         l.splice(hit[1], 1);
       }
-      if (doi.length) { const c = { p: 0, b: doi }; dat(c); l.push(c); }
+      [[0, doi], [1, dinh]].forEach(([p, b]) => { if (!b.length) return; const c = { p, b }; dat(c); l.push(c); });
       return l;
     };
     const duongVe = () => {
@@ -81,11 +95,11 @@
         // ----- các bạn trên đường
         const l = cum(V, duong), dich = new Map(), nhom = [];
         l.forEach((c) => {
-          const du = c.b.length > 6, xep = CUM[Math.min(6, c.b.length)];
+          const M = c.hang ? 5 : 6, du = c.b.length > M, m = Math.min(M, c.b.length), xep = c.hang ? Array.from({ length: m }, (_, i) => [(i - (m - 1) / 2) * 1.07, 0]) : CUM[m];
           // ai vừa nhúc nhích thì được hiện mặt, còn lại gom vào "+N"
           const b = du ? c.b.slice().sort((x, y) => (y.cuoi ? y.cuoi.t : 0) - (x.cuoi ? x.cuoi.t : 0)) : c.b;
-          b.forEach((x, i) => { const k = du ? Math.min(5, i) : i, q = xep[k]; dich.set(x.uid, { x: c.x + q[0] * DAU, y: c.y - 6 + q[1] * DAU, an: du && i >= 5 }); });
-          if (du) nhom.push({ x: c.x + xep[5][0] * DAU, y: c.y - 6 + xep[5][1] * DAU, n: b.length - 5, k: Math.round(c.p * 1000) });
+          b.forEach((x, i) => { const k = du ? Math.min(M - 1, i) : i, q = xep[k]; dich.set(x.uid, { x: c.x + q[0] * DAU, y: c.y - 6 + q[1] * DAU, an: du && i >= M - 1 }); });
+          if (du) nhom.push({ x: c.x + xep[M - 1][0] * DAU, y: c.y - 6 + xep[M - 1][1] * DAU, n: b.length - M + 1, k: Math.round(c.p * 1000) });
         });
         V.ban.forEach((b) => {
           const t = dich.get(b.uid);
