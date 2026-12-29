@@ -1,8 +1,8 @@
-"""Đưa một bài nhạc (tải từ Suno hoặc tự soạn) vào Arena.
-    python3 tools/nhac/xu_ly.py <tệp mp3/wav> <mã bài> [--bpm 90] [--nhip 4|3|6] [--giong Am] [--ten "Tên bài"] [--nguon suno] [--dai 184] [--noi khop|bai] [--ra thư mục] [--thu]
+"""Đưa một bài nhạc thu ở ngoài vào Arena (tệp thầy cô có quyền dùng).
+    python3 tools/nhac/xu_ly.py <tệp mp3/wav> <mã bài> [--bpm 90] [--nhip 4|3|6] [--giong Am] [--ten "Tên bài"] [--nguon ngoai] [--dai 184] [--noi khop|bai] [--ra thư mục] [--thu]
 Việc làm: cắt lặng hai đầu → đo nhịp, vạch nhịp, giọng, các đoạn → chọn chỗ nối vòng khớp nhịp và hoà âm nhất (không có thì chồng mờ 2–4 giây ở vạch nhịp)
 → đưa về −16 LUFS, đỉnh thật −1 dBTP → mp3 không quá 2,4 MB → ghi assets/nhac/nhac.json → vẽ ảnh kiểm tra.
-Nhịp, số chỉ nhịp gợi ý lấy từ loi_suno.py theo mã bài; --bpm, --nhip, --giong để ép khi máy đo sai. --thu: chỉ phân tích, không ghi vào ứng dụng."""
+Nhịp, số chỉ nhịp gợi ý lấy từ bảng GOI_Y theo mã bài; --bpm, --nhip, --giong để ép khi máy đo sai. --thu: chỉ phân tích, không ghi vào ứng dụng."""
 import sys, os, json, math, argparse, hashlib, subprocess, tempfile, warnings
 warnings.filterwarnings('ignore')
 import numpy as np
@@ -35,11 +35,12 @@ def sac_do(y): # chroma theo khung 46 ms, bù lệch chuẩn cao độ
     for c in range(12): j = ok & (k % 12 == c); C[:, c] = (np.sqrt(q[:, j]) * g[j]).sum(1)
     return C, h / sr, lech
 KM, Km = np.array([5, 2, 3.5, 2, 4.5, 4, 2, 4.5, 2, 3.5, 1.5, 4]), np.array([5, 2, 3.5, 4.5, 2, 4, 2, 4.5, 3.5, 2, 3, 2.6])
-def do_giong(c, bam=None):
-    """→ [(điểm, chủ âm, 1 nếu thứ)] xếp giảm dần."""
-    c = c / (c.max() + 1e-9); r = []
+def do_giong(c, cb=None):
+    """→ [(điểm, chủ âm, 1 nếu thứ)] xếp giảm dần. Cộng ngược bậc năm (bồi âm thứ ba hay làm máy đo nhầm lên quãng năm) và xét thêm nốt bass (cb)."""
+    c = c / (c.max() + 1e-9); c = c + .7 * np.roll(c, -7); q = None if cb is None else cb / (cb.max() + 1e-9); r = []
     for g in range(12):
-        for m, K in ((0, KM), (1, Km)): r.append((float(np.corrcoef(np.roll(c, -g), K)[0, 1]), g, m))
+        t = 0 if q is None else .3 * (.6 * q[g] + .25 * q[(g + 7) % 12] + .15 * q[(g + 5) % 12])
+        for m, K in ((0, KM), (1, Km)): r.append((float(np.corrcoef(np.roll(c, -g), K)[0, 1] + t), g, m))
     return sorted(r, reverse=True)
 
 # ───────── Nhịp ─────────
@@ -79,8 +80,8 @@ def vach(B, on, tr, C, dtc, n):
 # ───────── Giống nhau, đoạn, chỗ nối ─────────
 def dac_trung(O, S, C, dtc, L, on, n):
     """Đặc trưng từng phách (n mỗi ô): hoà âm + phổ + mật độ gõ."""
-    B = np.concatenate([np.linspace(a, b, n + 1)[:-1] for a, b in zip(O[:-1], O[1:])]); E = np.append(B[1:], O[-1]); X = np.array([C[int(a / dtc):max(int(a / dtc) + 1, int(b / dtc))].mean(0) for a, b in zip(B, E)]); X /= np.linalg.norm(X, axis=1, keepdims=True) + 1e-9
-    T = np.array([L[int(a * 100):max(int(a * 100) + 1, int(b * 100))].mean(0) for a, b in zip(B, E)]); T = (T - T.mean(0)) / (T.std(0) + .15); R = np.array([[on[int((a + (b - a) * q) * 100):int((a + (b - a) * (q + .25)) * 100) + 1].max(initial=0) for q in (0, .25, .5, .75)] for a, b in zip(B, E)]); R = np.tanh(R / 2); return X, T, R
+    B = np.concatenate([np.linspace(a, b, n + 1)[:-1] for a, b in zip(O[:-1], O[1:])]); E = np.append(B[1:], O[-1]); X = np.array([C[int(a / dtc):max(int(a / dtc) + 1, int(b / dtc))].mean(0) for a, b in zip(B, E)]); X = np.nan_to_num(X); X /= np.linalg.norm(X, axis=1, keepdims=True) + 1e-9
+    T = np.nan_to_num(np.array([L[int(a * 100):max(int(a * 100) + 1, int(b * 100))].mean(0) for a, b in zip(B, E)])); T = (T - T.mean(0)) / (T.std(0) + .15); R = np.array([[on[int((a + (b - a) * q) * 100):int((a + (b - a) * (q + .25)) * 100) + 1].max(initial=0) for q in (0, .25, .5, .75)] for a, b in zip(B, E)]); R = np.tanh(R / 2); return X, T, R
 def giong_nhau(X, T, R):
     a = X @ X.T; a = np.clip((a - .5) / .5, 0, 1); t = T / (np.linalg.norm(T, axis=1, keepdims=True) + 1e-9); d = ((T[:, None] - T[None]) ** 2).mean(2) if len(T) < 900 else None; b = np.exp(-d / .9) if d is not None else np.clip(t @ t.T, 0, 1); r = 1 - np.abs(R[:, None] - R[None]).mean(2); return .5 * a + .32 * b + .18 * r
 def tim_noi(M, O, n, toi_da, het, dai_min=95):
@@ -103,11 +104,13 @@ def canh_mau(y, ta, tb, rong=.03):
     if b0 + w + k > len(m): w = len(m) - b0 - k
     if w < SR // 3: return tb, 0.
     a = m[a0:a0 + w]; b = m[b0 - k:b0 + w + k]; c = signal.correlate(b, a, 'valid', 'fft'); e = np.sqrt(np.convolve(b ** 2, np.ones(w), 'valid') * (a ** 2).sum()) + 1e-9; c = c / e; i = int(np.argmax(c)); return tb + (i - k) / SR, float(c[i])
-def dung_vong(y, a, b, X, cong_suat):
+def dung_vong(y, a, b, X, cong_suat, vao_nhanh=0):
     """Tệp = đệm 0,2 s + bài tới b (đoạn X giây cuối hoà sang đoạn đứng trước a) + 0,35 s lặp lại sau a. → (mẫu, a, b theo giây trong tệp)
+    vao_nhanh: đoạn trước a vào đủ tiếng sau chừng ấy giây (dùng khi bài đã kết, chỉ còn ngân).
     70 ms cuối đã hoàn toàn là đoạn trước a nên trình duyệt giải mã lệch vài chục mili giây vẫn khít."""
     A, B, c = int(round(a * SR)), int(round(b * SR)), int(.07 * SR); x = min(int(X * SR), A, B) ; v = y[:B].copy(); u = np.linspace(0, 1, x - c, dtype=np.float32)[:, None]
     vao, ra = (np.sin(u * math.pi / 2), np.cos(u * math.pi / 2)) if cong_suat else (.5 - .5 * np.cos(math.pi * u), .5 + .5 * np.cos(math.pi * u))
+    if vao_nhanh: vao = np.clip(np.arange(x - c, dtype=np.float32)[:, None] / (vao_nhanh * SR), 0, 1)
     v[B - x:B - c] = v[B - x:B - c] * ra + y[A - x:A - c] * vao; v[B - c:B] = y[A - c:A]; d = int(.2 * SR); return np.concatenate([np.zeros((d, 2), np.float32), v, y[A:A + int(.35 * SR)]]).astype(np.float32), a + .2, b + .2
 
 def doan_bai(M, N, n):
@@ -122,10 +125,10 @@ def doan_bai(M, N, n):
         if s and s[k] > .80: nh.append(mau[k][2])
         else: z = 'ABCDEFGHIJKL'[len({m[2] for m in mau})]; mau.append((a, b, z)); nh.append(z)
     return B[:-1], nh, Q
-def do_doi_giong(C, dtc, O, chung):
+def do_doi_giong(C, Cb, dtc, O, chung):
     """Giọng theo từng cửa sổ 8 ô, làm mượt; → [(ô, chủ âm, thứ)]"""
     N = len(O) - 1; E = []
-    for i in range(0, N, 2): a, b = O[max(0, i - 3)], O[min(N, i + 5)]; r = {(g, m): s for s, g, m in do_giong(C[int(a / dtc):int(b / dtc)].mean(0))}; E.append(r)
+    for i in range(0, N, 2): a, b = O[max(0, i - 3)], O[min(N, i + 5)]; k = slice(int(a / dtc), int(b / dtc)); r = {(g, m): s for s, g, m in do_giong(C[k].mean(0), Cb[k].mean(0))}; E.append(r)
     ds = [(chung[0] + d) % 12 for d in range(12)]; m = chung[1]; V = np.array([[e[(g, m)] for g in ds] for e in E]); D = V[0].copy(); D[0] += .3; T = []
     for v in V[1:]: q = D[:, None] - .55 * (1 - np.eye(12)); T.append(q.argmax(0)); D = q.max(0) + v
     k = int(np.argmax(D)); p = [k]
@@ -151,25 +154,25 @@ def ve(f, id, y, z, kq, S, Q, B, nh, O, seam):
     A, E = int(kq['a'] * SR), int(kq['b'] * SR); a = fig.add_subplot(G[2, 1]); w = 4 * SR; D = np.concatenate([z[E - w:E], z[A:A + w]]).mean(1); q, u, P = signal.spectrogram(D, SR, nperseg=2048, noverlap=1536); a.pcolormesh(u - 4, q, 10 * np.log10(P + 1e-11), vmin=-95, vmax=-35, cmap='magma', shading='auto', rasterized=True); a.set_yscale('log'); a.set_ylim(40, 14000); a.axvline(0, color='cyan', lw=.8); a.set_title('Nghe qua chỗ nối: 4 giây trước, 4 giây sau')
     a = fig.add_subplot(G[2, 2]); a.semilogx(BANG, pho_bang(z), 'b', label='bài này'); a.semilogx(BANG, duong_mau(), 'k--', label='đường mẫu'); a.legend(); a.set_ylim(-35, 15); a.set_title('Phổ trung bình theo dải'); plt.tight_layout(); plt.savefig(f, dpi=62); plt.close()
 
-def chay(tep, id, bpm=None, nhip=None, giong=None, ten=None, nguon='suno', dai=184., noi=None, thu=False, ra=None, in_=True):
-    goi = GOI_Y.get(id, (None, 4)); y, bo, het = cat_lang(doc(tep)); T = len(y) / SR; S, L, on, tr = pho(y); C, dtc, lech = sac_do(y); n = nhip or goi[1]; n = 2 if n == 6 else n; b0, Btho, Bdeu, deu = do_nhip(on, bpm or goi[0], bool(bpm)); on_dinh = deu < .03; B = Bdeu if on_dinh else gaussian_filter1d(Btho, 2)
+def chay(tep, id, bpm=None, nhip=None, giong=None, ten=None, nguon='ngoai', dai=184., noi=None, thu=False, ra=None, in_=True):
+    goi = GOI_Y.get(id, (None, 4)); y, bo, het = cat_lang(doc(tep)); T = len(y) / SR; S, L, on, tr = pho(y); C, dtc, lech = sac_do(y); Cb = sac_do(eq(y, ('lp', 180), ('lp', 180)))[0]; n = nhip or goi[1]; n = 2 if n == 6 else n; b0, Btho, Bdeu, deu = do_nhip(on, bpm or goi[0], bool(bpm)); on_dinh = deu < .03; B = Bdeu if on_dinh else gaussian_filter1d(Btho, 2)
     while B[0] - 60 / b0 > -.03: B = np.concatenate([[max(0, B[0] - 60 / b0)], B])
     while B[-1] + 60 / b0 < T: B = np.append(B, B[-1] + 60 / b0)
-    ph, dph = vach(B, on, tr, C, dtc, n); O = B[ph::n]; N = len(O) - 1; r = do_giong(C[int(O[0] / dtc):int(het / dtc)].mean(0)); g, m = (r[0][1], r[0][2]) if not giong else (KY.index(giong.rstrip('m')), int(giong.endswith('m')))
-    X, Th, R = dac_trung(O, S, C, dtc, L, on, n); M = giong_nhau(X, Th, R); Bd, nh, Q = doan_bai(M, N, n); GD = do_doi_giong(C, dtc, O, (g, m)); g, m = GD[0][1], m
+    ph, dph = vach(B, on, tr, C, dtc, n); O = B[ph::n]; N = len(O) - 1; kk = slice(int(O[0] / dtc), int(het * .7 / dtc)); r = do_giong(C[kk].mean(0), Cb[kk].mean(0)); g, m = (r[0][1], r[0][2]) if not giong else (KY.index(giong.rstrip('m')), int(giong.endswith('m')))
+    X, Th, R = dac_trung(O, S, C, dtc, L, on, n); M = giong_nhau(X, Th, R); Bd, nh, Q = doan_bai(M, N, n); GD = do_doi_giong(C, Cb, dtc, O, (g, m)); g, m = GD[0][1], m
     if in_: print(f'{id}: {T:.1f} s (bỏ {bo:.2f} s lặng đầu), thân bài hết ở {het:.1f} s · {b0:.2f} phách/phút (lệch 85%: {deu * 1000:.0f} ms{"" if on_dinh else ", nhịp trôi: ghi từng vạch"}) · đầu ô ở phách {ph} {dph} · giọng {TEN_PC[g]} {"thứ" if m else "trưởng"} (kế: {KY[r[1][1]]}{"m" if r[1][2] else ""}, điểm {r[0][0]:.2f}/{r[1][0]:.2f}) · đoạn {"".join(nh)}')
     toi_da = dai; ds = [] if noi == 'bai' else tim_noi(M, O, n, toi_da, het); P = 60 / b0
-    if ds and (ds[0][1] >= .74 or noi == 'khop'):
+    if ds and (ds[0][1] >= .78 or noi == 'khop'):
         _, q, i, j = ds[0]; a = O[i]; X_ = min(P, .7); b, rr = canh_mau(y, a, O[j]); cach = 'nối khớp'
         if a - X_ < .02: # nối về tận đầu bài: chồng mờ sau vạch thay vì trước
             a, b = a + P * 2, b + P * 2; X_ = P * 1.6
             if b * SR > len(y) - 100: a, b = a - P, b - P; X_ = P * .8
-        cs = rr < .5
+        cs = rr < .5; nhanh = 0
     else: # không có chỗ khớp: bài chơi hết rồi vào lại từ đầu, chồng mờ 2–4 giây, vạch nhịp trùng vạch nhịp
-        j = max(k for k in range(1, N + 1) if O[k] <= min(toi_da - 4, het + .3)); X_ = min(4., max(2., round(2.6 / (P * n)) * P * n)); a = O[0] + X_; b = O[j] + X_; q = ds[0][1] if ds else 0; rr = 0.; cs = True; cach = f'chồng mờ {X_:.1f} s'
+        j = max(k for k in range(1, N + 1) if O[k] <= min(toi_da - 4, het + .3)); X_ = min(4., max(2., round(2.6 / (P * n)) * P * n)); a = O[0] + X_; b = O[j] + X_; q = ds[0][1] if ds else 0; rr = 0.; cs = True; rm = lambda t: float(np.sqrt((y[int(t * SR):int((t + 1.) * SR)] ** 2).mean() + 1e-9)); lang = rm(O[j]) / rm(O[0]); nhanh = .012 if lang < .8 else .25 * X_; cach = f'vào lại từ đầu, chồng {X_:.1f} s (đoạn kết {"đã lắng" if lang < .8 else "còn to"})'
         if b * SR > len(y): y = np.concatenate([y, np.zeros((int(b * SR) - len(y) + 100, 2), np.float32)])
     if len(y) < int((a + .4) * SR): raise SystemExit('Bài quá ngắn để nối vòng')
-    v, A, E = dung_vong(y, a, b, X_, cs); ia, ie = int(.2 * SR), int(E * SR); ten = ten or json.load(open(f'{RA}/nhac.json', encoding='utf-8')).get('bai', {}).get(id, {}).get('ten') or id; kb = min(128, int(2.34e6 * 8 / 1000 / (len(v) / SR))); f = (ra or RA) + f'/{id}.mp3' if not thu else tempfile.mktemp('.mp3'); tran = -1.4
+    v, A, E = dung_vong(y, a, b, X_, cs, nhanh); ia, ie = int(.2 * SR), int(E * SR); ten = ten or json.load(open(f'{RA}/nhac.json', encoding='utf-8')).get('bai', {}).get(id, {}).get('ten') or id; kb = min(128, int(2.34e6 * 8 / 1000 / (len(v) / SR))); f = (ra or RA) + f'/{id}.mp3' if not thu else tempfile.mktemp('.mp3'); tran = -1.4
     for _ in range(4): # mã hoá có thể đẩy đỉnh lên: hạ trần tới khi đạt
         z = chinh_lufs(v, ia, ie, -16., tran); d = ma_hoa(z, f, ten, kb); tp = 20 * math.log10(dinh_that(d)); lu = lufs(d[ia:ie])
         if tp <= -1.: break
@@ -186,6 +189,5 @@ def chay(tep, id, bpm=None, nhip=None, giong=None, ten=None, nguon='suno', dai=1
     if canh: print('  CHÚ Ý:', '; '.join(canh))
     return kq
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('tep'); p.add_argument('id'); p.add_argument('--bpm', type=float); p.add_argument('--nhip', type=int); p.add_argument('--giong'); p.add_argument('--ten'); p.add_argument('--nguon', default='suno'); p.add_argument('--dai', type=float, default=184.); p.add_argument('--noi', choices=['khop', 'bai']); p.add_argument('--thu', action='store_true'); p.add_argument('--ra'); a = p.parse_args()
-    from loi_suno import B as LOI
-    chay(a.tep, a.id, a.bpm, a.nhip, a.giong, a.ten or next((b[1] for b in LOI if b[0] == a.id), None), a.nguon, a.dai, a.noi, a.thu, a.ra)
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('tep'); p.add_argument('id'); p.add_argument('--bpm', type=float); p.add_argument('--nhip', type=int); p.add_argument('--giong'); p.add_argument('--ten'); p.add_argument('--nguon', default='ngoai'); p.add_argument('--dai', type=float, default=184.); p.add_argument('--noi', choices=['khop', 'bai']); p.add_argument('--thu', action='store_true'); p.add_argument('--ra'); a = p.parse_args()
+    chay(a.tep, a.id, a.bpm, a.nhip, a.giong, a.ten, a.nguon, a.dai, a.noi, a.thu, a.ra)
