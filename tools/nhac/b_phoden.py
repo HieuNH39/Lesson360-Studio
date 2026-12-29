@@ -3,7 +3,7 @@ from phoi import *
 from phoi import _dat
 from tap import *
 from trong import *
-from bo import mua, dia_than
+from khuon import mua, dia_than
 def bai():
     b = Bai('phoden', 'Phố Đèn Lồng', 82, 60, 'D', swing=(2, .57), hat=11); G = 62; NC = {2, 4, 6, 9, 11}; NC2 = {4, 6, 8, 11, 1}
     b.doan = [('Dạo', 0), ('A', 4), ('Dẫn', 12), ('Điệp khúc', 16), ("A'", 24), ('Điệp khúc 2', 32), ('Cầu nối', 40), ('Điệp khúc cao', 48), ('Nối', 56)]; b.giong_doi = [(0, 2), (48, 4), (57, 2)]; b.vong = (24, 2)

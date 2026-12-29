@@ -298,8 +298,9 @@ def gioi_han(y, tran=.84, truoc=.004, nha=.08):
     p = np.abs(y).max(1)
     for i in range(0, len(y), SR * 20):
         a = max(0, i - 64); z = np.abs(signal.resample_poly(y[a:i + SR * 20 + 64], 4, 1, axis=0)).max(1); m = len(z) // 4; p[a:a + m] = np.maximum(p[a:a + m], z[:m * 4].reshape(m, 4).max(1))
-    g = np.minimum(1, tran / np.maximum(p, 1e-6)); w = int(truoc * SR); g = minimum_filter1d(g, 2 * w + 1); g = _nha(g.astype(np.float64), math.exp(-1 / (nha * SR))); k = np.hanning(w * 2 + 1); g = signal.oaconvolve(g, k / k.sum(), mode='same'); g[:w] = g[w]; g[-w:] = g[-w - 1]
-    return np.clip(y * g[:, None], -tran * 1.02, tran * 1.02).astype(np.float32)
+    g = np.minimum(1, tran / np.maximum(p, 1e-6)); w = int(truoc * SR); g = _nha(minimum_filter1d(g, 2 * w + 1).astype(np.float64), math.exp(-1 / (nha * SR))).astype(np.float32); k = np.hanning(w * 2 + 1).astype(np.float32); g = signal.oaconvolve(g, k / k.sum(), mode='same').astype(np.float32); g[:w] = g[w]; g[-w:] = g[-w - 1]; o = np.empty(y.shape, np.float32)
+    for i in range(0, len(y), KHOI): o[i:i + KHOI] = np.clip(y[i:i + KHOI] * g[i:i + KHOI, None], -tran * 1.02, tran * 1.02)
+    return o
 @nj
 def _nha(g, r):
     o = np.empty_like(g); c = 1.

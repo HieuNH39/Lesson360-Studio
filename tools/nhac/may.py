@@ -88,7 +88,7 @@ def bang_tu(y, wow=.35, flut=.06, hat=3):
     for f, a in ((.43, wow), (.71, wow * .6), (6.3, flut), (9.7, flut * .6)): s += a * np.sin(TAU * f * t + R.random() * 6.28)
     return _meo(y, ((s + 3) * SR / 1000).astype(np.float32))
 def be_rong(y, r): # mở rộng stereo; dưới 160 Hz luôn giữ giữa
-    m = (y[:, 0] + y[:, 1]) * .5; s = (y[:, 0] - y[:, 1]) * .5 * r; s = signal.sosfilt(bq('hp', 160), s); return np.stack([m + s, m - s], 1).astype(np.float32)
+    m = (y[:, 0] + y[:, 1]) * .5; s = (y[:, 0] - y[:, 1]) * .5 * r; s = signal.sosfilt(bq('hp', 160), s).astype(np.float32); return np.stack([m + s, m - s], 1).astype(np.float32)
 def pan(y, p):
     if not p: return y
     a = (p + 1) * math.pi / 4; return (y * np.array([math.cos(a), math.sin(a)], np.float32) * 1.4142).astype(np.float32)
