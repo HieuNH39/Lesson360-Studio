@@ -38,9 +38,9 @@
       caiDat: [{ k: "time", ten: "Thời gian mỗi câu", kieu: "chon", chon: [[20, "20 giây"], [30, "30 giây"], [45, "45 giây"], [60, "60 giây"]], md: 30 }, { k: "team", ten: "Số đội", kieu: "chon", chon: [[2, "2 đội"]], md: 2 }]
     },
     {
-      id: "vuan", chua: true, ten: "Vụ án 0 giờ", nhip: "hs", nhac: "vuan", doi: [2, 6], cau: [6, 12], phut: 15,
-      mo: "Nửa đêm có chuyện lạ. Mỗi câu đúng mở một tủ hồ sơ, mỗi bạn trong tổ giữ một mảnh manh mối. Ghép lại, tổ em sẽ phá án.",
-      luat: ["Trả lời đúng để mở tủ và nhận manh mối.", "Mỗi bạn giữ một mảnh khác nhau, phải kể cho cả tổ nghe.", "Hết giờ điều tra, cả tổ cùng chỉ ra đáp án."],
+      id: "vuan", ten: "Vụ án 0 giờ", nhip: "hs", nhac: "vuan", doi: [2, 6], cau: [6, 12], phut: 15,
+      mo: "Nửa đêm có chuyện lạ. Trả lời đúng để mở từng ngăn hồ sơ, mỗi bạn trong tổ giữ vài manh mối. Ghép lại, tổ em sẽ phá án.",
+      luat: ["Trả lời đúng để mở ngăn hồ sơ và nhận manh mối.", "Mỗi bạn giữ manh mối khác nhau, phải kể cho cả tổ nghe.", "Hết giờ điều tra, cả tổ cùng chỉ ra đáp án."],
       caiDat: [{ k: "team", ten: "Số tổ", kieu: "chon", chon: [[2, "2 tổ"], [3, "3 tổ"], [4, "4 tổ"], [5, "5 tổ"], [6, "6 tổ"]], md: 4, goiY: "Mỗi tổ nên có 4 đến 8 bạn" }, { k: "vu", ten: "Vụ án", kieu: "chon", chon: [["", "Máy chọn"]], md: "" }, { k: "total", ten: "Thời gian điều tra", kieu: "chon", chon: [[6, "6 phút"], [8, "8 phút"], [10, "10 phút"], [15, "15 phút"]], md: 8 }]
     },
     {
@@ -61,7 +61,7 @@
   San.datDat = (id) => ({ trongtran: { y: 0.86 }, vuan: { y: 0.94 }, thuongcang: { y: 0.93 }, lattranh: { y: 0.93 } })[id] || { y: 0.9 };
 
   /* ---------- Tải mã, giao diện của trò ---------- */
-  const TEP = { trongtran: ["trongtran"], lattranh: ["lattranh"], vuan: ["vuan.vu", "vuan"], thuongcang: ["thuongcang"] }, MAY = { trongtran: ["trongtran.may"] };
+  const TEP = { trongtran: ["trongtran"], lattranh: ["lattranh"], vuan: ["vuan.vu", "vuan"], thuongcang: ["thuongcang"] }, MAY = { trongtran: ["trongtran.may"], vuan: ["vuan.may"] };
   const ban = (f) => `${f}?v=${(window.L360_V || {})[f] || "s1"}`;
   San.ban = ban;
   let css = null;
@@ -167,11 +167,20 @@
     if (vai === "may") o = Object.assign({}, o, { doiDs: () => v && v.capNhat(ctx) });
     ctx = vai === "may" ? ctxHS(o) : ctxGV(o, vai);
     ctx.moi();
-    const dan = vai === "may" ? null : San.nguoiDan(ctx, T);
+    const dan = vai === "may" ? null : San.nguoiDan(ctx, T, () => X.khoa());
     if (el) el.classList.add("sn", `sn-${vai}`, `sn-${id}`);
     v = vai === "chieu" ? T.chieu(el, ctx, dan) : vai === "may" ? T.may(el, ctx) : null;
+    let tat = null;
     const X = {
       tro: id, ctx, dan,
+      // Máy chủ chưa có luật cho nhánh san: thay cả cảnh bằng một thẻ báo rõ việc cần làm
+      khoa() {
+        if (vai !== "chieu" || tat) return;
+        if (v) (v.huy(), (v = null));
+        el.innerHTML = `<main class="sn-loi"><section class="sn-khung"><h1>Sân chơi chưa mở được</h1><p>Máy chủ chưa có bộ luật mới. Thầy cô đăng luật trong Firebase rồi mở lại phòng. Học theo nhịp độ và Tinh thông vẫn chạy bình thường.</p><button type="button" class="nc" data-a="thoat">Thoát</button></section></main>`;
+        const nen = L360.Canh ? L360.Canh.dung(el, "sandau", { vai: "chieu" }) : null, co = () => { const r = el.getBoundingClientRect(); el.style.setProperty("--u", Math.min(r.width / 1600, r.height / 825).toFixed(4)); }, ro = new ResizeObserver(co);
+        co(); ro.observe(el); tat = () => { ro.disconnect(); nen && nen.huy && nen.huy(); };
+      },
       capNhat() { ctx.moi(); dan && dan.capNhat(); v && v.capNhat(ctx); },
       viec: () => (dan ? dan.viec() : null),
       lam: (k) => dan && dan.lam(k),
@@ -179,7 +188,7 @@
       dangDung: () => !!(ctx.san && ctx.san.g),
       get S() { return v && v.S; }, // sân khấu (đo thời gian vẽ)
       tinh: () => T.tinh(ctx),
-      huy() { dan && dan.huy(); v && v.huy(); ctx.tatDs && ctx.tatDs(); if (el) { el.classList.remove("sn", `sn-${vai}`, `sn-${id}`); el.innerHTML = ""; } }
+      huy() { dan && dan.huy(); v && v.huy(); tat && tat(); ctx.tatDs && ctx.tatDs(); if (el) { el.classList.remove("sn", `sn-${vai}`, `sn-${id}`); el.innerHTML = ""; } }
     };
     X.capNhat();
     return X;
@@ -187,25 +196,29 @@
 
   /* ---------- Người dẫn: khung chung giữ nhịp trận, chỉ ghi khi trang này làm chủ ----------
      T.dan(ctx, D) → { mo(), nhip(gio), viec(), lam(k) }: trò chỉ viết luật; khung lo đồng hồ, danh sách người chơi, tạm dừng, chống bấm đúp. */
-  San.nguoiDan = (ctx, T) => {
-    let ban = 0, dsCu = "", dsLuc = 0, bam = 0, dem = 0, cuoi = 0, nghi = 0;
+  const tuChoi = (e) => /PERMISSION_DENIED/i.test((e && e.code) || "") || /permission.denied/i.test(String(e && e.message));
+  San.nguoiDan = (ctx, T, khiKhoa) => {
+    let khoa = false, coDs = !!L360.A_paper; // coDs: máy chủ đã nhận danh sách, tức là có luật cho nhánh san; khoa: máy chủ từ chối, thôi không ghi nữa
+    let ban = 0, dsCu = "", dsLuc = 0, bam = 0, dem = 0, cuoi = 0, nghi = 0, choTu = 0;
     const ghi = (ob) => { ban = Date.now(); return Promise.resolve(ctx.guiNhieu(ob)).catch((e) => console.warn(e)).finally(() => (ban = Date.now() - 1200)); };
     const D = { ghi, get ban() { return Date.now() - ban < 1600; } };
     const L = T.dan(ctx, D);
     const nhip = () => {
-      const m = ctx.meta;
-      if (!m.status || !ctx.chu()) return;
+      const m = ctx.meta, chu = ctx.chu();
+      if (m.status !== "run" || ctx.san) choTu = 0; else choTu = choTu || Date.now();
+      if (!m.status || khoa || (!chu && !(choTu && Date.now() - choTu > 5000))) return; // trang phụ chỉ tự hỏi máy chủ khi đợi quá 5 giây mà trận chưa mở
       // Danh sách để máy học sinh hiện bạn cùng đội: ghi khi có thay đổi, giãn ít nhất 4 giây
       const s = San.dsGoi(ctx.nguoi);
       if (s !== dsCu && Date.now() - dsLuc > 4000 && ctx.nguoi.length && !L360.A_paper) {
         dsCu = s; dsLuc = Date.now();
-        if (s !== chuoi((ctx.D.san || {}).ds)) S().set(A().p(ctx.ma, "san/ds"), s).catch(() => (dsCu = ""));
+        if (s !== chuoi((ctx.D.san || {}).ds)) S().set(A().p(ctx.ma, "san/ds"), s).then(() => (coDs = true)).catch((e) => { dsCu = ""; if (tuChoi(e) && !ctx.san) ((khoa = true), khiKhoa && khiKhoa()); }); // lỗi mạng thì bốn giây sau ghi lại
       }
+      if (!chu) return;
       if (m.status === "pause") return void (nghi = nghi || cuoi || ctx.gio());
       if (m.status !== "run" || D.ban) return;
       if (nghi) { const l = ctx.gio() - nghi; nghi = 0; cuoi = ctx.gio(); if (l > 600 && ctx.san && L.doiGio) return void L.doiGio(l); }
       cuoi = ctx.gio();
-      if (!ctx.san) return void (ctx.nguoi.length && (!ctx.nDoi || ctx.nguoi.every((x) => x.tm != null) || dem++ > 12) && L.mo());
+      if (!ctx.san) return void (ctx.nguoi.length && (coDs || (ctx.D.san || {}).ds) && (!ctx.nDoi || ctx.nguoi.every((x) => x.tm != null) || dem++ > 12) && L.mo());
       L.nhip(ctx.gio());
     };
     const h = setInterval(nhip, 200);
@@ -213,6 +226,7 @@
       capNhat() {}, huy: () => clearInterval(h),
       viec() {
         const m = ctx.meta;
+        if (khoa) return { k: "", ten: "Chưa mở được", off: true };
         if (m.status === "wait") return { k: "batdau", ten: "Bắt đầu", off: !ctx.nguoi.length };
         if (m.status === "pause") return { k: "tieptuc", ten: "Chơi tiếp" };
         if (ctx.san && ctx.san.b === "ket") return { k: "tongket", ten: "Tổng kết" };
