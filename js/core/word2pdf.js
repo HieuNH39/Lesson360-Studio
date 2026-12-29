@@ -1,43 +1,211 @@
 /* Chuyển Word (.docx) sang PDF ngay trên trình duyệt – không tải tệp lên máy chủ nào.
    1) docx-preview dựng tài liệu thành trang (khổ giấy, lề, bảng, đánh số, ảnh, đầu/chân trang theo tệp Word);
-   2) vẽ lại từng trang thành PDF dạng chữ (chọn, tìm kiếm được) bằng jsPDF, phông tương đương cùng kích thước chữ
-      (Times New Roman → Liberation Serif, Arial → Liberation Sans, Calibri → Carlito);
+   2) vẽ lại từng trang thành PDF dạng chữ (chọn, tìm kiếm được) bằng jsPDF. Phông chữ: trình duyệt cho đọc phông của máy
+      (Chrome, Edge trên máy tính) thì nhúng đúng phông của tệp Word; không thì dùng phông cùng dáng, cùng độ rộng chữ
+      (Times New Roman → L360 Serif, Arial → Liberation Sans, Calibri → Carlito, Georgia → Gelasio);
    3) tuỳ chọn đặt mật khẩu mở tệp (AES-256) bằng qpdf. Cũng đặt được mật khẩu cho tệp PDF có sẵn. */
 (function () {
   const L360 = window.L360;
   const u = L360.u;
   const K = 0.75; // px → pt
-  const FAMS = {
-    serif: ["L360Serif", "LiberationSerif"],
-    sans: ["L360Sans", "LiberationSans"],
-    calibri: ["L360Calibri", "Carlito"],
-    mono: ["L360Mono", "LiberationMono"]
+  // Phông đi kèm ứng dụng: khoá → [tên thầy cô quen gọi, tên dùng trên trang, tệp, giãn dòng tự nhiên của phông gốc]
+  const CO = {
+    tnr: ["Times New Roman", "L360Serif", "L360Serif", 1.149],
+    arial: ["Arial", "L360Sans", "LiberationSans", 1.149],
+    calibri: ["Calibri", "L360Calibri", "Carlito", 1.22],
+    georgia: ["Georgia", "L360Georgia", "Gelasio", 1.136],
+    roboto: ["Roboto", "L360Roboto", "Roboto", 1.172],
+    bevietnam: ["Be Vietnam Pro", "L360BeVietnam", "BeVietnamPro", 1.265],
+    mono: ["Courier New", "L360Mono", "LiberationMono", 1.133]
   };
-  const STY = [
-    ["normal", "Regular", "400", "normal"],
-    ["bold", "Bold", "700", "normal"],
-    ["italic", "Italic", "400", "italic"],
-    ["bolditalic", "BoldItalic", "700", "italic"]
-  ];
-  const BY_CSS = Object.fromEntries(Object.entries(FAMS).map(([k, v]) => [v[0].toLowerCase(), k]));
-  // Phông trong tệp Word → nhóm phông tương đương (cùng số đo chữ).
+  const CHON = ["tnr", "arial", "calibri", "georgia", "roboto", "bevietnam"]; // sáu phông cho thầy cô chọn
+  const STY = {
+    normal: ["Regular", "400", "normal"],
+    bold: ["Bold", "700", "normal"],
+    italic: ["Italic", "400", "italic"],
+    bolditalic: ["BoldItalic", "700", "italic"]
+  };
+  const KHO = {}; // phông dùng được: khoá → { css, ten, goc (khoá phông đi kèm cùng dáng), nat, may, tep: {kiểu: {ab, ps}} }
+  Object.entries(CO).forEach(([k, v]) => (KHO[k] = { css: v[1], ten: v[0], goc: k, nat: v[3], tep: {} }));
+  KHO.lserif = { css: "L360Du", ten: "Liberation Serif", goc: "lserif", nat: 1.149, tep: {}, file: "LiberationSerif" }; // bù chữ mà L360 Serif không có
+  const BY_CSS = () => Object.fromEntries(Object.entries(KHO).map(([k, v]) => [v.css.toLowerCase(), k]));
+  let theoCss = BY_CSS();
+  // Tên phông không viết được trong CSS (".VnTime", "#9Slide03…"): docx-preview sẽ bỏ mất nên đổi sang tên tạm rồi tra lại
+  const TAM = [];
+  const tamPhong = (xml) => xml.replace(/(<w:rFonts\b[^>]*>)/g, (m) => m.replace(/(w:(?:ascii|hAnsi|cs|eastAsia)=")([^"]+)"/g, (x, a, t) => {
+    if (/^[a-z_\u0080-\uffff][\w\u0080-\uffff-]*( [a-z_\u0080-\uffff][\w\u0080-\uffff-]*)*$/i.test(t)) return x;
+    if (!TAM.includes(t)) TAM.push(t);
+    return `${a}L360Tam${TAM.indexOf(t)}"`;
+  }));
+  const tenPhong = (ff) => {
+    const t = String(ff || "").split(",")[0].replace(/["']/g, "").replace(/\s+/g, " ").trim(), m = t.match(/^L360Tam(\d+)$/);
+    return m ? TAM[m[1]].replace(/&amp;/g, "&") : t;
+  };
+  // Phông trong tệp Word → phông đi kèm cùng dáng, cùng số đo
   function famKey(ff) {
-    const n = String(ff || "")
-      .split(",")[0]
-      .replace(/["']/g, "")
-      .trim()
-      .toLowerCase();
-    if (BY_CSS[n]) return BY_CSS[n];
+    const n = tenPhong(ff).toLowerCase();
+    if (theoCss[n]) return theoCss[n];
+    if (/^be vietnam/.test(n)) return "bevietnam";
+    if (/^roboto/.test(n) && !/mono/.test(n)) return "roboto";
+    if (/^georgia|gelasio/.test(n)) return "georgia";
     if (/calibri|carlito|candara|corbel|aptos/.test(n)) return "calibri";
     if (/courier|consolas|mono|lucida console/.test(n)) return "mono";
-    if (/arial|helvetica|tahoma|verdana|segoe|sans|roboto|open sans|calibri light|be vietnam|vni-helve|\.vnarial/.test(n)) return "sans";
-    return "serif";
+    if (/arial|helvet|helve|tahoma|verdana|segoe|sans|avant|avo|univer|gothic/.test(n)) return "arial";
+    return "tnr";
   }
+
+  /* ---------- Phông của máy (Local Font Access) ---------- chỉ đọc trên máy, không gửi đi đâu */
+  let dsMay = null; // tên họ phông → [FontData]
+  const docDuoc = () => typeof window.queryLocalFonts === "function";
+  async function quyenMay() {
+    if (!docDuoc()) return "khong";
+    try {
+      return (await navigator.permissions.query({ name: "local-fonts" })).state;
+    } catch (e) {
+      return "prompt";
+    }
+  }
+  // hoi: được phép hiện câu hỏi quyền của trình duyệt (gọi ngay khi thầy cô bấm nút)
+  async function docMay(hoi) {
+    if (dsMay || !docDuoc()) return dsMay;
+    try {
+      if (!hoi && (await quyenMay()) !== "granted") return null;
+      const ds = await window.queryLocalFonts();
+      if (!ds || !ds.length) return null;
+      dsMay = new Map();
+      ds.forEach((f) => {
+        const k = String(f.family || "").toLowerCase();
+        dsMay.has(k) ? dsMay.get(k).push(f) : dsMay.set(k, [f]);
+      });
+    } catch (e) {
+      return null;
+    }
+    return dsMay;
+  }
+  // Tệp phông của máy → một phông TrueType nhúng được vào PDF. Trả về null với phông CFF hoặc phông không cho nhúng.
+  function tachPhong(ab, ps) {
+    const v = new DataView(ab), tag = (o) => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
+    const bang = (off) => {
+      const b = {}, n = v.getUint16(off + 4);
+      for (let i = 0; i < n; i++) {
+        const o = off + 12 + 16 * i;
+        b[tag(o)] = { sum: v.getUint32(o + 4), off: v.getUint32(o + 8), len: v.getUint32(o + 12) };
+      }
+      return b;
+    };
+    const tenPs = (b) => {
+      if (!b.name) return "";
+      const o = b.name.off, n = v.getUint16(o + 2), so = o + v.getUint16(o + 4);
+      for (let i = 0; i < n; i++) {
+        const e = o + 6 + 12 * i;
+        if (v.getUint16(e + 6) !== 6) continue;
+        const len = v.getUint16(e + 8), a = so + v.getUint16(e + 10), rong = v.getUint16(e) !== 1;
+        let s = "";
+        for (let j = rong ? 1 : 0; j < len; j += rong ? 2 : 1) s += String.fromCharCode(v.getUint8(a + j));
+        return s;
+      }
+      return "";
+    };
+    let off = 0;
+    const nhieu = tag(0) === "ttcf";
+    if (nhieu) {
+      const n = v.getUint32(8), ds = Array.from({ length: n }, (_, i) => v.getUint32(12 + 4 * i));
+      off = ds.find((o) => tenPs(bang(o)) === ps);
+      if (off == null) return null;
+    }
+    const b = bang(off);
+    if (!["glyf", "loca", "cmap", "head", "hhea", "hmtx", "maxp"].every((t) => b[t])) return null;
+    const os = b["OS/2"];
+    if (os && v.getUint16(os.off + 8) & 2) return null;
+    // Khoảng cách dòng như Word: chiều cao chữ của Windows cộng phần giãn thêm của phông
+    const upm = v.getUint16(b.head.off + 18), h = b.hhea.off, len = v.getInt16(h + 4) - v.getInt16(h + 6), gap = v.getInt16(h + 8);
+    const win = os && os.len >= 78 ? v.getUint16(os.off + 74) + v.getUint16(os.off + 76) : len;
+    const nat = (win + Math.max(0, gap - (win - len))) / upm;
+    if (!nhieu) return { ab, nat };
+    const can = Object.keys(b).filter((t) => !/^(DSIG|EBDT|EBLC|EBSC|MATH|GSUB|GPOS|GDEF|BASE|JSTF)$/.test(t)).sort();
+    let vt = 12 + 16 * can.length;
+    const ra = new ArrayBuffer(vt + can.reduce((a, t) => a + ((b[t].len + 3) & ~3), 0)), w = new DataView(ra), u8 = new Uint8Array(ra);
+    const e = Math.floor(Math.log2(can.length));
+    [0x0001, 0, can.length, 16 << e, e, 16 * can.length - (16 << e)].forEach((x, i) => w.setUint16(2 * i, x));
+    can.forEach((t, i) => {
+      const o = 12 + 16 * i;
+      [...t].forEach((c, j) => w.setUint8(o + j, c.charCodeAt(0)));
+      (w.setUint32(o + 4, b[t].sum), w.setUint32(o + 8, vt), w.setUint32(o + 12, b[t].len));
+      u8.set(new Uint8Array(ab, b[t].off, b[t].len), vt);
+      vt += (b[t].len + 3) & ~3;
+    });
+    return { ab: ra, nat };
+  }
+  const KIEU = { normal: ["", " regular"], bold: [" bold"], italic: [" italic", " oblique"], bolditalic: [" bold italic", " bold oblique"] };
+  // Tìm một phông trên máy theo tên trong tệp Word; trả về khoá trong KHO hoặc "" khi máy không có hay không nhúng được
+  async function phongMay(ten) {
+    const k = "may:" + ten.toLowerCase();
+    if (KHO[k]) return k;
+    if (!dsMay || KHO[k] === null) return "";
+    const n = ten.toLowerCase(), ho = dsMay.get(n) || [], tatCa = ho.length ? ho : [].concat(...dsMay.values()).filter((f) => String(f.fullName || "").toLowerCase().startsWith(n));
+    const tim = (st) => {
+      const x = tatCa.find((f) => KIEU[st].some((d) => String(f.fullName || "").toLowerCase() === n + d));
+      if (x) return x;
+      const b = /^bold/.test(st), i = /italic$/.test(st);
+      return ho.find((f) => {
+        const t = `${f.style || ""} ${String(f.postscriptName || "").replace(/^[^-]*?(?=(Bold|Italic|Oblique|-|$))/, "")}`;
+        return !/black|narrow|light|thin|semi|demi|medium|cond|heavy|extra|ultra/i.test(t) && /bold/i.test(t) === b && /ital|obli/i.test(t) === i;
+      });
+    };
+    const co = { css: "L360May" + (Object.keys(KHO).length + 1), ten, goc: famKey(ten), nat: 0, may: true, tep: {}, tim };
+    try {
+      const g = tim("normal"), t = g && tachPhong(await (await g.blob()).arrayBuffer(), g.postscriptName);
+      if (!t) throw 0;
+      co.nat = t.nat;
+      co.tep.normal = { ab: t.ab, ps: g.postscriptName };
+    } catch (e) {
+      KHO[k] = null;
+      delete KHO[k];
+      return "";
+    }
+    KHO[k] = co;
+    theoCss = BY_CSS();
+    return k;
+  }
+
+  /* ---------- Chữ gõ bằng bảng mã cũ (.VnTime – TCVN3, VNI-Times) → Unicode ---------- */
+  const TCVN = {};
+  [..."¸µ¶·¹¨¾»¼½Æ©ÊÇÈÉËÐÌÎÏÑªÕÒÓÔÖÝ×ØÜÞãßáâä«èåæçé¬íêëìîóïñòô­øõö÷ùýúûüþ®§¡¢£¤¥¦"].forEach((c, i) => (TCVN[c] = [..."áàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵđĐĂÂÊÔƠƯ"][i]));
+  const tcvn = (s) => [...s].map((c) => TCVN[c] || c).join("");
+  const VNI1 = { í: "í", ì: "ì", æ: "ỉ", ó: "ĩ", ò: "ị", ô: "ơ", ö: "ư", î: "ỵ", ñ: "đ" };
+  const VNI2 = {};
+  [["a", "ùøûõïêéèúüëâáàåãä", "áàảãạăắằẳẵặâấầẩẫậ"], ["e", "ùøûõïâáàåãä", "éèẻẽẹêếềểễệ"], ["o", "ùøûõïâáàåãä", "óòỏõọôốồổỗộ"], ["ô", "ùøûõï", "ớờởỡợ"], ["u", "ùøûõï", "úùủũụ"], ["ö", "ùøûõï", "ứừửữự"], ["y", "ùøûõ", "ýỳỷỹ"]].forEach(([g, d, x]) => [...d].forEach((c, i) => (VNI2[g + c] = [...x][i])));
+  function vni(s) {
+    const c = [...s];
+    let ra = "";
+    for (let i = 0; i < c.length; i++) {
+      const g = c[i].toLowerCase(), d = c[i + 1] ? VNI2[g + c[i + 1].toLowerCase()] : "", t = d || VNI1[g] || "";
+      ra += t ? (c[i] !== g ? t.toLocaleUpperCase("vi") : t) : c[i];
+      if (d) i++;
+    }
+    return ra;
+  }
+  // Mã cũ của một phông: "" nếu là phông Unicode
+  const maCu = (ten) => (/^\.vn/i.test(ten) ? "tcvn" : /^vni[- ]/i.test(ten) ? "vni" : "");
+  function doiMaCu(root) {
+    let n = 0;
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let t = tw.nextNode(); t; t = tw.nextNode()) {
+      if (!t.parentElement || /^(STYLE|SCRIPT)$/.test(t.parentElement.tagName) || !/\S/.test(t.nodeValue)) continue;
+      const ten = tenPhong(getComputedStyle(t.parentElement).fontFamily), m = maCu(ten);
+      if (!m) continue;
+      let x = m === "tcvn" ? tcvn(t.nodeValue) : vni(t.nodeValue);
+      if (m === "tcvn" && /[a-z]H$/.test(ten.split(" ")[0])) x = x.toLocaleUpperCase("vi"); // .VnTimeH: phông toàn chữ hoa
+      if (x !== t.nodeValue) ((t.nodeValue = x), n++);
+    }
+    return n;
+  }
+
   // Kí tự phông Symbol/Wingdings (vùng riêng U+F0xx) → kí tự thường tương đương.
   const PUA = { b7: "•", a7: "▪", d8: "►", "76": "❖", fc: "✓", a8: "□", "6e": "■", "71": "❑", "75": "◆", "7f": "○", d7: "►", e0: "→", e8: "➔", "9f": "•", a1: "○", "6c": "●", "70": "◆", "2d": "-" };
   const fixPua = (s) => s.replace(/[-]/g, (c) => PUA[(c.charCodeAt(0) & 0xff).toString(16)] || "•");
 
-  /* ---------- Phông chữ ---------- */
+  /* ---------- Nạp phông lên trang và vào PDF ---------- */
   const buf = {};
   const fontFile = (name) =>
     (buf[name] =
@@ -45,25 +213,35 @@
       fetch(`assets/fonts/${name}.ttf`).then((r) => {
         if (!r.ok) throw new Error("Không tải được phông chữ " + name + ".");
         return r.arrayBuffer();
-      }));
+      }).catch((e) => ((buf[name] = null), Promise.reject(e))));
+  // Dữ liệu một kiểu chữ của phông; phông của máy thiếu kiểu đậm, nghiêng thì mượn kiểu thường (gia: đậm giả)
+  async function tepPhong(k, st) {
+    const o = KHO[k];
+    if (o.tep[st]) return o.tep[st];
+    if (!o.may) {
+      const f = `${o.file || CO[k][2]}-${STY[st][0]}`;
+      return (o.tep[st] = { ab: await fontFile(f), ps: f });
+    }
+    let t = null;
+    const f = o.tim(st);
+    if (f)
+      try {
+        t = tachPhong(await (await f.blob()).arrayBuffer(), f.postscriptName);
+      } catch (e) {}
+    return (o.tep[st] = t ? { ab: t.ab, ps: f.postscriptName } : Object.assign({}, o.tep.normal, { gia: /^bold/.test(st) }));
+  }
   const cssDone = new Set();
-  async function cssFonts(keys) {
-    const jobs = [];
-    keys.forEach((k) =>
-      STY.forEach((st) => {
-        const id = k + st[0];
-        if (cssDone.has(id)) return;
-        cssDone.add(id);
-        jobs.push(
-          fontFile(`${FAMS[k][1]}-${st[1]}`).then(async (ab) => {
-            const ff = new FontFace(FAMS[k][0], ab.slice(0), { weight: st[2], style: st[3] });
-            await ff.load();
-            document.fonts.add(ff);
-          })
-        );
+  async function cssFonts(cap) {
+    await Promise.all(
+      cap.map(async (x) => {
+        if (cssDone.has(x)) return;
+        cssDone.add(x);
+        const [k, st] = x.split("|"), t = await tepPhong(k, st);
+        const ff = new FontFace(KHO[k].css, t.ab.slice(0), { weight: STY[st][1], style: STY[st][2] });
+        await ff.load();
+        document.fonts.add(ff);
       })
     );
-    await Promise.all(jobs);
     await document.fonts.ready;
   }
   function b64(ab) {
@@ -72,20 +250,36 @@
     for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
     return btoa(s);
   }
-  async function pdfFonts(doc, keys) {
-    for (const k of keys)
-      for (const st of STY) {
-        const file = `${FAMS[k][1]}-${st[1]}.ttf`;
-        doc.addFileToVFS(file, b64(await fontFile(`${FAMS[k][1]}-${st[1]}`)));
-        doc.addFont(file, FAMS[k][0], st[0]);
-      }
+  async function themPhong(doc, k, st) {
+    const da = (doc.__l360 = doc.__l360 || new Set()), x = k + "|" + st;
+    if (da.has(x)) return;
+    da.add(x);
+    const t = await tepPhong(k, st), file = `${KHO[k].css}-${st}.ttf`;
+    doc.addFileToVFS(file, b64(t.ab));
+    doc.addFont(file, KHO[k].css, st);
   }
+  // Các phông lần lượt thử cho một kí tự: phông của đoạn → phông đi kèm cùng dáng → phông bù → phông kí hiệu
+  const chuoi = (k) => [...new Set([k, KHO[k].goc, KHO[k].goc === "tnr" || KHO[k].goc === "georgia" ? "lserif" : "arial"])];
   let fallbackOn = false;
   async function fallbackFont(doc) {
     if (fallbackOn === doc) return;
     doc.addFileToVFS("DejaVuSans.ttf", b64(await fontFile("DejaVuSans")));
     doc.addFont("DejaVuSans.ttf", "L360Sym", "normal");
     fallbackOn = doc;
+  }
+  // jsPDF ghi tên phông theo tên nội bộ và ghi sai bảng kí tự: trả lại đúng tên phông, đúng chuẩn PDF
+  function xuat(doc) {
+    (doc.__l360 || new Set()).forEach((x) => {
+      const [k, st] = x.split("|"), f = doc.internal.getFont(KHO[k].css, st);
+      if (f && KHO[k].tep[st]) f.fontName = KHO[k].tep[st].ps || KHO[k].css;
+    });
+    const b = new Uint8Array(doc.output("arraybuffer")), sai = "/Ordering (Identity-H)", dung = "/Ordering (Identity)  ";
+    for (let i = b.indexOf(47); i >= 0; i = b.indexOf(47, i + 1)) {
+      let j = 0;
+      while (j < sai.length && b[i + j] === sai.charCodeAt(j)) j++;
+      if (j === sai.length) for (j = 0; j < dung.length; j++) b[i + j] = dung.charCodeAt(j);
+    }
+    return b.buffer;
   }
   const has = (doc, fam, st, cp) => {
     try {
@@ -114,7 +308,7 @@
   function ascent(fam, cs) {
     const key = `${fam}|${cs.fontWeight}|${cs.fontStyle}|${cs.fontSize}`;
     if (ascCache[key] == null) {
-      ctx2d.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} "${FAMS[fam][0]}"`;
+      ctx2d.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} "${KHO[fam].css}"`;
       const m = ctx2d.measureText("Hg");
       ascCache[key] = m.fontBoundingBoxAscent != null ? m.fontBoundingBoxAscent : parseFloat(cs.fontSize) * 0.891;
     }
@@ -260,8 +454,7 @@
   }
 
   /* ---------- Giãn dòng "bội số" (lineRule auto): Word nhân với chiều cao dòng tự nhiên của phông, không phải cỡ chữ ---------- */
-  const NATURAL = { serif: 1.149, sans: 1.149, calibri: 1.22, mono: 1.133 };
-  function fixLineHeights(root) {
+  function fixLineHeights(root, khoa) {
     const num = (v) => (/^\d*\.?\d+$/.test(String(v || "").trim()) ? parseFloat(v) : null);
     [...document.styleSheets].forEach((sh) => {
       if (!sh.ownerNode || !root.contains(sh.ownerNode)) return;
@@ -273,12 +466,12 @@
       }
       [...rs].forEach((r) => {
         const v = r.style && num(r.style.lineHeight);
-        if (v) r.style.lineHeight = (v * NATURAL[famKey(r.style.fontFamily || "Times New Roman")]).toFixed(3);
+        if (v) r.style.lineHeight = (v * KHO[khoa(r.style.fontFamily || "Times New Roman")].nat).toFixed(3);
       });
     });
     root.querySelectorAll("[style]").forEach((el) => {
       const v = num(el.style.lineHeight);
-      if (v) el.style.lineHeight = (v * NATURAL[famKey(getComputedStyle(el).fontFamily)]).toFixed(3);
+      if (v) el.style.lineHeight = (v * KHO[khoa(getComputedStyle(el).fontFamily)].nat).toFixed(3);
     });
   }
 
@@ -329,12 +522,13 @@
   async function prepare(ab) {
     try {
       const zip = await window.JSZip.loadAsync(ab);
-      const names = Object.keys(zip.files).filter((n) => /^word\/(document|header\d*|footer\d*|styles|numbering)\.xml$/.test(n));
+      const names = Object.keys(zip.files).filter((n) => /^word\/(document|header\d*|footer\d*|styles|numbering|footnotes|endnotes)\.xml$/.test(n));
       let changed = false;
       for (const n of names) {
         const x = await zip.file(n).async("string");
         // Chuẩn Word: thiếu lineRule nghĩa là "auto" (bội số dòng) – docx-preview lại hiểu là "chính xác".
         let y = x.replace(/<w:spacing\b(?![^>]*w:lineRule)([^>]*\bw:line="\d+"[^>]*?)(\/?)>/g, '<w:spacing$1 w:lineRule="auto"$2>');
+        y = tamPhong(y);
         if (/PAGE|NUMPAGES/.test(y)) y = fixFields(y);
         if (y !== x) (zip.file(n, y), (changed = true));
       }
@@ -496,7 +690,7 @@
             if (tt === "uppercase") word = word.toLocaleUpperCase("vi");
             else if (tt === "lowercase") word = word.toLocaleLowerCase("vi");
             const pieces = [];
-            const miss = [...word].some((ch) => !has(doc, FAMS[fam][0], st, ch.codePointAt(0)));
+            const miss = [...word].some((ch) => !has(doc, KHO[fam].css, st, ch.codePointAt(0)));
             if (rs.length === 1 && !miss) pieces.push([word, rs[0]]);
             else {
               // Từ bị ngắt dòng hoặc có kí tự phông không có: vẽ từng kí tự đúng vị trí.
@@ -636,8 +830,9 @@
         if (mid < y0 || mid >= y1) continue;
       }
       const off = offOf(i);
-      let fam = FAMS[i.fam][0];
+      let fam = KHO[i.fam].css;
       let st = i.st;
+      const gia = (KHO[i.fam].tep[st] || {}).gia;
       let s = i.fld ? String(i.fld === "P" ? pageNo : total) : i.s;
       if (i.fld) {
         doc.setFont(fam, st);
@@ -648,14 +843,22 @@
         continue;
       }
       if ([...s].some((ch) => !has(doc, fam, st, ch.codePointAt(0)))) {
-        await fallbackFont(doc);
-        if ([...s].every((ch) => has(doc, "L360Sym", "normal", ch.codePointAt(0)))) (fam = "L360Sym"), (st = "normal");
+        let duoc = "";
+        for (const k of chuoi(i.fam)) {
+          await themPhong(doc, k, st);
+          if (!duoc && [...s].every((ch) => has(doc, KHO[k].css, st, ch.codePointAt(0)))) duoc = KHO[k].css;
+          if (duoc) break;
+        }
+        if (!duoc) await fallbackFont(doc);
+        if (duoc) fam = duoc;
+        else if ([...s].every((ch) => has(doc, "L360Sym", "normal", ch.codePointAt(0)))) (fam = "L360Sym"), (st = "normal");
         else s = [...s].map((ch) => (has(doc, fam, st, ch.codePointAt(0)) ? ch : "?")).join("");
       }
       doc.setFont(fam, st);
       doc.setFontSize(P(i.size));
       doc.setTextColor(i.c.r, i.c.g, i.c.b);
-      doc.text(s, P(i.x), P(i.base + off), i.ls ? { baseline: "alphabetic", charSpace: P(i.ls) } : { baseline: "alphabetic" });
+      if (gia) (doc.setDrawColor(i.c.r, i.c.g, i.c.b), doc.setLineWidth(P(i.size) * 0.03));
+      doc.text(s, P(i.x), P(i.base + off), Object.assign({ baseline: "alphabetic" }, i.ls ? { charSpace: P(i.ls) } : null, gia ? { renderingMode: "fillThenStroke" } : null));
       if (i.ul || i.lt) {
         doc.setDrawColor(i.c.r, i.c.g, i.c.b);
         doc.setLineWidth(Math.max(0.4, P(i.size) * 0.06));
@@ -719,7 +922,8 @@
     const host = document.createElement("div");
     host.className = "w2p-host";
     // all:initial – không thừa hưởng cỡ chữ, giãn dòng… của giao diện ứng dụng (tài liệu dàn đúng như Word).
-    host.style.cssText = "all:initial;display:block;position:absolute;left:-40000px;top:0;background:#fff;width:max-content;line-height:normal";
+    // Word mặc định không co khoảng cách từng cặp chữ, không ghép chữ: tắt cả hai để độ rộng dòng bằng nhau.
+    host.style.cssText = "all:initial;display:block;position:absolute;left:-40000px;top:0;background:#fff;width:max-content;line-height:normal;font-kerning:none;font-variant-ligatures:none;text-rendering:geometricPrecision";
     document.body.appendChild(host);
     try {
       const src = await prepare(ab);
@@ -746,15 +950,30 @@
       const tw = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
       for (let t = tw.nextNode(); t; t = tw.nextNode()) if (/[-]/.test(t.nodeValue)) t.nodeValue = fixPua(t.nodeValue);
       fixDefaults(host);
-      fixLineHeights(host);
+      doiMaCu(host);
+      // Tên phông trong tệp → phông sẽ nhúng: phông thầy cô chọn, phông của máy, hoặc phông đi kèm cùng dáng
+      const ban = {}, phanTu = [...host.querySelectorAll("*")].filter((el) => !/^(STYLE|SCRIPT)$/.test(el.tagName));
+      const goc = (ff) => {
+        const t = tenPhong(ff);
+        return opt.font && CO[opt.font] ? CO[opt.font][0] : maCu(t) ? CO[famKey(t)][0] : theoCss[t.toLowerCase()] ? KHO[theoCss[t.toLowerCase()]].ten : t || "Times New Roman";
+      };
+      const tens = new Set(phanTu.map((el) => goc(getComputedStyle(el).fontFamily)));
+      if (opt.may !== false) await docMay(false);
+      for (const t of tens) ban[t] = (opt.may !== false && (await phongMay(t))) || famKey(t);
+      const khoa = (ff) => ban[goc(ff)] || famKey(goc(ff));
+      fixLineHeights(host, khoa);
       numbering(host);
       markFields(host);
-      const used = new Set();
-      host.querySelectorAll("*").forEach((el) => {
-        if (/^(STYLE|SCRIPT)$/.test(el.tagName)) return;
-        const k = famKey(getComputedStyle(el).fontFamily);
-        used.add(k);
-        el.style.fontFamily = `"${FAMS[k][0]}"`;
+      const used = new Set(), dung = new Map();
+      const kieuCo = [...host.querySelectorAll("*")].filter((el) => !/^(STYLE|SCRIPT)$/.test(el.tagName)).map((el) => {
+        const cs = getComputedStyle(el);
+        return [el, khoa(cs.fontFamily), styleKey(cs), goc(cs.fontFamily)];
+      });
+      kieuCo.forEach(([el, k, st, t]) => {
+        el.style.fontFamily = `"${KHO[k].css}"`;
+        if (![...el.childNodes].some((c) => c.nodeType === 3 && /\S/.test(c.nodeValue))) return;
+        used.add(k + "|" + st);
+        dung.set(t, k);
       });
       host.querySelectorAll(".l360-num").forEach((sp) => (sp.textContent = fixPua(sp.textContent)));
       await cssFonts([...used]);
@@ -782,8 +1001,8 @@
         const pw = R.width;
         const ph = parseFloat(cs.minHeight) || R.height;
         if (!doc) {
-          doc = new jsPDF({ unit: "pt", format: [pw * K, ph * K], orientation: pw > ph ? "landscape" : "portrait", compress: true });
-          await pdfFonts(doc, [...used]);
+          doc = new jsPDF({ unit: "pt", format: [pw * K, ph * K], orientation: pw > ph ? "landscape" : "portrait", compress: true, putOnlyUsedFonts: true });
+          for (const x of used) await themPhong(doc, ...x.split("|"));
           doc.setProperties({ title: (opt.title || "").replace(/\.docx$/i, ""), creator: "Lesson 360° Studio – Chuyển Word sang PDF" });
         }
         let data = await collect(sec, doc);
@@ -820,17 +1039,22 @@
           await draw(doc, data, sp.list[k], k, pw, sp.pageH, sp.padT, pages, total);
         }
       }
-      const plain = doc.output("arraybuffer");
+      const plain = xuat(doc);
       let bytes = plain;
       if (opt.password) {
         prog("Đang đặt mật khẩu…");
         bytes = await encrypt(plain, opt.password, opt);
       }
-      return { bytes, pages, plain };
+      // Báo lại phông đã nhúng. kieu: "may" phông của máy · "dung" phông tự do cùng tên · "giong" cùng dáng, cùng độ rộng chữ · "thay" dùng phông khác
+      const phong = [...dung].map(([ten, k]) => {
+        const o = KHO[k];
+        return { ten, bang: o.ten, kieu: o.may ? "may" : ten.toLowerCase() !== o.ten.toLowerCase() ? "thay" : /^(roboto|bevietnam)$/.test(k) ? "dung" : "giong" };
+      });
+      return { bytes, pages, plain, phong };
     } finally {
       if (!opt.keep) host.remove();
     }
   }
 
-  L360.Word2Pdf = { convert, encrypt, famKey };
+  L360.Word2Pdf = { convert, encrypt, famKey, docMay, quyenMay, docDuoc, tcvn, vni, tachPhong, CHON: CHON.map((k) => [k, CO[k][0]]), xemPhong: (k) => cssFonts([k + "|normal"]).then(() => KHO[k].css) };
 })();

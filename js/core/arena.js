@@ -19,9 +19,16 @@
      A.khu(m) là chỗ duy nhất quyết định một phiên thuộc khu nào. Phiên cũ không có cfg.khu: Leo đỉnh xem như Tinh thông, các kiểu còn lại như Học theo nhịp độ. */
   A.KHU = {
     nhip: { ten: "Học theo nhịp độ", mo: "Mỗi câu trả lời một lần, biết ngay đúng sai.", luat: ["Mỗi câu em trả lời một lần, biết ngay đúng hay sai.", "Đúng và nhanh thì được nhiều điểm hơn.", "Đúng liên tiếp được cộng thêm điểm chuỗi."] },
-    tinh: { ten: "Tinh thông", mo: "Câu sai được làm lại ngay, tới khi em vững.", luat: ["Không tính nhanh chậm, em cứ đọc kĩ.", "Sai thì xem lời giải rồi làm lại ngay chính câu đó.", "Câu từng sai được hỏi lại ở chốt sau, đúng lúc ấy là vững."] },
+    tinh: { ten: "Tinh thông", mo: "Bài chia thành từng chặng, làm đúng hết mới qua chặng.", luat: ["Không tính nhanh chậm, em cứ đọc kĩ.", "Bài chia thành từng chặng. Câu sai quay lại ở cuối chặng.", "Đúng hết các câu của chặng thì em được qua chặng."] },
     san: { ten: "Sân chơi", mo: "Trả lời để đội mình chơi được nước hay.", luat: [] },
     thi: { ten: "Phòng Thi", mo: "Một đồng hồ chung, rà soát rồi mới nộp.", luat: ["Làm bài trong một đồng hồ chung.", "Được đánh dấu câu và quay lại sửa trước khi nộp."] }
+  };
+  // Luật của đúng phiên này (phiên tạo trước ngày 29/12/2026 giữ luật lúc tạo)
+  A.luat = (m) => {
+    const k = A.khu(m), l = ((A.KHU[k] || {}).luat || []).slice();
+    if (k === "nhip" && A.suaCuoi(m)) (l.pop(), l.push("Câu nào sai sẽ quay lại một lần ở cuối bài."));
+    if (k === "tinh" && !A.chang(m)) return ["Không tính nhanh chậm, em cứ đọc kĩ.", "Sai thì xem lời giải rồi làm lại ngay chính câu đó.", "Câu từng sai được hỏi lại ở chốt sau, đúng lúc ấy là vững."];
+    return l;
   };
   A.TRO = { trongtran: "Trống Trận", vuan: "Vụ án 0 giờ", thuongcang: "Thương cảng", lattranh: "Lật tranh" };
   // Trò ghi chua: true ở San.DS là chưa chơi được trọn trận: không mời ở trang mở phòng (phiên cũ vẫn mở được)
@@ -210,6 +217,9 @@
   A.pwSet = (m) => ((m.cfg || {}).pw === 2 ? A.PW : A.PW1);
   A.PWN = 2; // số câu đúng để được một món
   A.L2 = 500; // lần chọn thứ hai của câu i nằm ở ô 500 + i
+  A.L3 = 800; // lần làm lại ở cuối bài của câu đã dùng quyền Chọn lại
+  // Khu nhịp độ: ô o thuộc câu nào, và là lần thứ mấy (0: lần đầu, 1: ô 500 + i, 2: ô 800 + i)
+  A.cauO = (o) => ((o = Number(o)), o >= A.L3 ? [o - A.L3, 2] : o >= A.L2 ? [o - A.L2, 1] : [o, 0]);
   const pw1 = (code, uid, tr, done) => Array.from({ length: Math.floor(done / 3) }, (_, n) => ["x2", "bang", "khien", "lua"][u.hash(`${code}|${uid}|${tr}|${n}`) % 4]);
   // Bốn món đầu là bốn loại khác nhau rồi mới lặp lại; bộ câu không có câu dùng được 50:50 thì không phát món đó
   A.pwGrant = (code, uid, tr, n, m, co) => {
@@ -351,14 +361,15 @@
       const l = rows.filter((r) => r.done && !used.has(r.uid)).map((r) => [f(r), r]).filter((x) => x[0] != null && x[0] >= min).sort((a, b) => b[0] - a[0]);
       if (l.length) (used.add(l[0][1].uid), out.push({ icon, ten, r: l[0][1], tx: tx(l[0][0], l[0][1]) }));
     };
+    const lan1 = (r) => (A.suaCuoi(m) && r.first ? r.first : r).items; // phần làm lại ở cuối bài không tính vào nhanh, bứt phá
     const half = (r) => {
-      const l = r.items.filter((x) => x.v != null && x.r != null).sort((a, b) => a.t - b.t), h = Math.floor(l.length / 2), av = (a) => a.reduce((s, x) => s + x.r, 0) / a.length;
+      const l = lan1(r).filter((x) => x.v != null && x.r != null).sort((a, b) => a.t - b.t), h = Math.floor(l.length / 2), av = (a) => a.reduce((s, x) => s + x.r, 0) / a.length;
       return l.length >= 6 ? av(l.slice(h)) - av(l.slice(0, h)) : null;
     };
     add("🔥", "Chuỗi vàng", (r) => r.best, (v) => `${v} câu đúng liên tiếp`, 3);
     add("🛠️", "Sửa sai giỏi", (r) => r.fix || 0, (v) => `sửa đúng ${v} câu`, 1);
     add("🚀", "Bứt phá", half, () => "nửa sau làm tốt hơn hẳn", 0.3);
-    add("⚡", "Tia chớp", (r) => { const l = r.items.filter((x) => x.r === 1); return l.length >= 3 ? 1e6 / (l.reduce((s, x) => s + x.ms, 0) / l.length + 1) : null; }, (v, r) => { const l = r.items.filter((x) => x.r === 1); return `trung bình ${u.round1(l.reduce((s, x) => s + x.ms, 0) / l.length / 1000)} giây mỗi câu đúng`.replace(".", ","); }, 0);
+    add("⚡", "Tia chớp", (r) => { const l = lan1(r).filter((x) => x.r === 1); return l.length >= 3 ? 1e6 / (l.reduce((s, x) => s + x.ms, 0) / l.length + 1) : null; }, (v, r) => { const l = lan1(r).filter((x) => x.r === 1); return `trung bình ${u.round1(l.reduce((s, x) => s + x.ms, 0) / l.length / 1000)} giây mỗi câu đúng`.replace(".", ","); }, 0);
     add("🎯", "Chắc tay", (r) => (r.done >= m.n * 0.8 ? r.acc : null), (v) => `đúng ${v}%`, 70);
     return out.slice(0, 5);
   };
@@ -448,17 +459,24 @@
   // Tiếp sức cả lớp (state/bo/<mã> = { k: hệ số, t: lúc bật, d: số giây }): câu trả lời trong khoảng đó được nhân điểm
   A.boost = (D, t) => u.vals(u.get(D, "state/bo")).reduce((k, b) => (b && t >= b.t - 400 && t <= b.t + b.d * 1000 + 1500 ? Math.max(k, Number(b.k) || 1) : k), 1);
   A.boostNow = (st, now) => u.vals((st || {}).bo).filter((b) => b && now < b.t + b.d * 1000).sort((a, b) => b.k - a.k)[0] || null;
-  // Tính kết quả một lượt làm. D = dữ liệu phiên: máy giáo viên có đủ cả phòng, máy học sinh chỉ có phần của em.
-  A.run = (D, uid, tr) => {
+  /* ---------- Làm lại câu sai ở cuối bài (cfg.sua) ----------
+     Học theo nhịp độ, em tự làm: hết lượt đầu thì câu nào chưa đúng quay lại một lần ở cuối bài; sửa đúng được nửa số điểm của câu.
+     Câu trả lời lần này nằm ngay trong lượt đó, ở ô 500 + i; câu đã dùng quyền Chọn lại thì ô ấy có rồi, nên nằm ở ô 800 + i. */
+  A.suaCuoi = (m) => !!(m && m.mode === "toc" && m.pace !== "gv" && Number(m.show) >= 1 && !m.edit && (m.cfg || {}).sua && A.khu(m) === "nhip");
+  A.oSua = (i, daChonLai) => (!daChonLai ? A.L2 + i : i < 200 ? A.L3 + i : null);
+  // Phiên có cho sửa câu sai (dưới hình thức nào cũng được): báo cáo tách điểm lần đầu và sau khi sửa
+  A.coSua = (m) => A.suaCuoi(m) || !!A.va(m);
+  // Tính kết quả một lượt làm. D = dữ liệu phiên: máy giáo viên có đủ cả phòng, máy học sinh chỉ có phần của em. dau: chỉ tính lần trả lời đầu, bỏ phần làm lại ở cuối bài
+  A.run = (D, uid, tr, dau) => {
     const m = D.meta, cfg = m.cfg || {};
     const an = u.get(D, `ans/${uid}/${tr}`) || {};
     const st = u.get(D, `st/${uid}/${tr}`) || {};
     const gr = u.get(D, `gr/${uid}/${tr}`) || {};
-    const out = { uid, tr, items: [], ok: 0, wrong: 0, done: 0, wait: 0, ks: 0, game: 0, streak: 0, best: 0, sum: 0, max: 0, ms: 0, fin: u.get(D, `done/${uid}/${tr}`) || 0, last: 0 };
+    const out = { uid, tr, items: [], ok: 0, wrong: 0, done: 0, wait: 0, ks: 0, game: 0, streak: 0, best: 0, sum: 0, max: 0, ms: 0, fin: u.get(D, `done/${uid}/${tr}`) || 0, last: 0, fix: 0 };
     const seq = [];
     let co = false;
-    const cham = (it, q, k, a) => {
-      const t0 = m.pace === "gv" ? u.get(D, `state/at/${it.i}`) || a.t : st[it.i] || a.t;
+    const cham = (it, q, k, a, o = it.i) => {
+      const t0 = m.pace === "gv" ? u.get(D, `state/at/${it.i}`) || a.t : st[o] || a.t;
       it.v = a.v;
       it.t = a.t;
       it.ms = openMs(t0, a.t, u.get(D, "state/pz"));
@@ -502,6 +520,29 @@
     });
     out.dung = dung;
     out.used = used;
+    // Làm lại câu sai ở cuối bài: kết quả tốt hơn thì lấy; điểm là nửa điểm của lần làm lại, không thấp hơn điểm đã có
+    if (!dau && A.suaCuoi(m)) seq.forEach(([it, q, k]) => {
+      if (it.r == null || it.r === 1 || it.type === "essay") return;
+      const o = an[A.L3 + it.i] ? A.L3 + it.i : A.oSua(it.i, it.pw === "khien"), a = o == null ? null : an[o];
+      if (!a) return;
+      const x = { i: it.i, type: it.type };
+      cham(x, q, k, a, o);
+      const diem = Math.round(A.gamePts(x.r, x.ms, x.lim, it.pt, 0) / 2);
+      it.sua = 1;
+      it.pts0 = it.pts;
+      it.t1 = it.t;
+      it.t = a.t;
+      it.ms += x.ms;
+      out.ms += x.ms;
+      out.last = Math.max(out.last, a.t);
+      if (x.r > it.r) {
+        if (x.r === 1) (out.wrong--, out.ok++, out.fix++);
+        if (it.v0 == null) it.v0 = it.v;
+        it.v = a.v;
+        it.r = x.r;
+      }
+      if (diem > it.pts) ((out.game += diem - it.pts), (it.pts = diem));
+    });
     out.items.forEach((it) => ((out.max += it.pt), (out.sum += (it.r || 0) * it.pt)));
     out.d10 = out.max ? Math.round((out.sum / out.max) * 100) / 10 : 0;
     const graded = out.done - out.wait - out.ks;
@@ -533,6 +574,9 @@
     return o;
   };
   /* ---------- Tinh thông ----------
+     THEO CHẶNG (cfg.chang, mọi phiên tạo từ 29/12/2026): đề chia thành các chặng đều nhau (A.doan). Trong một chặng, câu sai xuống cuối hàng rồi quay lại, phương án đảo chỗ,
+     tới khi đúng; mọi câu của chặng đều đúng thì qua chặng. Đúng một lần là vững. Độ cao = số câu đã đúng / tổng. Qua hết các chặng là lên đỉnh.
+     Phần dưới đây là luật của phiên tạo trước ngày đó (không có cfg.chang), giữ nguyên để phiên và báo cáo cũ tính ra đúng như lúc chơi:
      Sai: máy hiện đáp án, lời giải ngắn, rồi CHÍNH CÂU ĐÓ quay lại ngay, đảo phương án ("Lần 2", "Lần 3"…) tới khi đúng.
      Đúng ngay lần đầu là vững. Đúng từ lần 2: đi tiếp, câu ấy được hỏi lại một lần ở chốt kế tiếp ("Kiểm lại"); đúng lúc đó mới vững, sai thì lặp như trên và kiểm lại ở chốt sau nữa.
      Chốt nằm cuối mỗi đoạn (A.doan). Qua chốt khi mọi câu của đoạn đã đúng ít nhất một lần và các câu đến hạn kiểm lại đã đúng.
@@ -540,6 +584,7 @@
      Mọi lần trả lời nằm chung ở ans/<em>/<lượt>/<ô>, ô = i + n·k: lần thứ k (0, 1, 2…) của câu i.
      Ô chỉ có ba chữ số (0…999); em nào làm quá số ô thì nộp lượt đó rồi mở lượt kế tiếp, A.tinh gộp hết các lượt.
      Phiên Leo đỉnh cũ (mỗi vòng sửa là một lượt, đúng một lần là xong) vẫn tính được bằng đúng hàm này. */
+  A.chang = (m) => !!(m && (m.cfg || {}).khu === "tinh" && (m.cfg || {}).chang);
   A.TRAI = [0, 0.25, 0.5, 0.75, 1];
   A.O_MAX = 999;
   A.o = (i, k, n) => i + n * k;
@@ -549,7 +594,7 @@
     const m = D.meta, cf = m.cfg || {}, moi = cf.khu === "tinh", l = [];
     u.entries(u.get(D, `ans/${uid}`)).forEach(([tr, an]) => u.entries(an).forEach(([o0, a]) => {
       if (!a || a.v == null) return;
-      const o = Number(o0), [i, k] = moi ? A.tuO(o, m.n) : o >= A.L2 ? [o - A.L2, 1] : [o, 0], q = (D.q || {})[i], ky = (D.key || {})[i];
+      const o = Number(o0), [i, k] = moi ? A.tuO(o, m.n) : A.cauO(o), q = (D.q || {})[i], ky = (D.key || {})[i];
       if (i >= m.n) return;
       const g = u.get(D, `gr/${uid}/${tr}/${i}`);
       const r = !q || A.ks(q.type) ? null : q.type === "essay" ? (g != null ? Number(g) : null) : ky ? A.ratio(q.type, ky.k, a.v, cf.tf) : null;
@@ -564,11 +609,11 @@
   // Nhãn trên khung câu hỏi: "Lần 2", "Kiểm lại" hoặc trống. c: một phần tử của A.tinh(...).cau
   A.nhanTinh = (c) => (!c ? "" : c.tt === 1 ? `Lần ${c.lien + 1}` : c.tt === 2 ? "Kiểm lại" : "");
   // Độ cao để vẽ: p là độ cao thật; sai liền mấy lần thì tụt nhẹ (tối đa ba nấc) nhưng không bao giờ dưới trại gần nhất
-  A.doCao = (p, tong, lien = 0) => (p >= 1 ? 1 : Math.max(A.TRAI.filter((x) => x <= p + 1e-9).pop(), p - Math.min(3, lien) * Math.max(0.35 / (tong || 1), 0.012)));
+  A.doCao = (p, tong, lien = 0, trai = A.TRAI) => (p >= 1 ? 1 : Math.max(trai.filter((x) => x <= p + 1e-9).pop(), p - Math.min(3, lien) * Math.max(0.35 / (tong || 1), 0.012)));
   /* → { tong, dung: số câu đã đúng ít nhất một lần, vung: số câu vững, v: vung/tong, p: độ cao 0…1, vt: độ cao để vẽ, trai: 0…4, lien: sai liên tiếp, ket: câu đang kẹt (sai liền từ hai lần) hoặc null,
          cau: { i: { lan, sai, lien, tt, dung, vung } }, con: [câu từng sai chưa vững], chua: số câu chưa làm lần nào, sua: số câu sai đã sửa đúng, lai: tổng số lần phải làm lại, dinh, luc, kq: mọi lần trả lời } */
   A.tinh = (D, uid) => {
-    const n = D.meta.n, cu = (D.meta.cfg || {}).khu !== "tinh", kq = A.cacLan(D, uid), cau = {}, out = { tong: 0, dung: 0, vung: 0, lien: 0, sua: 0, lai: 0, luc: 0, kq, cau, con: [], ket: null };
+    const n = D.meta.n, chang = A.chang(D.meta), cu = chang || (D.meta.cfg || {}).khu !== "tinh", kq = A.cacLan(D, uid), cau = {}, out = { tong: 0, dung: 0, vung: 0, lien: 0, sua: 0, lai: 0, luc: 0, kq, cau, con: [], ket: null };
     for (let i = 0; i < n; i++) if (A.tinhDuoc((D.q || {})[i])) out.tong++;
     kq.forEach((x) => {
       const c = cau[x.i] || (cau[x.i] = { lan: 0, sai: 0, lien: 0, tt: 0, dung: false, vung: false }), q = (D.q || {})[x.i];
@@ -590,6 +635,12 @@
     out.v = out.tong ? out.vung / out.tong : 0;
     out.p = out.tong ? (out.dung + out.vung) / (2 * out.tong) : 0;
     out.dinh = out.tong > 0 && out.vung >= out.tong;
+    if (chang) { // số chặng đã qua: các chặng làm lần lượt nên chỉ cần đếm số câu đã đúng
+      const xong = so.filter((i) => cau[i].tt === 3).length, qua = A.mocChang(n).filter((x) => x <= xong);
+      out.trai = qua.length - 1;
+      out.vt = A.doCao(out.p, out.tong, out.lien, qua.map((x) => Math.min(out.p, x / n)));
+      return out;
+    }
     out.vt = A.doCao(out.p, out.tong, out.lien);
     out.trai = A.TRAI.filter((x) => x <= out.p + 1e-9).length - 1;
     return out;
@@ -597,9 +648,28 @@
   // Chia đề thành các đoạn đều nhau: 4 đến 6 đoạn, đề dưới 8 câu thì 2 hoặc 3
   A.soDoan = (n) => (n < 2 ? 1 : n < 6 ? 2 : n < 8 ? 3 : n < 16 ? 4 : n < 25 ? 5 : 6);
   A.doan = (ord) => { const n = ord.length, s = A.soDoan(n); return Array.from({ length: s }, (_, j) => ord.slice(Math.round((j * n) / s), Math.round(((j + 1) * n) / s))); };
+  A.mocChang = (n) => { const s = A.soDoan(n); return Array.from({ length: s + 1 }, (_, j) => Math.round((j * n) / s)); }; // [0, số câu tới hết chặng 1, …, n]
+  // Lịch của Tinh thông theo chặng, cùng khuôn với A.lichTinh. sai: số câu của chặng đang chờ làm lại
+  const lichChang = (ord, kq, D) => {
+    const doan = A.doan(ord), hang = doan.map((d) => d.slice()), cho = {};
+    doan.forEach((d, j) => d.forEach((i) => (cho[i] = j)));
+    kq.forEach((x) => {
+      const h = hang[cho[x.i]], p = h ? h.indexOf(x.i) : -1;
+      if (p < 0) return;
+      const tinh = A.tinhDuoc(u.get(D, `q/${x.i}`));
+      if (tinh && x.r == null) return;
+      h.splice(p, 1);
+      if (tinh && x.r !== 1) h.push(x.i);
+    });
+    let s = 0;
+    while (s < doan.length && !hang[s].length) s++;
+    const d = doan[s] || [], da = new Set(kq.map((x) => x.i));
+    return { hang: hang.slice(s).flat(), doan: s, tong: doan.length, xong: d.length - (hang[s] || []).length, cua: d.length, kiem: [], sai: (hang[s] || []).filter((i) => da.has(i)).length, cau: d };
+  };
   /* Lịch làm bài của một em. ord: thứ tự lượt đầu; kq: các lần trả lời theo giờ (A.tinh(...).kq). Máy nào tính cũng ra như nhau nên tải lại trang vẫn đúng chỗ.
      → { hang: [câu còn phải làm, phần tử đầu là câu tiếp theo], doan: đang ở đoạn mấy (0…tong; bằng tong là chặng cuối, chỉ còn câu kiểm lại), tong: số đoạn, xong: số câu của đoạn đã đúng, cua: số câu của đoạn, kiem: [câu đang chờ kiểm lại] } */
   A.lichTinh = (ord, kq, D) => {
+    if (D && A.chang(D.meta)) return lichChang(ord, kq, D);
     const doan = A.doan(ord), S1 = doan.length, tt = {}, han = {}, thu = {}, co = new Set(ord);
     let s = 0, dem = 0;
     const con = () => ord.some((i) => (tt[i] || 0) < 3), het = () => (s >= S1 || doan[s].every((i) => (tt[i] || 0) > 1)) && !ord.some((i) => tt[i] === 1 || (tt[i] === 2 && han[i] <= s));
@@ -651,7 +721,7 @@
      w: bề rộng đoạn (tổng các w cộng con = 1), p: phần đạt trong đoạn (0…1), k: "d" đúng, "m" đúng một phần, "s" sai, "c" chờ chấm. Đoạn xếp theo thứ tự em trả lời. */
   A.thanh = (r, D) => {
     const m = D.meta, mx = r.items.map((x) => A.toiDa((D.q || {})[x.i] || {}, m)), max = mx.reduce((a, b) => a + b, 0) || 1;
-    const doan = r.items.filter((x) => x.v != null && mx[x.i]).sort((a, b) => a.t - b.t || a.i - b.i).map((x) => ({ i: x.i, w: mx[x.i] / max, p: x.r ? Math.max(0.08, Math.min(1, (x.pts || 0) / mx[x.i])) : 0, k: x.r == null ? "c" : x.r === 1 ? "d" : x.r > 0 ? "m" : "s" }));
+    const doan = r.items.filter((x) => x.v != null && mx[x.i]).sort((a, b) => (a.t1 || a.t) - (b.t1 || b.t) || a.i - b.i).map((x) => ({ i: x.i, w: mx[x.i] / max, p: x.r ? Math.max(0.08, Math.min(1, (x.pts || 0) / mx[x.i])) : 0, k: x.r == null ? "c" : x.r === 1 ? "d" : x.r > 0 ? "m" : "s" }));
     const dat = doan.reduce((s, x) => s + x.p * x.w, 0);
     return { max, dat: Math.round(dat * max), p: dat, doan, con: Math.max(0, 1 - doan.reduce((s, x) => s + x.w, 0)) };
   };
@@ -694,7 +764,7 @@
       const gc = ((x, y) => (x && (!y || x.p >= y.p) ? { s: Number(x.s) || 0, p: Number(x.p) || 0 } : y))(on.g, ((v) => (v ? { s: Number(v.split(",")[0]) || 0, p: Number(v.split(",")[1]) || 0 } : null))(String(u.get(D, `ctl/${uid}/d`) || "")));
       const bg = va ? cur : m.mode === "toc" ? runs.slice().sort((x, y) => y.game - x.game)[0] : runs.slice().sort((x, y) => y.d10 - x.d10 || y.done - x.done)[0];
       const gp = gc && !moi ? Math.min(gc.p, 600 * Math.ceil((bg.done + 1) / 2)) : 0, duoi = so[uid] ? ` (${so[uid]})` : "", hien = A.show(m, uid, p);
-      return Object.assign({ again: va ? 0 : (p.try || 1) - 1 }, bg, gc && !moi ? { gs: gc.s, gp, game: bg.game + gp } : {}, va && !moi ? { first: runs[0] } : {}, khu === "tinh" && !moi ? { tinh: A.tinh(D, uid) } : {}, { p, runs, cur, viol: vi, on: on.h && gio - on.t > 100000 ? 0 : on.t || 0, ctl: u.get(D, `ctl/${uid}`) || {}, name: p.name + duoi, show: (m.cfg || {}).anon ? hien : hien + duoi, so: so[uid] || 0 });
+      return Object.assign({ again: va ? 0 : (p.try || 1) - 1 }, bg, gc && !moi ? { gs: gc.s, gp, game: bg.game + gp } : {}, va && !moi ? { first: runs[0] } : A.suaCuoi(m) ? { first: A.run(D, uid, bg.tr, true) } : {}, khu === "tinh" && !moi ? { tinh: A.tinh(D, uid) } : {}, { p, runs, cur, viol: vi, on: on.h && gio - on.t > 100000 ? 0 : on.t || 0, ctl: u.get(D, `ctl/${uid}`) || {}, name: p.name + duoi, show: (m.cfg || {}).anon ? hien : hien + duoi, so: so[uid] || 0 });
     });
     const by = khu === "tinh" ? (x, y) => y.tinh.p - x.tinh.p || (x.tinh.luc || 9e15) - (y.tinh.luc || 9e15) || y.done - x.done : m.mode === "toc" ? (x, y) => y.game - x.game || x.last - y.last : (x, y) => y.d10 - x.d10 || x.ms - y.ms;
     return rows.sort((x, y) => by(x, y) || x.name.localeCompare(y.name, "vi"));

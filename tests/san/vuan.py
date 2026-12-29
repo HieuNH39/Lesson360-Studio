@@ -33,7 +33,8 @@ class LopVuAn(Lop):
 TAY = r"""()=>{const b=window.__b=window.__b||{t:0,n:0,mm:0},nhin=e=>e&&!e.disabled&&e.getClientRects().length>0,nay=performance.now(),$=s=>document.querySelector(s),s=window.__san&&window.__san();if(!s)return '';
  if(s.b==='hop'){const t=[...document.querySelectorAll('.va-t')];if(!t.length||b.hop)return 'hop';if(!b.h0){b.h0=nay;return}if(nay-b.h0<4500)return 'doc';b.hop=1;[1,3,5].forEach(i=>t[i].querySelector('.g').click());t[4].querySelector('.kl').click();return 'chon the'}
  const cat=$('#cat');if(nhin(cat)){if(!b.mm)b.mm=nay;if(nay-b.mm>4000){b.mm=0;cat.click()}return 'mm'}
- const tiep=$('#tiep');if(nhin(tiep)){if(!b.f)b.f=nay;if(nay-b.f>2300){b.f=0;tiep.click()}return document.querySelector('.fb-ok')?'dung':'sai'}
+ const tiep=$('#tiep');if(nhin(tiep)){if(!b.f)b.f=nay;if(nay-b.f>2300){b.f=0;tiep.click()}return 'giai'}
+ const xg=$('.tt-hop .man-hoi.fb');if(xg){const g=$('#giu');if(nhin(g)&&!b.xem){if(!b.g)b.g=nay;if(nay-b.g>900){b.xem=1;g.click()}}return xg.classList.contains('fb-ok')?'dung':'sai'}
  const m=$('.tt-hop .man-hoi');if(!m||m.classList.contains('da-khoa'))return '';if(m!==b.m){b.m=m;b.t=nay+1600+Math.random()*2200}if(nay<b.t)return 'hoi';b.n++;b.t=nay+9e9;
  const pa=[...m.querySelectorAll('.pa')].filter(nhin),tf=[...m.querySelectorAll('[data-tf]')],o=m.querySelector('.tl input');
  if(tf.length){[...new Set(tf.map(e=>e.dataset.tf))].forEach((d,i)=>tf.find(e=>e.dataset.tf===d&&e.dataset.x===String((i+1)%2)).click())}else if(pa.length)pa[(b.n*2+1)%pa.length].click();else if(o){o.value='chữ Nôm';o.dispatchEvent(new Event('input',{bubbles:true}))}
@@ -59,7 +60,8 @@ async def tran(M):
             try: x = await g.evaluate(TAY)
             except Exception as er: M.loi.append("tay " + str(er)[:120]); x = ""
             if b == "dieutra" and x == "hoi" and f"2_hoi_hs{i}" not in xong: await g.wait_for_timeout(900); await mot(g, f"2_hoi_hs{i}", KHO[i][0])
-            if x in ("dung", "sai") and f"3_{x}_hs{i}" not in xong: await g.wait_for_timeout(600); (await mot(g, f"3_{x}_hs{i}", KHO[i][0])) if await g.locator("#tiep").count() else None
+            if x in ("dung", "sai") and f"3_{x}_hs{i}" not in xong: await g.wait_for_timeout(500); await mot(g, f"3_{x}_hs{i}", KHO[i][0])
+            if x == "giai" and f"3b_giai_hs{i}" not in xong: await g.wait_for_timeout(700); await mot(g, f"3b_giai_hs{i}", KHO[i][0])
             if x == "mm" and f"4_manhmoi_hs{i}" not in xong: await g.wait_for_timeout(1100); await mot(g, f"4_manhmoi_hs{i}", KHO[i][0])
             if b == "dieutra" and e > float(lay("so", "55")) and x == "hoi" and f"so{i}" not in xong:
                 xong.add(f"so{i}"); await g.locator("#so").first.click(); await g.wait_for_timeout(900); await mot(g, f"5_sotay_hs{i}", KHO[i][0]); await g.locator("#cau").first.click()

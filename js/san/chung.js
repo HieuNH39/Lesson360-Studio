@@ -62,7 +62,7 @@
 
   /* ---------- Tải mã, giao diện của trò ---------- */
   const TEP = { trongtran: ["trongtran"], lattranh: ["lattranh"], vuan: ["vuan.vu", "vuan"], thuongcang: ["thuongcang"] }, MAY = { trongtran: ["trongtran.may"], vuan: ["vuan.may"] };
-  const BAN = "849517b7"; // mã nội dung của js/san, css và bộ ánh sáng, do tools/build_pages.py ghi: đổi trò là máy lấy bản mới ngay
+  const BAN = "8a58ceb8"; // mã nội dung của js/san, css và bộ ánh sáng, do tools/build_pages.py ghi: đổi trò là máy lấy bản mới ngay
   const ban = (f) => `${f}?v=${BAN}`;
   // Báo trình duyệt tải trước cả loạt cùng lúc; loadScript bên dưới vẫn chạy đúng thứ tự
   const daBao = new Set(), baoTruoc = (ds) => ds.forEach((f) => { const h = ban(f); if (daBao.has(h)) return; daBao.add(h); const k = document.createElement("link"); k.rel = "preload"; k.as = "script"; k.href = h; document.head.appendChild(k); });
@@ -146,7 +146,7 @@
       const k = nhanh + i;
       return cho[k] || (cho[k] = (async () => {
         for (let n = 0; n < 6; n++) {
-          const v = await S().get(A().p(o.ma, `${nhanh}/${i}`)).catch(() => null);
+          const v = await S().layNhanh(A().p(o.ma, `${nhanh}/${i}`)).catch(() => null);
           if (v) return (kho[i] = f(v));
           await new Promise((r) => setTimeout(r, 350 + n * 450));
         }
@@ -157,8 +157,11 @@
     c.layKhoa = (i) => tai(K, "key", i, (v) => v);
     // Cả bộ câu (trò tự nhịp)
     c.layHetCau = async () => { const v = (await S().get(A().p(o.ma, "q")).catch(() => null)) || {}; u.entries(v).forEach(([i, q]) => (Q[i] = A().norm(q))); return Q; };
-    c.gui = (d, v) => S().set(A().p(o.ma, d), v);
-    c.guiNhieu = (ob) => S().update(A().p(o.ma), ob);
+    // Câu trả lời gửi hai đường cho chắc; ô khác (nhịp trống, phiếu bầu…) ghi theo đúng thứ tự
+    c.gui = (d, v) => (/^ans\//.test(d) ? S().ghiChac : S().set)(A().p(o.ma, d), v);
+    c.guiNhieu = (ob) => (Object.keys(ob).some((k) => /^ans\//.test(k)) ? S().capNhatChac : S().update)(A().p(o.ma), ob);
+    // Gửi lâu: hiện "Đang gửi"; chỉ nói mất mạng khi đã thử và máy chủ thật sự không trả lời
+    c.bapLau = (con, bao, ms = 2200) => { const h = setTimeout(async () => { if (con()) bao("Đang gửi câu trả lời", "Em đợi một chút nhé."); for (; con(); await new Promise((r) => setTimeout(r, 3000))) if (!(await S().thu()) && con()) bao("Máy em đang mất mạng", "Câu trả lời đã được giữ, có mạng là tự gửi."); }, ms); return () => clearTimeout(h); };
     const tat = c.nghe("san/ds", (v) => { c.nguoi = San.dsMo(v); c.xepDoi(); c.sigNguoi = v; o.doiDs && o.doiDs(); }, () => (c.meta.status === "run" ? 45000 : 12000));
     c.tatDs = tat;
     return c;

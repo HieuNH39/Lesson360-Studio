@@ -1,5 +1,20 @@
 [
  {
+  "id": "2026-12-29c",
+  "ten": "Trò chơi hết báo đợi mạng, PDF đúng phông chữ",
+  "muc": [
+   "360° Arena: sửa lỗi máy báo đợi mạng dù mạng vẫn bình thường. Đường gửi cũ bị nghẽn thì máy tự gửi bằng đường khác, em thấy đúng sai ngay.",
+   "Trả lời xong máy tự sang câu, không còn nút Câu tiếp: sai thì hiện đáp án khoảng 3 giây rồi sang. Muốn đọc kĩ, em bấm Lời giải.",
+   "Làm lại câu sai ở Học theo nhịp độ: câu sai quay lại một lần ở cuối bài, làm đúng được nửa điểm. Thầy cô tắt được khi mở phòng.",
+   "Tinh thông chia bài thành các chặng: câu sai quay lại ở cuối chặng, đúng hết mới được qua chặng sau.",
+   "Word sang PDF giữ đúng phông chữ của tệp Word, hoặc chọn một trong sáu phông, có Times New Roman. Tệp cũ gõ .VnTime, VNI-Times không còn bị lỗi dấu."
+  ],
+  "trang": [
+   "arena.html",
+   "Mở 360° Arena"
+  ]
+ },
+ {
   "id": "2026-12-29b",
   "ten": "360° Arena làm lại từ đầu",
   "muc": [

@@ -65,9 +65,9 @@
       };
       const chot = async (val, c) => {
         if (M !== m || m.buoc === "gui" || m.buoc === "xong") return; m.buoc = "gui"; cau.khoa(true); goc.classList.add("da-khoa"); goc.classList.remove("hoi-chac"); clearInterval(m.dh); HS.Dau.gio(0, 0);
-        const cham = setTimeout(() => M === m && m.bao("cho", `<b><span>Đang chờ mạng</span></b><small>Máy giữ câu trả lời của em và sẽ tự gửi.</small>`), 1800), ok = await gui(R.o, val, c); clearTimeout(cham);
+        const thoi = ctx.bapLau(() => M === m && m.buoc === "gui", (t, x) => m.bao("cho", `<b><span>${t}</span></b><small>${x}</small>`)), ok = await gui(R.o, val, c); thoi();
         if (dong || M !== m) return;
-        if (!ok) { m.bao("cho", `<b><span>Chưa gửi được</span></b><small>Em kiểm tra mạng rồi bấm gửi lại.</small>`, HS.nut("lai", "Gửi lại", "chinh")); m.buoc = "chac"; $("#lai", m.dai).onclick = () => chot(val, c); return; }
+        if (!ok) { m.bao("cho", `<b><span>Chưa gửi được</span></b><small>Em bấm gửi lại nhé.</small>`, HS.nut("lai", "Gửi lại", "chinh")); m.buoc = "chac"; $("#lai", m.dai).onclick = () => chot(val, c); return; }
         m.buoc = "xong"; m.nv.doi("thuong");
         rieng ? chua(m) : m.bao("cho", `<b><span>Đã gửi</span></b><small>Chờ các bạn trong đội</small>`);
       };

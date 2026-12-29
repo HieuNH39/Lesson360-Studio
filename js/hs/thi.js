@@ -20,7 +20,7 @@
     const s = luu, lan = ++soLan, bao = (t, c = "") => { const e = u.$("#sv"); if (e && lan === soLan) ((e.textContent = t), (e.className = "thi-s " + c)); if (c && HS.doc()) HS.bao("luu", `${HS.ic("matmang")}<span>${t}</span>`, { ms: 3500, cls: c === "loi" ? "xau" : "" }); }; // điện thoại hẹp: chỉ báo khi có chuyện
     luu = null;
     if (!s) return;
-    const cham = setTimeout(() => bao("Chờ mạng, máy đã giữ bài", "cho"), 2500);
+    const cham = setTimeout(async () => (await S.thu()) || bao("Mất mạng, máy đã giữ bài", "cho"), 3500);
     const ok = await G.gui(s.i, s.v);
     clearTimeout(cham);
     bao(ok ? "Đã lưu" : "Chưa lưu được", ok ? "" : "loi");

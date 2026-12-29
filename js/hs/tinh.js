@@ -1,6 +1,7 @@
 /* 360° Arena – máy học sinh: khu Tinh thông.
-   Sai thì xem đáp án, lời giải rồi làm lại ngay chính câu đó, phương án đảo chỗ ("Lần 2", "Lần 3"…). Câu từng sai được hỏi lại một lần ở chốt sau ("Kiểm lại"), đúng lúc ấy mới là vững.
-   Câu tiếp theo, chốt và số câu vững đều lấy từ lõi (A.tinh, A.lichTinh) nên tải lại trang, đổi máy vẫn đúng chỗ. */
+   Bài chia thành từng chặng. Câu sai xuống cuối chặng rồi quay lại, phương án đảo chỗ ("Lần 2", "Lần 3"…), đúng hết các câu của chặng thì cổng mở, em sang chặng sau.
+   Phiên tạo trước ngày 29/12/2026 giữ luật cũ: sai thì làm lại ngay, tới chốt sau hỏi lại một lần ("Kiểm lại").
+   Câu tiếp theo, chặng và số câu vững đều lấy từ lõi (A.tinh, A.lichTinh) nên tải lại trang, đổi máy vẫn đúng chỗ. */
 (function () {
   const L360 = window.L360, u = L360.u, S = L360.store, A = L360.Arena, HS = L360.HS, G = HS.G, Hoi = HS.Hoi, Dau = HS.Dau;
   const Tinh = (HS.Tinh = {});
@@ -33,7 +34,7 @@
     Dau.dung();
     Dau.cao(false, T);
     Hoi.mo({
-      khoaMan: `tinh${G.tr}.${o}`, i, o, dem: `${G.ord().indexOf(i) + 1} / ${n}`, nhan: A.nhanTinh(c), ord: G.pa(i, c.lan), guiNgay: G.canGui(o), cls: "toi", bo,
+      khoaMan: `tinh${G.tr}.${o}`, i, o, dem: L.cau ? `${L.cau.indexOf(i) + 1} / ${L.cua}` : `${G.ord().indexOf(i) + 1} / ${n}`, nhan: A.nhanTinh(c), ord: G.pa(i, c.lan), guiNgay: G.canGui(o), cls: "toi", bo,
       tra: (v) => G.tra(i, o, v),
       xong: (kq, v) => xong(i, kq, v, L, c)
     });
@@ -41,17 +42,17 @@
   }
   // L0, c: lịch và tình trạng của câu trước khi em trả lời
   function xong(i, kq, v, L0, c) {
-    const T = G.tinh(), L = lich(T), q = G.Q[i], tt = (T.cau[i] || {}).tt, r = kq.r, dinh = !L.hang.length, chot = L.doan > L0.doan;
+    const T = G.tinh(), L = lich(T), q = G.Q[i], tt = (T.cau[i] || {}).tt, r = kq.r, dinh = !L.hang.length, chot = L.doan > L0.doan, chang = !!L.cau, con = L.cua - L.xong;
     const tiep = () => (dinh || chot ? qua(L, T, dinh) : (Hoi.thoi(), HS.ve(true)));
     let x;
     if (!A.tinhDuoc(q)) x = { ve: "cho", dau: A.ks(q.type) ? "Đã gửi ý kiến" : "Đã gửi", phu: q.type === "essay" ? "Thầy cô sẽ đọc câu này." : "Cảm ơn em đã góp ý.", tu: 1000 };
-    else if (tt === 3) x = c.tt === 2 ? { ve: "ok", lon: true, lo: true, dau: "Vững rồi", phu: HS.doc() ? "Giờ em đã nắm chắc." : "Câu từng sai, giờ em đã nắm chắc.", tu: Hoi.TU + 400 } : { ve: "ok", lo: true, dau: Hoi.DUNG[i % Hoi.DUNG.length], phu: `Đã vững ${T.vung} trên ${T.tong} câu`, tu: Hoi.TU };
+    else if (tt === 3) x = c.tt === 2 ? { ve: "ok", lon: true, lo: true, dau: "Vững rồi", phu: HS.doc() ? "Giờ em đã nắm chắc." : "Câu từng sai, giờ em đã nắm chắc.", tu: Hoi.TU + 400 } : { ve: "ok", lo: true, dau: Hoi.DUNG[i % Hoi.DUNG.length], phu: !chang ? `Đã vững ${T.vung} trên ${T.tong} câu` : dinh || chot ? "Xong cả chặng!" : `Chặng này còn ${con} câu`, tu: Hoi.TU };
     else if (tt === 2) x = { ve: "ok", lo: true, dau: "Đúng rồi", phu: HS.doc() ? "Tới chốt sẽ hỏi lại." : "Tới chốt, câu này được hỏi lại một lần.", tu: Hoi.TU + 600 };
-    else { const y = G.K[i] ? HS.Loai.dem(q, G.K[i].k, v) : null; x = { ve: r > 0 ? "mid" : "no", lo: true, dau: r > 0 && y ? `Đúng ${y.ok}/${y.n} ${y.ten}` : "Chưa đúng", phu: r > 0 ? (HS.doc() ? "Cần đúng hết." : "Đúng hết mới qua được câu này.") : "", tu: 0 }; }
-    Hoi.phanHoi(Object.assign(x, { r, nut: HS.doc() ? "Làm lại" : "Làm lại câu này", tiep, cap: () => Dau.cao(true, T, L0.doan) }));
+    else { const y = G.K[i] ? HS.Loai.dem(q, G.K[i].k, v) : null; x = { ve: r > 0 ? "mid" : "no", lo: true, dau: r > 0 && y ? `Đúng ${y.ok}/${y.n} ${y.ten}` : "Chưa đúng", phu: chang ? (L.hang[0] === i ? "Em làm lại câu này nhé." : "Câu này quay lại ở cuối chặng.") : r > 0 ? (HS.doc() ? "Cần đúng hết." : "Đúng hết mới qua được câu này.") : "Em làm lại câu này nhé.", tu: Hoi.SAI }; }
+    Hoi.phanHoi(Object.assign(x, { r, nut: chang && L.hang[0] !== i ? "Câu tiếp" : "Làm lại", tiep, cap: () => Dau.cao(true, T, L0.doan) }));
   }
 
-  /* ---------- Qua chốt, lên đỉnh ---------- khoảnh khắc 1,2 giây: cổng tre mở hai cánh, ánh sáng ùa ra, rồi đi tiếp ngay. Chạm vào màn là đi luôn */
+  /* ---------- Qua chặng, lên đỉnh ---------- khoảnh khắc 1,2 giây: cổng tre mở hai cánh, ánh sáng ùa ra, rồi đi tiếp ngay. Chạm vào màn là đi luôn */
   const tre = (x, y, w, h, id) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2.6}" fill="url(#${id})"/>${[0.24, 0.5, 0.76].map((k) => `<path d="M${x + 1} ${y + h * k}q${w / 2 - 1} 4 ${w - 2} 0" stroke="#5B3A12" stroke-opacity=".5" stroke-width="2.200" fill="none"/>`).join("")}`;
   const mauTre = (id, a = "#6E4A1B", b = "#E2B25C", c = "#8C6128") => `<linearGradient id="${id}"><stop offset="0" stop-color="${a}"/><stop offset=".38" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
   const canhCua = (id) => `<svg viewBox="0 0 160 220"><defs>${mauTre(id, "#7A5420", "#D9A54C", "#80581F")}</defs>${[2, 34, 66, 98, 130].map((x) => tre(x, 2, 28, 216, id)).join("")}<path d="M4 58h152M4 164h152" stroke="#5B3A12" stroke-width="12" stroke-linecap="round"/><path d="M4 55h152M4 161h152" stroke="#C99544" stroke-width="5" stroke-linecap="round"/></svg>`;
@@ -65,7 +66,7 @@
     dangQua = true;
     Hoi.thoi();
     nen();
-    const con = T.tong - T.vung, r = HS.man("qua", `<div class="cg ${dinh ? "cg-dinh" : ""}" aria-hidden="true">${dinh ? DINH : CONG}<div class="cg-nv"></div></div><div class="cg-c" role="status"><h1>${dinh ? "Lên tới đỉnh!" : `Qua chốt ${L.doan} trên ${L.tong}`}</h1><p>${dinh ? `Em đã vững cả ${T.tong} câu` : `Còn ${con} câu nữa là vững cả bài`}</p></div>`, { dau: true, vao: false }), s = HS.song(u.$(".cg-nv", r), G.P.av, dinh ? "vui" : "thuong");
+    const con = T.tong - T.vung, r = HS.man("qua", `<div class="cg ${dinh ? "cg-dinh" : ""}" aria-hidden="true">${dinh ? DINH : CONG}<div class="cg-nv"></div></div><div class="cg-c" role="status"><h1>${dinh ? "Lên tới đỉnh!" : L.cau ? `Qua chặng ${L.doan}!` : `Qua chốt ${L.doan} trên ${L.tong}`}</h1><p>${dinh ? `Em đã vững cả ${T.tong} câu` : L.cau ? `Còn ${L.tong - L.doan} chặng, ${con} câu nữa là tới đỉnh` : `Còn ${con} câu nữa là vững cả bài`}</p></div>`, { dau: true, vao: false }), s = HS.song(u.$(".cg-nv", r), G.P.av, dinh ? "vui" : "thuong");
     let di = null;
     const cho = new Promise((ok) => (di = ok));
     r.onclick = di;

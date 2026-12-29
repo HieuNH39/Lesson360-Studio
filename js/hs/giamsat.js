@@ -100,7 +100,7 @@
   let matLuc = 0, henMang = 0;
   HS.mang = (co) => {
     clearTimeout(henMang);
-    if (!co) return void (henMang = setTimeout(() => { matLuc = Date.now(); HS.bao("mang", `${HS.ic("matmang")}<span>Mất kết nối. Em cứ giữ nguyên trang, máy đang nối lại.</span>`, { cls: "xau" }); }, 2500));
+    if (!co) return void (henMang = setTimeout(async () => { if (await S.thu()) return; matLuc = Date.now(); HS.bao("mang", `${HS.ic("matmang")}<span>Mất kết nối. Em cứ giữ nguyên trang, máy đang nối lại.</span>`, { cls: "xau" }); }, 2500));
     if (matLuc) { matLuc = 0; HS.bao("mang", `${HS.ic("mang")}<span>Đã nối lại</span>`, { cls: "tot", ms: 1800 }); }
   };
   window.addEventListener("offline", () => HS.mang(false));

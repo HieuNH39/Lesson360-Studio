@@ -7,7 +7,7 @@
     let lop = null, chu = "";
     return {
       ve(V) {
-        const m = K.D().meta, k = K.tk, T = V.tinh, nn = V.cau.reduce((s, c) => s + c.n, 0), sau = nn ? Math.round((V.cau.reduce((s, c) => s + (c.c.sum2 || c.c.sum), 0) / nn) * 100) : 0, va = A.va(m), bang = k.the === "bang" && !V.kin, moi = k.the === "moi", c = T ? "Cả lớp đã vững" : "Cả lớp đúng";
+        const m = K.D().meta, k = K.tk, T = V.tinh, nn = V.cau.reduce((s, c) => s + c.n, 0), sau = nn ? Math.round((V.cau.reduce((s, c) => s + (c.c.sum2 || c.c.sum), 0) / nn) * 100) : 0, va = A.coSua(m), bang = k.the === "bang" && !V.kin, moi = k.the === "moi", c = T ? "Cả lớp đã vững" : "Cả lớp đúng";
         if (chu !== c) ((chu = c), (lop = C.caLop(l0, c)));
         lop.ve(V, T ? { p: T.p, dung: T.p / 100, sai: 0 } : va ? { p: sau } : {});
         const n = V.yeu.length;

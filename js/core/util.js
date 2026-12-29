@@ -322,7 +322,8 @@
   u.modal = (innerHtml, { onClose, wide } = {}) => {
     const bg = u.html(`<div class="modal-bg"><div class="modal ${wide ? "wide" : ""}">${innerHtml}</div></div>`);
     const onKey = (e) => {
-      if (e.key === "Escape" && document.body.lastElementChild === bg) close();
+      // Cửa sổ trên cùng mới đóng; không so với phần tử cuối trang vì thông báo nổi (#toast) có thể nằm sau
+      if (e.key === "Escape" && [...document.body.children].filter((x) => x.classList.contains("modal-bg")).pop() === bg) close();
     };
     const close = () => {
       if (!bg.isConnected) return;

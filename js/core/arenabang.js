@@ -58,7 +58,7 @@
 
   /* ================= DÒNG TIN ================= */
   /* So hai lần dữ liệu liên tiếp để biết chuyện gì vừa xảy ra. Trả về [{ k, r, … }]
-     k: vao, ra, roi (đã quay lại, kèm giay), dangroi, mat, lai (nối lại), xong, chuoi (n), trai (n: 25|50|75), dinh, muc (cả lớp đạt mục tiêu) */
+     k: vao, ra, roi (đã quay lại, kèm giay), dangroi, mat, lai (nối lại), xong, chuoi (n), chang (n: vừa qua chặng thứ mấy), trai (n: 25|50|75, phiên theo luật cũ), dinh, muc (cả lớp đạt mục tiêu) */
   BG.suKien = () => {
     let cu = null, muc = false;
     return ({ D, m, rows }) => {
@@ -71,7 +71,7 @@
         x.off = x.on ? 0 : c.off || now;
         x.mb = c.mb;
         if (x.fin && !c.fin) tin.push(khu === "tinh" ? { k: "dinh", r } : { k: "xong", r });
-        else if (r.tinh && x.tr > c.tr && x.tr < 4 && !r.tinh.dinh) tin.push({ k: "trai", r, n: x.tr * 25 });
+        else if (r.tinh && x.tr > c.tr && !r.tinh.dinh && (A.chang(m) || x.tr < 4)) tin.push(A.chang(m) ? { k: "chang", r, n: x.tr } : { k: "trai", r, n: x.tr * 25 });
         else if (khu === "nhip" && x.st > c.st && [5, 8, 12, 16, 20].includes(x.st)) tin.push({ k: "chuoi", r, n: x.st });
         if (m.kind === "home" || !chay || x.fin) return;
         if (x.bk > c.bk && v.back && v.back - v.t >= 1500) tin.push({ k: "roi", r, giay: v.back - v.t });
@@ -92,9 +92,9 @@
   };
   const CHU = {
     vao: (t) => `${t} vào phòng`, ra: (t) => `${t} đã rời phòng`, roi: (t, x) => `${t} rời màn hình ${giay(x.giay)}`, dangroi: (t) => `${t} đang rời màn hình`, mat: (t) => `${t} mất kết nối`, lai: (t) => `${t} đã nối lại`,
-    xong: (t) => `${t} đã xong`, dinh: (t) => `${t} đã lên đỉnh`, trai: (t, x) => `${t} tới trại ${x.n}%`, chuoi: (t, x) => `${t} đúng ${x.n} câu liền`, day: (t, x) => `${t} thả dây cho ${x.b}`, muc: () => "Cả lớp đã đạt mục tiêu!"
+    xong: (t) => `${t} đã xong`, dinh: (t) => `${t} đã lên đỉnh`, chang: (t, x) => `${t} qua chặng ${x.n}`, trai: (t, x) => `${t} tới trại ${x.n}%`, chuoi: (t, x) => `${t} đúng ${x.n} câu liền`, day: (t, x) => `${t} thả dây cho ${x.b}`, muc: () => "Cả lớp đã đạt mục tiêu!"
   };
-  const HINH = { vao: "vao", ra: "ra", roi: "roi", dangroi: "roi", mat: "mat", lai: "vao", xong: "xong", dinh: "dinh", trai: "trai", chuoi: "chuoi", day: "day", muc: "dinh" };
+  const HINH = { vao: "vao", ra: "ra", roi: "roi", dangroi: "roi", mat: "mat", lai: "vao", xong: "xong", dinh: "dinh", trai: "trai", chang: "trai", chuoi: "chuoi", day: "day", muc: "dinh" };
   // Dòng tin: mỗi lúc tối đa `so` tin, nhiều bạn cùng một việc thì gộp "Hải Yến và 5 bạn vào phòng"
   BG.tin = (el, { so = 3, lau = 6500 } = {}) => {
     const cho = [];
@@ -103,7 +103,7 @@
     const day = () => {
       hen = 0;
       if (!cho.length) return;
-      const k = cho[0].k, l = k === "roi" || k === "trai" || k === "chuoi" || k === "day" ? [cho[0]] : cho.filter((x) => x.k === k);
+      const k = cho[0].k, l = k === "roi" || k === "trai" || k === "chang" || k === "chuoi" || k === "day" ? [cho[0]] : cho.filter((x) => x.k === k);
       l.forEach((x) => cho.splice(cho.indexOf(x), 1));
       const x = l[0], ten = x.ten ? `<b>${u.esc(x.ten)}</b>${l.length > 1 ? ` và ${l.length - 1} bạn` : ""}` : "";
       const e = u.html(`<p class="dt-m" data-k="${k}">${IC[HINH[k]]}<span>${CHU[k](ten, Object.assign({}, x, { b: x.b ? `<b>${u.esc(x.b)}</b>` : "" }))}</span></p>`);

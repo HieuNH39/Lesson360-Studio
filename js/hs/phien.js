@@ -17,7 +17,7 @@
   G.het = () => A.isOver(G.M) || G.M.status === "end";
   G.bay = () => (G.AA[G.tr] = G.AA[G.tr] || {});
   G.cua = (i) => G.bay()[i];
-  G.cua2 = (i) => G.bay()[A.L2 + i]; // lần chọn thứ hai khi dùng vật phẩm "Sai được chọn lại"
+  G.cua2 = (i) => G.bay()[A.L2 + i]; // lần chọn thứ hai: dùng quyền "Chọn lại", hoặc làm lại ở cuối bài
   G.moc = () => (G.STA[G.tr] = G.STA[G.tr] || {});
   G.vp = () => (G.PWA[G.tr] = G.PWA[G.tr] || {});
   // Được báo đúng sai ngay hay không
@@ -27,12 +27,19 @@
   // Kết quả lượt đang làm; chỉ tính những câu máy em đã có đáp án (hoặc dạng khỏi cần đáp án)
   G.run = (tr = G.tr) => {
     const d = G.D(), an = {};
-    u.entries(G.AA[tr]).forEach(([o, a]) => { const i = Number(o) >= A.L2 ? o - A.L2 : Number(o), t = (G.Q[i] || {}).type; if (G.K[i] || t === "essay" || A.ks(t)) an[o] = a; });
+    u.entries(G.AA[tr]).forEach(([o, a]) => { const i = A.cauO(o)[0], t = (G.Q[i] || {}).type; if (G.K[i] || t === "essay" || A.ks(t)) an[o] = a; });
     d.ans = { [G.uid]: { [tr]: an } };
     return A.run(d, G.uid, tr);
   };
   G.tinh = () => A.tinh(G.D(), G.uid);
-  G.cham = (i, v) => { const q = G.Q[i], k = G.K[i]; return k && q ? A.ratio(q.type, k.k, v === undefined ? (G.cua2(i) || G.cua(i) || {}).v : v, G.cfg().tf) : null; };
+  // Kết quả câu i: chấm câu trả lời v, hoặc lấy lần tốt nhất em đã làm trong lượt này
+  G.cham = (i, v) => {
+    const q = G.Q[i], k = G.K[i], c = (x) => A.ratio(q.type, k.k, x, G.cfg().tf);
+    if (!k || !q) return null;
+    if (v !== undefined) return c(v);
+    const l = [G.cua(i), G.cua2(i), G.bay()[A.L3 + i]].filter(Boolean).map((a) => c(a.v));
+    return l.length ? Math.max(...l) : c(undefined);
+  };
 
   /* ---------- Thứ tự câu, thứ tự phương án ---------- */
   G.ord = () => {
@@ -43,7 +50,9 @@
   G.pa = (i, lan) => {
     const q = G.Q[i], a = q.opts.map((_, k) => k), c = G.cfg();
     if (q.fix || !/^(mcq|multi)$/.test(q.type)) return a;
-    if (lan != null) return c.shufO || lan ? u.shuffle(a, `${G.uid}${G.ma}o${i}k${lan}`) : a;
+    // Câu quay lại thì phương án phải khác chỗ so với lần liền trước
+    if (lan) { const t = (k) => (k || c.shufO ? u.shuffle(a, `${G.uid}${G.ma}o${i}k${k}`) : a), x = t(lan); return x.join() === t(lan - 1).join() ? x.slice(1).concat(x[0]) : x; }
+    if (lan === 0) return c.shufO ? u.shuffle(a, `${G.uid}${G.ma}o${i}k0`) : a;
     // Thầy cô dẫn: chữ A, B, C, D trên máy phải trùng với màn chiếu
     return c.shufO && !(G.dan() && G.M.kind === "live") ? u.shuffle(a, `${G.uid}${G.ma}${G.tr}o${i}`) : a;
   };
@@ -78,7 +87,8 @@
     const T = () => {
       if (!G.M || G.C.lock || G.M.status === "pause") return 2500;
       if (G.het()) return (het = het || Date.now()), Date.now() - het < 45000 ? 3000 : 90000;
-      if (G.nha()) return 90000;
+      // Đang làm bài về nhà thì hỏi mười giây một lần: đường nối nằm yên lâu là bị mạng cắt ngầm, câu trả lời sau đó phải chờ rất lâu
+      if (G.nha()) return G.begun && !G.DONE ? 10000 : 90000;
       if (G.M.status === "wait") return 2500;
       if (G.dan()) return (G.ST.open || {})[G.ST.i] === 1 && !G.cua(G.ST.i) ? 2600 : 1200;
       return G.DONE ? 7000 : 5000;
@@ -192,7 +202,7 @@
   G.thieuCau = () => (G.dan() ? Object.keys(G.ST.open || {}).some((i) => !G.Q[i]) : !Object.keys(G.Q).length);
   // Mở lại giữa chừng: tải đáp án của những câu em đã trả lời để tính điểm, chuỗi đúng, số câu đã vững
   G.taiKhoaCu = async () => {
-    const can = [...new Set(u.vals(G.AA).flatMap((x) => Object.keys(x)).map((o) => (G.khu() === "tinh" ? A.tuO(o, G.M.n)[0] : o >= A.L2 ? o - A.L2 : Number(o))))].filter((i) => G.Q[i] && !G.K[i] && (!G.dan() || (G.ST.open || {})[i] === 2));
+    const can = [...new Set(u.vals(G.AA).flatMap((x) => Object.keys(x)).map((o) => (G.khu() === "tinh" ? A.tuO(o, G.M.n) : A.cauO(o))[0]))].filter((i) => G.Q[i] && !G.K[i] && (!G.dan() || (G.ST.open || {})[i] === 2));
     if (can.length) await Promise.all(can.map(G.khoa));
     return can.length;
   };
@@ -202,7 +212,7 @@
     for (let lan = 0, tc = 0; G.ma === ma; ) {
       if (G.K[i]) return G.K[i];
       try {
-        const k = await S.get(p(`key/${i}`));
+        const k = G.K[i] || (await S.layNhanh(p(`key/${i}`)));
         if (k) return (G.K[i] = k);
         if (++tc > 2) return null;
         await HS.nghi(350 * tc);
@@ -250,7 +260,7 @@
     if (G.moc()[o] || G.cua(o) || G.dan()) return;
     const tr = G.tr, st = G.moc();
     st[o] = S.now();
-    mocMay["c" + o] = S.set(p(`st/${G.uid}/${tr}/${o}`), S.TS).then((t) => { if (typeof t === "number") ((st[o] = t), (mocMay[o] = 1)); }).catch(() => {});
+    S.ghiChac(p(`st/${G.uid}/${tr}/${o}`), S.TS).then((t) => { if (typeof t === "number") ((st[o] = t), (mocMay[o] = 1)); }).catch(() => {});
   };
   // Trả về true khi máy chủ đã nhận, false khi máy chủ từ chối hẳn. Mất mạng thì không bỏ cuộc: đợi có mạng rồi gửi tiếp
   G.gui = (o, v) => {
@@ -267,10 +277,10 @@
       if (G.ma !== ma) return false;
       if (!bu.includes(x)) return true; // đã có câu trả lời mới hơn của cùng ô (Phòng Thi được sửa)
       try {
-        const r = await S.set(d, { v: x.v, t: S.TS });
+        const r = await (G.M && G.M.edit ? S.set(d, { v: x.v, t: S.TS }) : S.ghiChac(d, { v: x.v, t: S.TS })); // Phòng Thi được sửa nhiều lần nên phải ghi đúng thứ tự
         return nhan(r && typeof r.t === "number" ? { v: x.v, t: r.t, mc: 1 } : { v: x.v, t: S.now() });
       } catch (e) {
-        if (!tuChoi(e)) { await doiMang(Math.min(8000, 1200 * 2 ** lan++)); continue; }
+        if (!tuChoi(e)) { await doiMang(Math.min(5000, 600 * 2 ** lan++)); continue; }
         // Máy chủ từ chối: có thể đã nhận từ lần trước mà máy em chưa thấy trả lời
         const a = await S.get(d).catch(() => null);
         if (a && a.v != null && (a.v === x.v || !G.M || !G.M.edit)) return nhan({ v: a.v, t: a.t, mc: 1 });
@@ -287,31 +297,56 @@
   }
   // Gửi nốt mọi câu còn trong hộp
   G.guiHet = () => Promise.all(G.conBu().map(day));
-  /* Gửi rồi lấy đáp án. Kết nối thường trực xử lí lần lượt nên hỏi đáp án ngay sau lệnh gửi, khỏi chờ một vòng đi về nữa.
+  /* Gửi rồi lấy đáp án. Hai việc đi gần như cùng lúc để đỡ một vòng đi về: lệnh đọc tới ngay sau lệnh ghi thì máy chủ đã cho đọc; lỡ tới sớm hơn thì hỏi lại lúc máy chủ báo đã ghi.
+     Câu đã biết đáp án từ lần trước (làm lại) thì chấm ngay trên máy, lệnh gửi chạy phía sau, em không phải chờ.
      Trả về null nếu máy chủ từ chối, { r: null } nếu chưa được biết đúng sai */
-  G.tra = async (i, o, v, tinhGio) => {
-    const b = G.biet(), gui = G.gui(o, v), som = b && !S.light && !G.K[i] ? S.get(p(`key/${i}`)).catch(() => null) : null;
+  G.dangTra = new Set(); // những câu đang chờ máy chủ trả lời
+  G.tra = (i, o, v) => { const h = traCau(i, o, v).finally(() => G.dangTra.delete(h)); G.dangTra.add(h); return h; };
+  const traCau = async (i, o, v) => {
+    const b = G.biet(), kq = () => ({ r: G.cham(i, String(v)) }), tr = G.tr;
+    if (b && G.K[i] && !G.C.lock && G.M.status === "run") {
+      G.bay()[o] = { v: String(v), t: S.now(), cho: 1 };
+      G.gui(o, v).then((ok) => (ok ? khopGio(tr, o) : HS.ve(true)));
+      return kq();
+    }
+    const gui = G.gui(o, v);
+    if (!b) return (await gui) ? { r: null } : null;
+    const lay = () => S.layNhanh(p(`key/${i}`)).then((k) => k && (G.K[i] = G.K[i] || k)).catch(() => null), som = S.light ? HS.nghi(45).then(lay) : lay();
     if (!(await gui)) return null;
-    if (!b) return { r: null };
-    const k = som && (await som);
-    if (k) G.K[i] = k;
-    const lay = (d) => S.get(p(d)).catch(() => null), a = G.cua(o);
-    // Có tính giờ thì lấy đúng mốc giờ máy chủ, để điểm trên máy em khớp máy giáo viên
-    await Promise.all([G.khoa(i), mocMay["c" + o]].concat(!tinhGio ? [] : [a.mc ? 0 : lay(`ans/${G.uid}/${G.tr}/${o}`).then((x) => x && (G.bay()[o] = x)), mocMay[o] ? 0 : lay(`st/${G.uid}/${G.tr}/${o}`).then((t) => t && (G.moc()[o] = t))]));
-    return { r: G.K[i] ? A.ratio(G.Q[i].type, G.K[i].k, a.v, G.cfg().tf) : null };
+    // Lệnh đọc đầu về muộn hoặc bị từ chối thì hỏi lại, bên nào có trước thì lấy
+    if (!G.K[i]) await Promise.race([som, HS.nghi(90)]);
+    if (!G.K[i]) await Promise.race([G.khoa(i), som.then((k) => k || new Promise(() => {}))]);
+    khopGio(tr, o);
+    return kq();
+  };
+  // Kết nối thường trực không trả giờ máy chủ: lấy về sau, để điểm trên máy em khớp máy thầy cô. Em không phải chờ việc này
+  const khopGio = async (tr, o) => {
+    const a = (G.AA[tr] || {})[o], st = G.STA[tr] || {}, ma = G.ma, lay = (d) => S.layNhanh(p(d)).catch(() => null);
+    if (!a || S.light) return;
+    const [x, t] = await Promise.all([a.mc ? null : lay(`ans/${G.uid}/${tr}/${o}`), mocMay[o] ? null : lay(`st/${G.uid}/${tr}/${o}`)]);
+    if (G.ma !== ma || !(G.AA[tr] || {})[o]) return;
+    if (x && x.t) G.AA[tr][o] = { v: x.v, t: x.t, mc: 1 };
+    if (typeof t === "number") ((st[o] = t), (mocMay[o] = 1));
+    if (G.tr === tr) setTimeout(() => G.ma === ma && HS.Dau.chinh(), 1200); // đợi số điểm chạy xong
   };
   // Nộp: gửi bù cho hết rồi mới nộp, vì nộp xong là máy chủ không nhận thêm câu nào
   G.nop = async (viSao) => {
     if (G.DONE || dangNop) return;
     dangNop = true;
-    const ma = G.ma, tr = G.tr, d = p(`done/${G.uid}/${tr}`), bao = setTimeout(() => G.ma === ma && !G.DONE && HS.thongBao("nghi", "Đang nộp bài", "Mạng đang chậm. Em giữ nguyên trang này, bài đã cất trong máy và sẽ tự gửi đi."), 1500);
+    const ma = G.ma, tr = G.tr, d = p(`done/${G.uid}/${tr}`), con = () => G.ma === ma && dangNop && !G.DONE;
+    const bao = setTimeout(async () => { if (con()) HS.thongBao("nghi", "Đang nộp bài", "Em đợi một chút nhé."); if (con() && !(await S.thu()) && con()) HS.thongBao("nghi", "Đang nộp bài", "Máy đang mất mạng. Em giữ nguyên trang này, bài đã cất trong máy, có mạng là tự nộp."); }, 1500);
     await G.guiHet();
+    // Phòng Thi được sửa đáp án nhiều lần: trước khi nộp thì so bài trên máy với bài máy chủ đang giữ, lệch câu nào ghi lại câu đó
+    if (G.M && G.M.edit && G.ma === ma) {
+      const co = await S.get(p(`ans/${G.uid}/${tr}`)).catch(() => null);
+      if (co) for (const [o, x] of u.entries(G.bay())) if (x && x.v != null && (!co[o] || co[o].v !== x.v)) await G.gui(o, x.v);
+    }
     for (let lan = 0, tc = 0; G.ma === ma && !G.DONE; ) {
       try {
-        await S.set(d, S.TS);
+        await S.ghiChac(d, S.TS);
         G.DONE = S.now();
       } catch (e) {
-        if (!tuChoi(e)) { await doiMang(Math.min(8000, 1200 * 2 ** lan++)); continue; }
+        if (!tuChoi(e)) { await doiMang(Math.min(5000, 600 * 2 ** lan++)); continue; }
         const co = await S.get(d).catch(() => 0); // máy thầy cô có thể đã thu bài trước
         if (co) G.DONE = co;
         else if (G.het() || ++tc > 2) { if (!G.het()) u.toast("Chưa nộp được bài. Em thử lại nhé.", "bad", 4000); break; }
@@ -354,6 +389,15 @@
   // Đang được chọn lại: đã dùng vật phẩm, lần đầu chưa đúng, chưa chọn lần hai
   G.chonLai = (i) => { const a = G.cua(i); return G.cfg().pw === 2 && G.vp()[i] === "khien" && !!a && !G.cua2(i) && !!G.K[i] && a.v !== "" && A.ratio(G.Q[i].type, G.K[i].k, a.v, G.cfg().tf) < 1; };
   G.xong = (i) => !!G.cua(i) && !G.chonLai(i);
+  /* ---------- Làm lại câu sai ở cuối bài ----------
+     G.dsSua: mọi câu lần đầu chưa đúng (cả câu đã làm lại rồi), theo thứ tự làm bài; G.canSua: những câu trong đó còn chờ làm lại */
+  G.oSua = (i) => A.oSua(i, G.cfg().pw === 2 && G.vp()[i] === "khien" && !!G.cua2(i));
+  G.dsSua = () => {
+    if (!A.suaCuoi(G.M)) return [];
+    const c = (v, i) => A.ratio(G.Q[i].type, G.K[i].k, v, G.cfg().tf);
+    return G.ord().filter((i) => { const q = G.Q[i], a = G.cua(i), k = G.vp()[i] === "khien" && G.cfg().pw === 2 && G.cua2(i); return a && G.K[i] && q.type !== "essay" && !A.ks(q.type) && G.oSua(i) != null && c(a.v, i) < 1 && !(k && c(k.v, i) === 1); });
+  };
+  G.canSua = () => G.dsSua().filter((i) => !G.bay()[G.oSua(i)]);
 
   // Số giây được phép của câu i (0: không hẹn giờ), đã nhân phần thời gian riêng thầy cô cho em
   G.han = (i) => A.limitOf(G.Q[i], G.cfg()) * (Number(G.C.x) || 1);

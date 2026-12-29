@@ -44,17 +44,20 @@
       m.huy = () => c.huy(); m.nut = () => { if (m.buoc !== "hoi") return; dk.innerHTML = nutSo() + (ngay ? "" : HS.nut("send", "Trả lời", "chinh", "", c.du() ? "" : "disabled")); $("#so", dk).onclick = () => ban(false); const b = $("#send", dk); if (b) b.onclick = () => gui(c.v()); }; m.nut();
       const gui = async (val) => {
         if (M !== m || m.buoc !== "hoi") return; m.buoc = "gui"; nhap = null; c.khoa(true); goc.classList.add("da-khoa"); HS.am("bam");
-        const lau = setTimeout(() => M === m && m.bao("cho", `<b><span>Đang chờ mạng</span></b><small>Máy giữ câu trả lời của em và sẽ tự gửi.</small>`), 1800); let ok = true;
+        const thoi = ctx.bapLau(() => M === m && m.buoc === "gui", (t, x) => m.bao("cho", `<b><span>${t}</span></b><small>${x}</small>`)); let ok = true;
         try { await ctx.gui(`ans/${uid}/${ctx.tr}/${o}`, { v: val, t: ctx.TS }); } catch (e) { ok = !!(await ctx.lay(`ans/${uid}/${ctx.tr}/${o}`).catch(() => null)); }
-        clearTimeout(lau); if (dong || M !== m) return;
-        if (!ok) { m.buoc = "hoi"; m.bao("cho", `<b><span>Chưa gửi được</span></b><small>Em kiểm tra mạng rồi bấm gửi lại.</small>`, HS.nut("lai", "Gửi lại", "chinh")); $("#lai", m.dai).onclick = () => gui(val); return; }
+        thoi(); if (dong || M !== m) return;
+        if (!ok) { m.buoc = "hoi"; m.bao("cho", `<b><span>Chưa gửi được</span></b><small>Em bấm gửi lại nhé.</small>`, HS.nut("lai", "Gửi lại", "chinh")); $("#lai", m.dai).onclick = () => gui(val); return; }
         AN[o] = { v: val, t: ctx.gio() }; const k = await ctx.layKhoa(i).catch(() => null), r = k ? (ks ? 1 : A.ratio(q.type, k.k, val, ctx.cfg.tf)) : null; AN[o].r = r; if (dong || M !== m) return;
         const dung = r === 1, lo = dung && ctx.cfg.exp !== false, lg = lo ? HS.Cau.loiGiai(k.e) : "", con = need() - (to().r % need()); m.buoc = "xong";
         goc.classList.add("fb", dung ? "fb-ok" : "fb-no"); c.cham({ k: dung ? k.k : null, es: lo ? k.es : null, r, lo: dung });
-        m.bao(dung ? "dung" : "sai", `<b>${HS.ic(dung ? "dung" : "sai")}<span>${ks ? "Cảm ơn em" : dung ? "Đúng rồi" : "Chưa đúng"}</span></b><small>${!dung ? "Câu này sẽ quay lại sau, em nghĩ thêm nhé." : du ? "Tổ em đã mở đủ tám ngăn." : con <= 1 ? "Ngăn hồ sơ của tổ sắp mở." : `Ngăn ${daNgan() + 1} thêm một nấc.`}</small>`, HS.nut("tiep", "Tiếp", "chinh"));
-        const tiep = $("#tiep", m.dai); tiep.onclick = cau; tiep.focus({ preventScroll: true }); m.nv.doi(dung ? "reo" : "buon"); HS.am(dung ? "dung" : "sai");
+        m.bao(dung ? "dung" : "sai", `<b>${HS.ic(dung ? "dung" : "sai")}<span>${ks ? "Cảm ơn em" : dung ? "Đúng rồi" : "Chưa đúng"}</span></b><small>${!dung ? "Câu này sẽ quay lại sau, em nghĩ thêm nhé." : du ? "Tổ em đã mở đủ tám ngăn." : con <= 1 ? "Ngăn hồ sơ của tổ sắp mở." : `Ngăn ${daNgan() + 1} thêm một nấc.`}</small>`, lg ? HS.nut("giu", "Lời giải", "phu", "tin") : "");
+        m.nv.doi(dung ? "reo" : "buon"); HS.am(dung ? "dung" : "sai");
         const pas = u.$$(".pa", goc), phien = $(".pa.ok", goc); if (dung && !it) { const nv = $(".nv", goc).getBoundingClientRect(); phien && HS.quet(phien, { t: 640, manh: 0.6 }); HS.no(nv.left + nv.width * 0.6, nv.top + nv.height * 0.4, 36, { goc: -58, xoe: 36, manh: 0.45 }); }
-        m.hen = setTimeout(() => M === m && cau(), lg ? 9000 : dung ? 2600 : 4200); if (lg) setTimeout(() => M === m && loiGiai(goc, c, pas, u.html(lg)), it ? 0 : 340);
+        // Tự sang câu, em không phải bấm; muốn đọc lời giải thì bấm "Lời giải", máy đứng lại chờ
+        m.hen = setTimeout(() => M === m && cau(), dung ? 1700 : HS.Hoi.SAI);
+        if (!dung) (m.dai.style.setProperty("--tu", `${HS.Hoi.SAI}ms`), m.dai.classList.add("chay"));
+        if (lg) $("#giu", m.dai).onclick = () => { clearTimeout(m.hen); $(".dk", m.dai).innerHTML = HS.nut("tiep", "Tiếp", "chinh"); const b = $("#tiep", m.dai); b.onclick = cau; b.focus({ preventScroll: true }); loiGiai(goc, c, pas, u.html(lg)); };
       };
     };
     // Lời giải nằm trong khoảng trống của các phiến vừa tắt

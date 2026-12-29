@@ -29,7 +29,7 @@
   };
   HS.doiTrangThai = (cu, moi) => { if (cu === "wait" && moi === "run" && !G.cfg().calm) HS.am("mo"); };
 
-  HS.batDau = () => { G.begun = true; if (G.cfg().guard) HS.GS.bat(); HS.ve(true); };
+  HS.batDau = () => { G.begun = true; S.pull && S.pull(/\/ctl\//); /* bài về nhà: từ lúc này hỏi máy chủ dày hơn, giữ cho đường nối luôn sống */ if (G.cfg().guard) HS.GS.bat(); HS.ve(true); };
 
   /* ---------- Sân chơi: trò tự vẽ trong khung, khung chỉ lo thanh đầu ---------- */
   let tro = null, dangMoTro = false;
@@ -124,7 +124,7 @@
     const c = G.cfg(), M = G.M, thi = G.khu() === "thi", dl = Object.keys(G.bay()).length;
     HS.chuDe(A.cd(M), { nghiem: thi || !!c.calm });
     const y = [`${G.WR ? `Sửa ${G.WR.length} câu sai` : `${M.n} câu`}`, c.total ? `${c.total} phút` : "", M.end ? `Hạn ${u.fmtDateTime(M.end)}` : "", G.tr > 1 && G.khu() !== "tinh" ? `Lượt ${G.tr}` : ""].filter(Boolean);
-    const dan = c.guard ? ["Bài làm mở toàn màn hình.", "Rời màn hình sẽ được ghi lại và báo ngay cho thầy cô.", c.act === "nop" ? `Rời ${c.nv || 3} lần: bài tự nộp.` : c.act === "khoa" ? `Rời ${c.nv || 3} lần: bài bị khoá, chờ thầy cô mở.` : "", HS.GS.toanMan() ? "" : "Em giữ nguyên trang này trong lúc làm bài."] : (A.KHU[A.khu(M)] || {}).luat || [];
+    const dan = c.guard ? ["Bài làm mở toàn màn hình.", "Rời màn hình sẽ được ghi lại và báo ngay cho thầy cô.", c.act === "nop" ? `Rời ${c.nv || 3} lần: bài tự nộp.` : c.act === "khoa" ? `Rời ${c.nv || 3} lần: bài bị khoá, chờ thầy cô mở.` : "", HS.GS.toanMan() ? "" : "Em giữ nguyên trang này trong lúc làm bài."] : A.luat(M);
     const r = HS.man("ss ready", HS.thanhGoc({ ra: false }) + HS.theGiua({ nhan: u.esc(A.tenKhu(M)), de: u.esc(M.title), nv: !thi, them: `<p class="ss-y">${y.map((x) => `<span>${x}</span>`).join("")}</p><ul class="ss-l">${dan.filter(Boolean).map((x) => `<li>${HS.ic("dung")}<span>${x}</span></li>`).join("")}</ul>`, nut: HS.nut("go", dl ? "Làm tiếp" : "Bắt đầu", "chinh") }), { che: "mo" });
     HS.ganGoc(r);
     if (!thi) HS.ganThe(r, G.P.av, "vui");

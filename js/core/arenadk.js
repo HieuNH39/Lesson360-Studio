@@ -139,7 +139,7 @@
   };
   function o(r, m, ten) {
     const t = A.isOver(m) ? { k: r.fin ? "xong" : "lam" } : A.tinhTrang(r, m), T = r.tinh, cho = m.status === "wait", v = Nhin.roi(r, m);
-    const tt = r.ctl.lock ? "Đang khoá" : t.k === "roi" ? `Rời ${BG.giay(t.lau)}` : t.k === "mat" ? "Mất kết nối" : cho ? "Đã vào" : T ? (T.dinh ? "Lên đỉnh" : T.ket != null ? `Kẹt câu ${T.ket + 1}` : `${T.vung}/${T.tong} vững`) : r.fin ? "Xong" : m.pace === "gv" && !san() ? (r.items[(D.state || {}).i || 0].v != null ? "Đã gửi" : "Chưa gửi") : `${r.done}/${m.n} câu`;
+    const tt = r.ctl.lock ? "Đang khoá" : t.k === "roi" ? `Rời ${BG.giay(t.lau)}` : t.k === "mat" ? "Mất kết nối" : cho ? "Đã vào" : T ? (T.dinh ? "Lên đỉnh" : T.ket != null ? `Kẹt câu ${T.ket + 1}` : A.chang(m) ? `Chặng ${T.trai + 1}, ${T.vung}/${T.tong} câu` : `${T.vung}/${T.tong} vững`) : r.fin ? "Xong" : m.pace === "gv" && !san() ? (r.items[(D.state || {}).i || 0].v != null ? "Đã gửi" : "Chưa gửi") : A.suaCuoi(m) && r.done >= m.n ? "Đang làm lại câu sai" : `${r.done}/${m.n} câu`;
     const bar = cho ? "" : `<span class="hsv-b">${T ? `<i class="d" style="width:${T.p * 100}%"></i>` : A.thanh(r, D).doan.map((q) => `<i class="${q.k}" style="width:${(q.w * 100).toFixed(2)}%"><u style="width:${Math.round(q.p * 100)}%"></u></i>`).join("")}</span>`;
     return `<button type="button" class="hsv" data-k="${r.uid}" data-hsv="${r.uid}" data-tt="${r.ctl.lock ? "khoa" : cho && t.k === "lam" ? "" : t.k}" title="${esc(r.show)}">${A.th(r.p.av, 44, { khung: "dau" })}<span class="hsv-t"><b>${esc(ten[r.uid])}</b>${bar}<small>${tt}${v.lan && t.k !== "roi" ? `, rời ${v.lan} lần` : ""}</small></span>${!cho && !T && m.mode === "toc" ? `<em>${vn(r.game)}</em>` : ""}</button>`;
   }

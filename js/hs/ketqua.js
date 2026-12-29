@@ -63,7 +63,7 @@
     const thanh = pt == null ? "" : `<section class="khung kq-2"><h2>${T ? "Câu đã vững" : "Câu đúng"}</h2><div class="kq-b" role="img" aria-label="${pt}%"><span>${xanh ? `<i class="d" style="flex:${xanh}"></i>` : ""}${vang ? `<i class="m" style="flex:${vang}"></i>` : ""}${do_ ? `<i class="s" style="flex:${do_}"></i>` : ""}<i style="flex:${Math.max(0, 100 - xanh - vang - do_)}"></i></span><b style="left:clamp(26px,${pt}%,calc(100% - 26px))">${pt}%</b></div>${lop ? `<p class="nho">Cả lớp đã vững ${Math.round((lop.p || 0) * 100)}%, mục tiêu ${Math.round((lop.g || 0.8) * 100)}%.${lop.dich ? ` ${lop.dich} bạn đã lên đỉnh.` : ""}</p>` : ""}</section>`;
     const V = (c, ic, t) => `<p class="v-${c}">${HS.ic(ic)}<span>${t}</span></p>`, mot = lam.filter((x) => x.r > 0 && x.r < 1).length, choCham = lam.filter((x) => x.r == null).length, giay = lam.length && R.ms && khu !== "thi" ? Math.round(R.ms / lam.length / 1000) : 0, saiN = G.suaSai() ? sai.length : lam.filter((x) => x.r === 0).length, chua = G.suaSai() ? 0 : tinhDc.length - lam.length;
     const vien = T ? [T.con.length ? V("s", "lap", `${T.con.length} câu còn phải chinh phục`) : "", V("t", "the", `${T.kq.length} lần trả lời`), T.lai ? V("l", "lap", `Làm lại ${T.lai} lần`) : ""]
-      : pt == null ? [] : [V("d", "dung", `${daDung} đúng`), mot ? V("m", "nua", `${mot} đúng một phần`) : "", saiN ? V("s", "sai", `${saiN} chưa đúng`) : "", choCham && !mo ? V("x", "gio", `${choCham} chờ chấm`) : "", chua ? V("x", "bo", `${chua} chưa làm`) : "", giay ? V("t", "gio", `${giay} giây mỗi câu`) : "", R.best > 1 && khu === "nhip" ? V("l", "lua", `Chuỗi dài nhất ${R.best}`) : ""];
+      : pt == null ? [] : [V("d", "dung", `${daDung} đúng`), mot ? V("m", "nua", `${mot} đúng một phần`) : "", saiN ? V("s", "sai", `${saiN} chưa đúng`) : "", choCham && !mo ? V("x", "gio", `${choCham} chờ chấm`) : "", chua ? V("x", "bo", `${chua} chưa làm`) : "", giay ? V("t", "gio", `${giay} giây mỗi câu`) : "", R.fix ? V("d", "lap", `Sửa đúng ${R.fix} câu`) : "", R.best > 1 && khu === "nhip" ? V("l", "lua", `Chuỗi dài nhất ${R.best}`) : ""];
 
     /* ----- Việc tiếp theo: một nút chính ----- */
     const thaDuoc = T && T.dinh && !het && M.kind === "live", viec = vong ? [`${sai.length} câu chờ em sửa`, "Sửa đúng câu nào, em được cộng nửa số điểm câu đó.", HS.nut("again", "Sửa câu sai", "chinh", "lap")]
@@ -171,7 +171,7 @@
           const ok = r === 1, y = HS.Loai.dem(q, k.k, v);
           hang.shift();
           ok ? xong++ : hang.push(i);
-          Hoi.phanHoi({ r, lo: true, ve: ok ? "ok" : r > 0 ? "mid" : "no", dau: ok ? "Đúng rồi" : r > 0 && y ? `Đúng ${y.ok}/${y.n} ${y.ten}` : "Chưa đúng", phu: ok ? (l > 1 ? "Lần này em nhớ rồi." : "") : "Câu này sẽ quay lại lần nữa.", tu: ok ? Hoi.TU : 0, nut: hang.length ? "Câu tiếp" : "Hoàn thành", tiep: ve, cap: () => Dau.tien(xong, n) });
+          Hoi.phanHoi({ r, lo: true, ve: ok ? "ok" : r > 0 ? "mid" : "no", dau: ok ? "Đúng rồi" : r > 0 && y ? `Đúng ${y.ok}/${y.n} ${y.ten}` : "Chưa đúng", phu: ok ? (l > 1 ? "Lần này em nhớ rồi." : "") : "Câu này sẽ quay lại lần nữa.", tu: ok ? Hoi.TU : Hoi.SAI, nut: hang.length ? "Câu tiếp" : "Hoàn thành", tiep: ve, cap: () => Dau.tien(xong, n) });
         }
       });
     };

@@ -1,6 +1,11 @@
 Phông chữ dùng cho chuyển Word sang PDF (nhúng vào PDF, theo Giấy phép SIL Open Font License 1.1):
 - Liberation Serif/Sans/Mono 2.x – Red Hat, Inc. (tương thích số đo Times New Roman, Arial, Courier New)
 - Carlito – tdc-cs (tương thích số đo Calibri)
+- Gelasio – The Gelasio Project Authors (tương thích số đo Georgia)
+- Roboto – The Roboto Project Authors
+- Be Vietnam Pro – The Be Vietnam Pro Project Authors
+- L360 Serif – dựng từ TeX Gyre Termes 2.004 (B. Jackowski, J. M. Nowacki; chữ Việt: Hàn Thế Thành), GUST Font License (toàn văn ở cuối tệp).
+  Thay đổi: đổi tên, chuyển sang nét TrueType, độ rộng chữ theo Liberation Serif để dòng và trang giữ như Times New Roman.
 - DejaVu Sans – phông dự phòng cho kí hiệu (giấy phép Bitstream Vera/DejaVu)
 
 Phông chữ hiện trên trang (SIL Open Font License 1.1):
@@ -251,3 +256,35 @@ License: GPL-2+
  along with this program. If not, see <http://www.gnu.org/licenses/>
  .
  On Debian systems, the complete text of the GNU General
+
+=== GUST Font License (L360 Serif) ===
+% This is a preliminary version (2006-09-30), barring acceptance from
+% the LaTeX Project Team and other feedback, of the GUST Font License.
+% (GUST is the Polish TeX Users Group, http://www.gust.org.pl)
+%
+% For the most recent version of this license see
+% http://www.gust.org.pl/fonts/licenses/GUST-FONT-LICENSE.txt
+% or
+% http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+%
+% This work may be distributed and/or modified under the conditions
+% of the LaTeX Project Public License, either version 1.3c of this
+% license or (at your option) any later version.
+% 
+% Please also observe the following clause:
+% 1) it is requested, but not legally required, that derived works be
+%    distributed only after changing the names of the fonts comprising this
+%    work and given in an accompanying "manifest", and that the
+%    files comprising the Work, as listed in the manifest, also be given
+%    new names. Any exceptions to this request are also given in the
+%    manifest.
+%    
+%    We recommend the manifest be given in a separate file named
+%    MANIFEST-<fontid>.txt, where <fontid> is some unique identification
+%    of the font family. If a separate "readme" file accompanies the Work, 
+%    we recommend a name of the form README-<fontid>.txt.
+%
+% The latest version of the LaTeX Project Public License is in
+% http://www.latex-project.org/lppl.txt and version 1.3c or later
+% is part of all distributions of LaTeX version 2006/05/20 or later.
+

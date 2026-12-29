@@ -155,6 +155,9 @@ math{font-size:1.16em}math mspace{width:.25em}math mfrac{padding-inline:.08em}
 .vp-d{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 10px;border-radius:var(--r3);background:linear-gradient(180deg,var(--v1,#555),var(--v2,#333));font-size:16px;font-weight:700}.vp-c{font-size:18px;color:#ECE9F6}
 .dai{position:absolute;z-index:2;left:0;right:0;bottom:0;height:calc(var(--day) + var(--ab));padding:0 calc(16px + var(--ar)) var(--ab) calc(136px + var(--al));display:none;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px}
 .co-dai .dai{display:grid}.co-dai .h-duoi{z-index:3;pointer-events:none}.co-dai .nv-ten,.co-dai .nv-b,.co-dai .h-duoi .dk{visibility:hidden}
+.dai.chay::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:rgb(255 255 255/.85);transform-origin:0 0;animation:daiChay var(--tu,3s) linear forwards}
+@keyframes daiChay{to{transform:scaleX(0)}}
+.lg{cursor:pointer}
 .dai-dung{background:#2C7F39}.dai-sai{background:#C23B36}.dai-nua{background:#A4620F}.dai-cho{background:rgb(9 8 16/.9)}
 .dai-c{display:grid;justify-items:center;text-align:center;line-height:1.37}.dai-c b{display:flex;align-items:center;gap:10px;font-size:26px}.dai-c b .ic{width:28px;height:28px;stroke-width:3.200}.dai-c em{font-weight:800;margin-left:6px}.dai-c small{font-size:16px;font-weight:600;color:rgb(255 255 255/.9)}
 .dai .dk{justify-content:flex-end;min-width:120px}.dai .nut.chinh{color:#1A1824;background:#fff;box-shadow:inset 0 -3px 0 rgb(0 0 0/.14)}.dai .nut.phu{background:rgb(0 0 0/.22)}.dai-cho .nut.chinh{color:#2A1400;background:var(--cam)}

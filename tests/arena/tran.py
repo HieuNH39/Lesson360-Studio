@@ -20,7 +20,7 @@ TAY = r"""()=>{const L=window.L360,m=document.querySelector('.man');if(!m||!L.HS
  if(!H||H.buoc!=='hoi'||ten!=='hoi'){if(!/^(cho|kq|ma|ten|dem)/.test(ten)&&!m.classList.contains('fb')){const c=[...m.querySelectorAll('.nut.chinh')].find(nhin);if(c){c.click();return 'nut '+ten}}return ten}
  if(!b.gap.has(m))b.gap.set(m,performance.now()+1500+Math.random()*3500);if(performance.now()<b.gap.get(m))return 'doc de';
  const k=String((window.__key||{})[H.i]||'').split(','),dung=Math.random()<.7,pa=[...m.querySelectorAll('.pa')].filter(nhin),tf=[...m.querySelectorAll('[data-tf]')],o=m.querySelector('.dien input');
- const canh=()=>{const t0=performance.now(),x=new MutationObserver(()=>{if(m.classList.contains('fb')){x.disconnect();b.tre.push(Math.round(performance.now()-t0))}});x.observe(m,{attributes:true,attributeFilter:['class']})};
+ const canh=()=>{const t0=performance.now(),x=new MutationObserver(()=>{if(m.classList.contains('fb')){x.disconnect();{const ms=Math.round(performance.now()-t0);b.tre.push(ms);if(ms>900)(b.lau=b.lau||[]).push([ms,Math.round(performance.timeOrigin+t0),(L.HS.phien||{}).ma||''])}}});x.observe(m,{attributes:true,attributeFilter:['class']})};
  b.gap.set(m,1e15);b.dap++;const gui=()=>{const g=[...m.querySelectorAll('.h-duoi .nut, .dk .nut')].find(e=>nhin(e)&&/Gửi|Trả lời|Chốt|Xong/.test(e.textContent));canh();if(g)g.click();else b.loi++};
  if(H.q.type==='mcq'){const p=pa.find(e=>dung===k.includes(e.dataset.o))||pa[0];canh();p.click();setTimeout(()=>{if(!m.classList.contains('fb')){const g=[...m.querySelectorAll('.dk .nut')].find(e=>nhin(e)&&/Gửi|Trả lời|Chốt/.test(e.textContent));g&&g.click()}},400)}
  else if(H.q.type==='multi'){pa.filter(e=>dung?k.includes(e.dataset.o):e.dataset.o==='2').forEach(e=>e.click());setTimeout(gui,300)}
@@ -56,10 +56,10 @@ class Em(threading.Thread):
             if s.T.tt == "pause": het += .1
             time.sleep(.1)
         return s.T.tt != "end"
-    def tra(s, i, k, nghi):
-        """Trả lời câu i, lần thứ k. Trả về đúng hay sai."""
+    def tra(s, i, k, nghi, lai=False):
+        """Trả lời câu i, lần thứ k (lai: làm lại ở cuối bài Nhịp độ, ô 500 + i). Trả về đúng hay sai."""
         while s.T.tt == "pause": time.sleep(.1)  # máy thật không mở câu mới lúc đang tạm dừng
-        o = i + s.T.N * k; s.goi("PUT", f"st/{s.uid}/1/{o}", TS)
+        o = 500 + i if lai else i + s.T.N * k; s.goi("PUT", f"st/{s.uid}/1/{o}", TS)
         if not s.ngu(nghi): return None
         if s.mat:  # mất mạng: bài nằm lại trên máy, nối lại mới gửi
             s.goi("DELETE", f"on/{s.uid}"); time.sleep(s.mat); s.mat = 0; s.goi("PUT", f"on/{s.uid}", {"d": 1, "t": TS})
@@ -78,7 +78,18 @@ class Em(threading.Thread):
                 if mo == 1 and i not in da: da.add(i); s.tra(i, 0, min(9, nghi()))
                 time.sleep(.15)
             return
-        hang = [(i, 0) for i in s.R.sample(range(T.N), T.N)]; lan = {}
+        hang = [(i, 0) for i in s.R.sample(range(T.N), T.N)]; lan = {}; cf = db(f"arena/s/{T.ma}/meta/cfg") or {}
+        if T.khu == "tinh" and cf.get("chang"):  # từng chặng: câu sai xuống cuối chặng, đúng hết mới sang chặng sau
+            n = T.N; sd = 1 if n < 2 else 2 if n < 6 else 3 if n < 8 else 4 if n < 16 else 5 if n < 25 else 6; moc = [int(j * n / sd + .5) for j in range(sd + 1)]
+            for j in range(sd):
+                q = [i for i, _ in hang[moc[j]:moc[j + 1]]]
+                while q:
+                    i = q.pop(0); k = lan.get(i, 0); lan[i] = k + 1; d = s.tra(i, k, nghi())
+                    if d is None: return
+                    if not d: q.append(i)
+                    time.sleep(1.3 if d else 3)
+            hang = []
+        sai = []
         while hang and T.tt != "end":
             i, _ = hang.pop(0); k = lan.get(i, 0); lan[i] = k + 1; d = s.tra(i, k, nghi())
             if d is None: return
@@ -86,6 +97,10 @@ class Em(threading.Thread):
             if T.khu == "tinh":
                 if not d: hang.insert(0, (i, 1))
                 elif _: hang.insert(min(4, len(hang)), (i, 0))  # sửa đúng rồi: kiểm lại ở chốt sau
+            elif not d: sai.append(i)
+        for i in sai if cf.get("sua") else []:  # cuối bài: mỗi câu sai làm lại một lần
+            if s.tra(i, 1, nghi(), True) is None: return
+            time.sleep(1.5)
         if T.tt != "end": s.goi("PUT", f"done/{s.uid}/1", TS); s.xong = True
 
 class Tran:
@@ -145,10 +160,10 @@ async def mot_tran(M, khu):
     await den(12); em[4].mat = 8; em[8].roi = 7; await den(18); muon.start(); await tay(M, "Lê Thảo Vy", 1080, 810); kt("  hai em vào muộn: màn chiếu đủ 28", await cho(g, "()=>(L360.AHost.rows()||[]).length===28", 25000)); await anh(g, f"tran_{khu}_giua")
     kt("  em rời màn hình được báo", await cho(g, "id=>{const r=L360.AHost.rows().find(r=>r.uid===id);return r&&r.viol.length>0}", 25000, em[8].uid))
     await den(30); await gom(); a = await g.evaluate("L360.AHost.rows().reduce((s,r)=>s+r.done,0)"); await g.reload(); ok = await cho(g, "a=>window.L360&&L360.AHost&&(L360.AHost.rows()||[]).reduce((s,r)=>s+r.done,0)>=a", 20000, a); kt("  tải lại màn chiếu: bài không mất, vẫn đúng màn", ok and await man(g, "lam|tinh|dan|xep")); print(f"       tải lại xong sau {giay() - 30:.1f} giây (gồm cả nạp trang)")
-    await den(42); await g.click("[data-a=pause]"); kt("  Tạm dừng: màn chiếu và máy em cùng dừng", await cho(g, "document.querySelector('.nghi')") and T.tt in ("pause", "run")); await asyncio.sleep(1); n1 = await g.evaluate("L360.AHost.rows().reduce((s,r)=>s+r.done,0)"); await asyncio.sleep(3.5); n2 = await g.evaluate("L360.AHost.rows().reduce((s,r)=>s+r.done,0)"); await anh(tam[0], f"tran_{khu}_nghi"); kt("  lúc tạm dừng không ai gửi thêm bài", n2 == n1, (n1, n2))
-    await g.click(".nghi [data-a=pause]"); kt("  Tiếp tục: bài chạy tiếp", await cho(g, "n=>!document.querySelector('.nghi') && L360.AHost.rows().reduce((s,r)=>s+r.done,0)>n", 25000, n2) if khu != "dan" else await cho(g, "!document.querySelector('.nghi')"))
+    await den(42); dung = [time.time()]; await g.click("[data-a=pause]"); kt("  Tạm dừng: màn chiếu và máy em cùng dừng", await cho(g, "document.querySelector('.nghi')") and T.tt in ("pause", "run")); await asyncio.sleep(1); n1 = await g.evaluate("L360.AHost.rows().reduce((s,r)=>s+r.done,0)"); await asyncio.sleep(3.5); n2 = await g.evaluate("L360.AHost.rows().reduce((s,r)=>s+r.done,0)"); await anh(tam[0], f"tran_{khu}_nghi"); kt("  lúc tạm dừng không ai gửi thêm bài", n2 == n1, (n1, n2))
+    dung.append(time.time()); await g.click(".nghi [data-a=pause]"); kt("  Tiếp tục: bài chạy tiếp", await cho(g, "n=>!document.querySelector('.nghi') && L360.AHost.rows().reduce((s,r)=>s+r.done,0)>n", 25000, n2) if khu != "dan" else await cho(g, "!document.querySelector('.nghi')"))
     await den(55); await gom(); await M.T.set_offline(True); await asyncio.sleep(6); mang = await cho(g, "document.querySelector('.o-m p')", 12000); await M.T.set_offline(False); kt("  máy thầy cô rớt mạng: báo đang nối lại, rồi tự nối", mang and await cho(g, "!document.querySelector('.o-m p')", 45000)); await g.evaluate("window.__tre=[]")
-    het = {"nhip": 170, "tinh": 210, "dan": 230}[khu]; kt("  cả lớp làm hết bài", await cho(g, "()=>{const k=document.querySelector('[data-a=ket2]'),m=document.documentElement.dataset.man;return k||/buc|dinh/.test(m)||L360.AHost.rows().every(r=>r.fin)}", int((het - giay()) * 1000)) or khu == "tinh", await g.evaluate("L360.AHost.rows().filter(r=>!r.fin).map(r=>r.show+' '+r.done)")); await gom(); await anh(g, f"tran_{khu}_cuoi")
+    het = {"nhip": 240, "tinh": 270, "dan": 230}[khu]; kt("  cả lớp làm hết bài", await cho(g, "()=>{const k=document.querySelector('[data-a=ket2]'),m=document.documentElement.dataset.man;return k||/buc|dinh/.test(m)||L360.AHost.rows().every(r=>r.fin)}", int((het - giay()) * 1000)) or khu == "tinh", await g.evaluate("L360.AHost.rows().filter(r=>!r.fin).map(r=>r.show+' '+r.done)")); await gom(); await anh(g, f"tran_{khu}_cuoi")
     # số trên màn khớp với tính lại từ dữ liệu máy chủ
     D = db(f"arena/s/{ma}"); r1 = await g.evaluate("L360.AHost.rows().map(r=>[r.uid,r.game,r.done,r.ok]).sort()"); r2 = await g.evaluate("D=>L360.Arena.board(Object.assign(D,{code:'x'})).map(r=>[r.uid,r.game,r.done,r.ok]).sort()", D); kt("  điểm trên màn chiếu khớp máy chủ, đủ 28 em", r1 == r2 and len(r1) == 28, [x for x in zip(r1, r2) if x[0] != x[1]][:3])
     if khu == "nhip": kt("  chữ số trên bảng khớp điểm đã tính", await cho(g, "()=>L360.AHost.rows().every(r=>{const e=document.querySelector(`.xh[data-hs=\"${r.uid}\"] .xh-s b`);return e&&Number(e.textContent.replace(/\\D/g,''))===r.game})", 6000))
@@ -157,6 +172,8 @@ async def mot_tran(M, khu):
         await g.click("[data-a=ket2]") if await g.query_selector("[data-a=ket2]") else await g.click("[data-a=end]"); await asyncio.sleep(.5)
         if await g.query_selector(".hh-n[data-k='1']"): await g.click(".hh-n[data-k='1']")
     kt("  vinh danh", await man(g, "buc|dinh", 15000)); await asyncio.sleep(11); await anh(g, f"tran_{khu}_vinhdanh"); await gom(); bot = False; kt("  máy em sang kết quả", await cho(tam[0], "/^kq/.test((document.querySelector('.man')||{dataset:{}}).dataset.ten||'')", 20000)); await anh(tam[0], f"tran_{khu}_hs_kq"); await g.keyboard.press("Space"); kt("  bấm tiếp: Tổng kết đủ 28 hàng", await man(g, "tong") and await cho(g, "document.querySelectorAll('.tk-x tbody tr').length===28")); await anh(g, f"tran_{khu}_tong"); await gom()
+    for x in tam:
+        for ms, luc, _ in (await x.evaluate("(window.__bot||{}).lau||[]")): print(f"       lần chờ {ms} ms: chạm ở giây {luc / 1000 - t0:.1f}, trong lúc tạm dừng (giây {dung[0] - t0:.1f} đến {dung[1] - t0:.1f}): {dung[0] - 1 <= luc / 1000 <= dung[1]}")
     cham = [y for x in tam for y in (await x.evaluate("(window.__bot||{tre:[]}).tre"))]
     print(f"   SỐ LIỆU {khu}: bài tới màn chiếu (ms): {so(tre)} ({len(tre)} bài) " + (f" · {T.tre} bài tới sau khi đã công bố, bị chặn đúng luật" if gv else f" · chạm tới lúc thấy đúng sai (ms): {so(cham)} ({len(cham)} lần)")); print("           khung hình/giây ở màn chiếu: " + " · ".join(f"{k} {round(statistics.median(v))} (thấp nhất {min(v)})" for k, v in fps.items() if v))
     kt("  luật không từ chối lần ghi hợp lệ nào", len(T.tuchoi) == 0, T.tuchoi[:6]); kt("  không lần ghi nào hỏng đường truyền", T.hong == 0, T.hong); T.chay = False; T.tt = "end"; chay_tay.cancel(); dan and dan.cancel()

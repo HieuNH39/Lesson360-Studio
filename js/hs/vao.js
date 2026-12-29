@@ -128,7 +128,7 @@
       if (hen) { const h = setTimeout(() => HS.ve(true), Math.min(30000, m.start - S.now() + 500)); HS.don(() => clearTimeout(h)); }
       return;
     }
-    const quyen = c.pw === 2 && khu === "nhip" && !G.dan() && toc, luat = (A.KHU[A.khu(m)] || {}).luat || [];
+    const quyen = c.pw === 2 && khu === "nhip" && !G.dan() && toc, luat = A.luat(m);
     const r = HS.man("cho lobby", `<div class="cho-tl">${quyen ? `<section class="cho-tr" data-vat="dải quyền"><h2>Cứ đúng ${A.PWN} câu, em được một quyền trợ giúp</h2><div class="cho-q">${QUYEN.map(([q, ic, t]) => `<p class="vp-d vp-${q}">${HS.ic(ic)}<span>${t}</span></p>`).join("")}</div></section>` : ""}
       ${toc ? `<button type="button" class="cho-tu" data-td><i>${HS.ic("tudo")}</i><span><b>Tủ đồ</b>${TD().member() ? `<small>${TD().xu(TD().c)}</small>` : "<small>Đổi trang phục</small>"}</span></button>` : ""}</div>
       <div class="cho-gi" data-vat="thẻ giữa"><p class="cho-w" role="status">${hen ? `Bài mở lúc ${u.fmtDateTime(m.start)}` : "Chờ thầy cô bắt đầu"}<span class="cho-n" hidden>${HS.ic("nhom")}<b></b></span></p><p class="nho cho-b"><span>${u.esc(m.title)}</span></p></div>

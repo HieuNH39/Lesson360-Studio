@@ -1112,6 +1112,8 @@ html.sb.sb-live .sb-brand span{display:none}
 .pd-row.ok{border-color:color-mix(in srgb,var(--c-pos) 30%,transparent);background:var(--c-pos-50)}.pd-row.bad{border-color:var(--c-err-border);background:var(--c-err-bg)}
 .pd-ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:.8rem;color:#fff;background:#2B579A;flex:none}
 .pd-row .pd-ic:not(:empty)+div b{max-width:100%}
+.pd-mau{margin:0 0 10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--c-surface);font-size:1.06rem;line-height:1.45}.pd-ph{display:block;color:var(--c-text-2,inherit);margin:1px 0}.pd-ph b{display:inline!important}
+.grid>.card:has(.pd-row,#pdGo){min-width:0}@media(max-width:560px){.pd-row{flex-wrap:wrap}.pd-row>.grow{flex:1 1 calc(100% - 60px)}.pd-row>.btn[data-rm]{margin-left:auto}}
 
 /* ===== Chuông nhắc việc + thông báo nhỏ (mọi trang của giáo viên) ===== */
 input[type=time]{width:100%;border:1px solid var(--line-2);background:var(--c-surface);border-radius:12px;padding:10px 13px;min-height:44px;outline:none}

@@ -1,6 +1,7 @@
 /* 360° Arena – máy học sinh: thanh trên và màn câu hỏi, dùng chung cho nhịp độ, thầy cô dẫn, tinh thông, luyện lại câu sai.
    Bố cục: thanh trên 58 (hạng, điểm · thanh câu · mã, menu) · khung câu hỏi giữa màn · phiến đáp án một hàng ngang (điện thoại dọc: bốn hàng) · thanh đáy 64 (Tò He, quyền trợ giúp, nút Trả lời).
-   Một câu đi qua các bước NGAY TRÊN MỘT MÀN, không dựng lại: đang hỏi → vừa chọn (các phiến khác biến mất) → dải đúng/sai trồi từ đáy; sai thì lời giải mở ra trong khoảng trống giữa các phiến → câu kế. */
+   Một câu đi qua các bước NGAY TRÊN MỘT MÀN, không dựng lại: đang hỏi → vừa chọn (các phiến khác biến mất) → dải đúng/sai trồi từ đáy; sai thì lời giải mở ra trong khoảng trống giữa các phiến → câu kế.
+   Xem đúng sai xong máy tự sang câu, em không phải bấm: đúng chừng 1,3 giây, sai chừng 3 giây (vạch sáng ở mép dải chạy hết là sang). Chạm vào lời giải thì dừng lại để đọc. */
 (function () {
   const L360 = window.L360, u = L360.u, S = L360.store, A = L360.Arena, HS = L360.HS, G = HS.G;
 
@@ -47,6 +48,8 @@
   };
   // Luyện lại câu sai: thanh chỉ cho biết đã xong mấy câu
   Dau.tien = (xong, n) => { const t = e(".d-thanh"); if (t) ((t.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < xong ? "k-d" : ""}" style="flex:1">${i < xong ? "<u></u>" : ""}</i>`).join("")), t.setAttribute("aria-label", `Đã xong ${xong} trên ${n} câu`)); };
+  // Giờ máy chủ vừa về, điểm lệch vài đơn vị thì thay số lặng lẽ
+  Dau.chinh = () => { const b = e(".d-diem b"), d = b && G.khu() === "nhip" ? G.tong() : diemCu; if (b && d !== diemCu && !Dau.dangBay) ((b.textContent = HS.so(d)), (diemCu = d)); };
   // Điểm chạy lên, chuỗi đúng
   Dau.diem = (R) => {
     const b = e(".d-diem b"), d = G.tong(R);
@@ -62,7 +65,7 @@
     chuoiCu = n;
   };
   /* Tinh thông: lều → các đoạn, mỗi câu một ô, cuối mỗi đoạn là chốt (thanh chắn mở ra khi qua) → đỉnh có cờ. Đầu Tò He đi trên thanh.
-     Ô xanh: đã vững; vàng: đã sửa đúng, chờ hỏi lại; đỏ: đang làm lại. giu: số chốt được hiện là đã mở (giữ chốt đóng tới khoảnh khắc qua chốt) */
+     Ô xanh: đã vững; đỏ: chưa đúng, còn quay lại; vàng: đã sửa đúng, chờ hỏi lại (chỉ có ở phiên theo luật cũ). giu: số chốt được hiện là đã mở (giữ chốt đóng tới khoảnh khắc qua chốt) */
   const CHOT = `<svg viewBox="0 0 16 22" aria-hidden="true"><path d="M2.500 5v16M13.500 5v16"/><path class="g" d="M2.500 9.500h11M2.500 14.500h11"/></svg>`;
   Dau.cao = (dong = true, T = G.tinh(), giu) => {
     const d = e(".d-cao");
@@ -79,8 +82,8 @@
     const cu = L.hang[0], hop = u.$(".d-doan", d), moc = cu == null ? null : tt(cu) < 2 ? u.$(`[data-i="${cu}"]`, d) : cs[Math.min(L.doan, cs.length - 1)], t = u.$(".d-toi", d);
     t.style.transitionDuration = dong && !HS.yen() ? "" : "0s";
     t.style.left = moc ? `${(((moc.offsetLeft + moc.offsetWidth / 2) / (hop.offsetWidth || 1)) * 100).toFixed(2)}%` : "calc(100% + 22px)";
-    if (e(".d-vung b")) e(".d-vung b").textContent = `${T.vung}/${T.tong} câu vững`;
-    d.setAttribute("aria-label", `Đã vững ${T.vung} trên ${T.tong} câu, qua ${L.doan} trên ${L.tong} chốt`);
+    if (e(".d-vung b")) e(".d-vung b").textContent = A.chang(G.M) && L.hang.length ? `Chặng ${Math.min(chot, L.tong - 1) + 1}/${L.tong}` : `${T.vung}/${T.tong} câu vững`;
+    d.setAttribute("aria-label", `Đã vững ${T.vung} trên ${T.tong} câu, qua ${L.doan} trên ${L.tong} chặng`);
   };
   window.addEventListener("resize", () => HS.lopDau && !HS.lopDau.hidden && e(".d-cao") && G.M && Dau.cao(false));
   // Thầy cô bật nhân điểm cho cả lớp: ô đếm giây cạnh ô điểm. b: { k: hệ số, t, d } hoặc null
@@ -150,10 +153,12 @@
   Hoi.khoa = () => (Hoi.dang() ? H.khoaMan : "");
   const CHAM = 180, DOC = 400; // mili giây: câu vừa hiện chưa nhận chạm; phản hồi vừa hiện chưa cho sang câu
   Hoi.TU = 1300; // trả lời đúng thì tự sang câu sau chừng này
+  Hoi.SAI = 3000; // chưa đúng thì để em xem đáp án chừng này rồi tự sang câu
+  const LAU = 2200; // gửi quá chừng này chưa xong thì không bắt em đứng chờ nữa
   const DUNG = ["Đúng rồi", "Chính xác", "Chuẩn luôn", "Quá đúng"];
   Hoi.DUNG = DUNG;
   /* o: { khoaMan, i: câu, o: ô ghi (để cất bản nháp), dem: "3 / 20", nhan: nhãn góc phải ("Lần 2"), ord, v, guiNgay: câu trả lời cất từ lần trước cần gửi ngay, lim, t0, khoaGio (hết giờ là khoá),
-         tra(v) → Promise<{r}|null>, xong(kq, v), quaCau: sang câu khác trong lúc chờ mạng, xongTre(kq, v): kết quả về khi em đã sang câu khác, boQua(), vp, cho: chữ khi đã gửi và đang chờ, bo, lai, cls } */
+         tra(v) → Promise<{r}|null>, xong(kq, v), quaCau: máy chủ trả lời chậm thì sang câu khác ngay, xongTre(kq, v): kết quả về khi em đã sang câu khác, boQua(), vp, cho: chữ khi đã gửi và đang chờ, bo, lai, cls } */
   Hoi.mo = (o) => {
     clearInterval(clk);
     clearTimeout(tuTiep);
@@ -197,25 +202,31 @@
       clearInterval(clk);
       cau.khoa(true);
       goc.classList.add("da-khoa");
-      const s = u.$("#send", dk), cham = setTimeout(choMang, 1800);
+      const s = u.$("#send", dk), cham = setTimeout(choLau, LAU);
       if (s) s.classList.add("dang");
       const kq = await o.tra(v);
       clearTimeout(cham);
       if (kq && o.o != null) G.luuNhap(o.o, null);
       if (!goc.isConnected || H !== me) return void (kq && me.daQua && o.xongTre && o.xongTre(kq, v));
-      if (me.choMang) H.dai("");
+      if (me.choLau) H.dai("");
       if (!kq) { H.buoc = "hoi"; goc.classList.remove("da-khoa"); cau.khoa(false); veDk(); return dongHo(); } // chưa gửi được: mở lại cho em bấm lại
       H.kq = kq;
       if (o.xong) o.xong(kq, v);
     }
     H.gui = gui;
-    // Mạng chậm: báo cho em biết câu trả lời đã được giữ, và cho làm câu khác nếu còn
-    function choMang() {
-      if (H !== me || H.buoc !== "gui") return;
+    /* Máy chủ trả lời chậm. Còn câu khác thì sang luôn, kết quả câu này báo sau; không còn thì hiện "Đang gửi".
+       Chỉ nói mất mạng khi đã thử và máy chủ thật sự không trả lời, vì nhiều lúc mạng vẫn tốt mà chỉ một lệnh bị kẹt. */
+    async function choLau() {
+      const dang = () => H === me && H.buoc === "gui";
+      if (!dang() || G.M.status === "pause" || G.C.lock) return;
       const qua = o.quaCau && o.quaCau();
-      me.choMang = 1;
-      H.dai("cho", `<p class="dai-c"><b>Đang chờ mạng</b><small>Máy đã giữ câu trả lời của em và sẽ tự gửi.</small></p>${qua ? `<div class="dk">${HS.nut("qua", "Làm câu khác", "chinh", ">tiep")}</div>` : ""}`);
-      if (qua) u.$("#qua", dai).onclick = () => { me.daQua = 1; qua(cau.v()); };
+      if (qua) return (me.daQua = 1), void qua(cau.v());
+      me.choLau = 1;
+      H.dai("cho", `<p class="dai-c"><b>Đang gửi câu trả lời</b><small>Em đợi một chút nhé.</small></p>`);
+      for (; dang(); await HS.nghi(3000)) {
+        const co = await S.thu();
+        if (dang() && !co) H.dai("cho", `<p class="dai-c"><b>Máy em đang mất mạng</b><small>Câu trả lời đã được giữ, có mạng là tự gửi.</small></p>`);
+      }
     }
 
     /* ----- Đồng hồ ----- */
@@ -292,7 +303,7 @@
   };
 
   /* Phản hồi. x: { r (0…1 | null), lo (được lộ đáp án), dau: tiêu đề, phu, diem (điểm câu này), ve: 'ok' | 'mid' | 'no' | 'cho', lon (ăn mừng lớn), qua: quyền trợ giúp mới,
-     tu: số mili giây tự sang câu (0: chờ em bấm), nut: chữ nút, tiep(): sang câu, cap(): cập nhật điểm trên thanh, im: khỏi phát tiếng (đang mở lại màn) } */
+     tu: số mili giây tự sang câu, nut: chữ nút khi em dừng lại đọc lời giải, tiep(): sang câu, cap(): cập nhật điểm trên thanh, im: khỏi phát tiếng (đang mở lại màn) } */
   Hoi.phanHoi = (x) => {
     if (!Hoi.dang()) return;
     const me = H, { goc, tl, cau, i, q } = H, k = G.K[i] || {}, dai = u.$(".dai", goc);
@@ -305,7 +316,7 @@
     const lg = x.lg !== undefined ? x.lg : x.lo && G.cfg().exp !== false ? HS.Cau.loiGiai(k.e) : "";
     const phien = u.$(".pa.ok.on", tl) || u.$(".pa.on", tl), moc = phien || tl, rm = moc.getBoundingClientRect(), rn = u.$(".nv", goc).getBoundingClientRect(), cap = x.cap || (() => {});
     // Dải đúng/sai ở đáy
-    const nut = x.tiep && (x.tu ? (lg ? HS.nut("giu", "Lời giải", "phu", "tin") : "") : HS.nut("next", x.nut || "Câu tiếp", "chinh", ">tiep"));
+    const nut = x.tiep && lg && x.ve === "ok" ? HS.nut("giu", "Lời giải", "phu", "tin") : "";
     // Dọc và ngang ghi điểm ở hai chỗ khác nhau; viết sẵn cả hai, CSS chọn theo chiều màn nên xoay máy vẫn đúng chỗ
     const eN = x.diem && !phien, eD = x.diem && x.ve === "ok", sD = x.diem && x.ve !== "ok", them = x.qua ? `Thêm quyền ${x.qua}` : [x.phu && x.choChu ? x.phu.replace(/\.$/, "") : x.phu, x.choChu].filter(Boolean).join(" · ");
     H.dai(x.ve === "ok" ? "dung" : x.ve === "no" ? "sai" : x.ve === "mid" ? "nua" : "cho", `<p class="dai-c"><b>${x.ve === "cho" ? "" : HS.ic(x.ve === "no" ? "sai" : "dung")}<span>${x.dau}</span>${eN || eD ? `<em class="${eN && eD ? "" : eN ? "chi-ngang" : "chi-doc"}">+${HS.so(x.diem)}</em>` : ""}</b>${sD ? `<small class="chi-doc">+${HS.so(x.diem)} điểm</small>` : ""}${them ? `<small class="${sD ? "chi-ngang" : ""}">${them}</small>` : ""}</p><div class="dk">${nut || ""}</div>`);
@@ -358,12 +369,24 @@
     if (!x.tiep) return;
     const di = () => { if (!goc.isConnected || H !== me || me.daDi) return; clearTimeout(tuTiep); me.daDi = 1; x.tiep(); };
     H.di = () => performance.now() - me.phLuc >= DOC - 20 && di();
-    // Bấm hai lần liền vào "Trả lời" thì cú thứ hai không được nhảy luôn qua phần phản hồi
-    const gan = () => { const b = u.$("#next", dai); if (!b) return; b.style.pointerEvents = "none"; setTimeout(() => (b.style.pointerEvents = ""), DOC); b.onclick = H.di; b.focus({ preventScroll: true }); };
-    gan();
-    if (u.$("#giu", dai)) u.$("#giu", dai).onclick = () => { clearTimeout(tuTiep); u.$(".dk", dai).innerHTML = HS.nut("next", x.nut || "Câu tiếp", "chinh", ">tiep"); moLg(); gan(); };
+    // Em muốn đọc kĩ lời giải: máy đứng lại, đọc xong bấm đi tiếp
+    const giu = () => {
+      if (me.daDi || me.giu || H !== me) return;
+      me.giu = 1;
+      clearTimeout(tuTiep);
+      dai.classList.remove("chay");
+      u.$(".dk", dai).innerHTML = HS.nut("next", x.nut || "Câu tiếp", "chinh", ">tiep");
+      moLg();
+      const b = u.$("#next", dai);
+      b.onclick = H.di;
+      b.focus({ preventScroll: true });
+    };
+    if (u.$("#giu", dai)) u.$("#giu", dai).onclick = giu;
+    if (lg) tl.addEventListener("click", (v) => v.target.closest(".lg") && giu());
     clearTimeout(tuTiep);
-    if (x.tu) tuTiep = setTimeout(di, x.tu);
+    const tu = Math.max(x.tu || 0, x.ve === "no" || x.ve === "mid" ? Hoi.SAI : 0) || Hoi.TU;
+    if (tu >= 2000) ((dai.style.getPropertyValue("--tu") !== `${tu}ms` && dai.style.setProperty("--tu", `${tu}ms`)), dai.classList.add("chay"));
+    tuTiep = setTimeout(di, tu);
   };
   // Thêm vào dòng chữ nhỏ trên dải đúng/sai (vừa vượt mấy bạn)
   Hoi.phu = (chu) => { const c = Hoi.dang() && u.$(".dai-c", H.goc); if (!c) return; let s = u.$$("small", c).find((e) => getComputedStyle(e).display !== "none"); if (!s) c.append((s = document.createElement("small"))); s.textContent = s.textContent && !HS.doc() ? `${s.textContent} · ${chu}` : chu[0].toUpperCase() + chu.slice(1); HS.dong(s, [{ opacity: 0.2 }, { opacity: 1 }], 220); };
@@ -384,7 +407,7 @@
     if (ev.key === "Enter" || (ev.key === " " && ev.target.tagName !== "BUTTON")) {
       if (ev.target.tagName === "BUTTON" && ev.target.closest(".tl") && ((tab && H.q.type !== "sapxep") || !H.cau.du())) return;
       if (H.buoc === "xong" && H.di) return ev.preventDefault(), void H.di();
-      const b = u.$("#send", H.goc) || u.$("#qua", H.goc);
+      const b = u.$("#send", H.goc);
       if (b && !b.disabled) (ev.preventDefault(), b.click());
     }
   });

@@ -130,6 +130,10 @@
           for (const k in obj) setIn(t, ROOT + "/" + path + "/" + k, resolveTs(u.clone(obj[k])));
         });
       },
+      ghiChac: (path, v) => api.set(path, v),
+      capNhatChac: (path, o) => api.update(path, o),
+      layNhanh: (path) => api.get(path),
+      thu: () => Promise.resolve(true),
       remove(path) {
         return commit((t) => setIn(t, ROOT + "/" + path, null));
       },
@@ -238,29 +242,84 @@
       let net = true;
       const netCb = [];
       const setNet = (v) => net !== v && ((net = v), netCb.forEach((f) => f(v)));
+      /* ----- Một lệnh, nhiều đường -----
+         Đường nối nằm yên một lúc hay bị mạng (bộ phát wifi, tường lửa của trường, nhà mạng) cắt ngầm mà máy không hay: lệnh gửi vào đó treo hàng chục giây dù mạng vẫn tốt.
+         Vì vậy quá hẹn mà máy chủ chưa trả lời thì gọi thêm một đường mới, tối đa bốn đường (trình duyệt có thể đưa lại một đường cũ cũng đã chết); bên nào trả lời trước thì lấy, bỏ các bên còn lại. */
+      let vong = 350; // một vòng đi về gần đây (ms), để biết chờ bao lâu là lâu
+      const hen = () => Math.max(600, Math.min(2200, vong * 3)), DUONG = 4;
+      const doVong = (ms) => (vong = vong * 0.7 + Math.min(3000, ms) * 0.3);
+      const goi = (url, o, nhieu = true, het = 15000) => new Promise((ok, loi) => {
+        const ds = new Set();
+        let so = 0, xong = false, h = 0;
+        const thoi = (giu) => ((xong = true), clearTimeout(h), ds.forEach((c) => c !== giu && c.abort()));
+        const them = () => {
+          clearTimeout(h);
+          const c = new AbortController(), a = performance.now(), q = setTimeout(() => c.abort(), het);
+          so++;
+          ds.add(c);
+          fetch(url, Object.assign({ signal: c.signal }, o)).then((r) => {
+            clearTimeout(q);
+            if (xong) return;
+            doVong(performance.now() - a);
+            thoi(c);
+            ok({ r, so });
+          }, (e) => {
+            clearTimeout(q);
+            ds.delete(c);
+            if (xong) return;
+            if (nhieu && so < DUONG) them();
+            else if (!ds.size) (thoi(), loi(Object.assign(e, { so })));
+          });
+          if (nhieu && so < DUONG) h = setTimeout(them, hen());
+        };
+        them();
+      });
+      // Ô chỉ nhận một lần (câu trả lời, giờ nộp…) mà đã gửi hơn một lượt: lượt đầu có thể đã ghi xong nên lượt sau bị từ chối. Đọc lại, đúng là của mình thì coi như xong
+      const khop = (a, b) => (a && a[".sv"] ? typeof b === "number" : a && typeof a === "object" ? !!b && typeof b === "object" && Object.keys(a).every((k) => khop(a[k], b[k] === undefined ? null : b[k])) : a === b);
+      const daGhi = async (method, path, v) => {
+        try {
+          if (method === "PATCH") {
+            for (const k of Object.keys(v)) if (!khop(v[k], await call("GET", `${path}/${k}`))) return null;
+            return { v: null };
+          }
+          const a = await call("GET", path);
+          return (v === undefined ? a === null : khop(v, a)) ? { v: a } : null;
+        } catch (e) {
+          return null;
+        }
+      };
+      let quaPost = false; // máy chủ đã nhận cách ghi kiểu POST ít nhất một lần
       async function call(method, path, body, o = {}) {
         // Gửi kiểu POST kèm x-http-method-override (Firebase REST hỗ trợ) để trình duyệt khỏi phải hỏi phép CORS trước mỗi lần ghi
-        const j = body === undefined ? undefined : JSON.stringify(body);
-        for (let k = 0; ; k++) {
+        const j = body === undefined ? undefined : JSON.stringify(body), doc = method === "GET";
+        for (let k = 0, luot = 0; ; k++) {
           let r = null;
           try {
             const tk = auth.currentUser ? await auth.currentUser.getIdToken(k > 0 && o.re) : "";
             const q = new URLSearchParams(Object.assign({}, tk ? { auth: tk } : {}, em ? { ns } : {}, o.q || {}, !plain && !o.raw && /PUT|PATCH|DELETE/.test(method) ? { "x-http-method-override": method } : {}));
-            r = await fetch(`${root}/${ROOT}/${path}.json?${q}`, { method: method === "GET" || plain || o.raw ? method : "POST", body: j, cache: "no-store", keepalive: !!o.bye });
+            const x = await goi(`${root}/${ROOT}/${path}.json?${q}`, { method: doc || plain || o.raw ? method : "POST", body: j, cache: "no-store", keepalive: !!o.bye }, !o.bye);
+            luot += x.so;
+            r = x.r;
           } catch (e) {
+            luot += e.so || 0;
             setNet(false);
             // Bài nộp được giữ lại và gửi tiếp chừng nửa phút khi mạng chập chờn
-            if (k >= (method === "GET" ? 2 : 8)) throw e;
+            if (k >= (doc ? 2 : 8)) throw e;
           }
           if (r) setNet(true);
           if (r) {
             if (r.ok && o.raw) plain = true;
+            if (r.ok && !doc && !plain) quaPost = true;
             if (r.ok) return r.status === 204 ? null : r.json();
             const t = await r.text().catch(() => "");
+            if (r.status === 401 && !doc && (luot > 1 || o.doi) && !/expired|parse|credential/i.test(t)) {
+              const a = await daGhi(method, path, body);
+              if (a) return a.v;
+            }
             // Thẻ đăng nhập hết hạn: xin thẻ mới rồi thử lại một lần
             if (r.status === 401 && /expired|parse|credential/i.test(t) && !o.re) o.re = 1;
             // Phòng khi máy chủ không nhận cách ghi kiểu POST: thử lại một lần bằng đúng phương thức
-            else if (r.status < 500 && r.status !== 429 && !plain && !o.raw && /PUT|PATCH|DELETE/.test(method)) {
+            else if (r.status < 500 && r.status !== 429 && !plain && !quaPost && !o.raw && /PUT|PATCH|DELETE/.test(method)) {
               o.raw = 1;
               continue;
             } else if (r.status < 500 && r.status !== 429) throw Object.assign(new Error(t || "HTTP " + r.status), { code: r.status === 401 ? "PERMISSION_DENIED" : "HTTP_" + r.status });
@@ -291,10 +350,10 @@
       };
       document.addEventListener("visibilitychange", () => light && !document.hidden && subs.forEach(pull));
       window.addEventListener("online", () => light && subs.forEach(pull));
-      // Ghi lần lượt để giữ đúng thứ tự như kết nối thường trực
+      // Ghi lần lượt để giữ đúng thứ tự như kết nối thường trực. o.rieng: lệnh không cần thứ tự (câu trả lời, giờ hiện câu), đi ngay, không đứng sau lệnh khác
       const write = (m, path, v, touched, o) => {
-        const p = chain.then(() => call(m, path, v, o));
-        chain = p.catch(() => {});
+        const p = o && o.rieng ? call(m, path, v, o) : chain.then(() => call(m, path, v, o));
+        if (!(o && o.rieng)) chain = p.catch(() => {});
         return p.then((r) => {
           subs.forEach((l) => touched.some((t) => (l.path + "/").startsWith(t + "/") || (t + "/").startsWith(l.path + "/")) && pull(l));
           return r;
@@ -304,7 +363,12 @@
         call,
         onNet: (f) => (netCb.push(f), f(net)),
         // Máy chủ có trả lời không (kể cả trả lời "không có quyền"): phân biệt mất mạng với hết suất kết nối
-        song: () => fetch(`${root}/${ROOT}/ping.json${em ? "?ns=" + ns : ""}`, { cache: "no-store" }).then(() => true, () => false),
+        song: () => goi(`${root}/${ROOT}/ping.json${em ? "?ns=" + ns : ""}`, { cache: "no-store" }, true, 5000).then(() => true, () => false),
+        hen,
+        doVong,
+        // doi: cùng lệnh này đã đi đường khác rồi, nên bị từ chối thì phải đọc lại xem đã ghi chưa
+        ghiChac: (p, v, doi) => write("PUT", p, v, [p], { rieng: 1, doi }),
+        capNhatChac: (p, o, doi) => write("PATCH", p, o, Object.keys(o).map((k) => p + "/" + k), { rieng: 1, doi, q: { print: "silent" } }).then(() => {}),
         get: (p) => call("GET", p),
         query: (p, c, v) => call("GET", p, undefined, { q: { orderBy: JSON.stringify(c), equalTo: JSON.stringify(v) } }).then((x) => x || {}),
         // set trả lại đúng giá trị máy chủ đã lưu (có giờ máy chủ), khỏi phải đọc lại; các lệnh ghi khác xin máy chủ trả lời rỗng cho nhẹ
@@ -349,7 +413,10 @@
     if (light) LT.clock();
     /* Đường lui: máy chủ miễn phí chỉ giữ 100 kết nối thường trực cùng lúc. Trang nào không giành được suất (hoặc mạng chặn WebSocket) thì tự chuyển
        sang hỏi định kì qua REST, loại không tính vào giới hạn đó, nên phòng vẫn chạy. Tải lại trang thì thử kết nối tức thời lại từ đầu. */
-    let duPhong = false, coNoi = false, tuLuc = Date.now(), daNoi = false;
+    let duPhong = false, coNoi = false, tuLuc = Date.now(), daNoi = false, tinLuc = Date.now(), dangThu = false, imLang = false;
+    // tinLuc: lần gần nhất có tin từ máy chủ qua đường tức thời; imLang: đường ấy vừa im quá hẹn, lệnh kế tiếp đi luôn REST
+    const nghi = (ms) => new Promise((r) => setTimeout(r, ms)), coTin = () => ((tinLuc = Date.now()), (imLang = false));
+    const biTuChoi = (e) => /PERMISSION_DENIED|^HTTP_4/i.test((e && e.code) || "") || /permission.denied/i.test(String(e && e.message));
     const nghe = new Set(), dangGhi = new Set(), baoNoi = [];
     const theo = (mo) => {
       const l = { mo, tat: mo() };
@@ -360,7 +427,7 @@
     const ghiRT = (m, path, v) => new Promise((res, rej) => {
       const l = { m, path, v, res, rej };
       dangGhi.add(l);
-      (m === "remove" ? ref(path).remove() : ref(path)[m](v)).then(() => (dangGhi.delete(l), l.lai || res()), (e) => l.lai || (dangGhi.delete(l), rej(e)));
+      (m === "remove" ? ref(path).remove() : ref(path)[m](v)).then(() => (coTin(), dangGhi.delete(l), l.lai || res()), (e) => (coTin(), l.lai || (dangGhi.delete(l), rej(e))));
     });
     // Lệnh đọc đang chờ kết nối thường trực: đợi nối được hoặc đợi chuyển đường, bên nào tới trước thì dùng bên đó
     let doiXong;
@@ -369,7 +436,7 @@
       for (let k = 0; ; k++) {
         if (light) return lt();
         try {
-          const r = await Promise.race([rt().then((v) => ({ v })), doiDuong]);
+          const r = await Promise.race([rt().then((v) => (coTin(), { v })), doiDuong]);
           return r ? r.v : lt();
         } catch (e) {
           if (k > 12 || !/offline/i.test(String(e && e.message))) throw e;
@@ -391,12 +458,37 @@
       console.warn("Máy chủ hết suất kết nối tức thời: chuyển sang hỏi định kì.");
       if (!mayHS && u.toast) u.toast("Máy chủ đang đông nên trang này cập nhật chậm hơn vài giây, thầy cô vẫn dạy bình thường. Tải lại trang để thử kết nối nhanh.", "", 9000);
     };
-    db.ref(".info/connected").on("value", (s) => ((coNoi = s.val() === true), (tuLuc = Date.now()), coNoi && (daNoi = true)));
-    ["visibilitychange", "online"].forEach((k) => (k === "online" ? window : document).addEventListener(k, () => (tuLuc = Date.now())));
+    db.ref(".info/connected").on("value", (s) => ((coNoi = s.val() === true), (tuLuc = Date.now()), coNoi && ((daNoi = true), coTin())));
+    /* Nhịp tim: chừng chín giây không có tin gì thì hỏi máy chủ một câu rất ngắn, vừa giữ cho mạng khỏi cắt ngầm, vừa biết đường này còn sống.
+       Hỏi mà im trong khi máy chủ vẫn trả lời ở đường khác: đường này đã chết, bỏ đi nối đường mới (lệnh đang chờ được gửi lại). */
+    const thuTim = async () => {
+      if (dangThu || light || !coNoi || !navigator.onLine) return;
+      dangThu = true;
+      const a = performance.now(), ok = await Promise.race([ref("ping").get().then(() => true, () => true), nghi(3500).then(() => false)]);
+      if (ok) (LT.doVong(performance.now() - a), coTin());
+      else if (!light && coNoi && (await LT.song()) && !light) (console.warn("Kết nối tức thời im lặng: nối lại."), (tuLuc = Date.now()), db.goOffline(), db.goOnline());
+      dangThu = false;
+    };
+    ["visibilitychange", "online"].forEach((k) => (k === "online" ? window : document).addEventListener(k, () => ((tuLuc = Date.now()), document.hidden || (Date.now() - tinLuc > 5000 && thuTim()))));
     setInterval(async () => {
-      if (light || coNoi || document.hidden || !navigator.onLine || Date.now() - tuLuc < (daNoi ? 20000 : 9000)) return;
+      if (light || document.hidden || !navigator.onLine) return;
+      if (coNoi) return void (Date.now() - tinLuc > 9000 && thuTim());
+      if (Date.now() - tuLuc < (!daNoi ? 9000 : mayHS ? 6000 : 20000)) return;
       if (await LT.song()) !coNoi && chuyenDuPhong();
     }, 3000);
+    // Lệnh quan trọng của máy học sinh: đi đường tức thời, quá hẹn chưa thấy máy chủ nhận thì đi thêm đường REST, bên nào xong trước thì lấy
+    const ghiHai = (rt, lt) => (light ? lt() : new Promise((ok, loi) => {
+      let xong = false, lui = null;
+      const a = performance.now(), het = (f, v) => { if (xong) return; xong = true; clearTimeout(h1); clearTimeout(h2); f(v); };
+      const h1 = setTimeout(() => {
+        imLang = true;
+        lui = lt(1);
+        lui.then((r) => het(ok, r), (e) => (light || biTuChoi(e)) && het(loi, e));
+        thuTim();
+      }, imLang ? 0 : LT.hen());
+      const h2 = setTimeout(() => het(loi, new Error("Quá hẹn")), 16000); // cả hai đường đều im: trả về để nơi gọi gửi lại
+      rt().then(() => (LT.doVong(performance.now() - a), coTin(), het(ok)), (e) => (coTin(), lui ? lui.catch(() => het(loi, e)) : het(loi, e)));
+    }));
     const api = {
       mode: "firebase",
       ready: readyP,
@@ -413,9 +505,10 @@
         if (k == null ? tuy : k >= SUAT) return false;
         const ok = await api.noi();
         if (!ok || k == null || !auth.currentUser) return ok;
-        const cho = ref("net/" + auth.currentUser.uid);
-        cho.onDisconnect().remove();
-        await cho.set(firebase.database.ServerValue.TIMESTAMP).catch(() => {});
+        const cho = ref("net/" + auth.currentUser.uid), giu = () => (cho.onDisconnect().remove(), cho.set(firebase.database.ServerValue.TIMESTAMP).catch(() => {}));
+        await giu();
+        let dau = true;
+        db.ref(".info/connected").on("value", (s) => (dau ? (dau = false) : s.val() === true && !light && giu())); // nối lại thì giữ suất lại
         // Cả lớp vào cùng một giây thì có thể lố: đếm lại, phần vượt quay về REST
         setTimeout(async () => {
           const n = light ? null : await dem();
@@ -449,14 +542,14 @@
           cb(last.val());
           gap = Math.min(3000, Math.max(ms, (performance.now() - a) * 5));
         };
-        const f = (s) => ((last = s), h || (h = setTimeout(run, gap)));
+        const f = (s) => (coTin(), (last = s), h || (h = setTimeout(run, gap)));
         r.on("value", f, (e) => console.warn("Không đọc được", path, e && e.code));
         return () => (r.off("value", f), clearTimeout(h));
       }),
       on: (path, cb, every) => theo(() => {
         if (light) return LT.on(path, cb, every || (mayHS ? 0 : 5000));
         const r = ref(path);
-        const h = (s) => cb(s.val());
+        const h = (s) => (coTin(), cb(s.val()));
         const err = (e) => console.warn("Không đọc được", path, e && e.code);
         r.on("value", h, err);
         return () => r.off("value", h);
@@ -468,6 +561,17 @@
       keys: (path) => LT.call("GET", path, undefined, { q: { shallow: "true" } }).then((v) => Object.keys(v || {})),
       query: (path, child, value) => docRT(() => ref(path).orderByChild(child).equalTo(value).get().then((s) => s.val() || {}), () => LT.query(path, child, value)),
       set: (path, v) => light ? LT.set(path, v) : ghiRT("set", path, v),
+      // Ghi cho chắc và nhanh (máy học sinh: câu trả lời, giờ hiện câu, giờ nộp). Trả về giá trị máy chủ đã lưu khi biết được
+      ghiChac: (path, v) => ghiHai(() => ref(path).set(v), (doi) => LT.ghiChac(path, v, doi)),
+      capNhatChac: (path, o) => ghiHai(() => ref(path).update(o), (doi) => LT.capNhatChac(path, o, doi)),
+      // Đọc nhanh một nhánh nhỏ: đường tức thời im quá hẹn thì hỏi thêm đường REST
+      layNhanh: (path) => light ? LT.get(path) : new Promise((ok, loi) => {
+        let lui = null;
+        const h = setTimeout(() => ((imLang = true), (lui = LT.get(path)), lui.then(ok, (e) => biTuChoi(e) && loi(e)), thuTim()), imLang ? 0 : LT.hen());
+        ref(path).get().then((s) => (coTin(), clearTimeout(h), ok(s.val())), (e) => (clearTimeout(h), lui ? lui.then(ok, loi) : loi(e)));
+      }),
+      // Máy chủ có đang trả lời không: chỉ khi trả về false mới nói với học sinh là mất mạng
+      thu: () => (navigator.onLine === false ? Promise.resolve(false) : LT.song()),
       update: (path, o) => light ? LT.update(path, o) : ghiRT("update", path, o),
       remove: (path) => light ? LT.set(path, null) : ghiRT("remove", path),
       push(path, v) {
@@ -481,23 +585,34 @@
         if (light) return LT.presence(path, value);
         const r = ref(path);
         const con = db.ref(".info/connected");
+        const dat = () => r.set(Object.assign({}, value, { t: firebase.database.ServerValue.TIMESTAMP })).catch(() => {});
         const h = (s) => {
           if (s.val() === true) {
             r.onDisconnect().remove();
-            r.set(Object.assign({}, value, { t: firebase.database.ServerValue.TIMESTAMP }));
+            dat();
           }
         };
         con.on("value", h);
+        // Đường cũ chết ngầm thì vài phút sau máy chủ mới dọn và xoá luôn dấu có mặt của đường mới: ghi lại đều đặn
+        const nhip = setInterval(() => coNoi && !document.hidden && dat(), NHIP);
         return () => {
+          clearInterval(nhip);
           con.off("value", h);
           r.remove();
         };
       }),
+      // cb(true) khi nối được, cb(false) chỉ khi máy chủ thật sự không trả lời (đường tức thời đứt một nhịp mà mạng vẫn tốt thì không báo)
       onConnection(cb) {
-        if (light && !duPhong) return LT.onNet(cb);
-        baoNoi.push(cb);
-        LT.onNet((v) => duPhong && cb(v));
-        db.ref(".info/connected").on("value", (s) => duPhong || cb(!!s.val()));
+        let lan = 0;
+        const tin = async (v) => {
+          const l = ++lan;
+          if (v) return cb(true);
+          for (await nghi(1200); l === lan; await nghi(4000)) if (!(await api.thu())) return void (l === lan && cb(false));
+        };
+        if (light && !duPhong) return LT.onNet(tin);
+        baoNoi.push(tin);
+        LT.onNet((v) => duPhong && tin(v));
+        db.ref(".info/connected").on("value", (s) => duPhong || tin(!!s.val()));
       },
       auth: {
         get user() {

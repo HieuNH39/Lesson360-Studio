@@ -752,7 +752,7 @@
     const m = D.meta, nTm = Number((m.cfg || {}).team) || 0;
     H.award(null, D, ma);
     H.ghi(null, D, ma);
-    const va = A.va(m);
+    const va = A.coSua(m);
     const full = m.classId ? await L360.Lop.get(...m.classId.split("/")).catch(() => null) : null;
     const fn = (r) => (full && r.p.sid ? full.hs[Number(r.p.sid.slice(1)) - 1] || r.name : r.name);
     const draw = () => {
@@ -791,7 +791,7 @@
       const cp = rows.map((r) => r.acc).filter((x, i) => rows[i].done), lop = qs.reduce((x, c) => x + (va ? c.sum2 || c.sum : c.sum), 0), nn = qs.reduce((x, c) => x + c.n, 0), pL = nn ? Math.round((lop / nn) * 100) : 0;
       const can = rows.filter((r) => r.done && r.d10 < 5).sort((x, y) => x.d10 - y.d10), kho = qs.filter((c) => c.n && c.sum / c.n < L360.Nhin.YEU).sort((x, y) => x.sum / x.n - y.sum / y.n), xong = rows.filter((r) => r.fin || r.done >= m.n).length;
       root().innerHTML = `<header class="bh bc no-prt" style="--nen:url(${nenBia(A.cd(m))})"><a class="bh-v no-print" href="${A.isOver(m) ? "#/lichsu" : "#/phien/" + ma}">‹ ${A.isOver(m) ? "Phiên và báo cáo" : "Điều khiển"}</a><h1>${esc(m.title)}</h1><p><span class="bc-s ${A.isOver(m) ? "" : "on"}">${A.isOver(m) ? "Đã kết thúc" : "Đang diễn ra"}</span>${loaiP(m)} · ${m.cls ? "lớp " + esc(m.cls) + " · " : ""}${u.fmtDateTime(m.at)} · mã ${ma}</p><div class="bh-n no-print"><button class="btn" id="xl">${ic("table")} Excel</button><button class="btn" id="pr">${ic("print")} In, lưu PDF</button><button class="nut" id="re">Giao lại câu sai</button></div></header>
-        <div class="bc-k"><section class="card bc-a"><div class="bc-v" style="--p:${pL}"><b class="ar-num">${pL}%</b></div><div><h3>${va ? "Cả lớp đã vững" : "Cả lớp trả lời đúng"}</h3><p>Cao nhất <b>${cp.length ? Math.max(...cp) : 0}%</b>, thấp nhất <b>${cp.length ? Math.min(...cp) : 0}%</b></p><p>Điểm trung bình <b>${n1(u.round1(avg) || 0)}</b>/10${va && rows.length ? `, lần đầu ${n1(u.round1(rows.reduce((x, r) => x + r.first.d10, 0) / rows.length) || 0)}` : ""}</p></div></section>
+        <div class="bc-k"><section class="card bc-a"><div class="bc-v" style="--p:${pL}"><b class="ar-num">${pL}%</b></div><div><h3>${A.va(m) ? "Cả lớp đã vững" : "Cả lớp trả lời đúng"}</h3><p>Cao nhất <b>${cp.length ? Math.max(...cp) : 0}%</b>, thấp nhất <b>${cp.length ? Math.min(...cp) : 0}%</b></p><p>Điểm trung bình <b>${n1(u.round1(avg) || 0)}</b>/10${va && rows.length ? `, lần đầu ${n1(u.round1(rows.reduce((x, r) => x + r.first.d10, 0) / rows.length) || 0)}` : ""}</p></div></section>
           <section class="card bc-c"><h3>${can.length ? `${can.length} em cần giúp thêm` : "Không em nào dưới 5 điểm"}</h3>${can.length ? `<div class="bc-e">${can.slice(0, 6).map((r) => `<button data-row="${r.uid}" title="${esc(fn(r))}">${A.av(r.p.av, 44)}<span class="ellipsis">${esc(A.short(fn(r)))}</span><b>${n1(r.d10)}</b></button>`).join("")}${can.length > 6 ? `<em>+${can.length - 6}</em>` : ""}</div>` : `<p>Cả lớp đã đạt mức cơ bản.</p>`}</section>
           <section class="card bc-c"><h3>${kho.length ? `${kho.length} câu cần dạy lại` : "Không câu nào dưới 60%"}</h3>${kho.length ? `<div class="bc-q">${kho.slice(0, 8).map((c) => `<button data-cau="${c.i}" title="${esc(A.plain(c.q.q).slice(0, 160))}">Câu ${c.i + 1}<b>${u.pct(c.sum, c.n)}%</b></button>`).join("")}</div>` : `<p>Lớp nắm khá đều các câu.</p>`}</section>
           <section class="bc-3"><div class="card"><b>${rows.length}${m.ls ? "/" + Object.keys(m.ls).length : ""}</b><span>học sinh</span></div><div class="card"><b>${rows.length ? u.pct(xong, rows.length) : 0}%</b><span>làm hết bài</span></div><div class="card"><b>${m.n}</b><span>câu hỏi</span></div><div class="card"><b>${rows.reduce((x, r) => x + r.viol.length, 0)}</b><span>lần rời màn hình</span></div></section></div>
@@ -828,7 +828,7 @@
   }
   async function xlsx(ma, rows, qs, fn, abs) {
     if (!window.XLSX) await u.loadScript("js/vendor/xlsx.full.min.js");
-    const X = window.XLSX, m = D.meta, va = A.va(m), wb = X.utils.book_new();
+    const X = window.XLSX, m = D.meta, va = A.coSua(m), wb = X.utils.book_new();
     const add = (n, a, w) => {
       const ws = X.utils.aoa_to_sheet(a);
       ws["!cols"] = w.map((x) => ({ wch: x }));

@@ -66,7 +66,7 @@ async def tao(t, meta=None, cfg=None, n=12, ten="Phong trào Tây Sơn"):
     m = dict(mode="toc", kind="live", pace="hs", status="wait", show=2, review=2, edit=False, tries=1); m.update(meta or {})
     c = dict(khu="nhip", cd="phoden", kc="dua", gm=0, time=30, tg="nhanh", lb=True, exp=True, pw=2, em=True, tf="bo", shufQ=True, shufO=True, theo=True); c.update(cfg or {}); m["cfg"] = {k: v for k, v in c.items() if v is not None}
     return await t.evaluate("([q,m,t])=>L360.Arena.create(L360.store.auth.user.uid,{title:t,id:'bothu'},q,m)", [bo(n), m, ten])
-TINH = ({"show": 1, "tries": 0}, {"khu": "tinh", "cd": "hoanglien", "kc": "dinh", "tg": "khong", "time": 0, "pw": False, "goal": 80})
+TINH = ({"show": 2, "tries": 0}, {"khu": "tinh", "cd": "hoanglien", "kc": "dinh", "tg": "khong", "time": 0, "pw": False, "goal": 80, "va": 99, "chang": 1})
 
 class Lop:
     """Học sinh ảo ghi thẳng bằng quyền chủ, đúng khuôn dữ liệu của máy học sinh. tai: khả năng làm đúng."""

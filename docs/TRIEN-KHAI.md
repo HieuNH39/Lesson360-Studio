@@ -79,7 +79,7 @@ Web là trang tĩnh: **GitHub Pages** (hoặc Netlify) phục vụ trang, **Fire
 
 ## Thư viện chạy trên trình duyệt (không cần máy chủ)
 
-- Chuyển Word sang PDF (`pdf.html`, nút "Giáo án PDF"): docx-preview (Apache-2.0) dựng trang, jsPDF (MIT) vẽ PDF dạng chữ, qpdf-wasm (Apache-2.0) đặt mật khẩu AES-256. Phông tương đương nhúng vào PDF ở `assets/fonts/` (Liberation, Carlito – SIL OFL 1.1; DejaVu Sans làm phông dự phòng), xem `assets/fonts/LICENSE-fonts.txt`.
+- Chuyển Word sang PDF (`pdf.html`, nút "Giáo án PDF"): docx-preview (Apache-2.0) dựng trang, jsPDF (MIT) vẽ PDF dạng chữ, qpdf-wasm (Apache-2.0) đặt mật khẩu AES-256. Phông nhúng vào PDF: trình duyệt có Local Font Access (Chrome, Edge trên máy tính, giáo viên bấm Cho phép) thì lấy đúng phông cài trên máy; không thì dùng phông đi kèm cùng dáng, cùng độ rộng chữ ở `assets/fonts/` (L360 Serif thay Times New Roman, dựng từ TeX Gyre Termes theo GUST Font License; Liberation, Carlito, Gelasio, Roboto, Be Vietnam Pro theo SIL OFL 1.1; DejaVu Sans cho kí hiệu), xem `assets/fonts/LICENSE-fonts.txt`. Chữ gõ bằng .VnTime (TCVN3), VNI-Times được đổi sang Unicode.
 - Âm thanh đúng/sai trong PowerPoint: `assets/sound/dung.wav`, `sai.wav` (tự tổng hợp, không bản quyền).
 - Kiểm tra PowerPoint: mọi bài mẫu xuất ra đều qua kiểm tra lược đồ OOXML (chuyển cảnh, hiệu ứng, nút bấm, âm thanh).
 
@@ -122,4 +122,6 @@ Riêng phần này chạy được với cả luật Firebase cũ lẫn luật m
 
 - **Khu và chủ đề.** `A.khu(meta)` trong `js/core/arena.js` là chỗ duy nhất quyết định phiên thuộc Học theo nhịp độ, Tinh thông, Sân chơi hay Phòng Thi. Phiên cũ tự quy về khu gần nhất.
 - **Cảnh** ở `js/canh/`, **nhạc** ở `assets/nhac/` (danh mục `nhac.json`, mã dựng `tools/nhac/`, nguồn mẫu `NGUON.txt`), **nhân vật Tò He** ở `js/tohe/`, **trò Sân chơi** ở `js/san/` (khai ở `js/san/chung.js`, trò chưa xong đặt `chua: true`).
-- **Kiểm thử** với Firebase giả lập: `tests/arena/tran.py` (trận 28 em, ba cách học), `tests/san/tran.py`, `tests/san/vuan.py`, `tests/arena/quanli.py`, bốn tệp trong `tests/rules/`. Thêm `CSP=1` để giữ chính sách bảo mật như trang thật.
+- **Gửi câu trả lời khi mạng "đứng ngầm".** Kết nối nằm yên trong lúc học sinh đọc đề bị thiết bị mạng cắt mà trình duyệt không biết, lần gửi kế tiếp treo 13–30 giây dù mạng vẫn tốt. `js/core/store.js`: mỗi lần gửi, đọc trên máy học sinh mở thêm đường mới sau 0,6–2,2 giây nếu đường cũ chưa trả lời (`goi`, tối đa bốn đường); ghi chồng cùng nội dung lên ô chỉ ghi một lần thì đọc lại để xác nhận (`khop`); kết nối thời gian thực có nhịp kiểm tra 9 giây (`thuTim`). Chữ "mất mạng" chỉ hiện khi `store.thu()` hỏi máy chủ không được.
+- **Làm lại câu sai.** Học theo nhịp độ có `cfg.sua`: cuối bài mỗi câu sai làm lại một lần, ghi ở ô `500 + i`, đúng được nửa điểm. Tinh thông có `cfg.chang`: chia 1–6 chặng (`A.mocChang`), câu sai xuống cuối chặng, đúng hết mới qua chặng. Phiên mở trước 29/12/2026 không có hai cờ này nên giữ luật cũ. Không cần luật Firebase mới.
+- **Kiểm thử** với Firebase giả lập: `tests/arena/tran.py` (trận 28 em, ba cách học), `tests/arena/lam_lai.py` (làm lại câu sai, chặng), `tests/san/tran.py`, `tests/san/vuan.py`, `tests/arena/quanli.py`, bốn tệp trong `tests/rules/`. Thêm `CSP=1` để giữ chính sách bảo mật như trang thật.
