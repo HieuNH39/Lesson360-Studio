@@ -155,7 +155,7 @@ class Bai:
                 if c in 'aA': z = hop_tai(H, min(u + l, H[-1].u + H[-1].l - 1)); g = lo + (z.b - lo) % 12; p = g - 1 if c == 'a' else g + 2
                 else: p = g + {'R': 0, '8': 12, '5': 7 if 7 in iv or not ({6, 8} & iv) else (6 if 6 in iv else 8), '3': 3 if 3 in iv else 4 if 4 in iv else 5, '7': 11 if 11 in iv else 10, '6': 9}[c]
                 if p > lo + 17: p -= 12
-                r.append([u, p, l, v + (.08 if t - l == 0 else 0) + (.12 if '!' in d else 0), ({'ngat': 1} if '-' in d else {}) | ({'truot': 1.} if '/' in d else {})])
+                r.append([u, p, l, v + (.08 if t - l == 0 else 0) + (.12 if '!' in d else 0), ({'ngat': 1} if '-' in d else {}) | ({'truot': 1.} if '/' in d else {}) | ({'tat': 1} if 't' in d else {})])
             assert t == s.nhip, (O[i % len(O)], t)
         s.them(b, r, o, k, hoi=hoi)
     def go(s, b, P, o0, o1, v=1., tru=()):
@@ -276,7 +276,7 @@ def ma_hoa_tep(w, f, ten, kb):
     if f.endswith('.mp3'): return ma_hoa_mp3(w, f, ten, kb)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', w, '-map_metadata', '-1', '-c:a', 'aac', '-aac_coder', 'twoloop', '-b:a', f'{kb}k', '-cutoff', '17500', '-movflags', '+faststart', '-metadata', f'title={ten}', '-metadata', 'artist=Nhạc của Lesson 360° Studio', f], check=True)
 def ghi_danh_muc(id, muc, nhom='bai'):
-    J = f'{RA}/nhac.json'; D = json.load(open(J, encoding='utf-8')) if os.path.exists(J) else {'v': 1, 'bai': {}, 'muon': {}, 'khuc': {}, 'hieu': {}}; D.setdefault(nhom, {})[id] = muc; json.dump(D, open(J, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    J = f'{RA}/nhac.json'; D = json.load(open(J, encoding='utf-8')) if os.path.exists(J) else {'v': 1, 'bai': {}, 'muon': {}, 'khuc': {}, 'hieu': {}}; D.setdefault(nhom, {})[id] = muc; nhom == 'bai' and D.get('muon', {}).pop(id, None); json.dump(D, open(J, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 BANG = np.array([31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000])
 _MAU_PHO = np.array([-7, -1, 3.5, 6, 6.8, 6.8, 6.4, 6, 5.5, 5, 4.2, 3.2, 2.2, 1.2, .5, 0, -.9, -2.2, -3.9, -5.6, -6.9, -7.6, -8.4, -9.8, -11.8, -14.2, -17.5, -23]) # 2–4 kHz thoáng để không đè giọng thầy cô
