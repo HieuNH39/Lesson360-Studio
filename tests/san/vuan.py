@@ -54,16 +54,16 @@ async def tran(M):
         await mot(C, ten, "màn chiếu"); [await mot(g, f"{ten}_hs{i}", KHO[i][0]) for i, g in enumerate(HS)]
     while time.time() - t0 < 330:
         s = db(f"arena/s/{ma}/state/san") or {}; e = time.time() - s.get("t", 0) / 1000; b = s.get("b")
-        if b == "mo" and e > 2: await chup("1_mo")
+        if b == "mo" and e > 5.5: await chup("1_mo")
         for i, g in enumerate(HS):
             try: x = await g.evaluate(TAY)
             except Exception as er: M.loi.append("tay " + str(er)[:120]); x = ""
-            if b == "dieutra" and x == "hoi": await mot(g, f"2_hoi_hs{i}", KHO[i][0])
-            if x in ("dung", "sai"): await g.wait_for_timeout(500); await mot(g, f"3_{x}_hs{i}", KHO[i][0])
-            if x == "mm": await mot(g, f"4_manhmoi_hs{i}", KHO[i][0])
+            if b == "dieutra" and x == "hoi" and f"2_hoi_hs{i}" not in xong: await g.wait_for_timeout(900); await mot(g, f"2_hoi_hs{i}", KHO[i][0])
+            if x in ("dung", "sai") and f"3_{x}_hs{i}" not in xong: await g.wait_for_timeout(600); (await mot(g, f"3_{x}_hs{i}", KHO[i][0])) if await g.locator("#tiep").count() else None
+            if x == "mm" and f"4_manhmoi_hs{i}" not in xong: await g.wait_for_timeout(1100); await mot(g, f"4_manhmoi_hs{i}", KHO[i][0])
             if b == "dieutra" and e > float(lay("so", "55")) and x == "hoi" and f"so{i}" not in xong:
                 xong.add(f"so{i}"); await g.locator("#so").first.click(); await g.wait_for_timeout(900); await mot(g, f"5_sotay_hs{i}", KHO[i][0]); await g.locator("#cau").first.click()
-        if b == "dieutra" and e > 30: await mot(C, "2_dieutra", "màn chiếu")
+        if b == "dieutra" and e > 16: await mot(C, "2_dieutra", "màn chiếu")
         if b == "dieutra" and e > 80: await mot(C, "2b_dieutra", "màn chiếu")
         if b in ("dieutra", "hop", "pha") and b not in nhac and e > 2: nhac[b] = await C.evaluate("window.__diu")
         if b == "hop" and 2.5 < e: await chup("6_hop")
