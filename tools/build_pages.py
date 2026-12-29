@@ -114,6 +114,9 @@ for name, c in PAGES.items():
                                 "document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}</script>\n")
     phong = "\n".join(f'<link rel="preload" href="{x}" as="font" type="font/woff2" crossorigin>' for x in c.get("font", FONT))
     css = "\n".join(f'<link rel="stylesheet" href="{V(x)}">' for x in c["css"])
+    # Chrome, Edge, Cốc Cốc thôi tải trước mã khi trang có thẻ meta chính sách nội dung, nên từng tệp mã phải chờ nhau (50 tệp × 0,3 giây).
+    # Khai trước cả danh sách ở đây thì mọi tệp tải cùng lúc; thứ tự chạy vẫn theo các thẻ <script> cuối trang. Đo lại: python3 tools/do_tai_trang.py
+    truoc = "\n".join(f'<link rel="preload" href="{V(x)}" as="script">' for x in c["tep"])
     html = f'''<!doctype html>
 <html lang="vi" class="{'stage-page' if stage else 'app'}">
 <head>
@@ -126,6 +129,7 @@ for name, c in PAGES.items():
 {BT_ARENA if c.get("bieuTuong") == "arena" else BT}
 {phong}
 {css}
+{truoc}
 </head>
 <body>
 {body}

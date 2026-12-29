@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-hashes' 'sha256-t5wsggaNuWaQNYD/GZevSdnAa4U7c3VlfUGwKp+xy/Y=' 'sha256-Y6Fa5oMS1m7LQrbRjvyMqE7cOh+aGnmv3IuBvwI4aag=' 'sha256-tKFrp41RsBsS5RJizcBJqyWDGOZ3Qbw35ed89xeLnPA=' 'sha256-Ul1RMxNBbPGH9E+ofhdT7m0RVSwiCXU33cMrTtNPpo8=' 'sha256-7/lXx+eTcyfBl64Ia8+XaQ+Rc9REZbclAAvIaJzlTPI=' 'sha256-9f8ZK5epjuMsYtXFjPqrgJI0L4QOAUYmJdHtT+RSH/c=' https://apis.google.com https://www.gstatic.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' data: blob: https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; frame-src 'self' data: blob: https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="l360-ban" content="df76004a|2026-12-29b|1798522443">
+<meta name="l360-ban" content="7ba5d01c|2026-12-29b|1798523009">
 <title>Hướng dẫn sử dụng – Lesson 360° Studio</title>
 <meta name="description" content="Lesson 360° Studio – Xưởng AI kiến tạo bài học số từ giáo án. Trường TH, THCS & THPT FPT Bắc Giang.">
 <meta name="theme-color" content="#F4F7FA">
@@ -16,6 +16,52 @@
 <link rel="preload" href="assets/fonts/be-vietnam-pro-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/be-vietnam-pro-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/l360.css?v=f8527cb7">
+<link rel="preload" href="js/config.js?v=23af0404" as="script">
+<link rel="preload" href="js/vendor/qrcode.js?v=6e6189e2" as="script">
+<link rel="preload" href="js/vendor/firebase/firebase-app-compat.js?v=1e1d9f27" as="script">
+<link rel="preload" href="js/vendor/firebase/firebase-auth-compat.js?v=545393b7" as="script">
+<link rel="preload" href="js/vendor/firebase/firebase-database-compat.js?v=e51ae5a4" as="script">
+<link rel="preload" href="js/core/util.js?v=9e139b4b" as="script">
+<link rel="preload" href="js/core/dochu.js?v=6c6d91b5" as="script">
+<link rel="preload" href="js/core/congthuc.js?v=e14d8a4c" as="script">
+<link rel="preload" href="js/core/store.js?v=f8500863" as="script">
+<link rel="preload" href="js/core/design.js?v=17413919" as="script">
+<link rel="preload" href="js/core/nhandien.js?v=ebfc38d6" as="script">
+<link rel="preload" href="js/core/sound.js?v=b4141ae3" as="script">
+<link rel="preload" href="js/core/ui.js?v=24551359" as="script">
+<link rel="preload" href="js/core/blocks.js?v=b820a099" as="script">
+<link rel="preload" href="js/core/khoimon.js?v=c1e29106" as="script">
+<link rel="preload" href="js/core/khoihinh.js?v=0aa44085" as="script">
+<link rel="preload" href="js/core/docai.js?v=98103b39" as="script">
+<link rel="preload" href="js/data/sgk.js?v=b692206e" as="script">
+<link rel="preload" href="js/data/sgkkhac.js?v=4958f79b" as="script">
+<link rel="preload" href="js/data/eduhistory.js?v=51ff98da" as="script">
+<link rel="preload" href="js/core/curriculum.js?v=6aa463b0" as="script">
+<link rel="preload" href="js/core/pack.js?v=1eebc84e" as="script">
+<link rel="preload" href="js/core/khobai.js?v=e79c2b66" as="script">
+<link rel="preload" href="js/core/nac.js?v=523fa920" as="script">
+<link rel="preload" href="js/core/nhanlop.js?v=34b2aae2" as="script">
+<link rel="preload" href="js/core/viec.js?v=69ac61dc" as="script">
+<link rel="preload" href="js/core/khungday.js?v=bb5c2074" as="script">
+<link rel="preload" href="js/core/room.js?v=cbe58f0a" as="script">
+<link rel="preload" href="js/core/shell.js?v=26bb1886" as="script">
+<link rel="preload" href="js/core/capnhat.js?v=105dddb6" as="script">
+<link rel="preload" href="js/core/lich.js?v=4893a3bd" as="script">
+<link rel="preload" href="js/core/help.js?v=790d63ae" as="script">
+<link rel="preload" href="js/core/auth.js?v=227ba6ff" as="script">
+<link rel="preload" href="js/core/library.js?v=9018df34" as="script">
+<link rel="preload" href="js/core/ppct.js?v=67a51767" as="script">
+<link rel="preload" href="js/data/heritage-sites.js?v=804fc939" as="script">
+<link rel="preload" href="js/activities/basic.js?v=7f157179" as="script">
+<link rel="preload" href="js/activities/game.js?v=a2c35469" as="script">
+<link rel="preload" href="js/activities/interactive.js?v=7070a20e" as="script">
+<link rel="preload" href="js/activities/group.js?v=aba7fcf5" as="script">
+<link rel="preload" href="js/activities/explore.js?v=5089da71" as="script">
+<link rel="preload" href="js/activities/web.js?v=2898a388" as="script">
+<link rel="preload" href="js/activities/fun.js?v=3d33418b" as="script">
+<link rel="preload" href="js/activities/thaoluan.js?v=0e42d97d" as="script">
+<link rel="preload" href="js/activities/cungdo.js?v=9e99f097" as="script">
+<link rel="preload" href="js/pages/huongdan.js?v=baa39ec2" as="script">
 </head>
 <body>
 <div id="app"></div>
