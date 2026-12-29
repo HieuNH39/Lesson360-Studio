@@ -12,7 +12,7 @@
   C.cho = (e, K) => {
     e.innerHTML = `<section class="ch-k"></section><section class="ch-b"></section><p class="ch-d"></p><p class="ch-0"><b>Chờ các bạn vào…</b><span></span></p><div class="ch-n"></div>`;
     const [k, b, d, o0, n] = [...e.children], co = new Map();
-    let dau = true, D = null, quetT = 0;
+    let dau = true, D = null, quetT = 0, song = true;
     const roi = new Map(); // đèn đang rọi: mã → các hẹn giờ
     const vao = (x) => {
       // đèn rọi tắt dần sau khi bạn ấy đáp xuống; nhiều bạn vào cùng lúc thì chỉ rọi vài bạn, không dồn thành quầng lớn
@@ -51,9 +51,11 @@
             co.set(x.uid, q);
             q.el.style.transition = "none";
             n.appendChild(q.el);
-            if (!dau) (q.el.classList.add("roi"), moi.push(q), setTimeout(() => q.el.classList.remove("roi"), 1150));
+            if (!dau) (q.el.classList.add("roi"), moi.push(q), setTimeout(() => q.el.classList.remove("roi"), 1450));
           }
-          Object.assign(q, { x: cx, y, cao });
+          // Dồn chỗ: cùng hàng thì trượt (thứ tự giữ nguyên nên không ai lướt qua ai); đổi hàng thì ẩn đi rồi hiện ở chỗ mới sau khi hàng đã đứng yên
+          if (q.h != null && q.h !== h) { q.el.style.transition = "none"; q.el.classList.remove("doi", "roi"); void q.el.offsetWidth; q.el.classList.add("doi"); clearTimeout(q.hen); q.hen = setTimeout(() => q.el.classList.remove("doi"), 900); }
+          Object.assign(q, { x: cx, y, cao, h });
           // đĩa đứng ăn theo dải màu của chủ đề: bên trái màu đầu, bên phải màu cuối; Sân chơi đã chia đội thì lấy màu đội
           const dm = V.khu === "san" && x.doi != null && L360.San && L360.San.DOI && L360.San.DOI[x.doi], md = (dm ? L360.Sang.pha(dm.m, dm.m, 0) : L360.Sang.pha(ph[0], ph[1], Math.max(0, Math.min(1, (cx - 200) / 1200)))).join(" ");
           if (q.md !== md) q.el.style.setProperty("--d", (q.md = md));
@@ -65,7 +67,7 @@
         });
         requestAnimationFrame(() => co.forEach((q) => (q.el.style.transition = "")));
         co.forEach((q, id) => { if (!con.has(id)) (co.delete(id), q.el.classList.add("di"), setTimeout(() => q.el.remove(), 320)); });
-        moi.slice(-5).forEach(vao);
+        moi.length && setTimeout(() => song && moi.slice(-5).forEach((q) => co.get(q.id) === q && vao(q)), 260); // chờ hàng dồn xong rồi mới đáp xuống
         dau = false;
         this.nhip();
       },
@@ -77,7 +79,7 @@
       // nhân vật của một bạn, để biểu cảm bay lên từ đó
       cho: (uid) => { const q = co.get(uid); return q ? { x: q.x, y: q.y } : null; },
       vui: (uid) => { const q = co.get(uid); if (q) (q.el.classList.remove("nhun"), void q.el.offsetWidth, q.el.classList.add("nhun")); },
-      huy() { roi.forEach((h, id) => (h.forEach(clearTimeout), K.duoi.den(id, null))); roi.clear(); }
+      huy() { song = false; roi.forEach((h, id) => (h.forEach(clearTimeout), K.duoi.den(id, null))); roi.clear(); }
     };
   };
 })();
