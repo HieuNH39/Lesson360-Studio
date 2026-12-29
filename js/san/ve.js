@@ -153,7 +153,8 @@
     const xn = n.getContext("2d", { alpha: false }), xd = d.getContext("2d"), it = San.it();
     const s = { hop, n, d, xn, xd, VW: 1600, VH: 900, K: 1, net: 1, t: 0, doc: false, rung: 0, fps: 60, cam: { z: 1, x: 0.5, y: 0.5, tz: 1, tx: 0.5, ty: 0.5, k: 3 } };
     let w = 0, h = 0, raf = 0, lt = 0, ngung = false, dem = 0, tong = 0, bo = false, csCu = "";
-    s.lamNen = () => { if (!w) return; xn.setTransform(s.K, 0, 0, s.K, 0, 0); xn.globalAlpha = 1; xn.globalCompositeOperation = "source-over"; o.veNen && o.veNen(xn, s); };
+    if (o.trong) n.style.display = "none"; // sân khấu trong suốt, đặt trên nền có sẵn
+    s.lamNen = () => { if (!w || o.trong) return; xn.setTransform(s.K, 0, 0, s.K, 0, 0); xn.globalAlpha = 1; xn.globalCompositeOperation = "source-over"; o.veNen && o.veNen(xn, s); };
     const doKhung = () => {
       const r = el.getBoundingClientRect();
       if (r.width < 10 || r.height < 10) return;
@@ -161,7 +162,7 @@
       const dpr = Math.min(o.dpr || 1.5, devicePixelRatio || 1) * s.net;
       s.doc = h > w * 1.05;
       if (s.doc) { s.VW = o.docW || 700; s.VH = (s.VW * h) / w; } else { s.VH = o.cao || 900; s.VW = (s.VH * w) / h; if (o.minW && s.VW < o.minW) { s.VW = o.minW; s.VH = (s.VW * h) / w; } }
-      [n, d].forEach((c) => { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); });
+      (o.trong ? [d] : [n, d]).forEach((c) => { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); });
       s.K = d.width / s.VW;
       s.w = w; s.h = h;
       o.doi && o.doi(s);
@@ -197,7 +198,7 @@
 
   /* ================= TÒ HE DỰNG SẴN =================
      V.nv(mã, {tt, pha, co, mau}) → canvas hoặc null nếu đang dựng · V.dai(mã, {tt, co, mau}) → dải khung hình hoặc null */
-  const kho = new Map(), KN = 260;
+  const kho = new Map(), KN = /iPhone|iPad|Android|Mobile/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 ? 90 : 260;
   const lay = (k, f) => {
     let o = kho.get(k);
     if (!o) {
@@ -226,7 +227,7 @@
   };
   // Hộp ôm sát phần nhìn thấy của một hình: [trái, trên, phải, dưới] theo tỉ lệ; bỏ bóng, tia sáng mờ
   const hopNho = new WeakMap();
-  V.hop = (c) => { if (hopNho.has(c)) return hopNho.get(c); const n = 96, m = Math.round((n * c.height) / c.width), k = V.mk(n, m), y = k.getContext("2d", { willReadFrequently: true }); y.drawImage(c, 0, 0, n, m); const d = y.getImageData(0, 0, n, m).data; let a = n, b = m, e = 0, f = 0; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) if (d[(j * n + i) * 4 + 3] > 120) { a = Math.min(a, i); b = Math.min(b, j); e = Math.max(e, i + 1); f = Math.max(f, j + 1); } const r = e > a ? [a / n, b / m, e / n, f / m] : [0, 0, 1, 1]; hopNho.set(c, r); return r; };
+  V.hop = (c) => { if (hopNho.has(c)) return hopNho.get(c); const n = 96, m = Math.round((n * c.height) / c.width), k = V.mk(n, m), y = k.getContext("2d", { willReadFrequently: true }); y.drawImage(c, 0, 0, n, m); const d = y.getImageData(0, 0, n, m).data; let a = n, b = m, e = 0, f = 0; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) if (d[(j * n + i) * 4 + 3] > 120) { a = Math.min(a, i); b = Math.min(b, j); e = Math.max(e, i + 1); f = Math.max(f, j + 1); } const r = e > a ? [a / n, b / m, e / n, f / m] : [0, 0, 1, 1]; hopNho.set(c, r); k.width = k.height = 0; return r; };
   V.bong = (x, X, Y, r, a = 0.4) => { x.fillStyle = `rgba(14,4,12,${a})`; x.beginPath(); x.ellipse(X, Y, r, r * 0.2, 0, 0, TAU); x.fill(); };
 
   /* ================= HẠT ================= */

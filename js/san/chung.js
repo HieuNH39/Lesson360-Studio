@@ -32,25 +32,25 @@
   /* ---------- Danh mục trò ---------- */
   San.DS = [
     {
-      id: "trongtran", ten: "Trống Trận", nhip: "gv", nhac: "trongtran", doi: [2, 4], cau: [4, 10], phut: 12,
-      mo: "Bốn đội tập trận giả. Trả lời đúng để có quân, đọc tin trinh sát để ra lệnh, cả đội cùng đánh trống để xung trận.",
-      luat: ["Trả lời đúng thì đội có quân. Chắc chắn mà đúng được 3 quân, còn phân vân mà đúng được 2.", "Đọc tin trinh sát rồi bỏ phiếu chọn cách đánh.", "Cả đội đánh trống đúng nhịp. Đội mạnh nhất cắm cờ lên ải."],
-      caiDat: [{ k: "team", ten: "Số đội", kieu: "chon", chon: [[2, "2 đội"], [3, "3 đội"], [4, "4 đội"]], md: 4, goiY: "Dưới 12 bạn nên chọn 2 đội" }, { k: "time", ten: "Thời gian mỗi câu", kieu: "chon", chon: [[20, "20 giây"], [30, "30 giây"], [45, "45 giây"], [60, "60 giây"]], md: 30 }]
+      id: "trongtran", ten: "Trống Trận", nhip: "gv", nhac: "trongtran", doi: [2, 2], cau: [4, 10], phut: 10, chua: false,
+      mo: "Hai đội thi tài. Trả lời đúng để có sức, rồi cả đội gõ trống đúng nhịp để đẩy thanh trận về phía mình.",
+      luat: ["Trả lời đúng thì đội có thêm sức. Chắc chắn mà đúng được nhiều hơn.", "Cả đội gõ trống đúng nhịp.", "Hết trận, thanh trận nghiêng về đội nào thì đội ấy thắng."],
+      caiDat: [{ k: "time", ten: "Thời gian mỗi câu", kieu: "chon", chon: [[20, "20 giây"], [30, "30 giây"], [45, "45 giây"], [60, "60 giây"]], md: 30 }, { k: "team", ten: "Số đội", kieu: "chon", chon: [[2, "2 đội"]], md: 2 }]
     },
     {
-      id: "vuan", ten: "Vụ án 0 giờ", nhip: "hs", nhac: "vuan", doi: [2, 6], cau: [6, 12], phut: 15,
+      id: "vuan", chua: true, ten: "Vụ án 0 giờ", nhip: "hs", nhac: "vuan", doi: [2, 6], cau: [6, 12], phut: 15,
       mo: "Nửa đêm có chuyện lạ. Mỗi câu đúng mở một tủ hồ sơ, mỗi bạn trong tổ giữ một mảnh manh mối. Ghép lại, tổ em sẽ phá án.",
       luat: ["Trả lời đúng để mở tủ và nhận manh mối.", "Mỗi bạn giữ một mảnh khác nhau, phải kể cho cả tổ nghe.", "Hết giờ điều tra, cả tổ cùng chỉ ra đáp án."],
       caiDat: [{ k: "team", ten: "Số tổ", kieu: "chon", chon: [[2, "2 tổ"], [3, "3 tổ"], [4, "4 tổ"], [5, "5 tổ"], [6, "6 tổ"]], md: 4, goiY: "Mỗi tổ nên có 4 đến 8 bạn" }, { k: "vu", ten: "Vụ án", kieu: "chon", chon: [["", "Máy chọn"]], md: "" }, { k: "total", ten: "Thời gian điều tra", kieu: "chon", chon: [[6, "6 phút"], [8, "8 phút"], [10, "10 phút"], [15, "15 phút"]], md: 8 }]
     },
     {
-      id: "thuongcang", ten: "Thương cảng", nhip: "gv", nhac: "thuongcang", doi: [2, 6], cau: [5, 10], phut: 15,
+      id: "thuongcang", chua: true, ten: "Thương cảng", nhip: "gv", nhac: "thuongcang", doi: [2, 6], cau: [5, 10], phut: 15,
       mo: "Mỗi đội một thuyền buôn dọc bờ biển Việt Nam. Câu đúng cho vốn và gió, cả đội chọn cảng để mua rẻ bán đắt.",
       luat: ["Trả lời đúng thì đội có thêm vốn và thêm gió để đi xa.", "Bỏ phiếu chọn cảng. Mua ở nơi rẻ, bán ở nơi đắt.", "Coi chừng bão. Hết chuyến, đội nhiều tiền nhất thắng."],
       caiDat: [{ k: "team", ten: "Số đội", kieu: "chon", chon: [[2, "2 đội"], [3, "3 đội"], [4, "4 đội"], [5, "5 đội"], [6, "6 đội"]], md: 4 }, { k: "time", ten: "Thời gian mỗi câu", kieu: "chon", chon: [[20, "20 giây"], [25, "25 giây"], [30, "30 giây"], [45, "45 giây"]], md: 25 }]
     },
     {
-      id: "lattranh", ten: "Lật tranh", nhip: "gv", nhac: "lattranh", doi: null, cau: [4, 8], phut: 6,
+      id: "lattranh", chua: true, ten: "Lật tranh", nhip: "gv", nhac: "lattranh", doi: null, cau: [4, 8], phut: 6,
       mo: "Khởi động cả lớp. Mỗi câu đúng lật thêm mảnh gạch bông che bức tranh thầy cô chọn. Ai đoán ra sớm được thưởng.",
       luat: ["Cả lớp trả lời càng đúng, tranh lật càng nhiều mảnh.", "Đoán được bức tranh lúc nào thì gửi lúc đó, càng sớm càng nhiều điểm.", "Gửi đoán sai vẫn được đoán lại sau vài giây."],
       caiDat: [{ k: "anh", ten: "Bức tranh", kieu: "anh", goiY: "Ảnh thầy cô chọn, đáp án gõ ở ô dưới" }, { k: "kw", ten: "Đáp án bức tranh", kieu: "chu" }, { k: "manh", ten: "Số mảnh", kieu: "chon", chon: [[12, "12 mảnh"], [20, "20 mảnh"], [30, "30 mảnh"]], md: 20 }, { k: "time", ten: "Thời gian mỗi câu", kieu: "chon", chon: [[15, "15 giây"], [20, "20 giây"], [30, "30 giây"]], md: 20 }]

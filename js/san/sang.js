@@ -26,7 +26,7 @@
     if (!tai) x.drawImage(c, 0, 0);
     x.globalCompositeOperation = "source-atop";
     if (toiMo) for (let i = 0; i < n; i++) { const X = i * f + f / 2, Y = h * 0.5; x.fillStyle = C.lg(x, X + lx * f * 0.32, Y + ly * h * 0.3, X - lx * f * 0.34, Y - ly * h * 0.34, [[0, mo(toi, 0)], [0.35, mo(toi, toiMo * 0.18)], [1, mo(toi, toiMo)]]); x.fillRect(i * f, 0, f, h); }
-    L.forEach(([m, a], i) => { x.globalCompositeOperation = i < 2 ? "lighter" : "source-over"; x.globalAlpha = a; x.drawImage(m, 0, 0); });
+    L.forEach(([m, a], i) => { x.globalCompositeOperation = i < 2 ? "lighter" : "source-over"; x.globalAlpha = a; x.drawImage(m, 0, 0); m.width = m.height = 0; }); // trả bộ nhớ ngay, không đợi trình duyệt dọn
     x.restore();
     return k;
   };
@@ -36,6 +36,7 @@
   S.KIEU = {
     hoang: { mau: "#FFB85F", toi: "#2A0A20", toiMo: 0.34 },
     dem: { mau: "#A9E8DE", toi: "#04101A", toiMo: 0.5, mo: 0.8 },
+    dau: { mau: "#FFD79A", x: 0.1, y: -1, toi: "#0B1030", toiMo: 0.32 }, // sân trống đồng: đèn vàng từ trên
     rang: { mau: "#FFE3AC", toi: "#2C1338", toiMo: 0.3 }
   };
 
