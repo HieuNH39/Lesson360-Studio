@@ -21,7 +21,10 @@
 
   /* ---------- Khung ---------- rộng 1600, cao cao (≥ 900), dính mép trên; màn 4:3 thì khung cao hơn chứ không thừa dải đen */
   let tl = 1, cao = 900, trai = 0;
-  const oS = { rong: 1600, cao: 900 }, duoi = Sang.lop(cs, oS), tren = Sang.lop(cu, oS);
+  const oS = { rong: 1600, cao: 900 }, duoi = Sang.lop(cs, oS);
+  let tren = Sang.lop(cu, oS);
+  // Rời màn vinh danh: giấy kim đang bay biến mất cùng lúc, không rơi lên bảng số của màn sau
+  const donTren = () => { tren.huy(); K.tren = tren = Sang.lop(cu, oS); };
   const co1 = () => {
     tl = Math.min(innerWidth / 1600, innerHeight / 900);
     cao = Math.round(innerHeight / tl);
@@ -90,7 +93,16 @@
     if (cu2) setTimeout(() => (cu2.huy(), cu2.o && cu2.o.remove()), 700);
   };
   // Cảnh chỉ chuyển động ở màn lấy cảnh làm chính; lúc hiện bảng số thì đứng yên cho máy nhẹ
-  const canhDong = (on) => { if (canh && canh.ngung && dong !== on) ((dong = on), setTimeout(() => canh && canh.ngung(!on), on ? 0 : 500)); };
+  const canhDong = (on) => {
+    if (!canh || !canh.ngung || dong === on) return;
+    dong = on;
+    if (on) return canh.ngung(false);
+    // chờ cảnh vẽ xong và đồ vật dạt ra mép rồi mới cho đứng yên
+    const c = canh;
+    Promise.resolve(c.san).then(() => setTimeout(() => canh === c && !dong && c.ngung(true), 4000)).catch(() => {});
+  };
+  let gon = null;
+  const canhGon = (on) => { if (canh && canh.codong && (gon !== on || canh._gon !== on)) ((gon = canh._gon = on), canh.codong(on)); };
   const phu = (x) => cm.style.setProperty("--phu", x);
 
   /* ================= ÂM THANH ================= */
@@ -120,7 +132,7 @@
     diem: (x, y) => ({ x: (x - trai) / tl, y: y / tl }), // điểm trên cửa sổ → toạ độ khung
     canhKhung: (x, y) => { const k = canh && canh.khung ? canh.khung() : (() => { const h = cc.clientHeight, s = Math.max(innerWidth / 1600, h / 900); return { s, x: (innerWidth - 1600 * s) / 2, y: (h - 900 * s) / 2 }; })(); return K.diem(k.x + x * k.s, k.y + y * k.s); }, // điểm trong cảnh → toạ độ khung
     chua: () => { const rv = (D.state || {}).rv, l = rv != null && A.isOver(D.meta) ? H.hard() : []; return l[rv] == null ? null : { i: l[rv], chu: `${rv + 1}/${l.length}`, an: anDa, cuoi: l[rv + 1] == null }; },
-    tk: { the: "bang", tatCa: false, giao: false }
+    tk: { the: "bang", giao: false }
   };
 
   /* ================= SÂN CHƠI ================= */
@@ -144,7 +156,8 @@
   let manK = "", man = null, tung = false; // tung: đã thấy trận chạy trên màn này (để vinh danh có diễn)
   const vao = (k, tao) => {
     if (k === manK) return man;
-    man && man.huy && man.huy();
+    if (man && man.huy) man.huy();
+    if (/^(buc|dinh)$/.test(manK)) donTren();
     manK = k;
     ck.dataset.man = goc.dataset.man = k.split(":")[0];
     km.innerHTML = "";
@@ -187,6 +200,7 @@
     const mk = manK.split(":")[0];
     phu(PHU[mk] || 0);
     canhDong(/^(cho|dem|tinh|buc|dinh)$/.test(mk));
+    canhGon(/^(lam|xep|dan|thi|tong)$/.test(mk)); // khung giữa dài xuống đáy: cảnh dạt đồ vật ra sát hai mép
     x.ve(V);
     x.nhip && x.nhip(Nhin.gio(D));
     dauVe();
@@ -395,8 +409,7 @@
     ket2: () => H.end(),
     the: (b) => ((the = b.dataset.i), ve()),
     tkt: (b) => ((K.tk.the = b.dataset.i), ve()),
-    tatCa: () => ((K.tk.tatCa = !K.tk.tatCa), ve()),
-    giao: () => ((K.tk.giao = !K.tk.giao), ve()),
+giao: () => ((K.tk.giao = !K.tk.giao), ve()),
     giaoS: () => (location.href = `${NHA}#/baocao/${ma}/sai`),
     giaoC: () => (location.href = `${NHA}#/giao/${D.meta.set}`),
     lai: () => (location.href = `${NHA}#/tochuc/${D.meta.set}`),

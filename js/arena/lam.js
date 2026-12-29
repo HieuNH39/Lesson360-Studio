@@ -118,7 +118,7 @@
         hang.forEach((x, id) => con.has(id) || (x.e.remove(), hang.delete(id)));
         v.ban.forEach((b) => dong(hang.get(b.uid) || tao(b), b, vua[b.uid]));
         if (doi || v.ban.length !== tt.length) (clearTimeout(hen), xep());
-        else if (v.ban.map((b) => b.uid).join() !== tt.join() && !hen) hen = setTimeout(xep, Math.max(420, 950 - (Date.now() - luc))); // thấy điểm cộng rồi mới đổi chỗ
+        else if (v.ban.map((b) => b.uid).join() !== tt.join() && !hen) hen = setTimeout(xep, Math.max(520, 2600 - (Date.now() - luc))); // thấy điểm cộng rồi mới đổi chỗ; dồn các lần vượt nhau vào một nhịp để bảng còn đứng yên mà đọc
       },
       nhip() {
         if (!V) return;
@@ -151,7 +151,7 @@
           <h3>${c.i + 1}. ${A.dien(A.clean(q.q)) || esc(c.de)}</h3>${q.img ? `<img src="${esc(q.img)}" alt="" loading="lazy">` : ""}${lc ? `<ul>${q.opts.map((o, i) => { const d = !c.ks && (q.type === "tf" ? c.c.key[i] === "1" : key.includes(String(i))); return `<li class="${dap && d ? "d" : ""}"><i></i><span>${A.clean(o)}</span>${dap ? `<b>${c.c.cnt[i]}</b>` : ""}</li>`; }).join("")}</ul>` : dap && q.type !== "essay" && !c.ks ? `<ul><li class="d"><i></i><span>${esc(A.vText(q, c.c.key))}</span></li></ul>` : ""}</article>`;
       }).join(""));
     };
-    el.onclick = (ev) => { const b = ev.target.closest("[data-nhay]"); if (b) { const a = u.$(`.ca[data-k="${b.dataset.nhay}"]`, ds); if (a) el.scrollTo({ top: a.offsetTop - 70, behavior: "smooth" }); } };
+    el.onclick = (ev) => { const b = ev.target.closest("[data-nhay]"); if (b) { const a = u.$(`.ca[data-k="${b.dataset.nhay}"]`, ds); if (a) ds.scrollTo({ top: a.offsetTop - ds.offsetTop, behavior: "smooth" }); } };
     return { ve(v) { V = v; ve(); }, kho: (x) => ((kho = x), V && ve()), mo: (x) => ((mo = x), V && ve()), huy() {} };
   };
 
