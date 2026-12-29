@@ -22,7 +22,7 @@ async def main():
         await t.route("https://canh.test/**", pv); await t.goto("https://canh.test/")
         for w, f in ((400, "be-vietnam-pro-400-normal"), (700, "be-vietnam-pro-700-normal"), (800, "be-vietnam-pro-800-normal")):
             await t.evaluate("([w,f])=>{const x=new FontFace('Be Vietnam Pro',`url(/fonts/${f}.woff2)`,{weight:w});document.fonts.add(x);return x.load().then(()=>1)}", [w, f])
-        await t.add_script_tag(url="https://canh.test/ve.js"); await t.evaluate("window.CANH={}")
+        await t.add_script_tag(url="https://canh.test/ve.js"); await t.add_script_tag(url="https://canh.test/phang.js"); await t.evaluate("window.CANH={}")
         await t.add_script_tag(url=f"https://canh.test/{a.ma}.js", type="module" if "import " in open(os.path.join(G, a.ma + ".js"), encoding="utf8").read()[:3000] else "text/javascript")
         await t.wait_for_function(f"!!CANH['{a.ma}']", timeout=20000)
         tong = 0

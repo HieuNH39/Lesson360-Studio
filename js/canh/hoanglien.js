@@ -21,7 +21,6 @@
       if (g.goc !== A) { g.goc = A; g.dem = S.bien(A, (y, w, k, q) => { y.globalCompositeOperation = "multiply"; const l = y.createLinearGradient(0, 0, 0, k); [[0, "#6C86C2"], [(h.cv * 0.6) / S.H, "#54719F"], [h.cv / S.H, "#4C6A9A"], [1, "#48688E"]].forEach(([p, m]) => l.addColorStop(p, m)); y.fillStyle = l; y.fillRect(0, 0, w, k); y.globalCompositeOperation = "source-over"; const [mx, my] = h.mt; S.loe(y, q, mx, my, 130, "#C4D4F2", 0.5); S.loe(y, q, mx, my, 320, "#8FA8DC", 0.22); h.leu.forEach(([X, Y, s]) => { S.loe(y, q, X - 4 * s, Y, 62 * s, "#FFA640", 0.62, 0.8); S.loe(y, q, X - 8 * s, Y + 4, 20 * s, "#FFE2A0", 0.8); }); h.nha.forEach(([X, Y, R]) => S.loe(y, q, X, Y, R * 1.6, "#FFA640", 0.6, 0.7));  }); }
       g.may = ["m1", "m2"].map((f) => [nhuom(S.anh[f], "#E8BDB8"), nhuom(S.anh[f], "#FFFDF4")]);
       g.sao = Array.from({ length: S.may ? 24 : 46 }, () => [S.W * r(), (S.doc ? 460 : 250) * Math.pow(r(), 1.2), r() * TAU, 0.7 + r()]);
-      const D = C.duong("hoanglien", S.doc), L = []; for (let i = 0; i <= 240; i++) { const q = D.vt(i / 240); L.push([q.x, q.y]); } g.duong = L;
     },
     ve(S, x, t) {
       const g = S.g, h = g.h, W = S.W, P = S.p, p = muot(0.36, 0.98, P), dem = 1 - muot(0.02, 0.42, P); // dem: còn bao nhiêu đêm · p: nắng đã lên bao nhiêu
@@ -36,8 +35,7 @@
       for (let i = 0; i < 6; i++) { const u = (t * 0.05 + i / 6) % 1; sang(x, p > 0.5 ? "#FFFFFF" : "#C9BFD0", h.khoi[0] + 10 * Math.sin(u * 5 + i) + u * 30, h.khoi[1] - u * 84, 8 + u * 22, 0.26 * Math.sin(Math.min(1, u * 1.15) * Math.PI)); }
       // lều, nhà sàn lên đèn
       if (p < 0.9) { x.globalCompositeOperation = "lighter"; h.leu.forEach(([a, b, s], i) => S.dat(S.vang("#FFB04E", 44 * s), a - 5 * s, b, (0.16 + 0.44 * dem) * (1 - p) * (0.92 + 0.08 * Math.sin(t * 5 + i * 2)))); x.globalCompositeOperation = "source-over"; }
-      // đường lên: nét đứt trắng, đoạn trung bình lớp đã qua thì vàng ấm. Màn chiếu tự vẽ đường riêng nên chỉ vẽ khi S.duong
-      if (S.duong) { const L = g.duong, n = L.length - 1, m = Math.round(kep(P) * n), ve = (a, b, c, w, al) => { if (b <= a) return; x.globalAlpha = al; x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (let i = a; i <= b; i++) x[i > a ? "lineTo" : "moveTo"](L[i][0], L[i][1]); x.stroke(); }; const k = S.doc ? 1.2 : 1; x.lineCap = "round"; x.lineJoin = "round"; x.setLineDash([11 * k, 12 * k]); x.lineDashOffset = 0; x.save(); x.translate(0, 2.4); ve(0, n, "#0B2A38", 5 * k, 0.3); x.restore(); ve(0, n, "#FFFFFF", 4.4 * k, 0.95); if (m > 0) { ve(0, m, "#FFD77A", 4.4 * k, 1); } x.setLineDash([]); x.globalAlpha = 1; }
+      C.ve.dut(S, x);
       // cờ trên đỉnh
       co(x, h.cot[0] + 1.5, h.cot[1], S.doc ? 56 : 50, t);
       // đàn chim
