@@ -12,7 +12,9 @@
   const snd = L360.sound;
   const R = (u.qs("phong") || "").toUpperCase();
   const stage = u.$("#stage");
-  const XEM = u.qs("xem") === "1";
+  const XEM = u.qs("xem") === "1"; // khung xem trước trong trang Soạn bài
+  const GUONG = u.qs("xem") === "guong"; // bản thu nhỏ đúng tỉ lệ trên bảng điều khiển: dữ liệu do bảng điều khiển đưa sang
+  const IM = XEM || GUONG; // không phát tiếng, không nút
   let data = {};
   let goi = null; // gói bài đầy đủ (chỉ tài khoản giáo viên đọc được) – để giữ bố cục khi hiện dần
   let dk = null; // bộ điều khiển dùng cho phím bấm trên màn chiếu
@@ -68,7 +70,7 @@
       <p class="lb-c">Quét mã QR, hoặc mở <b>${u.esc(joinUrl().replace(/^https?:\/\//, "").replace(/\?.*$/, ""))}</b> rồi nhập mã phòng. Chọn tên của em${groups.length ? " và nhóm" : ""}.</p>
       <div class="lb-d"><div class="lb-s"><b>${co.length}/${meta.classSize}</b><span>bạn đã vào lớp</span></div>${nhan ? NL.tienDo(nhan, co.length, Number(meta.classSize) || 30, { kieu: "luoi" }) : ""}</div>
       ${ten.length ? `<div class="lb-te">${ten.slice(-24).map(([c, r]) => `<span>${u.esc(r.name || c)}</span>`).join("")}</div>` : ""}
-      ${groups.length > 1 ? `<div class="lb-g">${groups.map((g) => `<span style="--g:${u.esc(g.color)}"><b>${u.esc(g.name)}</b> ${co.filter(([, r]) => r.group === g.id).length}</span>`).join("")}</div>` : ""}</div></div>`;
+      ${groups.length > 1 ? `<div class="lb-g">${groups.map((g) => `<span style="--g:${u.esc(g.color)}"><b>${u.esc(g.name)}</b><i>${co.filter(([, r]) => r.group === g.id).length}</i></span>`).join("")}</div>` : ""}<div class="lb-am"></div></div></div>`;
   }
   function scores() {
     const pm = data.pub && data.pub.meta;
@@ -153,6 +155,7 @@
     }
     const pool = (ov.pool || []).map((c) => (data.roster && data.roster[c] && data.roster[c].name) || c);
     box.innerHTML = `<div class="ov-card"><div class="k">Mời bạn</div><div class="ov-name spin" id="ovn">…</div><div id="ovg"></div></div>`;
+    if (GUONG) return void ((u.$("#ovn", box).textContent = ov.name || ov.code), u.$("#ovn", box).classList.remove("spin"));
     snd.drumroll(1.6);
     let t = 0;
     const iv = setInterval(() => {
@@ -192,7 +195,7 @@
   let lastSec = null;
   let joinedN = 0;
   function sounds(st, pm) {
-    if (st.sound === false) return;
+    if (IM || st.sound === false) return;
     const sl = pm && st.step >= 0 && pm.steps[st.step] && pm.steps[st.step].type === "slide";
     if (prev.step !== st.step || (sl && prev.page !== st.page)) snd.page();
     else if (sl && (st.hien || 0) > (prev.hien || 0)) snd.tone(740, { dur: 0.07, type: "sine", vol: 0.1, slide: 1.25 });
@@ -211,8 +214,10 @@
     if (sec !== lastSec && sec > 0 && sec <= 10) sec <= 5 ? snd.tickHi() : snd.tick();
     lastSec = sec;
   }, 200);
+  // Nút bật âm thanh chỉ có ở phòng chờ (trong bố cục) và trong thanh ẩn hiện ra khi rê chuột: không đè lên nội dung bài
   function unlockBtn() {
-    if (XEM || snd.ready || u.$("#unl", stage)) return;
+    const cho = u.$(".lb-am", stage);
+    if (IM || snd.ready || !cho || u.$("#unl", stage)) return;
     const b = document.createElement("button");
     b.id = "unl";
     b.className = "unlock";
@@ -224,9 +229,9 @@
       snd.join();
       b.remove();
     };
-    stage.appendChild(b);
+    cho.appendChild(b);
   }
-  document.addEventListener("pointerdown", () => (snd.unlock(), setTimeout(() => snd.ready && u.$("#unl", stage) && u.$("#unl", stage).remove(), 300)), { once: true });
+  if (!IM) document.addEventListener("pointerdown", () => (snd.unlock(), setTimeout(() => snd.ready && u.$("#unl", stage) && u.$("#unl", stage).remove(), 300)), { once: true });
 
   /* ---------- Vừa khung: chữ nội dung không nhỏ hơn 32 px (chú thích, nguồn 24 px) ----------
      Dài quá: thu gọn khoảng cách, bỏ phần phụ; vẫn dài thì giữ cỡ chữ và cuộn theo ý vừa hiện. */
@@ -242,9 +247,25 @@
   const boSan = (root) => root.querySelectorAll("[data-minfs]").forEach((e) => (e.style.removeProperty("font-size"), e.removeAttribute("data-minfs"), e.getAttribute("style") === "" && e.removeAttribute("style")));
   // Trang có hình bên cạnh chữ: chỉ cuộn cột chữ, hình đứng yên
   const cotCuon = (inner) => inner.querySelector(".sl-n .tr-hc:not(.tr-doc)>.tr-c") || inner.querySelector(".sl-c") || inner;
+  // Hình dựng từ dữ liệu (lược đồ, đồ thị…): cao vừa đúng chỗ trống của trang, rộng theo tỉ lệ của hình
+  function hinhVua(inner, o) {
+    const ds = inner.querySelectorAll(".tr-h .kh-svg");
+    if (ds.length !== 1) return;
+    const s = ds[0];
+    const vb = (s.getAttribute("viewBox") || "").split(/[ ,]+/).map(Number);
+    if (!(vb[3] > 0)) return;
+    const q = (x) => x.getBoundingClientRect();
+    const cot = s.closest(".kh-than") || s.closest(".tr-h");
+    const tl = q(o).height / o.clientHeight || 1;
+    s.style.height = "";
+    const cho = (q(o).bottom - q(s).top - (q(cot).bottom - q(s).bottom)) / tl - 6;
+    s.style.height = Math.max(240, Math.min(cho, ((q(cot).width / tl - 30) * vb[3]) / vb[2], 680)) + "px";
+  }
   function vua(box, inner) {
     if (!box || !inner) return;
     boSan(inner);
+    // Đang chạy hiệu ứng vào trang: đo ở vị trí cuối, không tính đoạn trượt
+    inner.classList.add("do");
     inner.classList.remove("gon", "gon2");
     inner.style.transform = "";
     // Bài giảng: phần nội dung tự có khung riêng để cuộn
@@ -253,11 +274,55 @@
     c.style.transform = "";
     c.style.zoom = "";
     sanChu(inner);
+    hinhVua(inner, o);
     const tran = () => c.scrollHeight > o.clientHeight + 2 || c.scrollWidth > o.clientWidth + 2;
     if (tran()) inner.classList.add("gon");
     if (tran()) inner.classList.add("gon2");
+    // Trang kết quả ít phương án: các hàng cao lên cho cân với cột phải
+    const hai = inner.querySelector(".mk-hai");
+    if (hai) {
+      const l = hai.querySelectorAll(":scope>.mk-tr>.mk-l>.mk").length;
+      hai.style.setProperty("--sm", l || 1);
+      hai.classList.toggle("cao", l > 0 && l < 5 && !tran());
+      if (tran()) hai.classList.remove("cao");
+    }
+    // Cột phải của trang kết quả còn trống nhiều: chữ to hơn, đứng giữa theo chiều cao
+    const ph = inner.querySelector(".mk-hai>.mk-ph");
+    if (ph) {
+      ph.classList.remove("to1", "to2", "to3");
+      const tl = o.getBoundingClientRect().height / o.clientHeight || 1;
+      const cao = o.clientHeight - (ph.parentElement.getBoundingClientRect().top - o.getBoundingClientRect().top) / tl;
+      const can = () => (ph.lastElementChild.getBoundingClientRect().bottom - ph.firstElementChild.getBoundingClientRect().top) / tl; // chiều cao thật của nội dung
+      if (ph.firstElementChild)
+        for (const k of ["to3", "to2", "to1"]) {
+          ph.classList.add(k);
+          if (can() <= cao * (k === "to1" ? 0.98 : 0.8) && ph.scrollWidth <= ph.clientWidth + 2) break;
+          ph.classList.remove(k);
+        }
+    }
     const sl = inner.querySelector(".sl-n");
-    if (sl && !tran() && !inner.querySelector(".tr-h,iframe,video")) {
+    // Đoạn tư liệu ngắn: chữ to hơn cho cân với cột câu hỏi
+    const tl = inner.querySelector(".kh-hai>.kh-than>.blk-quote blockquote");
+    if (tl && !tran()) {
+      const than = tl.closest(".kh-than");
+      const cot = than.nextElementSibling;
+      for (const z of [46, 42, 38]) {
+        tl.style.setProperty("--qz", z + "px");
+        if (!tran() && than.offsetHeight <= Math.max(cot.offsetHeight, o.clientHeight * 0.72)) break;
+        tl.style.removeProperty("--qz");
+      }
+    }
+    // Trang ghi vở ít chữ: chữ to hơn, dòng kẻ giãn theo để đầy trang
+    const vo = inner.querySelector(".ghv");
+    if (vo && !tran())
+      for (const g of [68, 62, 56]) {
+        vo.style.setProperty("--gd", g + "px");
+        vo.classList.add("ghv-to");
+        if (!tran()) break;
+        vo.style.removeProperty("--gd");
+        vo.classList.remove("ghv-to");
+      }
+    else if (sl && !tran() && !inner.querySelector(".tr-h,iframe,video")) {
       // Trang chỉ có chữ mà còn trống nhiều: phóng to cho dễ đọc từ cuối lớp
       for (const z of [1.3, 1.2, 1.1]) {
         c.style.zoom = z;
@@ -266,6 +331,7 @@
       }
     }
     cuon(inner);
+    inner.classList.remove("do");
   }
   // Cuộn tới ý vừa hiện (hoặc theo nút cuộn của giáo viên)
   function cuon(inner) {
@@ -380,14 +446,18 @@
       joined: joined.length,
       joinedCodes: joined.map(([c]) => c),
       groups,
+      goi,
       featured: data.pub && data.pub.featured && data.pub.featured[key],
       mode: st.screen === "live" ? "live" : "content",
       nameOf: (c) => (data.roster && data.roster[c] && data.roster[c].name) || c
     };
     // Nền tối khi cả lớp đang làm bài; nền sáng khi xem, nghe, chữa bài
     const lam = !!(step && st.phase === "open" && !step.noSubmit && !(T && T.nenSang) && !["board", "featured"].includes(st.screen));
+    // Trang tên bài, mở mục: nền tối, tranh cửa vòm, không có dòng đầu trang (cùng kiểu với PowerPoint)
+    const trangDau = !!(step && step.type === "slide" && full && L360.Nac.laDau((full.pages || [])[st.page || 0]));
     const cuoi = lam && step.type !== "video";
-    stage.classList.toggle("toi", lam);
+    stage.classList.toggle("toi", lam || trangDau);
+    stage.classList.toggle("khong-dau", trangDau);
     stage.classList.toggle("co-cuoi", cuoi);
     stage.dataset.loai = step ? step.type : st.step < 0 ? "cho" : "het";
     dauTrang(meta, pm, st, step, T, ctx);
@@ -425,6 +495,25 @@
     L360.ui.tick();
   });
 
+  // Bản thu nhỏ trên bảng điều khiển: cùng mã vẽ, cùng dữ liệu nên giống hệt màn chiếu; không tự nối máy chủ
+  if (GUONG) {
+    document.body.classList.add("guong");
+    window.addEventListener("message", (e) => {
+      const m = e.data || {};
+      if (e.origin !== location.origin || e.source !== window.parent || m.type !== "l360-guong") return;
+      if (m.goi) goi = m.goi;
+      data = m.data || {};
+      render();
+    });
+    // Chạm một hình ở đây là phóng to hình đó trên màn chiếu thật
+    stage.addEventListener("click", (e) => {
+      const w = e.target.closest && e.target.closest(".anh-w,#zo");
+      window.parent.postMessage({ type: "l360-guong-bam", anh: w && w.id !== "zo" ? u.$$("#smi .anh-w", stage).indexOf(w) : -1, zo: !!(w && w.id === "zo") }, location.origin);
+    });
+    window.parent.postMessage({ type: "l360-guong-san-sang" }, location.origin);
+    return;
+  }
+
   // Xem trước trong trình soạn (manchieu.html?xem=1): nhận bài từ trang Soạn bài cùng địa chỉ, không đọc/ghi phòng học nào.
   if (XEM) {
     document.body.classList.add("xem");
@@ -459,6 +548,28 @@
     window.parent.postMessage({ type: "l360-xem-san-sang" }, location.origin);
     return;
   }
+
+  /* ---------- Thanh ẩn: rê chuột thì hiện, hai giây sau tự ẩn ---------- */
+  const thanh = document.createElement("div");
+  thanh.className = "m-an";
+  thanh.innerHTML = `<button data-a="am">${L360.icon("soundOn")}<span>Bật âm thanh</span></button><button data-a="to">${L360.icon("maximize") || "⛶"}<span>Toàn màn hình</span></button>`;
+  document.body.appendChild(thanh);
+  let hen = 0;
+  const hienThanh = () => {
+    thanh.querySelector('[data-a="am"]').hidden = snd.ready;
+    thanh.classList.add("on");
+    clearTimeout(hen);
+    hen = setTimeout(() => thanh.classList.remove("on"), 2000);
+  };
+  document.addEventListener("mousemove", hienThanh);
+  thanh.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.a === "am") snd.unlock(), snd.join(), hienThanh();
+    else if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    b.blur();
+  });
 
   /* ---------- Phím bấm, bút trình chiếu, chạm hình để phóng to ---------- */
   document.addEventListener("keydown", (e) => {

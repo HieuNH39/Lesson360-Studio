@@ -115,7 +115,10 @@
     describe: (s, key, v) => Viec.moTa(Viec.cua(s, Number(String(key).split("__p")[1])), v),
     manDau: (ctx) => {
       const pg = (ctx.full ? pagesOf(ctx.full)[ctx.state.page || 0] : ctx.item && ctx.item.trang) || {};
-      return { tieuDe: Nac.laDau(pg) ? "" : pg.title || ctx.step.title };
+      // Trang chỉ có phần ghi vở: tên trang là tên mục cần ghi
+      const bl = (pg.blocks || []).filter((b) => b && b.kind);
+      const ghi = bl.length && bl.every((b) => b.kind === "note" || b._an) ? Man.tenGhi(bl.map((b) => b.title).find(Boolean), ctx.step) : "";
+      return { tieuDe: Nac.laDau(pg) ? "" : ghi ? `Ghi bài: ${ghi}` : pg.title || ctx.step.title };
     },
     student: {
       render(el, ctx) {
@@ -129,12 +132,19 @@
         }
         const t = u.$(".ht", el), vw = u.$(".hv", el), n = u.$(".hn", el);
         const boHoi = v && v.kieu === "tu" ? v.hoi : "";
-        const h = `${pg.title && !it.dau ? `<h2 class="ht-t">${u.rich(pg.title)}</h2>` : ""}${Nac.trang(pg, { mode: "student" })}`;
+        // Đang đoán ô: khung việc đã có đủ các ô, trang không lặp lại lần nữa
+        const an = v && v.kieu === "doan" && ctx.state.phase === "open" ? v.khoi : -1;
+        const h = it.dau ? Man.dauMucHS(ctx, pg) : an >= 0 && (pg.blocks || []).length === 1 ? `<h2 class="ht-t le">${u.rich(pg.title || ctx.step.title)}</h2>` : `${pg.title ? `<h2 class="ht-t">${u.rich(pg.title)}</h2>` : ""}${Nac.trang(pg, { mode: "student" })}<!--${an}-->`;
         if (el._t !== h) {
           const tmp = document.createElement("div");
           tmp.innerHTML = h;
           Nac.ganHS(tmp, pg, { khung: v && v.kieu === "doan" ? v.khoi : null });
           L360.bocAnh(tmp);
+          if (an >= 0) u.$$(`[data-b="${an}"]`, tmp).forEach((x) => x.classList.add("bo-di"));
+          u.$$(".blk-box.blk-note", tmp).forEach((x) => {
+            const b = (pg.blocks || [])[Number((x.closest("[data-b]") || { dataset: {} }).dataset.b)];
+            if (b && b.text) x.outerHTML = `${b.title ? `<h3 class="ghv-d">${u.rich(Man.tenGhi(b.title, ctx.step))}</h3>` : ""}${Man.ghiVo(b.text)}`;
+          });
           // Câu hỏi của trang đã nằm trong khung việc: không nhắc lại lần hai
           if (boHoi) u.$$(".tr-k-question", tmp).forEach((q) => u.fold(q.textContent).includes(u.fold(boHoi).slice(0, 60)) && q.classList.add("nac-an"));
           if (t.firstChild) u.morph(t, tmp);
@@ -164,7 +174,7 @@
       const v = ctx.full ? Viec.cua(ctx.full, i) : it.viec;
       const key = ctx.key;
       const n = Object.keys(ctx.subs || {}).length;
-      if (Nac.laDau(pg)) return void (el.innerHTML = `<div class="sl sl-dau">${Nac.trang(pg, { mode: "screen" })}</div>`);
+      if (Nac.laDau(pg)) return void (el.innerHTML = Man.dauMuc(ctx, pg));
       // Kết quả việc nhỏ chiếm cả màn: một từ, điền vở, chọn có lời giải
       if (st.kq && v && (v.kieu === "tu" || v.kieu === "dien")) {
         const l = v.kieu === "tu" ? Viec.gopTu(ctx.subs, 26) : Viec.gopTu(Object.fromEntries(Object.entries(ctx.subs || {}).map(([c, x]) => [c, { v: (Array.isArray(x.v) ? x.v : []).filter(Boolean).join("; ") }])), 12);
@@ -174,13 +184,37 @@
       const w = document.createElement("div");
       w.innerHTML = Nac.trang(pg, { mode: "screen" });
       const khung = v && v.kieu === "doan" ? v.khoi : null;
+      // Ảnh chưa tìm được tệp: đặt tranh của bài vào chỗ đó, giữ chú thích
+      (pg.blocks || []).forEach((b, j) => {
+        if (b.kind !== "image" || b.src || b.image) return;
+        const e = u.$(`[data-b="${j}"]`, w);
+        if (e) e.innerHTML = `<div class="tranh-the">${Man.tranh(ctx.nhan, i)}${b.caption ? `<p>${u.rich(b.caption)}</p>` : ""}</div>`;
+      });
       if (ctx.full) Nac.gan(w, pg, st.hien || 0, { khung });
       else Nac.ganHS(w, pg, { khung });
       L360.bocAnh(w);
+      // Lược đồ cần nét bản đồ: nạp xong thì dựng lại trang một lần cho vừa khung
+      if (u.$(".kh-cho", w) && L360.KhoiHinh) L360.KhoiHinh.taiNen().then(() => window.L360_BANDO && document.dispatchEvent(new CustomEvent("l360:hinhdoc")));
+      // Khối có câu hỏi kèm theo: hình hoặc tư liệu một bên, câu hỏi một bên
+      u.$$(".tr-b>.blk", w).forEach((e) => {
+        const hd = [...e.children].filter((x) => x.classList.contains("kh-hd"));
+        if (!hd.length) return;
+        const [than, cot] = ["kh-than", "kh-cot"].map((k) => Object.assign(document.createElement("div"), { className: k }));
+        cot.append(...hd, ...[...e.children].filter((x) => x.classList.contains("kh-gn")));
+        than.append(...e.children);
+        e.append(than, cot);
+        e.classList.add("kh-hai");
+      });
       if (v && v.kieu === "tu") u.$$(".tr-k-question", w).forEach((q) => u.fold(q.textContent).includes(u.fold(v.hoi).slice(0, 60)) && q.remove());
+      // Trang chỉ còn khung việc (ảnh chưa có tệp, nội dung chờ các em trả lời xong mới hiện): đặt tranh của bài vào phần trống
+      if (v && !u.$(".tr-b:not(.nac-an)", w)) {
+        const tr = Man.tranh(ctx.nhan, i);
+        if (tr) w.innerHTML = `<div class="tr tr-h" data-kieu="h"><div class="tranh-the">${tr}</div></div>`;
+      }
       const kieu = (w.firstElementChild && w.firstElementChild.dataset.kieu) || "c";
       // Hình và chữ cùng có: khung việc nằm ngang ở chân trang; chỉ hình hoặc chỉ chữ: khung việc bên phải
-      const hinhDoc = kieu === "hc" && u.$$(".tr-h .anh-w>img", w).some((i) => L360.arAnh(i.getAttribute("src")) < 0.86);
+      const doc = (x) => ((k) => k[2] > 0 && k[2] / k[3] < 0.86)((x.getAttribute("viewBox") || "").split(/[ ,]+/).map(Number));
+      const hinhDoc = kieu === "hc" && (u.$$(".tr-h .anh-w>img", w).some((i) => L360.arAnh(i.getAttribute("src")) < 0.86) || u.$$(".tr-h .kh-svg", w).some(doc));
       const cho = v ? ((kieu === "hc" && !hinhDoc) || pg.layout === "stack" ? "duoi" : "phai") : "khong";
       if (hinhDoc && w.firstElementChild) w.firstElementChild.classList.add("hinh-doc");
       // Điểm chạm của cả lớp trên hình
@@ -203,7 +237,12 @@
         });
         void d;
       }
-      el.innerHTML = `<div class="sl sl-${cho}"><div class="sl-n"><div class="sl-c">${w.innerHTML}</div></div>${v ? khungViec(ctx, v, n, cho) : ""}</div>`;
+      // Trang chỉ có phần ghi vở: trình bày như trang vở; trang chỉ có vài ý chữ: thêm tranh của bài cho đỡ trống
+      const loai = (pg.blocks || []).map((b) => b.kind);
+      const chiGhi = loai.length && loai.every((k) => k === "note");
+      if (chiGhi) u.$$(".blk-box.blk-note", w).forEach((x, j) => (x.outerHTML = Man.ghiVo((pg.blocks[j] || {}).text)));
+      const tranh = cho === "khong" && loai.length && loai.every((k) => ["list", "text", "conclusion", "question", "keyterms"].includes(k)) ? Man.tranh(ctx.nhan, i) : "";
+      el.innerHTML = `<div class="sl sl-${cho} ${tranh ? "sl-tranh" : ""} ${chiGhi ? "sl-ghi" : ""}"><div class="sl-n"><div class="sl-c">${w.innerHTML}</div></div>${v ? khungViec(ctx, v, n, cho) : ""}${tranh ? `<div class="sl-ve">${tranh}</div>` : ""}</div>`;
     },
     host(el, ctx) {
       const pages = pagesOf(ctx.step);
@@ -223,7 +262,7 @@
         else if (v.kieu === "cham") kq = v.vung ? `<p class="small">${Viec.baiCua(ctx.subs).filter((p) => Array.isArray(p) && Math.hypot(p[0] - v.vung[0], p[1] - v.vung[1]) <= v.vung[2]).length}/${n} em chạm đúng vùng.</p>` : "";
       }
       el.innerHTML = `<div class="gv-tr">${pages.map((p, i) => `<button class="gv-tb ${i === cur ? "on" : ""}" data-pg="${i}" title="${u.esc(p.title || "")}"><b>${i + 1}</b>${u.esc((p.title || (Nac.laDau(p) ? "Đề mục" : "Trang")).slice(0, 34))}${Viec.cua(ctx.step, i) ? `<i title="Có việc cho học sinh"></i>` : ""}</button>`).join("")}</div>
-        ${v ? `<div class="gv-viec"><p><span class="pill accent">${Viec.TEN[v.kieu]}</span> <b>${u.esc(v.hoi)}</b> <span class="small muted">${v.tu ? "· ứng dụng tự tạo từ nội dung trang " : ""}· ${n}/${ctx.joined} em đã gửi</span></p>${kq}</div>` : ""}`;
+        ${v ? `<div class="gv-viec"><div class="gv-vd"><span class="pill accent">${Viec.TEN[v.kieu]}</span><span class="pill">${n}/${ctx.joined} em đã gửi</span>${v.tu ? '<span class="small muted">Ứng dụng tự tạo từ nội dung trang</span>' : ""}</div><p class="gv-vh">${u.esc(v.hoi)}</p>${kq}</div>` : ""}`;
       u.$$("[data-pg]", el).forEach((b) => (b.onclick = () => ctx.host.setPage(Number(b.dataset.pg))));
       void pg;
     },

@@ -209,7 +209,10 @@
     b.innerHTML = `${L360.icon("ghiBai")}<span>Vở ghi</span> <b>${nb.length}</b>`;
     if (bump) {
       if (b.animate) b.animate([{ transform: "scale(1)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: 450 });
-      u.toast("Đã thêm vào Vở ghi", "ok", 1600);
+      // Báo ngay trên nút Vở ghi, không hiện bảng nổi đè lên bài
+      b.classList.remove("vua");
+      void b.offsetWidth;
+      b.classList.add("vua");
     }
   }
   function openNotebook() {
@@ -448,7 +451,7 @@
     datT("#soHS", String(Number(String(code).slice(1))));
     datT("#tenHS", u.esc((roster[code] && roster[code].name) || `Học sinh số ${Number(String(code).slice(1))}`));
     const cau = step && step.count > 1 && ["quiz", "video", "crossword"].includes(step.type) ? ` · Câu ${Math.min(step.count, (state.q || 0) + 1)}/${step.count}` : step && step.type === "slide" && step.pages > 1 ? ` · Trang ${(state.page || 0) + 1}/${step.pages}` : "";
-    datT("#who", `${g ? `<i style="--g:${u.esc(g.color)}">${u.esc(g.name)}</i>` : ""}<span>${u.esc(step ? step.title : (meta && meta.title) || "")}${cau}</span>`);
+    datT("#who", `${g ? `<i style="--g:${u.esc(g.color)}">${u.esc(g.name)}</i>` : ""}<span class="hs-bt">${u.esc(step ? step.title : (meta && meta.title) || "")}${cau}</span>`);
     datT("#sgk", sgkBtn());
     datT("#gio", state && state.phase === "open" && state.dur ? NL.vong("hs-gio") : "");
     if (roster[code] && roster[code].uid && S.auth.user && roster[code].uid !== S.auth.user.uid) return void (main.innerHTML = HS.cho("Mã của em đang dùng trên máy khác", "Em báo thầy cô nhé."));
@@ -592,7 +595,7 @@
     if (L360.Lock && L360.Lock.active) L360.Lock.disable();
     const hw = live.homework;
     const kd = (meta && meta.khongDiem) || (pubMeta && pubMeta.khongDiem);
-    main.innerHTML = `<div class="hq hq-x"><div class="hx">${nhan ? NL.veVat(nhan, true, "to") : ""}<div><h2>Cảm ơn em!</h2><p>Tiết học đã kết thúc.${!kd && Object.keys(pts).length ? ` Điểm của em: <b>${myScore()}</b>.` : ""}</p>${nb.length ? `<button class="btn primary" id="onb">${L360.icon("ghiBai")} Xem lại Vở ghi (${nb.length})</button>` : ""}</div></div>
+    main.innerHTML = `<div class="hq hq-x"><div class="hx">${nhan ? NL.veVat(nhan, true, "to") : ""}<div><h2>Cảm ơn em!</h2><p>Tiết học đã kết thúc.${!kd && Number(myScore()) > 0 ? ` Điểm của em: <b>${myScore()}</b>.` : ""}</p>${nb.length ? `<button class="btn primary" id="onb">${L360.icon("ghiBai")} Xem lại Vở ghi (${nb.length})</button>` : ""}</div></div>
       ${hw && (hw.tasks || []).length ? `<div class="hx-b"><small>Nhiệm vụ về nhà</small><ol>${hw.tasks.map((t) => `<li>${u.rich(t)}</li>`).join("")}</ol>${hw.prepare ? `<p><b>Chuẩn bị cho tiết sau.</b> ${u.rich(hw.prepare)}</p>` : ""}</div>` : ""}${fbCard()}</div>`;
     if (u.$("#onb")) u.$("#onb").onclick = openNotebook;
     u.$$("[data-fbq]").forEach((b) => (b.onclick = async () => {

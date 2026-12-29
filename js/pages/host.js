@@ -507,8 +507,8 @@
       ) +
       `<main class="host-grid gv">
         <nav class="card flat host-steps" id="steps"></nav>
-        <section class="col gv-g" style="min-width:0"><div class="card" id="ctrl"></div><div class="gv-hai"><div class="card gv-loi" id="loi"></div><div class="card gv-ke" id="ke"></div></div><div class="card" id="livep"></div></section>
-        <aside class="col" style="min-width:0"><div class="card" id="tinp"></div><div class="card" id="seats"></div></aside>
+        <section class="col gv-g" style="min-width:0"><div class="card" id="ctrl"></div><div class="card gv-loi" id="loi"></div><div class="card" id="livep"></div></section>
+        <aside class="col gv-p" style="min-width:0"><div class="card gv-ke" id="ke"></div><div class="card" id="tinp"></div><div class="card" id="seats"></div></aside>
       </main>`;
     u.$("#menu").onclick = menu;
     /* Mọi nút bấm bắt ở khung cha: có bài mới nộp thì số liệu đổi nhưng nút không bị thay giữa lúc nhấn và nhả chuột */
@@ -540,12 +540,8 @@
     u.$("#ke").onclick = (e) => {
       const b = e.target.closest("[data-toi]");
       if (b) host.setPage(Number(b.dataset.toi));
-      const a = e.target.closest(".anh-w");
-      if (a) {
-        const i = u.$$("#ke .gv-dc .anh-w").indexOf(a);
-        if (i >= 0) host.patchState({ zoom: host.state.zoom === i ? null : i });
-      }
     };
+    taoGuong(room);
     u.$("#seats").onclick = (e) => {
       const b = e.target.closest("[data-seat]");
       if (b) seatModal(b.dataset.seat);
@@ -553,6 +549,54 @@
     document.removeEventListener("keydown", phim);
     document.addEventListener("keydown", phim);
   }
+  /* ---------- Hai khung thu nhỏ đúng tỉ lệ 16:9: đang chiếu gì, sắp chiếu gì ----------
+     Mỗi khung chạy đúng trang màn chiếu ở chế độ "gương", dữ liệu do trang này đưa sang nên không tốn thêm kết nối. */
+  const hep = () => matchMedia("(max-width:760px)").matches;
+  let kinh = null; // {nay: {w, san}, ke: {w, san, k}}
+  function taoGuong(room) {
+    kinh = null;
+    const box = u.$("#ke");
+    if (hep()) return void (box.innerHTML = `<div class="gv-sau" id="keT"></div>`);
+    const src = `manchieu.html?xem=guong&phong=${encodeURIComponent(room)}${/che-do=dien-tap/.test(location.search) ? "&che-do=dien-tap" : ""}`;
+    box.innerHTML = `<div class="gv-k1"><h3>Đang chiếu <small id="keN"></small></h3><div class="gv-16"><iframe src="${src}" title="Màn chiếu đang hiện" tabindex="-1"></iframe></div></div>
+      <div class="gv-k2"><h3>Kế tiếp <small id="keS"></small><button class="btn sm ghost" id="keB" data-toi="0" hidden>Sang luôn</button></h3><div class="gv-16"><iframe src="${src}" title="Trang kế tiếp" tabindex="-1"></iframe></div></div>`;
+    const f = u.$$("iframe", box);
+    kinh = { nay: { f: f[0] }, ke: { f: f[1] } };
+  }
+  window.addEventListener("message", (e) => {
+    const m = e.data || {};
+    if (e.origin !== location.origin || !kinh || !host) return;
+    const k = [kinh.nay, kinh.ke].find((x) => x.f.contentWindow === e.source);
+    if (!k) return;
+    if (m.type === "l360-guong-san-sang") (k.san = true), (k.sig = ""), guiGuong();
+    if (m.type === "l360-guong-bam" && k === kinh.nay) host.patchState({ zoom: m.anh >= 0 ? m.anh : null });
+  });
+  // Trạng thái của lượt kế tiếp: trang sau, câu sau hoặc bước sau
+  function luotKe() {
+    const st = host.state, S0 = host.pack.steps, step = host.step;
+    const goc = { round: 1, q: 0, page: 0, hien: 999, phase: "observe", screen: "content" };
+    if (step && step.type === "slide" && (st.page || 0) < (step.pages || []).length - 1) return Object.assign(goc, { step: st.step, page: (st.page || 0) + 1 });
+    if (step && ["quiz", "video"].includes(step.type) && (st.q || 0) < (step.questions || []).length - 1 && st.phase !== "observe") return Object.assign(goc, { step: st.step, q: (st.q || 0) + 1, phase: "open" });
+    return Object.assign(goc, { step: st.step + 1 });
+  }
+  const guiGuong = u.debounce(() => {
+    if (!kinh || !host || !host.meta) return;
+    const d = host.data;
+    const dua = (k, data, sig) => {
+      if (!k.san || k.sig === sig) return;
+      k.sig = sig;
+      const m = { type: "l360-guong", data };
+      if (!k.goi) m.goi = k.goi = Room.boGV(host.pack);
+      k.f.contentWindow.postMessage(m, location.origin);
+    };
+    const st = host.state;
+    dua(kinh.nay, { meta: d.meta, state: st, roster: d.roster || {}, presence: d.presence || {}, pub: d.pub || {}, subs: Object.fromEntries(Object.entries(d.subs || {})), gsubs: d.gsubs || {}, gwork: d.gwork || {} }, "" + Math.random());
+    const s2 = luotKe();
+    const p = host.pack, b2 = p.steps[s2.step];
+    const key = b2 ? L360.subKey(b2, s2) : "";
+    const item = b2 && s2.phase === "open" ? { [key]: Room.boGV(Pack.publicItem(b2, s2)) } : {};
+    dua(kinh.ke, { meta: d.meta, state: s2, roster: {}, pub: { meta: (d.pub || {}).meta, items: item }, subs: {}, gsubs: {} }, JSON.stringify([s2, !!(d.pub || {}).meta]));
+  }, 220);
   let coChu = Number(localStorage.getItem("l360:coLoi")) || 18;
   let nutNow = [];
   const phim = (e) => {
@@ -782,7 +826,7 @@
     [/^(thao tác)$/i, "thao", "Thao tác"],
     [/^(lưu ý|chú ý)$/i, "luu", "Lưu ý"],
     [/^(chuyển ý)$/i, "chuyen", "Chuyển ý"],
-    [/^(dự kiến)$/i, "luu", "Dự kiến"]
+    [/hay vướng|dự kiến/i, "vuong", "Hay vướng"]
   ];
   const TACH = /(?:^|\n|(?<=[.!?”"]\s))\s*\**\s*(LỜI GIẢNG|Lời giảng|CÂU HỎI GỢI MỞ|Câu hỏi gợi mở|CÂU HỎI|HỎI|Hỏi|CHỐT KIẾN THỨC|Chốt kiến thức|CHỐT|Chốt|THAO TÁC|Thao tác|LƯU Ý|Lưu ý|CHUYỂN Ý|Chuyển ý|DỰ KIẾN|Dự kiến)\s*\**\s*[:.–-]\s*\**\s*/g;
   // Nhận cả dạng {giang, hoi, chot, thaoTac, luuY} và chuỗi cũ có hoặc không có nhãn
@@ -794,10 +838,15 @@
       if (m[0].trim()) out.push([n, m[0].trim()]);
       for (let i = 1; i < m.length; i += 2) if ((m[i + 1] || "").trim()) out.push([m[i], m[i + 1].trim()]);
     });
-    return out.map(([n, t]) => {
+    // Hai phần cùng nhãn thì gộp lại
+    const gop = [];
+    out.forEach(([n, t]) => {
       const k = NHAN.find(([re]) => re.test(n)) || NHAN[0];
-      return { k: k[1], n: k[2], t };
+      const cu = gop.find((x) => x.k === k[1]);
+      if (cu) cu.t += "\n" + t;
+      else gop.push({ k: k[1], n: k[2], t });
     });
+    return gop;
   }
   function veLoi() {
     const st = host.state, step = host.step;
@@ -816,29 +865,19 @@
       ${l.length ? `<div class="gv-lt">${l.map((x) => `<div class="gl gl-${x.k}"><span>${u.esc(x.n)}</span><div>${u.rich(x.t)}</div></div>`).join("")}</div>` : `<p class="muted">Bài này chưa có lời giảng. Thầy cô thêm ở ô “Lời giảng” khi soạn bài.</p>`}
       ${ck.length ? `<div class="gl gl-luu"><span>Cần kiểm tra</span><div>${ck.map((t) => u.rich(typeof t === "string" ? t : t.nd || "")).join("<br>")}</div></div>` : ""}`);
   }
-  // Đang chiếu gì, bấm tiếp thì tới gì
+  // Chú thích của hai khung thu nhỏ; điện thoại thì chỉ ghi tên lượt kế tiếp
   function veKe() {
     const st = host.state, step = host.step;
-    const box = u.$("#ke");
-    if (!step) return void (box.hidden = true);
-    box.hidden = false;
-    const N = L360.Nac;
-    const ve = (pg, hien, dau) => {
-      const w = document.createElement("div");
-      w.innerHTML = N.trang(pg, { mode: "host" });
-      if (hien != null) N.gan(w, pg, hien);
-      L360.bocAnh(w);
-      return `${pg.title && !N.laDau(pg) ? `<b class="gv-xt">${u.rich(pg.title)}</b>` : ""}<div class="${dau}">${w.innerHTML}</div>`;
-    };
-    const sau = host.pack.steps[st.step + 1];
-    const tenSau = sau ? `<div class="gv-sau"><small>Bước tiếp theo</small><b>${u.esc(sau.title)}</b><span class="tiny muted">${u.esc((L360.types[sau.type] || {}).label || "")}${sau.minutes ? ` · ${sau.minutes} phút` : ""}</span></div>` : `<div class="gv-sau"><small>Bước tiếp theo</small><b>Tổng kết tiết học</b></div>`;
-    if (step.type !== "slide") return void put(box, `<h3>Tiếp theo</h3>${tenSau}`);
-    const ps = step.pages || [];
-    const i = st.page || 0;
-    const tong = N.tong(ps[i]);
-    put(box, `<h3>Đang chiếu <small>trang ${i + 1}/${ps.length}${tong ? ` · đã hiện ${Math.min(tong, st.hien || 0)}/${tong} ý` : ""}</small></h3><div class="gv-dc">${ve(ps[i] || {}, st.hien || 0, "gv-xem mo")}</div>
-      ${ps[i + 1] ? `<h3>Trang kế tiếp <button class="btn sm ghost" data-toi="${i + 1}">Sang luôn</button></h3><div class="gv-xs">${ve(ps[i + 1], null, "gv-xem")}</div>` : tenSau}`);
-    L360.tiLeAnh(box);
+    const s2 = luotKe(), sau = host.pack.steps[s2.step];
+    const ten = !sau ? "Tổng kết tiết học" : s2.step === st.step ? (step.type === "slide" ? `trang ${s2.page + 1}` : `câu ${s2.q + 1}`) : sau.title;
+    if (!kinh) return void put(u.$("#keT"), `<small>Kế tiếp</small><b>${u.esc(ten)}</b>`);
+    const tong = step && step.type === "slide" ? L360.Nac.tong((step.pages || [])[st.page || 0]) : 0;
+    put(u.$("#keN"), step && step.type === "slide" ? `trang ${(st.page || 0) + 1}/${(step.pages || []).length}${tong ? `, đã hiện ${Math.min(tong, st.hien || 0)}/${tong} ý` : ""}` : "");
+    put(u.$("#keS"), u.esc(ten));
+    const b = u.$("#keB");
+    b.hidden = !(sau && s2.step === st.step && step.type === "slide");
+    b.dataset.toi = s2.page;
+    guiGuong();
   }
   function veTin(key, joined) {
     const box = u.$("#tinp");
@@ -853,6 +892,13 @@
       ${t[1].length + t[2].length + t[3].length ? "" : `<p class="tiny muted">Học sinh bấm Em hiểu, Chưa rõ hoặc Cần ví dụ ở mỗi trang. Chỉ thầy cô thấy phần này.</p>`}`);
     void joined;
   }
+  // Nút phụ của từng hoạt động → [biểu tượng, chú thích ngắn]
+  const nhoNut = (t) => {
+    const m = /^\+\s*(\d+)\s*(giây|phút)/.exec(t);
+    if (m) return ["clock", `+${m[1]} ${m[2]}`];
+    const l = [[/^khoá|^khóa/i, "dung", "Khoá bài"], [/mở lại/i, "repeat", "Mở lại"], [/^lùi|trước/i, "undo", "Lùi"], [/hiện hết/i, "list", "Hiện hết"], [/công bố/i, "check", "Công bố"], [/xếp hạng/i, "trophy", "Xếp hạng"], [/ghi nhớ/i, "book", "Thẻ nhớ"], [/vòng 2/i, "repeat", "Vòng 2"], [/từ khoá/i, "spark", "Từ khoá"], [/dừng/i, "dung", "Dừng"], [/hỏi câu/i, "cauHoi", "Hỏi câu"]].find(([re]) => re.test(t));
+    return l ? [l[1], l[2]] : ["spark", t.length > 13 ? t.slice(0, 12) + "…" : t];
+  };
   // Chế độ màn chiếu có nghĩa với từng loại hoạt động
   const CHE_DO = { quiz: ["live", "board"], video: ["live", "board"], crossword: ["board"], poll2: ["live"], text: ["live", "featured"], cards: ["live", "featured"], stance: ["live", "featured"], kwl: ["live"], explore: ["live"], matran: ["live"], bangkiem: ["live"], cungdo: ["live"], keohinh: ["live"], tinhhuong: ["live"] };
   const TEN_CD = { content: "Nội dung", live: "Kết quả", board: "Xếp hạng", featured: "Bài hay" };
@@ -890,6 +936,9 @@
       u.$("#steps")._cur = st.step;
       const k = u.$("#steps");
       k.scrollLeft = dangO.offsetLeft - k.clientWidth / 2 + dangO.offsetWidth / 2;
+      k.scrollTop = dangO.offsetTop - k.clientHeight / 2 + dangO.offsetHeight / 2;
+      // Bấm chuột vào bước rồi dùng phím mũi tên: viền chọn không nằm lại ở bước cũ
+      if (document.activeElement && document.activeElement.classList.contains("hstep")) document.activeElement.blur();
     }
     // Điều khiển
     const ctrl = u.$("#ctrl");
@@ -914,20 +963,24 @@
       if (!nutNow.some((b) => /primary|ok|dark/.test(b.cls || ""))) nutNow.push({ label: st.step < steps.length - 1 ? "Bước tiếp theo ›" : "Tổng kết ›", cls: "primary", fn: VIEC.next });
       const chinh = nutNow.find((b) => /primary|ok|dark/.test(b.cls || ""));
       if (chinh && !/\blg\b/.test(chinh.cls)) chinh.cls += " lg";
-      const cho = host._cong ? `<button class="btn ok" disabled>Đang nhận nốt bài của các em…</button>` : "";
       const pg = step.type === "slide" ? (step.pages || [])[st.page || 0] : null;
       const coVo = (pg && L360.blocks.hasNote(pg)) || step.ghiBai;
       const cd = (CHE_DO[step.type] || []).filter((m) => !(kd && m === "board"));
       const giay = pg ? Room.giayTrang(step, st.page || 0) : 0;
-      const phim = st.step >= 0 ? `<span class="gv-phim" title="Dùng được cả bút trình chiếu. Phím B: màn đen">Phím <kbd>→</kbd> tiếp, <kbd>←</kbd> lùi</span>` : "";
+      const gon = (t) => String(t).replace(/^[^\p{L}\d+]+/u, "").replace(/\s*[›»]\s*$/, "");
+      const ic = (o) => `<button class="gv-ic ${o.on ? "on" : ""}" ${o.id ? `id="${o.id}"` : ""} ${o.a} title="${u.esc(o.tip || o.t)}">${L360.icon(o.i, o.c || "")}<span>${u.esc(o.t)}</span></button>`;
+      const phu = nutNow.map((b, i) => [b, i]).filter(([b]) => b !== chinh);
+      const hop = phu.filter(([b]) => /^Hộp \d/.test(b.label));
       put(ctrl, `<div class="gv-d1"><div class="gv-dn"><span class="ph ph-${step.phase}">${u.esc(L360.phase(step.phase).name)}</span><span class="pill">${st.step + 1}/${steps.length} · ${u.esc(T.label || step.type)}</span>${T.noSubmit ? "" : `<span class="pill ${st.phase === "open" ? "ok" : st.phase === "revealed" ? "accent" : ""}">${ui.phaseLabel(st, T)}</span>`}${step.type === "quiz" ? `<span class="pill">Câu ${(st.q || 0) + 1}/${step.questions.length}</span>` : ""}${step.type === "poll2" ? `<span class="pill">Vòng ${st.round === 2 ? 2 : 1}</span>` : ""}${kd ? `<span class="pill">Không chấm điểm</span>` : ""}${coVo ? `<span class="ghi-badge">${L360.icon("ghiBai")} Nhắc ghi vở</span>` : ""}</div><div class="gv-2g">${giay ? `<span class="gv-gio"><small>Trang này</small>${L360.NhanLop.vong("", "trang").replace("data-vong", `data-tu="${st.pageAt || st.stepAt || 0}" data-tong="${giay}" data-vong`)}</span>` : ""}${ui.hourglass("mini").replace(/hg\d+/g, "hgx")}</div></div>
-        <h2 style="margin-top:8px">${u.esc(step.title)}</h2>
-        ${step.instructions ? `<p class="small"><b>Việc của học sinh:</b> ${u.rich(step.instructions)}</p>` : ""}
-        <div class="row gv-nut">${cho || nutNow.map((b, i) => `<button class="btn ${b.cls || ""}" data-b="${i}">${u.esc(b.label)}</button>`).join("")}${phim}</div>
-        <div class="row gv-d2"><button class="btn sm" id="prev" data-v="prev">‹ Bước trước</button><button class="btn sm dark" id="next" data-v="next">Bước tiếp theo ›</button>
-        <button class="btn sm" id="pick" data-v="pick" title="Gọi một học sinh ngẫu nhiên lên màn chiếu">${L360.icon("dice")} Gọi ngẫu nhiên</button>${coVo ? `<button class="btn sm" id="noteBig" data-v="note" title="Chiếu phần ghi vở chữ cỡ lớn lên toàn màn chiếu">${L360.icon("ghiBai")} Chiếu ghi vở cỡ lớn</button>` : ""}${d.pub && d.pub.overlay ? `<button class="btn sm primary" id="ovx" data-v="ovx">Tắt lớp phủ</button>` : ""}
-        <span class="spacer"></span>${cd.length ? `<span class="gv-mc"><span class="small muted">Màn chiếu</span>${["content"].concat(cd).map((m) => `<button class="btn sm ${(st.screen || "content") === m ? "primary" : ""}" data-sm="${m}">${TEN_CD[m]}</button>`).join("")}</span>` : ""} ${`<button class="btn sm ghost" data-v="len" title="Cuộn nội dung trên màn chiếu lên">▲</button><button class="btn sm ghost" data-v="xuong" title="Cuộn nội dung trên màn chiếu xuống">▼</button>`}
-        <button class="btn sm ghost ${st.den ? "primary" : ""}" data-v="den" title="Màn chiếu đen (phím B)">${L360.icon("moon")}</button><button class="btn sm ghost" id="snd" data-v="snd" title="Âm thanh trên màn chiếu">${L360.icon(st.sound === false ? "soundOff" : "soundOn")}</button></div>`);
+        <h2 class="gv-ten">${u.esc(step.title)}</h2>
+        ${step.instructions ? `<p class="small gv-hd"><b>Việc của học sinh:</b> ${u.rich(step.instructions)}</p>` : ""}
+        <div class="gv-nut">${host._cong ? `<button class="btn lg" disabled>Đang nhận nốt bài của các em…</button>` : `<button class="btn lg primary" data-b="${nutNow.indexOf(chinh)}">${u.esc(gon(chinh.label))}</button>`}<span class="gv-phim" title="Dùng được cả bút trình chiếu. Phím B: màn đen">Phím <kbd>→</kbd> tiếp, <kbd>←</kbd> lùi</span></div>
+        ${hop.length ? `<div class="gv-hop"><span>Mở hộp số</span>${hop.map(([b, i]) => `<button class="btn" data-b="${i}">${u.esc(b.label.replace(/\D/g, ""))}</button>`).join("")}</div>` : ""}
+        <div class="gv-bt" role="toolbar" aria-label="Nút phụ">${phu.filter(([b]) => !/^Hộp \d/.test(b.label)).map(([b, i]) => { const [bt, t] = nhoNut(gon(b.label)); return ic({ i: bt, t, tip: gon(b.label), a: `data-b="${i}"` }); }).join("")}
+        ${ic({ id: "prev", i: "chev", c: "trai", t: "Bước trước", a: `data-v="prev"` })}${ic({ id: "next", i: "chev", t: "Bước sau", a: `data-v="next"` })}
+        <i class="gv-v"></i>${ic({ id: "pick", i: "dice", t: "Gọi tên", tip: "Gọi một học sinh ngẫu nhiên lên màn chiếu", a: `data-v="pick"` })}${coVo ? ic({ id: "noteBig", i: "ghiBai", t: "Ghi vở to", tip: "Chiếu phần ghi vở chữ cỡ lớn", a: `data-v="note"` }) : ""}${d.pub && d.pub.overlay ? ic({ id: "ovx", i: "layers", t: "Tắt lớp phủ", on: 1, a: `data-v="ovx"` }) : ""}
+        ${cd.length ? `<i class="gv-v"></i>${cd.map((m) => ic({ i: { live: "chart", board: "trophy", featured: "star" }[m], t: TEN_CD[m], on: st.screen === m, tip: st.screen === m ? "Đang hiện trên màn chiếu, bấm để trở về nội dung" : `Hiện ${TEN_CD[m].toLowerCase()} trên màn chiếu`, a: `data-sm="${st.screen === m ? "content" : m}"` })).join("")}` : ""}
+        <i class="gv-v"></i>${ic({ i: "chev", c: "len", t: "Cuộn lên", tip: "Cuộn nội dung trên màn chiếu lên", a: `data-v="len"` })}${ic({ i: "chev", c: "xuong", t: "Cuộn xuống", tip: "Cuộn nội dung trên màn chiếu xuống", a: `data-v="xuong"` })}${ic({ i: "moon", t: "Màn đen", on: st.den, tip: "Màn chiếu đen (phím B)", a: `data-v="den"` })}${ic({ id: "snd", i: st.sound === false ? "soundOff" : "soundOn", t: "Âm thanh", tip: "Âm thanh trên màn chiếu", a: `data-v="snd"` })}</div>`);
     }
     veLoi();
     veKe();

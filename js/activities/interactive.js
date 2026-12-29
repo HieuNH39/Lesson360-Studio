@@ -113,7 +113,7 @@
       const feat = u.vals(ctx.featured).filter((x) => typeof x === "string");
       const show = ctx.mode === "live" || ctx.state.phase !== "open";
       if (!show) return void (el.innerHTML = Man.cau(u.rich(it.question), it.cards.length > 6 ? "nho" : "") + (it.media && it.cards.length < 5 ? `<div class="mc-ca">${Man.anh(it.media)}${Man.pa(it.cards, { cot: 1, so: true })}</div>` : Man.pa(it.cards, { so: true })));
-      const l = cnt.map((n, i) => ({ k: i + 1, t: u.rich(it.cards[i]), n })).sort((a, b) => b.n - a.n);
+      const l = cnt.map((n, i) => ({ k: i + 1, t: u.rich(it.cards[i]), n })); // giữ thứ tự thẻ trong bài để lời kết “ba thẻ đầu…” khớp với màn chiếu
       el.innerHTML = Man.cau(u.rich(it.question), "nho") + haiCot(Man.hang(l, subs.length, { diem: false }), it, ctx.answer, "Kết luận.", feat.length ? feat.slice(0, 2).map((t) => Man.goi("Ý của bạn.", `“${u.esc(t)}”`)).join("") : "");
     },
     host(el, ctx) {

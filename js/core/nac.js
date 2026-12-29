@@ -22,8 +22,8 @@
     list: [["items", ".blk-ul>li", bo(["text"])]],
     timeline: [["items", ".tl-it", (x, k) => Object.assign({}, x, { label: "", title: "", desc: "" }, k ? {} : { time: "", year: "" })]],
     mindmap: [["branches", ".mm-b", bo(["label", "title", "items", "icon"]), 6]],
-    compare: [["rows", "tbody>tr", (r, k) => arr(r).map((c, i) => (k && i === 0 ? c : ""))]],
-    flow: [["steps", ".fl-s", (x, k) => (typeof x === "object" && x ? (k && x.desc ? Object.assign({}, x, { desc: "" }) : Object.assign({}, x, { label: " ", title: "", desc: "" })) : " ")]],
+    compare: [["rows", "tbody>tr", (r) => arr(r).map((c, i) => (i === 0 ? c : ""))]],
+    flow: [["steps", ".fl-s", (x, k) => (typeof x === "object" && x ? (k && x.desc ? Object.assign({}, x, { desc: "\u00a0" }) : Object.assign({}, x, { label: " ", title: "", desc: "" })) : " ")]],
     cycle: [["items", ".cyc-i", bo(["label"]), 6]],
     pyramid: [["items", ".py-t", bo(["label", "desc"]), 6]],
     stats: [["items", ".st-i", bo(["value", "label"])]],
@@ -78,6 +78,10 @@
   }
   const tong = (pg) => ds(pg).length;
 
+  // Bảng so sánh có tên cột: khung bảng và cột tiêu chí hiện sẵn, ô trả lời hiện dần theo hàng
+  const coKhung = (b) => b.kind === "compare" && arr(b.columns).some(Boolean);
+  const danh = (b, e, lop, an) => (b.kind === "compare" && lop === "nac-an" ? [...e.children].slice(1) : [e]).forEach((x) => x.classList.toggle(lop, an));
+
   // Tính với hien nấc đã bấm: khối nào chưa bắt đầu, trường nào mở tới đâu.
   function trangThai(pg, hien) {
     const d = ds(pg);
@@ -95,7 +99,7 @@
       const conAn = an.filter((x) => x.b === Number(i)).length;
       const b = pg.blocks[i];
       const dau = d.length && ds0(pg, i) > cua.length; // đã có ý hiện sẵn
-      t[i].het = conAn === cua.length && !dau && !laHinh(b) && !NGAY.includes(b.kind);
+      t[i].het = conAn === cua.length && !dau && !laHinh(b) && !NGAY.includes(b.kind) && !coKhung(b);
     });
     return t;
   }
@@ -140,6 +144,20 @@
     }
   };
 
+  /* Khối môn học trên màn chiếu: hình giữ nguyên khung và cỡ; mũi tên, nét vẽ rồi tới câu trả lời hiện dần theo nấc. */
+  function ganRieng(w, b, n) {
+    const tra = () => u.$$(".kh-hd>span,.kh-dap", w);
+    const than = nacRieng(b) - tra().length; // số nấc của thân khối, trước các câu trả lời
+    const K = L360.KhoiHinh;
+    if (n < than) {
+      const v = w.querySelector(".kh-svg");
+      if (["luocdo", "hinhve", "luudo"].includes(b.kind) && K && v) v.outerHTML = K.svg(b, { css: 1, nac: Math.max(1, n) });
+      else if (!w.querySelector(".kh-cho")) w.innerHTML = B.one(motKhoi(b, n), { mode: "screen" });
+    }
+    tra().forEach((e, j) => e.classList.toggle("nac-an", j >= n - than));
+    w._than = than;
+  }
+
   /* Đánh dấu phần tử theo nấc trên trang đã vẽ: ẩn phần chưa hiện, đánh dấu ý vừa hiện để màn chiếu cuộn tới. */
   function gan(root, pg, hien, o = {}) {
     const d = ds(pg);
@@ -150,13 +168,14 @@
       const x = t[i];
       const kh = o.khung === i;
       w.classList.toggle("nac-an", !!(x && (x.c || x.het) && !kh));
+      if (rieng(b)) return void ganRieng(w, b, x && x.r != null ? x.r : nacRieng(b));
       if (!x || !PHAN[b.kind]) return;
       PHAN[b.kind].forEach(([f, sel, , max]) => {
         const els = u.$$(sel, w);
         const tu = x.an[f];
         els.forEach((e, j) => {
           const an = tu != null && (max === 0 || f === "kq" ? true : j >= tu);
-          e.classList.toggle(kh ? "nac-hoi" : "nac-an", an);
+          danh(b, e, kh ? "nac-hoi" : "nac-an", an);
         });
       });
     });
@@ -165,8 +184,8 @@
     if (moi) {
       const w = root.querySelector(`[data-b="${moi.b}"]`);
       const ph = w && moi.f && (PHAN[(pg.blocks[moi.b] || {}).kind] || []).find((y) => y[0] === moi.f);
-      const e = ph ? u.$$(ph[1], w)[moi.ca ? 0 : moi.j] : w;
-      if (e) e.classList.add("nac-moi");
+      const e = ph ? u.$$(ph[1], w)[moi.ca ? 0 : moi.j] : moi.r && w ? (moi.r > w._than ? u.$$(".kh-hd>span,.kh-dap", w)[moi.r - w._than - 1] : moi.r === 1 ? w : null) : w;
+      if (e) (ph && pg.blocks[moi.b].kind === "compare" ? [...e.children].slice(1) : [e]).forEach((x) => x.classList.add("nac-moi"));
     }
     return d.length;
   }
@@ -179,7 +198,7 @@
       PHAN[b.kind].forEach(([f, sel, , max]) => {
         const tu = b._mo[f];
         if (tu == null) return;
-        u.$$(sel, w).forEach((e, j) => (max === 0 || f === "kq" || j >= tu) && e.classList.add(o.khung === i ? "nac-hoi" : "nac-an"));
+        u.$$(sel, w).forEach((e, j) => (max === 0 || f === "kq" || j >= tu) && danh(b, e, o.khung === i ? "nac-hoi" : "nac-an", true));
       });
     });
   }

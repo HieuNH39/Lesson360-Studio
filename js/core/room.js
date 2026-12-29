@@ -643,8 +643,9 @@
       const cur = u.get(this.data, `pub/featured/${key}/${code}`);
       await this.patchState({}, { [`pub/featured/${key}/${code}`]: cur ? null : String(text || "").slice(0, 400) || "★" });
     }
-    award(stepId, g, lo) {
-      return this.patchState({}, lo == null ? { [`pub/awards/${stepId}`]: g } : { [`pub/awards/${stepId}__${lo}`]: g });
+    // nd: nội dung của lô vừa thắng, chỉ gửi xuống sau khi trao và máy nhóm thắng mới hiện
+    award(stepId, g, lo, nd) {
+      return this.patchState({}, Object.assign(lo == null ? { [`pub/awards/${stepId}`]: g } : { [`pub/awards/${stepId}__${lo}`]: g }, nd === undefined ? {} : { [`pub/answers/${stepId}`]: nd }));
     }
     // Trưởng nhóm: người duy nhất được đặt giá, mặc định là bạn vào lớp có số thứ tự nhỏ nhất của nhóm
     get truong() {
