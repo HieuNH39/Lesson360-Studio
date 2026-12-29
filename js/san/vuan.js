@@ -174,8 +174,8 @@
     // Cả tổ đứng trước tủ: thử một, hai, ba hàng, lấy cách cho người to nhất
     const xepTo = () => {
       HG = ctx.doi.map((d, i) => {
-        const l = d.nguoi.filter((x) => x.on).slice(0, 24), rong = rCot() * 0.92, [cao, hang, c1, o] = [1, 2, 3].map((h) => { const c = Math.ceil(l.length / h) || 1, o = Math.min(128, rong / c); return [Math.min(o * 1.38, 318 / h - 10), h, c, o]; }).sort((p, q) => q[0] - p[0])[0];
-        return l.map((x, j) => { const h = Math.floor(j / c1), dong = Math.min(c1, l.length - h * c1); return { ma: v.gon(x.av), ten: x.ten, x: cot(i) + ((j % c1) - (dong - 1) / 2) * o, y: (hang === 1 ? 800 : 872 - (hang - 1 - h) * (cao + 9)), cao, pha: (j * 0.37 + i * 0.21) % 1, kieu: ["soi", "thuong", "chi", "thuong"][u.hash(x.uid) % 4] }; });
+        const l = d.nguoi.filter((x) => x.on).slice(0, 24), rong = rCot() * 0.92, [cao, hang, c1, o] = [1, 2, 3].map((h) => { const c = Math.ceil(l.length / h) || 1, o = Math.min(128, rong / c); return [Math.min(o * 1.32, 276 / h - 10), h, c, o]; }).sort((p, q) => q[0] - p[0])[0];
+        return l.map((x, j) => { const h = Math.floor(j / c1), dong = Math.min(c1, l.length - h * c1); return { ma: v.gon(x.av), ten: x.ten, x: cot(i) + ((j % c1) - (dong - 1) / 2) * o, y: (hang === 1 ? 776 : 828 - (hang - 1 - h) * (cao + 9)), cao, pha: (j * 0.37 + i * 0.21) % 1, kieu: (o > 104 ? ["soi", "thuong", "chi", "thuong"] : ["nghi", "thuong", "thuong", "nghi"])[u.hash(x.uid) % 4] }; });
       });
     };
     const veDieuTra = (x, dt, t) => {
@@ -210,7 +210,7 @@
 
     /* --- Từng cảnh --- */
     const datCanh = (k) => {
-      if (canh === k) return; canh = k; el.dataset.canh = k; khung = loai_ = ""; E.dau.hidden = k !== "pha"; E.to.hidden = !/dieutra|hop/.test(k); E.vu.hidden = k !== "dieutra"; E.hang.hidden = !/mo|hop|pha/.test(k); E.hang.classList.remove("cuoi"); E.chinh.hidden = !/mo|hop|pha/.test(k); E.vd.hidden = k !== "ket"; if (k !== "pha") u.$$(".va-the", E.hang).forEach((x) => { x.className = "va-the"; viet($("em", x), ""); });
+      if (canh === k) return; canh = k; el.dataset.canh = k; khung = loai_ = ""; L360.AN && L360.AN.diu && L360.AN.diu(k === "hop"); /* các tổ bàn bạc thì nhạc lắng xuống */ E.dau.hidden = k !== "pha"; E.to.hidden = !/dieutra|hop/.test(k); E.vu.hidden = k !== "dieutra"; E.hang.hidden = !/mo|hop|pha/.test(k); E.hang.classList.remove("cuoi"); E.chinh.hidden = !/mo|hop|pha/.test(k); E.vd.hidden = k !== "ket"; if (k !== "pha") u.$$(".va-the", E.hang).forEach((x) => { x.className = "va-the"; viet($("em", x), ""); });
       if (nen && nen.ngung) nen.ngung(k === "dieutra"); sanE.classList.toggle("hien", k === "dieutra" || k === "ket"); if (k === "dieutra") xepTo();
       if (SD) { for (let i = 0; i < 6; i++) SD.den("d" + i, k === "dieutra" && i < ctx.nDoi ? { x: px(cot(i)), y: -20, tx: px(cot(i)), ty: px(YT), rong: px(380 * kT()), mau: San.DOI[i].s, manh: 0.32 } : null); SD.tia("dap", null); }
     };
@@ -249,7 +249,7 @@
     let nguoiCu = ""; const h = setInterval(() => { nhip(); const k = ctx.nguoi.map((x) => x.uid + x.tm + (x.on ? 1 : 0) + x.av).join(); if (canh === "dieutra" && k !== nguoiCu) { nguoiCu = k; xepTo(); } }, 160);
     window.__vat = () => VAT.map((o) => { const k = S.w / S.VW, r = el.getBoundingClientRect(); if ("hinh" in o) { if (!o.hinh) return null; const b = v.hop(o.hinh), w = (o.cao * o.hinh.width) / o.hinh.height, x0 = o.lat ? 1 - b[2] : b[0]; return { loai: o.loai, ten: o.ten, x: r.left + (o.X - w / 2 + x0 * w) * k, y: r.top + (o.Y - o.cao * v.CHAN() + b[1] * o.cao) * k, w: (b[2] - b[0]) * w * k, h: (b[3] - b[1]) * o.cao * k }; } return { loai: o.loai, ten: o.ten, x: r.left + o.x * k, y: r.top + o.y * k, w: o.w * k, h: o.h * k }; }).filter(Boolean);
     L360.AN && L360.AN.phat && L360.AN.phat("vuan", { to: 0.45 });
-    return { capNhat: nhip, huy() { clearInterval(h); ro.disconnect(); VD && VD.huy(); SG && SG.huy(); SD && SD.huy(); S.huy(); [nen, nen2].forEach((n) => n && n.huy && n.huy()); window.__vat = null; el.innerHTML = ""; el.classList.remove("nghi"); delete el.dataset.canh; }, S };
+    return { capNhat: nhip, huy() { clearInterval(h); ro.disconnect(); VD && VD.huy(); SG && SG.huy(); SD && SD.huy(); S.huy(); [nen, nen2].forEach((n) => n && n.huy && n.huy()); window.__vat = null; L360.AN && L360.AN.diu && L360.AN.diu(false); el.innerHTML = ""; el.classList.remove("nghi"); delete el.dataset.canh; }, S };
   };
 
   /* ================= TỔNG KẾT ================= */
