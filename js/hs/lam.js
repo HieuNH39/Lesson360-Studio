@@ -57,7 +57,7 @@
     if (!G.biet() && !A.ks(q.type)) { u.toast("Đã gửi câu trả lời.", "", 1200); return setTimeout(tiep, 250); }
     const R = G.run(), r = kq.r, x = phan(i, v, r, R), d = G.diemCau(R, i), kho = G.vpKho(), moi = kho.length > khoCu ? kho[kho.length - 1] : "", n = (R.items[i] || {}).st || 0, dang = G.vp()[i];
     if (dang && r === 1 && /^(x2|lua)$/.test(dang)) x.phu = [A.pwSet(G.M)[dang][0], x.phu].filter(Boolean).join(" · ");
-    Hoi.phanHoi(Object.assign(x, { r, diem: d, lon: r === 1 && n > 0 && n % 5 === 0, qua: moi ? A.pwSet(G.M)[moi][0] : "", tu: x.ve === "ok" ? Hoi.TU + (moi ? 700 : 0) : x.ve === "cho" ? 1100 : 0, nut: con ? "Câu tiếp" : HS.doc() ? "Kết quả" : "Xem kết quả", tiep, cap: () => { Dau.thanh(); Dau.diem(R); } }));
+    Hoi.phanHoi(Object.assign(x, { r, diem: d, lon: r === 1 && n > 0 && n % 5 === 0, qua: moi ? { x2: "Nhân đôi", bang: "50:50", khien: "Chọn lại", lua: "+300 điểm" }[moi] : "", tu: x.ve === "ok" ? Hoi.TU + (moi ? 700 : 0) : x.ve === "cho" ? 1100 : 0, nut: con ? "Câu tiếp" : HS.doc() ? "Kết quả" : "Xem kết quả", tiep, cap: () => { Dau.thanh(); Dau.diem(R); } }));
     // Hạng: hỏi thưa, lúc này em đang xem đáp án nên khỏi phải chờ
     if (G.cfg().lb !== false && G.M.kind === "live") G.layLb(20000).then(() => { const v2 = Dau.hang(); if (v2 > 0 && Hoi.khoa() === `nhip${G.tr}.${i}`) Hoi.phu(v2 > 1 ? `vượt ${v2} bạn` : "vượt một bạn"); });
   }

@@ -287,9 +287,9 @@
     const phien = u.$(".pa.ok.on", tl) || u.$(".pa.on", tl), moc = phien || tl, rm = moc.getBoundingClientRect(), rn = u.$(".nv", goc).getBoundingClientRect(), cap = x.cap || (() => {});
     // Dải đúng/sai ở đáy
     const nut = x.tiep && (x.tu ? (lg ? HS.nut("giu", "Lời giải", "phu", "tin") : "") : HS.nut("next", x.nut || "Câu tiếp", "chinh", ">tiep"));
-    H.dai(x.ve === "ok" ? "dung" : x.ve === "no" ? "sai" : x.ve === "mid" ? "nua" : "cho", `<p class="dai-c"><b>${x.ve === "cho" ? "" : HS.ic(x.ve === "no" ? "sai" : "dung")}<span>${x.dau}</span>${x.diem && !phien ? `<em>+${HS.so(x.diem)}</em>` : ""}</b>${x.qua ? `<small>Thêm quyền ${x.qua}</small>` : x.phu || x.choChu ? `<small>${[x.phu, x.choChu].filter(Boolean).join(" ")}</small>` : ""}</p><div class="dk">${nut || ""}</div>`);
+    H.dai(x.ve === "ok" ? "dung" : x.ve === "no" ? "sai" : x.ve === "mid" ? "nua" : "cho", `<p class="dai-c"><b>${x.ve === "cho" ? "" : HS.ic(x.ve === "no" ? "sai" : "dung")}<span>${x.dau}</span>${x.diem && (HS.doc() ? x.ve === "ok" : !phien) ? `<em>+${HS.so(x.diem)}</em>` : ""}</b>${x.diem && x.ve !== "ok" && HS.doc() ? `<small>+${HS.so(x.diem)} điểm</small>` : x.qua ? `<small>Thêm quyền ${x.qua}</small>` : x.phu || x.choChu ? `<small>${[x.phu, x.choChu].filter(Boolean).join(" ")}</small>` : ""}</p><div class="dk">${nut || ""}</div>`);
     // Điểm nổi trên phiến rồi đốm sáng bay về ô điểm
-    if (x.diem && phien) phien.insertAdjacentHTML("beforeend", `<i class="cong" data-de-duoc>+${HS.so(x.diem)}</i>`);
+    if (x.diem && phien && !HS.doc()) phien.insertAdjacentHTML("beforeend", `<i class="cong" data-de-duoc>+${HS.so(x.diem)}</i>`);
     if (x.im) cap();
     else if (x.ve === "ok") {
       HS.am(x.lon ? "chuoi" : "dung", { bac: x.lon ? 6 : 2 });

@@ -73,8 +73,7 @@
 
   /* ---------- Chủ đề ---------- */
   // Phiến đáp án: một dải hai màu theo chủ đề (mau.phieu), chủ đề chưa có thì pha từ màu nhấn và màu nền của nó. Chữ trắng luôn đọc được
-  const PHIEU = { phoden: ["#B8432F", "#1C5560"], gatroi: ["#B04A3C", "#22497F"], domdom: ["#66701C", "#14544A"], vinhdem: ["#1B7A86", "#3A3F8C"], sanhe: ["#BF4A2A", "#245E78"], chuyentau: ["#1F7A6C", "#2C4F86"], hoanglien: ["#A9563A", "#234F73"], caythan: ["#7C6A1C", "#1D5A44"], dentroi: ["#B4503F", "#3A3F90"], vucsau: ["#12707F", "#2B3C86"] };
-  HS.phieu = (c) => ((c.mau || {}).phieu || PHIEU[c.id] || [tron((c.mau || {}).nhan2 || "#B8323F", "#200810", 0.2), tron((c.mau || {}).nen2 || "#27397F", "#101030", 0.2)]).map((x) => ro(x, "#FFFFFF", 4.7, "#05050A"));
+  HS.phieu = (c) => ((c.mau || {}).phieu || [tron((c.mau || {}).nhan2 || "#B8323F", "#200810", 0.2), tron((c.mau || {}).nen2 || "#27397F", "#101030", 0.2)]).map((x) => ro(x, "#FFFFFF", 4.7, "#05050A"));
   HS.chuDe = (id, { nghiem = false, dong = true } = {}) => {
     const C = L360.Canh, c = C ? C.get(id) : { id: "", mau: {} }, m = Object.assign({ nen: "#12101C", nen2: "#241C3A" }, c.mau), p = HS.phieu(c);
     const bien = {
@@ -100,12 +99,27 @@
     return c;
   };
   HS.cd = () => cdId.replace("-", "");
+  /* Nền lúc trả lời: ảnh tĩnh bản tối của chủ đề. Sân trống đồng vẽ sẵn để trống giữa nên giữ nguyên nét; cảnh nhiều chi tiết thì làm mờ một lần rồi dùng mãi */
   let moId = "";
   const moCanh = () => {
-    const id = HS.cd(), k = id + HS.doc();
-    if (!L360.Sang || !id || moId === k) return;
+    const id = HS.cd(), d = HS.doc(), k = id + d, C = L360.Canh;
+    if (!C || !id || moId === k) return;
     moId = k;
-    L360.Sang.kinh(goc, id, { rong: innerWidth, cao: innerHeight, doc: HS.doc() }).catch((e) => console.warn(e));
+    const src = id === "sandau" ? C.anh(id, "toi", d) : C.anh(id, d ? "doc" : "nen"), dat = (x, c = "") => moId === k && goc.style.setProperty("--mo", `${c}url("${x}")`), toi = "linear-gradient(rgb(7 6 14/.56),rgb(7 6 14/.56)),";
+    if (id === "sandau") return dat(src);
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const w = d ? 90 : 160, h = d ? 160 : 90, a = document.createElement("canvas"), x = a.getContext("2d");
+        a.width = w; a.height = h; x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, w, h);
+        const b = document.createElement("canvas"), y = b.getContext("2d");
+        b.width = w * 4; b.height = h * 4; y.imageSmoothingQuality = "high";
+        // chồng nhiều bản lệch nhau quanh một vòng tròn: mờ êm, không cần filter nên máy nào cũng nhẹ
+        for (let i = 0; i < 13; i++) { const g = (i / 12) * 6.283, r = i ? 9 : 0; y.globalAlpha = 1 / (i + 1); y.drawImage(a, Math.cos(g) * r, Math.sin(g) * r, b.width, b.height); }
+        dat(b.toDataURL("image/jpeg", 0.85), toi);
+      } catch (e) { dat(src, toi); }
+    };
+    im.src = src;
   };
   window.addEventListener("resize", () => goc && goc.dataset.che === "mo" && moCanh());
 

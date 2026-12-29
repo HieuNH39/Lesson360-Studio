@@ -29,7 +29,7 @@ math{font-size:1.16em}math mspace{width:.25em}math mfrac{padding-inline:.08em}
 .hs{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;background:linear-gradient(var(--nen),var(--nen2));isolation:isolate}
 .hs-canh,.hs-phu{position:absolute;inset:0;overflow:hidden}
 .hs-phu{background:#07060E;opacity:0;transition:opacity .3s linear;pointer-events:none}
-.hs[data-che=mo] .hs-phu{opacity:1;background:linear-gradient(180deg,rgb(7 6 14/.62),rgb(7 6 14/.42) 45%,rgb(7 6 14/.66)),var(--kinh-anh,linear-gradient(var(--nen),var(--nen2)));background-size:100% 100%}
+.hs[data-che=mo] .hs-phu{opacity:1;background:var(--mo,linear-gradient(var(--nen),var(--nen2))) center/cover}
 .hs[data-che=vua] .hs-phu{opacity:.3}.hs[data-che=dam] .hs-phu{opacity:.6}
 .hs.nghiem .hs-phu{opacity:0}
 .hs-man{position:relative;z-index:2;grid-row:2;min-height:0}
@@ -232,7 +232,7 @@ math{font-size:1.16em}math mspace{width:.25em}math mfrac{padding-inline:.08em}
   .dk .nut.chinh{min-width:118px}.nut{padding:0 18px;font-size:17px}
   .dai{padding-left:calc(100px + var(--al));padding-right:12px;gap:10px}.dai-c{justify-items:start;text-align:left}.dai-c b{font-size:21px;gap:7px;white-space:nowrap}.dai .nut.chinh .ic{display:none}.dai .nut{padding:0 16px}.dai .nut.chinh{min-width:0}.dai #giu span{display:none}.dai-sai .dai-c small{display:none}.dai-c small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.dai-c{min-width:0}.dai-c b .ic{width:23px;height:23px}.dai .dk{min-width:0}
   .h-nhan{top:8px;padding:6px 14px;font-size:16px}
-  .ds{grid-template-columns:minmax(0,1fr);gap:9px}.ds-h{min-height:0;padding:11px 11px 11px 16px;gap:8px 12px}.ds-n{flex-direction:column;gap:6px}.ds-n button{min-width:66px;min-height:44px;font-size:16px}
+  .ds{grid-template-columns:minmax(0,1fr);gap:9px}.ds-h{min-height:0;padding:10px 10px 10px 16px;gap:6px 12px}.ds-h p{line-height:1.3}.ds-n{flex-direction:column;gap:6px}.ds-n button,.tl.co-lg .ds-n button{min-width:66px;min-height:40px;font-size:16px}.co-lg .ds-n .mo{display:none}.co-lg .ds-g{padding-top:6px;font-size:16px}
   .tu3{grid-template-columns:minmax(0,1fr);gap:10px}.o-go{min-height:62px}.o-go input{font-size:21px}.viet{min-height:200px}.viet textarea{font-size:18px;padding:16px}
   .sx-s li{width:28px}.sx{gap:0 8px}.sx-t{padding:9px 10px 11px 16px;min-height:58px}
   .gh{gap:0 44px}.gh-t,.gh-p{padding:9px 18px;min-height:60px}
