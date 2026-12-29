@@ -313,10 +313,9 @@ math{font-size:1.16em}math mspace{width:.25em}math mfrac{padding-inline:.08em}
 @media (min-width:720px){.gon~.cho-e{padding-block:8px calc(8px + var(--ab))}.gon~.cho-e button{width:48px;height:48px}}
 .em5 button{width:62px;height:62px;border-radius:var(--r2);display:grid;place-items:center;background:rgb(255 255 255/.14);box-shadow:inset 0 -5px 0 rgb(0 0 0/.24);transition:transform .1s}.em5 button:nth-child(odd){transform:rotate(3deg)}.em5 button:nth-child(even){transform:rotate(-3deg) translateY(-5px)}.em5 button:hover{background:rgb(255 255 255/.24)}.em5 button:active{transform:scale(.88)}.em5 img{width:38px;height:38px;display:block}
 
-/* Bề ngang hẹp dần: nhãn quyền gọn lại, rồi xếp hai hàng hai cột, rồi thẻ giữa xuống hàng dưới. Hai góc không bao giờ chạm thẻ giữa. */
+/* Bề ngang hẹp dần: nhãn quyền gọn lại, rồi xếp hai hàng hai cột; hẹp hơn nữa thì dùng kiểu mỗi thứ một góc (lớp thap). Hai góc không bao giờ chạm thẻ giữa. */
 @media (min-width:720px) and (max-width:1440px){.cho-tr{padding-inline:calc(14px + var(--al)) 14px}.cho-q{gap:6px}.cho-q .vp-d{gap:5px;padding:0 9px 0 6px}.cho-gi{--goc:480px}}
 @media (min-width:720px) and (max-width:1339px){.cho-tr{width:calc(284px + var(--al))}.cho-tr h2{text-wrap:balance}.cho-q{display:grid;grid-template-columns:1fr 1fr}.cho-gi{--goc:300px}}
-@media (min-width:720px) and (max-width:999px){.cho-tr,.cho-m{display:none}.cho-tu{margin-top:calc(16px + var(--at))}.cho-gi,.hs:not([data-cd=sandau]) .cho-gi{--goc:20px;top:calc(92px + var(--at));padding:10px 22px 12px;border-radius:var(--r1);background:rgb(9 8 16/.62)}.cho-b{max-width:70vw}}
 
 /* ===== Đếm ngược ===== */
 .man-dem{padding:0;overflow:hidden}
@@ -464,7 +463,7 @@ math{font-size:1.16em}math mspace{width:.25em}math mfrac{padding-inline:.08em}
 .chi-doc{display:none!important}@media (max-aspect-ratio:102/100),(max-width:719px){.chi-doc{display:block!important}.chi-ngang{display:none!important}}
 /* Máy tính bảng dựng dọc */
 @media (max-aspect-ratio:102/100) and (min-width:700px){.pas{max-height:calc(var(--n,4)*140px)}.lg{font-size:21px;padding:20px 24px 22px}.pa small{font-size:18px}.ds-n button,.fb .tl .ds-n button{min-height:46px;font-size:18px}}
-/* Phòng chờ trên màn thấp nằm ngang: mỗi thứ một góc, bục ở giữa */
+/* Phòng chờ trên màn ngang mà thấp hoặc hẹp: mỗi thứ một góc, bục ở giữa */
 .thap :is(.cho-tr,.cho-m,.cho-b,.cho-tu small){display:none}
 .man-cho.thap .cho-tu{margin:calc(12px + var(--at)) 0 0 calc(14px + var(--al));padding-right:14px}.thap .cho-tu i{width:46px;height:46px;font-size:21px;margin-right:10px}.thap .cho-tu b{font-size:16px}
 .man-cho.thap .cho-ph{padding:calc(12px + var(--at)) calc(14px + var(--ar)) 0 0;background:none;max-width:none;flex-wrap:nowrap}.thap .cho-ph :is(.d-ma,.d-n){background:rgb(9 8 16/.78)}
