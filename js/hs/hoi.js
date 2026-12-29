@@ -306,7 +306,9 @@
     const phien = u.$(".pa.ok.on", tl) || u.$(".pa.on", tl), moc = phien || tl, rm = moc.getBoundingClientRect(), rn = u.$(".nv", goc).getBoundingClientRect(), cap = x.cap || (() => {});
     // Dải đúng/sai ở đáy
     const nut = x.tiep && (x.tu ? (lg ? HS.nut("giu", "Lời giải", "phu", "tin") : "") : HS.nut("next", x.nut || "Câu tiếp", "chinh", ">tiep"));
-    H.dai(x.ve === "ok" ? "dung" : x.ve === "no" ? "sai" : x.ve === "mid" ? "nua" : "cho", `<p class="dai-c"><b>${x.ve === "cho" ? "" : HS.ic(x.ve === "no" ? "sai" : "dung")}<span>${x.dau}</span>${x.diem && (HS.doc() ? x.ve === "ok" : !phien) ? `<em>+${HS.so(x.diem)}</em>` : ""}</b>${x.diem && x.ve !== "ok" && HS.doc() ? `<small>+${HS.so(x.diem)} điểm</small>` : x.qua ? `<small>Thêm quyền ${x.qua}</small>` : x.phu || x.choChu ? `<small>${[x.phu && x.choChu ? x.phu.replace(/\.$/, "") : x.phu, x.choChu].filter(Boolean).join(" · ")}</small>` : ""}</p><div class="dk">${nut || ""}</div>`);
+    // Dọc và ngang ghi điểm ở hai chỗ khác nhau; viết sẵn cả hai, CSS chọn theo chiều màn nên xoay máy vẫn đúng chỗ
+    const eN = x.diem && !phien, eD = x.diem && x.ve === "ok", sD = x.diem && x.ve !== "ok", them = x.qua ? `Thêm quyền ${x.qua}` : [x.phu && x.choChu ? x.phu.replace(/\.$/, "") : x.phu, x.choChu].filter(Boolean).join(" · ");
+    H.dai(x.ve === "ok" ? "dung" : x.ve === "no" ? "sai" : x.ve === "mid" ? "nua" : "cho", `<p class="dai-c"><b>${x.ve === "cho" ? "" : HS.ic(x.ve === "no" ? "sai" : "dung")}<span>${x.dau}</span>${eN || eD ? `<em class="${eN && eD ? "" : eN ? "chi-ngang" : "chi-doc"}">+${HS.so(x.diem)}</em>` : ""}</b>${sD ? `<small class="chi-doc">+${HS.so(x.diem)} điểm</small>` : ""}${them ? `<small class="${sD ? "chi-ngang" : ""}">${them}</small>` : ""}</p><div class="dk">${nut || ""}</div>`);
     // Điểm nổi trên phiến rồi đốm sáng bay về ô điểm
     if (x.diem && phien && !HS.doc()) phien.insertAdjacentHTML("beforeend", `<i class="cong" data-de-duoc>+${HS.so(x.diem)}</i>`);
     if (x.im) cap();
@@ -330,17 +332,26 @@
     const co = (el) => { for (const c of [26, 24, 22, 20, 18]) { el.style.fontSize = c + "px"; if (el.scrollHeight <= el.clientHeight + 1) break; } }; // chữ to nhất còn vừa khung
     const moLg = () => {
       if (!lg || !goc.isConnected || u.$(".lg", goc)) return;
-      const el = u.html(lg), hop = u.$(".pas", tl), pas = u.$$(".pa", tl), giu = pas.filter((b) => b.matches(".ok,.no,.nua")), doc = HS.doc();
-      if (hop && doc) HS.truot(giu, () => { pas.forEach((b) => giu.includes(b) || (b.hidden = true)); hop.classList.add("gon"); hop.append(el); cau.vua(); }, 260);
-      else if (hop) {
-        const cot = getComputedStyle(hop).gridTemplateColumns.split(" ").length, t = Hoi.oTrong(cot, pas.length, giu.map((b) => pas.indexOf(b)));
-        pas.forEach((b, p) => ((b.style.gridColumn = (p % cot) + 1), (b.style.gridRow = Math.floor(p / cot) + 1))); // ghim chỗ từng phiến: lưới không xếp lại, phiến giữ nguyên chiều cao
-        if (t) ((el.style.gridColumn = `${t[0]}/${t[1] + 1}`), (el.style.gridRow = `${t[2]}/${t[3] + 1}`), hop.append(el), co(el));
-        else (u.$(".de", goc).append(el), cau.vua()); // mọi phiến đều còn: lời giải nối vào khung câu hỏi
-      } else (tl.classList.add("co-lg"), tl.append(el), cau.vua(), doc || co(el));
+      const el = u.html(lg), hop = u.$(".pas", tl), pas = u.$$(".pa", tl), giu = pas.filter((b) => b.matches(".ok,.no,.nua"));
+      const dat = () => {
+        if (hop && HS.doc()) (pas.forEach((b) => giu.includes(b) || (b.hidden = true)), hop.classList.add("gon"), hop.append(el), cau.vua());
+        else if (hop) {
+          const cot = getComputedStyle(hop).gridTemplateColumns.split(" ").length, t = Hoi.oTrong(cot, pas.length, giu.map((b) => pas.indexOf(b)));
+          pas.forEach((b, p) => ((b.style.gridColumn = (p % cot) + 1), (b.style.gridRow = Math.floor(p / cot) + 1))); // ghim chỗ từng phiến: lưới không xếp lại, phiến giữ nguyên chiều cao
+          if (t) ((el.style.gridColumn = `${t[0]}/${t[1] + 1}`), (el.style.gridRow = `${t[2]}/${t[3] + 1}`), hop.append(el), co(el));
+          else (u.$(".de", goc).append(el), cau.vua()); // mọi phiến đều còn: lời giải nối vào khung câu hỏi
+        } else (tl.classList.add("co-lg"), tl.append(el), cau.vua(), HS.doc() || co(el));
+      };
+      hop && HS.doc() ? HS.truot(giu, dat, 260) : dat();
       HS.dong(el, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], 260);
       const cu = u.$(".h-cuon", goc);
-      if (doc) setTimeout(() => el.isConnected && cu.scrollHeight > cu.clientHeight + 4 && cu.scrollTo({ top: cu.scrollHeight, behavior: HS.yen() ? "auto" : "smooth" }), 320);
+      if (HS.doc()) setTimeout(() => el.isConnected && cu.scrollHeight > cu.clientHeight + 4 && cu.scrollTo({ top: cu.scrollHeight, behavior: HS.yen() ? "auto" : "smooth" }), 320);
+      // Xoay màn hay đổi cỡ cửa sổ lúc đang xem lời giải: gỡ ra, đo lại rồi đặt theo chiều mới
+      let hr = 0;
+      const thao = () => { el.remove(); el.removeAttribute("style"); tl.classList.remove("co-lg"); hop && hop.classList.remove("gon"); pas.forEach((b) => ((b.hidden = false), (b.style.gridColumn = b.style.gridRow = ""))); };
+      const lai = () => (clearTimeout(hr), (hr = setTimeout(() => el.isConnected && H === me && (thao(), cau.vua(true), dat()), 140)));
+      window.addEventListener("resize", lai);
+      HS.don(() => (window.removeEventListener("resize", lai), clearTimeout(hr)));
     };
     const cho = /^(ghep|sapxep|phanloai)$/.test(q.type) && x.lo && x.r < 1 ? 1500 : 340;
     if (lg && x.ve !== "ok") x.im ? moLg() : setTimeout(moLg, HS.yen() ? 0 : cho);
@@ -355,7 +366,7 @@
     if (x.tu) tuTiep = setTimeout(di, x.tu);
   };
   // Thêm vào dòng chữ nhỏ trên dải đúng/sai (vừa vượt mấy bạn)
-  Hoi.phu = (chu) => { const c = Hoi.dang() && u.$(".dai-c", H.goc); if (!c) return; let s = u.$("small", c); if (!s) c.append((s = document.createElement("small"))); s.textContent = s.textContent && !HS.doc() ? `${s.textContent} · ${chu}` : chu[0].toUpperCase() + chu.slice(1); HS.dong(s, [{ opacity: 0.2 }, { opacity: 1 }], 220); };
+  Hoi.phu = (chu) => { const c = Hoi.dang() && u.$(".dai-c", H.goc); if (!c) return; let s = u.$$("small", c).find((e) => getComputedStyle(e).display !== "none"); if (!s) c.append((s = document.createElement("small"))); s.textContent = s.textContent && !HS.doc() ? `${s.textContent} · ${chu}` : chu[0].toUpperCase() + chu.slice(1); HS.dong(s, [{ opacity: 0.2 }, { opacity: 1 }], 220); };
   Hoi.dungTu = () => clearTimeout(tuTiep);
   Hoi.thoi = () => { clearInterval(clk); clearTimeout(tuTiep); H = null; };
 

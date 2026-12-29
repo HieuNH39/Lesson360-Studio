@@ -420,13 +420,16 @@
     u.$(".de-q", nd).style.width = "";
     if (hop) hop.classList.remove("be");
     if (doc) {
+      const B = W >= 660 ? 1.3 : 1; // máy tính bảng dựng dọc: rộng gần gấp đôi điện thoại nên chữ cũng to theo
       if (hop) (hop.style.removeProperty("--cot"), hop.style.setProperty("--n", pas.length));
       const cu = u.$(".h-cuon", goc) || goc, tran = () => cu.scrollHeight > cu.clientHeight + 2 || pas.some((b) => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1);
-      chu("--cq", DQ[i]); chu("--ct", DP[j]);
+      chu("--cq", DQ[i] * B); chu("--ct", DP[j] * B);
       if (tran()) goc.classList.add("chat");
-      while (tran() && (i < h || j < h)) { i < h && (i <= j + 2 || j >= h) ? i++ : j++; chu("--cq", DQ[i]); chu("--ct", DP[j]); }
+      while (tran() && (i < h || j < h)) { i < h && (i <= j + 2 || j >= h) ? i++ : j++; chu("--cq", DQ[i] * B); chu("--ct", DP[j] * B); }
     } else if (hop) {
-      const N = pas.length, tran = () => pas.some((b) => b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1), cao = Math.min(400, Math.max(170, Math.round(innerHeight * 0.41)));
+      // chữ phải nằm gọn trong lòng phiến, chừa lề trên cho nhãn "Em chọn"
+      const kp = pas[0] ? getComputedStyle(pas[0]) : null, le = kp ? parseFloat(kp.paddingTop) + parseFloat(kp.paddingBottom) : 0;
+      const N = pas.length, tran = () => pas.some((b) => b.firstElementChild.offsetHeight > b.clientHeight - le + 1 || b.scrollWidth > b.clientWidth + 1), san = innerHeight < 520 ? 96 : 150, cao = Math.min(400, Math.max(san + 20, Math.round(innerHeight * 0.41)));
       let ph = cao, cot = N <= 4 ? N : W >= 1240 || N === 5 && W >= 1000 ? N : 3;
       const thu = () => { hop.style.setProperty("--cot", cot); dat("--ph", ph); chu("--ct", CP[j]); while (tran() && j < h) chu("--ct", CP[++j]); return !tran() && CP[j] >= 20; };
       const j0 = j;
@@ -436,7 +439,7 @@
       const vua = () => de.offsetHeight <= hde.clientHeight - 40;
       while (!vua()) {
         const ph2 = ph - 20;
-        if (ph2 >= 150) { dat("--ph", ph2); if (!tran()) { ph = ph2; continue; } dat("--ph", ph); }
+        if (ph2 >= san) { dat("--ph", ph2); if (!tran() || (san < 150 && j < h && (chu("--ct", CP[++j]), !tran()))) { ph = ph2; continue; } dat("--ph", ph); }
         if (i < h) { chu("--cq", CQ[++i]); continue; }
         nd.classList.add("cuon");
         break;
@@ -472,10 +475,10 @@
     khoa(!!o.xem);
     let hen = 0;
     let co = [0, 0], giuCo = false;
-    const gon = o.xem === "gon", vua = () => { if (!goc.isConnected || gon) return; X.vua && X.vua(); co = vuaKhung(goc, de, tl, q, giuCo ? co : [0, 0]); };
-    C.vua = () => (cancelAnimationFrame(hen), (hen = requestAnimationFrame(vua)));
+    const gon = o.xem === "gon", vua = (moi) => { if (!goc.isConnected || gon) return; X.vua && X.vua(); co = vuaKhung(goc, de, tl, q, giuCo && !moi ? co : [0, 0]); };
+    C.vua = (moi) => (cancelAnimationFrame(hen), (hen = requestAnimationFrame(() => vua(moi))));
     vua();
-    const ro = () => C.vua();
+    const ro = () => C.vua(true);
     if (!gon) {
       window.addEventListener("resize", ro);
       document.fonts && document.fonts.ready.then(ro);
