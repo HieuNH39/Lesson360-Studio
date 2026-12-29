@@ -279,3 +279,12 @@ ghita_chat = _mot('ghitachat', lambda: Tap(quet(GH + '/karoryfer.black-and-green
 bass_ngan = _mot('bassngan', lambda: Tap(quet(GH + '/karoryfer.growlybass/staccato', '*.wav', r'^(?P<n>[a-g]b?\d)_staccato', .75, -1), 1.5, dong=14))
 def bass_funk(ds, n): # nốt chặn dùng mẫu staccato, nốt ngân dùng mẫu thường
     return gay_(bass_dien, [d for d in ds if not (d[4] or {}).get('tat')], n, rel=.045, lech=3) + gay_(bass_ngan, [d for d in ds if (d[4] or {}).get('tat')], n, rel=.03, lech=3)
+# ───────── Thêm cho Vịnh Đêm, Rừng Đom Đóm, Cây Thần, Đèn Trời, Vực Sâu (đều ghi thấp hơn thật một quãng tám) ─────────
+_SI = VC + '/Idiophones'; _AE = VC + '/Aerophones/Edge-blown Aerophones'
+chuong_tay = _mot('chuongtay', lambda: Tap(quet(_SI + '/Struck Idiophones/Hand Chimes', '*.wav', r'sus_(?P<n>[A-G]#?\d)_', .7, 1), 7., dong=20))                                      # chuông ống cầm tay
+coc = _mot('coc', lambda: Tap(quet(_SI + '/Friction Idiophones/Wine Glasses/Sustains', 'Slow/*.wav', r'glass\d_(?P<n>[A-G]#?\d)_', .7, 1), 20., song=True, dong=16))                    # cốc thuỷ tinh xoa vành
+hac_nho = _mot('hacnho', lambda: Tap(quet(VC + '/Chordophones/Composite Chordophones/Folk Harp', '*.wav', r'Normal_(?P<n>[A-G]#?\d)_v(?P<v>\d)', {'1': .4, '2': .75, '3': .95}, 1), 6., dong=20)) # hạc nhỏ dân gian
+_PS = VC + '/Chordophones/Zithers/Psaltery, Bowed and Plucked'
+dan_keo = _mot('psalkeo', lambda: Tap(quet(_PS + '/LongBow', '*.wav', r'Psaltery_(?P<n>[A-G]#?\d)_', .7, 1), 5.5, song=True, dong=16)); dan_gay = _mot('psalgay', lambda: Tap(quet(_PS + '/Pluck', '*.wav', r'Psaltery_(?P<n>[A-G]#?\d)_', .7, 1), 4., dong=18))
+ocarina = _mot('ocarina', lambda: Tap(quet(_AE + '/Ocarina, Typical/Sustains/SusVib', '*.wav', r'SusVib_(?P<n>[A-G]#?\d)', .7, 1), 6., song=True, dong=16)); sao_tram = _mot('saotram', lambda: Tap(quet(_AE + '/Baroque Tenor Recorder/SusVib', '*.wav', r'SusVib_(?P<n>[A-G]#?\d)_', .7, 1), 5.5, song=True, dong=16)); sao_tram_ngan = _mot('saotramng', lambda: Tap(quet(_AE + '/Baroque Tenor Recorder/Staccato', '*.wav', r'Stac_(?P<n>[A-G]#?\d)_', .7, 1), 1.5, dong=18))
+xylo = _mot('xylo', lambda: Tap(quet(_SI + '/Struck Idiophones/Xylophone/Medium Mallets', '*.wav', r'Medium_(?P<n>[A-G]#?\d)_(?P<v>p|mf|ff)', {'p': .35, 'mf': .65, 'ff': .95}, 1), 2., dong=20)); saxello = _mot('saxello', lambda: Tap(quet(VC + '/Aerophones/Reed Aerophones/Saxello/Vibrato', '*.wav', r'Spirit_(?P<n>[A-G]#?\d)_', .8, 1), 6., song=True, dong=14))
