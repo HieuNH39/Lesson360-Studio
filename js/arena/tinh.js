@@ -10,9 +10,30 @@
 
   const CONG = 46; // nửa bề ngang cổng Xuất phát của cảnh (cả ba cảnh cùng một chỗ): bạn chưa vững câu nào đứng chờ trước cổng, không che chữ trên cổng
 
+  // Chia chỗ trong một cụm sao cho các bạn đang đứng đó phải nhích ít nhất, để không ai lướt qua ai. ds: [{x, y} | null (vừa tới)]; o: [[x, y]…]
+  const chiaCho = (ds, o) => {
+    const n = ds.length, dung = o.map(() => false), dang = new Array(n);
+    let tot = Infinity, kq = null;
+    const thu = ds.map((d, i) => i).sort((a, b) => (ds[a] ? 0 : 1) - (ds[b] ? 0 : 1)); // bạn đã đứng sẵn chọn trước
+    const di = (k, phi) => {
+      if (phi >= tot) return;
+      if (k === n) return void ((tot = phi), (kq = dang.slice()));
+      const i = thu[k], d = ds[i];
+      for (let j = 0; j < o.length; j++) {
+        if (dung[j]) continue;
+        dung[j] = true; dang[i] = j;
+        di(k + 1, phi + (d ? (d.x - o[j][0]) ** 2 + (d.y - o[j][1]) ** 2 : j * 0.01));
+        dung[j] = false;
+        if (!d) break; // các bạn vừa tới như nhau, lấy chỗ trống đầu tiên
+      }
+    };
+    di(0, 0);
+    return kq || ds.map((_, i) => i);
+  };
+
   C.tinh = (e, K) => {
     e.innerHTML = `<div class="ti"><svg class="ti-d" aria-hidden="true"><path/></svg><div class="ti-n"></div><section class="ti-o"></section><aside class="ti-l"></aside></div>`;
-    const g = e.firstElementChild, svg = u.$(".ti-d", e), n = u.$(".ti-n", e), o = u.$(".ti-o", e), al = u.$(".ti-l", e), co = new Map(), gom = new Map();
+    const g = e.firstElementChild, svg = u.$(".ti-d", e), n = u.$(".ti-n", e), o = u.$(".ti-o", e), al = u.$(".ti-l", e), co = new Map(), gom = new Set();
     let cuoi = null, cdCu = "", luc = 0, hen = 0, V1 = null, tr = [], trang = 0, lat = Date.now(), mung = false;
     // ----- Danh sách chia trang: hàng nào cũng hiện trọn; nhóm dài sang trang sau thì nhắc lại tên nhóm. Bảy giây lật một trang, lăn chuột để lật tay
     const HD = 44, HR = 46, NHOM = [["Lên đỉnh", (b) => b.tinh.dinh], ["Gần đỉnh", (b) => !b.tinh.dinh && b.tinh.p >= 0.75], ["Đang leo", (b) => b.tinh.p < 0.75]];
@@ -57,6 +78,7 @@
         if (c.b === dinh) return (c.hang = true), void (c.y = Math.max(q.y, by(176) + DAU / 2 + 8));
         c.r = TAM[Math.min(6, n)] * DAU;
         if (c.b === doi) return void (c.x -= CONG * s + c.r + 10);
+        if (c.p < 0.2) c.x = Math.max(c.x, cho(duong, 0).x + CONG * s + 8 + c.r); // vừa rời cổng Xuất phát thì đứng hẳn sang phải, không che chữ trên cổng
         const h = (n > 2 ? 1.03 : 0.5) * DAU, tren = c.y - 6 - h;
         if (c.x + c.r <= bx(650) || c.x - c.r >= bx(784) || tren >= by(306) || c.y + h <= by(258)) return;
         if (c.p >= 0.885) c.x = bx(650) - c.r;
@@ -98,7 +120,10 @@
           const M = c.hang ? 5 : 6, du = c.b.length > M, m = Math.min(M, c.b.length), xep = c.hang ? Array.from({ length: m }, (_, i) => [(i - (m - 1) / 2) * 1.07, 0]) : CUM[m];
           // ai vừa nhúc nhích thì được hiện mặt, còn lại gom vào "+N"
           const b = du ? c.b.slice().sort((x, y) => (y.cuoi ? y.cuoi.t : 0) - (x.cuoi ? x.cuoi.t : 0)) : c.b;
-          b.forEach((x, i) => { const k = du ? Math.min(M - 1, i) : i, q = xep[k]; dich.set(x.uid, { x: c.x + q[0] * DAU, y: c.y - 6 + q[1] * DAU, an: du && i >= M - 1 }); });
+          const o = xep.map((q) => [c.x + q[0] * DAU, c.y - 6 + q[1] * DAU]), hien = du ? b.slice(0, M - 1) : b;
+          const cho1 = chiaCho(hien.map((x) => { const q = co.get(x.uid); return q && !q.an && Math.abs(q.vt - x.tinh.vt) < 1e-4 ? q : null; }), du ? o.slice(0, M - 1) : o);
+          hien.forEach((x, i) => dich.set(x.uid, { x: o[cho1[i]][0], y: o[cho1[i]][1], an: false }));
+          if (du) b.slice(M - 1).forEach((x) => dich.set(x.uid, { x: o[M - 1][0], y: o[M - 1][1], an: true }));
           if (du) nhom.push({ x: c.x + xep[M - 1][0] * DAU, y: c.y - 6 + xep[M - 1][1] * DAU, n: b.length - M + 1, k: Math.round(c.p * 1000) });
         });
         V.ban.forEach((b) => {
@@ -111,13 +136,20 @@
             n.appendChild(q.el);
           }
           if (q.av !== b.av) q.el.src = A.thAnh((q.av = b.av), { khung: "dau" });
-          const cu = q.vt, len = !moi && cuoi && b.tinh.vt > cu + 1e-4, xuong = !moi && cuoi && b.tinh.vt < cu - 1e-4, f = (p) => `translate(${(p.x - DAU / 2).toFixed(1)}px,${(p.y - DAU / 2).toFixed(1)}px)`;
-          if (!moi && (len || xuong) && q.el.animate && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
-            // đi đúng theo đường, không cắt ngang núi
-            const m = 14, K1 = [{ transform: f(q) }];
-            for (let i = 1; i < m; i++) { const z = cho(duong, cu + ((b.tinh.vt - cu) * i) / m); K1.push({ transform: f({ x: z.x, y: z.y - 6 }) }); }
-            K1.push({ transform: f(t) });
-            q.el.animate(K1, { duration: len ? Math.min(1800, 800 + (b.tinh.vt - cu) * 2600) : 520, easing: "cubic-bezier(.3,.1,.3,1)" });
+          const cu = q.vt, len = !moi && cuoi && b.tinh.vt > cu + 1e-4, xuong = !moi && cuoi && b.tinh.vt < cu - 1e-4, f = (p, z) => `translate(${(p.x - DAU / 2).toFixed(1)}px,${(p.y - DAU / 2).toFixed(1)}px)${z ? ` scale(${z})` : ""}`, dong = q.el.animate && !matchMedia("(prefers-reduced-motion:reduce)").matches;
+          if ((len || xuong) && dong) {
+            // Đi đúng theo đường, không cắt ngang núi: thu nhỏ trong một đốm sáng, chạy SAU LƯNG các bạn đang đứng, tới nơi mới hiện đủ cỡ
+            const m = 14, D = len ? Math.min(1700, 900 + (b.tinh.vt - cu) * 2600) : 620, z = [], an0 = q.an, sang = u.html(`<i class="ti-q"></i>`);
+            for (let i = 0; i <= m; i++) { const w = i === 0 ? { x: q.x, y: q.y } : i === m ? t : cho(duong, cu + ((b.tinh.vt - cu) * i) / m); z.push(i && i < m ? { x: w.x, y: w.y - 6 } : w); }
+            q.chay && q.chay.forEach((a) => a.cancel());
+            q.sang && q.sang.remove();
+            n.prepend((q.sang = sang));
+            q.el.classList.add("di");
+            q.el.dataset.deDuoc = ""; // đang chạy sau lưng các bạn: phép thử chồng lấn bỏ qua
+            const nho = 0.46, a1 = q.el.animate(z.map((w, i) => ({ transform: f(w, i === 0 ? (an0 ? 0.2 : 1) : i === m ? 1 : nho), offset: i === 0 ? 0 : i === m ? 1 : 0.14 + (0.7 * (i - 1)) / (m - 2), easing: i === m - 1 ? "cubic-bezier(.3,1.5,.5,1)" : "linear", ...(t.an ? { opacity: i === m ? 0 : 1 } : i === 0 && an0 ? { opacity: 0 } : { opacity: 1 }) })), { duration: D, easing: "linear" });
+            const a2 = sang.animate(z.map((w, i) => ({ transform: f(w), opacity: i === 0 || i === m ? 0 : 1, offset: i === 0 ? 0 : i === m ? 1 : 0.14 + (0.7 * (i - 1)) / (m - 2) })), { duration: D, easing: "linear", fill: "both" });
+            q.chay = [a1, a2];
+            a1.onfinish = () => { q.el.classList.remove("di"); delete q.el.dataset.deDuoc; sang.remove(); q.chay = null; };
             if (len) setTimeout(() => {
               const toi = b.tinh.dinh && !q.dinh;
               if (toi) K.tren.no(t.x, t.y, { mau: "#FFD98A", co: 200, t: 560 });
@@ -129,18 +161,31 @@
               } else if (b.tinh.trai > q.trai) K.keu("trai");
               q.dinh = b.tinh.dinh;
               q.trai = b.tinh.trai;
-            }, 900);
+            }, D * 0.86);
+          } else if (dong && !t.an && (moi ? !!cuoi : q.an)) {
+            // vừa vào phòng, hoặc vừa ra khỏi ô "+N": hiện ngay tại chỗ, không trượt ngang qua bạn khác
+            q.el.style.transition = "none"; q.el.style.transform = f(t); void q.el.offsetWidth; q.el.style.transition = "";
+            q.el.animate([{ transform: f(t, 0.3), opacity: 0 }, { transform: f(t, 0.3), opacity: 0, offset: 0.45 }, { transform: f(t, 1), opacity: 1 }], { duration: 640, easing: "cubic-bezier(.3,1.3,.5,1)" });
           }
           if (moi || !len) ((q.dinh = b.tinh.dinh), (q.trai = b.tinh.trai));
-          q.el.style.transform = f(t);
+          if (!(t.an && !q.an && !moi && !len && !xuong)) q.el.style.transform = f(t); // vào ô "+N" thì mờ đi tại chỗ
           q.el.classList.toggle("an", t.an);
           q.el.classList.toggle("mat", b.tt === "mat");
-          Object.assign(q, { x: t.x, y: t.y, vt: b.tinh.vt });
+          Object.assign(q, { x: t.x, y: t.y, vt: b.tinh.vt, an: t.an });
         });
-        co.forEach((q, id) => dich.has(id) || (q.el.remove(), co.delete(id)));
+        co.forEach((q, id) => dich.has(id) || (q.el.remove(), q.sang && q.sang.remove(), co.delete(id)));
+        // Ô "+N": cụm cũ thì ô đi theo cụm; cụm mới thì ô hiện sau khi các bạn đã tới nơi
         const con = new Set();
-        nhom.forEach((x, i) => { let q = gom.get(i); if (!q) gom.set(i, (q = n.appendChild(u.html(`<b class="ti-g"></b>`)))); con.add(i); q.textContent = `+${x.n}`; q.style.transform = `translate(${x.x - DAU / 2}px,${x.y - DAU / 2}px)`; });
-        gom.forEach((q, i) => con.has(i) || (q.remove(), gom.delete(i)));
+        nhom.forEach((x) => {
+          let q = null, gan = 1.7 * DAU;
+          gom.forEach((g) => { const d = Math.hypot(g.x - x.x, g.y - x.y); if (!con.has(g) && d < gan) ((gan = d), (q = g)); });
+          if (!q) (q = { el: n.appendChild(u.html(`<b class="ti-g ${cuoi ? "moi" : ""}"></b>`)) }, gom.add(q));
+          con.add(q);
+          Object.assign(q, x);
+          q.el.textContent = `+${x.n}`;
+          q.el.style.transform = `translate(${x.x - DAU / 2}px,${x.y - DAU / 2}px)`;
+        });
+        gom.forEach((q) => con.has(q) || (q.el.remove(), gom.delete(q)));
         cuoi = V;
     };
     return {

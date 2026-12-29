@@ -62,7 +62,7 @@
 
   /* ---------- Tải mã, giao diện của trò ---------- */
   const TEP = { trongtran: ["trongtran"], lattranh: ["lattranh"], vuan: ["vuan.vu", "vuan"], thuongcang: ["thuongcang"] }, MAY = { trongtran: ["trongtran.may"], vuan: ["vuan.may"] };
-  const BAN = "a3ac4636"; // mã nội dung của js/san, css và bộ ánh sáng, do tools/build_pages.py ghi: đổi trò là máy lấy bản mới ngay
+  const BAN = "849517b7"; // mã nội dung của js/san, css và bộ ánh sáng, do tools/build_pages.py ghi: đổi trò là máy lấy bản mới ngay
   const ban = (f) => `${f}?v=${BAN}`;
   // Báo trình duyệt tải trước cả loạt cùng lúc; loadScript bên dưới vẫn chạy đúng thứ tự
   const daBao = new Set(), baoTruoc = (ds) => ds.forEach((f) => { const h = ban(f); if (daBao.has(h)) return; daBao.add(h); const k = document.createElement("link"); k.rel = "preload"; k.as = "script"; k.href = h; document.head.appendChild(k); });

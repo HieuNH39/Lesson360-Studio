@@ -220,7 +220,8 @@
     const veBen = (xem) => {
       const Q0 = tinhQuan(ctx, s), k = JSON.stringify([s.h, xem, Q0.map((q) => q.l.map((y) => [y.x.uid, y.x.av, y.t.tl ? 1 : 0, xem ? y.t.r : 0]))]);
       if (benCu === k) return; benCu = k;
-      Q0.forEach((q, i) => { const e = E.ben[i]; e.style.setProperty("--c", San.DOI[i].m); e.style.setProperty("--s", San.DOI[i].s); const cot = q.l.length > 9 ? Math.ceil(q.l.length / 2) : q.l.length || 1; e.style.setProperty("--cot", cot); e.dataset.n = cot > 9 ? "nhieu" : "";
+      Q0.forEach((q, i) => { const e = E.ben[i]; e.style.setProperty("--c", San.DOI[i].m); e.style.setProperty("--s", San.DOI[i].s); // chỗ mỗi bên vừa đúng 8 đầu cỡ thường, 12 đầu cỡ vừa hoặc 16 đầu cỡ nhỏ một hàng
+        const m = q.l.length, cot = m > 36 ? 16 : m > 24 ? Math.ceil(m / 3) : m > 8 ? Math.ceil(m / 2) : m || 1; e.style.setProperty("--cot", cot); e.dataset.n = cot > 12 ? "dong" : cot > 8 ? "nhieu" : "";
         const con = new Map([...e.querySelectorAll("[data-k]")].map((x) => [x.dataset.k, x])); let g = $("div", e), p = $("p", e); if (!g) { e.innerHTML = "<p></p><div></div>"; g = $("div", e); p = $("p", e); }
         viet(p, xem ? `<b>${q.dung}<small>/${q.n}</small></b> đúng` : `<b>${q.tl}<small>/${q.n}</small></b> đã trả lời`);
         q.l.forEach((y) => { let x = con.get(y.x.uid); if (!x) { x = document.createElement("span"); x.dataset.k = y.x.uid; g.appendChild(x); } con.delete(y.x.uid); if (x._av !== y.x.av) { x._av = y.x.av; x.innerHTML = `<img src="${TH.anh(y.x.av, { khung: "dau", co: 96, mau2: San.DOI[i].m })}" alt="">`; } x.title = y.x.ten; x.className = xem ? (y.t.r === 1 ? "co d" : "") : y.t.tl ? "co" : ""; }); con.forEach((x) => x.remove()); });
