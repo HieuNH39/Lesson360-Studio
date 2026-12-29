@@ -228,6 +228,26 @@
   // Hộp ôm sát phần nhìn thấy của một hình: [trái, trên, phải, dưới] theo tỉ lệ; bỏ bóng, tia sáng mờ
   const hopNho = new WeakMap();
   V.hop = (c) => { if (hopNho.has(c)) return hopNho.get(c); const n = 96, m = Math.round((n * c.height) / c.width), k = V.mk(n, m), y = k.getContext("2d", { willReadFrequently: true }); y.drawImage(c, 0, 0, n, m); const d = y.getImageData(0, 0, n, m).data; let a = n, b = m, e = 0, f = 0; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) if (d[(j * n + i) * 4 + 3] > 120) { a = Math.min(a, i); b = Math.min(b, j); e = Math.max(e, i + 1); f = Math.max(f, j + 1); } const r = e > a ? [a / n, b / m, e / n, f / m] : [0, 0, 1, 1]; hopNho.set(c, r); k.width = k.height = 0; return r; };
+  // Người nhỏ trong đám đông: chỉ để Tò He và đồ mặc, bỏ hào quang, đồ bay quanh người và bạn đồng hành cho đỡ rối
+  const kGon = new Map();
+  V.gon = (ma) => { if (!kGon.has(ma)) { const T = L360.TH; kGon.set(ma, T.ma(Object.assign({}, T.doc(ma), { hieu: 0, thu: 0, ma: "" }))); } return kGon.get(ma); };
+  /* Vinh danh trên ba trống đồng dùng chung, mọi trò một kiểu.
+     E: khung .tt-vd · o: { h1, ts: [{i, ten, chu, mo}], ds: [{av, ten, chu}], mau: [đậm, sáng], SD, SG (hai lớp ánh sáng), S (cảnh canvas), con(): còn đứng ở màn này } → { huy() } */
+  V.vinhDanh = (el, E, o) => {
+    const { Canh, TH, Arena: A, u } = L360, T = San.T, it = San.it(), { SD, SG, S, ds: l } = o, VD = Canh.bucVD, TR = [1, 2, 3].map(Canh.trong), CAO = [322, 276, 258], px = (n) => (n * S.w) / S.VW, nv = [], $ = (q) => E.querySelector(q);
+    E.innerHTML = `<h1>${o.h1}</h1><p class="ts">${o.ts.map((h) => `<span class="${h.mo ? "mo" : ""}" style="--c:${San.DOI[h.i].m}"><i>${San.hieu(h.i)}</i>${h.ten} <b>${h.chu}</b></span>`).join("")}</p><div class="buc">${[1, 2, 0].map((j) => (l[j] || j < 1 ? `<img src="${TR[j].src}" alt="Hạng ${j + 1}" data-de-duoc style="left:${VD[j].x - TR[j].mat.x * VD[j].k}px;bottom:${VD[j].mat + TR[j].mat.y * VD[j].k - TR[j].h * VD[j].k}px;width:${TR[j].w * VD[j].k}px">` : "")).join("")}${l.map((p, j) => { const cao = CAO[j], w1 = (cao * 304) / 380, tt = j ? "vui" : "reo", dinh = Math.min(...[0, 0.2, 0.4, 0.6, 0.8].map((pha) => TH.hop(p.av, { khung: "than", tt, co: w1, pha, dauHieu: false }).y)); return `<div class="nv" data-j="${j}" style="left:${VD[j].x - w1 / 2}px;bottom:${VD[j].mat - cao * (1 - A.CHAN())}px;width:${w1}px;height:${cao}px"></div><p class="ten" data-j="${j}" style="left:${VD[j].x}px;bottom:${VD[j].mat + cao * A.CHAN() - dinh + 12}px"><b>${u.esc(p.ten)}</b><span>${p.chu}</span></p>`; }).join("")}</div>`;
+    l.map((_, i) => l.length - 1 - i).forEach((j, i) => setTimeout(() => {
+      const n = $(`.nv[data-j="${j}"]`), t = $(`.ten[data-j="${j}"]`); if (!n || !o.con()) return;
+      nv.push(TH.song(n, l[j].av, { tt: j ? "vui" : "reo", sang: { vien: "#FFC98A", huong: [-0.8, -0.6], vien2: "#8FD0E8", huong2: [0.8, -0.6], troi: "#3A2208", dam: 0.1 }, dat: { rx: TR[j].mat.rx * VD[j].k, ry: TR[j].mat.ry * VD[j].k, mau: "#1E0D03", bong: 0.62, phan: 0.16 } }));
+      n.classList.add("hien"); t.classList.add("hien"); T.trong(0.8);
+      const g = el.getBoundingClientRect(), r = n.getBoundingClientRect(), X = r.left - g.left + r.width / 2, Y = r.bottom - g.top - r.height * (1 - A.CHAN());
+      SD && SD.den("b" + j, { x: X, y: -20, tx: X, ty: Y, rong: px(300), mau: ["#FFE3A6", "#E9F2F0", "#FFD9B8"][j], manh: 0.85 }); SD && !it && SD.vong(X, Y, { mau: "#FFE3B0", co: px(420), det: 0.2, t: 800 });
+      if (!j && SG && !it) { SD.tia("w", { x: X, y: Y - px(170), co: px(900), mau: "#FFD98A", manh: 0.5 }); [[0.16, -62], [0.84, -118]].forEach(([p, goc]) => SG.phao(S.w * p, S.h, { goc, luc: 1.4 * px(1), so: 90, mau: [...o.mau, "#FFE08A", "#FFFFFF"] })); SG.kim({ so: 60 }); }
+    }, it ? 0 : 500 + i * 1300));
+    T.thang(); L360.AN && L360.AN.khuc && L360.AN.khuc("vinhdanh");
+    return { huy() { nv.splice(0).forEach((n) => n.huy()); } };
+  };
+
   V.bong = (x, X, Y, r, a = 0.4) => { x.fillStyle = `rgba(14,4,12,${a})`; x.beginPath(); x.ellipse(X, Y, r, r * 0.2, 0, 0, TAU); x.fill(); };
 
   /* ================= HẠT ================= */

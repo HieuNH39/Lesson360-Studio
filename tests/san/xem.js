@@ -20,6 +20,13 @@
     if (b === "danh" && Number(o.e) > 8) { const w = Number(o.w || 0), S1 = w ? [71, 84] : [84, 71], c = s.cong.split(",").map(Number); s.kq = { w, s: S1.join(), sq: "50,48", sn: "20,18", nh: "72,66", cm: c.map((x, k) => x + S1[k]).join() }; }
     return s;
   };
+  // Vụ án 0 giờ: mỗi tổ đã mở vài ngăn; o.mm: số ngăn của từng tổ, o.vu: mã vụ
+  san.vuan = (o) => {
+    const mm = String(o.mm || "5,3,6,4,2,7").split(",").map(Number), nd = 5, dap = L.San.vuMoi ? L.San.vuMoi("x", o.vu || "").dap : 0; D.san.kq = { to: {} }; D.san.ph = { 1: {} };
+    for (let t = 0; t < nDoi; t++) { const l = IDS.filter((id) => D.ctl[id].tm === t), g = Array.from({ length: Math.min(8, mm[t]) }, (_, k) => l[k % l.length].slice(0, 10)); D.san.kq.to[t] = `${mm[t] * nd + 2}|${g.join()}`; if (/hop|pha|ket/.test(o.b)) D.san.ph[1][t] = Object.fromEntries(l.filter((id) => rd(id + "p") < 0.8 && !(P.vai === "may" && id === IDS[0])).map((id) => [id, rd(id + "q") < 0.6 ? dap : (dap + 1 + (t % 7)) % 9])); }
+    IDS.forEach((id) => { D.ans[id] = { 1: {} }; for (let i = 0; i < 4; i++) { const k = D.key[i].k, nO = (D.q[i].opts || []).length || 4; if (rd(id + i) < 0.75) D.ans[id][1][i] = { v: rd(id + i + "d") < 0.7 ? String(k) : String((Number(k) + 1) % nO), t: T0 - 9e4 + i * 1e4 }; } });
+    const s = { b: o.b, h: o.b === "hop" ? 1 : 0, t: T0, v: o.vu || L.San.vuMoi("x").V.id, need: Array(nDoi).fill(nd).join(), kl: Array.from({ length: nDoi }, (_, t) => (t % 3 === 1 ? (dap + 2) % 9 : dap)).join(), tt: mm.slice(0, nDoi).join(), i: 0 }; if (o.b === "dieutra") s.d = 480; if (o.b === "hop") s.d = 75; return s;
+  };
   window.DAT = (o) => { o = Object.assign({}, P, o); e0 = Number(o.e || 0); t0 = performance.now(); chay = o.chay == 1; if (o.b === "cho") D.state.san = null; else D.state.san = (san[tro] || (window.SAN_GIA || {})[tro])(o, { D, IDS, T0, nDoi, rd, cau, L }); D.state.i = D.state.san ? D.state.san.i : 0; if (D.state.san && D.state.san.i >= 0) D.state.open[D.state.san.i] = D.state.san.b === "hoi" ? 1 : 2; if (window.TRO) window.TRO.capNhat(); };
   window.D_ = D; DAT({});
   const el = document.getElementById("tro"); document.body.classList.add(vai);
