@@ -1,0 +1,13 @@
+{
+  "ghi_chu": "Cấu hình riêng của máy học sinh 360° Arena (nhóm hocsinh giữ). build_pages.py lấy nguyên danh sách ở đây, bỏ qua danh sách trong PAGES. \"@tohe\" = các tệp js/tohe/*.js của trang arena.html rồi tới js/core/tohe.js.",
+  "css": ["assets/css/anhsang.css", "assets/css/hs.css"],
+  "font": ["assets/fonts/nunito.woff2", "assets/fonts/nunito-vi.woff2"],
+  "mau": "#0B0A14",
+  "js": [
+    "js/config.js", "js/vendor/firebase/firebase-app-compat.js", "js/vendor/firebase/firebase-auth-compat.js", "js/vendor/firebase/firebase-database-compat.js",
+    "js/core/util.js", "js/core/congthuc.js", "js/core/store.js",
+    "@tohe", "js/core/arena.js", "js/core/canh.js", "js/core/anhsang.js", "js/core/amnhac.js", "js/san/chung.js",
+    "js/hs/khung.js", "js/core/tudo.js", "js/hs/phien.js", "js/hs/loai.js", "js/hs/cau.js", "js/hs/hoi.js", "js/hs/vao.js", "js/hs/lam.js", "js/hs/tinh.js", "js/hs/thi.js", "js/hs/ketqua.js", "js/hs/giamsat.js",
+    "js/pages/arenachoi.js"
+  ]
+}

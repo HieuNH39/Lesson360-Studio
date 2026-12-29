@@ -34,12 +34,11 @@
     Dau.dung();
     Dau.cao(false, T);
     Hoi.mo({
-      khoaMan: `tinh${G.tr}.${o}`, i, o, ord: G.pa(i, c.lan), guiNgay: G.canGui(o), cls: c.sai ? "quaylai" : "", bo,
-      so: c.sai ? `${HS.ic("lap")} Câu quay lại, lần ${c.lan + 1}` : "",
+      khoaMan: `tinh${G.tr}.${o}`, i, o, dem: `${G.ord().indexOf(i) + 1} / ${n}`, nhan: c.lan ? `Lần ${c.lan + 1}` : "", ord: G.pa(i, c.lan), guiNgay: G.canGui(o), cls: c.sai ? "quaylai" : "", bo,
       tra: (v) => G.tra(i, o, v),
       xong: (kq, v) => xong(i, kq, v, T, c)
     });
-    if (bo.length) Hoi.dang().loi(`<p class="vp-d">${HS.ic("noi")}<span><b>${u.esc(d[2] || "Một bạn")}</b> thả dây cho em: bớt một phương án sai</span></p>`);
+    if (bo.length) Hoi.dang().tin(`<p class="vp-d">${HS.ic("noi")}<span><b>${u.esc(d[2] || "Một bạn")}</b> thả dây cho em: bớt một phương án sai</span></p>`);
   }
   function xong(i, kq, v, T0, c) {
     const T = G.tinh(), q = G.Q[i], vung = (T.cau[i] || {}).vung, con = T.tong - T.vung, r = kq.r, tiep = () => leo(T0, T);
@@ -50,8 +49,7 @@
       const y = G.K[i] ? HS.Loai.dem(q, G.K[i].k, v) : null;
       x = { ve: r > 0 ? "mid" : "no", lo: false, lg: "", dau: r > 0 ? (y ? `Đúng ${y.ok}/${y.n} ${y.ten}` : "Gần đúng rồi") : "Chưa đúng", phu: "Câu này sẽ quay lại sau vài câu.", tu: 0 };
     }
-    Hoi.phanHoi(Object.assign(x, { r, nut: con ? "Đi tiếp" : "Lên đỉnh", tiep }));
-    setTimeout(() => Dau.cao(true, T), 160);
+    Hoi.phanHoi(Object.assign(x, { r, nut: con ? "Đi tiếp" : "Lên đỉnh", tiep, cap: () => Dau.cao(true, T) }));
   }
 
   /* ----- Cảnh leo giữa hai câu: nhân vật đi theo đường của chủ đề ----- */

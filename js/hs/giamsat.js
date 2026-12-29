@@ -7,6 +7,7 @@
   const de = document.documentElement, fs = () => document.fullscreenElement || document.webkitFullscreenElement;
   GS.toanMan = () => !HS.iOS && !!(de.requestFullscreen || de.webkitRequestFullscreen);
   const vaoFs = () => { try { const p = de.requestFullscreen ? de.requestFullscreen({ navigationUI: "hide" }) : de.webkitRequestFullscreen(); p && p.catch && p.catch(() => {}); } catch (e) {} };
+  GS.doiFs = () => (fs() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : vaoFs());
   const N = () => Number(G.cfg().nv) || 3, lan = () => Object.keys(G.V).length, tinh = () => lan() - (Number(G.C.free) || 0);
   const khoa = () => !!G.C.lock || (G.cfg().act === "khoa" && tinh() >= N());
   const chay = () => G.M && G.P && G.begun && !G.DONE && !G.het() && G.M.status === "run";

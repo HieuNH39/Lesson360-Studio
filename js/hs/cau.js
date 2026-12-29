@@ -6,7 +6,6 @@
 (function () {
   const L360 = window.L360, u = L360.u, A = L360.Arena, HS = L360.HS, Loai = HS.Loai;
   const Cau = (HS.Cau = {});
-  const CHU = "ABCDEFGH";
   const viet = (h) => A.clean(h).replace(/<math>/g, '<math displaystyle="true">'); // phân số hiện cỡ lớn, không thu nhỏ như trong dòng chữ
   const anhOk = (x) => (/^(https:\/\/|data:image\/(png|jpe?g|gif|webp|bmp);base64,)/i.test(String(x || "")) ? String(x) : "");
   // Lời dặn theo dạng câu; câu một đáp án thì khỏi dặn
@@ -73,7 +72,7 @@
   // Trắc nghiệm một đáp án, nhiều đáp án, khảo sát
   VE.mcq = (C) => {
     const { q, M } = C, ds = M.nhin().o;
-    C.tl.innerHTML = `<div class="pas n${ds.length} ${M.nhieu ? "nhieu" : ""}" role="group" aria-label="Các phương án">${ds.map((x) => `<button type="button" class="pa ar-opt" data-o="${x.j}" data-im="1" style="--o:var(--o${(x.p % 4) + 1});--tre:${x.p}"><span class="pa-m"><b class="pa-c">${x.chu}</b><span class="pa-t">${viet(q.opts[x.j])}</span><i class="pa-k">${M.nhieu ? HS.ic("dung") : ""}</i></span></button>`).join("")}</div>`;
+    C.tl.innerHTML = `<div class="pas ${M.nhieu ? "nhieu" : ""}" role="group" aria-label="Các phương án">${ds.map((x) => `<button type="button" class="pa ar-opt" data-o="${x.j}" data-im="1" style="--tre:${x.p}"><span class="pa-t">${viet(q.opts[x.j])}</span><i class="pa-k" aria-hidden="true"><b>${x.p + 1}</b>${HS.ic("dung")}</i></button>`).join("")}</div>`;
     const bs = u.$$(".pa", C.tl);
     bs.forEach((b) => {
       b.addEventListener("pointerdown", () => !b.disabled && !C.khoaRoi && b.classList.add("nhan"), { passive: true });
@@ -89,14 +88,12 @@
         b.classList.toggle("bo", x.bo);
         b.classList.toggle("no", x.lai);
         b.disabled = x.bo || C.khoaRoi;
-        if (x.lai) u.$(".pa-k", b).innerHTML = dau("no");
       }),
       cham: (x) => M.kq(x).o.forEach((y, p) => {
         const b = bs[p];
         b.classList.remove("chon");
         b.classList.add(y.kq || "mo");
-        if (y.sot) b.classList.add("sot");
-        u.$(".pa-k", b).innerHTML = /ok|no/.test(y.kq) ? dau(y.kq) : y.kq ? HS.ic("dung") : "";
+        if (y.sot) (b.classList.add("sot"), b.insertAdjacentHTML("beforeend", `<small>Em chưa chọn</small>`));
       }),
       moc: () => u.$(".pa.ok", C.tl) || u.$(".pa.on", C.tl) || C.tl
     };
@@ -161,13 +158,13 @@
 
   // Sắp xếp: kéo thẻ lên xuống; hoặc chạm một thẻ rồi chạm chỗ muốn đặt. Đổi chỗ bằng thuộc tính order nên thẻ đang kéo không bị gỡ khỏi trang
   VE.sapxep = (C) => {
-    const { q, M } = C, l0 = M.nhin().l;
-    C.tl.innerHTML = `<div class="sx"><ol class="sx-s" aria-hidden="true">${l0.map((_, i) => `<li>${i + 1}</li>`).join("")}</ol><div class="sx-l">${q.opts.map((t, j) => `<button type="button" class="sx-t" data-it="${j}" data-im="1" style="--tre:${l0.indexOf(j)}"><span class="sx-c">${viet(t)}</span><i class="sx-k">${HS.ic("keo")}</i></button>`).join("")}</div></div>`;
+    const { q, M } = C, l0 = M.nhin().l, ngang = () => !HS.doc() && q.opts.length <= 5 && !C.o.xem; // màn ngang: các thẻ đứng một hàng như phiến đáp án
+    C.tl.innerHTML = `<div class="sx" style="--cot:${l0.length}"><ol class="sx-s" aria-hidden="true">${l0.map((_, i) => `<li>${i + 1}</li>`).join("")}</ol><div class="sx-l">${q.opts.map((t, j) => `<button type="button" class="sx-t" data-it="${j}" data-im="1" style="--tre:${l0.indexOf(j)}"><span class="sx-c">${viet(t)}</span><i class="sx-k">${HS.ic("keo")}</i></button>`).join("")}</div></div>`;
     const hop = u.$(".sx-l", C.tl), sos = u.$$(".sx-s li", C.tl), the = u.$$(".sx-t", hop);
     let bay = l0.join(); // thứ tự đang bày trên màn
     const dat = (l) => { bay = l.join(); l.forEach((j, p) => (the[j].style.order = p)); the.forEach((e, j) => e.setAttribute("aria-label", `Vị trí ${l.indexOf(j) + 1}: ${A.plain(q.opts[j])}`)); };
     // Cột số thứ tự cao theo đúng từng thẻ
-    const canSo = () => bay.split(",").forEach((j, p) => sos[p] && (sos[p].style.height = the[j].offsetHeight + "px"));
+    const canSo = () => { const ng = ngang(); hop.parentNode.classList.toggle("ngang", ng); bay.split(",").forEach((j, p) => sos[p] && (sos[p].style.height = ng ? "" : the[j].offsetHeight + "px")); };
     const xep = (l, ms = 200, tru) => { if (l.join() !== bay) HS.truot(the.filter((e) => e !== tru), () => dat(l), ms); canSo(); };
     dat(l0);
     canSo();
@@ -175,24 +172,24 @@
     ro && ro.observe(hop);
     the.forEach((e, j) => {
       e.onclick = () => C.khoaRoi || e.dataset.keo || lam(C, M.cham(j));
-      e.onkeydown = (v) => { if (!C.khoaRoi && /^Arrow(Up|Down)$/.test(v.key)) (v.preventDefault(), v.stopPropagation(), lam(C, M.dua(j, M.viTri(j) + (v.key === "ArrowUp" ? -1 : 1)))); };
+      e.onkeydown = (v) => { if (!C.khoaRoi && /^Arrow/.test(v.key)) (v.preventDefault(), v.stopPropagation(), lam(C, M.dua(j, M.viTri(j) + (/Up|Left/.test(v.key) ? -1 : 1)))); };
       e.addEventListener("pointerdown", (ev) => {
         // Danh sách dài phải cuộn thì chỉ kéo bằng tay nắm bên phải, còn lại để cuộn
-        const m0 = HS.manEl();
-        if (ev.button || C.khoaRoi || (ev.pointerType !== "mouse" && m0 && m0.scrollHeight > m0.clientHeight + 4 && !ev.target.closest(".sx-k"))) return;
-        let y0 = ev.clientY, dang = false, doi = false;
+        const m0 = HS.manEl(), ng = ngang(), tro = ng ? "clientX" : "clientY", dich = ng ? "translateX" : "translateY", cho = ng ? "offsetLeft" : "offsetTop";
+        if (ev.button || C.khoaRoi || (!ng && ev.pointerType !== "mouse" && m0 && m0.scrollHeight > m0.clientHeight + 4 && !ev.target.closest(".sx-k"))) return;
+        let y0 = ev[tro], dang = false, doi = false;
         theo(e, ev, (m) => {
-          if (!dang && Math.abs(m.clientY - y0) < 6) return;
+          if (!dang && Math.abs(m[tro] - y0) < 6) return;
           if (!dang) ((dang = true), M.buong(), e.classList.add("keo"), HS.am("bam"));
-          e.style.transform = `translateY(${m.clientY - y0}px)`;
-          const l = M.nhin().l, r = e.getBoundingClientRect(), g = r.top + r.height / 2, p = l.indexOf(j), giua = (x) => { const z = the[x].getBoundingClientRect(); return z.top + z.height / 2; };
-          const o = l[p - 1] != null && g < giua(l[p - 1]) ? p - 1 : l[p + 1] != null && g > giua(l[p + 1]) ? p + 1 : p;
+          e.style.transform = `${dich}(${m[tro] - y0}px)`;
+          const l = M.nhin().l, giua = (z) => (ng ? z.left + z.width / 2 : z.top + z.height / 2), g = giua(e.getBoundingClientRect()), p = l.indexOf(j), cua = (x) => giua(the[x].getBoundingClientRect());
+          const o = l[p - 1] != null && g < cua(l[p - 1]) ? p - 1 : l[p + 1] != null && g > cua(l[p + 1]) ? p + 1 : p;
           if (o === p || M.dua(j, o) !== true) return;
-          const a = e.offsetTop;
+          const a = e[cho];
           doi = true;
           xep(M.nhin().l, 170, e);
-          y0 += e.offsetTop - a;
-          e.style.transform = `translateY(${m.clientY - y0}px)`;
+          y0 += e[cho] - a;
+          e.style.transform = `${dich}(${m[tro] - y0}px)`;
         }, () => {
           if (!dang) return;
           thoiKeo(e);
@@ -206,6 +203,7 @@
       });
     });
     return {
+      vua: canSo,
       ve: () => { const x = M.nhin(); xep(x.l); the.forEach((e, j) => e.classList.toggle("cam", x.cam === j)); },
       huy: () => ro && ro.disconnect(),
       cham: (x) => {
@@ -223,7 +221,7 @@
 
   // Ghép cặp: kéo sợi bột từ vế trái sang vế phải
   VE.ghep = (C) => {
-    const { q, M } = C, mauO = (i) => `var(--o${(i % 4) + 1})`;
+    const { q, M } = C, mauO = (i) => `var(--d${(i % 6) + 1})`;
     let tam = null, dangKeo = -1, l = M.nhin().l; // l: các sợi đang vẽ; dangKeo: vế trái đang kéo sợi mới
     C.tl.innerHTML = `<div class="gh"><svg class="gh-d" aria-hidden="true"></svg><div class="gh-c trai">${q.opts.map((t, i) => `<button type="button" class="gh-t" data-gl="${i}" data-im="1" style="--o:${mauO(i)};--tre:${i}"><span>${viet(t)}</span><i></i></button>`).join("")}</div><div class="gh-c phai">${q.rs.map((t, j) => `<button type="button" class="gh-p" data-gr2="${j}" data-im="1" style="--tre:${j + 0.5}"><i></i><span>${viet(t)}</span></button>`).join("")}</div></div>`;
     const hop = u.$(".gh", C.tl), sv = u.$(".gh-d", C.tl), T = u.$$(".gh-t", C.tl), P = u.$$(".gh-p", C.tl), kq = [];
@@ -238,7 +236,7 @@
       if (!kq.length) l = x.l;
       veDay();
       T.forEach((e, i) => { e.classList.toggle("cam", !kq.length && x.camT === i); e.classList.toggle("co", l[i] !== "?"); });
-      P.forEach((e, j) => { const i = l.indexOf(String(j)); e.classList.toggle("cam", !kq.length && x.camP === j); e.classList.toggle("co", i >= 0); e.style.setProperty("--o", i >= 0 ? mauO(i) : "var(--giay-canh)"); });
+      P.forEach((e, j) => { const i = l.indexOf(String(j)); e.classList.toggle("cam", !kq.length && x.camP === j); e.classList.toggle("co", i >= 0); e.style.setProperty("--o", i >= 0 ? mauO(i) : "rgb(255 255 255/.45)"); });
     };
     T.forEach((e, i) => {
       e.onclick = () => C.khoaRoi || e.dataset.keo || lam(C, M.chamT(i));
@@ -298,7 +296,7 @@
   // Phân loại thẻ vào nhóm
   VE.phanloai = (C) => {
     const { q, M } = C;
-    C.tl.innerHTML = `<div class="pl n${q.rs.length}"><div class="pl-k" data-nh="?"></div><div class="pl-g">${q.rs.map((g, j) => `<div class="pl-n" data-nh="${j}" role="button" tabindex="0" aria-label="Nhóm ${u.esc(A.plain(g))}" style="--o:var(--o${(j % 4) + 1});--tre:${j}"><h4>${viet(g)}</h4><div></div></div>`).join("")}</div></div>`;
+    C.tl.innerHTML = `<div class="pl n${q.rs.length}"><div class="pl-k" data-nh="?"></div><div class="pl-g">${q.rs.map((g, j) => `<div class="pl-n" data-nh="${j}" role="button" tabindex="0" aria-label="Nhóm ${u.esc(A.plain(g))}" style="--o:var(--d${(j % 6) + 1});--tre:${j}"><h4>${viet(g)}</h4><div></div></div>`).join("")}</div></div>`;
     const kho = u.$(".pl-k", C.tl), nh = u.$$(".pl-n", C.tl), the = q.opts.map((t, i) => u.html(`<button type="button" class="the-k" data-pl="${i}" data-im="1" style="--tre:${i}"><span>${viet(t)}</span></button>`));
     const cho = (x) => (x === "?" || !nh[x] ? kho : nh[x].lastElementChild), dat = (l) => the.forEach((b, i) => cho(l[i]) !== b.parentNode && cho(l[i]).append(b));
     dat(M.nhin().l);
@@ -351,74 +349,95 @@
     };
   };
 
-  /* ---------- Phiến đề ---------- */
+  /* ---------- Khung câu hỏi ---------- viên số câu gắn ở mép trên; ảnh, tư liệu nằm cạnh chữ (điện thoại: nằm trên chữ) */
   const deBai = (q, o) => {
     const mat = A.plain(q.mat) ? viet(q.mat) : "", anh = anhOk(q.img), md = A.media(q), dan = o.phu != null ? o.phu : DAN[q.type] || "";
     const cauHoi = viet(q.q).replace(/\[\[(\d+)\]\]/g, (_, n) => `<span class="lo" data-lo="${n - 1}"><i>${n}</i></span>`);
-    const dau2 = `${o.so ? `<span class="de-so">${o.so}</span>` : ""}${dan ? `<span class="de-l">${dan}</span>` : ""}`;
-    return `<div class="de-t">${dau2}</div><div class="de-n ${anh || md ? "co-anh" : ""} ${mat ? "co-mat" : ""}">${o.xem === "gon" ? "" : `<span class="de-c"><button type="button" class="tron nho" data-doc hidden aria-label="Đọc câu hỏi" title="Đọc câu hỏi">${HS.ic("doc")}</button><button type="button" class="tron nho" data-to aria-label="Bật tắt chữ to" title="Chữ to">${HS.ic("chu")}</button></span>`}${mat ? `<div class="de-m">${mat}</div>` : ""}${anh ? `<button type="button" class="de-a" data-phong aria-label="Phóng to ảnh"><img src="${u.esc(anh)}" alt="Ảnh trong câu hỏi" draggable="false"><span>${HS.ic("phong")}</span></button>` : ""}${md ? `<div class="de-v">${md}</div>` : ""}${cauHoi ? `<div class="de-q ar-q">${cauHoi}</div>` : ""}</div>`;
+    return `${o.so ? `<p class="de-so" data-nhom="de"><span>${o.so}</span><span class="de-gio" hidden></span></p>` : ""}<div class="de-n ${anh || md ? "co-anh" : ""} ${mat ? "co-mat" : ""}">${anh ? `<button type="button" class="de-a" data-phong aria-label="Phóng to ảnh"><img src="${u.esc(anh)}" alt="Ảnh trong câu hỏi" draggable="false"><span>${HS.ic("phong")}</span></button>` : ""}${md ? `<div class="de-v">${md}</div>` : ""}${mat ? `<div class="de-m">${mat}</div>` : ""}${cauHoi ? `<div class="de-q ar-q">${cauHoi}</div>` : ""}</div>${dan ? `<p class="de-l">${dan}</p>` : ""}${o.xem ? "" : `<button type="button" class="d-n de-doc" data-doc hidden aria-label="Đọc câu hỏi">${HS.ic("loa")}</button>`}`;
   };
 
   /* ---------- Đọc câu hỏi thành tiếng ---------- */
   const giong = (l) => (window.speechSynthesis ? speechSynthesis.getVoices() : []).find((x) => x.lang.replace("_", "-").toLowerCase().startsWith(l));
   if (window.speechSynthesis) speechSynthesis.getVoices();
+  let docNay = null; // { b, doc } của câu đang mở
   function docTo(b, q, ord) {
     if (!window.speechSynthesis) return;
-    const txt = [A.plain(q.mat), A.plain(q.q), ...(ord || q.opts.map((_, i) => i)).map((j, i) => `${A.choice(q.type) ? CHU[i] + ": " : ""}${A.plain(q.opts[j])}`)].filter(Boolean).join(". ");
+    const txt = [A.plain(q.mat), A.plain(q.q), ...(ord || q.opts.map((_, i) => i)).map((j, i) => `${A.choice(q.type) ? i + 1 + ": " : ""}${A.plain(q.opts[j])}`)].filter(Boolean).join(". ");
     // Câu tiếng Anh thì đọc bằng giọng Anh
     const en = !/[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i.test(txt) && /\b(the|is|are|was|were|what|which|who|to|of|and|he|she|they|have|has)\b/i.test(txt), v = () => giong(en ? "en" : "vi");
-    const hien = () => (b.hidden = !v());
-    hien();
-    if (b.hidden && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", hien, { once: true });
-    b.onclick = () => {
+    const doc = () => {
       if (speechSynthesis.speaking) return speechSynthesis.cancel(), b.classList.remove("on");
       const s = new SpeechSynthesisUtterance(txt), g = v(), diu = (x) => L360.AN && L360.AN.diu && L360.AN.diu(x);
+      if (!g) return;
       s.voice = g; s.lang = g.lang; s.rate = 0.95;
       s.onend = s.onerror = () => (b.classList.remove("on"), diu(false));
       b.classList.add("on");
       diu(true);
       speechSynthesis.speak(s);
     };
+    const hien = () => (b.hidden = !(HS.caiDat.lay("doc") && v()));
+    hien();
+    speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", hien, { once: true });
+    b.onclick = doc;
+    docNay = { b, hien, doc };
+    if (!b.hidden) setTimeout(() => b.isConnected && !b.hidden && doc(), 450);
   }
+  // Bật tắt "Tự đọc to câu hỏi" khi đang mở một câu
+  Cau.docLai = (on) => { if (!docNay || !docNay.b.isConnected) return; docNay.hien(); on ? docNay.b.hidden || docNay.doc() : speechSynthesis.cancel(); };
 
-  /* ---------- Cỡ chữ ----------
-     Cỡ đề đi theo độ dài câu (câu ngắn phóng to, câu dài thu lại) nên các câu dài gần nhau luôn cùng cỡ; chỉ thu thêm khi thật sự tràn khung.
-     Màn ngang: đề và phần trả lời là hai cột nên chỉnh riêng từng bên. Màn dọc: một cột nên chỉnh chung. */
-  const NQ = [58, 50, 43, 37, 32, 28, 25, 22], DQ = [40, 35, 30, 26, 23, 21, 19, 18], NT = [30, 28, 26, 25, 23, 21, 19, 18], DT = [22, 21, 20, 19, 18, 17, 17, 16], DAI = [28, 56, 100, 150, 220, 320, 450], DAIT = [24, 44, 72, 110, 160, 230, 320];
+  /* ---------- Cỡ chữ và chỗ ngồi ----------
+     Cỡ chữ đi theo độ dài nên các câu dài gần nhau luôn cùng cỡ; chỉ thu thêm khi thật sự tràn khung.
+     Ngang: phiến cao --ph (chừng 41% màn), bốn phiến một hàng; chữ dài thu cỡ, quá dài thì xếp 2×2 (lớp "hai"); đề dài thì phiến nhường bớt chiều cao.
+     Dọc: khung câu hỏi ở trên, bốn hàng phiến ở dưới; chật thì bớt ảnh, tư liệu trước. */
+  const CQ = [46, 38, 32, 28, 25, 22, 20, 18], DQ = [32, 28, 24, 22, 20, 19, 18, 17], DAI = [26, 54, 100, 165, 250, 360, 500];
+  const CP = [58, 42, 33, 28, 25, 22, 20, 18], DP = [32, 27, 24, 22, 20, 19, 18, 17], DAIT = [6, 15, 34, 60, 95, 140, 200];
   const muc = (n, a) => (a.findIndex((x) => n <= x) + 1 || a.length + 1) - 1;
   // tu: mức nhỏ nhất đã dùng [đề, trả lời], để chữ không bật to lên lúc xem phản hồi
   function vuaKhung(goc, de, tl, q, tu) {
-    const doc = HS.doc(), n = A.plain(q.q).length + (A.plain(q.mat) ? 60 : 0), t = A.choice(q.type) ? Math.max(0, ...q.opts.map((x) => A.plain(x).length)) : q.type === "tf" ? Math.max(...q.opts.map((x) => A.plain(x).length)) * 0.8 : 50, to = document.documentElement.classList.contains("chu-to") ? 1.16 : 1;
-    const nd = u.$(".de-n", de), cuon = HS.manEl() || goc, dat = (k, v) => goc.style.setProperty(k, Math.max(16, v * to) + "px"), h = 7;
+    const doc = HS.doc(), to = document.documentElement.classList.contains("chu-to") ? 1.15 : 1, hop = u.$(".pas", tl), pas = u.$$(".pa:not([hidden])", tl), dai1 = (h) => A.plain(h).length + (/<mfrac|<msqrt|<img/.test(h) ? 8 : 0);
+    const n = dai1(q.q) + (A.plain(q.mat) ? 90 : 0) + (q.img ? 24 : 0), t = hop ? Math.max(0, ...q.opts.map(dai1)) : q.type === "tf" ? Math.max(...q.opts.map(dai1)) * 0.75 : 50, h = 7;
+    const dat = (k, v) => goc.style.setProperty(k, v + "px"), chu = (k, v) => dat(k, Math.max(16, Math.round(v * to))), hde = de.parentNode, nd = u.$(".de-n", de), W = goc.clientWidth;
     let i = Math.min(h, Math.max(tu[0], muc(n, DAI))), j = Math.min(h, Math.max(tu[1], muc(t, DAIT)));
-    goc.classList.remove("chat");
     goc.classList.add("dang-do"); // chuyển động lúc vào màn không được tính là tràn khung
-    if (doc && goc.dataset.giu) (dat("--cq", DQ[i]), dat("--ct", DT[j])); // vừa trả lời đúng, sắp sang câu: giữ nguyên cỡ chữ
-    else if (doc) {
-      dat("--cq", DQ[i]); dat("--ct", DT[j]);
-      // chật thì bớt chiều cao ảnh, tư liệu trước; rồi thu đề, sau cùng mới tới phương án
-      if (cuon.scrollHeight > cuon.clientHeight + 2) goc.classList.add("chat");
-      for (;;) { dat("--cq", DQ[i]); dat("--ct", DT[j]); if (cuon.scrollHeight <= cuon.clientHeight + 2 || (i >= h && j >= h)) break; i < h && i <= j + 2 ? i++ : j < h ? j++ : i++; }
+    goc.classList.remove("chat");
+    nd.classList.remove("cuon");
+    if (doc) {
+      if (hop) (hop.style.removeProperty("--cot"), hop.style.setProperty("--n", pas.length));
+      const cu = u.$(".h-cuon", goc) || goc, tran = () => cu.scrollHeight > cu.clientHeight + 2;
+      chu("--cq", DQ[i]); chu("--ct", DP[j]);
+      if (tran()) goc.classList.add("chat");
+      while (tran() && (i < h || j < h)) { i < h && (i <= j + 2 || j >= h) ? i++ : j++; chu("--cq", DQ[i]); chu("--ct", DP[j]); }
+    } else if (hop) {
+      const N = pas.length, tran = () => pas.some((b) => b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1), cao = Math.min(400, Math.max(170, Math.round(innerHeight * 0.41)));
+      let ph = cao, cot = N <= 4 ? N : W >= 1240 || N === 5 && W >= 1000 ? N : 3;
+      const thu = () => { hop.style.setProperty("--cot", cot); dat("--ph", ph); chu("--ct", CP[j]); while (tran() && j < h) chu("--ct", CP[++j]); return !tran() && CP[j] >= 20; };
+      const j0 = j;
+      // Bốn phiến một hàng mà chữ phải nhỏ dưới 20 px thì xếp hai hàng, cho phiến cao thêm
+      if (!thu() && cot > 2) { cot = N > 4 ? 3 : 2; ph = Math.round(Math.min(goc.clientHeight * 0.56, cao * 1.35)); j = Math.max(j0, 2); thu(); }
+      chu("--cq", CQ[i]);
+      const vua = () => de.offsetHeight <= hde.clientHeight - 40;
+      while (!vua()) {
+        const ph2 = ph - 20;
+        if (ph2 >= 150) { dat("--ph", ph2); if (!tran()) { ph = ph2; continue; } dat("--ph", ph); }
+        if (i < h) { chu("--cq", CQ[++i]); continue; }
+        nd.classList.add("cuon");
+        break;
+      }
     } else {
-      for (; ; j++) { dat("--ct", NT[j]); if (tl.scrollHeight <= tl.clientHeight + 3 || j >= h) break; }
-      for (; ; i++) { dat("--cq", NQ[i]); if (!nd || nd.scrollHeight <= nd.clientHeight + 2 || i >= h) break; }
+      chu("--cq", CQ[i]); chu("--ct", CP[Math.max(2, j)]);
+      j = Math.max(2, j);
+      const tran = () => tl.scrollHeight > tl.clientHeight + 3;
+      while (tran() && j < h) chu("--ct", CP[++j]);
+      while (tran() && i < h) chu("--cq", CQ[++i]);
     }
-    if (nd) nd.classList.toggle("cuon", !doc && nd.scrollHeight > nd.clientHeight + 2);
     goc.classList.remove("dang-do");
-    const nv = u.$(".nv", goc);
-    if (nv) { // chỗ còn lại quá thấp thì cất nhân vật
-      goc.classList.remove("khuat");
-      goc.style.setProperty("--nvh", Math.round(doc ? 220 : Math.min(340, nv.clientWidth * 0.56)) + "px");
-      const k = nv.clientHeight < (doc ? 92 : 112);
-      goc.classList.toggle("khuat", k);
-      goc.style.setProperty("--nvw", (k ? 0 : (u.$(".nv-h", nv) || nv).offsetWidth) + "px");
-    }
     return [i, j];
   }
 
   Cau.dung = (goc, q, o = {}) => {
     const de = u.$(".de", goc), tl = u.$(".tl", goc);
     goc.dataset.loai = q.type;
+    if (!o.xem) goc.classList.toggle("tu-do", !/^(mcq|multi|khaosat)$/.test(q.type)); // dạng không có phiến: vùng trả lời lấy hết chỗ còn lại
     de.innerHTML = deBai(q, o);
     const M = Loai.tao(q, { v: o.v, ord: o.ord }), C = { q, M, de, tl, o, khoaRoi: !!o.xem, doi: () => o.doi && o.doi(M.v, M.ngay), ve: () => X.ve && X.ve() };
     const X = (VE[q.type] || VE.mcq)(C);
@@ -426,7 +445,7 @@
     khoa(!!o.xem);
     let hen = 0;
     let co = [0, 0], giuCo = false;
-    const gon = o.xem === "gon", vua = () => { if (goc.isConnected && !gon) co = vuaKhung(goc, de, tl, q, giuCo ? co : [0, 0]); };
+    const gon = o.xem === "gon", vua = () => { if (!goc.isConnected || gon) return; X.vua && X.vua(); co = vuaKhung(goc, de, tl, q, giuCo ? co : [0, 0]); };
     C.vua = () => (cancelAnimationFrame(hen), (hen = requestAnimationFrame(vua)));
     vua();
     const ro = () => C.vua();
@@ -435,8 +454,7 @@
       document.fonts && document.fonts.ready.then(ro);
       u.$$("img", goc).forEach((im) => im.complete || im.addEventListener("load", ro, { once: true }));
     }
-    const b1 = u.$("[data-to]", de), b2 = u.$("[data-doc]", de), b3 = u.$("[data-phong]", de);
-    if (b1) b1.onclick = () => { const on = document.documentElement.classList.toggle("chu-to"); HS.nho("l360:ar-chu", on ? "1" : "0"); vua(); };
+    const b2 = u.$("[data-doc]", de), b3 = u.$("[data-phong]", de);
     if (b2 && !HS.nghiem) docTo(b2, q, o.ord);
     if (b3) b3.onclick = () => HS.xemAnh(anhOk(q.img));
     return {
