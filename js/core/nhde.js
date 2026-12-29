@@ -31,15 +31,20 @@
     };
   };
   const allowed = (q, draft) => q._st === "duyet" || (draft && ["ai", "cho", "cxm", "sua"].includes(q._st));
-  // Các câu phù hợp một ô ma trận.
-  DE.candidates = (sh, mt, ri, pi, lv, { draft } = {}) => {
+  // Đề có hai phần cùng dạng (Đọc hiểu, Viết): câu nào gần điểm mỗi câu của phần nào thì thuộc phần ấy, một câu không tính cho cả hai phần.
+  const hopPhan = (q, part, mt) => {
+    const cung = mt.parts.filter((x) => x.dang === part.dang && x.diemCau);
+    return cung.length < 2 || !q.diem || cung.reduce((a, b) => (Math.abs(b.diemCau - q.diem) <= Math.abs(a.diemCau - q.diem) ? b : a)) === part;
+  };
+  // Các câu phù hợp một ô ma trận. tuDong: máy tự chọn thì xét cả hợp phần; thầy cô chọn tay vẫn thấy đủ câu.
+  DE.candidates = (sh, mt, ri, pi, lv, { draft, tuDong } = {}) => {
     const row = mt.rows[ri], part = mt.parts[pi];
     if (!row || !part) return [];
-    return sh.q.filter((q) => q.cd === row.cd && q.dang === part.dang && NH().mdGroup(q.md, mt.scheme) === lv && allowed(q, draft) && !(q.nguon && (q.nguon.loai === "han-che" || q.nguon.xm === "khong-dat")));
+    return sh.q.filter((q) => q.cd === row.cd && q.dang === part.dang && NH().mdGroup(q.md, mt.scheme) === lv && allowed(q, draft) && !(q.nguon && (q.nguon.loai === "han-che" || q.nguon.xm === "khong-dat")) && (!tuDong || hopPhan(q, part, mt)));
   };
   DE.availability = (sh, mt, opt) => {
     const out = {};
-    mt.rows.forEach((r, ri) => mt.parts.forEach((p, pi) => DE.levels(mt.scheme).forEach((l) => (out[DE.cellKey(ri, pi, l.id)] = DE.candidates(sh, mt, ri, pi, l.id, opt).length))));
+    mt.rows.forEach((r, ri) => mt.parts.forEach((p, pi) => DE.levels(mt.scheme).forEach((l) => (out[DE.cellKey(ri, pi, l.id)] = DE.candidates(sh, mt, ri, pi, l.id, Object.assign({ tuDong: 1 }, opt)).length))));
     return out;
   };
   // Phân bổ tự động: số câu mỗi phần chia đều các chủ đề, tỉ lệ mức độ theo mục tiêu; ưu tiên ô có câu trong ngân hàng.
@@ -129,7 +134,7 @@
           const need = Number(r.cells[`${pi}|${l.id}`] || 0);
           if (!need) return;
           const k = DE.cellKey(ri, pi, l.id);
-          const cand = DE.candidates(sh, mt, ri, pi, l.id, { draft });
+          const cand = DE.candidates(sh, mt, ri, pi, l.id, { draft, tuDong: 1 });
           const keep = (picks && picks[k] ? picks[k] : []).filter((id) => cand.some((q) => q.id === id)).slice(0, need);
           const rest = u
             .shuffle(cand.filter((q) => !used.has(q.id) && !keep.includes(q.id)), seed + k)
