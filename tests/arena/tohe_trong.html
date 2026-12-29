@@ -1,0 +1,11 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Tò He – bục trống đồng</title><style>body{margin:0;width:1600px;height:900px;overflow:hidden;position:relative;background:#120d1f center/cover}img,.n{position:absolute}</style></head><body><script>window.L360={};</script>
+<script src="../../js/tohe/bot.js"></script><script src="../../js/tohe/do.js"></script><script src="../../js/tohe/trang.js"></script><script src="../../js/tohe/phu.js"></script><script src="../../js/tohe/mu.js"></script><script src="../../js/tohe/mang.js"></script><script src="../../js/tohe/ban.js"></script><script src="../../js/core/tohe.js"></script>
+<script>
+// Ba trống đồng thật của Canh.trong + nhân vật sống 330–420 px. Toạ độ chép từ js/core/canh.js (Canh.trong, Canh.bucVD)
+const Q=new URLSearchParams(location.search),TH=L360.TH,tts=(Q.get('tt')||'reo,vui,vui').split(','),V=[[1,800,362,1.04,420],[2,446,292,1.04,360],[3,1154,234,1.04,330]],mat={x:193,y:126,rx:150,ry:30},ds=[];
+document.body.style.backgroundImage='url(../../assets/canh/sandau.webp)';
+V.forEach(([so,x,m,k,h],i)=>{const y=900-m,w=h*304/380;document.body.insertAdjacentHTML('beforeend',`<img src="../../assets/canh/trong-${so}.webp" style="left:${x-mat.x*k}px;top:${y-mat.y*k}px;width:${386*k}px">`)});
+V.forEach(([so,x,m,k,h],i)=>{const y=900-m,w=h*304/380;document.body.insertAdjacentHTML('beforeend',`<div class="n" id="n${i}" style="left:${x-w/2}px;top:${y-h*TH.CHAN}px;width:${w}px;height:${h}px"></div>`);
+ ds.push(TH.song(document.getElementById('n'+i),TH.rand('tr'+(Q.get('h')||'')+i,{du:i?1:0}),{tt:tts[i],sang:{vien:'#FFC98A',huong:[-.8,-.6],vien2:'#8FD0E8',huong2:[.8,-.6],troi:'#3A2208',dam:.1},dat:{rx:mat.rx*k,ry:mat.ry*k,mau:'#1E0D03',bong:.62,phan:.16}}))});
+window.DS=ds;setTimeout(()=>{document.title='xong'},4200);
+</script></body></html>

@@ -78,7 +78,7 @@
   const VAT = "M143 55C128 74 97 75 73 85C55 93 47 105 41 117C36 125 25 128 17 121C26 120 28 111 29 101C31 78 41 60 59 49C73 40 90 37 104 37C109 32 134 32 141 40C145 45 146 50 143 55Z";
   B.dauNguoi = (a, van) => P(B.DAU, kh(a, { r: 0.92 })) + (van ? "" : dau(149, 117, 1, toi(a, 0.6), -30));
   // Dải bột vắt ngang trán: bóng đổ, thân dải, hai rãnh miết tay
-  B.vat = (a, b) => G(P(VAT, toi(a, 0.55), 'opacity=".24"'), "translate(1.500 4.500)") + P(VAT, kh(b, { r: 0.95, s: 0.26 })) + L("M128 50C108 62 80 64 60 75C47 83 41 93 37 104", toi(b, 0.4), 1.800, 'opacity=".46"') + L("M112 43C88 45 66 54 52 68", sang(b, 0.6), 3.200, 'opacity=".5"');
+  B.vat = (a, b) => `<g clip-path="${cat(B.DAU)}">${G(P(VAT, toi(a, 0.55), 'opacity=".24"'), "translate(1.500 4.500)")}</g>` + P(VAT, kh(b, { r: 0.95, s: 0.26 })) + L("M128 50C108 62 80 64 60 75C47 83 41 93 37 104", toi(b, 0.4), 1.800, 'opacity=".46"') + L("M112 43C88 45 66 54 52 68", sang(b, 0.6), 3.200, 'opacity=".5"');
   B.bongCo = P("M75 138C84 150 116 150 125 138C124 157 76 157 75 138Z", BONG, 'opacity=".17"');
 
   /* ================= CHỎM ================= gốc (0, 0) là chân chỏm; a: màu bột, b: màu quấn */
@@ -222,6 +222,18 @@
       () => C(x + 2, y + 7, 13, "#FF9DB8", 'fill-opacity=".92"') + E(x - 3, y + 1, 4, 3, W, 'opacity=".8"') + E(x + 1, y - 4, 3.600, 2, toi("#FF9DB8", 0.3))
     ][k >= 0 && k < 10 ? k : 0]();
   };
+  /* ================= HÌNH BIỂU TƯỢNG ================= đầu ở 30–60 điểm ảnh: mắt miệng to và dày hơn, có viền tối ôm ngoài */
+  // Đổi mọi hình trong chuỗi SVG thành một màu rồi nở ra r mỗi phía; lót dưới hình gốc thành đường viền liền, nổi trên mọi nền
+  B.vienNgoai = (s, r, c) => s.replace(/<(path|ellipse|circle|rect)\b([^>]*?)\/>/g, (m, t, x) => {
+    const f = /\bfill="([^"]*)"/.exec(x), k = / stroke="(?!none)/.test(x), w = /stroke-width="([\d.]+)"/.exec(x), mo = / opacity="([\d.]+)"/.exec(x), rong = f && f[1] === "none";
+    if ((rong && !k) || (mo && Number(mo[1]) < 0.5)) return "";
+    return `<${t}${x.replace(/ ?\b(fill|stroke|stroke-width|stroke-linejoin|stroke-linecap|stroke-dasharray|opacity|fill-opacity)="[^"]*"/g, "")} fill="${rong ? "none" : c}" stroke="${c}" stroke-width="${n1((k ? Number(w ? w[1] : 1) : 0) + 2 * r)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }).replace(/ (opacity|mask)="[^"]*"/g, "");
+  const phongTo = (s, x, y, k, dy = 0) => G(s, `translate(${n1(x * (1 - k))} ${n1(y * (1 - k) + dy)}) scale(${k})`);
+  const MAT_NHO = [12, 1, 8, 3, 4, 5, 6, 12, 8, 8, 8, 11, 12, 8]; // kiểu mắt nhiều nét thì về mắt tròn cho rõ
+  B.matNho = (k, tt, a, nen, ct = 1.24) => { const s = (i) => B.mat(MAT_NHO[k] == null ? 12 : MAT_NHO[k], tt, a, nen); return phongTo(nuaMat(s(0), 0), X1, Y, ct) + phongTo(nuaMat(s(1), 1), X2, Y, ct); };
+  B.miengNho = (k, tt, a, loai) => phongTo(B.mieng([0, 1, 2, 3, 4, 0, 0, 7, 8, 9][k] || 0, tt, a, loai), 103, 120, 1.34, 1.5);
+
   /* ================= BÀN TAY ================= gốc (0, 0) ở cổ tay, bàn tay hướng xuống; s = 1 tay trái, -1 tay phải (ngón cái phía trong) */
   B.TAY = {
     nam: (c, s) => E(6.500 * s, 5.500, 4.800, 6.400, kh(toi(c, 0.08)), `transform="rotate(${-24 * s} ${6.500 * s} 5.500)"`) + E(0, 8.500, 11, 12, kh(c)),
