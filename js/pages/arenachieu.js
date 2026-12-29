@@ -301,7 +301,7 @@
     const mk = manK.split(":")[0];
     kh.hidden = /^(dem|buc)$/.test(mk);
     if (!V) return thay(kh, `<div class="t-l"><img src="assets/img/logo-arena-toi.svg" alt="360° Arena" width="128" height="33"></div>`);
-    const m = D.meta, cho = V.tt === "cho", het = V.tt === "het", run = !cho && !het, rv = K.chua(), sn = V.khu === "san", v = sn && run ? viecSan() : null;
+    const m = D.meta, cho = V.tt === "cho", het = V.tt === "het", run = !cho && !het, rv = K.chua(), sn = V.khu === "san", v = sn && (run || mk === "san") ? viecSan() : null; // hết trận: cảnh vinh danh của trò còn đó, nút chính là Tổng kết
     thanh.ve(V, {
       mo, tieng: coTieng(), chude: (cho || run) && !sn && !calm(), phao: !calm() && !sn && !V.thi, ma: run && !V.giay,
       tam: run && m.kind === "live", ket: run,
@@ -472,7 +472,7 @@
       if (D.meta.status === "wait") return H.rows().length && H.start();
       if (!v || v.off || Date.now() - buocT < 450) return;
       buocT = Date.now();
-      if (v.k === "tongket") return (xemKet = true), ve();
+      if (v.k === "tongket") { xemKet = true; if (!A.isOver(D.meta)) await H.end(); return ve(); }
       if (v.hoi && !(await C.hoi({ ten: v.ten, chu: typeof v.hoi === "string" ? v.hoi : "Làm bước này cho cả lớp?", nguy: false }))) return;
       tro.lam(v.k);
     },
