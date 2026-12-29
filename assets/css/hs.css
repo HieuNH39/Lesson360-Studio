@@ -316,7 +316,7 @@ math{font-size:1.16em}math mspace{width:.25em}math mfrac{padding-inline:.08em}
 /* Bề ngang hẹp dần: nhãn quyền gọn lại, rồi xếp hai hàng hai cột, rồi thẻ giữa xuống hàng dưới. Hai góc không bao giờ chạm thẻ giữa. */
 @media (min-width:720px) and (max-width:1440px){.cho-tr{padding-inline:calc(14px + var(--al)) 14px}.cho-q{gap:6px}.cho-q .vp-d{gap:5px;padding:0 9px 0 6px}.cho-gi{--goc:480px}}
 @media (min-width:720px) and (max-width:1339px){.cho-tr{width:calc(284px + var(--al))}.cho-tr h2{text-wrap:balance}.cho-q{display:grid;grid-template-columns:1fr 1fr}.cho-gi{--goc:300px}}
-@media (min-width:720px) and (max-width:999px){.cho-tr,.cho-m{display:none}.cho-tu{margin-top:calc(16px + var(--at))}.cho-gi,.hs:not([data-cd=sandau]) .cho-gi{--goc:20px;top:calc(92px + var(--at));padding:10px 22px 12px;border-radius:var(--r1);background:rgb(9 8 16/.62)}}
+@media (min-width:720px) and (max-width:999px){.cho-tr,.cho-m{display:none}.cho-tu{margin-top:calc(16px + var(--at))}.cho-gi,.hs:not([data-cd=sandau]) .cho-gi{--goc:20px;top:calc(92px + var(--at));padding:10px 22px 12px;border-radius:var(--r1);background:rgb(9 8 16/.62)}.cho-b{max-width:70vw}}
 
 /* ===== Đếm ngược ===== */
 .man-dem{padding:0;overflow:hidden}
