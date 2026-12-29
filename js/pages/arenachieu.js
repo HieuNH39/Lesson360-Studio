@@ -73,7 +73,7 @@
     Sang.mau && Sang.mau(goc, id);
   };
   const datCanh = (id) => {
-    datMau(id);
+    datMau(id || "sandau");
     const k = calm() ? "" : id;
     if (k === cdId && (canh || !k)) return;
     cdId = k;
@@ -146,7 +146,10 @@
     troE.className = "cx-c1 san";
     cc.appendChild(troE);
     if (!L360.San) return;
-    L360.San.mo(troE, "chieu", { ma, lay: () => D }).then((x) => (troK === k ? ((tro = x), x.capNhat(), ve()) : x.huy())).catch((e) => (console.warn(e), u.toast("Chưa mở được trò chơi. Thầy cô tải lại trang giúp.", "bad", 6000)));
+    // trò tự đặt kiểu cho khung của nó nên cho nó một khung riêng, kín khung ngoài
+    const trong = troE.appendChild(document.createElement("div"));
+    trong.style.cssText = "width:100%;height:100%";
+    L360.San.mo(trong, "chieu", { ma, lay: () => D }).then((x) => (troK === k ? ((tro = x), x.capNhat(), ve()) : x.huy())).catch((e) => (console.warn(e), u.toast("Chưa mở được trò chơi. Thầy cô tải lại trang giúp.", "bad", 6000)));
   };
   const viecSan = () => { const v = tro && tro.viec && tro.viec(); return v && v.ten && D.meta.status !== "pause" ? v : null; };
 
@@ -173,10 +176,11 @@
     const m = D.meta, rows = H.rows(), st = D.state || {}, i = st.i || 0, khu = A.khu(m), het = A.isOver(m);
     V = Nhin.tinh(D, rows);
     goc.classList.toggle("yen", calm());
-    const choi = khu === "san" && !(het && xemKet);
-    if (choi) datMau("sandau");
-    else datCanh(A.cd(m));
+    // Sân chơi: phòng chờ đứng ở sân trống đồng như mọi khu (trò được nạp sẵn phía sau), bấm Bắt đầu mới đổi sang cảnh của trò
+    const choi = khu === "san" && m.status !== "wait" && !(het && xemKet);
+    datCanh(choi ? "" : khu === "san" ? "sandau" : A.cd(m));
     datTro(choi ? A.tro(m) : "");
+    if (khu === "san" && !choi && !het && L360.San && !ve.nap) ((ve.nap = true), L360.San.nap(A.tro(m), "chieu").catch(() => {}));
     nhac();
     if (!het) (xemKet = false), m.status !== "wait" && (tung = true);
     else tin.xoa();

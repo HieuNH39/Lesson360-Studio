@@ -53,8 +53,8 @@
             if (!dau) (q.el.classList.add("roi"), moi.push(q), setTimeout(() => q.el.classList.remove("roi"), 1150));
           }
           Object.assign(q, { x: cx, y, cao });
-          // đĩa đứng ăn theo dải màu của chủ đề: bên trái màu đầu, bên phải màu cuối
-          const md = L360.Sang.pha(ph[0], ph[1], Math.max(0, Math.min(1, (cx - 200) / 1200))).join(" ");
+          // đĩa đứng ăn theo dải màu của chủ đề: bên trái màu đầu, bên phải màu cuối; Sân chơi đã chia đội thì lấy màu đội
+          const dm = V.khu === "san" && x.doi != null && L360.San && L360.San.DOI && L360.San.DOI[x.doi], md = (dm ? L360.Sang.pha(dm.m, dm.m, 0) : L360.Sang.pha(ph[0], ph[1], Math.max(0, Math.min(1, (cx - 200) / 1200)))).join(" ");
           if (q.md !== md) q.el.style.setProperty("--d", (q.md = md));
           q.el.style.transform = `translate(${Math.round(cx - o / 2)}px,${y}px)`;
           const av = x.av + (N > 18 ? "-" : "");

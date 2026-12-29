@@ -50,6 +50,7 @@
       if (o.tam) r.push(nut("pause", "", V.tt === "nghi" ? "Tiếp tục" : "Tạm dừng"));
       if (o.ket) r.push(nut("end", "", "Kết thúc", "do"));
       if (o.roi) r.push(nut(o.roi[0], "", o.roi[1], o.roi[2] || ""));
+      el.classList.toggle("day", r.length > 3); // nhiều nút (sân chơi): bỏ tên phiên, mã dồn sang trái
       K.thay(el, `<div class="t-l"><img src="assets/img/logo-arena-toi.svg" alt="360° Arena" width="128" height="33"><span>${esc(V.ten)}</span></div>
         <div class="t-g">${o.ma ? `<span class="t-ma"><b>${K.ma}</b><button type="button" class="t-n vuong" data-a="cm" title="Sao chép mã" aria-label="Sao chép mã">${IC.chep}</button></span>` : ""}</div>
         <div class="t-p">${l.join("")}${r.length ? `<i></i>${r.join("")}` : ""}</div>`);
