@@ -32,7 +32,7 @@
   };
   A.tro = (m) => (A.khu(m) === "san" ? (m.cfg || {}).tro || "trongtran" : "");
   // Chủ đề của phiên: phiên mới ghi ở cfg.cd; phiên cũ (cfg.th) được Canh.get ánh xạ sang chủ đề gần nhất của đúng khu
-  A.CD0 = { nhip: "phoden", tinh: "hoanglien", san: "phoden", thi: "phoden" };
+  A.CD0 = { nhip: "sandau", tinh: "hoanglien", san: "sandau", thi: "sandau" };
   A.cd = (m) => {
     const c = (m && m.cfg) || {}, k = A.khu(m), C = L360.Canh, x = C && (c.cd || c.th) ? C.get(c.cd || c.th) : null;
     return x && (k !== "tinh" || x.khu === "tinh") ? x.id : c.cd || A.CD0[k];

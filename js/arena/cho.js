@@ -3,18 +3,21 @@
    Tò He đứng thành hàng trên sân, mỗi bạn một ô riêng, tên trong viên tối trên đầu. Bạn vừa vào: đèn rọi xuống, đáp xuống chỗ đứng. */
 (function () {
   const L360 = window.L360, u = L360.u, A = L360.Arena, C = L360.Chieu, { IC } = C, esc = u.esc, AHost = L360.AHost;
-  // Số cột và chiều cao nhân vật theo số bạn: [tối đa bao nhiêu bạn, cột, cao tối đa, cỡ chữ tên]
-  const BAC = [[8, 0, 176, 19], [18, 9, 138, 18], [30, 10, 102, 17], [48, 12, 88, 16], [70, 14, 74, 15], [999, 18, 60, 13]];
-  const TREN = 444, LE = 50; // mép trên của sân, lề hai bên
+  // Số cột và chiều cao nhân vật theo số bạn: [tối đa bao nhiêu bạn, cột, cao tối đa, cỡ chữ tên]. Tới 48 bạn vẫn chỉ ba hàng
+  const BAC = [[8, 0, 200, 20], [18, 9, 142, 18], [30, 10, 106, 17], [36, 12, 106, 16], [42, 14, 104, 15.5], [48, 16, 102, 15], [76, 19, 72, 13.5], [999, 24, 58, 12]];
+  const TREN = 440, LE = 34; // mép trên của sân, lề hai bên
+  // Lớp đông, nhân vật nhỏ: bỏ hiệu ứng bay quanh người (đèn trời, tuyết…) cho đỡ rối; dưới 19 bạn thì giữ nguyên
+  const gonMa = new Map(), gon = (av) => { if (!gonMa.has(av)) { const T = L360.TH; gonMa.set(av, T.ma(Object.assign({}, T.doc(av), { hieu: 0, ma: "" }))); } return gonMa.get(av); };
   C.cho = (e, K) => {
     e.innerHTML = `<section class="ch-k"></section><section class="ch-b"></section><p class="ch-d"></p><p class="ch-0">Chờ các bạn vào…</p><div class="ch-n"></div>`;
     const [k, b, d, o0, n] = [...e.children], co = new Map();
-    let dau = true, D = null;
+    let dau = true, D = null, quetT = 0;
     const vao = (x) => {
       // đèn rọi tắt dần sau khi bạn ấy đáp xuống; nhiều bạn vào cùng lúc thì chỉ rọi vài bạn cuối
       const id = "v" + x.id;
-      K.duoi.den(id, { x: x.x, y: 60, tx: x.x, ty: x.y + x.cao, rong: x.cao * 1.5, mau: "#FFE3B0", manh: 0.95 });
-      setTimeout(() => (K.duoi.den(id, null), K.duoi.vong(x.x, x.y + x.cao, { mau: "#FFE3B0", co: x.cao * 1.7, det: 0.3, t: 620 })), 560);
+      K.duoi.den(id, { x: x.x, y: 60, tx: x.x, ty: x.y + x.cao, rong: x.cao * 1.6, mau: "#FFE9C4", manh: 1 });
+      setTimeout(() => K.duoi.vong(x.x, x.y + x.cao, { mau: "#FFE3B0", co: x.cao * 1.7, det: 0.3, t: 620 }), 600);
+      setTimeout(() => K.duoi.den(id, null), 1000);
     };
     return {
       ve(V) {
@@ -30,26 +33,30 @@
         o0.hidden = !!N;
         // ----- Xếp chỗ: mỗi bạn một ô, hàng cuối canh giữa
         const l = V.theoVao, [, c0, tran, chu] = BAC.find((x) => N <= x[0]), cot = c0 || Math.max(1, N), hang = Math.max(1, Math.ceil(N / cot)), o = Math.min(200, (1600 - 2 * LE) / cot), vung = K.H() - TREN - 18, ten = chu + 12;
-        const cao = Math.floor(Math.min(tran, vung / hang - ten - 12)), buoc = Math.min(vung / hang, cao + ten + (hang > 1 ? 18 : 0)), y0 = TREN + (vung - buoc * hang) * 0.42;
+        const cao = Math.floor(Math.min(tran, vung / hang - ten - 15)), buoc = Math.min(vung / hang, cao + ten + (hang > 1 ? 24 : 12)), y0 = TREN + (vung - buoc * hang) * (hang > 1 ? 0.5 : 0.38);
         n.style.cssText = `--cao:${cao}px;--o:${Math.floor(o)}px;--chu:${chu}px`;
-        const con = new Set(), moi = [];
+        const con = new Set(), moi = [], ph = (L360.Canh.get(V.cd).mau || {}).phieu || ["#B8432F", "#27377F"];
         l.forEach((x, j) => {
           const h = Math.floor(j / cot), trong = h === hang - 1 ? N - cot * (hang - 1) : cot, cx = 800 + ((j % cot) - (trong - 1) / 2) * o, y = Math.round(y0 + h * buoc);
           con.add(x.uid);
           let q = co.get(x.uid);
           if (!q) {
-            q = { el: u.html(`<div class="ng" data-hs="${x.uid}"><div class="ng-i"><span></span><img alt="" draggable="false"></div></div>`), id: x.uid };
+            q = { el: u.html(`<div class="ng" data-hs="${x.uid}"><div class="ng-i"><span></span><i></i><img alt="" draggable="false"></div></div>`), id: x.uid };
             q.t = u.$("span", q.el);
             q.im = u.$("img", q.el);
             co.set(x.uid, q);
             q.el.style.transition = "none";
             n.appendChild(q.el);
-            if (!dau) (q.el.classList.add("roi"), moi.push(q), setTimeout(() => q.el.classList.remove("roi"), 1000));
+            if (!dau) (q.el.classList.add("roi"), moi.push(q), setTimeout(() => q.el.classList.remove("roi"), 1150));
           }
           Object.assign(q, { x: cx, y: y + ten, cao });
+          // đĩa đứng ăn theo dải màu của chủ đề: bên trái màu đầu, bên phải màu cuối
+          const md = L360.Sang.pha(ph[0], ph[1], Math.max(0, Math.min(1, (cx - 200) / 1200))).join(" ");
+          if (q.md !== md) q.el.style.setProperty("--d", (q.md = md));
           q.el.style.transform = `translate(${Math.round(cx - o / 2)}px,${y}px)`;
-          if (q.av !== x.av) q.im.src = A.thAnh((q.av = x.av), { khung: "sat" });
-          const t = C.tenVua(x, o - 24, chu);
+          const av = x.av + (N > 18 ? "-" : "");
+          if (q.av !== av) (q.av = av), q.im.src = A.thAnh(N > 18 ? gon(x.av) : x.av, { khung: "than" });
+          const t = C.tenVua(x, o - 21, chu);
           if (q.tn !== t) q.t.textContent = q.tn = t;
         });
         requestAnimationFrame(() => co.forEach((q) => (q.el.style.transition = "")));
@@ -59,7 +66,8 @@
         this.nhip();
       },
       nhip() {
-        const t = u.$("#henT", b), h = K.hen();
+        const t = u.$("#henT", b), h = K.hen(), nut = u.$(".nc", b);
+        if (nut && !nut.disabled && Date.now() - quetT > 6500) ((quetT = Date.now()), L360.Sang.quet(nut, { t: 900 }));
         if (t && h) { const s = Math.max(0, Math.ceil((h - Date.now()) / 1000)), v = `${Math.floor(s / 60)}:${u.pad(s % 60)}`; if (t.textContent !== v) t.textContent = v; }
       },
       // nhân vật của một bạn, để biểu cảm bay lên từ đó
