@@ -1849,14 +1849,15 @@
     if (!cur) return needPack(pane, "Bài giảng PowerPoint được dựng từ tiết học đã soạn.");
     if (dirty) await saveDraft(true);
     const list = await siblings();
-    const st = { sel: [cur.id], font: localStorage.getItem("l360:pptFont") || "Arial" };
+    const PHONG = [["", "Cambria + Calibri"], ["Times New Roman", "Times New Roman"]];
+    const st = { sel: [cur.id], font: localStorage.getItem("l360:pptFont") === "Times New Roman" ? "Times New Roman" : "" };
     const draw = () => {
       const chosen = list.filter((p) => st.sel.includes(p.id));
       const pl = chosen.length ? L360.Pptx.plan(chosen) : { slides: [] };
       const NAMES = { title: "Trang bìa", goals: "Mục tiêu", phase: "Chuyển pha", page: "Bài giảng", video: "Video", q: "Câu hỏi", qans: "Đáp án", cw: "Ô chữ", match: "Ghép nối", order: "Sắp xếp", group: "Nhiệm vụ nhóm", sheet: "Phiếu học tập", cards: "Chọn thẻ", auction: "Đấu giá", task: "Nhiệm vụ", recap: "Ghi nhớ", end: "Kết thúc" };
       const per = chosen.length ? Math.round(pl.slides.length / chosen.length) : 0;
       pane.innerHTML = `<div class="st-kh"><aside class="col" style="gap:14px"><section class="card"><h3>Các tiết</h3>${packPicker(list, st.sel)}
-          <label class="field" style="margin-top:10px">Phông chữ<select id="font">${["Arial", "Calibri", "Times New Roman", "Be Vietnam Pro"].map((f) => `<option ${f === st.font ? "selected" : ""}>${f}</option>`).join("")}</select><span class="hint">Arial có sẵn trên mọi máy (Windows, Mac, iPad, Google Trang trình bày) nên trình chiếu offline không lỗi phông; Calibri cần máy có cài Office. Be Vietnam Pro chỉ đúng khi máy chiếu đã cài phông này.</span></label>
+          <label class="field" style="margin-top:10px">Phông chữ<select id="font">${PHONG.map(([v, ten]) => `<option value="${v}" ${v === st.font ? "selected" : ""}>${ten}</option>`).join("")}</select><span class="hint">Cả hai đều có sẵn trong Microsoft Office.</span></label>
           <div class="note small" style="margin-top:10px">${L360.icon("info")} Tệp dùng được <b>không cần mạng</b>: ảnh đã nhúng sẵn, có hiệu ứng bấm để hiện (từng ý, đáp án đúng, giải thích, ô chữ lật từng hàng, ghép nối, sơ đồ hiện từng nhánh) và <b>thanh đếm giờ</b> ở trang hoạt động: bấm để chạy, hết giờ hiện “Hết giờ!”. Video cần mạng khi chiếu.</div>
           <button class="btn primary block lg" id="mk" style="margin-top:10px">${icon("download")} Tải PowerPoint (.pptx)</button><p class="small muted" id="mkmsg" style="margin-top:8px"></p></section>
         <section class="card small"><b>Có gì trong tệp?</b><ul><li>Trang bìa, mục tiêu, trang chuyển pha theo màu Khởi động – Hình thành – Luyện tập – Vận dụng.</li><li>Bài giảng trực quan: ảnh, dòng thời gian, sơ đồ tư duy, bảng so sánh, quy trình, số liệu, khung <b>✎ Ghi vào vở</b>.</li><li>Câu hỏi 4 lựa chọn, Đúng/Sai, trả lời ngắn kèm trang đáp án; ô chữ có trang đáp án.</li><li>Lời dẫn và đáp án nằm trong phần <b>Ghi chú</b> của từng trang.</li></ul></section></aside>

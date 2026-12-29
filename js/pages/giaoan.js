@@ -524,8 +524,8 @@
     const l = luot();
     const cho = l.n === 2;
     const nhac = [...new Map(packs.flatMap((p) => arr(p.canKiemTra)).map((x) => [u.fold(x.nd), x])).values()];
-    const fonts = (L360.Pptx.FONTS || ["Cambria + Calibri", "Times New Roman", "Arial"]).map((x) => (Array.isArray(x) ? x : [x, x]));
-    if (!st.font || !fonts.some((x) => x[0] === st.font)) st.font = fonts[0][0];
+    const fonts = [["", "Cambria + Calibri"], ["Times New Roman", "Times New Roman"]];
+    if (!fonts.some((x) => x[0] === st.font)) st.font = ""; // phông đã chọn ở bản cũ (Arial…) thì về mặc định
     const to = K.toChuyenMon(st.mon, teacher);
     return `<div class="card ga-bar"><div class="row" style="gap:10px;align-items:flex-start"><div class="grow"><h2 style="margin:0">${u.esc(k.tenBai)}</h2><p class="small muted" style="margin:3px 0 0">${k.tiet.length} tiết · ${slides} trang chiếu · ${packs.reduce((a, p) => a + p.steps.filter((s) => s.type !== "slide").length, 0)} hoạt động, bộ câu hỏi<span id="gLuu"></span></p></div></div>
         ${cho ? `<div class="ga-tb warn">Mới có giáo án (lượt 1). Tải Word được ngay; làm tiếp lượt 2 ở bên trái để có bài giảng${k.tiet.length > 1 ? ` tiết ${l.tiet + 1}` : ""}.</div>` : ""}
