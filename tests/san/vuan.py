@@ -60,7 +60,7 @@ async def tran(M):
             if b == "dieutra" and x == "hoi": await mot(g, f"2_hoi_hs{i}", KHO[i][0])
             if x in ("dung", "sai"): await g.wait_for_timeout(500); await mot(g, f"3_{x}_hs{i}", KHO[i][0])
             if x == "mm": await mot(g, f"4_manhmoi_hs{i}", KHO[i][0])
-            if b == "dieutra" and e > 55 and x == "hoi" and f"so{i}" not in xong:
+            if b == "dieutra" and e > float(lay("so", "55")) and x == "hoi" and f"so{i}" not in xong:
                 xong.add(f"so{i}"); await g.locator("#so").first.click(); await g.wait_for_timeout(900); await mot(g, f"5_sotay_hs{i}", KHO[i][0]); await g.locator("#cau").first.click()
         if b == "dieutra" and e > 30: await mot(C, "2_dieutra", "màn chiếu")
         if b == "dieutra" and e > 80: await mot(C, "2b_dieutra", "màn chiếu")
