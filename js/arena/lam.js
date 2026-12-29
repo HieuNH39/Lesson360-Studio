@@ -29,14 +29,14 @@
   C.bangXep = (el, K, o = {}) => {
     el.innerHTML = `<div class="xh-d"><span>Thứ hạng</span><span>Tên</span><span>Điểm số</span></div><div class="xh-c" tabindex="-1"><div class="xh-l"></div></div>`;
     const cuon = u.$(".xh-c", el), ds = u.$(".xh-l", el), hang = new Map();
-    let tt = [], hen = 0, luc = 0, V = null, truoc = null, L = {}, yenTu = Date.now(), chamT = 0, nghi = 0, trang = 7;
+    let tt = [], no = [], hen = 0, luc = 0, V = null, truoc = null, L = {}, yenTu = Date.now(), chamT = 0, nghi = 0, trang = 7;
     // Lưới: một cột (cuộn), hoặc cả lớp trên một màn
     const luoi = (n, ca) => {
       if (!ca) return { C: 1, R: Math.max(1, n), b: BUOC, h: BUOC - 6 };
       const C1 = n <= 30 ? 2 : n <= 48 ? 3 : 4, R = Math.max(8, Math.ceil(n / C1)), b = Math.min(62, cuon.clientHeight / R);
       return { C: C1, R, b, h: Math.floor(b - 6) };
     };
-    const rong = () => (ds.clientWidth - (L.C - 1) * 14) / L.C;
+    const rong = () => (L.w - (L.C - 1) * 14) / L.C; // L.w đo một lần khi xếp lưới, vẽ từng hàng không hỏi lại trình duyệt
     const cho = (i) => `translate(${Math.round(Math.floor(i / L.R) * (rong() + 14))}px,${Math.round((i % L.R) * L.b)}px)`;
     const tao = (b) => {
       const e = u.html(`<div class="xh" data-hs="${b.uid}"><b class="xh-h"></b><img class="dau" alt="" draggable="false"><span class="xh-t"></span><span class="xh-s"><b>0</b></span><span class="xh-b"><span></span><em></em></span></div>`), $ = (s) => u.$(s, e);
@@ -57,9 +57,7 @@
       }
       if (vua) {
         if (vua.them > 0 && !yen()) { const f = u.html(`<em data-de-duoc>+${vn(vua.them)}</em>`); x.sw.appendChild(f); setTimeout(() => f.remove(), 1250); }
-        // đầu thanh nở sáng, chỉ với hàng đang nhìn thấy; cỡ dưới 90 là quầng dịu, không loé tia che mất thanh
-        const r = x.bw.getBoundingClientRect(), c = cuon.getBoundingClientRect();
-        if (r.top >= c.top - 4 && r.bottom <= c.bottom + 4) { const v = x.b.getBoundingClientRect(), q = K.diem(v.left + (v.width * dai) / 100, r.top + r.height / 2); K.tren.no(q.x, q.y, { mau: vua.dung === false ? "#FF8A84" : "#7CF2B8", co: vua.dung === false ? 56 : 88, t: 460 }); }
+        no.push([x, dai, vua.dung === false]);
         o.khiDap && o.khiDap(b, vua);
       }
       chaySo(x.s, b.diem, vua ? 700 : 0);
@@ -67,6 +65,18 @@
       if (x.tv !== t) x.t.textContent = x.tv = t;
       if (x.av !== b.av) x.im.src = A.thAnh((x.av = b.av), { khung: "dau" });
       tinhTrang(x, b);
+    };
+    // Đầu thanh nở sáng, chỉ với hàng đang nhìn thấy; cỡ dưới 90 là quầng dịu, không loé tia che mất thanh.
+    // Gom cả lớp vào một lần đo sau khi vẽ xong: đo xen kẽ từng hàng bắt trình duyệt xếp lại bố cục mấy chục lần
+    const noSang = () => {
+      const l = no.splice(0);
+      if (!l.length || !el.isConnected) return;
+      const c = cuon.getBoundingClientRect();
+      l.map(([x, dai, sai]) => [x.b.getBoundingClientRect(), dai, sai]).forEach(([v, dai, sai]) => {
+        if (v.top < c.top - 4 || v.bottom > c.bottom + 4) return;
+        const q = K.diem(v.left + (v.width * dai) / 100, v.top + v.height / 2);
+        K.tren.no(q.x, q.y, { mau: sai ? "#FF8A84" : "#7CF2B8", co: sai ? 56 : 88, t: 460 });
+      });
     };
     // Ngay sau đầu thanh: ngọn lửa và số câu đúng liền; bạn rời màn hình thì chỗ ấy đếm giờ rời; làm xong thì dấu tích.
     // Thanh chừa sẵn một khoảng cuối cho chữ này nên không bao giờ đè lên ô xanh, ô đỏ
@@ -119,6 +129,7 @@
         const doi = dat(v.ban.length), con = new Set(v.ban.map((b) => b.uid));
         hang.forEach((x, id) => con.has(id) || (x.e.remove(), hang.delete(id)));
         v.ban.forEach((b) => dong(hang.get(b.uid) || tao(b), b, vua[b.uid]));
+        if (no.length) requestAnimationFrame(noSang);
         if (doi || v.ban.length !== tt.length) (clearTimeout(hen), xep());
         else if (v.ban.map((b) => b.uid).join() !== tt.join() && !hen) hen = setTimeout(xep, Math.max(520, 2600 - (Date.now() - luc))); // thấy điểm cộng rồi mới đổi chỗ; dồn các lần vượt nhau vào một nhịp để bảng còn đứng yên mà đọc
       },
@@ -126,8 +137,8 @@
         if (!V) return;
         if (++chamT % 5 === 0) V.ban.forEach((b) => hang.get(b.uid) && tinhTrang(hang.get(b.uid), b));
         // Tự lật trang: yên tay 6 giây thì sang các hàng kế tiếp, tới cuối thì về đầu (trang đầu ở lại lâu hơn)
-        const het = cuon.scrollHeight - cuon.clientHeight;
-        if (L.C !== 1 || het < 8 || Date.now() - yenTu < 6000 || Date.now() < nghi) return;
+        if (L.C !== 1 || V.ban.length <= trang || Date.now() - yenTu < 6000 || Date.now() < nghi) return;
+        const het = (V.ban.length - trang) * BUOC;
         const dau = cuon.scrollTop >= het - 4;
         cuon.scrollTo({ top: dau ? 0 : Math.min(het, Math.round(cuon.scrollTop / BUOC) * BUOC + trang * BUOC), behavior: yen() ? "auto" : "smooth" });
         nghi = Date.now() + (dau ? 9000 : 6000);

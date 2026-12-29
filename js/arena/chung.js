@@ -24,7 +24,7 @@
     xong: I('<path d="M5 12.500l4.500 4.500L19 7.500"/>'), lui: I('<path d="M4.500 12a7.500 7.500 0 1 0 2.300-5.400M4.500 4v4h4"/>'), tiep: I('<path d="M5 12h14M13 6l6 6-6 6"/>'), sao: I('<path d="M13 2.500L5 13.500h6L10.500 21.500 19 10.500h-6z"/>', 1), goi: I('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3.500"/><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4"/>'), chuong: I('<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"/>'), cuoi: I('<circle cx="12" cy="12" r="8.500"/><path d="M8.500 14c.9 1.500 2 2.200 3.500 2.200s2.600-.7 3.500-2.200M9 9.500h.01M15 9.500h.01"/>'), tu: I('<path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/>'), kinh: I('<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M8.500 9a2 2 0 1 1 2.800 1.800c-.6.300-.8.600-.8 1.200M10.500 13.800h.01"/>')
   };
   const IC = C.IC;
-  C.vn = (x) => Math.round(x).toLocaleString("vi-VN");
+  C.vn = L360.BG.vn;
   C.dongHo = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${u.pad(s % 60)}`; };
   // Đầu nhân vật: ảnh vuông đã nhớ
   C.dau = (b, cls = "") => `<img class="dau ${cls}" src="${A.thAnh(b.av, { khung: "dau" })}" alt="" draggable="false">`;

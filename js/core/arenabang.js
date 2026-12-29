@@ -10,7 +10,7 @@
   const S = L360.store;
   const N = L360.Nhin;
   const BG = (L360.BG = {});
-  const vn = (BG.vn = (x) => Math.round(x).toLocaleString("vi-VN"));
+  const NF = new Intl.NumberFormat("vi-VN"), vn = (BG.vn = (x) => NF.format(Math.round(x)));
   const yen = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches);
   const I = (p, w = 24) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const IC = (BG.IC = {

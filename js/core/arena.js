@@ -411,15 +411,17 @@
   };
   // Gọi đều đặn tối đa mỗi ms một lần, kể cả khi dữ liệu đổi liên tục (debounce sẽ bị hoãn mãi khi lớp đông)
   A.every = (f, ms) => {
-    let h = 0, last = 0, gap = ms;
+    let h = 0, last = 0, gap = ms, truoc = 0;
     return () => {
       if (h) return;
       h = setTimeout(() => {
         h = 0;
         const a = performance.now();
         f();
-        // Vẽ càng nặng thì càng thưa, để trang luôn bấm được
-        gap = Math.min(4000, Math.max(ms, (performance.now() - a) * 5));
+        // Vẽ càng nặng thì càng thưa, để trang luôn bấm được. Lấy lần nhẹ hơn trong hai lần gần nhất: máy khựng một nhịp vì việc khác thì không bắt cả lớp chờ thêm mấy giây
+        const t = performance.now() - a;
+        gap = Math.min(4000, Math.max(ms, Math.min(t, truoc || t) * 5));
+        truoc = t;
         last = Date.now();
       }, Math.max(30, gap - (Date.now() - last)));
     };
