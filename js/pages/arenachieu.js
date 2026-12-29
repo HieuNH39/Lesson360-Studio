@@ -99,6 +99,7 @@
       canh = Canh.dung(e, k, { vai: "chieu", dong: true, khiCo: () => setTimeout(() => man && man.co && V && man.ve(V), 0) });
       canh.o = e;
       dong = true;
+      canh.san && canh.san.then(() => setTimeout(() => requestAnimationFrame(demNhip), 2500)); // lúc mới nạp trang máy nào cũng khựng, đợi yên rồi mới đếm
     }
     if (cu2) setTimeout(() => (cu2.huy(), cu2.o && cu2.o.remove()), 700);
   };
@@ -118,13 +119,29 @@
     }, "image/webp", 0.92);
   };
   const boYen = (c) => { if (!c || !c.yen) return; c.yen.remove(); c.yen = null; const cv = c.o.querySelector("canvas"); if (cv) cv.style.display = ""; };
+  // Đếm khung hình khi cảnh đang động. Hai giây liền dưới 28 khung hình là máy yếu, hai giây liền trên 45 là máy khoẻ lại
+  let yeu = false, dN = 0, dT = 0, dC = 0;
+  const demNhip = (t) => {
+    if (!dong || !canh || document.hidden) return void (dT = 0);
+    if (!dT || t - dT > 2500) ((dT = t), (dN = 0), (dC = 0));
+    dN++;
+    if (t - dT >= 1000) {
+      const f = (dN * 1000) / (t - dT);
+      dC = f < 28 ? Math.min(dC, 0) - 1 : f > 45 ? Math.max(dC, 0) + 1 : 0;
+      if (dC <= -2 && !yeu) ((yeu = true), setTimeout(ve, 0));
+      if (dC >= 2) yeu = false;
+      dT = t;
+      dN = 0;
+    }
+    requestAnimationFrame(demNhip);
+  };
   const canhDong = (on) => {
     if (!canh || !canh.ngung || dong === on) return;
     dong = on;
-    if (on) return boYen(canh), canh.ngung(false);
+    if (on) return boYen(canh), canh.ngung(false), requestAnimationFrame(demNhip);
     // chờ cảnh vẽ xong và đồ vật dạt ra mép rồi mới cho đứng yên
     const c = canh;
-    Promise.resolve(c.san).then(() => setTimeout(() => canh === c && !dong && (c.ngung(true), goc.dataset.man !== "tinh" && chupYen(c)), 4000)).catch(() => {});
+    Promise.resolve(c.san).then(() => setTimeout(() => canh === c && !dong && (c.ngung(true), goc.dataset.man !== "tinh" && chupYen(c)), yeu ? 900 : 4000)).catch(() => {});
   };
   // Vinh danh và Tổng kết của Tinh thông: núi nhoè dịu sau lưng. Chụp cảnh vào một ảnh nhỏ, làm nhoè một lần rồi phóng lên;
   // không dùng bộ lọc blur của trình duyệt vì máy phải lọc lại cả màn hình ở từng khung hình
@@ -266,8 +283,7 @@
     phu(PHU[mk] || 0);
     goc.dataset.khu = khu;
     // Máy yếu (cảnh đã tự hạ tới mức thấp nhất mà vẫn chậm): cảnh đứng yên ở phòng chờ và đường leo, nhường sức cho nhân vật; trời vẫn sáng dần theo cả lớp
-    const yeu = canh && canh.S && canh.S.chat === 0;
-    canhDong(/^(dem|buc)$/.test(mk) || (/^(cho|tinh)$/.test(mk) && !yeu));
+    canhDong(/^(dem|buc)$/.test(mk) || (/^(cho|tinh)$/.test(mk) && !yeu && !(canh && canh.S && canh.S.chat === 0)));
     nhoe(khu === "tinh" && /^(dinh|tong)$/.test(mk));
     canhGon(/^(lam|xep|dan|thi|tong|tinh)$/.test(mk)); // khung giữa dài xuống đáy: cảnh dạt đồ vật ra sát hai mép
     x.ve(V);

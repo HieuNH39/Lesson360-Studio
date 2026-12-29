@@ -32,9 +32,12 @@
 
   /* ---------- Số chạy ---------- một vòng lặp chung */
   const chay = new Set();
-  let vong = 0;
+  let vong = 0, luot = 0;
   const lap = (t) => {
     vong = 0;
+    // số chạy 30 nhịp một giây là đủ mượt, đỡ một nửa công vẽ chữ
+    if (luot && t - luot < 30) return void (vong = requestAnimationFrame(lap));
+    luot = t;
     chay.forEach((x) => {
       if (!x.t0) x.t0 = t;
       const k = Math.min(1, (t - x.t0) / x.ms), v = x.a + (x.b - x.a) * (1 - Math.pow(1 - k, 3));
