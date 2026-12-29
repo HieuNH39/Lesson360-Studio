@@ -1,5 +1,24 @@
 [
  {
+  "id": "2026-12-29b",
+  "ten": "360° Arena làm lại từ đầu",
+  "muc": [
+   "Hai cách học chính. Học theo nhịp độ: mỗi câu trả lời một lần, đúng và nhanh thì nhiều điểm. Tinh thông: câu sai làm lại ngay, tới khi vững; cả lớp cùng leo núi.",
+   "Màn chiếu chữ lớn, nhìn rõ từ cuối lớp. Mở phòng chỉ còn một thẻ: chọn cách học, chủ đề, lớp, số câu rồi bấm Mở phòng.",
+   "Máy học sinh làm lại cho điện thoại, máy tính bảng và máy tính: ô đáp án lớn, biết ngay đúng sai, có lời giải.",
+   "Mỗi em một nhân vật Tò He nặn từ bột màu, tự chọn kiểu tóc, quần áo, bạn đồng hành. Ví xu và món đã mua vẫn còn.",
+   "Chín chủ đề, từ Sân trống đồng tới Đỉnh Hoàng Liên, mỗi chủ đề một bài nhạc không lời riêng.",
+   "Sân chơi có Trống Trận (hai đội trả lời rồi gõ trống đúng nhịp) và Vụ án 0 giờ (mỗi tổ mở tủ hồ sơ, ghép manh mối, cùng phá án).",
+   "Hết trận: bục vinh danh trống đồng, bảng Tổng kết từng bạn, từng câu; bấm số câu để chữa bài hoặc giao luyện lại câu lớp còn sai nhiều.",
+   "Rớt mạng, tải lại trang hay tạm dừng giữa trận: bài các em đã gửi vẫn còn đủ.",
+   "PowerPoint: bỏ trang Nối bài bị lặp, chữ dài không còn tràn khung."
+  ],
+  "trang": [
+   "arena.html",
+   "Mở 360° Arena"
+  ]
+ },
+ {
   "id": "2026-12-29",
   "ten": "Bản lớn: Soạn bài, PowerPoint và Dạy học làm lại",
   "muc": [

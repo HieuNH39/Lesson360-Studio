@@ -44,7 +44,7 @@ async def ngu_canh(br, w=1600, h=900, **k):
         if f == "js/config.js": return await r.fulfill(content_type="text/javascript", body=_c)
         if not os.path.isfile(f"{GOC}/{f}"): return await r.fulfill(status=404, body="")
         if f.endswith(".html") and os.environ.get("CSP") == "1": # CSP=1: giữ chính sách bảo mật như trang thật, chỉ thêm máy chủ giả lập
-            return await r.fulfill(content_type="text/html; charset=utf-8", body=open(f"{GOC}/{f}", encoding="utf-8").read().replace("https://*.firebaseio.com;", "https://*.firebaseio.com http://127.0.0.1:*;", 1))
+            return await r.fulfill(content_type="text/html; charset=utf-8", body=open(f"{GOC}/{f}", encoding="utf-8").read().replace("https://*.firebaseio.com;", "https://*.firebaseio.com http://127.0.0.1:*;", 1).replace("frame-src 'self'", "frame-src 'self' http://127.0.0.1:*", 1))
         await r.fulfill(path=f"{GOC}/{f}", headers={"Content-Type": MIME.get(f.rsplit(".", 1)[-1], "application/octet-stream"), "Access-Control-Allow-Origin": "*"})
     await c.route("**/*", phuc_vu)
     return c

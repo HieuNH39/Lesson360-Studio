@@ -110,8 +110,16 @@ Trang giáo viên đang mở hỏi lại `phienban.json` khoảng 10 phút một
 
 ## Lưu bài, chính sách bảo mật, danh sách tệp (29/12/2026)
 
-**Bản này dùng lại luật Firebase đang chạy, không phải xuất bản lại luật.**
+Riêng phần này chạy được với cả luật Firebase cũ lẫn luật mới.
 
 - **Lưu bài.** Bài soạn ghi vào máy trước (IndexedDB `l360-bai`, tách theo tài khoản, mã ở `js/core/khobai.js`), rồi gửi lên `drafts/{uid}/{mã bài}` (`js/core/library.js`). Kèm theo là mục lục phiên bản `mine/{uid}/bai` và dấu “đang mở ở đâu” `mine/{uid}/mo`. Máy chủ chưa cho ghi hai nhánh này thì ứng dụng chỉ ghi bài như trước, giáo viên **không** thấy lỗi. Kho cũ trong localStorage tự chuyển sang, giữ một bản gốc.
 - **Chính sách nội dung (CSP).** `tools/build_pages.py` ghi vào từng trang; trình duyệt chỉ chạy mã trong tệp của ứng dụng, của Google đăng nhập và Firebase. Khi viết mã: gắn sự kiện bằng `addEventListener` hoặc `phần tử.onclick = …`; thuộc tính `onclick="…"` có chèn biến thì lệnh sinh trang dừng và chỉ rõ chỗ. Nhúng khung, ảnh, video từ địa chỉ `https` nào cũng được. Nạp mã từ một địa chỉ mới thì phải thêm vào hàm `csp()`.
 - **Trang nào nạp tệp nào** nằm trong `tools/trang/`: mỗi trang một tệp `.json`, mỗi bộ dùng chung một tệp `.txt` (mỗi dòng một tệp). Thêm tệp mã mới thì khai ở đây rồi chạy `python3 tools/build_pages.py`; lệnh báo khi có tệp chưa trang nào nạp hoặc khai tệp không tồn tại.
+
+## 360° Arena làm lại (29/12/2026)
+
+**Quản trị viên cần xuất bản lại `firebase/database.rules.json`.** Đăng luật trước hay sau khi trang lên đều được: Học theo nhịp độ, Tinh thông, Phòng Thi và Lớp học đã thử với cả hai bộ luật. Riêng **Sân chơi** ghi vào nhánh mới `arena/s/<mã>/san`, chỉ chạy khi có luật mới; máy chủ còn luật cũ thì màn chiếu báo rõ.
+
+- **Khu và chủ đề.** `A.khu(meta)` trong `js/core/arena.js` là chỗ duy nhất quyết định phiên thuộc Học theo nhịp độ, Tinh thông, Sân chơi hay Phòng Thi. Phiên cũ tự quy về khu gần nhất.
+- **Cảnh** ở `js/canh/`, **nhạc** ở `assets/nhac/` (danh mục `nhac.json`, mã dựng `tools/nhac/`, nguồn mẫu `NGUON.txt`), **nhân vật Tò He** ở `js/tohe/`, **trò Sân chơi** ở `js/san/` (khai ở `js/san/chung.js`, trò chưa xong đặt `chua: true`).
+- **Kiểm thử** với Firebase giả lập: `tests/arena/tran.py` (trận 28 em, ba cách học), `tests/san/tran.py`, `tests/san/vuan.py`, `tests/arena/quanli.py`, bốn tệp trong `tests/rules/`. Thêm `CSP=1` để giữ chính sách bảo mật như trang thật.
