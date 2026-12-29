@@ -203,6 +203,7 @@
   let the = "xep"; // thẻ đang mở ở nhịp độ: xep | cau | theo
   let henT = 0, henP = Number(nho("hen")) || 2; // hẹn tự bắt đầu
   const nhoK = `l360:ch-tk:${ma}`;
+  let henKet = false;
   let xemKet = (() => { try { return sessionStorage.getItem(nhoK) === "1"; } catch (e) { return false; } })(), anDa = false; // đang ở màn tổng kết (tải lại trang vẫn nhớ); đang giấu đáp án khi chữa bài
   const K = {
     ma, thay, vua, keu, duoi, tren, nho, D: () => D, H: () => cao, canh: () => canh, the: () => the, hen: () => henT, henP: () => henP, lam: (a) => lam(a),
@@ -257,6 +258,7 @@
     V = Nhin.tinh(D, rows);
     goc.classList.toggle("yen", calm());
     // Sân chơi: phòng chờ đứng ở sân trống đồng như mọi khu (trò được nạp sẵn phía sau), bấm Bắt đầu mới đổi sang cảnh của trò
+    if (het && henKet) ((henKet = false), (xemKet = true));
     const choi = khu === "san" && m.status !== "wait" && !(het && xemKet);
     datCanh(choi ? "" : khu === "san" ? "sandau" : A.cd(m));
     datTro(choi ? A.tro(m) : "");
@@ -472,7 +474,7 @@
       if (D.meta.status === "wait") return H.rows().length && H.start();
       if (!v || v.off || Date.now() - buocT < 450) return;
       buocT = Date.now();
-      if (v.k === "tongket") { xemKet = true; if (!A.isOver(D.meta)) await H.end(); return ve(); }
+      if (v.k === "tongket") return A.isOver(D.meta) ? ((xemKet = true), ve()) : ((henKet = true), H.end()); // trò tự hết mà phiên còn mở: đóng phiên rồi sang thẳng Tổng kết
       if (v.hoi && !(await C.hoi({ ten: v.ten, chu: typeof v.hoi === "string" ? v.hoi : "Làm bước này cho cả lớp?", nguy: false }))) return;
       tro.lam(v.k);
     },
