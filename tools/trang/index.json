@@ -1,0 +1,14 @@
+{
+  "ten": "Lesson 360° Studio – Xưởng AI kiến tạo bài học số từ giáo án",
+  "them": [
+    "<link rel=\"canonical\" href=\"https://hieunh39.github.io/Lesson360-Studio/\">"
+  ],
+  "css": [
+    "assets/css/l360.css"
+  ],
+  "js": [
+    "@loi",
+    "@baimau",
+    "js/pages/portal.js"
+  ]
+}

@@ -1,0 +1,6 @@
+# Bộ ngân hàng câu hỏi.
+js/core/nh.js
+js/core/nhxuat.js
+js/core/nhai.js
+js/core/nhedit.js
+js/core/nhde.js

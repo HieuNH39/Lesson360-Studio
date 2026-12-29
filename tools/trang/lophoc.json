@@ -1,0 +1,11 @@
+{
+  "ten": "Danh sách lớp – Lesson 360°",
+  "css": [
+    "assets/css/l360.css"
+  ],
+  "js": [
+    "@loi",
+    "js/core/lophoc.js",
+    "js/pages/lophoc.js"
+  ]
+}

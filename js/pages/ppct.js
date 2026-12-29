@@ -127,6 +127,7 @@
     ["#nap", "#nap2"].forEach((s) => u.$(s) && (u.$(s).onclick = () => importer()));
     ["#namMoi", "#namMoi2"].forEach((s) => u.$(s) && (u.$(s).onclick = () => newYear()));
     if (st.doc) bindDoc(st.doc);
+    else canTT();
   }
   // Trang tổng quan khi chưa chọn môn: các lớp, mỗi lớp các môn đã có Phụ lục 1.
   function overview(lops, groups) {
@@ -134,6 +135,7 @@
     const need = st.list.filter(needOf).length;
     return `<div class="card"><h2 style="margin:0">Tổng quan năm học ${P.yearLabel(st.nam)}</h2>
       <p class="small muted" style="margin:6px 0 14px">${all} bảng Phụ lục 1 · ${lops.length} khối lớp${need ? ` · <span class="pp-warnt">${need} bảng cần xem lại</span>` : ""}. Chọn lớp ở cột trái rồi chọn môn, hoặc bấm vào môn bên dưới.</p>
+      ${need && canEdit() ? `<div id="canTT"></div>` : ""}
       <div class="pp-ov">${lops
         .map(
           (lop) => `<div class="pp-ovc"><div class="pp-ovh"><b>Lớp ${lop}</b><span class="tiny muted">${groups[lop].length} môn</span></div>${groups[lop]
@@ -141,6 +143,29 @@
             .join("")}</div>`
         )
         .join("")}</div></div>`;
+  }
+
+  // Tổ trưởng, quản trị thấy ngay bảng nào cần đối chiếu với bản gốc và vì sao; số liệu giữ nguyên, chỉ báo.
+  async function canTT() {
+    const box = u.$("#canTT");
+    if (!box) return;
+    const ds = [];
+    for (const x of st.list.filter(needOf)) {
+      const d = await P.get(x.id, st.nam).catch(() => null);
+      const is = d ? P.check(d).filter((i) => i.lv !== "info") : [];
+      if (is.length) ds.push({ x, is });
+    }
+    if (!box.isConnected || !ds.length) return;
+    box.innerHTML = `<details class="pp-issues warn" open><summary>${L360.icon("info")} <b>Tổ trưởng cần đối chiếu ${ds.length} bảng với bản gốc</b> <span class="small muted">sửa trong tệp gốc rồi nạp lại; phần mềm không tự sửa số tiết</span></summary><ul>${ds
+      .map(
+        ({ x, is }) =>
+          `<li><span class="grow"><b>${u.esc(shortName(x))} ${x.lop}</b><br><span class="small">${is
+            .slice(0, 2)
+            .map((i) => u.esc(i.msg))
+            .join("<br>")}${is.length > 2 ? `<br>và ${is.length - 2} chỗ khác` : ""}</span></span><button class="btn sm" data-mo="${u.esc(x.id)}">Mở bảng</button></li>`
+      )
+      .join("")}</ul></details>`;
+    u.$$("[data-mo]", box).forEach((b) => (b.onclick = () => ((st.id = b.dataset.mo), (st.hk = 0), (st.push = true), render())));
   }
 
   /* ---------- Xem một bảng PPCT ---------- */

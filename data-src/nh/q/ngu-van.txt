@@ -1,10 +1,10 @@
 # Ngữ văn 6–12 – chủ đề lấy từ mục lục SGK Ngữ văn bộ thống nhất (js/data/sgk.js).
-# Văn bản đọc hiểu do AI (Claude) soạn mới để luyện kĩ năng; ca dao, tục ngữ, thơ trung đại trích là tác phẩm thuộc phạm vi công cộng.
+# Văn bản đọc hiểu được soạn mới để luyện kĩ năng, chưa qua thẩm định của tổ chuyên môn; ca dao, tục ngữ, thơ trung đại trích là tác phẩm thuộc phạm vi công cộng.
 
 @shard ngu-van 6
 @sgk nv-6-1 nv-6-2
 
-@tl t1 | doc-hieu | Văn bản “Chú ốc sên và bức tường” (AI soạn để luyện đọc hiểu)
+@tl t1 | doc-hieu | Văn bản “Chú ốc sên và bức tường” (văn bản soạn để luyện đọc hiểu, chưa thẩm định)
 Sau cơn mưa, chú ốc sên nhỏ quyết định leo lên đỉnh bức tường rêu để ngắm cầu vồng. Đàn kiến đi ngang qua cười khúc khích: “Cậu chậm thế, đến lúc lên tới nơi thì cầu vồng tan mất rồi!”. Ốc sên không đáp, chỉ lặng lẽ bò từng chút một. Có lúc chú trượt xuống vì lớp rêu ướt, chú lại nghỉ một lát rồi bắt đầu lại. Khi chú lên tới đỉnh, cầu vồng quả thật đã tan, nhưng bầu trời đêm hiện ra với muôn ngàn vì sao lấp lánh. Ốc sên mỉm cười: “Hoá ra, người kiên nhẫn sẽ luôn được đền đáp theo một cách nào đó.”
 @end
 
@@ -14,6 +14,7 @@ A. Ngôi thứ nhất
 B. Ngôi thứ hai
 *C. Ngôi thứ ba
 D. Kết hợp ngôi thứ nhất và ngôi thứ hai
+LG: Người kể không xuất hiện trong truyện, gọi nhân vật là “chú ốc sên”, “đàn kiến” nên truyện được kể theo ngôi thứ ba.
 
 Q mcq TH b1 tl=t1
 Chi tiết nào thể hiện rõ nhất sự kiên trì của chú ốc sên?
@@ -21,6 +22,7 @@ A. Chú quyết định leo lên bức tường sau cơn mưa.
 B. Chú không đáp lại lời đàn kiến.
 *C. Bị trượt xuống, chú nghỉ một lát rồi lại bắt đầu leo.
 D. Chú mỉm cười khi lên tới đỉnh.
+LG: Kiên trì là không bỏ cuộc khi gặp khó khăn. Chi tiết bị trượt xuống rồi lại bắt đầu leo cho thấy rõ nhất phẩm chất ấy.
 
 Q mcq TH b3 tl=t1
 Thông điệp chính mà văn bản gửi gắm là gì?
@@ -28,6 +30,7 @@ A. Không nên đi ra ngoài sau cơn mưa.
 *B. Kiên nhẫn, bền bỉ theo đuổi mục tiêu sẽ được đền đáp.
 C. Nên làm mọi việc thật nhanh để không bỏ lỡ cơ hội.
 D. Cần nghe theo lời khuyên của số đông.
+LG: Hành trình của ốc sên cho thấy nhờ bền bỉ mà đạt được mục tiêu; đây là thông điệp của cả câu chuyện.
 
 Q mcq NB b4
 Thể thơ lục bát gồm các cặp câu có số tiếng lần lượt là
@@ -35,6 +38,7 @@ Thể thơ lục bát gồm các cặp câu có số tiếng lần lượt là
 B. 7 tiếng và 7 tiếng.
 C. 5 tiếng và 7 tiếng.
 D. 8 tiếng và 6 tiếng.
+LG: Thơ lục bát gồm từng cặp câu: câu lục có 6 tiếng, câu bát có 8 tiếng.
 
 Q mcq TH b4
 Câu ca dao “Công cha như núi Thái Sơn / Nghĩa mẹ như nước trong nguồn chảy ra” sử dụng chủ yếu biện pháp tu từ nào?
@@ -42,6 +46,7 @@ Câu ca dao “Công cha như núi Thái Sơn / Nghĩa mẹ như nước trong n
 B. Nhân hoá
 C. Điệp ngữ
 D. Nói quá
+LG: Câu ca dao dùng từ “như” để đối chiếu công cha với núi Thái Sơn, nghĩa mẹ với nước trong nguồn, đó là so sánh.
 
 Q tf TH b6
 Về thể loại truyền thuyết, xét tính đúng – sai của mỗi nhận định sau:
@@ -49,10 +54,12 @@ a) Truyền thuyết thường kể về nhân vật, sự kiện có liên quan
 b) Truyền thuyết hoàn toàn không có yếu tố kì ảo. |S
 c) “Thánh Gióng” là một truyền thuyết. |Đ
 d) Truyền thuyết thể hiện thái độ, cách đánh giá của nhân dân đối với nhân vật, sự kiện được kể. |Đ
+LG: Truyền thuyết kể về nhân vật, sự kiện liên quan đến lịch sử, thường có yếu tố kì ảo và thể hiện thái độ của nhân dân (a, c, d đúng, b sai).
 
 Q fill NB b7
 Điền từ thích hợp vào chỗ trống: Truyện ___ là loại truyện dân gian thường kể về số phận của những nhân vật quen thuộc như người mồ côi, người em út, người dũng sĩ… và thường có kết thúc có hậu.
 DA: cổ tích
+LG: Truyện cổ tích kể về số phận các kiểu nhân vật quen thuộc như người mồ côi, người em, dũng sĩ, thường kết thúc có hậu.
 
 Q essay VD b1 tl=t1 d=2 tl2=ngan
 Viết đoạn văn (khoảng 150 chữ) kể lại một lần em đã kiên trì làm một việc khó và điều em nhận được, có liên hệ với câu chuyện về chú ốc sên.
@@ -62,10 +69,113 @@ HDC:
 - Nêu được điều nhận được và liên hệ hợp lí với câu chuyện (0,5 điểm).
 - Diễn đạt rõ ràng, đúng chính tả, ngữ pháp (0,25 điểm).
 
+Q essay TH b1 tl=t1 d=1 tl2=ngan
+Vì sao đàn kiến cười chú ốc sên? Cách chú ốc sên đáp lại tiếng cười ấy cho thấy chú là nhân vật như thế nào?
+HDC:
+- Đàn kiến cười vì cho rằng ốc sên quá chậm, lên tới nơi thì cầu vồng đã tan (0,5 điểm).
+- Ốc sên lặng lẽ bò tiếp: điềm tĩnh, tự tin, kiên trì với mục tiêu của mình (0,5 điểm).
+
+Q essay TH b1 tl=t1 d=1 tl2=ngan
+Chỉ ra biện pháp nhân hoá trong văn bản và nêu tác dụng.
+HDC:
+- Chỉ ra được: gọi “chú”, “cậu”; đàn kiến cười, nói; ốc sên quyết định, mỉm cười, suy nghĩ (0,5 điểm).
+- Tác dụng: loài vật gần gũi, sinh động; gửi gắm bài học về con người (0,5 điểm).
+
+Q essay TH b3 tl=t1 d=1 tl2=ngan
+Em hiểu câu nói của ốc sên: “người kiên nhẫn sẽ luôn được đền đáp theo một cách nào đó” như thế nào?
+HDC:
+- Kiên nhẫn sẽ đem lại kết quả tốt đẹp, có khi khác với điều ta chờ đợi (0,5 điểm).
+- Gắn với chi tiết: ốc sên lỡ cầu vồng nhưng được ngắm bầu trời sao (0,5 điểm).
+
+Q essay VD b3 tl=t1 d=1 tl2=ngan
+Từ câu chuyện, hãy rút ra một bài học cho bản thân và nêu một việc em sẽ làm để thực hiện bài học đó.
+HDC:
+- Nêu bài học phù hợp (0,5 điểm).
+- Nêu việc làm cụ thể, vừa sức (0,5 điểm).
+
+Q essay VD b1 d=4 tl2=van-dung
+Viết bài văn (khoảng 400 chữ) kể lại một trải nghiệm đáng nhớ của em với người thân hoặc bạn bè.
+HDC:
+- Bố cục ba phần, dùng ngôi thứ nhất (0,5 điểm).
+- Giới thiệu được trải nghiệm, thời gian, không gian (0,5 điểm).
+- Kể các sự việc theo trình tự hợp lí, có chi tiết về hành động, lời nói, cảm xúc (2,0 điểm).
+- Nêu được ý nghĩa của trải nghiệm với bản thân (0,5 điểm).
+- Diễn đạt trong sáng, đúng chính tả, có hình ảnh (0,5 điểm).
+
+@tl t2 | doc-hieu | Văn bản “Chiếc túi vải của bà” (văn bản soạn để luyện đọc hiểu, chưa thẩm định)
+Bà ngoại tôi có một chiếc túi vải đã bạc màu. Ngày nào đi chợ, bà cũng gấp túi gọn gàng bỏ vào giỏ. Người bán hàng đưa túi ni lông, bà cười lắc đầu: “Tôi có túi rồi, cô cất đi cho Trái Đất đỡ nặng.” Hồi nhỏ, tôi cứ thắc mắc vì sao một chiếc túi mỏng lại làm Trái Đất nặng thêm. Lớn lên, tôi mới biết túi ni lông nằm lại trong đất rất lâu, làm cây khó bén rễ, trôi ra biển khiến rùa, cá nuốt nhầm. Bây giờ, trong cặp sách của tôi luôn có một chiếc túi vải nhỏ. Mỗi lần mở ra, tôi như nghe thấy tiếng cười hiền của bà.
+@end
+
+Q essay TH b9 tl=t2 d=1 tl2=ngan
+Em hiểu câu nói của bà: “cô cất đi cho Trái Đất đỡ nặng” như thế nào?
+HDC:
+- “Nặng” là gánh nặng rác thải nhựa mà Trái Đất phải chịu (0,5 điểm).
+- Qua câu nói vui, bà thể hiện ý thức bảo vệ môi trường từ việc nhỏ (0,5 điểm).
+
+Q essay TH b9 tl=t2 d=1 tl2=ngan
+Theo văn bản, túi ni lông gây ra những tác hại nào? Vì sao những tác hại ấy kéo dài?
+HDC:
+- Nêu đúng: làm cây khó bén rễ, sinh vật biển nuốt nhầm (0,5 điểm).
+- Kéo dài vì túi ni lông nằm lại trong đất, trong biển rất lâu mới phân huỷ (0,5 điểm).
+
+Q essay TH b9 tl=t2 d=1 tl2=ngan
+Nhân vật “tôi” đã thay đổi thế nào so với hồi nhỏ? Chi tiết nào cho thấy điều đó?
+HDC:
+- Từ thắc mắc đến hiểu và làm theo việc làm của bà (0,5 điểm).
+- Chi tiết: trong cặp sách luôn có một chiếc túi vải nhỏ (0,5 điểm).
+
+Q essay VD b9 tl=t2 d=1 tl2=ngan
+Đề xuất hai việc em và các bạn trong lớp có thể làm để giảm rác thải nhựa. Giải thích ngắn gọn.
+HDC:
+- Mỗi việc phù hợp, có giải thích (0,5 điểm mỗi việc).
+
+Q essay VD b7 d=4 tl2=van-dung
+Viết bài văn (khoảng 400 chữ) đóng vai một nhân vật để kể lại một truyện cổ tích mà em biết.
+HDC:
+- Bố cục ba phần, ngôi kể thứ nhất của nhân vật (0,5 điểm).
+- Kể đúng cốt truyện, đủ sự việc chính, trình tự hợp lí (1,5 điểm).
+- Có tưởng tượng thêm chi tiết, cảm xúc phù hợp với nhân vật (1,0 điểm).
+- Nêu được bài học hoặc cảm nghĩ của nhân vật (0,5 điểm).
+- Diễn đạt rõ ràng, đúng chính tả (0,5 điểm).
+
+Q essay VD b8 d=4 tl2=van-dung
+Viết bài văn (khoảng 400 chữ) trình bày ý kiến của em về việc học sinh sử dụng điện thoại trong giờ ra chơi.
+HDC:
+- Nêu được vấn đề và ý kiến của người viết (0,5 điểm).
+- Có ít nhất hai lí lẽ, kèm bằng chứng cụ thể (2,0 điểm).
+- Xem xét ý kiến khác và nêu giải pháp phù hợp (1,0 điểm).
+- Bố cục rõ, diễn đạt mạch lạc, đúng chính tả (0,5 điểm).
+
+Q essay VD b1 tl=t1 d=1 tl2=ngan
+Nếu là một chú kiến trong đàn, em sẽ nói với ốc sên điều gì khi thấy chú trượt xuống? Vì sao em nói như vậy?
+HDC:
+- Lời nói phù hợp, thể hiện sự động viên, tôn trọng (0,5 điểm).
+- Giải thích hợp lí (0,5 điểm).
+
+Q essay TH b1 tl=t1 d=2 tl2=ngan
+Viết đoạn văn (khoảng 100 chữ) tóm tắt câu chuyện về chú ốc sên bằng lời của em.
+HDC:
+- Đúng hình thức đoạn văn, dùng lời của mình (0,5 điểm).
+- Đủ các sự việc chính, đúng trình tự (1,0 điểm).
+- Diễn đạt rõ, đúng chính tả (0,5 điểm).
+
+Q essay VD b9 tl=t2 d=1 tl2=ngan
+Viết một lời nhắn ngắn gọn, thân thiện để dán ở căng tin trường, khuyên các bạn hạn chế dùng túi ni lông.
+HDC:
+- Nội dung đúng mục đích, có lí do thuyết phục (0,5 điểm).
+- Lời văn ngắn gọn, lịch sự, dễ nhớ (0,5 điểm).
+
+Q essay TH b9 tl=t2 d=2 tl2=ngan
+Viết đoạn văn (khoảng 100 chữ) nêu cảm nhận của em về nhân vật người bà trong văn bản.
+HDC:
+- Đúng hình thức đoạn văn (0,5 điểm).
+- Nêu được đặc điểm của bà: giản dị, tiết kiệm, yêu thiên nhiên, có chi tiết minh hoạ (1,0 điểm).
+- Diễn đạt rõ, đúng chính tả (0,5 điểm).
+
 @shard ngu-van 7
 @sgk nv-7-1 nv-7-2
 
-@tl t1 | doc-hieu | Văn bản “Mùa diều” (AI soạn để luyện đọc hiểu)
+@tl t1 | doc-hieu | Văn bản “Mùa diều” (văn bản soạn để luyện đọc hiểu, chưa thẩm định)
 Chiều nào cũng vậy, khi nắng vừa dịu xuống, lũ trẻ trong xóm lại kéo nhau ra bãi đê. Những cánh diều giấy đủ màu được thả lên, chao nghiêng rồi vút cao. Tiếng sáo diều vi vu như lời ru của gió. Tôi thường nằm ngửa trên cỏ, mắt dõi theo cánh diều nhỏ của mình, tưởng như nó đang chở những ước mơ của tôi bay đến tận chân trời. Bây giờ, giữa thành phố đông đúc, mỗi lần nghe tiếng gió thổi qua ô cửa, tôi lại nhớ da diết bãi đê ngày ấy – nơi tuổi thơ tôi đã được chắp cánh.
 @end
 
@@ -75,6 +185,7 @@ Người kể chuyện trong văn bản “Mùa diều” xưng là gì?
 B. chúng tôi
 C. lũ trẻ
 D. người kể giấu mình
+LG: Người kể xưng “tôi”, trực tiếp kể lại kỉ niệm của mình nên văn bản dùng ngôi thứ nhất.
 
 Q mcq TH b1 tl=t1
 Câu “Tiếng sáo diều vi vu như lời ru của gió” sử dụng biện pháp tu từ nào?
@@ -82,6 +193,7 @@ A. Nhân hoá
 *B. So sánh
 C. Hoán dụ
 D. Liệt kê
+LG: Câu văn đối chiếu “tiếng sáo diều” với “lời ru của gió” qua từ “như”, đó là biện pháp so sánh.
 
 Q mcq TH b1 tl=t1
 Tình cảm nổi bật của người kể chuyện ở cuối văn bản là gì?
@@ -89,13 +201,15 @@ A. Tự hào về cuộc sống ở thành phố.
 *B. Nỗi nhớ da diết những kỉ niệm tuổi thơ.
 C. Buồn bã vì không còn chơi diều được nữa.
 D. Mong muốn trở thành người làm diều.
+LG: Phần cuối văn bản bộc lộ nỗi nhớ tuổi thơ gắn với những mùa diều, không nói đến niềm tự hào về thành phố hay ước mơ làm diều.
 
 Q mcq NB b6
 Câu tục ngữ “Ăn quả nhớ kẻ trồng cây” khuyên con người điều gì?
-A. Phải chăm chỉ trồng cây.
-*B. Phải biết ơn những người đã tạo ra thành quả cho mình hưởng thụ.
-C. Phải tiết kiệm khi ăn uống.
+A. Phải chăm chỉ trồng cây để có quả ngọt.
+*B. Phải biết ơn người đã làm ra thành quả.
+C. Phải tiết kiệm trong ăn uống hằng ngày.
 D. Phải biết chia sẻ thức ăn với người khác.
+LG: “Ăn quả” là hưởng thành quả, “kẻ trồng cây” là người tạo ra thành quả; câu tục ngữ nhắc nhở lòng biết ơn.
 
 Q mcq NB b2
 Trong câu “Lớp em có ba mươi bạn”, từ “ba mươi” thuộc từ loại nào?
@@ -103,6 +217,7 @@ A. Danh từ
 *B. Số từ
 C. Phó từ
 D. Tính từ
+LG: “Ba mươi” chỉ số lượng của danh từ “bạn” nên là số từ.
 
 Q tf TH b6
 Về truyện ngụ ngôn, xét tính đúng – sai của mỗi nhận định sau:
@@ -110,10 +225,12 @@ a) Truyện ngụ ngôn thường ngắn gọn. |Đ
 b) Truyện ngụ ngôn thường mượn chuyện loài vật, đồ vật hoặc con người để nói bóng gió chuyện con người. |Đ
 c) Truyện ngụ ngôn không nhằm rút ra bài học nào. |S
 d) “Ếch ngồi đáy giếng” là một truyện ngụ ngôn. |Đ
+LG: Truyện ngụ ngôn ngắn gọn, mượn chuyện loài vật, đồ vật hoặc con người để nêu bài học (a, b, d đúng). Rút ra bài học là mục đích chính của truyện nên c sai.
 
 Q short NB b7
 Thể loại truyện kể về những điều kì lạ dựa trên tưởng tượng có cơ sở khoa học, thường lấy bối cảnh tương lai hoặc vũ trụ, gọi là truyện khoa học gì?
 DA: viễn tưởng
+LG: Truyện khoa học viễn tưởng tưởng tượng dựa trên cơ sở khoa học, như “Hai vạn dặm dưới đáy biển” của Giuyn Véc-nơ.
 
 Q essay VD b1 tl=t1 d=2 tl2=ngan
 Viết đoạn văn (khoảng 150 chữ) ghi lại cảm xúc của em về một trò chơi tuổi thơ mà em yêu thích.
@@ -123,10 +240,121 @@ HDC:
 - Bày tỏ được cảm xúc chân thành, có sử dụng ít nhất một biện pháp tu từ (0,5 điểm).
 - Diễn đạt mạch lạc, đúng chính tả (0,25 điểm).
 
+Q essay TH b1 tl=t1 d=1 tl2=ngan
+Phân tích tác dụng của biện pháp so sánh trong câu: “Tiếng sáo diều vi vu như lời ru của gió.”
+HDC:
+- Chỉ ra sự vật được so sánh: tiếng sáo diều – lời ru của gió (0,5 điểm).
+- Tác dụng: âm thanh êm dịu, gần gũi; gợi cảm giác bình yên của tuổi thơ (0,5 điểm).
+
+Q essay TH b1 tl=t1 d=1 tl2=ngan
+Vì sao khi nghe tiếng gió thổi qua ô cửa giữa thành phố, nhân vật “tôi” lại nhớ da diết bãi đê?
+HDC:
+- Tiếng gió gợi lại tiếng sáo diều và những buổi chiều thả diều (0,5 điểm).
+- Cuộc sống đông đúc hiện tại khác hẳn, làm nổi bật nỗi nhớ tuổi thơ (0,5 điểm).
+
+Q essay TH b1 tl=t1 d=1 tl2=ngan
+Em hiểu hình ảnh “nơi tuổi thơ tôi đã được chắp cánh” như thế nào?
+HDC:
+- Nghĩa: bãi đê, cánh diều nuôi dưỡng ước mơ, tâm hồn của nhân vật (0,5 điểm).
+- Thể hiện tình cảm yêu mến, biết ơn đối với quê hương (0,5 điểm).
+
+Q essay VD b5 d=1 tl2=ngan
+Giới thiệu một trò chơi dân gian ở địa phương em và đề xuất một cách để nhiều bạn cùng chơi hơn.
+HDC:
+- Giới thiệu đúng tên, cách chơi của một trò chơi dân gian (0,5 điểm).
+- Đề xuất cụ thể, khả thi (0,5 điểm).
+
+Q essay VD b2 d=2 tl2=van-dung
+Viết đoạn văn (khoảng 150 chữ) ghi lại cảm xúc của em sau khi đọc một bài thơ bốn chữ hoặc năm chữ.
+HDC:
+- Đúng hình thức đoạn văn; giới thiệu bài thơ, tác giả (0,5 điểm).
+- Nêu cảm xúc gắn với hình ảnh, từ ngữ, nhịp điệu cụ thể (1,0 điểm).
+- Diễn đạt chân thành, đúng chính tả, ngữ pháp (0,5 điểm).
+
+Q essay VD b3 d=4 tl2=van-dung
+Viết bài văn (khoảng 500 chữ) phân tích đặc điểm của một nhân vật em yêu thích trong một tác phẩm truyện đã đọc.
+HDC:
+- Giới thiệu nhân vật, tác phẩm và nhận xét chung (0,5 điểm).
+- Chỉ ra ít nhất hai đặc điểm, có bằng chứng từ tác phẩm (2,0 điểm).
+- Nhận xét nghệ thuật xây dựng nhân vật (0,5 điểm).
+- Nêu cảm nghĩ, bài học từ nhân vật (0,5 điểm).
+- Bố cục, diễn đạt, chính tả (0,5 điểm).
+
+@tl t2 | doc-hieu | Truyện “Hai chiếc cầu” (văn bản soạn để luyện đọc hiểu, chưa thẩm định)
+Có hai chiếc cầu tre bắc qua một con suối. Chiếc cầu thứ nhất ngày nào cũng than thở: “Sao người ta cứ giẫm lên mình mãi thế?”. Rồi nó tự làm cho thân mình trơn trượt để chẳng ai dám bước qua. Chiếc cầu thứ hai lặng lẽ nâng từng bước chân người gánh lúa, trẻ đến trường, bà cụ đi chợ. Mùa lũ tới, dân làng mang dây, mang cọc ra chằng chống cho chiếc cầu thứ hai. Chiếc cầu thứ nhất bị nước cuốn trôi lúc nào chẳng ai hay. Con suối thì thầm: “Thứ giữ cho một chiếc cầu đứng vững đâu chỉ là những chiếc cọc.”
+@end
+
+Q essay TH b6 tl=t2 d=1 tl2=ngan
+Vì sao khi mùa lũ tới, dân làng chỉ chằng chống cho chiếc cầu thứ hai?
+HDC:
+- Vì chiếc cầu ấy vẫn ngày ngày giúp ích cho mọi người (0,5 điểm).
+- Người biết cho đi sẽ được trân trọng, giúp đỡ khi khó khăn (0,5 điểm).
+
+Q essay TH b6 tl=t2 d=1 tl2=ngan
+Hai chiếc cầu tượng trưng cho hai kiểu người nào trong cuộc sống?
+HDC:
+- Chiếc cầu thứ nhất: người ích kỉ, chỉ nghĩ cho mình, ngại khó (0,5 điểm).
+- Chiếc cầu thứ hai: người âm thầm cống hiến, có trách nhiệm (0,5 điểm).
+
+Q essay TH b6 tl=t2 d=1 tl2=ngan
+Câu nói của con suối ở cuối truyện có ý nghĩa gì?
+HDC:
+- Nghĩa: điều giúp cầu đứng vững còn là tình cảm, sự quý trọng của dân làng (0,5 điểm).
+- Bài học: sống có ích sẽ tạo nên sức mạnh và sự gắn kết (0,5 điểm).
+
+Q essay VD b6 tl=t2 d=1 tl2=ngan
+Rút ra một bài học từ truyện và nêu một ví dụ trong đời sống lớp học của em.
+HDC:
+- Bài học phù hợp với nội dung truyện (0,5 điểm).
+- Ví dụ cụ thể, có liên hệ rõ (0,5 điểm).
+
+Q essay VD b6 d=4 tl2=van-dung
+Viết bài văn (khoảng 500 chữ) bày tỏ ý kiến tán thành với quan điểm: “Giúp đỡ người khác cũng là giúp chính mình”.
+HDC:
+- Nêu vấn đề và ý kiến tán thành (0,5 điểm).
+- Giải thích quan điểm (0,5 điểm).
+- Có ít nhất hai lí lẽ, bằng chứng thuyết phục (2,0 điểm).
+- Rút ra bài học, hành động (0,5 điểm).
+- Bố cục, diễn đạt, chính tả (0,5 điểm).
+
+Q essay VD b7 d=4 tl2=van-dung
+Viết bài văn (khoảng 500 chữ) kể lại một sự việc có thật liên quan đến một nhân vật hoặc sự kiện lịch sử mà em biết.
+HDC:
+- Giới thiệu sự việc, nhân vật, thời gian đúng sự thật lịch sử (1,0 điểm).
+- Kể diễn biến hợp lí, có chi tiết miêu tả (1,5 điểm).
+- Nêu ý nghĩa của sự việc và suy nghĩ của người viết (1,0 điểm).
+- Bố cục, diễn đạt, chính tả (0,5 điểm).
+
+Q essay VD b1 tl=t1 d=1 tl2=ngan
+Nhân vật “tôi” gửi ước mơ theo cánh diều. Em thường nuôi dưỡng ước mơ của mình bằng cách nào? Nêu một việc cụ thể.
+HDC:
+- Nêu được ước mơ và cách nuôi dưỡng (0,5 điểm).
+- Việc làm cụ thể, phù hợp (0,5 điểm).
+
+Q essay TH b1 tl=t1 d=2 tl2=ngan
+Viết đoạn văn (khoảng 100 chữ) nêu cảm nhận của em về khung cảnh bãi đê trong văn bản “Mùa diều”.
+HDC:
+- Đúng hình thức đoạn văn (0,5 điểm).
+- Nêu được vẻ đẹp của khung cảnh qua hình ảnh, âm thanh, màu sắc (1,0 điểm).
+- Diễn đạt rõ, đúng chính tả (0,5 điểm).
+
+Q essay VD b6 tl=t2 d=1 tl2=ngan
+Nếu được viết thêm một câu nói cho chiếc cầu thứ nhất trước khi bị nước cuốn, em sẽ viết gì? Giải thích.
+HDC:
+- Câu nói phù hợp với nhân vật và tình huống (0,5 điểm).
+- Giải thích gắn với bài học của truyện (0,5 điểm).
+
+Q essay TH b6 tl=t2 d=2 tl2=ngan
+Viết đoạn văn (khoảng 100 chữ) tóm tắt truyện “Hai chiếc cầu” và nêu chủ đề của truyện.
+HDC:
+- Tóm tắt đủ sự việc chính, đúng trình tự (1,0 điểm).
+- Nêu đúng chủ đề (0,5 điểm).
+- Đúng hình thức đoạn văn, chính tả (0,5 điểm).
+
 @shard ngu-van 8
 @sgk nv-8-1 nv-8-2
 
-@tl t1 | doc-hieu | Văn bản nghị luận ngắn “Đọc chậm” (AI soạn để luyện đọc hiểu)
+@tl t1 | doc-hieu | Văn bản nghị luận ngắn “Đọc chậm” (văn bản soạn để luyện đọc hiểu, chưa thẩm định)
 Trong thời đại mà mọi thứ đều diễn ra nhanh chóng, nhiều người có thói quen lướt qua trang sách như lướt qua màn hình điện thoại. Thế nhưng, đọc chậm vẫn có giá trị riêng. Đọc chậm giúp ta dừng lại trước một câu văn hay, ngẫm nghĩ về một nhân vật, liên hệ điều đọc được với chính cuộc sống của mình. Một cuốn sách được đọc chậm có thể để lại dấu ấn suốt nhiều năm, trong khi mười cuốn sách đọc vội có khi chỉ để lại vài cái tên. Vì vậy, hãy dành cho mình những khoảng thời gian yên tĩnh để đọc chậm và đọc sâu.
 @end
 
@@ -136,13 +364,15 @@ A. Tác hại của điện thoại thông minh
 *B. Giá trị của việc đọc chậm
 C. Cách chọn sách hay
 D. Lợi ích của việc đọc nhiều sách
+LG: Toàn văn bản bàn về giá trị của đọc chậm; việc đọc lướt chỉ được nêu để đối chiếu.
 
 Q mcq TH b8 tl=t1
 Câu nào nêu lí lẽ khẳng định giá trị của việc đọc chậm?
-A. Nhiều người có thói quen lướt qua trang sách.
-*B. Đọc chậm giúp ta dừng lại trước một câu văn hay, ngẫm nghĩ về một nhân vật.
-C. Mọi thứ đều diễn ra nhanh chóng.
+A. Nhiều người có thói quen lướt nhanh qua từng trang sách.
+*B. Đọc chậm giúp ta dừng lại trước một câu văn hay.
+C. Trong cuộc sống hôm nay, mọi thứ diễn ra nhanh chóng.
 D. Hãy dành cho mình những khoảng thời gian yên tĩnh.
+LG: Câu nêu lí lẽ phải giải thích vì sao đọc chậm có giá trị. Ba câu còn lại nêu hiện tượng hoặc lời khuyên.
 
 Q mcq NB b2
 Một bài thơ thất ngôn bát cú Đường luật có
@@ -150,6 +380,7 @@ Một bài thơ thất ngôn bát cú Đường luật có
 B. 4 câu, mỗi câu 7 chữ.
 C. 8 câu, mỗi câu 5 chữ.
 D. 7 câu, mỗi câu 8 chữ.
+LG: Thất ngôn là mỗi câu 7 chữ, bát cú là 8 câu. Bài 4 câu, mỗi câu 7 chữ là thất ngôn tứ tuyệt.
 
 Q mcq NB b3
 “Hịch tướng sĩ” là tác phẩm của ai?
@@ -157,6 +388,7 @@ A. Lý Thường Kiệt
 *B. Trần Quốc Tuấn
 C. Nguyễn Trãi
 D. Lê Lợi
+LG: Trần Quốc Tuấn viết “Hịch tướng sĩ” trước cuộc kháng chiến chống quân Mông – Nguyên lần thứ hai (1285) để khích lệ tướng sĩ.
 
 Q mcq TH b6
 Từ nào sau đây là từ tượng thanh?
@@ -164,6 +396,7 @@ A. lom khom
 B. lênh khênh
 *C. róc rách
 D. lấp lánh
+LG: Từ tượng thanh mô phỏng âm thanh: “róc rách” gợi tiếng nước chảy. Ba từ còn lại gợi dáng vẻ, trạng thái nên là từ tượng hình.
 
 Q tf TH b2
 Về thơ thất ngôn bát cú Đường luật, xét tính đúng – sai của mỗi nhận định sau:
@@ -171,10 +404,12 @@ a) Bố cục thường gồm bốn phần: đề, thực, luận, kết. |Đ
 b) Hai câu thực và hai câu luận thường đối nhau. |Đ
 c) Bài thơ được gieo vần tự do, không theo quy định. |S
 d) Thơ Đường luật có luật bằng – trắc chặt chẽ. |Đ
+LG: Thơ thất ngôn bát cú có bố cục đề, thực, luận, kết; hai cặp câu giữa đối nhau; luật bằng trắc và cách gieo vần đều chặt chẽ nên c sai.
 
 Q short TH b8
 Đoạn văn có câu chủ đề đặt ở đầu đoạn, các câu sau triển khai làm rõ câu chủ đề, được gọi là đoạn văn gì?
 DA: diễn dịch
+LG: Đoạn diễn dịch nêu ý khái quát ở câu đầu rồi triển khai cụ thể. Đoạn quy nạp có câu chủ đề ở cuối.
 
 Q essay VD b8 tl=t1 d=2 tl2=ngan
 Viết đoạn văn nghị luận (khoảng 200 chữ) trình bày suy nghĩ của em về ý kiến: “Một cuốn sách được đọc chậm có thể để lại dấu ấn suốt nhiều năm”.
@@ -184,6 +419,110 @@ HDC:
 - Nêu được lí lẽ và bằng chứng thuyết phục (0,75 điểm).
 - Rút ra bài học nhận thức, hành động cho bản thân (0,25 điểm).
 - Diễn đạt trong sáng, đúng chính tả, ngữ pháp (0,25 điểm).
+
+@tl t2 | doc-hieu | Văn bản nghị luận “Tiếng nói từ những tấm bia” (văn bản soạn để luyện đọc hiểu, chưa thẩm định)
+Ở nhiều làng quê Việt Nam, bên mái đình hay gốc đa thường có một tấm bia đá. Có tấm khắc tên người đỗ đạt, có tấm ghi công người đào giếng, bắc cầu, lại có tấm khắc tên những người con ra trận rồi mãi mãi nằm lại. Chữ trên đá có thể mờ đi, nhưng lòng biết ơn thì đừng để mờ. Bởi một dân tộc chỉ thật sự lớn mạnh khi biết mình đã đi qua những chặng đường nào, nhờ mồ hôi và máu của ai. Đọc một tấm bia làng, ta vừa đọc lịch sử, vừa đọc được lời nhắc: hãy sống sao cho xứng đáng.
+@end
+
+Q essay TH b3 tl=t2 d=1 tl2=ngan
+Xác định vấn đề được bàn luận trong văn bản và chỉ ra hai bằng chứng người viết đã dùng.
+HDC:
+- Vấn đề: lòng biết ơn đối với những người đi trước, với lịch sử (0,5 điểm).
+- Hai bằng chứng đúng: bia khắc tên người đỗ đạt, người đào giếng, bắc cầu, người hi sinh (0,5 điểm).
+
+Q essay TH b3 tl=t2 d=1 tl2=ngan
+Phân tích tác dụng của biện pháp liệt kê trong câu văn thứ hai của văn bản.
+HDC:
+- Chỉ ra các đối tượng được liệt kê (0,5 điểm).
+- Tác dụng: cho thấy nhiều đóng góp lớn, nhỏ đều đáng ghi nhớ; tăng cảm xúc trân trọng (0,5 điểm).
+
+Q essay TH b3 tl=t2 d=1 tl2=ngan
+Em hiểu câu “Chữ trên đá có thể mờ đi, nhưng lòng biết ơn thì đừng để mờ” như thế nào?
+HDC:
+- Dấu vết vật chất có thể phai theo thời gian (0,5 điểm).
+- Con người cần giữ gìn, truyền lại lòng biết ơn trong suy nghĩ và hành động (0,5 điểm).
+
+Q essay VD b3 tl=t2 d=1 tl2=ngan
+Nêu hai việc học sinh có thể làm để thể hiện lòng biết ơn với những người có công ở địa phương.
+HDC:
+- Mỗi việc cụ thể, phù hợp lứa tuổi (0,5 điểm mỗi việc).
+
+Q essay VD b2 d=4 tl2=van-dung
+Viết bài văn (khoảng 600 chữ) phân tích một bài thơ thất ngôn bát cú hoặc thất ngôn tứ tuyệt Đường luật mà em đã học.
+HDC:
+- Giới thiệu tác giả, bài thơ, nhận xét chung (0,5 điểm).
+- Phân tích nội dung: đề tài, hình ảnh, tâm trạng, có trích dẫn đúng (1,5 điểm).
+- Phân tích nghệ thuật: bố cục, đối, vần, nhịp, từ ngữ (1,0 điểm).
+- Khẳng định giá trị của bài thơ, nêu cảm nghĩ (0,5 điểm).
+- Bố cục, diễn đạt, chính tả (0,5 điểm).
+
+Q essay VD b3 d=4 tl2=van-dung
+Viết bài văn nghị luận (khoảng 600 chữ) về trách nhiệm của học sinh đối với cộng đồng nơi mình sinh sống.
+HDC:
+- Nêu được vấn đề nghị luận và quan điểm (0,5 điểm).
+- Giải thích, nêu biểu hiện của trách nhiệm với cộng đồng (1,0 điểm).
+- Lí lẽ, bằng chứng thuyết phục về ý nghĩa của trách nhiệm (1,5 điểm).
+- Phê phán lối sống thờ ơ, rút ra hành động (0,5 điểm).
+- Bố cục, diễn đạt, chính tả (0,5 điểm).
+
+Q essay TH b8 tl=t1 d=1 tl2=ngan
+Người viết đã dùng sự đối lập nào để làm nổi bật giá trị của đọc chậm? Nêu tác dụng.
+HDC:
+- Chỉ ra: một cuốn đọc chậm để lại dấu ấn nhiều năm – mười cuốn đọc vội chỉ để lại vài cái tên (0,5 điểm).
+- Tác dụng: nhấn mạnh chất lượng của việc đọc, tăng sức thuyết phục (0,5 điểm).
+
+Q essay TH b8 tl=t1 d=1 tl2=ngan
+Theo văn bản, đọc chậm giúp người đọc làm được những gì?
+HDC:
+- Dừng lại trước câu văn hay, ngẫm nghĩ về nhân vật (0,5 điểm).
+- Liên hệ điều đọc được với cuộc sống của mình (0,5 điểm).
+
+Q essay TH b8 tl=t1 d=1 tl2=ngan
+Vì sao người viết ví việc đọc sách vội với việc “lướt qua màn hình điện thoại”?
+HDC:
+- Cả hai đều nhanh, hời hợt, dễ quên (0,5 điểm).
+- Cách ví quen thuộc giúp người đọc tự nhìn lại thói quen của mình (0,5 điểm).
+
+Q essay VD b10 d=1 tl2=ngan
+Lập kế hoạch đọc một cuốn sách trong hai tuần: tên sách, mục tiêu, cách ghi lại điều tâm đắc.
+HDC:
+- Nêu tên sách, mục tiêu, thời gian hợp lí (0,5 điểm).
+- Có cách ghi chép, chia sẻ cụ thể (0,5 điểm).
+
+Q essay VD b9 d=4 tl2=van-dung
+Viết văn bản thuyết minh (khoảng 500 chữ) giải thích một hiện tượng tự nhiên mà em quan tâm.
+HDC:
+- Giới thiệu hiện tượng (0,5 điểm).
+- Giải thích đúng nguyên nhân, cơ chế theo trình tự rõ ràng (2,0 điểm).
+- Nêu ảnh hưởng hoặc ý nghĩa với đời sống (0,5 điểm).
+- Dùng thuật ngữ phù hợp, có thể kèm sơ đồ, hình vẽ (0,5 điểm).
+- Bố cục, diễn đạt, chính tả (0,5 điểm).
+
+Q essay VD b3 tl=t2 d=1 tl2=ngan
+Nếu trường em dựng một tấm bảng ghi nhớ, em đề nghị ghi điều gì hoặc ghi tên ai? Giải thích.
+HDC:
+- Nêu đề nghị cụ thể, phù hợp (0,5 điểm).
+- Giải thích dựa trên ý nghĩa của lòng biết ơn (0,5 điểm).
+
+Q essay TH b3 tl=t2 d=2 tl2=ngan
+Viết đoạn văn (khoảng 150 chữ) nêu cách hiểu của em về câu “một dân tộc chỉ thật sự lớn mạnh khi biết mình đã đi qua những chặng đường nào”.
+HDC:
+- Đúng hình thức đoạn văn (0,5 điểm).
+- Giải thích đúng ý nghĩa của câu, có dẫn chứng (1,0 điểm).
+- Diễn đạt rõ, đúng chính tả (0,5 điểm).
+
+Q essay VD b8 tl=t1 d=1 tl2=ngan
+Em thấy mình đang đọc chậm hay đọc vội? Nêu một thay đổi em muốn thực hiện và cách thực hiện.
+HDC:
+- Tự nhận xét thói quen đọc của bản thân (0,5 điểm).
+- Nêu thay đổi và cách làm cụ thể (0,5 điểm).
+
+Q essay TH b8 tl=t1 d=2 tl2=ngan
+Viết đoạn văn (khoảng 150 chữ) trình bày cách hiểu của em về sự khác nhau giữa đọc chậm và đọc ít.
+HDC:
+- Đúng hình thức đoạn văn (0,5 điểm).
+- Phân biệt đúng: đọc chậm là đọc kĩ, có suy ngẫm; đọc ít là số lượng hạn chế (1,0 điểm).
+- Diễn đạt rõ, đúng chính tả (0,5 điểm).
 
 @shard ngu-van 9
 @sgk nv-9-1 nv-9-2
@@ -199,6 +538,7 @@ Hai câu thơ trên được viết theo thể thơ nào?
 B. Song thất lục bát
 C. Thất ngôn bát cú
 D. Tự do
+LG: Hai câu gồm một câu 6 tiếng và một câu 8 tiếng nên là thơ lục bát.
 
 Q mcq NB b2
 “Truyện Kiều” của Nguyễn Du được viết bằng loại chữ nào?
@@ -206,13 +546,15 @@ A. Chữ Hán
 *B. Chữ Nôm
 C. Chữ Quốc ngữ
 D. Chữ Pháp
+LG: “Truyện Kiều” được sáng tác bằng chữ Nôm, là đỉnh cao của văn học chữ Nôm trung đại.
 
 Q mcq TH b2 tl=t1
 Hai câu thơ nêu lên quan niệm nào?
-A. Người có tài luôn gặp may mắn.
-*B. Tài năng và số mệnh thường mâu thuẫn, trái ngược nhau.
-C. Con người nên sống trăm năm.
-D. Chữ viết quyết định số phận con người.
+A. Người có tài năng thì luôn gặp nhiều may mắn.
+*B. Tài năng và số mệnh thường trái ngược nhau.
+C. Con người ai cũng mong được sống trăm năm.
+D. Chữ viết quyết định số phận của con người.
+LG: “Chữ tài chữ mệnh khéo là ghét nhau” nêu quan niệm tài mệnh tương đố: người có tài thường gặp số phận éo le.
 
 Q mcq NB b1
 “Chuyện người con gái Nam Xương” của Nguyễn Dữ thuộc thể loại nào?
@@ -220,6 +562,7 @@ A. Truyền thuyết
 B. Truyện cổ tích
 *C. Truyện truyền kì
 D. Truyện ngụ ngôn
+LG: Truyện nằm trong “Truyền kì mạn lục”, thuộc thể truyện truyền kì viết bằng chữ Hán, có yếu tố kì ảo.
 
 Q mcq TH b8
 Trong câu “Học, học nữa, học mãi”, biện pháp tu từ nào được sử dụng?
@@ -227,6 +570,7 @@ A. Ẩn dụ
 *B. Điệp ngữ
 C. Hoán dụ
 D. Nói giảm, nói tránh
+LG: Từ “học” được lặp lại ba lần để nhấn mạnh yêu cầu học tập không ngừng, đó là điệp ngữ.
 
 Q tf TH b6
 Về truyện trinh thám, xét tính đúng – sai của mỗi nhận định sau:
@@ -234,10 +578,12 @@ a) Truyện trinh thám thường xoay quanh việc điều tra, khám phá mộ
 b) Nhân vật thám tử thường có óc quan sát và khả năng suy luận sắc sảo. |Đ
 c) Truyện trinh thám không cần chi tiết, manh mối. |S
 d) Bí mật thường chỉ được làm sáng tỏ ở phần cuối truyện. |Đ
+LG: Truyện trinh thám xoay quanh vụ án, thám tử suy luận từ các manh mối và bí mật được làm sáng tỏ ở cuối (a, b, d đúng). Manh mối là yếu tố không thể thiếu nên c sai.
 
 Q short NB b2
 Ai là tác giả của “Truyện Kiều”?
 DA: Nguyễn Du
+LG: “Truyện Kiều” (Đoạn trường tân thanh) là kiệt tác của Nguyễn Du (1765 – 1820).
 
 Q essay VD b8 d=2 tl2=ngan
 Viết đoạn văn nghị luận (khoảng 200 chữ) trình bày suy nghĩ của em về ý nghĩa của lòng trung thực đối với học sinh.
@@ -248,10 +594,119 @@ HDC:
 - Phê phán biểu hiện thiếu trung thực, rút ra bài học (0,25 điểm).
 - Diễn đạt, chính tả (0,25 điểm).
 
+@tl t2 | doc-hieu | Truyện “Tiếng chuông đêm mưa” (văn bản soạn để luyện đọc hiểu, chưa thẩm định)
+Làng tôi có ngôi chùa cổ, trong chùa có quả chuông lớn chẳng ai đánh mà đêm mưa nào cũng ngân. Người già kể rằng ngày xưa có chàng trai trông chuông, hễ nước sông dâng là đánh chuông báo cho cả làng chạy lụt. Đêm lũ lớn nhất, chàng ở lại đánh đến tiếng cuối cùng rồi bị nước cuốn đi. Từ đó, cứ mưa to, chuông tự ngân ba hồi. Có người bảo do gió, có người bảo hồn chàng vẫn thức. Riêng bà tôi, nghe tiếng chuông thì lặng lẽ thắp nén hương, rồi ra bờ sông xem mực nước.
+@end
+
+Q essay TH b1 tl=t2 d=1 tl2=ngan
+Chỉ ra yếu tố kì ảo trong truyện và nêu tác dụng.
+HDC:
+- Yếu tố kì ảo: quả chuông tự ngân trong đêm mưa, hồn chàng trai vẫn thức (0,5 điểm).
+- Tác dụng: tạo sức hấp dẫn, tôn vinh sự hi sinh, thể hiện lòng biết ơn của dân làng (0,5 điểm).
+
+Q essay TH b1 tl=t2 d=1 tl2=ngan
+Hành động của người bà ở cuối truyện có ý nghĩa gì?
+HDC:
+- Thắp hương: tưởng nhớ, biết ơn chàng trai (0,5 điểm).
+- Ra bờ sông xem mực nước: tiếp nối sự cảnh giác, trách nhiệm với làng (0,5 điểm).
+
+Q essay TH b1 tl=t2 d=1 tl2=ngan
+Vì sao người kể đưa ra hai cách giải thích “do gió” và “hồn chàng vẫn thức”?
+HDC:
+- Giữ sự mơ hồ giữa thực và ảo, đặc trưng của truyện có yếu tố kì ảo (0,5 điểm).
+- Để người đọc tự suy nghĩ, cảm nhận về tấm lòng của nhân vật và của dân làng (0,5 điểm).
+
+Q essay VD b1 tl=t2 d=1 tl2=ngan
+Theo em, vì sao những câu chuyện như trên nên được kể lại cho thế hệ trẻ?
+HDC:
+- Nêu quan điểm rõ ràng (0,25 điểm).
+- Lí giải hợp lí: giữ gìn kí ức làng quê, giáo dục lòng biết ơn, tinh thần trách nhiệm (0,75 điểm).
+
+Q essay VD b1 d=4 tl2=van-dung
+Viết bài văn nghị luận (khoảng 600 chữ) về vấn đề: làm thế nào để con người sống hoà hợp với thiên nhiên?
+HDC:
+- Nêu vấn đề cần giải quyết (0,5 điểm).
+- Phân tích thực trạng, nguyên nhân, hậu quả, có bằng chứng (1,5 điểm).
+- Đề xuất giải pháp khả thi, có lí lẽ (1,0 điểm).
+- Bác bỏ ý kiến trái chiều hoặc liên hệ bản thân (0,5 điểm).
+- Bố cục, diễn đạt, chính tả (0,5 điểm).
+
+Q essay VD b2 d=4 tl2=van-dung
+Viết bài văn (khoảng 600 chữ) phân tích một đoạn thơ hoặc bài thơ đã học ở lớp 9 mà em yêu thích.
+HDC:
+- Giới thiệu tác giả, tác phẩm, nhận xét chung (0,5 điểm).
+- Phân tích nội dung, cảm xúc, có trích dẫn đúng (1,5 điểm).
+- Phân tích nghệ thuật: thể thơ, hình ảnh, ngôn ngữ (1,0 điểm).
+- Đánh giá giá trị, nêu cảm nghĩ (0,5 điểm).
+- Bố cục, diễn đạt, chính tả (0,5 điểm).
+
+@tl t3 | doc-hieu | Văn bản nghị luận “Một phút trước khi chia sẻ” (văn bản soạn để luyện đọc hiểu, chưa thẩm định)
+Một tin đồn trên mạng có thể đi khắp thành phố chỉ trong vài phút, còn lời đính chính thường đến rất muộn. Người viết tin sai có lỗi, nhưng người chia sẻ vội vàng cũng góp một bàn tay. Trước khi bấm nút, hãy tự hỏi ba điều: Tin này từ đâu? Có đúng sự thật chưa? Có làm ai tổn thương chăng? Một phút dừng lại chẳng làm ta chậm hơn thế giới, nhưng có thể giữ lại danh dự cho một con người. Trung thực trên mạng cũng là trung thực trong đời.
+@end
+
+Q essay TH b8 tl=t3 d=1 tl2=ngan
+Xác định vấn đề nghị luận và thái độ của người viết trong văn bản.
+HDC:
+- Vấn đề: trách nhiệm khi chia sẻ thông tin trên mạng (0,5 điểm).
+- Thái độ: nghiêm túc, nhắc nhở, đề cao sự trung thực (0,5 điểm).
+
+Q essay TH b8 tl=t3 d=1 tl2=ngan
+Phân tích tác dụng của ba câu hỏi liên tiếp trong văn bản.
+HDC:
+- Hướng dẫn người đọc các bước kiểm tra thông tin (0,5 điểm).
+- Tạo giọng đối thoại, thúc đẩy người đọc tự suy nghĩ (0,5 điểm).
+
+Q essay TH b8 tl=t3 d=1 tl2=ngan
+Vì sao người viết cho rằng “người chia sẻ vội vàng cũng góp một bàn tay”?
+HDC:
+- Chia sẻ làm tin sai lan rộng, gây hại nhiều hơn (0,5 điểm).
+- Người chia sẻ có lỗi vì thiếu kiểm chứng, thiếu trách nhiệm (0,5 điểm).
+
+Q essay VD b8 tl=t3 d=1 tl2=ngan
+Em nhận được một tin chưa rõ nguồn gốc về một bạn cùng lớp. Em sẽ xử lí thế nào? Vì sao?
+HDC:
+- Nêu cách xử lí: dừng chia sẻ, kiểm chứng, báo cho thầy cô nếu cần (0,5 điểm).
+- Giải thích dựa trên sự thật và danh dự của bạn (0,5 điểm).
+
+Q essay VD b9 d=4 tl2=van-dung
+Viết bài văn thuyết minh (khoảng 600 chữ) về một danh lam thắng cảnh hoặc di tích lịch sử ở quê hương em.
+HDC:
+- Giới thiệu tên, vị trí, ấn tượng chung (0,5 điểm).
+- Thuyết minh nguồn gốc, đặc điểm, kiến trúc hoặc cảnh quan, thông tin chính xác (2,0 điểm).
+- Nêu giá trị và cách giữ gìn (0,5 điểm).
+- Kết hợp miêu tả, tự sự hợp lí (0,5 điểm).
+- Bố cục, diễn đạt, chính tả (0,5 điểm).
+
+Q essay VD b1 tl=t2 d=1 tl2=ngan
+Từ hình ảnh chàng trai trông chuông, hãy nêu một việc làm thể hiện trách nhiệm với cộng đồng mà học sinh có thể thực hiện khi có thiên tai.
+HDC:
+- Việc làm phù hợp lứa tuổi, bảo đảm an toàn (0,5 điểm).
+- Giải thích ý nghĩa của việc làm (0,5 điểm).
+
+Q essay TH b1 tl=t2 d=2 tl2=ngan
+Viết đoạn văn (khoảng 150 chữ) nêu cảm nhận của em về hình ảnh tiếng chuông trong truyện “Tiếng chuông đêm mưa”.
+HDC:
+- Đúng hình thức đoạn văn (0,5 điểm).
+- Nêu được ý nghĩa của tiếng chuông: lời báo động, sự hi sinh, kí ức của làng (1,0 điểm).
+- Diễn đạt rõ, đúng chính tả (0,5 điểm).
+
+Q essay VD b8 tl=t3 d=1 tl2=ngan
+Hãy thêm một câu hỏi thứ tư mà theo em nên tự hỏi trước khi chia sẻ thông tin. Giải thích.
+HDC:
+- Câu hỏi phù hợp, có tác dụng kiểm chứng hoặc cân nhắc hậu quả (0,5 điểm).
+- Giải thích hợp lí (0,5 điểm).
+
+Q essay TH b8 tl=t3 d=2 tl2=ngan
+Viết đoạn văn (khoảng 150 chữ) giải thích ý kiến: “Trung thực trên mạng cũng là trung thực trong đời.”
+HDC:
+- Đúng hình thức đoạn văn (0,5 điểm).
+- Giải thích đúng ý kiến, có ví dụ (1,0 điểm).
+- Diễn đạt rõ, đúng chính tả (0,5 điểm).
+
 @shard ngu-van 10
 @sgk nv-10-1 nv-10-2 cdnv-10
 
-@tl t1 | doc-hieu | Văn bản “Người giữ lửa” (AI soạn để luyện đọc hiểu)
+@tl t1 | doc-hieu | Văn bản “Người giữ lửa” (văn bản soạn để luyện đọc hiểu, chưa thẩm định)
 Ở bản nhỏ dưới chân núi, già Mế là người giữ lửa của cả làng. Mỗi tối, khi sương bắt đầu xuống, bà nhóm bếp lửa giữa nhà sàn và gọi lũ trẻ đến nghe kể chuyện. Những câu chuyện về người anh hùng đánh đuổi giặc dữ, về dòng suối sinh ra từ nước mắt của nàng tiên, cứ thế theo ngọn lửa bay vào giấc ngủ của bọn trẻ. Nhiều năm sau, khi đã đi xa, chúng vẫn nhớ hơi ấm của bếp lửa và giọng kể trầm ấm ấy. Hoá ra, thứ bà giữ không chỉ là ngọn lửa trong bếp, mà còn là ngọn lửa của kí ức và văn hoá bản làng.
 @end
 
@@ -261,13 +716,15 @@ Nhân vật trung tâm của văn bản là ai?
 B. Lũ trẻ trong bản
 C. Người anh hùng đánh giặc
 D. Nàng tiên
+LG: Mọi sự việc trong văn bản đều xoay quanh già Mế, người kể chuyện và giữ gìn kí ức cho lũ trẻ.
 
 Q mcq TH b1 tl=t1
 Hình ảnh “ngọn lửa” ở câu cuối văn bản mang ý nghĩa gì?
-A. Chỉ ngọn lửa trong bếp nhà sàn.
-*B. Biểu tượng cho kí ức và văn hoá được lưu giữ, trao truyền.
-C. Biểu tượng cho sự nguy hiểm.
-D. Chỉ ánh sáng của mặt trời.
+A. Chỉ ngọn lửa đang cháy trong bếp nhà sàn.
+*B. Biểu tượng cho kí ức, văn hoá được trao truyền.
+C. Biểu tượng cho sự nguy hiểm luôn rình rập.
+D. Chỉ ánh sáng của mặt trời buổi chiều muộn.
+LG: Ở câu cuối, ngọn lửa không chỉ là lửa bếp mà còn tượng trưng cho kí ức, văn hoá được người già truyền lại cho lớp trẻ.
 
 Q mcq NB b4
 Sử thi “Đăm Săn” là sử thi của dân tộc nào?
@@ -275,6 +732,7 @@ A. Mường
 *B. Ê-đê
 C. Ba Na
 D. Thái
+LG: “Đăm Săn” là sử thi anh hùng nổi tiếng của dân tộc Ê-đê ở Tây Nguyên. “Đẻ đất đẻ nước” là sử thi của dân tộc Mường.
 
 Q mcq NB b6
 “Bình Ngô đại cáo” được Nguyễn Trãi viết vào năm nào?
@@ -282,6 +740,7 @@ A. 1418
 *B. 1428
 C. 1438
 D. 1407
+LG: Nguyễn Trãi thừa lệnh Lê Lợi viết “Bình Ngô đại cáo” đầu năm 1428, sau khi kháng chiến chống quân Minh thắng lợi.
 
 Q mcq TH b5
 Chèo là loại hình sân khấu dân gian phát triển mạnh ở vùng nào?
@@ -289,6 +748,7 @@ Chèo là loại hình sân khấu dân gian phát triển mạnh ở vùng nào
 B. Nam Bộ
 C. Tây Nguyên
 D. Duyên hải Nam Trung Bộ
+LG: Chèo gắn với hội làng ở Đồng bằng Bắc Bộ. Tuồng phổ biến ở miền Trung, cải lương ở Nam Bộ.
 
 Q tf TH b1
 Về thần thoại, xét tính đúng – sai của mỗi nhận định sau:
@@ -296,10 +756,12 @@ a) Thần thoại thường giải thích nguồn gốc vũ trụ, muôn loài v
 b) Nhân vật thần thoại thường là các vị thần có sức mạnh phi thường. |Đ
 c) Thần thoại ra đời trong thời hiện đại. |S
 d) Thần thoại phản ánh cách hiểu, nhận thức của người xưa về thế giới. |Đ
+LG: Thần thoại ra đời từ thời cổ, kể về các vị thần để giải thích thế giới, phản ánh nhận thức của người xưa (a, b, d đúng, c sai).
 
 Q short TH b8
 Văn bản trình bày thông tin dưới dạng chữ viết kết hợp hình ảnh, sơ đồ, bảng biểu được gọi là văn bản đa phương thức hay văn bản đơn phương thức?
 DA: đa phương thức
+LG: Văn bản kết hợp chữ viết với hình ảnh, sơ đồ, bảng biểu, âm thanh… là văn bản đa phương thức.
 
 Q essay VD b3 d=4 tl2=dai
 Viết bài văn nghị luận (khoảng 600 chữ) bàn về vai trò của việc gìn giữ văn hoá truyền thống trong cuộc sống hiện đại.
@@ -310,26 +772,131 @@ HDC:
 - Bàn luận mở rộng: phê phán thái độ thờ ơ hoặc bảo thủ; đề xuất giải pháp (0,75 điểm).
 - Chính tả, ngữ pháp; sáng tạo trong diễn đạt (0,5 điểm).
 
+Q essay TH b1 tl=t1 d=1 tl2=ngan
+Hình ảnh ngọn lửa trong văn bản có những lớp nghĩa nào?
+HDC:
+- Nghĩa thực: bếp lửa sưởi ấm nhà sàn mỗi tối (0,5 điểm).
+- Nghĩa biểu tượng: kí ức, văn hoá, tình yêu thương được truyền lại (0,5 điểm).
+
+Q essay TH b1 tl=t1 d=1 tl2=ngan
+Nhận xét tình cảm của người kể chuyện đối với già Mế. Dựa vào từ ngữ, chi tiết nào em biết điều đó?
+HDC:
+- Tình cảm: yêu quý, kính trọng, biết ơn (0,5 điểm).
+- Từ ngữ, chi tiết: “người giữ lửa của cả làng”, “hơi ấm”, “giọng kể trầm ấm” (0,5 điểm).
+
+Q essay TH b1 tl=t1 d=1 tl2=ngan
+Vì sao nhiều năm sau, những đứa trẻ đi xa vẫn nhớ bếp lửa và giọng kể của già Mế?
+HDC:
+- Những câu chuyện gắn với tuổi thơ, cho các em tình yêu thương và cội nguồn (0,5 điểm).
+- Kí ức văn hoá trở thành điểm tựa tinh thần khi xa quê (0,5 điểm).
+
+Q essay VD b1 tl=t1 d=1 tl2=ngan
+Theo em, người trẻ ngày nay có thể “giữ lửa” văn hoá quê hương bằng những cách nào? Nêu hai cách.
+HDC:
+- Mỗi cách phù hợp, có giải thích (0,5 điểm mỗi cách).
+
+Q essay VD b2 d=4 tl2=van-dung
+Viết bài văn nghị luận (khoảng 700 chữ) phân tích, đánh giá một bài thơ mà em yêu thích.
+HDC:
+- Giới thiệu tác giả, bài thơ, nêu nhận định chung (0,5 điểm).
+- Phân tích chủ đề, mạch cảm xúc, có dẫn chứng (1,5 điểm).
+- Phân tích, đánh giá nét đặc sắc nghệ thuật và tác dụng (1,0 điểm).
+- Khẳng định giá trị, nêu tác động đối với bản thân (0,5 điểm).
+- Bố cục, diễn đạt, chính tả (0,5 điểm).
+
+@tl t2 | doc-hieu | Văn bản thông tin “Bản đồ giấy trong thời bản đồ số” (văn bản soạn để luyện đọc hiểu, chưa thẩm định)
+Khi điện thoại có thể chỉ đường từng ngã rẽ, nhiều người nghĩ rằng bản đồ giấy đã hết thời. Tuy vậy, bản đồ giấy vẫn có những ưu điểm riêng: dùng được khi mất sóng, hết pin; cho ta thấy toàn cảnh một vùng thay vì chỉ một chấm xanh đang di chuyển. Khi tự tìm đường trên bản đồ giấy, người đọc phải xác định phương hướng, ước lượng khoảng cách, nhờ đó hiểu không gian xung quanh rõ hơn. Bản đồ số lại cập nhật nhanh, báo tắc đường, tìm địa điểm trong vài giây. Vì thế, câu hỏi cần đặt ra là dùng loại nào vào lúc nào, chứ đừng vội chọn bỏ loại nào.
+@end
+
+Q essay TH b8 tl=t2 d=1 tl2=ngan
+Văn bản triển khai thông tin theo cách nào? Nêu tác dụng của cách triển khai đó.
+HDC:
+- Cách triển khai: so sánh, đối chiếu bản đồ giấy và bản đồ số (0,5 điểm).
+- Tác dụng: làm rõ ưu điểm của từng loại, giúp người đọc lựa chọn (0,5 điểm).
+
+Q essay TH b8 tl=t2 d=1 tl2=ngan
+Theo văn bản, vì sao dùng bản đồ giấy giúp người đọc hiểu không gian xung quanh rõ hơn?
+HDC:
+- Thấy được toàn cảnh một vùng (0,5 điểm).
+- Phải tự xác định phương hướng, ước lượng khoảng cách (0,5 điểm).
+
+Q essay TH b8 tl=t2 d=1 tl2=ngan
+Câu cuối của văn bản thể hiện quan điểm gì của người viết?
+HDC:
+- Nhìn nhận khách quan, coi trọng cả hai loại bản đồ (0,5 điểm).
+- Khuyên lựa chọn phù hợp với hoàn cảnh sử dụng (0,5 điểm).
+
+Q essay VD b8 tl=t2 d=1 tl2=ngan
+Nhóm em chuẩn bị đi trải nghiệm ở vùng núi. Em sẽ dùng loại bản đồ nào? Giải thích lựa chọn.
+HDC:
+- Nêu lựa chọn hợp lí, có thể kết hợp cả hai (0,5 điểm).
+- Giải thích dựa vào thông tin trong văn bản và thực tế (0,5 điểm).
+
+Q essay VD b9 d=4 tl2=van-dung
+Viết bài luận về bản thân (khoảng 600 chữ) để đăng kí tham gia một câu lạc bộ mà em mong muốn.
+HDC:
+- Giới thiệu bản thân và mục đích viết (0,5 điểm).
+- Nêu đặc điểm nổi bật, thế mạnh, kèm trải nghiệm làm bằng chứng (2,0 điểm).
+- Thể hiện mong muốn, kế hoạch đóng góp (1,0 điểm).
+- Giọng điệu chân thành, diễn đạt tốt, đúng chính tả (0,5 điểm).
+
+Q essay VD b6 d=4 tl2=van-dung
+Viết bài văn nghị luận (khoảng 700 chữ) về ý nghĩa của việc sống vì người khác trong xã hội hôm nay.
+HDC:
+- Nêu vấn đề nghị luận và quan điểm (0,5 điểm).
+- Giải thích, nêu biểu hiện (0,5 điểm).
+- Hệ thống luận điểm rõ, lí lẽ và bằng chứng thuyết phục (2,0 điểm).
+- Bàn luận mở rộng, liên hệ bản thân (0,5 điểm).
+- Bố cục, diễn đạt, chính tả (0,5 điểm).
+
+Q essay VD b1 tl=t1 d=1 tl2=ngan
+Kể tên một “người giữ lửa” ở quê hương em (người giữ nghề, giữ điệu hát, giữ câu chuyện xưa…) và nêu điều em học được từ họ.
+HDC:
+- Giới thiệu đúng, cụ thể (0,5 điểm).
+- Nêu điều học được, có liên hệ bản thân (0,5 điểm).
+
+Q essay TH b1 tl=t1 d=2 tl2=ngan
+Viết đoạn văn (khoảng 150 chữ) phân tích ý nghĩa của nhan đề “Người giữ lửa”.
+HDC:
+- Đúng hình thức đoạn văn (0,5 điểm).
+- Phân tích nghĩa thực và nghĩa biểu tượng, gắn với nhân vật già Mế (1,0 điểm).
+- Diễn đạt rõ, đúng chính tả (0,5 điểm).
+
+Q essay VD b8 tl=t2 d=1 tl2=ngan
+Nêu một công cụ truyền thống khác vẫn có giá trị trong thời đại số và giải thích vì sao.
+HDC:
+- Nêu công cụ phù hợp: sổ tay, sách giấy, đồng hồ cơ, la bàn… (0,5 điểm).
+- Giải thích hợp lí, có so sánh (0,5 điểm).
+
+Q essay TH b8 tl=t2 d=2 tl2=ngan
+Viết đoạn văn (khoảng 150 chữ) tóm tắt thông tin của văn bản “Bản đồ giấy trong thời bản đồ số”.
+HDC:
+- Nêu đúng thông tin chính, đủ ưu điểm của hai loại bản đồ (1,0 điểm).
+- Giữ được quan điểm của người viết (0,5 điểm).
+- Đúng hình thức đoạn văn, chính tả (0,5 điểm).
+
 @shard ngu-van 11
 @sgk nv-11-1 nv-11-2 cdnv-11
 
-@tl t1 | doc-hieu | Văn bản “Cửa sổ” (AI soạn để luyện đọc hiểu)
+@tl t1 | doc-hieu | Văn bản “Cửa sổ” (văn bản soạn để luyện đọc hiểu, chưa thẩm định)
 Bệnh viện có hai người cùng phòng. Ông Tư nằm cạnh cửa sổ, ngày ngày kể cho ông Năm nghe về hồ nước xanh, về những đứa trẻ thả thuyền giấy, về hàng phượng đỏ rực bên kia đường. Ông Năm háo hức lắng nghe, thấy những ngày nằm viện bớt dài hơn. Một sáng, ông Tư được chuyển đi. Ông Năm xin được nằm cạnh cửa sổ. Ông chậm chạp nhìn ra ngoài và sững sờ: trước mặt chỉ là một bức tường xám. Cô y tá khẽ nói: “Ông Tư không nhìn thấy gì cả, mắt ông ấy đã mờ từ lâu. Có lẽ ông chỉ muốn ông vui hơn.”
 @end
 
 Q mcq NB b1 tl=t1
 Văn bản được kể từ điểm nhìn chủ yếu của ai?
-A. Ông Tư
-B. Ông Năm, xưng “tôi”
-*C. Người kể chuyện giấu mình (ngôi thứ ba)
-D. Cô y tá
+A. Ông Tư, người nằm cạnh cửa sổ
+B. Ông Năm, xưng “tôi” để kể chuyện
+*C. Người kể chuyện giấu mình
+D. Cô y tá chăm sóc hai người bệnh
+LG: Người kể không xưng “tôi”, đứng ngoài câu chuyện và gọi tên các nhân vật nên là người kể chuyện ngôi thứ ba.
 
 Q mcq TH b1 tl=t1
 Chi tiết “trước mặt chỉ là một bức tường xám” có vai trò gì trong câu chuyện?
-A. Miêu tả cảnh bệnh viện.
-*B. Tạo bước ngoặt bất ngờ, làm nổi bật tấm lòng của ông Tư.
-C. Cho thấy ông Năm bị lừa dối.
-D. Thể hiện sự buồn chán của bệnh viện.
+A. Miêu tả chi tiết quang cảnh vắng lặng của bệnh viện.
+*B. Tạo bước ngoặt, làm nổi bật tấm lòng của ông Tư.
+C. Cho thấy ông Năm đã bị người bạn cùng phòng lừa dối.
+D. Thể hiện sự buồn chán của những người phải nằm viện.
+LG: Chi tiết bất ngờ cho thấy khung cảnh ngoài cửa sổ do ông Tư tưởng tượng ra để động viên bạn, qua đó làm nổi bật lòng nhân hậu của ông.
 
 Q mcq NB b4
 “Tiễn dặn người yêu” (Xống chụ xon xao) là truyện thơ của dân tộc nào?
@@ -337,13 +904,15 @@ A. Mường
 *B. Thái
 C. Tày
 D. Mông
+LG: “Tiễn dặn người yêu” là truyện thơ nổi tiếng của dân tộc Thái, dài hơn 1 800 câu.
 
 Q mcq NB b5
 “Vũ Như Tô” là vở bi kịch của tác giả nào?
 A. Nguyễn Tuân
 *B. Nguyễn Huy Tưởng
 C. Lưu Quang Vũ
-D. Nam Cao
+D. Nguyễn Minh Châu
+LG: Nguyễn Huy Tưởng viết vở kịch “Vũ Như Tô” năm 1941; đoạn trích thường học là “Vĩnh biệt Cửu Trùng Đài”.
 
 Q mcq NB b6
 Bài thơ “Độc Tiểu Thanh kí” của Nguyễn Du được viết bằng chữ gì?
@@ -351,6 +920,7 @@ Bài thơ “Độc Tiểu Thanh kí” của Nguyễn Du được viết bằng
 B. Chữ Nôm
 C. Chữ Quốc ngữ
 D. Chữ Pháp
+LG: “Độc Tiểu Thanh kí” thuộc tập “Thanh Hiên thi tập”, được viết bằng chữ Hán. “Truyện Kiều” mới viết bằng chữ Nôm.
 
 Q tf TH b5
 Về bi kịch, xét tính đúng – sai của mỗi nhận định sau:
@@ -358,10 +928,12 @@ a) Xung đột trong bi kịch thường gay gắt, khó hoặc không thể gi�
 b) Nhân vật bi kịch thường mang khát vọng lớn nhưng gặp kết cục đau thương. |Đ
 c) Bi kịch luôn kết thúc có hậu. |S
 d) Bi kịch là một thể loại kịch. |Đ
+LG: Bi kịch là một thể loại kịch có xung đột gay gắt, nhân vật mang khát vọng lớn nhưng kết cục đau thương (a, b, d đúng). Vì vậy bi kịch không kết thúc có hậu, c sai.
 
 Q short TH b1
 Vị trí từ đó người kể chuyện quan sát, cảm nhận và kể lại câu chuyện được gọi là gì?
 DA: điểm nhìn
+LG: Điểm nhìn là vị trí người kể dùng để quan sát, cảm nhận, đánh giá và kể lại câu chuyện; điểm nhìn có thể thay đổi trong tác phẩm.
 
 Q essay VD b9 tl=t1 d=2 tl2=ngan
 Viết đoạn văn (khoảng 200 chữ) trình bày suy nghĩ của em về ý nghĩa của sự sẻ chia trong cuộc sống, gợi từ câu chuyện “Cửa sổ”.
@@ -371,10 +943,114 @@ HDC:
 - Bàn luận có lí lẽ, dẫn chứng: sẻ chia mang lại niềm vui, hi vọng cho người khác và chính mình (0,75 điểm).
 - Bài học, liên hệ bản thân; diễn đạt (0,5 điểm).
 
+Q essay TH b1 tl=t1 d=1 tl2=ngan
+Ở đoạn ông Năm nhìn ra ngoài cửa sổ, câu chuyện được kể theo điểm nhìn của ai? Nêu tác dụng.
+HDC:
+- Điểm nhìn của ông Năm (0,5 điểm).
+- Tác dụng: tạo bất ngờ, để người đọc cùng nhận ra sự thật với nhân vật (0,5 điểm).
+
+Q essay TH b1 tl=t1 d=1 tl2=ngan
+Chi tiết “trước mặt chỉ là một bức tường xám” có ý nghĩa gì?
+HDC:
+- Cho thấy sự thật trái ngược với những điều ông Tư kể (0,5 điểm).
+- Làm nổi bật tấm lòng nhân hậu, nghị lực của ông Tư (0,5 điểm).
+
+Q essay TH b1 tl=t1 d=1 tl2=ngan
+Vì sao ông Tư kể về hồ nước, những đứa trẻ, hàng phượng dù mắt đã mờ?
+HDC:
+- Muốn đem niềm vui, hi vọng đến cho bạn cùng phòng (0,5 điểm).
+- Bản thân ông cũng giữ được niềm tin yêu cuộc sống (0,5 điểm).
+
+Q essay VD b1 tl=t1 d=1 tl2=ngan
+Có người cho rằng ông Tư đã nói dối nên đáng trách. Em có đồng ý với ý kiến đó? Vì sao?
+HDC:
+- Nêu rõ quan điểm (0,25 điểm).
+- Lập luận hợp lí, xét mục đích và tác động của lời kể (0,75 điểm).
+
+Q essay VD b1 d=4 tl2=van-dung
+Viết bài văn nghị luận (khoảng 700 chữ) phân tích đặc điểm trong cách kể chuyện của một tác phẩm truyện mà em đã đọc.
+HDC:
+- Giới thiệu tác phẩm, nêu nhận định về cách kể (0,5 điểm).
+- Phân tích ngôi kể, điểm nhìn, lời kể, có dẫn chứng (2,0 điểm).
+- Đánh giá tác dụng của cách kể đối với chủ đề (1,0 điểm).
+- Bố cục, diễn đạt, chính tả (0,5 điểm).
+
+Q essay VD b2 d=4 tl2=van-dung
+Viết bài văn nghị luận (khoảng 700 chữ) về cấu tứ và hình ảnh trong một bài thơ trữ tình đã học.
+HDC:
+- Giới thiệu tác giả, bài thơ, nhận định chung (0,5 điểm).
+- Phân tích cấu tứ: cách tổ chức mạch cảm xúc, hình tượng (1,5 điểm).
+- Phân tích hình ảnh tiêu biểu và tác dụng (1,0 điểm).
+- Đánh giá thành công nghệ thuật của bài thơ (0,5 điểm).
+- Bố cục, diễn đạt, chính tả (0,5 điểm).
+
+@tl t2 | doc-hieu | Tản văn “Đất cũng biết nhớ” (văn bản soạn để luyện đọc hiểu, chưa thẩm định)
+Tôi trở lại làng gốm vào một sáng mưa. Đất ở đây có màu của củ nghệ già, mềm và dẻo, nắm trong tay còn nghe hơi ấm của bãi sông. Ông thợ cả bảo: “Đất cũng biết nhớ. Người vuốt vội, bình sẽ méo ở chỗ vội.” Tôi ngồi xuống bên bàn xoay, đặt hai bàn tay lên khối đất đang quay, chợt hiểu vì sao người làng nói chuyện chậm, bước đi chậm. Họ đã học sự kiên nhẫn từ đất. Ngoài kia, những chuyến xe chở gốm ra phố. Trong này, ngọn lửa lò vẫn thức, âm thầm như một lời hứa.
+@end
+
+Q essay TH b7 tl=t2 d=1 tl2=ngan
+Chỉ ra một chi tiết ghi chép sự thật và một chi tiết thể hiện liên tưởng, cảm xúc của người viết trong văn bản.
+HDC:
+- Chi tiết ghi chép: đất mềm, dẻo; bàn xoay; xe chở gốm ra phố (0,5 điểm).
+- Chi tiết liên tưởng, cảm xúc: học sự kiên nhẫn từ đất; ngọn lửa như một lời hứa (0,5 điểm).
+
+Q essay TH b7 tl=t2 d=1 tl2=ngan
+Em hiểu câu nói của ông thợ cả: “Đất cũng biết nhớ. Người vuốt vội, bình sẽ méo ở chỗ vội” như thế nào?
+HDC:
+- Nghĩa trực tiếp: làm gốm vội vàng thì sản phẩm hỏng (0,5 điểm).
+- Nghĩa gợi ra: mọi việc đều in dấu thái độ của người làm, cần cẩn trọng, tận tâm (0,5 điểm).
+
+Q essay TH b7 tl=t2 d=1 tl2=ngan
+Phân tích tác dụng của biện pháp so sánh trong câu cuối văn bản.
+HDC:
+- Chỉ ra so sánh: ngọn lửa lò âm thầm như một lời hứa (0,5 điểm).
+- Tác dụng: gợi sự bền bỉ, thuỷ chung của người thợ với nghề truyền thống (0,5 điểm).
+
+Q essay VD b7 tl=t2 d=1 tl2=ngan
+Từ văn bản, hãy nêu một thái độ cần có đối với công việc hoặc học tập và cách em rèn luyện thái độ đó.
+HDC:
+- Nêu thái độ phù hợp: kiên nhẫn, cẩn trọng, tận tâm (0,5 điểm).
+- Nêu cách rèn luyện cụ thể (0,5 điểm).
+
+Q essay VD b9 d=4 tl2=van-dung
+Viết bài văn nghị luận (khoảng 700 chữ) về việc hình thành lối sống tích cực của người trẻ trong xã hội hiện đại.
+HDC:
+- Nêu vấn đề nghị luận và quan điểm (0,5 điểm).
+- Giải thích, nêu biểu hiện của lối sống tích cực (0,5 điểm).
+- Phân tích ý nghĩa, có lí lẽ và bằng chứng (1,5 điểm).
+- Phản biện ý kiến khác, đề xuất giải pháp (1,0 điểm).
+- Bố cục, diễn đạt, chính tả (0,5 điểm).
+
+Q essay VD b1 tl=t1 d=1 tl2=ngan
+Nếu ở vị trí của ông Năm khi có người bạn cùng phòng mới, em sẽ làm gì? Vì sao?
+HDC:
+- Nêu hành động phù hợp với tinh thần của truyện (0,5 điểm).
+- Lí giải hợp lí (0,5 điểm).
+
+Q essay TH b1 tl=t1 d=2 tl2=ngan
+Viết đoạn văn (khoảng 150 chữ) phân tích ý nghĩa của tình huống bất ngờ ở cuối truyện “Cửa sổ”.
+HDC:
+- Đúng hình thức đoạn văn (0,5 điểm).
+- Chỉ ra tình huống và ý nghĩa với việc thể hiện nhân vật, chủ đề (1,0 điểm).
+- Diễn đạt rõ, đúng chính tả (0,5 điểm).
+
+Q essay VD b7 tl=t2 d=1 tl2=ngan
+Đề xuất một cách giới thiệu làng nghề truyền thống tới bạn trẻ mà vẫn giữ được nét riêng của nghề.
+HDC:
+- Đề xuất cụ thể, khả thi (0,5 điểm).
+- Giải thích cách giữ nét riêng của nghề (0,5 điểm).
+
+Q essay TH b7 tl=t2 d=2 tl2=ngan
+Viết đoạn văn (khoảng 150 chữ) nêu cảm nhận của em về con người ở làng gốm trong văn bản “Đất cũng biết nhớ”.
+HDC:
+- Đúng hình thức đoạn văn (0,5 điểm).
+- Nêu được vẻ đẹp: kiên nhẫn, tận tâm, gắn bó với nghề, có chi tiết minh hoạ (1,0 điểm).
+- Diễn đạt rõ, đúng chính tả (0,5 điểm).
+
 @shard ngu-van 12
 @sgk nv-12-1 nv-12-2 cdnv-12
 
-@tl t1 | doc-hieu | Đoạn văn bản thông tin có số liệu (AI soạn, số liệu giả định để luyện kĩ năng)
+@tl t1 | doc-hieu | Đoạn văn bản thông tin có số liệu (số liệu giả định để luyện kĩ năng, chưa thẩm định)
 Một khảo sát giả định tại 5 trường trung học phổ thông cho thấy: 62% học sinh đọc sách giấy ít nhất một lần mỗi tuần, 81% đọc nội dung trên thiết bị điện tử hằng ngày, nhưng chỉ 27% cho biết thường đọc hết một cuốn sách trong tháng. Các chuyên gia cho rằng việc đọc trên thiết bị giúp tiếp cận thông tin nhanh, song dễ khiến người đọc bị phân tán. Vì vậy, nhà trường nên kết hợp tổ chức câu lạc bộ đọc, thư viện mở và các hoạt động giới thiệu sách để hình thành thói quen đọc sâu.
 @end
 
@@ -384,13 +1060,15 @@ A. 62%
 B. 81%
 *C. 27%
 D. 54%
+LG: Văn bản nêu rõ tỉ lệ học sinh thường đọc hết một cuốn sách trong tháng là 27%.
 
 Q mcq TH b8 tl=t1
 Việc đưa các số liệu vào văn bản có tác dụng chủ yếu gì?
-*A. Tăng tính chính xác, khách quan và sức thuyết phục cho thông tin.
-B. Làm văn bản dài hơn.
-C. Thể hiện cảm xúc của người viết.
-D. Tạo yếu tố kì ảo cho văn bản.
+*A. Tăng tính chính xác và sức thuyết phục cho thông tin.
+B. Làm cho văn bản dài hơn, đủ dung lượng theo yêu cầu.
+C. Thể hiện trực tiếp cảm xúc, thái độ của người viết.
+D. Tạo ra yếu tố kì ảo, hấp dẫn cho nội dung văn bản.
+LG: Số liệu là bằng chứng khách quan, giúp thông tin chính xác và thuyết phục người đọc.
 
 Q mcq NB b6
 Bản “Tuyên ngôn Độc lập” được Chủ tịch Hồ Chí Minh đọc tại Quảng trường Ba Đình vào ngày nào?
@@ -398,20 +1076,23 @@ A. 19/8/1945
 *B. 2/9/1945
 C. 7/5/1954
 D. 30/4/1975
+LG: Ngày 2/9/1945, tại Quảng trường Ba Đình, Chủ tịch Hồ Chí Minh đọc “Tuyên ngôn Độc lập”, khai sinh nước Việt Nam Dân chủ Cộng hoà.
 
 Q mcq TH b6
 Mở đầu “Tuyên ngôn Độc lập”, Chủ tịch Hồ Chí Minh trích dẫn những văn kiện nào?
-*A. Tuyên ngôn Độc lập năm 1776 của nước Mỹ và Tuyên ngôn Nhân quyền và Dân quyền năm 1791 của Cách mạng Pháp
-B. Hiến pháp Mỹ và Hiến pháp Pháp
-C. Hiến chương Liên hợp quốc và Tuyên ngôn Nhân quyền năm 1948
-D. Bình Ngô đại cáo và Nam quốc sơn hà
+*A. Tuyên ngôn Độc lập của Mỹ, Tuyên ngôn Nhân quyền và Dân quyền của Pháp
+B. Hiến pháp nước Mỹ năm 1787 và Hiến pháp nước Pháp năm 1791
+C. Hiến chương Liên hợp quốc và Tuyên ngôn Quốc tế Nhân quyền năm 1948
+D. Bài thơ “Nam quốc sơn hà” và áng văn “Bình Ngô đại cáo” của Nguyễn Trãi
+LG: Người trích Tuyên ngôn Độc lập năm 1776 của Mỹ và Tuyên ngôn Nhân quyền và Dân quyền năm 1791 của Cách mạng Pháp để làm cơ sở pháp lí, từ quyền con người suy rộng ra quyền dân tộc.
 
 Q mcq NB b5
 Mâu thuẫn trào phúng (cái đáng cười) trong hài kịch thường được tạo ra từ
-*A. sự đối lập giữa bản chất và vẻ bề ngoài, giữa cái thấp kém và cái tự cho là cao đẹp.
-B. những xung đột không thể giải quyết dẫn đến cái chết của nhân vật.
-C. những yếu tố hoang đường, kì ảo.
-D. những sự kiện lịch sử có thật.
+*A. sự đối lập giữa bản chất thấp kém và vẻ ngoài tốt đẹp.
+B. những xung đột dẫn đến cái chết của nhân vật chính.
+C. những yếu tố hoang đường, kì ảo trong cốt truyện.
+D. những sự kiện, nhân vật lịch sử có thật được tái hiện.
+LG: Tiếng cười của hài kịch bật ra khi cái xấu, cái thấp kém cố che đậy bằng vẻ ngoài tốt đẹp và bị lộ tẩy.
 
 Q tf TH b3
 Về lập luận trong văn bản nghị luận, xét tính đúng – sai của mỗi nhận định sau:
@@ -419,10 +1100,12 @@ a) Luận đề là vấn đề chính được bàn luận trong toàn văn b�
 b) Lí lẽ và bằng chứng giúp làm sáng tỏ luận điểm. |Đ
 c) Văn bản nghị luận không cần bằng chứng. |S
 d) Một văn bản nghị luận có thể có nhiều luận điểm. |Đ
+LG: Luận đề là vấn đề bao trùm, được triển khai bằng các luận điểm, lí lẽ, bằng chứng (a, b, d đúng). Thiếu bằng chứng thì lập luận không thuyết phục nên c sai.
 
 Q short TH b8 tl=t1
 Theo văn bản, tỉ lệ học sinh đọc nội dung trên thiết bị điện tử hằng ngày cao hơn tỉ lệ đọc sách giấy ít nhất một lần mỗi tuần bao nhiêu điểm phần trăm?
 DA: 19
+LG: Theo số liệu trong văn bản: 81% − 62% = 19 điểm phần trăm.
 
 Q essay VD b3 d=4 tl2=dai
 Viết bài văn nghị luận (khoảng 600 chữ) trình bày quan điểm của em về việc đọc sách trong thời đại số.
@@ -432,3 +1115,106 @@ HDC:
 - Triển khai: thực trạng; lợi ích và hạn chế của đọc trên thiết bị số; giá trị của đọc sâu; giải pháp; dẫn chứng thuyết phục (2,0 điểm).
 - Bàn luận mở rộng, bài học cho bản thân (0,75 điểm).
 - Chính tả, ngữ pháp, sáng tạo (0,5 điểm).
+
+@tl t2 | doc-hieu | Văn bản nghị luận “Im lặng và lên tiếng” (văn bản soạn để luyện đọc hiểu, chưa thẩm định)
+Có người cho rằng im lặng là an toàn. Nhưng im lặng trước điều sai chẳng làm điều sai nhỏ đi, nó chỉ khiến người chịu thiệt thòi thêm cô độc. Lịch sử tiến bộ của con người được viết bởi những tiếng nói dám cất lên đúng lúc. Dĩ nhiên, lên tiếng khác với ồn ào; một lời nói chỉ có sức nặng khi dựa trên hiểu biết và lòng tôn trọng. Bởi vậy, trước khi chọn im lặng hay lên tiếng, hãy tự hỏi: ta đang bảo vệ điều đúng, hay chỉ đang bảo vệ sự yên ổn của riêng mình?
+@end
+
+Q essay TH b3 tl=t2 d=1 tl2=ngan
+Xác định luận điểm chính của văn bản. Người viết đã phản bác ý kiến nào?
+HDC:
+- Luận điểm: cần lên tiếng đúng lúc, đúng cách trước điều sai (0,5 điểm).
+- Ý kiến bị phản bác: “im lặng là an toàn” (0,5 điểm).
+
+Q essay TH b3 tl=t2 d=1 tl2=ngan
+Câu văn bắt đầu bằng từ “Dĩ nhiên” có vai trò gì trong lập luận của văn bản?
+HDC:
+- Bổ sung điều kiện, tránh cách hiểu cực đoan về việc lên tiếng (0,5 điểm).
+- Làm cho lập luận chặt chẽ, khách quan, thuyết phục hơn (0,5 điểm).
+
+Q essay TH b3 tl=t2 d=1 tl2=ngan
+Nêu tác dụng của câu hỏi ở cuối văn bản.
+HDC:
+- Gợi người đọc tự soi xét động cơ của mình (0,5 điểm).
+- Khép lại lập luận bằng giọng đối thoại, để lại dư âm suy ngẫm (0,5 điểm).
+
+Q essay VD b3 tl=t2 d=1 tl2=ngan
+Nêu một tình huống trong trường học cần “lên tiếng đúng lúc” và cách em sẽ lên tiếng.
+HDC:
+- Tình huống phù hợp, thực tế (0,5 điểm).
+- Cách lên tiếng văn minh, dựa trên hiểu biết, tôn trọng (0,5 điểm).
+
+Q essay VD b1 d=4 tl2=van-dung
+Viết bài văn nghị luận (khoảng 700 chữ) so sánh, đánh giá hai tác phẩm truyện có chung đề tài mà em đã đọc.
+HDC:
+- Giới thiệu hai tác phẩm, nêu cơ sở so sánh (0,5 điểm).
+- Chỉ ra, phân tích điểm tương đồng, có dẫn chứng (1,0 điểm).
+- Chỉ ra, phân tích điểm khác biệt, có dẫn chứng (1,0 điểm).
+- Đánh giá giá trị, lí giải sự giống và khác (1,0 điểm).
+- Bố cục, diễn đạt, chính tả (0,5 điểm).
+
+Q essay TH b8 tl=t1 d=1 tl2=ngan
+Các số liệu 62%, 81% và 27% cho thấy điều gì đáng chú ý trong thói quen đọc của học sinh?
+HDC:
+- Học sinh tiếp xúc với chữ nhiều, nhất là trên thiết bị điện tử (0,5 điểm).
+- Tỉ lệ đọc hết một cuốn sách thấp, cho thấy việc đọc còn thiếu chiều sâu (0,5 điểm).
+
+Q essay TH b8 tl=t1 d=1 tl2=ngan
+Nhận xét vai trò của các số liệu trong việc thể hiện quan điểm của người viết.
+HDC:
+- Số liệu làm bằng chứng cụ thể, tăng tính khách quan (0,5 điểm).
+- Dẫn dắt hợp lí đến đề xuất ở cuối văn bản (0,5 điểm).
+
+Q essay TH b8 tl=t1 d=1 tl2=ngan
+Giải pháp nêu ở cuối văn bản có phù hợp với vấn đề đã đặt ra? Vì sao?
+HDC:
+- Khẳng định mức độ phù hợp (0,25 điểm).
+- Lí giải: câu lạc bộ đọc, thư viện mở tạo môi trường, thời gian để đọc sâu (0,75 điểm).
+
+Q essay VD b8 tl=t1 d=1 tl2=ngan
+Nếu chuyển các số liệu trong văn bản thành đồ hoạ, em sẽ chọn hình thức nào? Giải thích.
+HDC:
+- Chọn hình thức hợp lí: biểu đồ cột hoặc thanh ngang so sánh ba tỉ lệ (0,5 điểm).
+- Giải thích: ba tỉ lệ độc lập, tổng vượt 100% nên biểu đồ tròn dễ gây hiểu sai (0,5 điểm).
+
+Q essay VD b7 d=2 tl2=van-dung
+Viết đoạn văn (khoảng 200 chữ) phân tích giá trị của một chi tiết có thật trong một tác phẩm kí mà em đã học.
+HDC:
+- Đúng hình thức đoạn văn; giới thiệu tác phẩm, chi tiết (0,5 điểm).
+- Phân tích ý nghĩa của chi tiết với nội dung và thái độ của người viết (1,0 điểm).
+- Diễn đạt rõ ràng, đúng chính tả (0,5 điểm).
+
+Q essay VD b9 d=4 tl2=van-dung
+Viết bài văn nghị luận (khoảng 700 chữ) về mối quan hệ giữa ước mơ của cá nhân và trách nhiệm với cộng đồng.
+HDC:
+- Nêu vấn đề nghị luận và quan điểm (0,5 điểm).
+- Giải thích hai khái niệm và mối quan hệ (1,0 điểm).
+- Lí lẽ, bằng chứng thuyết phục (1,5 điểm).
+- Bàn luận mở rộng, liên hệ bản thân (0,5 điểm).
+- Bố cục, diễn đạt, chính tả (0,5 điểm).
+
+Q essay VD b3 tl=t2 d=1 tl2=ngan
+Có khi nào im lặng là lựa chọn đúng? Nêu một trường hợp và lí giải.
+HDC:
+- Nêu trường hợp hợp lí: khi cần lắng nghe, khi chưa đủ thông tin… (0,5 điểm).
+- Lí giải thuyết phục (0,5 điểm).
+
+Q essay TH b3 tl=t2 d=2 tl2=ngan
+Viết đoạn văn (khoảng 200 chữ) giải thích ý kiến: “một lời nói chỉ có sức nặng khi dựa trên hiểu biết và lòng tôn trọng”.
+HDC:
+- Đúng hình thức đoạn văn (0,5 điểm).
+- Giải thích đúng vai trò của hiểu biết, lòng tôn trọng, có ví dụ (1,0 điểm).
+- Diễn đạt rõ, đúng chính tả (0,5 điểm).
+
+Q essay VD b8 tl=t1 d=1 tl2=ngan
+Đề xuất hai câu hỏi khảo sát em muốn thêm để hiểu rõ hơn thói quen đọc của học sinh. Giải thích mục đích.
+HDC:
+- Hai câu hỏi rõ ràng, trung tính (0,5 điểm).
+- Giải thích mục đích thu thập dữ liệu (0,5 điểm).
+
+Q essay TH b8 tl=t1 d=2 tl2=ngan
+Viết đoạn văn (khoảng 200 chữ) tóm tắt thông tin và quan điểm của người viết trong văn bản.
+HDC:
+- Tóm tắt đúng các số liệu, thông tin chính (1,0 điểm).
+- Nêu đúng quan điểm và đề xuất (0,5 điểm).
+- Đúng hình thức đoạn văn, chính tả (0,5 điểm).

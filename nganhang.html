@@ -2,8 +2,9 @@
 <html lang="vi" class="app">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-hashes' 'sha256-t5wsggaNuWaQNYD/GZevSdnAa4U7c3VlfUGwKp+xy/Y=' 'sha256-ZjG3SqkC0qJd8fes2Jdpi7S8tR+REkm1EmHs4wshCXw=' 'sha256-tKFrp41RsBsS5RJizcBJqyWDGOZ3Qbw35ed89xeLnPA=' 'sha256-Ul1RMxNBbPGH9E+ofhdT7m0RVSwiCXU33cMrTtNPpo8=' 'sha256-7/lXx+eTcyfBl64Ia8+XaQ+Rc9REZbclAAvIaJzlTPI=' 'sha256-9f8ZK5epjuMsYtXFjPqrgJI0L4QOAUYmJdHtT+RSH/c=' https://apis.google.com https://www.gstatic.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' data: blob: https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; frame-src 'self' data: blob: https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="l360-ban" content="5afacc78|2026-12-28b|1798512186">
+<meta name="l360-ban" content="7415618a|2026-12-29|1798514528">
 <title>Ngân hàng câu hỏi (lớp 6–12) – Lesson 360°</title>
 <meta name="description" content="Lesson 360° Studio – Xưởng AI kiến tạo bài học số từ giáo án. Trường TH, THCS & THPT FPT Bắc Giang.">
 <meta name="theme-color" content="#F4F7FA">
@@ -14,52 +15,62 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/be-vietnam-pro-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/be-vietnam-pro-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/l360.css?v=dbd9c9ac">
+<link rel="stylesheet" href="assets/css/l360.css?v=f8527cb7">
 </head>
 <body>
 <div id="app"></div>
-<script>(function(){try{var r=document.documentElement,a=document.getElementById('app');r.classList.add('l360-boot');if(/giaodien=ngang/.test(location.search)||localStorage.getItem('l360:menu')==='ngang')return;var s=JSON.parse(sessionStorage.getItem('l360:shell')||'null');if(!s||s.v!==1||!s.h||!s.a)return;var f=(location.pathname.split('/').pop()||'index.html').toLowerCase(),home=f==='index.html',sub="Ngân hàng câu hỏi";a.innerHTML=s.h+s.a+'<div class="sb-scrim no-print" id="sbScrim"></div><main class="wrap l360-wait"></main>';r.classList.add('sb','app');r.classList.remove('sb-live','sb-open');r.classList.toggle('sb-mini',localStorage.getItem('l360:sbmini')==='1');var on=null;[].forEach.call(a.querySelectorAll('.sb-nav a,.sb-foot a'),function(x){var m=(x.getAttribute('href')||'').split('?')[0].toLowerCase()===f;x.classList.toggle('on',m);if(m){x.setAttribute('aria-current','page');on=x}else x.removeAttribute('aria-current')});var g=on&&on.closest('.sb-grp'),sm=a.querySelector('.sb-title small'),b=a.querySelector('.sb-title .sb-sub');r.dataset.tone=g?g.getAttribute('data-tone'):'troi';if(sm)sm.textContent=g?g.querySelector('.sb-g span').textContent:home?'Trang chủ':'Lesson 360° Studio';if(b)b.textContent=sub||(home?'Tổng quan':'');var nv=a.querySelector('.sb-nav');if(nv&&s.st)requestAnimationFrame(function(){nv.scrollTop=s.st});var t=a.querySelector('#sbTog');if(t){var mi=r.classList.contains('sb-mini'),l=mi?'Mở rộng menu':'Thu gọn menu',n=t.querySelector('.nl');t.title=l;if(n)n.textContent=l}}catch(e){}})();</script>
+<script>(function(){try{var r=document.documentElement,a=document.getElementById('app');r.classList.add('l360-boot');if(/giaodien=ngang/.test(location.search)||localStorage.getItem('l360:menu')==='ngang')return;var s=JSON.parse(sessionStorage.getItem('l360:shell')||'null');if(!s||s.v!==1||!s.h||!s.a)return;var f=(location.pathname.split('/').pop()||'index.html').toLowerCase(),home=f==='index.html',sub="Ngân hàng câu hỏi";if(f==='studio.html')f='giaoan.html';a.innerHTML=s.h+s.a+'<div class="sb-scrim no-print" id="sbScrim"></div><main class="wrap l360-wait"></main>';r.classList.add('sb','app');r.classList.remove('sb-live','sb-open');r.classList.toggle('sb-mini',localStorage.getItem('l360:sbmini')==='1');var on=null;[].forEach.call(a.querySelectorAll('.sb-nav a,.sb-foot a'),function(x){var m=(x.getAttribute('href')||'').split('?')[0].toLowerCase()===f;x.classList.toggle('on',m);if(m){x.setAttribute('aria-current','page');on=x}else x.removeAttribute('aria-current')});var g=on&&on.closest('.sb-grp'),sm=a.querySelector('.sb-title small'),b=a.querySelector('.sb-title .sb-sub');r.dataset.tone=g?g.getAttribute('data-tone'):'troi';if(sm)sm.textContent=g?g.querySelector('.sb-g span').textContent:home?'Trang chủ':'Lesson 360° Studio';if(b)b.textContent=sub||(home?'Tổng quan':'');var nv=a.querySelector('.sb-nav');if(nv&&s.st)requestAnimationFrame(function(){nv.scrollTop=s.st});var t=a.querySelector('#sbTog');if(t){var mi=r.classList.contains('sb-mini'),l=mi?'Mở rộng menu':'Thu gọn menu',n=t.querySelector('.nl');t.title=l;if(n)n.textContent=l}}catch(e){}})();</script>
 <div id="toast"></div>
 <script src="js/config.js?v=23af0404"></script>
 <script src="js/vendor/qrcode.js?v=6e6189e2"></script>
 <script src="js/vendor/firebase/firebase-app-compat.js?v=1e1d9f27"></script>
 <script src="js/vendor/firebase/firebase-auth-compat.js?v=545393b7"></script>
 <script src="js/vendor/firebase/firebase-database-compat.js?v=e51ae5a4"></script>
-<script src="js/core/util.js?v=c6cd6c18"></script>
-<script src="js/core/congthuc.js?v=ce79dfa6"></script>
-<script src="js/core/store.js?v=03889529"></script>
-<script src="js/core/design.js?v=4abe8b7b"></script>
+<script src="js/core/util.js?v=9e139b4b"></script>
+<script src="js/core/dochu.js?v=6c6d91b5"></script>
+<script src="js/core/congthuc.js?v=e14d8a4c"></script>
+<script src="js/core/store.js?v=f8500863"></script>
+<script src="js/core/design.js?v=17413919"></script>
+<script src="js/core/nhandien.js?v=ebfc38d6"></script>
 <script src="js/core/sound.js?v=b4141ae3"></script>
 <script src="js/core/ui.js?v=24551359"></script>
-<script src="js/core/blocks.js?v=75ad1982"></script>
-<script src="js/core/khoimon.js?v=34780ac2"></script>
+<script src="js/core/blocks.js?v=b820a099"></script>
+<script src="js/core/khoimon.js?v=c1e29106"></script>
+<script src="js/core/khoihinh.js?v=0aa44085"></script>
 <script src="js/core/docai.js?v=98103b39"></script>
 <script src="js/data/sgk.js?v=b692206e"></script>
 <script src="js/data/sgkkhac.js?v=4958f79b"></script>
 <script src="js/data/eduhistory.js?v=51ff98da"></script>
-<script src="js/core/curriculum.js?v=f7d0160c"></script>
-<script src="js/core/pack.js?v=19770dd2"></script>
-<script src="js/core/room.js?v=5b0926d9"></script>
-<script src="js/core/shell.js?v=2580db03"></script>
-<script src="js/core/capnhat.js?v=602eff70"></script>
-<script src="js/core/lich.js?v=d7c7f8f6"></script>
-<script src="js/core/help.js?v=b3028df4"></script>
+<script src="js/core/curriculum.js?v=6aa463b0"></script>
+<script src="js/core/pack.js?v=1eebc84e"></script>
+<script src="js/core/khobai.js?v=e79c2b66"></script>
+<script src="js/core/nac.js?v=523fa920"></script>
+<script src="js/core/nhanlop.js?v=34b2aae2"></script>
+<script src="js/core/viec.js?v=69ac61dc"></script>
+<script src="js/core/khungday.js?v=bb5c2074"></script>
+<script src="js/core/room.js?v=cbe58f0a"></script>
+<script src="js/core/shell.js?v=26bb1886"></script>
+<script src="js/core/capnhat.js?v=105dddb6"></script>
+<script src="js/core/lich.js?v=4893a3bd"></script>
+<script src="js/core/help.js?v=b4ace06a"></script>
 <script src="js/core/auth.js?v=227ba6ff"></script>
-<script src="js/core/library.js?v=65e33a80"></script>
-<script src="js/core/ppct.js?v=ffa818ab"></script>
+<script src="js/core/library.js?v=9018df34"></script>
+<script src="js/core/ppct.js?v=67a51767"></script>
 <script src="js/data/heritage-sites.js?v=804fc939"></script>
-<script src="js/activities/basic.js?v=dbadb05c"></script>
-<script src="js/activities/game.js?v=4b0a3701"></script>
-<script src="js/activities/interactive.js?v=52d621ac"></script>
-<script src="js/activities/group.js?v=e03a2057"></script>
-<script src="js/activities/explore.js?v=af2c1a67"></script>
-<script src="js/activities/web.js?v=65e28ef3"></script>
-<script src="js/activities/fun.js?v=05cd7c88"></script>
-<script src="js/core/nh.js?v=a042438f"></script>
-<script src="js/core/nhxuat.js?v=b4bc55f6"></script>
+<script src="js/activities/basic.js?v=7f157179"></script>
+<script src="js/activities/game.js?v=a2c35469"></script>
+<script src="js/activities/interactive.js?v=7070a20e"></script>
+<script src="js/activities/group.js?v=aba7fcf5"></script>
+<script src="js/activities/explore.js?v=5089da71"></script>
+<script src="js/activities/web.js?v=2898a388"></script>
+<script src="js/activities/fun.js?v=3d33418b"></script>
+<script src="js/activities/thaoluan.js?v=0e42d97d"></script>
+<script src="js/activities/cungdo.js?v=9e99f097"></script>
+<script src="js/core/nh.js?v=5f71a3e1"></script>
+<script src="js/core/nhxuat.js?v=d20cccb1"></script>
 <script src="js/core/nhai.js?v=5b0ba97b"></script>
 <script src="js/core/nhedit.js?v=172a3c65"></script>
-<script src="js/core/nhde.js?v=f710d377"></script>
+<script src="js/core/nhde.js?v=2247deed"></script>
 <script src="js/pages/nganhang.js?v=df584096"></script>
 </body>
 </html>

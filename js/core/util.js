@@ -161,7 +161,9 @@
       .map((r) =>
         r
           .map((c) => {
-            const s = c == null ? "" : String(c);
+            let s = c == null ? "" : String(c);
+            // Ô bắt đầu bằng = + - @ (không phải số) dễ bị Excel hiểu thành công thức: thêm dấu nháy đơn
+            if (/^[=+\-@\t\r]/.test(s) && !/^[-+][\d\s.,()%-]*$/.test(s)) s = "'" + s;
             return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
           })
           .join(",")
@@ -190,6 +192,89 @@
       a.remove();
     }, 1500);
   };
+  // Lỗi mở tệp của thư viện (JSZip, XLSX) ghi bằng tiếng Anh: đổi thành lời thầy cô làm theo được.
+  const LOI_TEP = [
+    [/^D0CF11E0/, "Tệp Word hoặc Excel đời cũ (.doc, .xls) hoặc đang đặt mật khẩu. Thầy cô mở tệp, bỏ mật khẩu nếu có, chọn Lưu thành (Save As) .docx hoặc .xlsx rồi tải lại."],
+    [/^25504446/, "Đây là tệp PDF. Thầy cô chọn tệp Word (.docx) hoặc Excel (.xlsx)."],
+    [/^/, "Tệp bị hỏng hoặc sai loại. Thầy cô mở bằng Word hoặc Excel, chọn Lưu thành (Save As) .docx hoặc .xlsx rồi tải lại."]
+  ];
+  async function vaoTep(d) {
+    try {
+      const b = new Uint8Array(d instanceof Blob ? await d.slice(0, 4).arrayBuffer() : d.buffer ? d.buffer.slice(d.byteOffset, d.byteOffset + 4) : d.slice(0, 4));
+      return [...b].map((x) => u.pad(x.toString(16))).join("").toUpperCase();
+    } catch (e) {
+      return "";
+    }
+  }
+  function moTep(src) {
+    const Z = /jszip/.test(src) && window.JSZip;
+    if (Z && !Z._vi) {
+      const mo = Z.loadAsync;
+      Z._vi = 1;
+      Z.loadAsync = async function (d, o) {
+        try {
+          return await mo.call(this, d, o);
+        } catch (e) {
+          const h = await vaoTep(d);
+          throw Object.assign(new Error(LOI_TEP.find((x) => x[0].test(h))[1]), { goc: e });
+        }
+      };
+    }
+    const E = /xlsx/.test(src) && window.XLSX;
+    if (E && !E._vi) {
+      const doc = E.read;
+      E._vi = 1;
+      E.read = function (d, o) {
+        try {
+          return doc.call(this, d, o);
+        } catch (e) {
+          throw Object.assign(new Error(/password|encrypt/i.test(e.message) ? "Tệp Excel đang đặt mật khẩu. Thầy cô bỏ mật khẩu rồi tải lại." : LOI_TEP[2][1]), { goc: e });
+        }
+      };
+    }
+  }
+  // Lỗi của trình duyệt, máy chủ thường gặp → tiếng Việt.
+  const LOI_VI = [
+    [/quota|exceeded the quota/i, "Bộ nhớ của trình duyệt trên máy này đã đầy."],
+    [/failed to fetch|networkerror|load failed|network request failed|client is offline/i, "Không kết nối được. Kiểm tra mạng rồi thử lại."],
+    [/permission[_ ]denied/i, "Tài khoản chưa có quyền làm việc này."],
+    [/end of central directory|corrupted zip|unsupported (zip )?file|is this a zip file/i, LOI_TEP[2][1]]
+  ];
+  u.vi = (t) => {
+    const s = String(t == null ? "" : t);
+    const x = LOI_VI.find((y) => y[0].test(s));
+    if (!x) return s;
+    const i = s.indexOf(": ");
+    // Giữ phần dẫn tiếng Việt ở trước dấu hai chấm: “Không lưu được: …”
+    return (i > 0 && i < 60 && !x[0].test(s.slice(0, i)) && /[à-ỹđ]/i.test(s.slice(0, i)) ? s.slice(0, i + 2) : "") + x[1];
+  };
+  /* Làm sạch tệp .docx vừa dựng: bỏ mục thư mục trong zip, nối bảng phông (fontTable) vào quan hệ tài liệu
+     để Word, Google Docs và Edoc mở không báo lỗi. */
+  u.sachDocx = async (blob) => {
+    try {
+      await u.loadScript("js/vendor/jszip.min.js");
+      const zip = await window.JSZip.loadAsync(blob);
+      const rp = "word/_rels/document.xml.rels", KT = { createFolders: false };
+      if (zip.file("word/fontTable.xml") && zip.file(rp)) {
+        const rels = await zip.file(rp).async("string");
+        if (!/fontTable\.xml/.test(rels))
+          zip.file(rp, rels.replace("</Relationships>", '<Relationship Id="rIdL360Font" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/></Relationships>'), KT);
+      }
+      // Viền đoạn văn: lược đồ Word đòi đúng thứ tự trên, trái, dưới, phải
+      const TT = ["top", "left", "bottom", "right", "between", "bar"];
+      for (const n of Object.keys(zip.files).filter((x) => /^word\/(document|header\d*|footer\d*)\.xml$/.test(x))) {
+        const x = await zip.file(n).async("string");
+        const y = x.replace(/<w:pBdr>([\s\S]*?)<\/w:pBdr>/g, (m, v) => `<w:pBdr>${TT.map((t) => (v.match(new RegExp(`<w:${t}\\b[^>]*/>`)) || [""])[0]).join("")}</w:pBdr>`);
+        if (y !== x) zip.file(n, y, KT);
+      }
+      Object.keys(zip.files).forEach((n) => zip.files[n].dir && delete zip.files[n]);
+      return await zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", compression: "DEFLATE" });
+    } catch (e) {
+      return blob;
+    }
+  };
+  // Kí tự điều khiển không được phép có trong tệp Office. Xuống dòng mềm (\x0b) của Word thành xuống dòng thường.
+  u.sachChu = (t) => String(t == null ? "" : t).replace(/\u000b|\u000c/g, "\n").replace(/[\u0000-\u0008\u000e-\u001f\ufffe\uffff]/g, "");
   // Tải thư viện lớn (docx, pptxgenjs) khi cần.
   const loaded = {};
   u.loadScript = (src) =>
@@ -197,7 +282,7 @@
     (loaded[src] = new Promise((res, rej) => {
       const s = document.createElement("script");
       s.src = src;
-      s.onload = () => res();
+      s.onload = () => (moTep(src), res());
       s.onerror = () => {
         delete loaded[src];
         rej(new Error("Không tải được " + src));
@@ -230,7 +315,7 @@
     }
     const el = document.createElement("div");
     el.className = "toast " + type;
-    el.textContent = msg;
+    el.textContent = type === "bad" ? u.vi(msg) : msg;
     box.appendChild(el);
     setTimeout(() => el.remove(), ms);
   };

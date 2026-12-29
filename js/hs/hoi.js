@@ -11,14 +11,14 @@
   const o1 = (c, ic, an) => `<p class="d-o ${c}" ${an ? "hidden" : ""}>${HS.ic(ic)}<b></b></p>`;
   Dau.khu = () => (HS.KQ && HS.KQ.dangLuyen ? "luyen" : G.khu());
   Dau.dung = () => {
-    const khu = Dau.khu(), biet = G.biet(), k = [khu, G.ma, G.tr, G.uid, G.P.av, biet, G.M.n].join("|");
+    const khu = Dau.khu(), biet = G.biet(), k = [khu, G.ma, G.tr, G.uid, G.P.av, biet, G.M.n, G.C.tm].join("|");
     if (kieu === k && HS.lopDau.firstElementChild) return;
     kieu = k;
     const nhip = khu === "nhip";
     HS.lopDau.className = `hs-dau d-${khu}`;
     HS.lopDau.innerHTML = `<div class="d-t">${khu === "luyen" ? `<button type="button" class="d-n" id="thoat" aria-label="Thôi luyện">${HS.ic("sai")}</button>` : `<img class="d-logo" src="assets/img/logo-arena.svg" alt="360° Arena">`}${nhip ? `${o1("d-hang", "cup", 1)}${biet ? o1("d-diem", "sao") : ""}${o1("d-chuoi", "lua", 1)}${o1("d-nhan", "x2", 1)}` : khu === "tinh" ? o1("d-vung", "dung") : ""}</div>
       <div class="d-g">${khu === "thi" ? `<p class="d-ten">${u.esc(G.M.title)}</p><p class="d-lam"><b></b> câu</p>`
-        : khu === "san" ? `<p class="d-ten">${u.esc(A.tenKhu(G.M))}</p>`
+        : khu === "san" ? `<p class="d-ten">${u.esc(A.tenKhu(G.M))}</p>${HS.nhanDoi()}`
         : khu === "tinh" ? `<div class="d-cao" role="img"></div>` : `<div class="d-thanh" role="img"></div>`}</div>
       <div class="d-p">${khu === "thi" ? `<p class="d-o d-tg" hidden>${HS.ic("gio")}<b></b></p>` : ""}<p class="d-o d-ma" aria-label="Mã phòng">${HS.maPhong(G.ma)}</p><button type="button" class="d-n" id="menu" aria-label="Cài đặt" aria-haspopup="true">${HS.ic("menu")}</button>${HS.GS && HS.GS.toanMan() ? `<button type="button" class="d-n d-full" id="full" aria-label="Toàn màn hình">${HS.ic("phong")}</button>` : ""}</div>
       <i class="d-net" hidden><u></u></i>`;

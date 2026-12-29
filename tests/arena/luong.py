@@ -163,8 +163,8 @@ DO = """()=>new Promise(r=>{let n=0,t0=performance.now(),dai=0,cu=t0;const f=t=>
 async def dong(M):
     for so, khu in ((50, "nhip"), (45, "tinh")):
         ma = await tao(M.gv, *(TINH if khu == "tinh" else ({}, {}))); g = await M.chieu(ma); L = Lop(ma, so); L.vao(); kt(f"{so} bạn, {khu}: phòng chờ đếm đủ, không ai ra ngoài màn", await dem(g, so) and await cho(g, "[...document.querySelectorAll('.ng')].every(e=>{const b=e.getBoundingClientRect();return b.left>-20&&b.right<innerWidth+20&&b.bottom<innerHeight+20})")); await anh(g, f"l_dong_{khu}_cho")
-        await g.keyboard.press("Space"); await man(g, khu, 15000); await asyncio.sleep(5); trong = await M.T.new_page(); nen = await trong.evaluate(DO); await trong.close(); await g.bring_to_front(); L.nen(4, .6); v = await g.evaluate(DO)
-        # Máy thử dùng chung với việc khác nên so với một trang trống đo cùng lúc
+        await g.keyboard.press("Space"); await man(g, khu, 15000); await asyncio.sleep(5); trong = await M.T.new_page(); nen = await trong.evaluate(DO); await trong.close(); await g.bring_to_front(); L.nen(4, .6); await asyncio.sleep(6); v = await g.evaluate(DO)
+        # Bỏ qua mấy giây đầu cả lớp cùng rời vạch xuất phát; máy thử dùng chung với việc khác nên so với một trang trống
         kt(f"  {so} bạn cùng trả lời: khung hình ít nhất bằng 40% một trang trống", v["fps"] >= min(24, nen["fps"] * .4), [v, nen]); print("       màn chiếu", v, "· trang trống", nen); await anh(g, f"l_dong_{khu}")
         await asyncio.sleep(3); L.dung = True; await asyncio.sleep(2.5)
         if khu == "nhip": kt("  số trên màn khớp máy chủ", await cho(g, "(()=>{const D=L360.AHost.rows();return D.every(r=>{const e=document.querySelector(`.xh[data-hs=\"${r.uid}\"] .xh-s b`);return e&&Number(e.dataset.v)===r.game})})()"))

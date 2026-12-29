@@ -3,6 +3,9 @@ Phông chữ dùng cho chuyển Word sang PDF (nhúng vào PDF, theo Giấy phé
 - Carlito – tdc-cs (tương thích số đo Calibri)
 - DejaVu Sans – phông dự phòng cho kí hiệu (giấy phép Bitstream Vera/DejaVu)
 
+Phông chữ hiện trên trang (SIL Open Font License 1.1):
+- Bitter 700 – The Bitter Project Authors (github.com/solmatas/BitterPro): tiêu đề trên màn chiếu, máy học sinh (bitter-700.woff2, đã rút gọn bộ kí tự)
+
 Thư viện: docx-preview (Apache-2.0), jsPDF (MIT), qpdf-wasm (Apache-2.0).
 
 === Liberation ===

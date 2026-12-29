@@ -1,0 +1,11 @@
+# Phần lõi rút gọn cho máy học sinh 360° Arena (cả lớp vào cùng lúc nên tải càng ít càng nhanh).
+js/config.js
+js/vendor/firebase/firebase-app-compat.js
+js/vendor/firebase/firebase-auth-compat.js
+js/vendor/firebase/firebase-database-compat.js
+js/core/util.js
+js/core/congthuc.js
+js/core/store.js
+js/core/sound.js
+js/core/ui.js
+js/core/blocks.js

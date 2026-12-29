@@ -154,7 +154,7 @@
         <label class="w4">Tên đề<input id="iTen" value="${u.esc(i.ten)}" placeholder="VD: Đề kiểm tra giữa học kì I – Lịch sử 10"></label>
         <label class="w2">Sở / đơn vị chủ quản<input id="iSo" value="${u.esc(i.so)}"></label>
         <label class="w2">Trường<input id="iTr" value="${u.esc(i.truong)}"></label>
-      </div></div>
+      </div><div id="duCau" style="margin-top:12px"></div></div>
       <div class="card" style="margin-top:14px"><h2>Chọn mẫu ma trận</h2>
         <p class="small muted">Mẫu được ghi rõ căn cứ: <b>hướng dẫn chuyên môn của Bộ</b> (CV 7991), <b>cấu trúc đề tham khảo của kì thi</b> (QĐ 764 – chỉ dùng cho đề thi thử, không bắt buộc cho kiểm tra định kì) hay <b>cấu hình của trường/tổ</b>. Mọi tỉ lệ, số câu, điểm đều sửa được ở bước sau.</p>
         <div class="nh-list">${tpls.map((t) => `<label class="nh-pick" style="cursor:pointer;display:flex;gap:10px;align-items:flex-start"><input type="radio" name="tpl" value="${t.id}" ${st.tpl === t.id ? "checked" : ""}><span class="grow"><b>${u.esc(t.name)}</b><br><span class="tiny muted">${u.esc(NH.name("loaiCanCu", t.loai) || (T.loaiCanCu.find((x) => x.id === t.loai) || {}).name || "")}${t.canCu ? " · " + u.esc((T.by.canCu[t.canCu] || {}).name || "") : ""}${t.apDung ? " · " + u.esc(t.apDung) : ""}</span><br><span class="tiny">${t.parts.map((p) => `${u.esc(p.ten)}: ${p.soCau ? p.soCau + " câu, " : ""}${X().fmtPts(p.diem)} điểm`).join(" · ") || "Tự thiết lập"}${t.mucTieu ? " · mức độ " + Object.entries(t.mucTieu).map(([k, v]) => `${k} ${v}%`).join("/") : ""}</span></span></label>`).join("")}</div>
@@ -164,23 +164,69 @@
     const read = () => Object.assign(i, { lop: Number($("#iLop").value), mon: $("#iMon").value, loai: $("#iLoai").value, hk: Number($("#iHk").value), nam: $("#iNam").value, tg: Number($("#iTg").value) || 45, tongDiem: Number(String($("#iTd").value).replace(",", ".")) || 10, ten: $("#iTen").value.trim(), so: $("#iSo").value.trim(), truong: $("#iTr").value.trim() });
     $("#iLop").onchange = async () => (read(), (st.mt = null), (st.picks = {}), await loadShard(), step0());
     $("#iMon").onchange = async () => (read(), (st.mt = null), (st.picks = {}), await loadShard(), step0());
-    ["#iLoai", "#iHk", "#iNam", "#iTg", "#iTd", "#iTen", "#iSo", "#iTr"].forEach((s) => ($(s).onchange = () => (read(), persist())));
-    u.$$("[name=tpl]").forEach((r) => (r.onchange = () => ((st.tpl = r.value), (st.mt = null), (st.picks = {}), persist())));
+    $("#iHk").onchange = () => (read(), (st.mt = null), (st.picks = {}), persist(), baoDuCau());
+    ["#iLoai", "#iNam", "#iTg", "#iTd", "#iTen", "#iSo", "#iTr"].forEach((s) => ($(s).onchange = () => (read(), persist())));
+    u.$$("[name=tpl]").forEach((r) => (r.onchange = () => ((st.tpl = r.value), (st.mt = null), (st.picks = {}), persist(), baoDuCau())));
     u.$$("[data-go]").forEach((b) => (b.onclick = () => (read(), next0())));
+    baoDuCau();
+  }
+  // Ma trận mặc định của mẫu, môn – lớp và học kì đang chọn.
+  function maTran() {
+    const tpl = T.by.tpl[st.tpl] || T.by.tpl.cv7991;
+    const hk = Number(st.info.hk);
+    const main = (sh.cd || []).filter((c) => !/^(CĐ|Chuyên đề)/.test(c.ten));
+    let cds = main.filter((c) => !hk || c.hk === hk).map((c) => c.id);
+    if (!cds.length) cds = main.slice(0, hk === 2 ? main.length : Math.max(1, Math.ceil(main.length / 2))).map((c) => c.id).slice(hk === 2 ? Math.floor(main.length / 2) : 0);
+    // Quá nhiều chủ đề: giữ những chủ đề có câu trong ngân hàng trước, vẫn theo thứ tự của sách
+    if (cds.length > 8) {
+      const co = (id) => sh.q.filter((q) => q.cd === id).length;
+      const giu = new Set(cds.slice().sort((a, b) => co(b) - co(a)).slice(0, 8));
+      cds = cds.filter((id) => giu.has(id));
+    }
+    const mt = DE().fromTemplate(tpl, sh, cds);
+    mt.tg = st.info.tg;
+    if (tpl.tongDiem && st.info.tongDiem !== tpl.tongDiem) mt.tongDiem = st.info.tongDiem;
+    return DE().autoDistribute(mt, DE().availability(sh, mt, { draft: st.draft }));
+  }
+  // Ma trận cần bao nhiêu câu, ngân hàng đáp ứng được bao nhiêu, thiếu ở dạng và mức nào.
+  function demDu(mt, picks) {
+    const r = { can: 0, co: 0, thieu: {} };
+    mt.rows.forEach((w, ri) =>
+      mt.parts.forEach((p, pi) =>
+        DE().levels(mt.scheme).forEach((l) => {
+          const n = Number(w.cells[`${pi}|${l.id}`] || 0), c = Math.min(n, (picks[DE().cellKey(ri, pi, l.id)] || []).length);
+          r.can += n;
+          r.co += c;
+          if (c < n) {
+            const k = `${NH.name("dang", p.dang)}, mức ${l.name.toLowerCase()}`;
+            r.thieu[k] = (r.thieu[k] || 0) + n - c;
+          }
+        })
+      )
+    );
+    return r;
+  }
+  // Báo ngay ở bước chọn môn: ngân hàng có đủ câu cho mẫu đang chọn không.
+  function baoDuCau() {
+    const box = u.$("#duCau");
+    if (!box) return;
+    const mt = st.mt || maTran();
+    if (!mt.parts.length) return (box.innerHTML = "");
+    const d = demDu(mt, DE().autoPick(sh, mt, st.mt ? st.picks : {}, { draft: st.draft }));
+    const hk = { 1: "học kì I", 2: "học kì II", 0: "cả năm" }[Number(st.info.hk)];
+    box.innerHTML =
+      d.co >= d.can
+        ? `<p class="pill ok" style="white-space:normal;margin:0">Ngân hàng đủ câu cho mẫu đang chọn, ${hk}: ${d.can} câu.</p>`
+        : `<div class="td-note" role="status"><b>Ngân hàng mới có ${d.co} trên ${d.can} câu cho mẫu đang chọn, ${hk}.</b>
+            <div class="small" style="margin-top:4px">Còn thiếu: ${Object.entries(d.thieu).map(([k, n]) => `${n} câu ${u.esc(k.charAt(0).toLowerCase() + k.slice(1))}`).join("; ")}.</div>
+            <div class="small">Thầy cô có thể chọn “Cả năm”, đổi mẫu ma trận, thêm câu vào ngân hàng, hoặc nhờ AI soạn câu còn thiếu ở bước Chọn câu.</div>
+            <div class="row" style="margin-top:8px;gap:8px">${Number(st.info.hk) ? `<button class="btn sm" id="dcCaNam">Chọn cả năm</button>` : ""}<a class="btn sm" href="nganhang.html?lop=${st.info.lop}&mon=${st.info.mon}">Thêm câu vào ngân hàng</a></div></div>`;
+    if (u.$("#dcCaNam")) u.$("#dcCaNam").onclick = () => ((u.$("#iHk").value = "0"), (st.info.hk = 0), (st.mt = null), (st.picks = {}), persist(), baoDuCau());
   }
   function next0() {
     if (!st.mt) {
-      const tpl = T.by.tpl[st.tpl] || T.by.tpl.cv7991;
-      const hk = Number(st.info.hk);
-      const main = (sh.cd || []).filter((c) => !/^CĐ/.test(c.ten));
-      let cds = main.filter((c) => hk && c.hk === hk).map((c) => c.id);
-      if (!cds.length) cds = main.slice(0, hk === 2 ? main.length : Math.max(1, Math.ceil(main.length / 2))).map((c) => c.id).slice(hk === 2 ? Math.floor(main.length / 2) : 0);
-      cds = cds.slice(0, 8);
-      st.mt = DE().fromTemplate(tpl, sh, cds);
-      st.mt.tg = st.info.tg;
-      if (tpl.tongDiem && st.info.tongDiem !== tpl.tongDiem) st.mt.tongDiem = st.info.tongDiem;
+      st.mt = maTran();
       st.mt.ten = st.info.ten ? "Ma trận – " + st.info.ten : `Ma trận ${NH.name("loaiDe", st.info.loai).toLowerCase()} ${NH.subjShort(st.info.mon)} ${st.info.lop}`;
-      DE().autoDistribute(st.mt, DE().availability(sh, st.mt, { draft: st.draft }));
     }
     st.mt.tongDiem = st.info.tongDiem;
     st.mt.tg = st.info.tg;
@@ -586,6 +632,8 @@
     pv();
     $("#xGo").onclick = async () => {
       readX();
+      const d = demDu(st.mt, st.picks);
+      if (d.co < d.can && !(await u.confirm(`Đề mới có **${d.co} trên ${d.can} câu** theo ma trận. Vẫn tải bộ đề?`, "Vẫn tải"))) return;
       const btn = $("#xGo"), msg = $("#xMsg");
       btn.disabled = true;
       try {

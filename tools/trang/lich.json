@@ -1,0 +1,10 @@
+{
+  "ten": "Lịch & ghi chú – Lesson 360°",
+  "css": [
+    "assets/css/l360.css"
+  ],
+  "js": [
+    "@loi",
+    "js/pages/lich.js"
+  ]
+}

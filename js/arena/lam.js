@@ -8,10 +8,14 @@
   /* ================= THANH CẢ LỚP ================= dùng cả ở Tổng kết */
   C.caLop = (el, chu = "Cả lớp đúng") => {
     el.innerHTML = `<div class="cl"><i class="d"></i><i class="s"></i><p data-nhom="lop"><b></b><span>${chu}</span></p></div>`;
-    const [d, s, p] = el.firstElementChild.children, b = p.firstElementChild;
+    const g = el.firstElementChild, [d, s, p] = g.children, b = p.firstElementChild;
+    let cu = null;
     return {
       ve(V, { p: so, dung = V.caLop.dung, sai = V.caLop.sai } = {}) {
         const pc = so === undefined ? V.caLop.p : so;
+        // lớp đông trả lời dồn dập, mỗi lần thanh chỉ nhích vài điểm ảnh: về thẳng chỗ mới; đổi nhiều thì mới lướt
+        g.classList.toggle("luot", !cu || Math.abs(cu[0] - dung) + Math.abs(cu[1] - sai) > 0.012);
+        cu = [dung, sai];
         // khối ngắn nhất 8 điểm để luôn thấy hai đầu xanh, đỏ; hai khối chừa một khe cho khuyên
         d.style.width = `max(8px,${(dung * 100).toFixed(2)}%)`;
         s.style.width = `max(8px,${(sai * 100).toFixed(2)}%)`;
@@ -87,6 +91,7 @@
       hen = 0;
       luc = Date.now();
       const cu = Object.fromEntries(tt.map((id, i) => [id, i])), dau = !tt.length;
+      hang0 = L.C === 1 ? cuon.scrollTop / BUOC : 0;
       tt = V.ban.map((b) => b.uid);
       V.ban.forEach((b, i) => {
         const x = hang.get(b.uid), len = !dau && cu[b.uid] > i;
@@ -96,8 +101,10 @@
         if (x.moi) ((x.e.style.transition = "none"), thay(i) && (x.e.classList.add("hien"), x.e.style.setProperty("--tre", Math.min(i, 12) * 35 + "ms")));
         else if (x.im !== im) x.e.style.transition = im ? "none" : "";
         x.im = im;
-        // hàng đang nhìn thấy giữ lớp vẽ riêng suốt trận, khỏi tách rồi nhập lại ở mỗi lần đổi chỗ
-        if (x.gan !== thay(i)) x.e.classList.toggle("gan", (x.gan = thay(i)));
+        x.vt = i;
+        // hàng đang nhìn thấy giữ lớp vẽ riêng suốt trận, khỏi tách rồi nhập lại ở mỗi lần đổi chỗ; hàng khuất thì thôi vẽ
+        if (!x.trong || gan(i)) anHien(x);
+        else (clearTimeout(soiH), (soiH = setTimeout(soi, 600))); // còn đang trượt ra khỏi khung
         x.e.style.transform = cho(i);
         if (x.moi) ((x.moi = false), requestAnimationFrame(() => requestAnimationFrame(() => (x.e.style.transition = ""))));
         x.e.style.zIndex = len ? 5 : 1;
@@ -127,6 +134,13 @@
       cuon.style.maxHeight = L.C === 1 ? R * BUOC - 6 + "px" : "";
       return true;
     };
+    // Hàng khuất hẳn khỏi khung thì ẩn: vẫn cập nhật số nhưng trình duyệt không phải vẽ
+    let hang0 = 0; // hàng đầu tiên đang nhìn thấy
+    const gan = (i) => L.C > 1 || (i >= hang0 - 2 && i <= hang0 + trang + 1);
+    const anHien = (x) => { const g = gan(x.vt); if (x.gan !== g) x.e.classList.toggle("gan", (x.gan = g)); };
+    let soiT = 0, soiH = 0;
+    const soi = () => { soiT = 0; hang0 = cuon.scrollTop / BUOC; hang.forEach(anHien); };
+    cuon.addEventListener("scroll", () => { if (!soiT) soiT = requestAnimationFrame(soi); }, { passive: true });
     const cham = () => (yenTu = Date.now());
     ["wheel", "pointerdown", "pointermove", "keydown"].forEach((k) => cuon.addEventListener(k, cham, { passive: true }));
     return {
@@ -155,7 +169,7 @@
         nghi = Date.now() + (dau ? 9000 : 6000);
       },
       lai: () => { L = {}; V && this_ve(V); },
-      huy() { clearTimeout(hen); }
+      huy() { clearTimeout(hen); clearTimeout(soiH); cancelAnimationFrame(soiT); }
     };
     function this_ve(v) { dat(v.ban.length); v.ban.forEach((b) => dong(hang.get(b.uid), b)); xep(); }
   };

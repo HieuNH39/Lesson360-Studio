@@ -1,0 +1,11 @@
+{
+  "ten": "Tạo đề kiểm tra từ ma trận – Lesson 360°",
+  "css": [
+    "assets/css/l360.css"
+  ],
+  "js": [
+    "@loi",
+    "@nganhang",
+    "js/pages/taode.js"
+  ]
+}

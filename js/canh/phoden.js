@@ -35,7 +35,7 @@
       x.lineWidth = 1.4; for (const q of g.giot) { const u = ((t + q.f) % q.ck) / q.ck, roi = 0.16; if (u < roi) { const v = u / roi, y = q.py - q.h * (1 - v * v); x.globalAlpha = 0.6; x.strokeStyle = "#CFE9E4"; x.beginPath(); x.moveTo(q.px, y - 9); x.lineTo(q.px, y); x.stroke(); } else { const v = (u - roi) / (1 - roi); for (const e of [0, 0.16]) { const w = v * 1.6 - e; if (w <= 0 || w > 1) continue; x.globalAlpha = 0.5 * (1 - w); x.strokeStyle = "#E9DDB8"; x.beginPath(); x.ellipse(q.px, q.py, q.k * 0.34 * w + 1, q.k * 0.075 * w + 0.4, 0, 0, TAU); x.stroke(); } } }
       // hơi trà trên bàn quán cóc
       { const [px, py, k] = S.doc ? g.chieu(2.02, 0.95, 8.75) : g.chieu(3.02, 1.06, 6.25); for (let i = 0; i < 4; i++) { const u = (t * 0.22 + i / 4) % 1; sang(x, "#F6E9CF", px + Math.sin(u * 6 + i) * 0.05 * k, py - u * 0.75 * k, (0.07 + u * 0.13) * k, 0.3 * Math.sin(u * 3.14)); } }
-      meo(S, x, t, g.meo);
+      if (S.vai === "sanh") meo(S, x, t, g.meo); // trong phòng chờ mèo nằm giữa hàng nhân vật nên chỉ hiện ở ảnh xem trước
       // sáu dây đèn, vẽ từ xa tới gần
       g.day.forEach(({ z, y, den, i }) => {
         x.globalAlpha = 1; x.strokeStyle = "#15110F"; x.lineWidth = Math.max(0.8, (0.022 * D.f) / z); x.beginPath(); for (let k = 0; k <= 22; k++) { const u = k / 22, p = g.chieu((u * 2 - 1) * (a - 0.1), y + 0.1 - 0.62 * (1 - (u * 2 - 1) ** 2), z); x[k ? "lineTo" : "moveTo"](p[0], p[1] + (z < 10 ? 1.5 * Math.sin(t * 0.9 + u * 5) : 0)); } x.stroke();

@@ -1,0 +1,93 @@
+{
+  "arena.html": {
+    "ten": "360° Arena – Lesson 360° Studio",
+    "moTa": "360° Arena: giáo viên tải câu hỏi từ Word, PDF, Excel, tổ chức thi đấu, trò chơi, kiểm tra và giao bài về nhà.",
+    "khungCho": false,
+    "bieuTuong": "arena",
+    "css": [
+      "assets/css/l360.css",
+      "assets/css/arena.css",
+      "assets/css/arenagv.css"
+    ],
+    "js": [
+      "@loi",
+      "js/core/lophoc.js",
+      "js/core/ve2d.js",
+      "js/core/ve2dao.js",
+      "js/core/ve2dtrum.js",
+      "js/core/nhanvat.js",
+      "js/core/arena.js",
+      "js/core/chude.js",
+      "js/core/arenahost.js",
+      "js/core/arenatao.js",
+      "js/core/arenaedit.js",
+      "js/core/arenaimport.js",
+      "js/core/arenaquet.js",
+      "js/pages/arena.js"
+    ]
+  },
+  "arenachoi.html": {
+    "ten": "360° Arena – Nhập mã phòng để vào trận",
+    "moTa": "360° Arena: học sinh nhập mã phòng 6 chữ số để vào trận ôn tập, không cần tài khoản. Trường TH, THCS & THPT FPT Bắc Giang.",
+    "sanKhau": true,
+    "them": [
+      "<link rel=\"canonical\" href=\"https://hieunh39.github.io/Lesson360-Studio/arenachoi.html\">",
+      "<link rel=\"manifest\" href=\"arena.webmanifest\">",
+      "<meta name=\"apple-mobile-web-app-title\" content=\"360° Arena\">",
+      "<meta property=\"og:title\" content=\"Vào phòng 360° Arena\">",
+      "<meta property=\"og:description\" content=\"Nhập mã phòng 6 chữ số để vào trận.\">",
+      "<meta property=\"og:image\" content=\"https://hieunh39.github.io/Lesson360-Studio/assets/arena/vutru.webp\">"
+    ],
+    "bieuTuong": "arena",
+    "mau": "#2C1478",
+    "css": [
+      "assets/css/l360.css",
+      "assets/css/san.css",
+      "assets/css/choi.css"
+    ],
+    "js": [
+      "@loi-hs",
+      "js/core/ve2d.js",
+      "js/core/ve2dao.js",
+      "js/core/ve2dtrum.js",
+      "js/core/nhanvat.js",
+      "js/core/arena.js",
+      "js/core/chude.js",
+      "js/core/tudo.js",
+      "js/core/trochoi.js",
+      "js/choi/hinh.js",
+      "js/choi/may.js",
+      "js/choi/leo.js",
+      "js/choi/dua.js",
+      "js/choi/trum.js",
+      "js/choi/xay.js",
+      "js/choi/keoco.js",
+      "js/choi/kho.js",
+      "js/choi/tranh.js",
+      "js/choi/dat.js",
+      "js/pages/arenachoi.js"
+    ]
+  },
+  "arenachieu.html": {
+    "ten": "Màn chiếu 360° Arena – Lesson 360°",
+    "sanKhau": true,
+    "bieuTuong": "arena",
+    "css": [
+      "assets/css/l360.css",
+      "assets/css/arena.css",
+      "assets/css/arenachieu.css"
+    ],
+    "js": [
+      "@loi",
+      "js/core/ve2d.js",
+      "js/core/ve2dao.js",
+      "js/core/ve2dtrum.js",
+      "js/core/nhanvat.js",
+      "js/core/arena.js",
+      "js/core/chude.js",
+      "js/core/arenahost.js",
+      "js/core/sankhau.js",
+      "js/pages/arenachieu.js"
+    ]
+  }
+}

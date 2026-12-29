@@ -78,7 +78,9 @@
     resolve(pack) {
       const d = (pack && pack.design) || {};
       const st = Design.style(d.style || (subjectDefault[pack && pack.subjectId] || {}).style || "hien-dai");
-      let pal = byId(palettes, d.palette) || Design.palette(st.palette);
+      // Bài chưa chọn bảng màu: lấy màu của môn trước, rồi mới tới màu mặc định của phong cách.
+      const mon = subjectDefault[pack && pack.subjectId] || {};
+      let pal = byId(palettes, d.palette) || (!d.style || d.style === mon.style ? byId(palettes, mon.palette) : null) || Design.palette(st.palette);
       const th = pack && pack.theme;
       if (!d.palette && th && th.accent) pal = Object.assign({}, pal, { accent: th.accent, accent2: th.accent2 || th.accent, bg: th.bg || pal.bg });
       return { style: st, palette: pal, id: st.id, paletteId: pal.id };

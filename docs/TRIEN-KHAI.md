@@ -71,7 +71,8 @@ Web là trang tĩnh: **GitHub Pages** (hoặc Netlify) phục vụ trang, **Fire
 ## Phân hệ Ngân hàng & đề (lớp 6–12)
 
 - Kho chung hệ thống là tệp tĩnh trong mã nguồn: soạn ở `data-src/nh/q/*.txt` (mỗi tệp chứa một hoặc nhiều phần `@shard <môn> <lớp>`), danh mục ở `data-src/nh/taxonomy.json`; chạy `python3 tools/build_nh.py` để kiểm tra (đáp án, trùng lặp, lớp 6–12) và sinh `data/nh/`. Kho trường, tổ, cá nhân lưu trên Firebase.
-- Sau khi cập nhật mã, **quản trị viên cần xuất bản lại luật bảo mật** (`firebase/database.rules.json`) trong Firebase Console → Realtime Database → Rules; nếu chưa xuất bản, các thao tác ghi vào kho trường/tổ sẽ bị từ chối.
+- Bản cập nhật nào có đổi tệp `firebase/database.rules.json` thì **quản trị viên cần xuất bản lại luật bảo mật** trong Firebase Console → Realtime Database → Rules; nếu chưa xuất bản, các thao tác ghi mà luật cũ chưa cho phép sẽ bị từ chối.
+- Soát chất lượng ngân hàng: `python3 tools/build_nh.py --soat` (vị trí đáp án, phương án dài hơn hẳn, câu thiếu lời giải). Xem môn – lớp nào chưa đủ câu cho ma trận mặc định: `node tools/du_cau.js` hoặc `node tools/du_cau.js lich-su-10 toan`. Trang Tạo đề cũng báo ngay ở bước chọn môn.
 - Lần đầu dùng: Quản trị dữ liệu → Phân quyền → “Khởi tạo cấu hình môn → tổ”, rồi “Gán tổ theo môn dạy” cho giáo viên (tổ trưởng chỉ duyệt được câu của tổ mình khi đã được gán tổ).
 - AI: không lưu khoá AI nào trong mã nguồn hay trình duyệt; giáo viên sao chép lời nhắc sang ChatGPT/Gemini/Claude và dán kết quả về, mọi nội dung AI mang trạng thái “AI đề xuất”.
 - Học liệu tải lên: tệp ≤ 10 MB chia khúc ~512 KB trong `nh/hlf/…` (cùng cơ chế với Kho biểu mẫu); tệp lớn hơn dùng liên kết.
@@ -106,3 +107,11 @@ Trước mỗi lần đưa bản mới lên:
 3. Đưa toàn bộ thư mục lên, gồm cả `phienban.json`.
 
 Trang giáo viên đang mở hỏi lại `phienban.json` khoảng 10 phút một lần và mỗi khi quay lại tab. Máy học sinh và màn chiếu không hỏi, luôn dùng bản mới ở lần mở kế tiếp.
+
+## Lưu bài, chính sách bảo mật, danh sách tệp (29/12/2026)
+
+**Bản này dùng lại luật Firebase đang chạy, không phải xuất bản lại luật.**
+
+- **Lưu bài.** Bài soạn ghi vào máy trước (IndexedDB `l360-bai`, tách theo tài khoản, mã ở `js/core/khobai.js`), rồi gửi lên `drafts/{uid}/{mã bài}` (`js/core/library.js`). Kèm theo là mục lục phiên bản `mine/{uid}/bai` và dấu “đang mở ở đâu” `mine/{uid}/mo`. Máy chủ chưa cho ghi hai nhánh này thì ứng dụng chỉ ghi bài như trước, giáo viên **không** thấy lỗi. Kho cũ trong localStorage tự chuyển sang, giữ một bản gốc.
+- **Chính sách nội dung (CSP).** `tools/build_pages.py` ghi vào từng trang; trình duyệt chỉ chạy mã trong tệp của ứng dụng, của Google đăng nhập và Firebase. Khi viết mã: gắn sự kiện bằng `addEventListener` hoặc `phần tử.onclick = …`; thuộc tính `onclick="…"` có chèn biến thì lệnh sinh trang dừng và chỉ rõ chỗ. Nhúng khung, ảnh, video từ địa chỉ `https` nào cũng được. Nạp mã từ một địa chỉ mới thì phải thêm vào hàm `csp()`.
+- **Trang nào nạp tệp nào** nằm trong `tools/trang/`: mỗi trang một tệp `.json`, mỗi bộ dùng chung một tệp `.txt` (mỗi dòng một tệp). Thêm tệp mã mới thì khai ở đây rồi chạy `python3 tools/build_pages.py`; lệnh báo khi có tệp chưa trang nào nạp hoặc khai tệp không tồn tại.

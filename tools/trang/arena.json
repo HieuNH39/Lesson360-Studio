@@ -1,0 +1,39 @@
+{
+  "ten": "360° Arena – Lesson 360° Studio",
+  "css": [
+    "assets/css/l360.css",
+    "assets/css/arena.css",
+    "assets/css/arenagv.css",
+    "assets/css/arenaphien.css"
+  ],
+  "js": [
+    "@loi",
+    "js/core/lophoc.js",
+    "js/core/ve2d.js",
+    "js/core/ve2dao.js",
+    "js/core/ve2dtrum.js",
+    "js/tohe/bot.js",
+    "js/tohe/do.js",
+    "js/tohe/trang.js",
+    "js/tohe/phu.js",
+    "js/tohe/mu.js",
+    "js/tohe/mang.js",
+    "js/tohe/ban.js",
+    "js/core/tohe.js",
+    "js/core/nhanvat.js",
+    "js/core/arena.js",
+    "js/core/canh.js",
+    "js/core/chude.js",
+    "js/core/amnhac.js",
+    "js/san/chung.js",
+    "js/core/arenahost.js",
+    "js/core/arenanhin.js",
+    "js/core/arenabang.js",
+    "js/core/arenatao.js",
+    "js/core/arenadk.js",
+    "js/core/arenaedit.js",
+    "js/core/arenaimport.js",
+    "js/core/arenaquet.js",
+    "js/pages/arena.js"
+  ]
+}
