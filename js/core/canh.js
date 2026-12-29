@@ -73,10 +73,12 @@
   };
   DS.forEach((x) => { x.nhac = x.id; x.sang = SANG[x.id]; x.mau.phieu = PHIEU[x.id]; });
   // Chủ đề cũ (phiên, báo cáo trước 12/2026) → thế giới mới gần nhất
-  const CU = { vutru: "gatroi", tet: "phoden", noel: "domdom", fpt: "sanhe", kinhbac: "phoden", trungthu: "phoden", bien: "vinhdem", rung: "domdom", aicap: "chuyentau", neon: "gatroi", nui: "hoanglien", leo: "hoanglien", dinh: "hoanglien" };
+  const CU = { vutru: "gatroi", tet: "phoden", noel: "domdom", fpt: "sanhe", kinhbac: "phoden", trungthu: "phoden", bien: "vinhdem", rung: "domdom", aicap: "sandau", neon: "gatroi", nui: "hoanglien", leo: "hoanglien", dinh: "hoanglien" };
   const M = new Map(DS.map((x) => [x.id, x]));
   Canh.CU = CU;
-  Canh.ds = (khu) => DS.filter((x) => !khu || x.khu === khu);
+  // chua: cảnh chưa vẽ xong, không cho chọn (phiên cũ đã chọn vẫn mở được)
+  ["vucsau", "chuyentau"].forEach((id) => (M.get(id).chua = true));
+  Canh.ds = (khu) => DS.filter((x) => !x.chua && (!khu || x.khu === khu));
   Canh.get = (id) => M.get(id) || M.get(CU[id]) || DS[0];
   // Ảnh tĩnh: the (thẻ chọn) · nen (ngang) · doc (dọc) · toi (nền tối sau câu hỏi) · san (sân khấu chờ có bục); hai bản sau thêm doc = true cho máy dọc
   Canh.anh = (id, loai, doc) => `${goc}assets/canh/${Canh.get(id).id}-${loai === "toi" || loai === "san" ? loai + (doc ? "d" : "") : { the: "the", doc: "doc" }[loai] || "nen"}.webp?v=${BAN}`;
@@ -312,7 +314,7 @@
       },
       // Bục chờ (vai "san"), đã đổi ra điểm ảnh trong el: {x, y chỗ đặt chân, cao nhân vật, dai: đường ellipse mép trên dải tên và chiều cao dải}
       buc: () => { const b = Canh.buc(c.id, S.doc), K = khung(), f = (e) => ({ x: K.x + b.x * K.s, y: K.y + e.y * K.s, rx: e.rx * K.s, ry: e.ry * K.s }); return { x: K.x + b.x * K.s, y: K.y + b.y * K.s, k: K.s, cao: b.nv * K.s, tren: f(b.tren), dai: Object.assign(f(b.giua), { cao: b.cao1 * K.s }), duoi: f(b.duoi) }; },
-      ten: (t) => { S.ten = String(t || ""); if (S.b) { S.b.chu = S.ten; KHO.buc.chu(S); if (xong && (!dong || dung)) veMot(tg); } }, // tên chạy quanh bục
+      ten: (t) => { S.ten = String(t || ""); const lam = () => { if (huy || !S.b) return; S.b.chu = S.ten; KHO.buc.chu(S); if (xong && (!dong || dung)) veMot(tg); }; lam(); if (S.ten && document.fonts && document.fonts.load) document.fonts.load("800 25px Nunito", S.ten).then(lam, () => {}); }, // tên chạy quanh bục
       codong: (on) => { S.codong = on ? "du" : "tren"; }, // hiện thêm cổ động viên ở hai lề dưới (khi hai lề trống)
       nhan: (p) => { dich = kep(+p || 0); if (!dong || dung) { S.p = dich; if (xong) veMot(tg); } },
       ngung: (on) => { dung = !!on; if (dung) { cancelAnimationFrame(raf); raf = 0; } else chay(); },
