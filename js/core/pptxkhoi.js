@@ -503,23 +503,30 @@
   };
   /* ===== tư liệu ===== */
   K.quote = { tam: 1, cao: (D, b, w) => caoTam(D, b.text, w), ve: (D, s, b, v) => tam(D, s, b.text, b.source || b.nguon, v) };
+  const dsNghia = (b) => arr(b.giaiNghia).map((x) => (Array.isArray(x) ? { h: txt(x[0]), t: txt(x[1]) } : { h: txt(x.tu || x.term), t: txt(x.nghia || x.def) })).filter((x) => x.h);
+  // Trích dẫn, giải nghĩa, hỏi đáp: thử vài cách chia cột, chọn cách vừa trang nhất; giải nghĩa có thể nằm dưới khung trích
+  function boTuLieu(D, b, w, h) {
+    const hd = dsHoi(b), md = dsNghia(b).map((x) => `**${x.h}**: ${x.t}`).join("\n"), cN = (w1) => (md ? D.cao(md, w1 - 0.36, M20) + 0.34 : 0);
+    let tot = null;
+    (md && hd.length ? [0, 1] : [0]).forEach((duoi) => [0.54, 0.5, 0.46, 0.42, 0.6].forEach((r) => {
+      const w1 = w * r, w2 = w - w1 - 0.4, hn = cN(duoi ? w1 : w2), trai = caoTam(D, b.text, w1) + (duoi ? hn + 0.18 : 0), phai = (duoi || !hn ? 0 : hn + 0.18) + (hd.length ? caoHoi(D, hd, w2) : 0);
+      const x = { w1, w2, hn, duoi, md, hd, cao: Math.max(trai, phai), du: Math.max(0, trai - h) + Math.max(0, phai - h) }, diem = x.du * 10 + duoi * 0.3 + Math.abs(r - 0.54);
+      if (!tot || diem < tot.diem - 1e-9) tot = Object.assign(x, { diem });
+    }));
+    return tot;
+  }
   K.tulieu = {
     tam: 1,
-    cao: (D, b, w) => (w > 9.5 ? Math.max(caoTam(D, b.text, w * 0.55), caoHoi(D, dsHoi(b), w * 0.42)) : caoTam(D, b.text, w) + (dsHoi(b).length ? caoHoi(D, dsHoi(b), w) + 0.2 : 0)),
+    cao: (D, b, w) => (w > 9.5 ? boTuLieu(D, b, w, 5.2).cao : caoTam(D, b.text, w) + (dsHoi(b).length ? caoHoi(D, dsHoi(b), w) + 0.2 : 0)),
     ve(D, s, b, v) {
-      const hd = dsHoi(b), gn = arr(b.giaiNghia).map((x) => (Array.isArray(x) ? { h: txt(x[0]), t: txt(x[1]) } : { h: txt(x.tu || x.term), t: txt(x.nghia || x.def) }));
-      if (!hd.length && !gn.length) return tam(D, s, b.text, [b.tacgia, b.nguon].filter(Boolean).join(", "), v);
-      const w1 = v.w > 9.5 ? v.w * 0.54 : v.w;
+      const hd = dsHoi(b), gn = dsNghia(b), nguon = [b.tacgia, b.nguon].filter(Boolean).join(", ");
+      if (!hd.length && !gn.length) return tam(D, s, b.text, nguon, v);
       if (v.w <= 9.5) { const h1 = v.h - (hd.length ? caoHoi(D, hd, v.w) + 0.2 : 0); tam(D, s, b.text, b.nguon, { x: v.x, y: v.y, w: v.w, h: h1 }); hoiDap(D, s, hd, { x: v.x, y: v.y + h1 + 0.2, w: v.w, h: v.h - h1 - 0.2 }); return v.y + v.h; }
-      tam(D, s, b.text, [b.tacgia, b.nguon].filter(Boolean).join(", "), { x: v.x, y: v.y, w: w1, h: v.h });
-      const x2 = v.x + w1 + 0.4, w2 = v.w - w1 - 0.4;
-      let y = v.y;
-      if (gn.length) {
-        const md = gn.map((x) => `**${x.h}**: ${x.t}`).join("\n"), h = Math.min(v.h * 0.45, D.cao(md, w2 - 0.36, M20) + 0.3);
-        D.hop(s, md, x2, y, w2, h, { max: 22, min: M20, fill: D.T.SOFT, line: D.T.GOLD, nhan: D.T.CAM, ps: 3, ten: "Giai_nghia" });
-        y += h + 0.18;
-      }
-      if (hd.length) hoiDap(D, s, hd, { x: x2, y, w: w2, h: v.y + v.h - y });
+      const c = boTuLieu(D, b, v.w, v.h), x2 = v.x + c.w1 + 0.4, hT = v.h - (c.duoi ? c.hn + 0.18 : 0);
+      tam(D, s, b.text, nguon, { x: v.x, y: v.y, w: c.w1, h: hT });
+      if (c.hn) D.hop(s, c.md, c.duoi ? v.x : x2, c.duoi ? v.y + hT + 0.18 : v.y, c.duoi ? c.w1 : c.w2, c.hn, { max: 22, min: M20, fill: D.T.SOFT, line: D.T.GOLD, nhan: D.T.CAM, ps: 3, ten: "Giai_nghia" });
+      const y = v.y + (c.hn && !c.duoi ? c.hn + 0.18 : 0);
+      if (hd.length) hoiDap(D, s, hd, { x: x2, y, w: c.w2, h: v.y + v.h - y });
       return v.y + v.h;
     }
   };

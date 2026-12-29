@@ -127,6 +127,8 @@
   // Khối dài hơn một trang: chia theo ý, theo hàng, theo đoạn; không thu nhỏ chữ.
   function cheKhoi(M, b, w, H1) {
     if (canCao(M, [b], w) <= H1 + 0.03) return [b];
+    // Tư liệu quá dài: câu hỏi sau sang trang kế, khung trích giữ nguyên
+    if (b.kind === "tulieu" && Array.isArray(b.hoi) && b.hoi.length > 1) { const n = Math.ceil(b.hoi.length / 2); return [Object.assign({}, b, { hoi: b.hoi.slice(0, n) }), Object.assign({}, b, { hoi: b.hoi.slice(n), giaiNghia: [] })]; }
     const F = { list: "items", keyterms: "items", steps: "items", vocab: "items", timeline: "items", cards: "items", stats: "items", compare: "rows", dialogue: "lines", flow: "steps", code: "text", passage: "text", text: "md", note: "text", conclusion: "text", question: "text" }[b.kind];
     if (!F) return [b];
     const f = F === "md" && b.md == null ? "text" : F, ds = Array.isArray(b[f]) ? b[f].slice() : String(b[f] || "").split("\n").filter((x) => x.trim() || b.kind === "code");
@@ -285,6 +287,8 @@
     }
     return out;
   }
+  // Trang "Nối bài" đầu tiết sau: PowerPoint đã có trang "Tiết trước – Hôm nay" nên không lặp lại
+  const laNoiBai = (pg) => !!pg && (pg.noiBai === true || (txt(pg.title) === "Nối bài" && arr(pg.blocks).length === 1 && pg.blocks[0].kind === "question"));
   function plan(packs, opt = {}) {
     const M = thuocCua(opt.font);
     packs = arr(packs).map((p) => sachGoi(p.schema === "l360-pack/2" && p.steps ? p : L360.Pack.normalize(sachGoi(p)))).sort((a, b) => ((a.tiet || {}).so || 1) - ((b.tiet || {}).so || 1));
@@ -305,6 +309,7 @@
         };
         if (T === "slide") {
           arr(s.pages).forEach((pg) => {
+            if (pi && laNoiBai(pg)) return;
             const nd = [];
             pg.blocks.forEach((b) => {
               if (b.kind === "tenbai" || b.kind === "chude") {
@@ -590,7 +595,7 @@
   function cauHoiMuc(d) {
     const md = d.b.moDau || {};
     if (md.hoi) return txt(md.hoi);
-    const pg = arr(d.nhom).flatMap((s) => arr(s.pages));
+    const pg = arr(d.nhom).flatMap((s) => arr(s.pages)).filter((x) => !laNoiBai(x));
     const t = pg.map((x) => txt(x.title)).find((x) => /\?\s*$/.test(x));
     const q = pg.flatMap((x) => x.blocks).find((b) => b.kind === "question");
     return t || (q ? thuan(q.text).split("\n")[0] : "");
@@ -616,7 +621,8 @@
     D.tua(s, D.canDong(ten, wT, pt), { x, y: 2.5, w: wT, h: hT, fontSize: pt });
     let y = 2.5 + hT + 0.3;
     const sl = soLieuMuc(d);
-    const hoi = cauHoiMuc(d);
+    let hoi = cauHoiMuc(d);
+    if (hoi && D.cao(hoi, 4.75, M20) + 0.3 > 1.7) hoi = (hoi.match(/[^.?!]+\?/g) || hoi.match(/[^.?!]+[.?!]/g) || [hoi]).pop().trim();
     const hq = hoi ? Math.min(1.7, D.cao(hoi, 4.75, 22) + 0.34) : 0;
     if (sl.length && y + 1.2 + hq < 6.8) {
       sl.forEach(([a, b], i) => {
@@ -905,12 +911,12 @@
         gr.forEach((g, i) => D.hop(s, g, MX + (i % m2) * (gw2 + 0.2), Math.max(Yg, Y1 - 1.35), gw2, 1.2, { max: 26, min: M20, f: "H", dam: true, al: "c", c: "FFFFFF", fill: D.soi(i), line: T.GOLD, lw: 1.5, le: 0.08, ten: "Nhom" }));
         return s;
       }
-      const Y = y + hg * (hc + 0.12) + 0.12, gw = (CW - 0.3 * (gr.length - 1)) / gr.length, h = Y1 - Y;
+      const Y = y + hg * (hc + 0.12) + 0.12, gw = (CW - 0.3 * (gr.length - 1)) / gr.length, h = Y1 - Y, hN = Math.min(1.1, Math.max(0.62, ...gr.map((g) => D.cao(txt(g), gw - 0.14, 22, { f: "H", dam: true }) + 0.14)));
       gr.forEach((g, i) => {
         const x = MX + i * (gw + 0.3), t = D.nutMoi(s);
-        D.hop(s, " ", x, Y + 0.5, gw, h - 0.5, { line: D.soi(i), lw: 2, ten: "Nhom", dau: 1 });
-        D.hop(s, g, x, Y, gw, 0.62, { max: 24, min: M20, f: "H", dam: true, al: "c", c: "FFFFFF", fill: D.soi(i), line: null, le: 0.05, ten: `T${t}_btn_nhom` });
-        D.chu(s, it.filter((z) => z.g === i).map((z) => "- " + z.text).join("\n"), x + 0.2, Y + 0.72, gw - 0.4, h - 0.85, { max: 24, min: M20, va: "t", ps: 3, ten: `A${D.bam(s)}+T${t}_fx_nhom` });
+        D.hop(s, " ", x, Y + hN - 0.12, gw, h - hN + 0.12, { line: D.soi(i), lw: 2, ten: "Nhom", dau: 1 });
+        D.hop(s, g, x, Y, gw, hN, { max: 24, min: M20, f: "H", dam: true, al: "c", c: "FFFFFF", fill: D.soi(i), line: null, le: 0.05, ten: `T${t}_btn_nhom` });
+        D.chu(s, it.filter((z) => z.g === i).map((z) => "- " + z.text).join("\n"), x + 0.2, Y + hN + 0.1, gw - 0.4, h - hN - 0.23, { max: 24, min: M20, va: "t", ps: 3, ten: `A${D.bam(s)}+T${t}_fx_nhom` });
       });
     } else {
       // Trả lời ngắn: ô đáp án che, bấm để lật
