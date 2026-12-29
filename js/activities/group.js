@@ -5,6 +5,7 @@
   const ui = L360.ui;
   const Man = L360.Man;
   const HS = L360.HS;
+  const nhanMuc = (t) => (/[?!:…]\s*$/.test(String(t || "")) ? u.esc(t) : `${u.esc(t)}:`);
   const nhanNhom = (g) => (g ? `<span class="nh-n" style="--g:${u.esc(g.color)}">${u.esc(g.name)}</span>` : "");
 
   const resFor = (s, gIndex) => (s.resources || []).filter((r) => !r.for || !r.for.length || r.for.includes(gIndex + 1));
@@ -228,7 +229,7 @@ el.innerHTML = `<div class="hq"><div class="hq-c dai">${u.rich(it.task)}</div>
         const gw = ((ctx.data.gwork && ctx.data.gwork[ctx.step.id]) || {})[g.id] || {};
         const sub = ctx.gsubs && ctx.gsubs[g.id];
         const d = (sub && sub.v && sub.v.fields) || gw.draft || {};
-        return `<details class="card flat" ${sub ? "open" : ""}><summary>${ui.gbadge(g)} ${sub ? `<span class="pill ok">Đã nộp${sub.n ? " (máy nộp bản đang soạn)" : ""}</span>` : `<span class="pill">${Object.keys(gw.contrib || {}).length} ý đã góp</span>`}</summary>${F.map((f) => `<p class="small"><b>${u.esc(f.key)}. ${u.esc(f.label)}:</b> ${u.esc(d[f.key] || "…")}</p>`).join("")}</details>`;
+        return `<details class="card flat" ${sub ? "open" : ""}><summary>${ui.gbadge(g)} ${sub ? `<span class="pill ok">Đã nộp${sub.n ? " (máy nộp bản đang soạn)" : ""}</span>` : `<span class="pill">${Object.keys(gw.contrib || {}).length} ý đã góp</span>`}</summary>${F.map((f) => `<p class="small"><b>${u.esc(f.key)}. ${nhanMuc(f.label)}</b> ${u.esc(d[f.key] || "…")}</p>`).join("")}</details>`;
       }).join("")}</div>`;
       const s = ctx.step;
       const gws = (ctx.data.gwork && ctx.data.gwork[s.id]) || {};
@@ -307,7 +308,7 @@ el.innerHTML = `<div class="hq"><div class="hq-c dai">${u.rich(it.task)}</div>
         if (st.phase === "observe") return void (el.innerHTML = HS.cho("Triển lãm sắp bắt đầu", "Các nhóm lần lượt báo cáo. Em nghe và chấm nhóm bạn theo tiêu chí.", ctx));
         const g = ctx.groups[st.q || 0] || {};
         const ho = (expo.groups || {})[g.id] || {};
-        const the = `<details class="hx-b gw-ho" ${ctx.cham && innerWidth < 760 ? "" : "open"}><summary>${nhanNhom(g)} Hồ sơ của nhóm</summary>${u.vals(expo.fields).map((f) => `<p><b>${u.esc(f.key)}. ${u.esc(f.label)}:</b> ${u.esc(ho[f.key] || "…")}</p>`).join("")}</details>`;
+        const the = `<details class="hx-b gw-ho" ${ctx.cham && innerWidth < 760 ? "" : "open"}><summary>${nhanNhom(g)} Hồ sơ của nhóm</summary>${u.vals(expo.fields).map((f) => `<p><b>${u.esc(f.key)}. ${nhanMuc(f.label)}</b> ${u.esc(ho[f.key] || "…")}</p>`).join("")}</details>`;
         if (ctx.group && ctx.group.id === g.id) return void (el.innerHTML = `<div class="hq">${HS.dai("cho", "Nhóm em đang báo cáo", "Các bạn nhóm khác đang nghe, chấm và đặt câu hỏi.")}${the}</div>`);
         if (ctx.sub || st.phase !== "open") return void (el.innerHTML = `<div class="hq">${ctx.sub ? HS.dai("cho", "Đã gửi nhận xét", "Em nghe tiếp nhóm sau nhé.") : HS.dai("cho", "Đã hết lượt chấm nhóm này", "")}${the}</div>`);
         const it = ctx.item;
@@ -396,7 +397,7 @@ el.innerHTML = `<div class="hq"><div class="hq-c dai">${u.rich(it.task)}</div>
       timer: 120
     }),
     normalize(s) {
-      s.items = (s.items || []).map((x) => (typeof x === "string" ? { title: x } : Object.assign({}, x, { text: x.text || x.nd || "" })));
+      s.items = (s.items || []).map((x) => (typeof x === "string" ? { title: x } : Object.assign({}, x)));
       s.budget = Number(s.budget) || 100;
       s.min = Number(s.min) || 10;
       s.stepBy = Number(s.stepBy) || 5;
@@ -421,7 +422,7 @@ el.innerHTML = `<div class="hq"><div class="hq-c dai">${u.rich(it.task)}</div>
         const the = (o = {}) => `<div class="dg">${it.items.map((x, i) => `<button class="dg-o ${o.sel === i ? "on" : ""}" data-i="${i}" ${o.tat ? "disabled" : ""}>${x.image ? `<img src="${u.esc(x.image)}" alt="">` : ""}<b>${u.rich(x.title)}</b>${x.text ? `<span>${u.rich(x.text)}</span>` : ""}<small data-yk="${i}"></small></button>`).join("")}</div>`;
         if (st.phase !== "open") {
           const tr = award && ctx.groups.find((x) => x.id === award);
-          el.innerHTML = `<div class="hq hq-kq">${tr ? HS.dai(award === g.id ? "dung" : "cho", award === g.id ? "Nhóm em được trao quyền!" : `Quyền giới thiệu: ${u.esc(tr.name)}`, award === g.id ? "Cả nhóm chuẩn bị trình bày nhé." : "") : HS.dai("cho", cur ? "Đã nhận lựa chọn của nhóm em" : "Nhóm em chưa gửi lựa chọn", "Chờ thầy cô công bố.")}<div class="hq-c nho">${u.rich(it.question)}</div>${the({ sel: cur ? Number(cur.item) : null, tat: true })}${cur ? `<div class="hx-b"><small>Nhóm em</small><div><b>${u.rich((it.items[cur.item] || {}).title || "")}</b>, mức giá ${Number(cur.amount) || 0}. ${u.esc(cur.reason || "")}</div></div>` : ""}</div>`;
+          el.innerHTML = `<div class="hq hq-kq">${tr ? HS.dai(award === g.id ? "dung" : "cho", award === g.id ? "Nhóm em được trao quyền!" : `Quyền giới thiệu: ${u.esc(tr.name)}`, award === g.id ? "Cả nhóm chuẩn bị trình bày nhé." : "") + (ctx.answer && ctx.answer.nd && ctx.answer.g === g.id ? `<div class="hx-b"><small>Nội dung nhóm em nghiên cứu</small><div>${u.rich(ctx.answer.nd)}</div></div>` : "") : HS.dai("cho", cur ? "Đã nhận lựa chọn của nhóm em" : "Nhóm em chưa gửi lựa chọn", "Chờ thầy cô công bố.")}<div class="hq-c nho">${u.rich(it.question)}</div>${the({ sel: cur ? Number(cur.item) : null, tat: true })}${cur ? `<div class="hx-b"><small>Nhóm em</small><div><b>${u.rich((it.items[cur.item] || {}).title || "")}</b>, mức giá ${Number(cur.amount) || 0}. ${u.esc(cur.reason || "")}</div></div>` : ""}</div>`;
           return;
         }
         if (!la) {
@@ -494,7 +495,7 @@ el.innerHTML = `<div class="hq"><div class="hq-c dai">${u.rich(it.task)}</div>
         return `<tr><td>${ui.gbadge(g)}</td><td><select data-tr="${u.esc(g.id)}" aria-label="Trưởng nhóm ${u.esc(g.name)}">${m.map((c) => `<option value="${u.esc(c)}" ${c === t ? "selected" : ""}>${u.esc(ctx.nameOf(c))}</option>`).join("")}</select></td><td>${b ? u.rich((s.items[b.item] || {}).title || "") : `<span class="muted small">${yk(g)} đề xuất</span>`}</td><td class="num"><b>${b ? Number(b.amount) || 0 : ""}</b></td><td class="small">${b ? u.esc(b.reason || "") : ""}</td>
           <td><button class="btn sm ${award === g.id ? "ok" : ""}" data-aw="${u.esc(g.id)}">${award === g.id ? "Đã trao" : "Trao quyền"}</button></td></tr>`;
       }).join("")}</table>`;
-      u.$$("[data-aw]", el).forEach((b) => (b.onclick = () => ctx.host.award(s.id, b.dataset.aw)));
+      u.$$("[data-aw]", el).forEach((b) => (b.onclick = () => ctx.host.award(s.id, b.dataset.aw, null, (() => { const x = s.items[u.get(ctx.gsubs[b.dataset.aw] || {}, "v/item")]; return x && x.nd ? { g: b.dataset.aw, nd: String(x.nd) } : null; })())));
       u.$$("[data-tr]", el).forEach((b) => (b.onchange = () => ctx.host.datTruong(b.dataset.tr, b.value)));
     }
   });

@@ -164,7 +164,7 @@
       const v = ctx.full ? Viec.cua(ctx.full, i) : it.viec;
       const key = ctx.key;
       const n = Object.keys(ctx.subs || {}).length;
-      if (Nac.laDau(pg)) return void (el.innerHTML = `<div class="sl sl-dau">${Nac.trang(pg, { mode: "screen" })}</div>`);
+      if (Nac.laDau(pg)) return void (el.innerHTML = Man.dauMuc(ctx, pg));
       // Kết quả việc nhỏ chiếm cả màn: một từ, điền vở, chọn có lời giải
       if (st.kq && v && (v.kieu === "tu" || v.kieu === "dien")) {
         const l = v.kieu === "tu" ? Viec.gopTu(ctx.subs, 26) : Viec.gopTu(Object.fromEntries(Object.entries(ctx.subs || {}).map(([c, x]) => [c, { v: (Array.isArray(x.v) ? x.v : []).filter(Boolean).join("; ") }])), 12);
@@ -174,6 +174,12 @@
       const w = document.createElement("div");
       w.innerHTML = Nac.trang(pg, { mode: "screen" });
       const khung = v && v.kieu === "doan" ? v.khoi : null;
+      // Ảnh chưa tìm được tệp: đặt tranh của bài vào chỗ đó, giữ chú thích
+      (pg.blocks || []).forEach((b, j) => {
+        if (b.kind !== "image" || b.src || b.image) return;
+        const e = u.$(`[data-b="${j}"]`, w);
+        if (e) e.innerHTML = `<div class="tranh-the">${Man.tranh(ctx.nhan, i)}${b.caption ? `<p>${u.rich(b.caption)}</p>` : ""}</div>`;
+      });
       if (ctx.full) Nac.gan(w, pg, st.hien || 0, { khung });
       else Nac.ganHS(w, pg, { khung });
       L360.bocAnh(w);
@@ -203,7 +209,12 @@
         });
         void d;
       }
-      el.innerHTML = `<div class="sl sl-${cho}"><div class="sl-n"><div class="sl-c">${w.innerHTML}</div></div>${v ? khungViec(ctx, v, n, cho) : ""}</div>`;
+      // Trang chỉ có phần ghi vở: trình bày như trang vở; trang chỉ có vài ý chữ: thêm tranh của bài cho đỡ trống
+      const loai = (pg.blocks || []).map((b) => b.kind);
+      const chiGhi = loai.length && loai.every((k) => k === "note");
+      if (chiGhi) u.$$(".blk-box.blk-note", w).forEach((x, j) => (x.outerHTML = Man.ghiVo((pg.blocks[j] || {}).text)));
+      const tranh = cho === "khong" && loai.length && loai.every((k) => ["list", "text", "conclusion", "question", "keyterms"].includes(k)) ? Man.tranh(ctx.nhan, i) : "";
+      el.innerHTML = `<div class="sl sl-${cho} ${tranh ? "sl-tranh" : ""} ${chiGhi ? "sl-ghi" : ""}"><div class="sl-n"><div class="sl-c">${w.innerHTML}</div></div>${v ? khungViec(ctx, v, n, cho) : ""}${tranh ? `<div class="sl-ve">${tranh}</div>` : ""}</div>`;
     },
     host(el, ctx) {
       const pages = pagesOf(ctx.step);
