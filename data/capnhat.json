@@ -1,5 +1,18 @@
 [
  {
+  "id": "2026-12-29e",
+  "ten": "Báo giảng: làm lại nhiều tuần một lượt",
+  "muc": [
+   "Làm lại các tuần cũ: chọn một lượt nhiều tệp, cả tệp đã điền sẵn, rồi bấm “Làm cả … tuần một lượt”. Hệ thống tính lại từng tuần, gộp vào một tệp .zip và ghi mã mới cạnh mã cũ để thầy cô biết tuần nào cần nộp lại.",
+   "Tiết kiểm tra giữa kì, cuối kì: GDĐP, HĐTN-HN, Mĩ thuật, Âm nhạc, Thể chất, Tin học kiểm tra tại lớp nên báo như tiết thường. Các môn còn lại kiểm tra tập trung nên không báo.",
+   "Toán, Ngữ văn, môn tự chọn lớp 12: báo hết tiết chính khoá của học kì I thì các tiết còn lại của học kì I là TH."
+  ],
+  "trang": [
+   "baogiang.html",
+   "Mở Báo giảng"
+  ]
+ },
+ {
   "id": "2026-12-29d",
   "ten": "Báo giảng: chính khoá trước, TH sau",
   "muc": [

@@ -35,7 +35,8 @@ r=F(tuan(9,tiet([[2,'CHIEU',1],[4,'SANG',4]],'Lịch sử','12A1')),{last:{'12|L
 r=F(tuan(9,tiet([[2,'CHIEU',1],[4,'SANG',4],[5,'SANG',1],[6,'SANG',2]],'Lịch sử','12A1')),{last:{'12|Lịch sử|12A1':'15'}});kt('  4 tiết: 16 17 TH1 TH2',ra(r,'12A1'),['16','17','TH1','TH2']);
 // 7. Cô Hà tuần 17 (sổ thật tuần 14, 15, 16)
 const W=(a)=>a;const ha=so({15:tiet([[2,'CHIEU',2,'47'],[3,'SANG',5,'48'],[4,'CHIEU',3,'49'],[6,'SANG',2,'OTCHK1']],'Ngữ Văn','11A2'),16:tiet([[2,'CHIEU',2,'50'],[3,'SANG',5,'51'],[4,'CHIEU',3,'52'],[6,'SANG',2,'53']],'Ngữ Văn','11A2')});
-r=F(tuan(17,tiet([[3,'CHIEU',1],[4,'SANG',3],[5,'SANG',2]],'Ngữ Văn','11A2')),{ledger:ha});kt('Cô Hà 11A2 tuần 17, 3 tiết: 54 55 56',ra(r,'11A2'),['54','55','56']);console.log('        kế hoạch:',JSON.stringify(r.info['11|Ngữ Văn|11A2'].khoach));
+r=F(tuan(17,tiet([[3,'CHIEU',1],[4,'SANG',3],[5,'SANG',2]],'Ngữ Văn','11A2')),{ledger:ha});kt('Cô Hà 11A2 tuần 17, sổ cũ đã báo lấn sang học kì II: còn lại là TH',ra(r,'11A2'),['TH1','TH2','TH3']);kt('  đang nhanh 6 tiết',r.info['11|Ngữ Văn|11A2'].khoach.lech,6);
+r=F(tuan(17,tiet([[3,'CHIEU',1],[4,'SANG',3],[5,'SANG',2]],'Ngữ Văn','11A2')),{ledger:ha,cq:{'11|Ngữ Văn|11A2':3}});kt('  đặt tay 3 tiết chính khoá: 54 55 56',ra(r,'11A2'),['54','55','56']);
 r=F(tuan(17,tiet([[3,'CHIEU',1],[4,'SANG',3],[5,'SANG',2]],'Ngữ Văn','11A2')),{ledger:ha,cq:{'11|Ngữ Văn|11A2':0}});kt('  đặt 0 tiết chính khoá: TH1 TH2 TH3',ra(r,'11A2'),['TH1','TH2','TH3']);
 // 8. Cô Tới: sổ có tuần 11, thiếu 12–16, tính bù theo bảng số tiết
 const toi=so({11:[...tiet([[2,'SANG',2,'14'],[4,'CHIEU',2,'15']],'Địa lí','6A1'),...tiet([[2,'CHIEU',1,'14']],'Địa lí','7A1'),...tiet([[2,'CHIEU',3,'14']],'Địa lí','9A3'),...tiet([[6,'SANG',4,'10']],'GDĐP','7A1')]});
@@ -49,4 +50,36 @@ r=F(tuan(18,tiet([[2,'SANG',1],[3,'SANG',2]],'Toán','10A1')),{last:{'10|Toán|1
 r=F(tuan(2,tiet(N5,'Ngữ Văn','10A1')),{ledger:s1,fix:{}});const f={};f[r.rows[1].r]='TH2';r=F(tuan(2,r.rows.map(x=>({...x,ppct:''}))),{ledger:s1,fix:f});kt('Chọn tay TH2 ở tiết thứ hai: các tiết còn lại 4 5 6 rồi TH3',ra(r,'10A1'),['4','TH2','5','6','TH3']);
 r=F(tuan(1,tiet(N5,'Ngữ Văn','10A1')),{th:{'10|Ngữ Văn|10A1':'khong'}});kt('Chọn không báo TH: 1 2 3 4 5',ra(r,'10A1'),['1','2','3','4','5']);
 r=F(tuan(20,tiet(N5,'Ngữ văn','6A1')),{last:{'6|Ngữ văn|6A1':'62'},lastTH:{'6|Ngữ văn|6A1':'TH36'}});kt('Văn 6 học kì II: Syllabus hết mã TH thì báo rõ, không điền bừa',[ra(r,'6A1'),r.rows[4].lv],[['TBCHK1','63','64','65',''],'bad']);console.log('        ',r.rows[4].flag);
+// 10. Kiểm tra tại lớp (sáu môn) và kiểm tra tập trung (các môn còn lại)
+const lopKT=['GDĐP','HĐTN','Mĩ thuật','Âm nhạc','Giáo dục thể chất','Tin học'],moi=[...new Set(Object.values(syl).flatMap(d=>Object.keys(d.mon)))];
+kt('Chỉ sáu môn kiểm tra tại lớp',moi.filter(m=>!BG.skipKT(m)).sort(),lopKT.slice().sort());
+const mot=(w,mon,lop,n,o)=>{const k=BG.khoiOf(lop),key=BG.keyOf(k,BG.monList(syl[k],mon).name,lop),l={};if(o.last!=null)l.last={[key]:o.last};if(o.th!=null)l.lastTH={[key]:o.th};r=F(tuan(w,tiet([...N5,[6,'CHIEU',1],[7,'SANG',1]].slice(0,n),mon,lop)),Object.assign(l,o.them||{}));return ra(r,lop)};
+kt('Toán 10 bỏ qua KTGHK1',mot(9,'Toán','10A1',3,{last:'OTGHK1',th:'TH7'}),['25','26','27']);
+kt('KHTN 7, GDQP 10 bỏ qua tiết kiểm tra',[mot(9,'Khoa học Tự nhiên','7A1',1,{last:'OTGHK1'})[0].startsWith('KT'),mot(9,'GDQP-AN','10A1',1,{last:'8'})[0].startsWith('KT')],[false,false]);
+kt('Công nghệ 6: tiết 9 là kiểm tra giữa kì, tập trung nên sang tiết 10',mot(9,'Công nghệ','6A1',1,{last:'8'}),['10']);
+kt('Tin học 6, 10 báo tiết kiểm tra',[mot(9,'Tin học','6A1',1,{last:'8'}),mot(18,'Tin học','10A1',1,{last:'OTCHK1'})],[['9'],['KTCHK1']]);
+kt('GDĐP 12, Thể chất 10 báo tiết kiểm tra',[mot(16,'GDĐP','12A1',1,{last:'14'}),mot(17,'Giáo dục thể chất','10A1',1,{last:'31'})],[['KTCHK1'],['KTCHK1']]);
+kt('Tiếng Anh 6: bỏ 1ST-TERM TEST (47, 48)',mot(16,'Tiếng Anh','6A1',2,{last:'46'}),['49','50']);
+// 11. Học kì I: hết tiết chính khoá thì các tiết còn lại là TH, sang tuần 19 mới tới tiết của học kì II
+kt('Văn 11 tuần 17: 49, OTCHK1 rồi TH5',mot(17,'Ngữ Văn','11A2',3,{last:'48',th:'TH4'}),['49','OTCHK1','TH5']);
+kt('  tuần 18: toàn TH',mot(18,'Ngữ Văn','11A2',4,{last:'OTCHK1',th:'TH5'}),['TH6','TH7','TH8','TH9']);
+kt('  tuần 19: 50 51 52 TH10',mot(19,'Ngữ Văn','11A2',4,{last:'OTCHK1',th:'TH9'}),['50','51','52','TH10']);
+kt('Địa lí 6 tuần 18 còn một tiết: báo tiếp, có ghi rõ là tiết học kì II',[mot(18,'Địa lí','6A1',1,{last:'OTCHK1'}),r.rows[0].lv],[['24'],'info']);
+{ // Dạy đủ 18 tuần theo bảng số tiết (tuần kiểm tra bớt đúng số tiết kiểm tra) thì vừa hết chính khoá và TH của học kì I
+  const sai=[];
+  for(const [mon,k,ck,th] of [['Toán',10,'44','TH18'],['Ngữ Văn',10,'','TH36'],['Ngữ Văn',11,'OTCHK1','TH36'],['Toán',6,'','TH18'],['Toán',12,'','TH36']]){
+    const lop=k+'A1',key=BG.keyOf(k,BG.monList(syl[k],mon).name,lop),led={},rows=syl[k].mon[BG.monList(syl[k],mon).name],c=rows.filter(x=>!BG.isTH(x));let cuoi;
+    let truoc=0;for(let w=1;w<=18;w++){const q=BG.soTiet(st,k,BG.monList(syl[k],mon).name,lop,w),n=q.c+q.th-c.slice(truoc,truoc+q.c).filter(BG.isKT).length;truoc+=q.c;
+      const R0=F(tuan(w,tiet([...N5,[6,'CHIEU',1],[7,'SANG',1]].slice(0,n),mon,lop)),{ledger:led});led[w]={src:'web',rows:R0.rows.map(x=>Object.assign({},x,{ppct:x.out}))};cuoi=R0;if(R0.rows.some(x=>!x.out||x.lv))sai.push([mon,k,w,R0.rows.map(x=>x.out+' '+x.flag)]);}
+    const da=Object.values(led).flatMap(x=>x.rows.map(y=>y.ppct)),hk1=c.slice(0,truoc).filter(x=>!BG.isKT(x)).map(x=>x[0]);
+    if(da.filter(x=>!/^TH/.test(x)).join()!==hk1.join()||cuoi.lastTH[key]!==th)sai.push([mon,k,'thiếu',hk1.filter(x=>!da.includes(x)),cuoi.lastTH[key]]);
+    const kh=F(tuan(19,tiet(N5,mon,lop)),{ledger:led}).info[key].khoach;if(kh.lech||kh.th!==th)sai.push([mon,k,'lệch kế hoạch',kh]);
+  }
+  kt('Toán, Văn dạy đủ 18 tuần: vừa hết chính khoá và TH của học kì I, khớp bảng số tiết',sai,[]);
+}
+// 12. Làm lại tuần cũ từ tệp đã điền sẵn, sổ chưa có tuần nào trước đó
+const cu11=()=>tuan(11,[...tiet([[2,'CHIEU',2,'31'],[3,'SANG',5,'32'],[4,'CHIEU',3,'33'],[6,'SANG',2,'34']],'Ngữ Văn','11A2'),...tiet([[5,'SANG',1,'20']],'Ngữ Văn','11A3',{kieu:'Dạy thay'}),...tiet([[5,'SANG',4,'11']],'Chuyên đề Ngữ văn','11A3')]);
+r=F(cu11(),{redo:true});kt('Làm lại tuần 11 đã điền sẵn 31 32 33 34: 31 32 33 TH1',ra(r,'11A2'),['31','32','33','TH1']);kt('  giữ mã tiết dạy thay, chuyên đề không đổi',[ra(r,'11A3','Ngữ Văn'),ra(r,'11A3','Chuyên đề Ngữ văn'),r.need.length],[['20'],['11'],0]);
+r=F(cu11(),{redo:true,lastTH:{'11|Ngữ Văn|11A2':'TH20'}});kt('  chọn TH đã báo đến TH20: 31 32 33 TH21',ra(r,'11A2'),['31','32','33','TH21']);
+{const l12=so({12:tiet([[2,'CHIEU',2,'35'],[3,'SANG',5,'33']],'Ngữ Văn','11A2')});r=F(cu11(),{redo:true,ledger:l12});const a=r.rows.some(x=>/làm lại tuần 12/.test(x.flag));r=F(cu11(),{redo:true,ledger:l12,khac:[{tuan:12,rows:[]}]});kt('  tuần sau trùng mã thì nhắc, đang chờ làm lại thì không nhắc',[a,r.rows.some(x=>/làm lại tuần 12/.test(x.flag))],[true,false]);}
 console.log(`${dat}/${tong} đạt`);process.exit(dat===tong?0:1);
