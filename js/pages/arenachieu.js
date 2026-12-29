@@ -524,7 +524,7 @@ giao: () => ((K.tk.giao = !K.tk.giao), ve()),
     phao: () => { [[260, -66], [1340, -114]].forEach(([x, g]) => tren.phao(x, cao + 8, { goc: g, luc: 1.35, so: 70 })); keu("chuoi", { bac: 5 }); },
     sucB: (b) => ((mo = ""), H.boost(Number(b.dataset.k2), Number(b.dataset.d)), keu("nhan")),
     them: () => H.more(15),
-    themP: () => H.moreAll(120).then(() => u.toast("Đã thêm 2 phút.", "ok", 2200)),
+    themP: () => Number(cfg().total) && H.moreAll(120).then(() => u.toast("Đã thêm 2 phút.", "ok", 2200)),
     cm: () => u.copy(ma).then(() => u.toast("Đã sao chép mã.", "ok")),
     cdc: () => u.copy(`https://${A.diaChi()}`).then(() => u.toast("Đã sao chép địa chỉ.", "ok"))
   };
@@ -587,6 +587,8 @@ giao: () => ((K.tk.giao = !K.tk.giao), ve()),
       }
       if (D && D.meta) H.work(H.rows());
     }, 260);
+    // Mã sai hoặc phiên của tài khoản khác: máy chủ từ chối mà nhánh nghe không báo, nên hỏi riêng một lần
+    S.get(A.p(ma, "meta")).then((m) => m || D || ve(), (e) => /permission/i.test(`${(e || {}).code} ${(e || {}).message}`) && !D && ve());
     S.onSlow(A.p(ma), (v) => {
       D = v;
       if (v) ((v.code = ma), (v.__n = ++nth), A.hyd(v), H.data(v), v.meta && bieuCam());

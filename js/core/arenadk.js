@@ -33,6 +33,8 @@
     let dau = true, ky = null;
     H.open(ma, { control: true });
     E.root().innerHTML = `<p class="muted">Đang mở phòng…</p>`;
+    // Mã sai hoặc phiên của người khác thì máy chủ từ chối, nhánh nghe bên dưới không báo gì: hỏi riêng một lần để còn trả lời thầy cô
+    S.get(A.p(ma, "meta")).then((m) => m || (H.code() === ma && E.thieu()), (e) => /permission/i.test(`${(e || {}).code} ${(e || {}).message}`) && E.thieu());
     const son = A.every(() => D && D.meta && H.code() === ma && ve(), 180), to = A.every(() => D && D.meta && H.code() === ma && ve(), 1200);
     E.listen(A.p(ma), (v) => {
       D = v;
