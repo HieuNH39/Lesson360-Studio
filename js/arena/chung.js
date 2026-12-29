@@ -64,7 +64,7 @@
 
   /* ================= HỘP HỎI ================= */
   C.hoi = ({ ten, chu, co = "Có", khong = "Không", nguy = true }) => new Promise((ok) => {
-    const e = u.html(`<div class="hh" role="alertdialog" aria-label="${esc(ten)}"><div class="hh-k"><header><b>${esc(ten)}</b><button type="button" data-k="0" aria-label="Đóng">${IC.dong}</button></header><div class="hh-t"><p>${u.rich(chu)}</p><div><button type="button" class="hh-n ${nguy ? "do" : "cam"}" data-k="1">${co}</button><button type="button" class="hh-n" data-k="0">${khong}</button></div></div></div></div>`);
+    const e = u.html(`<div class="hh" data-de-duoc role="alertdialog" aria-label="${esc(ten)}"><div class="hh-k"><header><b>${esc(ten)}</b><button type="button" data-k="0" aria-label="Đóng">${IC.dong}</button></header><div class="hh-t"><p>${u.rich(chu)}</p><div><button type="button" class="hh-n ${nguy ? "do" : "cam"}" data-k="1">${co}</button><button type="button" class="hh-n" data-k="0">${khong}</button></div></div></div></div>`);
     const xong = (v) => { document.removeEventListener("keydown", phim, true); e.remove(); ok(v); };
     const phim = (ev) => { if (ev.key === "Escape") (ev.stopPropagation(), xong(false)); };
     e.onclick = (ev) => { const b = ev.target.closest("[data-k]"); if (b) xong(b.dataset.k === "1"); else if (ev.target === e) xong(false); ev.stopPropagation(); };

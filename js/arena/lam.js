@@ -39,8 +39,8 @@
     const rong = () => (ds.clientWidth - (L.C - 1) * 14) / L.C;
     const cho = (i) => `translate(${Math.round(Math.floor(i / L.R) * (rong() + 14))}px,${Math.round((i % L.R) * L.b)}px)`;
     const tao = (b) => {
-      const e = u.html(`<div class="xh" data-hs="${b.uid}"><b class="xh-h"></b><img class="dau" alt="" draggable="false"><span class="xh-t"></span><span class="xh-s"><b>0</b></span><span class="xh-b"><span></span><em></em></span><i class="xh-tt"></i></div>`), $ = (s) => u.$(s, e);
-      const x = { e, h: $(".xh-h"), im: $(".dau"), t: $(".xh-t"), s: $(".xh-s b"), sw: $(".xh-s"), b: $(".xh-b span"), bw: $(".xh-b"), l: $(".xh-b em"), tt: $(".xh-tt"), sig: "" };
+      const e = u.html(`<div class="xh" data-hs="${b.uid}"><b class="xh-h"></b><img class="dau" alt="" draggable="false"><span class="xh-t"></span><span class="xh-s"><b>0</b></span><span class="xh-b"><span></span><em></em></span></div>`), $ = (s) => u.$(s, e);
+      const x = { e, h: $(".xh-h"), im: $(".dau"), t: $(".xh-t"), s: $(".xh-s b"), sw: $(".xh-s"), b: $(".xh-b span"), bw: $(".xh-b"), l: $(".xh-b em"), sig: "" };
       ds.appendChild(e);
       hang.set(b.uid, x);
       return x;
@@ -53,13 +53,13 @@
         if (noi) x.b.insertAdjacentHTML("beforeend", dn.slice(cu.length).map((q) => mot(q, 1)).join(""));
         else x.b.innerHTML = dn.map((q) => mot(q)).join("");
         x.sig = sig;
-        x.l.style.setProperty("--vt", dai.toFixed(2) + "%");
+        x.l.style.setProperty("--vt", (dai / 100).toFixed(4));
       }
       if (vua) {
         if (vua.them > 0 && !yen()) { const f = u.html(`<em data-de-duoc>+${vn(vua.them)}</em>`); x.sw.appendChild(f); setTimeout(() => f.remove(), 1250); }
-        // đầu thanh nở sáng, chỉ với hàng đang nhìn thấy
+        // đầu thanh nở sáng, chỉ với hàng đang nhìn thấy; cỡ dưới 90 là quầng dịu, không loé tia che mất thanh
         const r = x.bw.getBoundingClientRect(), c = cuon.getBoundingClientRect();
-        if (r.top >= c.top - 4 && r.bottom <= c.bottom + 4) { const q = K.diem(r.left + (r.width * dai) / 100, r.top + r.height / 2); K.tren.no(q.x, q.y, { mau: vua.dung === false ? "#FF8A84" : "#7CF2B8", co: vua.dung === false ? 90 : 150, t: 520 }); }
+        if (r.top >= c.top - 4 && r.bottom <= c.bottom + 4) { const v = x.b.getBoundingClientRect(), q = K.diem(v.left + (v.width * dai) / 100, r.top + r.height / 2); K.tren.no(q.x, q.y, { mau: vua.dung === false ? "#FF8A84" : "#7CF2B8", co: vua.dung === false ? 56 : 88, t: 460 }); }
         o.khiDap && o.khiDap(b, vua);
       }
       chaySo(x.s, b.diem, vua ? 700 : 0);
@@ -68,10 +68,11 @@
       if (x.av !== b.av) x.im.src = A.thAnh((x.av = b.av), { khung: "dau" });
       tinhTrang(x, b);
     };
-    // Đầu thanh: ngọn lửa và số câu đúng liền; bạn rời màn hình thì chỗ ấy đếm giờ rời
+    // Ngay sau đầu thanh: ngọn lửa và số câu đúng liền; bạn rời màn hình thì chỗ ấy đếm giờ rời; làm xong thì dấu tích.
+    // Thanh chừa sẵn một khoảng cuối cho chữ này nên không bao giờ đè lên ô xanh, ô đỏ
     const tinhTrang = (x, b) => {
-      const k = b.tt, g = k === "roi" ? `rời ${dongHo(b.lau + S.now() - V.luc)}` : k === "mat" ? "mất mạng" : k === "xong" || V.tt === "het" ? "" : `${IC.lua}${b.chuoi}`;
-      if (x.kt !== k) ((x.e.dataset.tt = x.kt = k), (x.tt.innerHTML = k === "xong" ? IC.xong : k === "roi" ? IC.mat : k === "mat" ? IC.song : ""));
+      const k = b.tt, g = k === "roi" ? `rời ${dongHo(b.lau + S.now() - V.luc)}` : k === "mat" ? "mất mạng" : k === "xong" ? IC.xong : V.tt === "het" ? "" : `${IC.lua}${b.chuoi}`;
+      if (x.kt !== k) x.e.dataset.tt = x.kt = k;
       if (x.gv !== g) x.l.innerHTML = x.gv = g;
     };
     const xep = () => {
@@ -174,7 +175,7 @@
     let bang = null, cu = "", keuT = 0, V = null, kho = false, mo = false;
     const ca = () => K.nho("ca") === "1";
     const TAO = {
-      xep: () => C.bangXep(b, K, { rieng, ca: () => g.classList.contains("ca"), khiDan: () => K.keu("len"), khiDap: (x, v) => { if (Date.now() - keuT > 2600 && v.dung) ((keuT = Date.now()), K.keu("cong")); } }),
+      xep: () => C.bangXep(b, K, { rieng, ca: () => g.classList.contains("rong"), khiDan: () => K.keu("len"), khiDap: (x, v) => { if (Date.now() - keuT > 2600 && v.dung) ((keuT = Date.now()), K.keu("cong")); } }),
       cau: () => { const x = C.bangCau(b, K); x.kho(kho); x.mo(mo); return x; },
       theo: () => C.bangTheo(b, K)
     };
@@ -187,8 +188,8 @@
     });
     const ve = (v) => {
       V = v;
-      const k = rieng ? "xep" : K.the(), rong = k === "xep" && ca() && v.ban.length > 6, doiKhung = g.classList.contains("ca") !== rong;
-      g.classList.toggle("ca", rong);
+      const k = rieng ? "xep" : K.the(), rong = k === "xep" && ca() && v.ban.length > 6, doiKhung = g.classList.contains("rong") !== rong;
+      g.classList.toggle("rong", rong);
       if (k !== cu) {
         bang && bang.huy();
         b.className = "lm-b b-" + k;

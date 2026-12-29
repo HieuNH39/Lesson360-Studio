@@ -191,7 +191,7 @@
     x.nhip && x.nhip(Nhin.gio(D));
     dauVe();
     leVe();
-    thay(co.nghi || (co.nghi = co.appendChild(u.html(`<div class="o-n"></div>`))), m.status === "pause" && !het ? `<div class="nghi"><h1>Tạm dừng</h1><p>Cả lớp nghe thầy cô nhé</p><button type="button" class="nc" data-a="pause">Tiếp tục</button></div>` : "");
+    thay(co.nghi || (co.nghi = co.appendChild(u.html(`<div class="o-n"></div>`))), m.status === "pause" && !het ? `<div class="nghi" data-de-duoc><h1>Tạm dừng</h1><p>Cả lớp nghe thầy cô nhé</p><button type="button" class="nc" data-a="pause">Tiếp tục</button></div>` : "");
     veThe();
   }
 
@@ -239,7 +239,7 @@
     const m = D.meta, rows = H.rows(), khu = A.khu(m), cho = m.status === "wait", het = A.isOver(m), t = A.tinhTrang(r, m), v = Nhin.roi(r, m), lam = r.items.filter((x) => x.v != null), T = r.tinh;
     const o = (n, d, k = "") => `<div class="${k}"><b>${n}</b><span>${d}</span></div>`;
     const TT = { xong: "Đã xong", roi: `Đang rời màn hình ${BG.giay(t.lau)}`, mat: "Mất kết nối", lam: cho ? "Đang ở phòng chờ" : "Đang làm bài" };
-    thay(ct, `<div class="hs" data-k="${r.uid}" role="dialog" aria-label="${u.esc(r.show)}"><button class="hs-x" data-a="dongT" aria-label="Đóng">${IC.dong}</button><div class="hs-a">${A.th(r.p.av, 260, { khung: "sat", tt: "vui" })}</div><div class="hs-b"><h1>${u.esc(r.show)}</h1><p class="hs-t" data-tt="${t.k}">${TT[t.k]}${v.lan ? ` · rời màn hình ${v.lan} lần, ${BG.giay(v.tong)}` : ""}</p>${cho ? "" : `<div class="hs-s">${T ? o(`${T.vung}<i>/${T.tong}</i>`, "câu đã vững") + o(T.sua, "câu sửa đúng", "d") + o(T.con.length, "còn phải sửa", T.con.length ? "s" : "") : (khu === "nhip" && m.mode === "toc" ? o(vn(r.game), `điểm, hạng ${rows.indexOf(r) + 1}`) : "") + o(r.ok, "câu đúng", "d") + o(r.wrong, "câu sai", "s") + o(m.n - lam.length, "chưa làm")}</div><div class="hs-d">${r.items.map((q, k) => `<i class="${q.v == null ? "" : q.r === 1 ? "d" : q.r > 0 ? "m" : q.r === 0 ? "s" : "c"}">${k + 1}</i>`).join("")}</div>`}<div class="hs-n">${m.mode === "toc" && !cho && !het ? `<button class="nc" data-a="goiHs">Mời trả lời</button>` : ""}${!het && !cfg().paper ? `${cho || r.fin ? "" : `<button class="np" data-a="nhacHs">Nhắc</button>`}<button class="np" data-a="khoaHs">${r.ctl.lock ? "Mở khoá" : "Khoá bài"}</button>${A.limitOf({}, cfg()) && m.mode === "toc" ? `<button class="np" data-a="gioHs">${(Number(r.ctl.x) || 1) > 1 ? "Thôi thời gian riêng" : "Thêm nửa thời gian"}</button>` : ""}<button class="np" data-a="moiHs">Mời ra</button>` : ""}</div></div></div>`);
+    thay(ct, `<div class="hs" data-de-duoc data-k="${r.uid}" role="dialog" aria-label="${u.esc(r.show)}"><button class="hs-x" data-a="dongT" aria-label="Đóng">${IC.dong}</button><div class="hs-a">${A.th(r.p.av, 240, { khung: "than", tt: "vui" })}</div><div class="hs-b"><h1>${u.esc(r.show)}</h1><p class="hs-t" data-tt="${t.k}">${TT[t.k]}${v.lan ? ` · rời màn hình ${v.lan} lần, ${BG.giay(v.tong)}` : ""}</p>${cho ? "" : `<div class="hs-s">${T ? o(`${T.vung}<i>/${T.tong}</i>`, "câu đã vững") + o(T.sua, "câu sửa đúng", "d") + o(T.con.length, "còn phải sửa", T.con.length ? "s" : "") : (khu === "nhip" && m.mode === "toc" ? o(vn(r.game), `điểm, hạng ${rows.indexOf(r) + 1}`) : "") + o(r.ok, "câu đúng", "d") + o(r.wrong, "câu sai", "s") + o(m.n - lam.length, "chưa làm")}</div><div class="hs-d">${r.items.map((q, k) => `<i class="${q.v == null ? "" : q.r === 1 ? "d" : q.r > 0 ? "m" : q.r === 0 ? "s" : "c"}">${k + 1}</i>`).join("")}</div>`}<div class="hs-n">${m.mode === "toc" && !cho && !het ? `<button class="nc" data-a="goiHs">Mời trả lời</button>` : ""}${!het && !cfg().paper ? `${cho || r.fin ? "" : `<button class="np" data-a="nhacHs">Nhắc</button>`}<button class="np" data-a="khoaHs">${r.ctl.lock ? "Mở khoá" : "Khoá bài"}</button>${A.limitOf({}, cfg()) && m.mode === "toc" ? `<button class="np" data-a="gioHs">${(Number(r.ctl.x) || 1) > 1 ? "Thôi thời gian riêng" : "Thêm nửa thời gian"}</button>` : ""}<button class="np" data-a="moiHs">Mời ra</button>` : ""}</div></div></div>`);
   }
   const moThe = (id) => ((hsX = id), veThe());
 
@@ -281,7 +281,7 @@
     let k = 0, ms = goiThang === pk.u || calm() ? 999 : 70;
     goiThang = "";
     if (ms < 999) keu("quay");
-    const mat = (r, cuoi) => (e.innerHTML = `<div class="goi ${cuoi ? "xong" : ""}" data-a="goiX"><p>${cuoi ? "Mời bạn" : "Ai sẽ trả lời?"}</p>${A.th(r.p.av, cuoi ? 210 : 170, { khung: "sat", tt: cuoi ? "reo" : "nghi" })}<h1>${u.esc(cuoi ? r.show : ((V && V.ban.find((b) => b.uid === r.uid)) || {}).ten || r.show)}</h1></div>`);
+    const mat = (r, cuoi) => (e.innerHTML = `<div class="goi ${cuoi ? "xong" : ""}" data-de-duoc data-a="goiX"><p>${cuoi ? "Mời bạn" : "Ai sẽ trả lời?"}</p>${A.th(r.p.av, cuoi ? 250 : 210, { khung: "than", tt: cuoi ? "reo" : "nghi" })}<h1>${u.esc(cuoi ? r.show : ((V && V.ban.find((b) => b.uid === r.uid)) || {}).ten || r.show)}</h1></div>`);
     const chay = () => {
       if (ms > 340) return mat(toi, 1), keu("nhan"), void (pkT = setTimeout(() => (e.innerHTML = ""), 14000));
       mat(l[k++ % l.length]);
