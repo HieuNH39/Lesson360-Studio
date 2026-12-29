@@ -1,0 +1,14 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Tò He – kiểm hộp ôm sát</title>
+<style>body{margin:0;font:13px system-ui;background:#E9E4F2;color:#241A38}#o{display:flex;flex-wrap:wrap;gap:6px;padding:8px}.h{position:relative}.h i{position:absolute;outline:1.5px solid #E0402F}</style></head><body><div id="o"></div><pre id="k"></pre>
+<script>window.L360={};</script>
+<script src="../../js/tohe/bot.js"></script><script src="../../js/tohe/do.js"></script><script src="../../js/tohe/trang.js"></script><script src="../../js/tohe/phu.js"></script><script src="../../js/tohe/mu.js"></script><script src="../../js/tohe/mang.js"></script><script src="../../js/tohe/ban.js"></script><script src="../../js/core/tohe.js"></script>
+<script>
+// So TH.hop với phần nhìn thấy đo trên ảnh thật; lệch quá 2% bề rộng khung là không đạt
+const TH=L360.TH,o=document.getElementById('o'),Q=new URLSearchParams(location.search),N=+(Q.get('n')||60);
+const quet=(c,ng=88)=>{const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let a=1e9,b=1e9,e=-1,f=-1;for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>ng){a=Math.min(a,i);b=Math.min(b,j);e=Math.max(e,i+1);f=Math.max(f,j+1)}return[a,b,e,f]};
+(async()=>{const KH=['than','than','ban','dau','sat'],TT=['thuong','vui','reo','buon','chay','nghi','leo','bam'].filter(t=>TH.TT.includes(t));let lon=[],tg=0,dem=0,am=0;
+for(let i=0;i<N;i++){const ma=TH.rand('hop'+i,{du:i%3}),khung=KH[i%5],tt=TT[(i*3)%TT.length],co=khung==='dau'?88:240,t0=performance.now(),nho=khung==='dau'?1:undefined,h=TH.hop(ma,{khung,tt,co,nho,dauHieu:!Q.get('bo')});tg+=performance.now()-t0;dem++;const t1=performance.now();TH.hop(ma,{khung,tt,co,nho});am+=performance.now()-t1;
+ const c=await TH.canvas(ma,{khung,tt,co,bong:false,nho}),r=quet(c),l=[r[0]-h.x,r[1]-h.y,h.x+h.w-r[2],h.y+h.h-r[3]].map(v=>Math.round(v*1000/co)/10),x=Math.max(...l.map(Math.abs));if(x>2)lon.push([i,ma,khung,tt,l.join(' ')]);
+ if(i<(+(Q.get('xem')||20))){const e=document.createElement('div');e.className='h';const c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;c2.getContext('2d').drawImage(c,0,0);e.append(c2);const b=document.createElement('i');b.style.cssText=`left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px`;e.append(b);o.append(e)}}
+window.KQ={'ms lần đầu':(tg/dem).toFixed(1),'ms lần sau':(am/dem).toFixed(2),'lệch quá 2%':lon.length+'/'+N,...Object.fromEntries(lon.slice(0,30).map(l=>[l[0]+' '+l[1],l.slice(2).join(' ')]))};document.getElementById('k').textContent=JSON.stringify(window.KQ,null,1);document.title='xong'})();
+</script></body></html>

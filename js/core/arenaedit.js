@@ -207,7 +207,7 @@
       if (t === "chotrong") {
         const l = A.lo(q.q);
         return `<p class="qe-h">Gõ cả đoạn vào ô câu hỏi, bôi đen từ cần bỏ trống rồi bấm nút dưới đây. Từ trong dấu [[ ]] là chỗ trống.</p><div class="qe-lo"><button class="qe-bt" id="qeLo">Đánh dấu chỗ trống</button>${l.map((x, i) => `<span><b>${i + 1}</b>${esc(x)}</span>`).join("")}</div>
-          <p class="qe-h">Từ gây nhiễu (không bắt buộc)</p><div class="qe-ls">${q.opts.map((x, i) => `<div>${rt("opt", x, "Gõ từ gây nhiễu", i)}${del(i, 0)}</div>`).join("")}${q.opts.length < 6 ? `<button class="qe-add" data-ao>+ Thêm từ gây nhiễu</button>` : ""}</div>`;
+          <p class="qe-h">Từ gây nhiễu ${l.length === 1 ? "(mới có một chỗ trống thì cần thêm ít nhất một từ)" : "(không bắt buộc)"}</p><div class="qe-ls">${q.opts.map((x, i) => `<div>${rt("opt", x, "Gõ từ gây nhiễu", i)}${del(i, 0)}</div>`).join("")}${q.opts.length < 6 ? `<button class="qe-add" data-ao>+ Thêm từ gây nhiễu</button>` : ""}</div>`;
       }
       return `<div class="qe-ls"><div><b>Hướng dẫn chấm</b>${rt("guide", q.guide || "", "Ý cần có và biểu điểm (học sinh không thấy)")}</div></div>`;
     }

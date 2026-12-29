@@ -1,0 +1,13 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Tò He – phòng chờ thử</title>
+<style>*{box-sizing:border-box}body{margin:0;height:100vh;overflow:hidden;background:radial-gradient(60% 90% at 24% 30%,#6E2030,transparent),radial-gradient(60% 90% at 76% 30%,#263C86,transparent),#140D22;color:#fff;font:700 14px/1 Nunito,system-ui;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%}
+.t{position:absolute;transform:translate(-50%,-100%);background:rgb(9 8 16/.72);padding:5px 9px;border-radius:8px;white-space:nowrap}</style></head><body><canvas id="c"></canvas><script>window.L360={};</script>
+<script src="../../js/tohe/bot.js"></script><script src="../../js/tohe/do.js"></script><script src="../../js/tohe/trang.js"></script><script src="../../js/tohe/phu.js"></script><script src="../../js/tohe/mu.js"></script><script src="../../js/tohe/mang.js"></script><script src="../../js/tohe/ban.js"></script><script src="../../js/core/tohe.js"></script>
+<script>
+// Phòng chờ thử: mỗi bạn một ô, tên trong viên tối đặt ngay trên đầu theo TH.hop; bạn mới rơi từ trên xuống. ?n=28 &du=0..2 &roi=1
+const Q=new URLSearchParams(location.search),N=+(Q.get('n')||28),TH=L360.TH,TEN='Hoài An|Gia Bảo|Minh Châu|Thuỳ Dương|Quốc Đạt|Hương Giang|Ngọc Hà|Đức Huy|Khánh Linh|Tuấn Kiệt|Bảo Long|Phương Mai|Hải Nam|Bích Ngọc|Yến Nhi|Hồng Phúc|Minh Quân|Như Quỳnh|Thái Sơn|Thanh Tâm|Phương Thảo|Đức Thịnh|Anh Thư|Thu Trang|Quang Trung|Cẩm Tú|Hà Vy|Hải Yến|Gia Hân|Nhật Minh|Kim Oanh|Trung Kiên|Lan Anh|Việt Hoàng|Mai Phương|Tiến Dũng|Diệu Linh|Xuân Bắc|Thảo Nguyên|Hữu Phước|Khôi Nguyên|Bảo Ngọc|Trọng Nghĩa|Ánh Dương|Đăng Khoa'.split('|');
+const s=TH.dan(document.getElementById('c'),{rong:1600,cao:900}),hang=N<=10?1:N<=20?2:N<=33?3:4,moi=Math.ceil(N/hang),caoH=Math.min(130,440/hang),co=(caoH-30)*380/322,da=[];
+for(let i=0;i<N;i++){const h=Math.floor(i/moi),c=i%moi,tr=Math.min(moi,N-h*moi),b=Math.min(140,1440/moi),x=800+(c-(tr-1)/2)*b,y=880-(hang-1-h)*(caoH+6),ma=TH.rand('p'+i,{du:+(Q.get('du')||0),tranh:da});da.push(ma);s.dat(TEN[i%45],{ma,x,y,co,lop:h});
+ const e=document.createElement('div');e.className='t';e.textContent=TEN[i%45];document.body.append(e);const dat=()=>{const k=s.ti.k/(s.ti.W/innerWidth),o=TH.hop(ma,{co:co*304/380,tt:'thuong',dauHieu:false});e.style.left=(s.ti.ox/(s.ti.W/innerWidth)+x*k)+'px';e.style.top=((s.ti.oy/(s.ti.W/innerWidth))+(y-co*TH.CHAN+o.y-5)*k)+'px';e.style.fontSize=Math.min(14,b*.115)*k+'px'};setTimeout(dat,300);
+ if(Q.get('roi'))setTimeout(()=>s.xuong(TEN[i%45]),200+i*(+Q.get('roi')))}
+window.S=s;window.__vat=()=>s.vat();setTimeout(()=>{document.title='xong'},+(Q.get('cho')||3500));
+</script></body></html>

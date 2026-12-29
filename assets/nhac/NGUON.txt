@@ -1,3 +1,14 @@
-Nhạc nền 360° Arena: soạn và phối riêng cho ứng dụng bằng tools/nhac/baihat.py.
-Bản "Giáng sinh" dùng giai điệu Jingle Bells (J. L. Pierpont, 1857), đã hết bản quyền.
-Tiếng nhạc cụ: FluidR3 GM, © 2000–2002, 2008 Frank Wen, giấy phép MIT.
+ÂM NHẠC VÀ TIẾNG ĐỘNG 360° ARENA
+
+Tác quyền: Nhạc của Lesson 360° Studio. Toàn bộ các bài, ba khúc ngắn và tiếng động được soạn, phối riêng cho ứng dụng.
+Mã nguồn bản phối: tools/nhac (b_*.py là từng bài, khuc.py, tieng_dong.py).
+
+Mẫu nhạc cụ thu thật dùng khi phối (không có tệp mẫu nào nằm trong ứng dụng):
+  VCSL và VSCO 2 Community Edition, Versilian Studios (đàn tranh, dàn dây, kèn, sáo, đàn hạc, bộ gõ…): CC0 1.0
+  Virtuosity Drums, Meatbass, Growlybass, Shinyguitar, Emilyguitar, Black And Green Guitars, Swirly Drums, Karoryfer Lecolds: CC0 1.0
+  jRhodes3d, Jeff Learman: người làm nhạc được dùng tự do (CC0)
+  Spanish Classical Guitar, FreePats: CC0 1.0
+  Mẫu Sonic Pi, từ freesound.org: CC0 1.0
+  MuseScore General SoundFont 0.2.1 và FluidR3 (S. Christian Collins, Frank Wen): giấy phép MIT
+  tonejs-instruments, Nicholaus Brosowsky (tiếng động chủ đề chuyentau, dentroi): CC BY 3.0
+Các tiếng tổng hợp (mưa, sóng điện tử, một số tiếng gõ): tools/nhac/may.py.

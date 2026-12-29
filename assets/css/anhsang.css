@@ -1,0 +1,40 @@
+/* 360° Arena – hệ ánh sáng và chất liệu dùng chung (đi kèm js/core/anhsang.js).
+   Nguyên tắc: cảnh là chính, giao diện là ánh sáng và kính đặt lên cảnh. Mỗi màn chỉ một chỗ sáng nhất. Không viền, không khung chồng khung.
+   Màu đèn lấy theo chủ đề: Sang.mau(gốc, mã chủ đề) đặt --den, --den-rgb, --den2-rgb, --vien-rgb, --troi-rgb, --toi-rgb. */
+:root{
+  --den:#FFC46B;--den-rgb:255 196 107;--den2-rgb:255 122 92;--vien-rgb:255 226 178;--troi-rgb:23 52 58;--toi-rgb:8 13 19;
+  --c1:#FFFAF0;--c2:rgb(255 250 240/.72);--c3:rgb(255 250 240/.46);
+  --x:#4FE0A0;--x-rgb:79 224 160;--x2:#1FB27A;--s:#FF8D7C;--s-rgb:255 141 124;--s2:#E2574A;--v:#FFCF6A;--v-rgb:255 207 106;
+  --m1:160ms;--m2:320ms;--m3:640ms;--em:cubic-bezier(.2,.8,.2,1);--nay:cubic-bezier(.3,1.5,.5,1)
+}
+/* ---------- Kính: nền là chính cảnh đã làm mờ sẵn (Sang.kinh), không dùng backdrop-filter nên máy chiếu yếu vẫn mượt ---------- */
+.kinh{position:relative;isolation:isolate;color:var(--c1);border-radius:28px;background-color:rgb(var(--toi-rgb)/.82);box-shadow:0 30px 70px -20px rgb(0 0 0/.55),0 2px 10px rgb(0 0 0/.18)}
+.kinh::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background-image:linear-gradient(180deg,rgb(var(--toi-rgb)/.58),rgb(var(--toi-rgb)/.74)),var(--kinh-anh,none);background-size:100% 100%,var(--kinh-w,1600px) var(--kinh-h,900px);background-position:0 0,calc(var(--kx,0)*-1px) calc(var(--ky,0)*-1px);background-repeat:no-repeat}
+/* mép kính bắt sáng: một nét sáng mảnh ở cạnh trên, tan dần xuống */
+.kinh::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.25px;pointer-events:none;background:linear-gradient(180deg,rgb(var(--vien-rgb)/.42),rgb(var(--vien-rgb)/.08) 34%,rgb(255 255 255/.02) 70%,rgb(var(--vien-rgb)/.12));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.kinh.nhe{background-color:rgb(var(--toi-rgb)/.6)}.kinh.nhe::before{background-image:linear-gradient(180deg,rgb(var(--toi-rgb)/.34),rgb(var(--toi-rgb)/.52)),var(--kinh-anh,none)}
+/* ---------- Màn tối êm phía sau chữ đặt thẳng lên cảnh ---------- */
+.sg-tren,.sg-duoi{position:absolute;left:0;right:0;pointer-events:none}
+.sg-tren{top:0;height:var(--h,300px);background:linear-gradient(180deg,rgb(var(--toi-rgb)/.86),rgb(var(--toi-rgb)/.62) 38%,rgb(var(--toi-rgb)/.2) 74%,transparent)}
+.sg-duoi{bottom:0;height:var(--h,220px);background:linear-gradient(0deg,rgb(var(--toi-rgb)/.8),rgb(var(--toi-rgb)/.42) 50%,transparent)}
+.sg-toi{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 42%,rgb(var(--toi-rgb)/calc(var(--phu,.5)*.72)),rgb(var(--toi-rgb)/var(--phu,.5)) 78%)}
+/* chữ phát sáng, dùng rất dè: mã phòng, tên người thắng, con số chính */
+.sg-chu{color:#FFFDF7;text-shadow:0 0 1px rgb(255 255 255/.4),0 2px 10px rgb(0 0 0/.45),0 0 34px rgb(var(--den-rgb)/.55),0 0 90px rgb(var(--den-rgb)/.35)}
+.sg-ro{text-shadow:0 1px 2px rgb(0 0 0/.75),0 2px 14px rgb(0 0 0/.6)}
+/* ---------- Nút chính: vật sáng nhất trên màn ---------- */
+.nut-den{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:0 40px;border:0;border-radius:999px;font:700 25px/1 var(--fc,system-ui);color:rgb(38 22 6);cursor:pointer;background:linear-gradient(180deg,color-mix(in srgb,rgb(var(--den-rgb)) 62%,#fff),rgb(var(--den-rgb)));box-shadow:inset 0 1.5px 0 rgb(255 255 255/.75),inset 0 -10px 20px -12px rgb(var(--den2-rgb)/.75),0 10px 26px -8px rgb(0 0 0/.5);transition:transform var(--m1) var(--em),filter var(--m1)}
+.nut-den::before{content:"";position:absolute;inset:-26px -40px;z-index:-1;border-radius:999px;background:radial-gradient(closest-side,rgb(var(--den-rgb)/.62),rgb(var(--den-rgb)/.2) 55%,transparent);animation:sgTho 3.4s ease-in-out infinite}
+.nut-den:hover{transform:translateY(-2px);filter:brightness(1.05)}.nut-den:active{transform:translateY(1px) scale(.985)}.nut-den:disabled{opacity:.42;cursor:default;transform:none}.nut-den:disabled::before{display:none}
+.nut-kinh{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 26px;border:0;border-radius:999px;font:600 21px/1 var(--fc,system-ui);color:var(--c1);cursor:pointer;background:rgb(255 255 255/.1);box-shadow:inset 0 1px 0 rgb(255 255 255/.16);transition:background var(--m1),transform var(--m1) var(--em)}
+.nut-kinh:hover{background:rgb(255 255 255/.17)}.nut-kinh:active{transform:scale(.97)}
+@keyframes sgTho{50%{opacity:.55;transform:scale(.96)}}
+/* ---------- Vệt sáng lướt ---------- */
+.sg-quet{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3}
+.sg-quet::before{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:46%;background:linear-gradient(100deg,transparent,rgb(var(--m,255 255 255)/calc(var(--a,1)*.16)) 30%,rgb(var(--m,255 255 255)/calc(var(--a,1)*.62)) 52%,rgb(var(--m,255 255 255)/calc(var(--a,1)*.14)) 72%,transparent);transform:translateX(-110%) skewX(-14deg);animation:sgQuet var(--t,620ms) cubic-bezier(.4,.1,.3,1) both}
+@keyframes sgQuet{to{transform:translateX(330%) skewX(-14deg)}}
+/* ---------- Thanh sáng (điểm, tiến độ): ống kính mảnh, bên trong là ánh sáng ---------- */
+.ong{position:relative;height:var(--cao,12px);border-radius:99px;background:rgb(255 255 255/.11);box-shadow:inset 0 1px 2px rgb(0 0 0/.35)}
+.ong>i{position:absolute;top:0;bottom:0;border-radius:inherit;transition:left var(--m3) var(--em),right var(--m3) var(--em),width var(--m3) var(--em)}
+.sang-x{background:linear-gradient(180deg,#A9FFD6,var(--x) 34%,var(--x2));box-shadow:0 0 14px rgb(var(--x-rgb)/.5),0 0 34px rgb(var(--x-rgb)/.22)}
+.sang-s{background:linear-gradient(180deg,#FFC4B8,var(--s) 34%,var(--s2));box-shadow:0 0 12px rgb(var(--s-rgb)/.34)}
+@media (prefers-reduced-motion:reduce){.nut-den::before{animation:none}.sg-quet{display:none}}

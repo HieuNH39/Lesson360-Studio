@@ -35,6 +35,12 @@
     while (b > a && /\s/.test(l.s[b - 1])) b--;
     return Object.assign(cut(l, a, b), { img: l.img || [] });
   };
+  // Tỉ lệ kí tự mang kiểu chữ `c` (gạch chân, đậm), không kể khoảng trắng
+  const tiLe = (l, c) => {
+    let n = 0, k = 0;
+    for (let i = 0; i < l.s.length; i++) if (/\S/.test(l.s[i])) (n++, l.f[i] & c && k++);
+    return n ? k / n : 0;
+  };
   const redRatio = (l) => {
     let n = 0, r = 0;
     for (let i = 0; i < l.s.length; i++) if (!/\s/.test(l.s[i])) (n++, l.f[i] & RED && r++);
@@ -392,7 +398,9 @@
     sub: /^\s*([a-h])\s*[).]\s*/,
     keyHead: /^\s*(BẢNG\s+)?(ĐÁP ÁN|HƯỚNG DẪN CHẤM)\b|^\s*Bảng đáp án/i,
     guide: /^\s*(Hướng dẫn (trả lời|chấm|giải)|Gợi ý (trả lời|đáp án)|Đáp án|Trả lời)\s*[:.]?/i,
-    exp: /^\s*(Giải thích|Lời giải|Vì)\s*[:.]/i,
+    exp: /^\s*(Giải thích|Lời giải(?: chi tiết)?|Vì)\s*[:.]/i,
+    // "Đáp án: C", "Đáp án đúng là B.", "⇒ Chọn A", "Vậy chọn đáp án D"
+    da: /^\s*(?:[-–=⇒→>*•➔]+\s*)?(?:Vậy\s+)?(?:Chọn(?:\s+(?:đáp án|phương án|câu|ý))?|(?:Đáp\s*án|Đáp\s*số|Đ\s*\/?\s*[AÁ]|Trả lời|Answer|Key)(?:\s+(?:đúng|là|cần chọn))*)\s*[:.\-–]?\s*/i,
     lv: /\s*\[\s*((?:NB|TH|VDC|VD|Biết|Hiểu|Vận dụng(?: cao)?)(?:\s*[+,/–-]\s*(?:NB|TH|VDC|VD|Biết|Hiểu|Vận dụng))*)\s*\]\s*$/i,
     ds: /[\s→\->–:([]*\s*(ĐÚNG|SAI|Đúng|Sai|Đ|S)\s*[)\].]?\s*$/,
     lead: /^\s*(["“”«]|Đọc|Cho (đoạn|các|bảng|thông tin|tư liệu)|Dựa vào|Quan sát|Tư liệu)/i
@@ -427,6 +435,7 @@
     const newQ = (no, line) => {
       const q = { no, part: S.part, sec: S.sec, stem: [], mat: S.pend.splice(0), opts: [], subs: [], exp: [], guide: [], img: S.pendImg.splice(0), raw: [], lv: "", tbl: null, key2: null, warn: [], closed: false };
       qs.push(q);
+      if (S.keyMode && S.part2) q.part = S.part = S.part2;
       S.cur = q;
       S.keyMode = false;
       return q;
@@ -438,18 +447,50 @@
       if (S.cur) S.cur.lv = LV(m[1]) || S.cur.lv;
       return cut(l, 0, m.index);
     };
+    // Gán đáp án cho câu số `no`. Trong mục đáp án cuối đề: đúng loại (chữ cái cho câu có phương án, Đ/S cho câu có ý), đúng phần, từ trên xuống;
+    // bảng nằm ngay dưới một nhóm câu thì thuộc các câu gần nhất.
+    const soPhan = (t) => (/^\s*PHẦN\s+([IVX]+|\d+)/i.exec(t || "") || [])[1] || "";
     const setKey = (no, k) => {
-      // Bảng đáp án thuộc các câu gần nhất có cùng số trong cùng phần
-      for (let i = qs.length - 1; i >= 0; i--) if (qs[i].no === no && !qs[i].key2) return void (qs[i].key2 = k);
+      const loai = /^[A-H]+$/.test(k) ? "opts" : /^[01?]+$/.test(k) && k.length > 1 ? "subs" : "";
+      let l = qs.filter((q) => q.no === no && !q.key2);
+      const dung = loai ? l.filter((q) => q[loai].length) : [];
+      if (dung.length) l = dung;
+      const phan = S.keyMode && S.keyPart ? l.filter((q) => soPhan(q.part) === S.keyPart) : [];
+      if (phan.length) l = phan;
+      const q = S.keyMode ? l[0] : l[l.length - 1];
+      if (q) q.key2 = k;
+      return q;
     };
     const tfStr = (arr) => arr.map((x) => (/^(đ|đúng|t|true)$/i.test(x) ? "1" : /^(s|sai|f|false)$/i.test(x) ? "0" : "?")).join("");
 
+    // Đọc một dòng ghi đáp án: { k: "C" | "AC" | "1010" } hoặc { ngan: "12,5" }; at: chỗ bắt đầu phần giải thích viết liền
+    function dongDa(s, q) {
+      const m = q && RX.da.exec(s);
+      if (!m) return null;
+      const r = s.slice(m[0].length);
+      if (q.opts.length >= 2) {
+        const k = /^([A-H](?:\s*(?:,|;|và|\+)\s*[A-H])*)(?![\p{L}\d])\s*[.):;–-]?\s*/u.exec(r);
+        return k ? { k: [...new Set(k[1].match(/[A-H]/g))].sort().join(""), at: m[0].length + k[0].length } : null;
+      }
+      if (q.subs.length >= 2) {
+        const v = [...r.matchAll(/(?:[a-h]\s*[).:–-]?\s*)?(Đúng|Sai|Đ|S)(?![\p{L}])/giu)].map((x) => x[1]), t = /^\s*([ĐS]{2,8})\s*[.]?\s*$/.exec(r);
+        return v.length === q.subs.length ? { k: tfStr(v), at: s.length } : t && t[1].length === q.subs.length ? { k: tfStr([...t[1]]), at: s.length } : null;
+      }
+      const g = r.trim().replace(/\s*[.;]$/, "");
+      if (g && g.length <= 40 && !q.guide.length && (/^[-–+]?\d+(?:[.,]\d+)?(?:\/\d+)?\s*%?$/.test(g) || /trả lời ngắn|điền (khuyết|từ|vào|số)/i.test(`${q.part} ${q.sec}`))) return { ngan: g, at: s.length };
+      return null;
+    }
     function text(l0, boxed) {
       let l = Object.assign(cut(l0, 0, l0.s.length), { img: l0.img || [] });
       const s = l.s;
       if (l.img.length) (S.cur && !S.cur.closed ? S.cur.img : S.pendImg).push(...l.img);
       if (!s.trim()) {
         if (S.cur && !pdf && (S.cur.opts.length >= 2 || S.cur.subs.length >= 2)) S.cur.closed = S.cur.opts.length >= 2;
+        return;
+      }
+      if (S.keyMode && RX.part.test(s) && !/câu hỏi|đề/i.test(s)) {
+        S.keyPart = soPhan(s);
+        S.part2 = s.replace(/\s+/g, " ").trim();
         return;
       }
       if (RX.part.test(s)) {
@@ -470,8 +511,18 @@
         S.cur = null;
         return;
       }
-      if (RX.keyHead.test(s) && !(S.cur && !S.cur.opts.length && RX.guide.test(s))) {
-        Object.assign(S, { cur: null, keyMode: true, pend: [] });
+      if (S.keyMode) {
+        const kd = /^\s*(?:Câu\s*)?(\d{1,3})\s*[-–.:)]?\s*(?:(?:Chọn|Đáp\s*án|Đ\/?A)(?:\s+(?:đúng|là|đáp án))*\s*[:.]?\s*)?([A-H](?:\s*,\s*[A-H])*)(?![\p{L}\d])\s*[.):–-]?\s*(.*)$/iu.exec(s);
+        if (kd && /^[A-H]/.test(kd[2])) {
+          S.giai = setKey(Number(kd[1]), kd[2].replace(/[\s,]/g, ""));
+          if (S.giai && kd[3].trim()) S.giai.exp.push(cut(l, s.length - kd[3].length, s.length));
+          return;
+        }
+        if (S.giai && !mq) return void S.giai.exp.push(l); // lời giải nằm dưới dòng đáp án
+      }
+      const mucDa = /^\s*(BẢNG\s+)?ĐÁP ÁN(\s+(ĐỀ|CHI TIẾT|VÀ)\b.*)?\s*[:.]?\s*$/.test(s); // dòng tiêu đề viết hoa riêng: chắc chắn là mục đáp án
+      if (mucDa || (RX.keyHead.test(s) && !(S.cur && !S.cur.opts.length && RX.guide.test(s)) && !dongDa(s, S.cur))) {
+        Object.assign(S, { cur: null, keyMode: true, keyPart: "", part2: "", pend: [], giai: null });
         return;
       }
       if (RX.sec.test(s) && !mq) {
@@ -504,6 +555,17 @@
         else if (S.pend.length && pdf) S.pend.push(l);
         return;
       }
+      const da = dongDa(s, q);
+      if (da) {
+        q.raw.push(rawOf(l));
+        if (da.k) q.key2 = da.k;
+        else q.ngan = da.ngan;
+        q.co = 1;
+        if (da.at < s.length && s.slice(da.at).trim()) q.exp.push(cut(l, da.at, s.length));
+        q.closed = q.opts.length >= 2 || q.closed;
+        return;
+      }
+      if (q.co && (RX.exp.test(s) || q.exp.length) && !RX.lead.test(s)) return void q.exp.push(l);
       if (q.closed && !optMarks(s, q.opts.length).length) {
         if (RX.exp.test(s) || RX.guide.test(s)) return void q.exp.push(l);
         if (RX.lead.test(s) || S.pend.length) S.pend.push(l);
@@ -577,7 +639,8 @@
         const a = T[i], b = T[i + 1];
         const nums = a.filter((x) => /^(Câu\s*)?\d{1,3}$/i.test(x)).length;
         const ans = b.filter((x) => /^[A-H](\s*,\s*[A-H])*$/.test(x)).length;
-        if (nums >= 1 && ans >= 1 && nums >= ans && (nums >= 2 || /câu/i.test(a[0]))) {
+        const khop = a.filter((x, k) => /^(Câu\s*)?\d{1,3}$/i.test(x) && /^[A-H](\s*,\s*[A-H])*$/.test(b[k] || "")).length;
+        if (khop && nums >= ans && (khop >= 2 || /câu/i.test(a[0]))) {
           a.forEach((x, k) => {
             const n = /^(?:Câu\s*)?(\d{1,3})$/i.exec(x);
             if (n && /^[A-H](\s*,\s*[A-H])*$/.test(b[k] || "")) setKey(Number(n[1]), b[k].replace(/[\s,]/g, ""));
@@ -586,6 +649,14 @@
           i++;
         }
       }
+      // Bảng dọc: mỗi hàng "1 | C", có thể nhiều cặp cột cạnh nhau; hoặc mỗi ô "1.C"
+      const cap = [], o1 = [];
+      T.forEach((r) => {
+        for (let k = 0; k + 1 < r.length; k++) if (/^(Câu\s*)?\d{1,3}\.?$/i.test(r[k]) && /^[A-H](\s*,\s*[A-H])*$/.test(r[k + 1])) cap.push([Number(/\d+/.exec(r[k])[0]), r[k + 1].replace(/[\s,]/g, "")]), k++;
+        r.forEach((x) => { const m = /^(?:Câu\s*)?(\d{1,3})\s*[-–.:)]?\s*([A-H])$/i.exec(x); m && /[A-H]/.test(m[2]) && o1.push([Number(m[1]), m[2]]); });
+      });
+      const ct = cap.length >= 2 ? cap : o1.length >= 2 && o1.length >= flat.length * 0.6 ? o1 : null;
+      if (!hit && ct) (ct.forEach(([n, k]) => setKey(n, k)), (hit = true));
       if (hit) return void ((S.cur = null), (S.pend = []));
       // Bảng Đúng/Sai của một câu: Ý | a) | b)… – Đúng/Sai | Đ | S…
       if (T.length === 2) {
@@ -658,18 +729,27 @@
         q.opts = r.opts.map((o) => htmlQ([o.l]));
         q.type = ks.length >= 2 ? "multi" : "mcq";
         q.key = ks.join(",");
+        // Không có màu đỏ: nhận phương án gạch chân; hoặc in đậm nếu chỉ đúng một phương án đậm
+        const khac = (c) => { const l = r.opts.map((o, i) => (tiLe(o.mark, c) > 0.4 || tiLe(o.l, c) > 0.6 ? i : -1)).filter((i) => i >= 0); return l.length && l.length < r.opts.length ? l : []; };
+        const gach = ks.length ? [] : khac(U), dam = ks.length || gach.length ? [] : khac(B), kieu = gach.length ? gach : dam.length === 1 ? dam : [];
         const k2 = r.key2 && /^[A-H]+$/.test(r.key2) ? r.key2.split("").map((c) => c.charCodeAt(0) - 65).join(",") : null;
         if (!ks.length && k2 != null) {
           q.key = k2;
           q.type = k2.includes(",") ? "multi" : "mcq";
-          q.warn.push("tu-bang");
+          q.lay = r.co ? "dong" : "bang";
+          if (kieu.length && gach.length && kieu.join(",") !== k2) q.warn.push("mau-thuan");
+        } else if (!ks.length && kieu.length) {
+          q.key = kieu.join(",");
+          q.type = kieu.length > 1 ? "multi" : "mcq";
+          q.lay = gach.length ? "gach" : "dam";
+          if (kieu.length > 1) q.warn.push("nhieu-do");
         } else if (!ks.length) q.warn.push("khong-do");
         else if (k2 != null && k2 !== q.key) q.warn.push("mau-thuan");
         if (ks.length >= 2) q.warn.push("nhieu-do");
         if (ks.length === r.opts.length) q.warn.push("tat-ca-do");
         if (q.opts.length < 4) q.warn.push("thieu-pa");
         if (q.opts.some((o) => !plain(o))) q.warn.push("pa-trong");
-        q.exp = htmlQ(r.exp).replace(/^(?:<[bi]>)?Giải thích\s*[:.]\s*/i, "");
+        q.exp = htmlQ(r.exp).replace(/^(?:<[bi]>)?(?:Giải thích|Lời giải(?: chi tiết)?)\s*[:.]\s*/i, "");
       } else if (r.subs.length >= 2) {
         const ds = r.subs.map((s) => dsOf(s.l));
         const whole = r.subs.map((s) => redRatio(s.mark) > 0.4 || redRatio(s.l) > 0.6);
@@ -684,7 +764,7 @@
           const marked = byText || whole.some(Boolean);
           q.key = marked ? col : tb || "?".repeat(q.opts.length);
           if (marked && col.includes("?") && tb) q.key = [...col].map((c, i) => (c === "?" ? tb[i] || "?" : c)).join("");
-          if (!marked && tb) q.warn.push("tu-bang");
+          if (!marked && tb) q.lay = r.co ? "dong" : "bang";
           if (q.key.includes("?")) q.warn.push("khong-do");
           if (marked && tb && !tb.includes("?") && tb !== q.key) q.warn.push("mau-thuan");
           if (q.opts.length !== 4) q.warn.push("thieu-pa");
@@ -694,6 +774,13 @@
           q.q = htmlQ(r.stem.concat(r.subs.map((s) => ({ s: s.mark.s + s.l.s, f: s.mark.f.concat(s.l.f) }))));
           q.guide = htmlQ(r.guide);
         }
+      } else if (r.ngan != null) {
+        // Câu trả lời ngắn: học sinh gõ số hoặc từ
+        q.type = "dien";
+        q.q = htmlQ(r.stem);
+        q.opts = [u.esc(r.ngan)];
+        q.exp = htmlQ(r.exp).replace(/^(?:<[bi]>)?(?:Giải thích|Lời giải(?: chi tiết)?)\s*[:.]\s*/i, "");
+        q.lay = "dong";
       } else {
         q.type = "essay";
         q.q = htmlQ(r.stem);
@@ -718,17 +805,24 @@
     });
     return out;
   }
+  // Đáp án lấy từ đâu, để báo một dòng cho thầy cô sau khi nhập
+  I.LAY = { bang: "bảng đáp án", dong: "dòng “Đáp án” dưới câu hỏi", gach: "phương án gạch chân", dam: "phương án in đậm" };
+  I.nguon = (qs) => {
+    const c = {};
+    qs.forEach((q) => q.lay && (c[q.lay] = (c[q.lay] || 0) + 1));
+    return Object.keys(c).map((k) => `${c[k]} câu theo ${I.LAY[k]}`).join(", ");
+  };
   I.WARN = {
     "cong-thuc": "Có công thức MathType: gõ lại bằng công cụ Phương trình của Word hoặc chụp ảnh",
-    "khong-do": "Chưa có đáp án tô đỏ",
-    "nhieu-do": "Nhiều đáp án đỏ – xác nhận là câu nhiều đáp án",
+    "khong-do": "Chưa thấy đáp án: thầy cô bấm chọn phương án đúng",
+    "nhieu-do": "Nhiều phương án được đánh dấu: xác nhận đây là câu nhiều đáp án",
     "tat-ca-do": "Mọi phương án đều tô đỏ",
     "thieu-pa": "Thiếu hoặc khác 4 phương án/ý",
     "pa-trong": "Có phương án trống",
     "nhay-so": "Số câu nhảy cóc",
     trung: "Trùng với câu khác",
-    "mau-thuan": "Màu đỏ khác bảng đáp án",
-    "tu-bang": "Lấy đáp án từ bảng đáp án",
+    "mau-thuan": "Phương án đánh dấu khác với đáp án ghi trong đề",
+    "tu-bang": "Lấy đáp án từ bảng đáp án", // phiên bản cũ còn ghi nhãn này
     "de-trong": "Chưa đọc được đề"
   };
 
@@ -773,12 +867,22 @@
     MX = [];
     if (/\.doc$/i.test(name)) throw new Error("Đây là tệp Word đời cũ (.doc). Thầy cô mở bằng Word, chọn Lưu thành → Word Document (.docx) rồi tải lại.");
     if (buf.byteLength > 30 * 1048576) throw new Error("Tệp lớn hơn 30 MB. Thầy cô nén ảnh trong Word rồi tải lại.");
+    // Lỗi của thư viện đọc tệp là tiếng Anh: đổi sang lời chỉ cách sửa
+    const doc = async (f, loai, sua) => {
+      try {
+        return await f();
+      } catch (e) {
+        console.warn(e);
+        if (/[À-ỹ]/.test(String(e && e.message))) throw e;
+        throw new Error(/memory|allocation|too large/i.test(String(e && e.message)) ? "Tệp quá nặng so với máy này. Thầy cô nén ảnh trong tệp hoặc tách thành hai tệp rồi tải lại." : `Không mở được tệp ${loai} này, có thể tệp bị hỏng hoặc đang đặt mật khẩu. ${sua}`);
+      }
+    };
     if (/\.docx$/i.test(name)) {
       if (!window.JSZip) await u.loadScript("js/vendor/jszip.min.js");
       onProgress && onProgress("Đang đọc tệp Word…");
-      qs = finish(parse(await readDocx(buf)));
-    } else if (/\.pdf$/i.test(name)) qs = finish(parse(await readPdf(buf, onProgress), { pdf: true }));
-    else if (/\.(xlsx|xls|csv)$/i.test(name)) qs = await readXlsx(buf);
+      qs = await doc(async () => finish(parse(await readDocx(buf))), "Word", "Thầy cô mở tệp bằng Word, lưu lại thành .docx mới rồi tải lên.");
+    } else if (/\.pdf$/i.test(name)) qs = await doc(async () => finish(parse(await readPdf(buf, onProgress), { pdf: true })), "PDF", "Thầy cô mở tệp gốc rồi xuất lại PDF, hoặc tải bản Word lên.");
+    else if (/\.(xlsx|xls|csv)$/i.test(name)) qs = await doc(() => readXlsx(buf), "Excel", "Thầy cô tải lại tệp Excel mẫu, dán câu hỏi vào rồi tải lên.");
     else throw new Error("Chỉ nhận tệp Word (.docx), PDF có lớp chữ hoặc Excel mẫu.");
     if (!qs.length) throw new Error("Không tìm thấy câu hỏi nào. Câu hỏi cần bắt đầu bằng “Câu 1.” và phương án bằng “A.”, “B.”…");
     return qs.map(restore);

@@ -2,11 +2,11 @@
 <html lang="vi" class="stage-page">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-hashes' 'sha256-tKFrp41RsBsS5RJizcBJqyWDGOZ3Qbw35ed89xeLnPA=' 'sha256-9gOBGqEQINNDuds+tkXbNzih6klbz+KeCyxEj4KRLeM=' 'sha256-Ul1RMxNBbPGH9E+ofhdT7m0RVSwiCXU33cMrTtNPpo8=' 'sha256-7/lXx+eTcyfBl64Ia8+XaQ+Rc9REZbclAAvIaJzlTPI=' https://apis.google.com https://www.gstatic.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' data: blob: https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; frame-src 'self' data: blob: https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-hashes' 'sha256-tKFrp41RsBsS5RJizcBJqyWDGOZ3Qbw35ed89xeLnPA=' 'sha256-Ul1RMxNBbPGH9E+ofhdT7m0RVSwiCXU33cMrTtNPpo8=' 'sha256-7/lXx+eTcyfBl64Ia8+XaQ+Rc9REZbclAAvIaJzlTPI=' 'sha256-9f8ZK5epjuMsYtXFjPqrgJI0L4QOAUYmJdHtT+RSH/c=' https://apis.google.com https://www.gstatic.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' data: blob: https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; frame-src 'self' data: blob: https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>360° Arena – Nhập mã phòng để vào trận</title>
 <meta name="description" content="360° Arena: học sinh nhập mã phòng 6 chữ số để vào trận ôn tập, không cần tài khoản. Trường TH, THCS & THPT FPT Bắc Giang.">
-<meta name="theme-color" content="#2C1478">
+<meta name="theme-color" content="#0B0A14">
 <link rel="canonical" href="https://hieunh39.github.io/Lesson360-Studio/arenachoi.html">
 <link rel="manifest" href="arena.webmanifest">
 <meta name="apple-mobile-web-app-title" content="360° Arena">
@@ -16,11 +16,10 @@
 
 <link rel="icon" href="assets/img/logo-arena.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/arena-512m.png">
-<link rel="preload" href="assets/fonts/be-vietnam-pro-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/be-vietnam-pro-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/l360.css?v=f8527cb7">
-<link rel="stylesheet" href="assets/css/san.css?v=e5400aa0">
-<link rel="stylesheet" href="assets/css/choi.css?v=2408b32c">
+<link rel="preload" href="assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/nunito-vi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/anhsang.css?v=f54e264d">
+<link rel="stylesheet" href="assets/css/hs.css?v=4c712b47">
 </head>
 <body>
 <div id="app"></div>
@@ -32,27 +31,31 @@
 <script src="js/core/util.js?v=9e139b4b"></script>
 <script src="js/core/congthuc.js?v=e14d8a4c"></script>
 <script src="js/core/store.js?v=f8500863"></script>
-<script src="js/core/sound.js?v=b4141ae3"></script>
-<script src="js/core/ui.js?v=24551359"></script>
-<script src="js/core/blocks.js?v=b820a099"></script>
-<script src="js/core/ve2d.js?v=f005b18b"></script>
-<script src="js/core/ve2dao.js?v=65bdfed1"></script>
-<script src="js/core/ve2dtrum.js?v=3107c572"></script>
-<script src="js/core/nhanvat.js?v=860ac26b"></script>
-<script src="js/core/arena.js?v=4558f739"></script>
-<script src="js/core/chude.js?v=4cdd1572"></script>
-<script src="js/core/tudo.js?v=3cad0cf7"></script>
-<script src="js/core/trochoi.js?v=93ab6dc3"></script>
-<script src="js/choi/hinh.js?v=324acda3"></script>
-<script src="js/choi/may.js?v=2abbdbbd"></script>
-<script src="js/choi/leo.js?v=f754a87b"></script>
-<script src="js/choi/dua.js?v=248304c2"></script>
-<script src="js/choi/trum.js?v=79d15cae"></script>
-<script src="js/choi/xay.js?v=270d09d7"></script>
-<script src="js/choi/keoco.js?v=46ad63b5"></script>
-<script src="js/choi/kho.js?v=066acdc6"></script>
-<script src="js/choi/tranh.js?v=a45e6520"></script>
-<script src="js/choi/dat.js?v=fb8f05f3"></script>
-<script src="js/pages/arenachoi.js?v=9dc14959"></script>
+<script src="js/tohe/bot.js?v=8523b8a9"></script>
+<script src="js/tohe/do.js?v=e8ced924"></script>
+<script src="js/tohe/trang.js?v=19d3a777"></script>
+<script src="js/tohe/phu.js?v=2e5a7110"></script>
+<script src="js/tohe/mu.js?v=cb64cfec"></script>
+<script src="js/tohe/mang.js?v=fd749b58"></script>
+<script src="js/tohe/ban.js?v=64b9c023"></script>
+<script src="js/core/tohe.js?v=6c3f9dd9"></script>
+<script src="js/core/arena.js?v=4dcc3fc6"></script>
+<script src="js/core/canh.js?v=b1515ece"></script>
+<script src="js/core/anhsang.js?v=cb73a101"></script>
+<script src="js/core/amnhac.js?v=e5286490"></script>
+<script src="js/san/chung.js?v=466caead"></script>
+<script src="js/hs/khung.js?v=0e0d1d8f"></script>
+<script src="js/core/tudo.js?v=25ff3e9f"></script>
+<script src="js/hs/phien.js?v=824351bc"></script>
+<script src="js/hs/loai.js?v=a8ccdc44"></script>
+<script src="js/hs/cau.js?v=9c4cb64d"></script>
+<script src="js/hs/hoi.js?v=320e098b"></script>
+<script src="js/hs/vao.js?v=8abff869"></script>
+<script src="js/hs/lam.js?v=e3c3753e"></script>
+<script src="js/hs/tinh.js?v=3bec7000"></script>
+<script src="js/hs/thi.js?v=df4849dc"></script>
+<script src="js/hs/ketqua.js?v=56710e4e"></script>
+<script src="js/hs/giamsat.js?v=98c1ddef"></script>
+<script src="js/pages/arenachoi.js?v=182f994e"></script>
 </body>
 </html>
