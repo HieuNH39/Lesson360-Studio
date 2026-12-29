@@ -134,7 +134,7 @@
       <div class="cho-gi"><p class="cho-w" role="status">${hen ? `Bài mở lúc ${u.fmtDateTime(m.start)}` : "Chờ thầy cô bắt đầu"}<span class="cho-n" hidden>${HS.ic("nhom")}<b></b></span></p><p class="nho cho-b"><span>${u.esc(m.title)}</span></p></div>
       <div class="cho-ph"><p class="d-o d-ma" aria-label="Mã phòng">${HS.maPhong(G.ma)}</p><button type="button" class="d-n" id="menu" aria-label="Cài đặt" aria-haspopup="true">${HS.ic("menu")}</button>${HS.GS.toanMan() ? `<button type="button" class="d-n d-full" id="full" aria-label="Toàn màn hình">${HS.ic("phong")}</button>` : ""}${luat.length ? `<p class="cho-m">${u.esc(luat[0])}</p>` : ""}</div>
       <button type="button" class="cho-em" aria-label="Tò He của em" data-im="1"><div></div></button>
-      <div class="cho-te">${HS.nhanDoi()}${m.ls || c.anon ? `<b class="te">${u.esc(G.ten())}</b>` : `<button type="button" class="te" id="st" aria-label="Sửa tên">${u.esc(G.ten())}${HS.ic("but")}</button>`}${toc ? `<button type="button" class="te" id="doi">${HS.ic("xucxac")}<span>Đổi bạn khác</span></button>` : ""}${!G.begun && c.guard ? HS.nut("go", "Sẵn sàng", "chinh") : ""}</div>
+      <div class="cho-te">${HS.nhanDoi()}${m.ls || c.anon ? `<b class="te">${u.esc(G.ten())}</b>` : `<button type="button" class="te" id="st" aria-label="Sửa tên">${u.esc(G.ten())}${HS.ic("but")}</button>`}${toc ? `<button type="button" class="te" id="doi" aria-label="Đổi bạn khác">${HS.ic("xucxac")}<span>Đổi bạn khác</span></button>` : ""}${!G.begun && c.guard ? HS.nut("go", "Sẵn sàng", "chinh") : ""}</div>
       ${toc && m.kind === "live" && c.em ? `<div class="em5 cho-e ac-em" role="group" aria-label="Thả biểu cảm">${EM5.map((x) => `<button type="button" data-em="${x}" data-im="1">${A.EM[x]}</button>`).join("")}</div>` : ""}`, { che: c.calm ? "mo" : "san", vao: !lan2 });
     r._k = k;
     const em = u.$(".cho-em", r), hinh = em.firstElementChild;
@@ -143,7 +143,11 @@
     const dat = () => {
       const K = HS.canh && HS.canh.buc ? HS.canh.buc() : { x: innerWidth / 2, y: innerHeight * 0.62, cao: innerHeight * 0.3 }, cao = K.cao * 1.12;
       em.style.cssText = `left:${K.x.toFixed(1)}px;top:${(K.y - cao * L360.TH.CHAN).toFixed(1)}px;height:${cao.toFixed(1)}px;width:${(cao * 0.8).toFixed(1)}px`;
-      r.style.setProperty("--buc", `${(K.duoi ? K.duoi.y + K.duoi.ry : K.y + 60).toFixed(0)}px`);
+      // Hàng nhãn dưới bục luôn cách khay biểu cảm: chật thì gộp hàng, vẫn chật thì nhích lên sát bục
+      const te = u.$(".cho-te", r), khay = u.$(".cho-e", r), buc = Math.round(K.duoi ? K.duoi.y + K.duoi.ry : K.y + 60), day = () => (khay ? khay.offsetTop : r.clientHeight) - 12 - te.offsetHeight;
+      te.classList.remove("gon");
+      te.classList.toggle("gon", buc + 14 > day());
+      te.style.top = `${Math.max(buc + 4, Math.min(buc + 14, day()))}px`;
     };
     dat();
     let hr = 0;
