@@ -163,6 +163,11 @@
   HS.theGiua = ({ nhan = "", de, chu = "", them = "", nut = "", nv = true }) => `<div class="tg">${nv ? `<div class="tg-nv" aria-hidden="true"></div>` : ""}<div class="tg-t khung">${nhan ? `<p class="nho">${nhan}</p>` : ""}<h1>${de}</h1>${chu ? `<p class="tg-c">${chu}</p>` : ""}${them}${nut}</div></div>`;
   HS.ganThe = (r, av, tt = "vui") => HS.song(u.$(".tg-nv", r), av, tt, { khung: "ban" });
   // Thanh mảnh ở mép trên các màn không phải câu hỏi: rời phòng (hoặc biểu trưng) bên trái; mã phòng, cài đặt, toàn màn hình bên phải
+  // Nhãn đội: trong Sân chơi dùng tên và hiệu của trò, đúng như màn chiếu; phiên cũ có chia đội dùng đội của lõi
+  HS.nhanDoi = () => {
+    const G = HS.G, i = G.C.tm, San = L360.San, d = G.khu() === "san" && San && San.DOI && San.DOI[i];
+    return i == null || !G.cfg().team ? "" : d ? `<span class="d-doi" style="--d:${d.m}">${San.hieu(i)}<span>${d.ten}</span></span>` : L360.Arena.team(i);
+  };
   HS.thanhGoc = ({ ra = true, menu = true } = {}) => `<header class="goc-t">${ra ? `<button type="button" class="d-n" id="thoat" aria-label="Rời phòng, nhập mã khác">${HS.ic("sai")}</button>` : `<img class="d-logo" src="assets/img/logo-arena.svg" alt="360° Arena">`}<div class="d-p">${L360.xem ? "" : `<p class="d-o d-ma" aria-label="Mã phòng">${HS.maPhong(HS.G.ma)}</p>`}${menu ? `<button type="button" class="d-n" id="menu" aria-label="Cài đặt" aria-haspopup="true">${HS.ic("menu")}</button>` : ""}${menu && HS.GS && HS.GS.toanMan() ? `<button type="button" class="d-n d-full" id="full" aria-label="Toàn màn hình">${HS.ic("phong")}</button>` : ""}</div></header>`;
   HS.ganGoc = (r) => { const m = u.$("#menu", r), f = u.$("#full", r); if (m) m.onclick = () => HS.menu(m); if (f) f.onclick = () => HS.GS.doiFs(); };
   HS.dau = (ma, co = 48, tt = "thuong") => `<span class="dau-th" style="width:${co}px;height:${co}px">${L360.TH.svg(ma, { khung: "dau", tt })}</span>`;

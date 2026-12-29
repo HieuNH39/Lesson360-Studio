@@ -54,7 +54,7 @@
     const so = T ? [o(`${T.vung}<small>/${T.tong}</small>`, "Đã vững"), T.sua ? o(T.sua, "Tự sửa đúng") : ""] : pt == null ? [o(`${daLam}<small>/${M.n}</small>`, "Câu đã làm")]
       : cham10 ? [o(`${u.round1(R.d10)}<small>/10</small>`.replace(".", ","), "Điểm"), o(`${daDung}<small>/${nT}</small>`, "Câu đúng")]
       : [row && row.h ? o(oHang(row), het ? "Thứ hạng" : "Hạng lúc này", "kq-h") : "", diem != null ? o(HS.so(diem), "Điểm số", "kq-m") : "", row && row.h && diem != null ? "" : o(`${daDung}<small>/${nT}</small>`, "Câu đúng")];
-    const doi = G.C.tm != null && G.cfg().team ? `<p class="kq-doi">${A.team(G.C.tm)}</p>` : "";
+    const nhan = HS.nhanDoi(), doi = nhan ? `<p class="kq-doi">${nhan}</p>` : "";
     const xu = M.mode === "toc" && !L360.xem ? (G.aw ? (G.awNhan || TD().cl[G.ma] ? `<p class="xu-n">Em nhận được ${TD().xu(G.aw)}</p>` : TD().member() ? `<p class="xu-n">${TD().xu(G.aw)}</p>` : `<p class="xu-n">Em được ${TD().xu(G.aw)} ${HS.nut("", "Đăng nhập để giữ xu", "chu", "", "data-gg")}</p>`) : het ? "<p></p>" : `<p class="nho">${G.nha() ? "Xu được cộng khi thầy cô xem kết quả." : "Xu được cộng khi trận kết thúc."}</p>`) : "<p></p>";
 
     /* ----- Thanh câu đúng, các viên số liệu ----- */
