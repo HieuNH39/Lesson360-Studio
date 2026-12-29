@@ -1988,3 +1988,5 @@ html.app[data-theme='dark'] .cn-tt.co{background:rgba(106,167,230,.14)}
 .lb-nut{margin-top:14px;gap:8px}.lb-nut .btn{min-height:44px}.lb-cat .row{padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap}
 @media (max-width:640px){.lb-hai{grid-template-columns:1fr}.lb-nhan{bottom:12px;width:calc(100vw - 24px)}.lb-nhan .btn{min-height:44px}}
 @media print{.lb-nhan{display:none!important}}
+/* Safari giữ bề rộng tính lúc phông chưa tải xong nên trang Trộn đề trượt ngang được vài chục px ở cỡ iPad */
+main:has(.td-grid){overflow-x:clip}
