@@ -36,6 +36,8 @@ Web là trang tĩnh: **GitHub Pages** (hoặc Netlify) phục vụ trang, **Fire
 3. Giáo viên đăng kí bằng email công ty (phải xác minh email) → yêu cầu chờ duyệt → tổ trưởng hoặc quản trị duyệt và chọn môn phụ trách. Tên tài khoản là phần trước `@` của email (ví dụ HieuNH39).
 4. Quản trị tải **Danh sách lớp** (Excel, theo năm học, Khối → Lớp) ở trang `lophoc.html` để giáo viên chọn lớp khi mở tiết.
 5. Quản trị nạp **Phụ lục 1** và **Syllabus CSDL** của trường cho từng môn (trang Phụ lục 1, trang Báo giảng).
+   - Trang Báo giảng còn nhận **bảng phân chia số tiết** (tệp phân công chuyên môn có trang “Kế hoạch giáo dục năm học”, bảng phân bổ Lịch sử – Địa lí theo chặng tuần, bảng KHTN theo tuần). Bảng này cho biết mỗi tuần mỗi môn mấy tiết chính khoá, mấy tiết TH; dùng để tách TH của Toán, Ngữ văn, môn tự chọn lớp 12 và tính bù tuần chưa có trong sổ. Bản năm 2026–2027 có sẵn ở `data/baogiang/2026-2027/sotiet.json`; bản quản trị lưu ở `baogiang/syllabus/<năm học>/SOTIET` (dùng luật Firebase đang có). Năm sau: chọn năm học rồi tải tệp mới, hoặc tải bảng Excel về sửa rồi nạp lại.
+   - Kiểm thử: `node tests/baogiang/chinh_khoa_th.js` và `python3 tests/baogiang/thu_nam_hoc.py 300`.
 
 ## 5. Kiểm tra nhanh
 

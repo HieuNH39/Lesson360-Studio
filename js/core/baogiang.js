@@ -4,6 +4,10 @@
    - Quy tắc: báo lần lượt theo từng tuần; mỗi tiết của một lớp chỉ báo một lần (đối chiếu với SỔ các tuần khác);
      Ngữ văn, Lịch sử, Địa lí, LS&ĐL, GDCD, GDKT&PL (kiểm tra chung) không báo tiết kiểm tra;
      GDĐP, HĐTN (kiểm tra/đánh giá tại lớp) báo tiết kiểm tra như tiết thường.
+   - Môn có tiết tự học, tăng cường (mã TH… : Toán, Ngữ văn, môn tự chọn lớp 12): hai dãy số chạy riêng. Mỗi tuần báo đủ số tiết chính khoá
+     theo bảng phân chia số tiết của trường trước, các tiết còn lại trong tuần mới lần lượt là TH. Tuần mất tiết thì TH dồn sang tuần sau.
+   - Phân chia số tiết (BG.soTiet): số tiết chính khoá, TH mỗi tuần của từng khối – môn. Dùng để tách TH và để tính bù tuần chưa có trong sổ
+     (Lịch sử, Địa lí THCS đổi số tiết theo từng chặng tuần nên không đếm theo thời khoá biểu của tuần khác được).
    - HĐTN-HN: mỗi tuần đúng 3 tiết của Syllabus. Tuần n gồm tiết thứ 3n−2, 3n−1, 3n: tiết ĐẦU là của giáo viên chủ nhiệm,
      hai tiết sau là của giáo viên bộ môn. Ai có HĐTN ở tiết 1 sáng thứ Hai thì mặc định là chủ nhiệm lớp đó.
      Vì vậy tiết HĐTN tính theo SỐ TUẦN, không đếm nối tiếp (đếm nối tiếp sẽ chậm cả dãy khi thiếu một tuần).
@@ -50,6 +54,36 @@
     return m ? m[1] : /^(cn|chu nhat)/.test(n) ? "CN" : String(v || "").trim();
   };
 
+  // Tên môn viết khác nhau giữa bảng số tiết, Syllabus và template ("Ngữ Văn", "GDKT&PL"…) → một dạng
+  const tenMon = (m) => norm(m).replace(/\bly\b/g, "li").replace(/\s*[,&-]\s*/g, " ").replace(/\s+va\s+/g, " ");
+  // Một dòng trong bảng kế hoạch của trường → các môn trong Syllabus: [môn, "c" | "th", chia cho]
+  const TU_CHON = ["Vật lí", "Hóa học", "Sinh học", "Tin học", "Lịch sử", "Địa lí", "GDKT&PL", "Tiếng Anh"];
+  function monCuaBang(ten, khoi) {
+    const n = norm(ten), c = (...ds) => ds.map((m) => [m, "c"]);
+    if (/^tu hoc|^tang cuong/.test(n)) return /tu chon|thi tn/.test(n) ? TU_CHON.map((m) => [m, "th", 2]) : /toan/.test(n) ? [["Toán", "th"]] : /ngu van|tieng viet/.test(n) ? [[khoi > 5 ? "Ngữ văn" : "Tiếng Việt", "th"]] : [];
+    if (/^chuyen de/.test(n)) return ["Toán", "Vật lí", "Hóa học", "Ngữ văn", "Lịch sử", "Địa lí"].map((m) => ["Chuyên đề " + m, "c", 3]);
+    if (/^lich su va dia li/.test(n) && khoi > 5) return /\(lich su\)/.test(n) ? c("Lịch sử") : /\(dia li\)/.test(n) ? c("Địa lí") : [];
+    if (/oxford/.test(n)) return khoi > 9 ? c("Oxford Insight Elementary", "Oxford Insight Pre-Intermediate", "Oxford Insight Intermediate", "Oxford Insight Upper-Intermediate", "Oxford Insight Advanced") : khoi > 5 ? c("Oxford Solutions") : c("Oxford");
+    if (/supplementary|bo tro/.test(n)) return c("Supplementary English");
+    if (/^fge english/.test(n)) return c("Tiếng Anh (Năng khiếu Anh)");
+    if (/^fge math/.test(n)) return c("Toán (Năng khiếu Anh)");
+    if (/^fge scien/.test(n)) return c("Khoa học (Năng khiếu Anh)");
+    if (/^smart/.test(n)) return /coding/.test(n) ? c("Coding") : /robot/.test(n) ? c("Robotics") : /ai/.test(n) ? c("Dự án AI") : /stem/.test(n) ? c("STEM") : [];
+    if (/^giao duc cong dan/.test(n)) return c("GDCD");
+    if (/^giao duc dia phuong/.test(n)) return c("GDĐP");
+    if (/^giao duc the chat/.test(n)) return c("Giáo dục thể chất");
+    if (/^giao duc quoc phong/.test(n)) return c("GDQP-AN");
+    if (/am nhac/.test(n)) return c("Âm nhạc");
+    if (/mi thuat|my thuat/.test(n)) return c("Mĩ thuật");
+    if (/^(hd tnhn|hoat dong trai nghiem)/.test(n)) return c("HĐTN");
+    if (/^hoa hoc ?\/ ?dia li/.test(n)) return c("Hóa học", "Địa lí");
+    if (/^sinh hoc ?\/ ?giao duc kt/.test(n)) return c("Sinh học", "GDKT&PL");
+    if (/^tieng anh/.test(n)) return c("Tiếng Anh");
+    if (/^khoa hoc tu nhien/.test(n)) return khoi > 7 ? [] : c("Khoa học Tự nhiên");
+    if (/^mon thi thu/.test(n)) return [];
+    return c(ten.replace(/\s+/g, " "));
+  }
+
   const BG = {
     norm,
     skipKT,
@@ -61,6 +95,7 @@
     keyOf,
     thuOf,
     maOf,
+    HK1,
     cache: {},
     yearOf(d) {
       d = d || new Date();
@@ -145,6 +180,7 @@
         const v = await S().get(`baogiang/syllabus/${nam}`);
         u.entries(v || {}).forEach(([k, d]) => {
           const kk = Number(String(k).replace(/\D/g, ""));
+          if (!/^K\d+$/.test(k)) return;
           const mons = Object.keys(d.mon || {});
           out[kk] = { khoi: kk, rows: mons.reduce((a, m) => a + Object.keys(d.mon[m] || {}).length, 0), mon: mons, nguon: d.nguon || "Quản trị viên tải lên", up: d.up };
         });
@@ -176,6 +212,227 @@
       const y = (t) => t.replace(/\bly\b/g, "li").replace(/\s*[,&-]\s*/g, " ");
       const k = Object.keys(doc.mon).find((m) => norm(m) === n) || (isHDTN(mon) && Object.keys(doc.mon).find(isHDTN)) || Object.keys(doc.mon).find((m) => y(norm(m)) === y(n)) || Object.keys(doc.mon).find((m) => norm(m).replace(/&/g, " va ") === n.replace(/&/g, " va "));
       return k ? { name: k, rows: doc.mon[k] } : null;
+    },
+
+    /* ---------- Phân chia số tiết (kế hoạch giáo dục của trường) ----------
+       { v, nam, nguon, up, khoi: { 7: { "Địa lí": { c: [[1, 4, 1], [5, 9, 2]…], th: [] } } }, lop: { "6E": { "Toán": { th: [] } } } }
+       Mỗi khoảng: [từ tuần, đến tuần, số tiết mỗi tuần]. c: chính khoá · th: tự học, tăng cường. "lop" ghi riêng cho các lớp có tên bắt đầu như vậy. */
+    async soTietDoc(nam) {
+      const ck = `st/${nam}`;
+      if (BG.cache[ck] !== undefined) return BG.cache[ck];
+      let doc = null;
+      try {
+        await S().ready;
+        doc = await S().get(`baogiang/syllabus/${nam}/SOTIET`);
+        if (doc && doc.json) doc = Object.assign(JSON.parse(doc.json), { up: doc.up, nguon: doc.nguon, by: doc.by });
+      } catch (e) {
+        doc = null;
+      }
+      if (!doc)
+        try {
+          const r = await fetch(`data/baogiang/${nam}/sotiet.json`, { cache: "no-cache" });
+          if (r.ok) doc = await r.json();
+        } catch (e) {}
+      return (BG.cache[ck] = doc && doc.khoi ? doc : null);
+    },
+    // Lưu dạng một chuỗi JSON: máy chủ không nhận mảng rỗng và tên môn có dấu "/", "."
+    async saveSoTiet(nam, doc) {
+      const { up, by, nguon, ...x } = doc;
+      await S().set(`baogiang/syllabus/${nam}/SOTIET`, { json: JSON.stringify(x), up: Date.now(), nguon: nguon || "", by: by || "" });
+      delete BG.cache[`st/${nam}`];
+      return BG.soTietDoc(nam);
+    },
+    // Số tiết của một lớp trong tuần w: { c, th } hoặc null khi bảng không có môn này
+    soTiet(doc, khoi, mon, lop, w) {
+      const tim = (o) => {
+        if (!o) return null;
+        const n = tenMon(mon), k = Object.keys(o).find((x) => x === mon) || Object.keys(o).find((x) => tenMon(x) === n);
+        return k ? o[k] : null;
+      };
+      if (!doc || !doc.khoi) return null;
+      const g = tim(doc.khoi[khoi]), rieng = Object.keys(doc.lop || {}).filter((x) => lopOf(lop).startsWith(lopOf(x))).sort((a, b) => b.length - a.length)[0], l = rieng ? tim(doc.lop[rieng]) : null;
+      if (!g && !l) return null;
+      const m = Object.assign({}, g, l), dem = (ds) => (ds || []).reduce((a, [x, y, n]) => a + (w >= x && w <= y ? n : 0), 0);
+      return { c: dem(m.c), th: dem(m.th) };
+    },
+    // Tổng số tiết từ tuần a đến tuần b
+    tongTiet(doc, khoi, mon, lop, a, b) {
+      let c = 0, th = 0, co = false;
+      for (let w = a; w <= b; w++) {
+        const x = BG.soTiet(doc, khoi, mon, lop, w);
+        if (x) (co = true), (c += x.c), (th += x.th);
+      }
+      return co ? { c, th } : null;
+    },
+    // "4" hoặc "1–4: 2, 5–9: 1" ↔ các khoảng tuần
+    docKhoang(t) {
+      const ds = [], x = String(t == null ? "" : t).trim();
+      if (!x || x === "0") return ds;
+      if (/^\d+$/.test(x)) return [[1, 35, Number(x)]];
+      x.split(/[,;\n]+/).forEach((p) => {
+        const m = p.trim().match(/^(?:tuần\s*)?(\d+)(?:\s*[-–—]\s*(\d+))?\s*[:=]\s*(\d+)$/i);
+        if (!m) throw new Error(`Không hiểu "${p.trim()}". Viết như: 4 hoặc 1–18: 1, 19–35: 2`);
+        if (Number(m[3])) ds.push([Number(m[1]), Number(m[2] || m[1]), Number(m[3])]);
+      });
+      return ds;
+    },
+    vietKhoang: (ds) => (!ds || !ds.length ? "0" : ds.length === 1 && ds[0][0] === 1 && ds[0][1] >= 35 ? String(ds[0][2]) : ds.map(([a, b, n]) => `${a === b ? a : a + "–" + b}: ${n}`).join(", ")),
+    /* Đọc tệp Excel phân chia số tiết. Nhận hai kiểu:
+       - tệp kế hoạch của trường (trang "KẾ HOẠCH GIÁO DỤC NĂM HỌC…" có cột Lớp – HK1, HK2; bảng "PHÂN BỔ SỐ TIẾT LỊCH SỬ – ĐỊA LÍ" theo chặng tuần;
+         bảng "PHÂN PHỐI CHƯƠNG TRÌNH LỚP 8" của KHTN theo từng tuần);
+       - bảng gọn tải từ chính trang này: Khối | Môn học | Loại tiết | Từ tuần | Đến tuần | Số tiết mỗi tuần. */
+    async parseSoTiet(file) {
+      await u.loadScript("js/vendor/xlsx.full.min.js");
+      const X = window.XLSX, wb = X.read(await file.arrayBuffer(), { type: "array" });
+      const doc = { v: 1, nguon: file.name, khoi: {}, lop: {} }, ghi = [];
+      const dat = (kho, k, mon, loai, ds) => {
+        // Phần riêng của lớp chỉ giữ những gì có ghi: thiếu thì lấy theo khối, ghi 0 là không học
+        const o = ((kho[k] = kho[k] || {})[mon] = kho[k][mon] || (kho === doc.lop ? {} : { c: [], th: [] }));
+        o[loai] = ds;
+      };
+      const gop = (ds) => ds.filter((x) => x[2] > 0).sort((a, b) => a[0] - b[0]).reduce((ra, x) => {
+        const c = ra[ra.length - 1];
+        if (c && c[2] === x[2] && c[1] + 1 === x[0]) c[1] = x[1];
+        else ra.push(x.slice());
+        return ra;
+      }, []);
+      const so = (v) => {
+        const m = String(v == null ? "" : v).replace(",", ".").match(/^\s*(\d+(?:\.\d+)?)/);
+        return m ? Number(m[1]) : 0;
+      };
+      const bang = wb.SheetNames.map((n) => {
+        const sh = wb.Sheets[n], a = sh && sh["!ref"] ? X.utils.sheet_to_json(sh, { header: 1, raw: true, defval: "", blankrows: true }) : [];
+        // Ô gộp: mọi ô trong vùng cùng giá trị với ô đầu
+        const g0 = sh && sh["!ref"] ? X.utils.decode_range(sh["!ref"]).s : { r: 0, c: 0 };
+        ((sh && sh["!merges"]) || []).forEach((m) => {
+          if (m.e.r - m.s.r > 6 || !a[m.s.r - g0.r]) return;
+          const v = a[m.s.r - g0.r][m.s.c - g0.c];
+          for (let i = m.s.r; i <= m.e.r; i++) for (let j = m.s.c; j <= m.e.c; j++) if (a[i - g0.r] && (a[i - g0.r][j - g0.c] === "" || a[i - g0.r][j - g0.c] == null)) a[i - g0.r][j - g0.c] = v;
+        });
+        return { n, a };
+      });
+      const gon = bang.find(({ a }) => a.slice(0, 6).some((h) => h.some((x) => /^khoi/.test(norm(x))) && h.some((x) => /^tu tuan/.test(norm(x)))));
+      if (gon) {
+        const i = gon.a.findIndex((h) => h.some((x) => /^tu tuan/.test(norm(x)))), h = gon.a[i].map(norm), cot = (re) => h.findIndex((x) => re.test(x));
+        const K = cot(/^khoi/), M = cot(/^mon/), L = cot(/^loai/), A = cot(/^tu tuan/), B = cot(/^den tuan/), N = cot(/^so tiet/), R = cot(/^lop/);
+        const tam = {};
+        gon.a.slice(i + 1).forEach((r) => {
+          const k = khoiOf(String(r[K]).replace(/[^\d]/g, "")), mon = String(r[M] || "").trim(), a = so(r[A]), b = so(r[B]) || a;
+          if (!k || !mon || !a) return;
+          const kho = R >= 0 && String(r[R] || "").trim() ? "lop|" + lopOf(r[R]) : "khoi|" + k, th = L >= 0 && /^(th|tu hoc|tang cuong)/.test(norm(r[L]));
+          (tam[`${kho}|${mon}|${th ? "th" : "c"}`] = tam[`${kho}|${mon}|${th ? "th" : "c"}`] || []).push([a, b, so(r[N])]);
+        });
+        Object.entries(tam).forEach(([k, ds]) => {
+          const [kho, x, mon, loai] = k.split("|");
+          dat(doc[kho], x, mon, loai, gop(ds));
+        });
+        if (!Object.keys(doc.khoi).length) throw new Error("Bảng số tiết chưa có dòng nào đủ Khối, Môn học, Từ tuần, Số tiết.");
+        return doc;
+      }
+      // 1. Trang kế hoạch giáo dục từng cấp
+      bang.forEach(({ n, a }) => {
+        const i = a.findIndex((h) => h.some((x) => /^noi dung giao duc/.test(norm(x))));
+        if (i < 0 || !a.slice(0, i + 1).some((h) => /ke hoach giao duc/.test(norm(h[0])))) return;
+        const cN = a[i].findIndex((x) => /^noi dung giao duc/.test(norm(x))), lop = a[i + 1] || [], ki = a[i + 2] || [], cot = [];
+        let g = "";
+        for (let c = cN + 1; c < Math.max(lop.length, ki.length); c++) {
+          if (/^lop\s*\d/.test(norm(lop[c]))) g = lop[c];
+          const m = norm(g).match(/^lop\s*(\d+)(.*)$/), h = norm(ki[c]).match(/^hk\s*(1|2|ii?)$/);
+          if (m && h) cot.push({ c, k: Number(m[1]), e: /nk|nang khieu/.test(m[2]), hk: /^(2|ii)$/.test(h[1]) ? 2 : 1 });
+        }
+        if (!cot.length) return;
+        const tach = new Set(cot.filter((x) => x.e).map((x) => x.k));
+        a.slice(i + 3).forEach((r) => {
+          const ten = String(r[cN] || "").trim();
+          if (!ten || /^tong so/.test(norm(ten)) || /^tong so/.test(norm(r[0]))) return;
+          [...new Set(cot.map((x) => x.k))].forEach((k) =>
+            monCuaBang(ten, k).forEach(([mon, loai, chia]) => {
+              [false, true].forEach((e) => {
+                const ds = cot.filter((x) => x.k === k && x.e === e).map((x) => [x.hk === 1 ? 1 : HK1 + 1, x.hk === 1 ? HK1 : 35, Math.round(so(r[x.c]) / (chia || 1))]);
+                if (!ds.length) return;
+                const v = gop(ds);
+                if (!e) v.length && dat(doc.khoi, k, mon, loai, v);
+                else if (tach.has(k)) {
+                  // Lớp năng khiếu (tên lớp dạng 6E1): chỉ ghi phần khác với lớp toàn diện
+                  const cu = ((doc.khoi[k] || {})[mon] || {})[loai] || [];
+                  if (JSON.stringify(cu) !== JSON.stringify(v)) dat(doc.lop, k + "E", mon, loai, v);
+                }
+              });
+            })
+          );
+        });
+        ghi.push(n);
+      });
+      // 2. Lịch sử – Địa lí THCS theo chặng tuần
+      bang.forEach(({ a }) => {
+        if (!a.slice(0, 3).some((h) => /phan bo so tiet lich su/.test(norm(h.join(" "))))) return;
+        const gom = {};
+        a.forEach((h, i) => {
+          if (norm(h[0]) !== "khoi" || !a[i + 1] || norm(a[i + 1][0]) !== "tuan") return;
+          const kh = a[i + 1].map((x) => (norm(x).match(/tuan\s*(\d+)(?:\s*[-–—]\s*(\d+))?/) || []).slice(1).map((y) => (y ? Number(y) : 0)));
+          for (let j = i + 2; j < a.length && khoiOf(a[j][0]) >= 1; j++)
+            h.forEach((x, c) => {
+              const mon = norm(x) === "su" ? "Lịch sử" : norm(x) === "dia" ? "Địa lí" : "";
+              if (mon && kh[c] && kh[c][0]) ((gom[`${khoiOf(a[j][0])}|${mon}`] = gom[`${khoiOf(a[j][0])}|${mon}`] || []).push([kh[c][0], kh[c][1] || kh[c][0], so(a[j][c])]));
+            });
+        });
+        Object.entries(gom).forEach(([x, ds]) => {
+          const [k, mon] = x.split("|");
+          dat(doc.khoi, k, mon, "c", gop(ds));
+          Object.keys(doc.lop).forEach((l) => khoiOf(l) === Number(k) && delete doc.lop[l][mon]); // chặng tuần áp dụng cho cả khối
+        });
+        ghi.push("Lịch sử – Địa lí");
+      });
+      // 3. KHTN 8, 9 theo từng tuần (Lí, Hoá, Sinh)
+      bang.forEach(({ a }) => {
+        let k = 0;
+        const gom = {};
+        a.forEach((h, i) => {
+          const m = norm(h.join(" ")).match(/phan phoi chuong trinh lop (\d+)/);
+          if (m) k = Number(m[1]);
+          if (!k || !/^mon\/? ?tuan/.test(norm(h[0]).replace(/\s*\/\s*/, "/ "))) return;
+          for (let j = i + 1; j < a.length && j <= i + 4; j++) {
+            const mon = { ly: "Vật lí", li: "Vật lí", hoa: "Hóa học", sinh: "Sinh học" }[norm(a[j][1])];
+            if (mon) h.forEach((x, c) => c > 2 && so(x) >= 1 && so(x) <= 35 && /^\d+$/.test(String(x).trim()) && (gom[`${k}|${mon}`] = gom[`${k}|${mon}`] || []).push([so(x), so(x), so(a[j][c])]));
+          }
+        });
+        Object.entries(gom).forEach(([x, ds]) => dat(doc.khoi, x.split("|")[0], x.split("|")[1], "c", gop(ds)));
+        if (Object.keys(gom).length) ghi.push("KHTN");
+      });
+      if (!Object.keys(doc.khoi).length) throw new Error("Không thấy bảng phân chia số tiết trong tệp. Cần trang “Kế hoạch giáo dục năm học” (có Lớp, HK1, HK2) hoặc bảng gọn tải từ trang này.");
+      doc.doc = ghi;
+      return doc;
+    },
+    // Bảng gọn để sửa trên Excel rồi tải lại (dùng cho năm học sau)
+    async xuatSoTiet(doc, nam) {
+      await u.loadScript("js/vendor/xlsx.full.min.js");
+      const X = window.XLSX, a = [["Khối", "Lớp (nếu riêng)", "Môn học", "Loại tiết", "Từ tuần", "Đến tuần", "Số tiết mỗi tuần"]];
+      const them = (k, lop, o) => Object.entries(o).forEach(([mon, m]) => ["c", "th"].forEach((t) => (m[t] || []).length ? m[t].forEach(([x, y, n]) => a.push([Number(k), lop, mon, t === "c" ? "Chính khoá" : "TH", x, y, n])) : lop && m[t] && a.push([Number(k), lop, mon, t === "c" ? "Chính khoá" : "TH", 1, 35, 0])));
+      Object.keys(doc.khoi).sort((x, y) => x - y).forEach((k) => {
+        them(k, "", doc.khoi[k]);
+        Object.keys(doc.lop || {}).filter((l) => khoiOf(l) === Number(k)).forEach((l) => them(k, l, doc.lop[l]));
+      });
+      const ws = X.utils.aoa_to_sheet(a), wb = X.utils.book_new();
+      ws["!cols"] = [7, 15, 34, 13, 9, 10, 17].map((w) => ({ wch: w }));
+      ws["!autofilter"] = { ref: ws["!ref"] };
+      X.utils.book_append_sheet(wb, ws, "SoTiet");
+      u.downloadBlob(`So_tiet_${nam}.xlsx`, new Blob([X.write(wb, { bookType: "xlsx", type: "array" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    },
+    // Đối chiếu bảng số tiết với Syllabus: tổng số tiết cả năm của từng môn. Trả về [{khoi, mon, loai, bang, syl, ki1}] những chỗ lệch; ki1: Syllabus mới có đủ học kì I
+    soiSoTiet(doc, syls) {
+      const ra = [];
+      Object.entries(doc.khoi).forEach(([k, o]) => {
+        const sy = syls[k];
+        if (!sy) return;
+        Object.keys(o).forEach((mon) => {
+          const ml = BG.monList(sy, mon), t = BG.tongTiet(doc, k, mon, k + "A", 1, 35), t1 = BG.tongTiet(doc, k, mon, k + "A", 1, HK1);
+          if (!ml || !t) return;
+          const th = ml.rows.filter(isTH).length, c = ml.rows.length - th;
+          if (t.c && Math.abs(t.c - c) > 1) ra.push({ khoi: Number(k), mon: ml.name, loai: "c", bang: t.c, syl: c, ki1: Math.abs(t1.c - c) <= 2 });
+          if ((t.th || th) && Math.abs(t.th - th) > 4) ra.push({ khoi: Number(k), mon: ml.name, loai: "th", bang: t.th, syl: th, ki1: Math.abs(t1.th - th) <= 2 });
+        });
+      });
+      return ra;
     },
 
     /* ---------- Template tuần ---------- */
@@ -265,11 +522,14 @@
     },
 
     /* ---------- Điền ---------- */
-    /* opt: syl {khoi: doc} · ledger {tuần: {rows, src}} · prev {key: {code, tuan}} (tiến độ lưu kiểu cũ)
-            last {key: mã tiết | ""} do giáo viên chọn tay ("" = bắt đầu từ tiết đầu) · roles {key: "auto"|"GVCN"|"GVBM"|"all"}
-            th {key} · off {thứ: lí do} · fix {dòng: mã} · gap {tuần: "bo"} (tuần thiếu không báo tiết nào) · cal (lịch nghỉ)
+    /* opt: syl {khoi: doc} · ledger {tuần: {rows, src}} · prev {key: {code, th, tuan}} (tiến độ lưu kiểu cũ) · sotiet (bảng phân chia số tiết)
+            last {key: mã tiết chính khoá | ""}, lastTH {key: mã TH | ""} do giáo viên chọn tay ("" = bắt đầu từ tiết đầu)
+            theoKH {key: 1} (lấy điểm xuất phát theo bảng số tiết) · cq {key: số tiết chính khoá tuần này}
+            roles {key: "auto"|"GVCN"|"GVBM"|"all"} · th {key: "khong"} (không báo TH) · kt {key: "co"|"khong"} (báo tiết kiểm tra)
+            off {thứ: lí do} · fix {dòng: mã} · gap {tuần: "bo"} (tuần thiếu không báo tiết nào) · cal (lịch nghỉ)
             redo: bỏ các tiết điền sẵn trong tệp và tính lại
-       Kết quả: rows (out, ten, flag, lv: "bad"|"warn"|"info"), last, gaps, est {key: [mã tính bù]}, sot {key: [mã bị bỏ sót]}, need [key chưa biết tiến độ] */
+       Kết quả: rows (out, ten, loai: "c"|"th", flag, lv: "bad"|"warn"|"info"), last, lastTH, gaps (mọi tuần thiếu), chan (tuần thiếu sát tuần đang làm, phải xử lí),
+       est {key: [mã tính bù]}, estTuan {key: {tuần: [mã]}}, sot {key: [mã bị bỏ sót]}, need [key chưa biết tiến độ], info {key: …} */
     fill(tpl, opt) {
       const cur = tpl.tuan || 0;
       const led = {};
@@ -278,77 +538,192 @@
       const before = weeks.filter((w) => !cur || w < cur), after = weeks.filter((w) => cur && w > cur);
       // Tuần thiếu trong sổ, tính từ tuần đầu tiên đã biết đến trước tuần đang làm
       const olds = Object.values(opt.prev || {}).filter((x) => x && x.code && Number(x.tuan) && (!cur || x.tuan < cur));
-      const known = new Set(before.concat(olds.map((x) => Number(x.tuan))));
+      // Tuần thầy cô gõ tay (src "tay") chỉ tính là đủ khi mọi lớp của tuần đang làm đều đã có mã
+      const khoaTpl = [...new Set(tpl.rows.filter((o) => o.mon && o.lop && !isHDTN(o.mon)).map((o) => BG.keyFor(opt.syl, o)).filter(Boolean))];
+      const du = (w) => ((opt.ledger || {})[w] || {}).src !== "tay" || khoaTpl.every((k) => led[w].some((o) => o.ppct && BG.keyFor(opt.syl, o) === k));
+      const known = new Set(before.filter(du).concat(olds.map((x) => Number(x.tuan))));
       const gaps = [];
       if (cur && known.size) for (let w = Math.min(...known) + 1; w < cur; w++) if (!known.has(w)) gaps.push(w);
-      const lists = {}, est = {}, need = [];
-      const cnt = (rows, key, w) => rows.filter((o) => !THAY.test(norm(o.kieu)) && BG.keyFor(opt.syl, o) === key && !BG.isOff(tpl, o.thu, w, opt.cal)).length;
+      const chan = gaps.filter((w) => w > Math.max(...known)); // tuần thiếu ở giữa mà tuần sau nó đã có sổ thì không ảnh hưởng
+      const lists = {}, est = {}, estTuan = {}, need = [];
+      const nghi = (o) => NGHI.includes(norm(o.kieu)), thay = (o) => THAY.test(norm(o.kieu));
+      const cnt = (rows, key, w) => rows.filter((o) => !thay(o) && !nghi(o) && BG.keyFor(opt.syl, o) === key && !BG.isOff(tpl, o.thu, w, opt.cal)).length;
 
       const listOf = (row) => {
         const k = khoiOf(row.lop), ml = BG.monList(opt.syl[k], row.mon);
         if (!ml) return null;
         const key = keyOf(k, ml.name, row.lop);
         if (lists[key]) return lists[key];
-        const L = (lists[key] = { key, name: ml.name, rows: ml.rows, hd: isHDTN(ml.name), used: {}, taken: new Set(), ptr: -1, th: !!(opt.th || {})[key] });
+        const L = (lists[key] = { key, khoi: k, lop: row.lop, name: ml.name, rows: ml.rows, hd: isHDTN(ml.name), used: {}, taken: new Set(), ptr: -1, pth: -1 });
         L.st = L.hd ? BG.stylesOf(ml.rows) : [];
         L.role = (opt.roles || {})[key] || (L.hd ? "auto" : "all");
-        L.ok = (i) => !(skipKT(L.name) && isKT(L.rows[i])) && (L.th || !isTH(L.rows[i]));
+        const kt = (opt.kt || {})[key];
+        L.boKT = !L.hd && (kt === "khong" || (kt !== "co" && skipKT(L.name)));
+        L.coTH = !L.hd && L.rows.some(isTH);
+        L.kh = (w) => BG.soTiet(opt.sotiet, k, L.name, row.lop, w);
+        const nay = L.kh(cur || 1);
+        // Tách TH khi Syllabus có mã TH và bảng số tiết cho lớp này học TH trong tuần (không có bảng thì chia đều tiết chính khoá cho 35 tuần)
+        L.tach = L.coTH && (opt.th || {})[key] !== "khong" && (nay ? nay.th > 0 : true);
+        L.chinh = L.rows.filter((x) => !isTH(x)).length;
+        L.c = nay && nay.c ? nay.c : Math.max(1, Math.round(L.chinh / 35));
+        L.haiKi = new Set(L.rows.map((x) => Number(x[3]) || 0)).size > 1;
+        L.ok = (i) => !isTH(L.rows[i]) && !(L.boKT && isKT(L.rows[i]));
         L.idx = (c) => (maOf(c) ? L.rows.findIndex((x) => maOf(x[0]) === maOf(c)) : -1);
+        // Dòng Syllabus đứng thứ n trong dãy chính khoá (tính cả tiết kiểm tra) hoặc dãy TH
+        const day = { c: [], th: [] };
+        L.rows.forEach((x, i) => day[isTH(x) ? "th" : "c"].push(i));
+        L.toi = (p, n, loai) => {
+          const d = day[loai], i = p < 0 ? -1 : d.indexOf(p);
+          return d.length ? d[Math.min(d.length - 1, i + n)] : -1;
+        };
+        L.dem = (p, loai) => (p < 0 ? 0 : day[loai].indexOf(p) + 1);
+        // Theo bảng số tiết, hết tuần w thì báo đến đâu
+        L.viTri = (w) => {
+          const t = w > 0 ? BG.tongTiet(opt.sotiet, k, L.name, row.lop, 1, w) : null;
+          return t && t.c ? { c: L.toi(-1, t.c, "c"), th: t.th ? L.toi(-1, t.th, "th") : -1, nc: t.c, nth: t.th } : null;
+        };
+        const tu = {}; // tuần → chỉ số đã báo trong sổ
         let seenW = 0;
         weeks.forEach((w) =>
           led[w].forEach((o) => {
             if (BG.keyFor(opt.syl, o) !== key) return;
             if (L.hd && isMonFirst(o)) L.home = true;
-            String(o.ppct || "").split(/[,;]/).map(maOf).filter(Boolean).forEach((c) => {
+            const t = (tu[w] = tu[w] || { n: 0, c: [], th: [] });
+            const cs = String(o.ppct || "").split(/[,;]/).map(maOf).filter(Boolean);
+            if (cs.length && !thay(o) && !nghi(o)) t.n++; // tiết để trống (ngày nghỉ, tiết kiểm tra chung) không tính là đã dạy
+            cs.forEach((c) => {
               const i = L.idx(c);
               if (i < 0) return;
               (L.used[i] = L.used[i] || []).push(w);
-              if (!cur || w < cur) ((L.ptr = Math.max(L.ptr, i)), (seenW = Math.max(seenW, w)));
+              t[isTH(L.rows[i]) ? "th" : "c"].push(i);
+              if (cur && w > cur) return;
+              isTH(L.rows[i]) ? (L.pth = Math.max(L.pth, i)) : (L.ptr = Math.max(L.ptr, i));
+              seenW = Math.max(seenW, w);
             });
           })
         );
+        L.tu = tu;
         // Tệp các tuần khác đang chờ làm cũng cho biết ai là chủ nhiệm
         if (L.hd && (opt.khac || []).some((t) => t.rows.some((o) => isMonFirst(o) && BG.keyFor(opt.syl, o) === key))) L.home = true;
         const old = (opt.prev || {})[key];
-        if (old && old.code && !seenW && (!cur || Number(old.tuan) < cur)) ((L.ptr = L.idx(old.code)), (seenW = Number(old.tuan) || 0));
-        const man = (opt.last || {})[key];
+        if (old && old.code && !seenW && (!cur || Number(old.tuan) < cur)) {
+          const i = L.idx(old.code);
+          i >= 0 && isTH(L.rows[i]) ? (L.pth = i) : (L.ptr = i);
+          if (old.th) L.pth = Math.max(L.pth, L.idx(old.th));
+          seenW = Number(old.tuan) || 0;
+        }
+        L.seenW = seenW;
+        const kh = L.viTri(cur - 1);
+        if (kh) L.khoach = { c: kh.c, th: kh.th, lech: 0 };
+        const manT = (opt.lastTH || {})[key], man = (opt.last || {})[key];
+        const themTay = () => {
+          if (manT != null) (L.pth = manT === "" ? -1 : L.idx(manT)), (L.manualTH = true);
+        };
         if (man != null) {
           L.ptr = man === "" ? -1 : L.idx(man);
           L.manual = true;
+          themTay();
           return L;
         }
         if (L.hd) return L;
+        if ((opt.theoKH || {})[key] && kh) {
+          (L.ptr = kh.c), (L.pth = kh.th), (L.theoKH = true);
+          themTay();
+          return L;
+        }
         if (!seenW) {
-          // Chưa biết lớp này báo đến đâu: tuần 1 thì bắt đầu từ tiết đầu; tuần sau thì không đoán bừa
+          // Chưa biết lớp này báo đến đâu: tuần 1 thì bắt đầu từ tiết đầu; tuần sau thì gợi ý theo bảng số tiết, thầy cô bấm chọn mới điền
           if (cur > 1) {
-            const n = cnt(tpl.rows, key, cur), all = L.rows.filter((x) => !isTH(x)).length;
-            // Môn chia đều 35 tuần thì có thể gợi ý, nhưng thầy cô phải bấm chọn mới điền
-            if (n && all === 35 * n) L.hint = L.rows.indexOf(L.rows.filter((x) => !isTH(x))[n * (cur - 1) - 1]);
+            const n = cnt(tpl.rows, key, cur);
+            if (kh) (L.hint = kh.c), (L.hintTH = kh.th);
+            else if (n && L.chinh === 35 * n) L.hint = L.toi(-1, n * (cur - 1), "c");
             L.need = true;
             need.push(key);
           }
+          themTay();
           return L;
         }
-        L.seenW = seenW;
-        // Tính bù các tuần thiếu sau lần báo cuối: coi như đã dạy đủ theo thời khoá biểu
+        // Tính bù các tuần thiếu sau lần báo cuối: theo bảng số tiết; môn không có trong bảng thì coi như dạy đủ theo thời khoá biểu
+        const ghiBu = (i, w) => {
+          (L.used[i] = L.used[i] || []).push(w);
+          (est[key] = est[key] || []).push(L.rows[i][0]);
+          ((estTuan[key] = estTuan[key] || {})[w] = estTuan[key][w] || []).push(L.rows[i][0]);
+        };
+        // Tuần thiếu nằm giữa: số chính khoá đã biết từ tuần sau đó, còn dãy TH chưa có tuần nào sau đó ghi thì vẫn phải tính bù
+        if (L.tach) {
+          const coTH = before.filter((w) => tu[w] && tu[w].th.length).pop() || 0;
+          if (coTH) gaps.filter((w) => w > coTH && w < seenW && (opt.gap || {})[w] !== "bo").forEach((w) => {
+            for (let n = (L.kh(w) || { th: 0 }).th; n > 0; n--) {
+              const i = L.toi(L.pth, 1, "th");
+              if (i === L.pth) break;
+              ghiBu((L.pth = i), w);
+            }
+          });
+        }
         gaps.filter((w) => w > seenW && (opt.gap || {})[w] !== "bo").forEach((w) => {
-          const near = before.filter((x) => x < w).pop();
+          const ghi = (i) => ghiBu(i, w);
+          const near = before.filter((x) => x < w).pop(), p = L.kh(w);
+          if (p && p.c) {
+            // Tiết rơi vào ngày nghỉ của trường (theo thời khoá biểu gần nhất) thì không dạy: mất tiết TH trước, rồi mới tới chính khoá
+            const cua = (rows) => rows.filter((o) => !thay(o) && !nghi(o) && BG.keyFor(opt.syl, o) === key);
+            const gan = near && cua(led[near]).length ? cua(led[near]) : cua(tpl.rows), mat = gan.filter((o) => BG.isOff(tpl, o.thu, w, opt.cal)).length;
+            // Tiết kiểm tra chung diễn ra ngoài thời khoá biểu: tuần nào theo bảng số tiết có kiểm tra thì thời khoá biểu bớt đúng số tiết ấy
+            const truoc = (BG.tongTiet(opt.sotiet, k, L.name, row.lop, 1, w - 1) || { c: 0 }).c;
+            const kt = L.boKT ? Array.from({ length: p.c }, (_, j) => day.c[truoc + j]).filter((i) => i != null && isKT(L.rows[i])).length : 0;
+            const co = Math.max(0, p.c + (L.tach ? p.th : 0) - mat - kt);
+            for (let n = Math.min(co, p.c); n > 0; n--) {
+              const i = BG.nextOk(L, L.ptr);
+              if (i < 0) break;
+              ghi((L.ptr = i));
+            }
+            if (L.tach) for (let n = co - Math.min(co, p.c); n > 0; n--) {
+              const i = L.toi(L.pth, 1, "th");
+              if (i === L.pth) break;
+              ghi((L.pth = i));
+            }
+            return;
+          }
           let n = near ? cnt(led[near], key, w) : 0;
           if (!n) n = cnt(tpl.rows, key, w);
           while (n-- > 0) {
             const i = BG.nextOk(L, L.ptr);
             if (i < 0) break;
-            L.ptr = i;
-            (L.used[i] = L.used[i] || []).push(w);
-            (est[key] = est[key] || []).push(L.rows[i][0]);
+            ghi((L.ptr = i));
           }
         });
+        themTay();
+        if (kh) {
+          // Nhanh (+) hay chậm (−) so với bảng số tiết, sau khi đã tính bù; tiết kiểm tra chung bỏ qua nên được phép nhanh hơn chừng ấy
+          const x = L.dem(L.ptr, "c") - kh.nc, bo = L.tach && L.boKT ? L.rows.filter((r, i) => i <= L.ptr && isKT(r)).length : 0;
+          L.khoach.lech = x > 0 ? Math.max(0, x - bo) : x;
+        }
+        // Tiết chính khoá còn nợ: tuần trong sổ có ít tiết hơn số tiết chính khoá phải dạy thì phần thiếu dồn sang tuần sau
+        if (L.tach) {
+          let no = 0, p = null;
+          const bu = [];
+          for (let w = Math.min(...weeks, cur); w < cur; w++) {
+            const t = tu[w], q = L.kh(w), c = q && q.c ? q.c : L.c;
+            if (!t || !t.c.length) {
+              if (!led[w] || !du(w)) (p = null), (no = 0), (bu.length = 0);
+              continue;
+            }
+            const m = Math.max(...t.c);
+            if (p != null) {
+              const di = L.dem(m, "c") - L.dem(p, "c");
+              if (di < c && t.n < c) (no += c - di), bu.push(w);
+              else if (di > c) no = Math.max(0, no - (di - c));
+              if (!no) bu.length = 0;
+            }
+            p = m;
+          }
+          if (no) (L.no = no), (L.noTuan = bu.slice());
+        }
         return L;
       };
 
       const pre = (row) => (opt.fix || {})[row.r] || (opt.redo ? "" : row.ppct);
       const codesOf = (v) => String(v || "").split(/[,;]/).map(maOf).filter(Boolean);
-      const live = (row) => row.mon && row.lop && !NGHI.includes(norm(row.kieu)) && !((opt.off || {})[row.thu] != null && !pre(row));
+      const live = (row) => row.mon && row.lop && !nghi(row) && !((opt.off || {})[row.thu] != null && !pre(row));
       const hdN = {}, hdMon = {};
       // Mã điền sẵn hoặc chọn tay: giữ chỗ trước để phần tự động không lấy trùng
       tpl.rows.forEach((row) => {
@@ -356,13 +731,29 @@
         const L = listOf(row);
         if (!L) return;
         if (L.hd) ((hdN[L.key] = (hdN[L.key] || 0) + 1), isMonFirst(row) && (hdMon[L.key] = true));
-        if (live(row)) codesOf(pre(row)).forEach((c) => L.idx(c) >= 0 && L.taken.add(L.idx(c)));
+        if (!live(row)) return;
+        const ix = codesOf(pre(row)).map(L.idx).filter((i) => i >= 0);
+        ix.forEach((i) => L.taken.add(i));
+        if (thay(row) && !ix.length) return;
+        L.n = (L.n || 0) + 1;
+        if (pre(row)) (L.coDinh = (L.coDinh || 0) + 1), (L.cdC = (L.cdC || 0) + (ix.some((i) => !isTH(L.rows[i])) ? 1 : 0));
+      });
+      // Mỗi lớp: tuần này mấy tiết chính khoá, còn lại là TH
+      Object.values(lists).forEach((L) => {
+        const cq = (opt.cq || {})[L.key], n = L.n || 0;
+        L.soC = !L.tach ? n : Math.min(n, cq != null && cq !== "" ? Math.max(0, Number(cq) || 0) : L.c + (L.no || 0));
+        L.conC = L.tach ? Math.max(0, L.soC - (L.cdC || 0)) : Infinity;
       });
       const bao = (ws) => `tuần ${[...new Set(ws)].sort((x, y) => x - y).join(", ")}`;
       const tuanCu = (L, i) => (L.used[i] || []).filter((w) => !cur || w < cur);
       const tuanSau = (L, i) => (L.used[i] || []).filter((w) => cur && w > cur);
       const done = {};
-      const out = tpl.rows.map((row) => {
+      // Đi theo đúng thứ tự thời gian trong tuần, không theo thứ tự dòng của tệp
+      const gio = (o) => [o.thu === "CN" ? 8 : Number(o.thu) || 9, /^chi/.test(norm(o.buoi)) ? 1 : /^toi/.test(norm(o.buoi)) ? 2 : 0, Number(String(o.tkb || "").replace(/[^\d]/g, "")) || 0];
+      const thuTu = tpl.rows.map((o, i) => [i, gio(o)]).sort(([a, x], [b, y]) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || a - b).map((x) => x[0]);
+      const out = [];
+      thuTu.forEach((vt) => (out[vt] = dien(tpl.rows[vt])));
+      function dien(row) {
         const o = Object.assign({}, row, { out: opt.redo ? "" : row.ppct, kieuOut: row.kieu, noteOut: row.note, flag: "", lv: "", ten: "" });
         const say = (lv, t) => {
           const rank = { "": 0, info: 1, warn: 2, bad: 3 };
@@ -375,14 +766,15 @@
         o.key = L.key;
         const off = (opt.off || {})[row.thu], fix = pre(row);
         if (off != null && !fix) return Object.assign(o, { kieuOut: "Nghỉ lễ", noteOut: off || "Nghỉ lễ", out: "", flag: "Ngày nghỉ", lv: "off" });
-        if (NGHI.includes(norm(row.kieu))) return say("info", row.kieu), o;
+        if (nghi(row)) return say("info", row.kieu), o;
         const put = (i) => {
           o.out = L.rows[i][0];
           o.ten = L.rows[i][1];
           o.auto = true;
+          if (L.coTH) o.loai = isTH(L.rows[i]) ? "th" : "c";
           if (L.hd && L.st[i].s) o.kieuTiet = L.st[i].s;
           L.taken.add(i);
-          L.ptr = Math.max(L.ptr, i);
+          isTH(L.rows[i]) ? (L.pth = Math.max(L.pth, i)) : (L.ptr = Math.max(L.ptr, i));
           (done[L.key] = done[L.key] || []).push(i);
           if (tuanCu(L, i).length) say("bad", `Tiết ${o.out} đã báo ở ${bao(tuanCu(L, i))}`);
           if (tuanSau(L, i).length) say("warn", `Sổ ${bao(tuanSau(L, i))} cũng ghi tiết ${o.out}: làm lại ${bao(tuanSau(L, i))}`);
@@ -394,19 +786,19 @@
           o.out = codes.join(",");
           o.fixed = true;
           o.ten = ix.map((i) => (L.rows[i] || [])[1] || "").filter(Boolean).join("; ");
+          if (L.coTH && ix.some((i) => i >= 0)) o.loai = ix.some((i) => i >= 0 && !isTH(L.rows[i])) ? "c" : "th";
           if (L.hd) o.kieuTiet = [...new Set(ix.map((i) => (L.st[i] || {}).s).filter(Boolean))].join(", ");
           if (ix.some((i) => i < 0)) say("bad", "Mã tiết không có trong Syllabus");
           ix.filter((i) => i >= 0).forEach((i) => {
             if (tuanCu(L, i).length) say("bad", `Tiết ${L.rows[i][0]} đã báo ở ${bao(tuanCu(L, i))}`);
             else if ((done[L.key] || []).includes(i)) say("bad", `Tiết ${L.rows[i][0]} bị ghi hai lần trong tuần này`);
-            L.ptr = Math.max(L.ptr, i);
+            isTH(L.rows[i]) ? (L.pth = Math.max(L.pth, i)) : (L.ptr = Math.max(L.ptr, i));
             (done[L.key] = done[L.key] || []).push(i);
           });
           return o;
         }
-        if (THAY.test(norm(row.kieu))) return say("info", `${row.kieu}: thầy cô tự điền tiết của lớp`), o;
+        if (thay(row)) return say("info", `${row.kieu}: thầy cô tự điền tiết của lớp`), o;
         const free = (i) => i != null && !L.taken.has(i) && !tuanCu(L, i).length;
-
         /* HĐTN-HN: lấy theo tuần, không đếm nối tiếp */
         if (L.hd) {
           if (!cur) return say("bad", "Template không ghi số tuần: nhập số tuần ở mục 1"), o;
@@ -435,34 +827,54 @@
         }
 
         if (L.need && opt.redo && row.ppct) return Object.assign(o, { out: row.ppct, ten: (L.rows[L.idx(row.ppct)] || [])[1] || "", fixed: true });
+        const laTH = L.tach && L.conC <= 0;
         if (L.need) {
-          if (L.hint != null && (L.hint = BG.nextOk(L, L.hint, free)) >= 0) ((o.alt = L.rows[L.hint][0]), (o.altTen = L.rows[L.hint][1]), (o.goi = true));
-          return say("bad", "Chưa biết lớp này đã báo đến tiết nào: nạp tệp tuần trước hoặc chọn ở mục 3"), o;
+          if (laTH ? L.hintTH != null : L.hint != null) {
+            const i = laTH ? BG.nextTH(L, L.hintTH, free) : BG.nextOk(L, L.hint, free);
+            if (i >= 0) ((laTH ? (L.hintTH = i) : (L.hint = i)), (o.alt = L.rows[i][0]), (o.altTen = L.rows[i][1]), (o.goi = true));
+          }
+          if (!laTH) L.conC--;
+          return say("bad", "Chưa biết lớp này đã báo đến tiết nào (xem mục 3)"), o;
         }
-        const i = BG.nextOk(L, L.ptr, free);
-        if (i < 0) return say("bad", "Đã hết tiết trong Syllabus"), o;
+        let i = laTH ? BG.nextTH(L, L.pth, free) : BG.nextOk(L, L.ptr, free);
+        if (i < 0 && !laTH && L.tach) i = BG.nextTH(L, L.pth, free); // hết tiết chính khoá thì sang TH
+        if (i < 0)
+          return say("bad", laTH ? `Syllabus khối ${k} chỉ có TH đến ${L.rows[L.pth] ? L.rows[L.pth][0] : "0"}: quản trị viên bổ sung Syllabus, hoặc chọn tay mã tiết cho dòng này` : cur > HK1 && L.chinh < 60 && L.chinh % 18 === 0 ? `Syllabus ${L.name} khối ${k} mới có học kì I: quản trị viên tải Syllabus học kì II` : "Đã hết tiết trong Syllabus"), o;
+        if (!laTH) L.conC--;
         put(i);
         const hk = Number(L.rows[i][3]) || 0;
-        if (cur && hk && (cur <= HK1 ? 1 : 2) !== hk) say("warn", `Tiết ${o.out} thuộc học kì ${hk === 1 ? "I" : "II"} trong khi đang là tuần ${cur}: kiểm tra lại tiến độ`);
+        if (L.haiKi && cur && hk && (cur <= HK1 ? 1 : 2) !== hk) say("warn", `Tiết ${o.out} thuộc học kì ${hk === 1 ? "I" : "II"} trong khi đang là tuần ${cur}: kiểm tra lại tiến độ`);
         return o;
-      });
+      }
 
-      const last = {}, sot = {}, lst = {};
+      const last = {}, lastTH = {}, sot = {}, lst = {};
       Object.values(lists).forEach((L) => {
-        const cu = Object.keys(L.used).map(Number).filter((i) => tuanCu(L, i).length).sort((x, y) => x - y);
-        lst[L.key] = { manual: !!L.manual, need: !!L.need, home: !!L.home, tuan: L.seenW || 0, cu: cu.filter((i) => !(est[L.key] || []).includes(L.rows[i][0])).map((i) => L.rows[i][0]) };
+        const cu = Object.keys(L.used).map(Number).filter((i) => tuanCu(L, i).length).sort((x, y) => x - y), cac = est[L.key] || [];
+        const ma = (loai) => cu.filter((i) => isTH(L.rows[i]) === (loai === "th") && !cac.includes(L.rows[i][0])).map((i) => L.rows[i][0]);
+        lst[L.key] = {
+          manual: !!L.manual, manualTH: !!L.manualTH, theoKH: !!L.theoKH, need: !!L.need, home: !!L.home, tuan: L.seenW || 0, cu: ma("c"), cuTH: ma("th"),
+          tach: L.tach, coTH: L.coTH, boKT: L.boKT, n: L.n || 0, c: L.c, soC: L.soC, no: L.no || 0, noTuan: L.noTuan || [],
+          khoach: L.khoach ? { c: (L.rows[L.khoach.c] || [])[0] || "", th: (L.rows[L.khoach.th] || [])[0] || "", lech: L.khoach.lech } : null
+        };
         if (L.ptr >= 0) last[L.key] = L.rows[L.ptr][0];
+        if (L.pth >= 0) lastTH[L.key] = L.rows[L.pth][0];
         // Tiết bị bỏ sót: nằm giữa các tiết đã báo mà chưa báo
         if (!L.hd && cu.length) {
           const moi = new Set(done[L.key] || []), m = [];
-          for (let i = cu[0]; i < L.ptr; i++) if (L.ok(i) && !cu.includes(i) && !moi.has(i)) m.push(L.rows[i][0]);
+          const c0 = cu.find((i) => !isTH(L.rows[i])), t0 = cu.find((i) => isTH(L.rows[i]));
+          if (c0 != null) for (let i = c0; i < L.ptr; i++) if (L.ok(i) && !cu.includes(i) && !moi.has(i)) m.push(L.rows[i][0]);
+          if (t0 != null) for (let i = t0; i < L.pth; i++) if (isTH(L.rows[i]) && !cu.includes(i) && !moi.has(i)) m.push(L.rows[i][0]);
           if (m.length) sot[L.key] = m;
         }
       });
-      return { rows: out, last, gaps, est, sot, need, info: lst, weeks: before, after };
+      return { rows: out, last, lastTH, gaps, chan, est, estTuan, sot, need, info: lst, weeks: before, after };
     },
     nextOk(L, from, free) {
       for (let i = from + 1; i < L.rows.length; i++) if (L.ok(i) && (!free || free(i))) return i;
+      return -1;
+    },
+    nextTH(L, from, free) {
+      for (let i = from + 1; i < L.rows.length; i++) if (isTH(L.rows[i]) && (!free || free(i))) return i;
       return -1;
     },
     keyFor(syl, o) {
@@ -499,6 +911,15 @@
         });
       });
       return out;
+    },
+    /* Sửa mã đã báo của một lớp trong một tuần cũ: codes là danh sách mã, theo thứ tự các tiết trong tuần.
+       Thừa mã so với số dòng thì dồn vào dòng cuối (một ô ghi được nhiều tiết). Trả về bản ghi mới của tuần. */
+    suaSo(rec, w, k, codes, syl) {
+      const n = Object.assign({ tuan: w, src: "tay", rows: [] }, rec), rows = u.vals(n.rows || {}).map((o) => Object.assign({}, o));
+      let ds = rows.filter((o) => BG.keyFor(syl, o) === k.key && !THAY.test(norm(o.kieu)));
+      if (!ds.length && codes.length) rows.push((ds = [{ thu: "", buoi: "", tkb: "", mon: k.mon, lop: k.lop, ppct: "", kieu: "" }])[0]);
+      ds.forEach((o, i) => (o.ppct = i === ds.length - 1 ? codes.slice(i).join(",") : codes[i] || ""));
+      return Object.assign(n, { rows: rows.filter((o) => o.thu || o.ppct), at: Date.now(), tay: 1 });
     },
     // Tệp báo giảng tuần cũ → bản ghi cho sổ
     toLedger(t) {
@@ -689,15 +1110,15 @@
       const roles = dec(o && o.roles);
       // Lựa chọn của các bản trước (đếm nối tiếp) không còn đúng: từ bản 3 đưa hết về "Tự động" theo tuần.
       if (!(o && o.v >= 3)) Object.keys(roles).forEach((k) => (roles[k] = "auto"));
-      return { roles, th: dec(o && o.th) };
+      return { roles, th: dec(o && o.th), kt: dec(o && o.kt) };
     },
-    async saveOpts(uid, nam, roles, th) {
+    async saveOpts(uid, nam, roles, th, kt) {
       const enc = (m) => Object.fromEntries(Object.entries(m || {}).filter(([, v]) => v != null && v !== false).map(([k, v]) => [fbKey(k), { key: k, v }]));
       const dec = { roles: {}, th: {} };
       try {
-        localStorage.setItem(`l360:bgopts:${uid}:${nam}`, JSON.stringify({ v: 3, roles, th }));
+        localStorage.setItem(`l360:bgopts:${uid}:${nam}`, JSON.stringify({ v: 3, roles, th, kt: kt || {} }));
       } catch (e) {}
-      await S().set(`baogiang/progress/${uid}/${nam}/_opts`, { v: 3, roles: enc(roles), th: enc(th), at: Date.now() });
+      await S().set(`baogiang/progress/${uid}/${nam}/_opts`, { v: 3, roles: enc(roles), th: enc(th), kt: enc(kt), at: Date.now() });
       return dec;
     },
     /* Sổ báo giảng cả năm: {tuần: {rows, src, at, gv, ma}}. Một tài khoản có thể làm giúp đồng nghiệp, nên sổ tách theo giáo viên ghi trong template:
@@ -738,9 +1159,9 @@
     async saveLedger(uid, nam, w, rec, chu, tpl) {
       await S().set(`baogiang/reports/${uid}/${nam}/${BG.oSo(w, chu, tpl)}`, Object.assign({ gv: tpl.gv || "", ma: tpl.maGv || "" }, rec));
     },
-    async saveProgress(uid, nam, tuan, last, rows, chu, tpl) {
+    async saveProgress(uid, nam, tuan, last, rows, chu, tpl, lastTH) {
       const upd = {};
-      Object.entries(last).forEach(([k, code]) => (upd[fbKey(k)] = { key: k, code, tuan, at: Date.now() }));
+      Object.entries(last).forEach(([k, code]) => (upd[fbKey(k)] = Object.assign({ key: k, code, tuan, at: Date.now() }, (lastTH || {})[k] ? { th: lastTH[k] } : null)));
       await S().update(`baogiang/progress/${uid}/${nam}`, upd);
       await S().set(`baogiang/reports/${uid}/${nam}/${BG.oSo(tuan || 0, chu, tpl)}`, {
         gv: tpl.gv || "",

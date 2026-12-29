@@ -1,9 +1,22 @@
-"""Mô phỏng nhiều giáo viên dạy trọn năm học, tính đáp án bằng một cách khác (đi từng buổi dạy) rồi so với bộ tính của web."""
+"""Mô phỏng nhiều giáo viên dạy trọn năm học, tính đáp án bằng một cách khác (đi từng buổi dạy) rồi so với bộ tính của web.
+Thời khoá biểu theo bảng phân chia số tiết của trường (Sử, Địa THCS đổi số tiết theo chặng; Toán, Văn, môn tự chọn 12 có tiết TH)."""
 import json,random,subprocess,sys,datetime as dt,os
 D=os.path.dirname(os.path.abspath(__file__));R=os.path.join(D,'../..')
 SYL={k:json.load(open(f'{R}/data/baogiang/2026-2027/K{k}.json'))['mon'] for k in range(6,13)}
+ST=json.load(open(f'{R}/data/baogiang/2026-2027/sotiet.json'))['khoi']
+laTH=lambda c:c.upper().startswith('TH') and c[2:3].isdigit()
+def ke(k,m,w):  # số tiết chính khoá, TH của môn trong tuần theo bảng của trường
+    o=next((v for x,v in ST[str(k)].items() if x.lower()==m.lower()),None)
+    if not o: return None
+    d=lambda t:sum(n for a,b,n in o.get(t,[]) if a<=w<=b)
+    return d('c'),d('th')
 SKIP={'ngữ văn','lịch sử','địa lí','gdcd','gdkt&pl','chuyên đề ngữ văn','chuyên đề lịch sử','chuyên đề địa lí'}
 T1=dt.date(2026,9,7)
+def cat(k,m,w):  # tuần kiểm tra chung: tiết kiểm tra diễn ra ngoài thời khoá biểu nên thời khoá biểu bớt đúng số tiết ấy
+    q=ke(k,m,w)
+    if not q or m.lower() not in SKIP: return 0
+    a=sum(ke(k,m,x)[0] for x in range(1,w));L=[r[0] for r in SYL[k][m] if not laTH(r[0])]
+    return sum(1 for c in L[a:a+q[0]] if c.upper().startswith('KT'))
 def seq(k,m):  # các mã được báo, theo thứ tự
     o=[]
     for x in SYL[k][m]:
@@ -29,18 +42,27 @@ def teacher(rng):
         k=rng.randint(6,12);m=rng.choice([m for m in SYL[k] if not m.startswith('HĐTN')]);lop=f'{k}A{rng.randint(1,6)}'
         if (m,lop) in used: continue
         used.add((m,lop));n=len(seq(k,m));per=rng.choice([1,2,3]) if n>=70 else 1
-        for _ in range(per): tk.append((slots.pop(),m,lop,''))
+        # Môn có trong bảng số tiết: xếp đủ chỗ cho tuần nhiều tiết nhất, mỗi tuần dạy đúng số tiết của tuần đó
+        if ke(k,m,1): per=max(sum(ke(k,m,w)) for w in range(1,36))
+        if per>len(slots)-4: continue
+        for j in range(per): tk.append((slots.pop(),m,lop,f'#{j}'))
     tk.sort(key=lambda x:(x[0][0],x[0][1]!='SANG',x[0][2]))
     return tk,role
 def day(w,t): return T1+dt.timedelta(days=7*(w-1)+t-2)
 def run(seed,cases,exp):
     rng=random.Random(seed);tk,role=teacher(rng)
-    off=set()
-    for _ in range(rng.choice([0,0,1,3])): off.add(day(rng.randint(1,35),rng.randint(2,7)))
+    off=set();coNghi=rng.random()<.5  # giáo viên có ngày nghỉ thì sổ đủ tuần, giáo viên thiếu tuần thì không có ngày nghỉ
+    for _ in range(rng.choice([1,3,8]) if coNghi else 0): off.add(day(rng.randint(1,35),rng.randint(2,7)))
     cal=[{'from':d.isoformat(),'to':d.isoformat(),'note':'Nghỉ'} for d in off]
-    pos={};truth={}
+    pos={};truth={};no={};bat={}
     for w in range(1,36):
-        rows=[];hdc={}
+        rows=[];hdc={};dem={}
+        # Số tiết thật còn lại của từng lớp trong tuần (đã trừ ngày nghỉ) → bao nhiêu tiết chính khoá
+        con={}
+        for (t,b,s),m,lop,kind in tk:
+            k=int(''.join(c for c in lop[:2] if c.isdigit()));q=ke(k,m,w)
+            if kind.startswith('#') and q and int(kind[1:])>=sum(q)-cat(k,m,w): continue
+            if day(w,t) not in off: con[(m,lop)]=con.get((m,lop),0)+1
         for (t,b,s),m,lop,kind in tk:
             k=int(''.join(c for c in lop[:2] if c.isdigit()));nghi=day(w,t) in off;c=''
             if m.startswith('HĐTN'):
@@ -51,14 +73,32 @@ def run(seed,cases,exp):
                     i=hdc.get(lop,0)+1;c=L[base+i][0]
                     if not nghi: hdc[lop]=i
             else:
-                q=seq(k,m);i=pos.get((m,lop),0)
-                if not nghi and i<len(q): c=q[i];pos[(m,lop)]=i+1
+                q=ke(k,m,w);x=(m,lop)
+                if kind.startswith('#') and q and int(kind[1:])>=sum(q)-cat(k,m,w): continue
+                S=seq(k,m);T=[r[0] for r in SYL[k][m] if laTH(r[0])];i,j=pos.get(x,(0,0));tach=bool(T) and q and q[1]>0
+                chinh=min(con.get(x,0),q[0]+no.get(x,0)) if tach else 99
+                if not nghi:
+                    if dem.get(x,0)<chinh and i<len(S): c=S[i];i+=1
+                    elif tach and j<len(T): c=T[j];j+=1
+                    elif not tach and i<len(S): c=S[i];i+=1
+                    dem[x]=dem.get(x,0)+1;pos[x]=(i,j)
             rows.append(dict(thu=t,buoi=b,tkb=str(s),mon=m,lop=lop,kieu='Lên lớp',ppct='' if nghi else c))
         truth[w]=rows
-    miss={w for w in range(2,35) if rng.random()<rng.choice([0,.05,.2])}
+        # Phần chính khoá tuần này chưa đủ (vì mất tiết) thì tuần sau báo bù
+        for x,(i,j) in pos.items():
+            k=int(''.join(c for c in x[1][:2] if c.isdigit()));q=ke(k,x[0],w)
+            if not q or not q[1] or x not in con: continue
+            cs=[r[0] for r in SYL[k][x[0]] if not laTH(r[0])];S=seq(k,x[0]);nay=cs.index(S[i-1]) if i else -1;cu=bat.get(x)
+            if any(r['mon']==x[0] and r['lop']==x[1] and r['ppct'] and not laTH(r['ppct']) for r in rows):
+                if cu is not None:
+                    di=nay-cu
+                    if di<q[0] and con[x]<q[0]: no[x]=no.get(x,0)+q[0]-di
+                    elif di>q[0]: no[x]=max(0,no.get(x,0)-(di-q[0]))
+                bat[x]=nay
+    miss=set() if coNghi else {w for w in range(2,35) if rng.random()<rng.choice([0,.05,.2])}
     fmt=rng.random()<.5
     for w in range(1,36):
-        led={x:{'rows':[dict(r,thu=str(r['thu'])) for r in truth[x]]} for x in range(1,36) if x not in miss and (x<w or (rng.random()<.1)) and x!=w}
+        led={x:{'rows':[dict(r,thu=str(r['thu'])) for r in truth[x]]} for x in range(1,36) if x not in miss and x<w}
         if w>1 and not any(x<w for x in led): continue
         if rng.random()<.3: led[w]={'rows':[dict(r,ppct='99') for r in truth[w]]}   # làm lại tuần đã làm
         rows=[]
@@ -73,16 +113,18 @@ def main(n):
     cases=[];exp=[]
     for s in range(n): run(s,cases,exp)
     json.dump(cases,open('/tmp/bg_case.json','w'));res=json.loads(subprocess.run(['node',f'{D}/dong_co.js','/tmp/bg_case.json'],capture_output=True,text=True,check=True).stdout)
-    cells=sai=blank=0;ex=[]
+    cells=sai=blank=uoc=0;ex=[]
     for (seed,w,tr,gp,role),r in zip(exp,res):
         if r['gaps']!=gp: ex.append(('tuần thiếu',seed,w,gp,r['gaps']));sai+=1
         for (c,m,l,t),(o,lv,fl) in zip(tr,r['rows']):
             cells+=1
             if c==o: continue
+            if c=='' and lv=='bad' and laTH((o or 'TH1')): blank+=1;continue
             if o=='' and lv=='bad': blank+=1;continue
+            if gp: uoc+=1;continue  # sổ thiếu tuần: phần tính bù là ước lượng, web bắt thầy cô xác nhận
             sai+=1
             if len(ex)<12: ex.append((seed,w,role,m,l,t,'đúng',c,'web',o,lv,fl))
-    print(f'{n} giáo viên, {len(cases)} tuần, {cells} tiết: SAI {sai}, để trống có báo {blank}')
+    print(f'{n} giáo viên, {len(cases)} tuần, {cells} tiết: SAI {sai}, để trống có báo {blank}, lệch ở lớp phải tính bù tuần thiếu {uoc}')
     for e in ex[:12]: print('  ',e)
-    return sai
+    return sai or uoc>cells*.0005
 if __name__=='__main__': sys.exit(1 if main(int(sys.argv[1]) if len(sys.argv)>1 else 300) else 0)

@@ -8,7 +8,7 @@
   const app = u.$("#app");
   const ic = L360.icon;
   let teacher = null;
-  const st = { nam: BG.yearOf(), tpl: null, syl: {}, last: {}, src: {}, roles: {}, th: {}, off: {}, fix: {}, res: null, cal: [], prog: {}, idx: [], done: "", ledger: {}, loc: {}, gap: {}, redo: false, chiu: false, queue: [] };
+  const st = { nam: BG.yearOf(), tpl: null, syl: {}, last: {}, lastTH: {}, cq: {}, theoKH: {}, src: {}, roles: {}, th: {}, kt: {}, sotiet: null, mo: "", off: {}, fix: {}, res: null, cal: [], prog: {}, idx: [], done: "", ledger: {}, loc: {}, gap: {}, redo: false, chiu: false, queue: [] };
   const THU = { 2: "Thứ Hai", 3: "Thứ Ba", 4: "Thứ Tư", 5: "Thứ Năm", 6: "Thứ Sáu", 7: "Thứ Bảy", 8: "Chủ nhật", CN: "Chủ nhật" };
   const fmtD = (d) => (d ? `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}` : "");
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -73,7 +73,7 @@
   }
   // Tệp đã điền sẵn thì tính thêm một lượt độc lập để soi chỗ lệch
   function compute() {
-    const o = { syl: st.syl, ledger: st.ledger, prev: st.prog, last: st.last, roles: st.roles, th: st.th, off: st.off, fix: st.fix, gap: st.gap, cal: st.cal, khac: st.queue };
+    const o = { syl: st.syl, sotiet: st.sotiet, ledger: st.ledger, prev: st.prog, last: st.last, lastTH: st.lastTH, cq: st.cq, theoKH: st.theoKH, roles: st.roles, th: st.th, kt: st.kt, off: st.off, fix: st.fix, gap: st.gap, cal: st.cal, khac: st.queue };
     st.res = BG.fill(st.tpl, Object.assign({}, o, { redo: st.redo }));
     st.pre = st.tpl.rows.filter((r) => r.mon && r.ppct).length;
     if (st.pre && !st.redo) {
@@ -85,8 +85,11 @@
   // Những việc phải xử lí xong mới được tải tệp
   function vuong() {
     if (!st.res) return [];
-    const v = st.res.gaps.filter((w) => !st.gap[w]).map((w) => ({ t: `Tuần ${w} chưa có trong sổ: nạp tệp tuần ${w} hoặc xác nhận ở mục 3`, to: "#gap" }));
-    st.res.rows.filter((o) => o.mon && o.lv === "bad").forEach((o) => v.push({ t: `Thứ ${o.thu} ${String(o.buoi).toLowerCase()} tiết ${o.tkb}, ${o.mon} ${o.lop}: ${o.flag}`, to: `#r${o.r}`, r: 1 }));
+    const thieu = st.res.chan.filter((w) => !st.gap[w]);
+    const v = thieu.length ? [{ t: `${thieu.length > 1 ? `Tuần ${thieu[0]} đến ${thieu[thieu.length - 1]}` : `Tuần ${thieu[0]}`} chưa có trong sổ: nạp tệp tuần ${thieu[thieu.length - 1]} hoặc chọn cách tính ở mục 3`, to: "#gap" }] : [];
+    const chua = st.res.need.length, cb = (o) => st.res.need.includes(o.key) && !o.out;
+    if (chua) v.push({ t: `${chua} lớp chưa biết đã báo đến tiết nào: xem mục 3`, to: "#chuaBiet" });
+    st.res.rows.filter((o) => o.mon && o.lv === "bad" && !cb(o)).forEach((o) => v.push({ t: `Thứ ${o.thu} ${String(o.buoi).toLowerCase()} tiết ${o.tkb}, ${o.mon} ${o.lop}: ${o.flag}`, to: `#r${o.r}`, r: 1 }));
     lech().forEach((o) => v.push({ t: `Thứ ${o.thu} ${String(o.buoi).toLowerCase()} tiết ${o.tkb}, ${o.mon} ${o.lop}: tệp ghi ${o.out}, hệ thống tính ra ${o.alt}`, to: `#r${o.r}`, r: 1 }));
     return v;
   }
@@ -97,21 +100,152 @@
     a.forEach((x) => (by[x.w] = by[x.w] || []).push(x));
     return `<div class="bg-note bad"><b>Soát sổ thấy ${a.length} tiết đã báo chưa đúng ở các tuần khác:</b><ul>${Object.entries(by).map(([w, l]) => `<li><b>Tuần ${w}</b>: ${l.map((x) => `${u.esc(x.mon)} ${u.esc(x.lop)} ghi ${u.esc(x.code)}, ${u.esc(x.vi)}`).join("; ")}</li>`).join("")}</ul><span class="small">Mở lại tệp của các tuần này trên trang Báo giảng, bấm “Sửa chỗ lệch” rồi nộp lại CSDL. Kết quả tuần đang làm không bị ảnh hưởng.</span></div>`;
   }
-  // Dải tuần: tuần nào đã có trong sổ, tuần nào thiếu, tuần đang làm
-  function strip() {
-    const cur = st.tpl.tuan, R = st.res, w0 = Math.max(1, Math.min(cur, ...R.weeks.concat(R.gaps, cur)));
-    const from = Math.min(w0, Math.max(1, cur - 6)), to = Math.max(cur, ...R.after);
-    return `<div class="bg-wk">${Array.from({ length: to - from + 1 }, (_, i) => from + i).map((w) => {
-      const x = st.ledger[w], k = w === cur ? "cur" : R.gaps.includes(w) ? "gap" : x ? "ok" : Object.values(st.prog).some((p) => p && Number(p.tuan) === w) ? "ok" : "no";
-      return `<span class="${k}" title="${k === "cur" ? "Đang làm" : k === "gap" ? "Chưa có trong sổ" : k === "ok" ? (x && x.src === "tep" ? "Đọc từ tệp đã nạp" : "Làm trên hệ thống") : "Trước khi dùng sổ"}"><b>${w}</b>${{ cur: "đang làm", gap: "thiếu", ok: x && x.src === "tep" ? "từ tệp" : "đã báo", no: "–" }[k]}</span>`;
-    }).join("")}</div>`;
-  }
+  const noiTuan = (ds) => (ds.length < 3 ? ds.join(", ") : ds[ds.length - 1] - ds[0] === ds.length - 1 ? `${ds[0]}–${ds[ds.length - 1]}` : ds.join(", "));
+  // Tuần thiếu nằm sát tuần đang làm: phải nạp tệp hoặc chọn cách tính. Tuần thiếu ở giữa thì chỉ báo cho biết.
   function gapBox() {
-    const R = st.res;
-    if (!R.gaps.length) return "";
-    return `<div class="bg-note warn" id="gap"><b>Thiếu báo giảng ${R.gaps.map((w) => "tuần " + w).join(", ")} trong sổ.</b> Nếu tuần đó đã báo trên CSDL, tốt nhất là nạp tệp của tuần đó ở ô bên dưới. Chưa có tệp thì chọn:
-      ${R.gaps.map((w) => `<div class="row" style="gap:8px;margin-top:8px"><span class="pill">Tuần ${w}</span><label class="row nowrap small" style="gap:6px"><input type="radio" name="gap${w}" data-gap="${w}" value="du" ${st.gap[w] === "du" ? "checked" : ""}> Đã báo đủ theo thời khoá biểu (tính bù, không báo lại)</label><label class="row nowrap small" style="gap:6px"><input type="radio" name="gap${w}" data-gap="${w}" value="bo" ${st.gap[w] === "bo" ? "checked" : ""}> Không dạy, không báo tiết nào</label></div>`).join("")}</div>`;
+    const R = st.res, C = R.chan;
+    if (!C.length) return "";
+    const cuoi = C[C.length - 1], v = st.gap[cuoi], chung = C.every((w) => st.gap[w] === v) ? v : "";
+    return `<div class="bg-note warn" id="gap"><b>Sổ chưa có tuần ${noiTuan(C)}.</b> Chắc nhất là nạp tệp đã báo của <b>tuần ${cuoi}</b> ở ô bên trên (chỉ cần tuần gần nhất). Chưa có tệp thì chọn:
+      <label class="row nowrap" style="gap:8px;margin-top:8px"><input type="radio" name="gap" value="du" ${chung === "du" ? "checked" : ""}><span>${st.sotiet ? "Đã dạy đủ theo <b>bảng phân chia số tiết</b> của trường" : "Đã dạy đủ theo thời khoá biểu"}: hệ thống tính bù các tuần này</span></label>
+      <label class="row nowrap" style="gap:8px;margin-top:4px"><input type="radio" name="gap" value="bo" ${chung === "bo" ? "checked" : ""}><span>${C.length > 1 ? "Các tuần này" : "Tuần này"} không dạy, không báo tiết nào</span></label></div>`;
   }
+  // Lớp chưa có trong sổ: lấy điểm xuất phát theo bảng số tiết cho cả loạt
+  function needBox() {
+    const R = st.res, ds = keys().filter((k) => R.need.includes(k.key)), co = ds.filter((k) => (R.info[k.key] || {}).khoach);
+    if (!ds.length) return "";
+    return `<div class="bg-note warn" id="chuaBiet"><b>${ds.length === 1 ? `${u.esc(ds[0].mon)} ${u.esc(ds[0].lop)} chưa` : `${ds.length} lớp chưa`} biết đã báo đến tiết nào.</b> Chắc nhất là nạp tệp đã báo của tuần ${st.tpl.tuan - 1} ở ô bên trên.
+      ${co.length ? `<div class="row" style="gap:10px;margin-top:8px"><button class="btn sm primary" id="theoKH">Dùng tiến độ theo bảng số tiết${co.length < ds.length ? ` cho ${co.length} lớp` : ""}</button><span class="small">Hết tuần ${st.tpl.tuan - 1}: ${co.slice(0, 4).map((k) => `${u.esc(k.mon)} ${u.esc(k.lop)} tiết <b>${u.esc(R.info[k.key].khoach.c)}</b>`).join(" · ")}${co.length > 4 ? " …" : ""}</span></div>` : ""}</div>`;
+  }
+  // Mã đã báo của một lớp trong một tuần của sổ
+  const maTuan = (w, key) => u.vals((st.ledger[w] || {}).rows || {}).filter((o) => BG.keyFor(st.syl, o) === key && !/^(dạy thay|lấp giờ)$/i.test(o.kieu || "")).flatMap((o) => String(o.ppct || "").split(/[,;]/).map(BG.maOf).filter(Boolean));
+  const vietMa = (ds) => ds.map((c) => (/^TH\d/i.test(c) ? `<i>${u.esc(c)}</i>` : u.esc(c))).join(", ");
+  // Các tuần cũ đã báo, tuần này báo mấy tiết: mỗi lớp một hàng, bấm vào ô để sửa
+  function bangLop(ks) {
+    // Bốn tuần gần nhất, bắt đầu từ tuần đầu tiên có trong sổ; bấm "Xem các tuần trước" thì hiện hết
+    const R = st.res, cur = st.tpl.tuan || 0, co1 = Math.min(cur - 1, ...R.weeks), dau = st.rong ? 1 : Math.max(1, cur - (innerWidth < 720 ? 1 : 4), Math.min(co1, cur - 1)), ws = cur > 1 ? Array.from({ length: cur - dau }, (_, i) => dau + i) : [];
+    const oTuan = (k, w) => {
+      const ds = maTuan(w, k.key), co = st.ledger[w], id = w + "|" + k.key, bu = !ds.length && R.chan.includes(w) ? st.gap[w] : "";
+      if (st.mo === id) return `<td class="bg-o"><input class="sm" data-osua="${u.esc(id)}" value="${u.esc(ds.join(", "))}" placeholder="20, 21" aria-label="Mã tiết tuần ${w}"></td>`;
+      const uoc = !ds.length && !co ? (R.estTuan[k.key] || {})[w] || [] : [], hd = BG.isHDTN(k.mon);
+      const t = ds.length ? vietMa(ds) : bu === "bo" ? "không dạy" : uoc.length ? vietMa(uoc) : co || hd ? "–" : "?";
+      return `<td class="bg-o"><button type="button" data-o="${u.esc(id)}" class="${ds.length ? "" : uoc.length ? "uoc" : co || hd ? "trong" : "thieu"}" title="Tuần ${w}: ${uoc.length ? "tính bù theo bảng số tiết, bấm để sửa" : ds.length ? "bấm để sửa mã đã báo" : "bấm để điền mã đã báo"}">${t}</button></td>`;
+    };
+    const chon = (k, th) => {
+      const inf = R.info[k.key] || {}, v = (th ? st.lastTH : st.last)[k.key], cu = (th ? inf.cuTH : inf.cu) || [], ds = k.rows.filter((r) => BG.isTH(r) === th), es = (R.est[k.key] || []).filter((c) => /^TH\d/i.test(c) === th);
+      const goi = th ? (cu.length ? `Đến ${u.esc(cu[cu.length - 1])}` : es.length ? "Tính bù" : "Chưa báo TH") : inf.need ? "Chưa biết" : inf.theoKH ? `Theo bảng số tiết: ${u.esc((inf.khoach || {}).c || "")}` : cu.length ? `Đến tiết ${u.esc(es.length ? es[es.length - 1] : cu[cu.length - 1])}` : inf.tuan ? "Theo tiến độ đã lưu" : "Chưa báo tiết nào";
+      return `<select ${th ? 'id="tcLT"' : ""} data-${th ? "lastth" : "last"}="${u.esc(k.key)}" class="${v != null ? "fixed" : ""}" aria-label="${th ? "TH đã báo đến" : "Đã báo đến tiết"}"><option value="~" ${v == null ? "selected" : ""}>${goi}</option><option value="" ${v === "" ? "selected" : ""}>Bắt đầu từ ${th ? "TH1" : "tiết đầu"}</option>${ds.map((r) => `<option value="${u.esc(r[0])}" ${v === r[0] ? "selected" : ""}>${u.esc(r[0])} – ${u.esc(String(r[1]).slice(0, 60))}</option>`).join("")}</select>`;
+    };
+    st.chonMa = chon;
+    return `<div class="tbl-wrap" style="margin-top:10px"><table class="t bg-tbl bg-lop"><tr><th>Lớp</th>${ws.map((w) => `<th class="num">Tuần ${w}</th>`).join("")}<th>Đã báo đến</th><th>${cur ? `Tuần ${cur}` : "Tuần này"}</th></tr>${ks.map((k) => {
+      const hd = BG.isHDTN(k.mon), inf = R.info[k.key] || {}, role = st.roles[k.key] || "auto", sty = hd ? BG.stylesOf(k.rows || []) : [], kinds = [...new Set(sty.map((x) => x.s).filter(Boolean))], so = R.sot[k.key];
+      const dau0 = `<td class="bg-ten"><b>${u.esc(k.lop)}</b><span>${u.esc(k.mon)}</span></td>`;
+      if (!k.rows) return `<tr class="bad">${dau0}${ws.map(() => "<td></td>").join("")}<td><span class="pill bad">Chưa có Syllabus</span></td><td>${k.n} tiết</td></tr>`;
+      if (hd) {
+        const W = cur ? BG.hdtnWeek(k.rows, cur) : null, m = (i) => u.esc(k.rows[i][0]);
+        return `<tr>${dau0}${ws.map((w) => oTuan(k, w)).join("")}<td>${role === "all" ? chon(k, false) : W ? `<span class="tiny">Tuần ${cur}: <b>${m(W.cn)}</b> GVCN<br>${W.bm.map(m).join(", ")} GVBM</span>` : "?"}</td><td><select data-role="${u.esc(k.key)}" title="Kiểu tiết HĐTN cần báo"><option value="auto" ${role === "auto" ? "selected" : ""}>Tự động</option>${kinds.map((x) => `<option value="${u.esc(x)}" ${role === x ? "selected" : ""}>Chỉ tiết ${u.esc(x)}</option>`).join("")}<option value="all" ${role === "all" ? "selected" : ""}>Tất cả các tiết</option></select>${inf.home ? `<div class="tiny muted">Chủ nhiệm lớp này</div>` : ""}</td></tr>`;
+      }
+      const kh = inf.khoach, lech = kh && !inf.need && !inf.theoKH ? kh.lech : 0, th = inf.cuTH || [], dTH = st.lastTH[k.key], nTH = (inf.n || 0) - inf.soC;
+      const nay = inf.tach
+        ? `<label class="bg-cq"><input type="number" class="sm" min="0" max="${inf.n}" value="${inf.soC}" data-cq="${u.esc(k.key)}"> chính khoá</label><div class="tiny">${`<b>${Math.max(0, nTH)}</b> tiết TH`}</div>${inf.no && st.cq[k.key] == null ? `<div class="tiny bg-am">Bù ${inf.no} tiết chính khoá tuần ${noiTuan(inf.noTuan)} chưa báo đủ</div>` : ""}`
+        : `<b>${inf.n || k.n}</b> tiết`;
+      return `<tr class="${inf.need ? "warn" : ""}">${dau0}${ws.map((w) => oTuan(k, w)).join("")}<td>${chon(k, false)}${inf.tach ? `<div class="tiny muted">${dTH != null ? `TH: đến ${u.esc(dTH || "TH0")} (chọn tay)` : th.length ? `TH đến ${u.esc(th[th.length - 1])}` : "Chưa báo tiết TH nào"}</div>` : ""}${so ? `<div class="tiny bg-am">Bỏ sót trong sổ: ${so.slice(0, 6).map(u.esc).join(", ")}${so.length > 6 ? "…" : ""}</div>` : ""}${Math.abs(lech) > 1 ? `<div class="tiny muted">${lech > 0 ? "Nhanh" : "Chậm"} ${Math.abs(lech)} tiết so với bảng số tiết (tuần ${cur - 1}: tiết ${u.esc(kh.c)})</div>` : ""}</td><td>${nay}<button type="button" class="bg-tc" data-tc="${u.esc(k.key)}">Tuỳ chọn</button></td></tr>`;
+    }).join("")}</table></div>${dau > 1 || st.rong ? `<button type="button" class="btn sm ghost" id="rong" style="margin-top:6px">${st.rong ? "Thu gọn, chỉ xem các tuần gần đây" : "Xem các tuần trước"}</button>` : ""}`;
+  }
+  // Tuỳ chọn riêng của một lớp – môn: có báo TH, có báo tiết kiểm tra không
+  function hopTuyChon(key) {
+    const k = keys().find((x) => x.key === key), inf = st.res.info[key] || {}, md = BG.skipKT(k.mon), kt = st.kt[key] || "", th = st.th[key] === "khong";
+    const m = u.modal(`<h2 style="margin-top:0">${u.esc(k.mon)} ${u.esc(k.lop)}</h2>
+      ${inf.coTH ? `<h3>Tiết TH (tự học, tăng cường)</h3><label class="row nowrap" style="gap:8px"><input type="radio" name="tcTh" value="" ${th ? "" : "checked"}><span>Báo đủ tiết chính khoá trước, còn lại là TH${st.sotiet ? " (theo bảng số tiết)" : ""}</span></label><label class="row nowrap" style="gap:8px;margin-top:6px"><input type="radio" name="tcTh" value="khong" ${th ? "checked" : ""}><span>Không báo TH, mọi tiết đều là chính khoá</span></label>${inf.tach ? `<label class="field" style="margin-top:12px">TH đã báo đến${st.chonMa(k, true)}</label>` : ""}` : ""}
+      <h3 style="margin-top:16px">Tiết kiểm tra (KTGHK, KTCHK)</h3><label class="row nowrap" style="gap:8px"><input type="radio" name="tcKt" value="" ${kt ? "" : "checked"}><span>Theo môn: ${md ? "không báo, vì kiểm tra chung toàn trường" : "có báo như tiết thường"}</span></label><label class="row nowrap" style="gap:8px;margin-top:6px"><input type="radio" name="tcKt" value="${md ? "co" : "khong"}" ${kt ? "checked" : ""}><span>${md ? "Có báo tiết kiểm tra của lớp này" : "Không báo tiết kiểm tra của lớp này"}</span></label>
+      <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn primary" id="tcOk">Xong</button></div>`);
+    u.$("#tcOk", m.el).onclick = () => {
+      const a = u.$("[name=tcTh]:checked", m.el), b = u.$("[name=tcKt]:checked", m.el);
+      if (a) a.value ? (st.th[key] = a.value) : delete st.th[key];
+      if (b) b.value ? (st.kt[key] = b.value) : delete st.kt[key];
+      const c = u.$("#tcLT", m.el);
+      if (c) c.value === "~" ? delete st.lastTH[key] : (st.lastTH[key] = c.value);
+      delete st.cq[key];
+      BG.saveOpts(teacher.uid, st.nam, st.roles, st.th, st.kt).catch(() => {});
+      m.close();
+      compute();
+      render();
+    };
+  }
+  // Ghi lại mã đã báo của một lớp trong tuần cũ
+  async function suaO(id, chu) {
+    const i = id.indexOf("|"), w = Number(id.slice(0, i)), key = id.slice(i + 1), k = keys().find((x) => x.key === key);
+    st.mo = "";
+    const ds = String(chu || "").split(/[,;\s]+/).map(BG.maOf).filter(Boolean), la = ds.filter((c) => !k.rows.some((r) => BG.maOf(r[0]) === c));
+    if (la.length) u.toast(`Syllabus ${k.mon} khối ${k.khoi} không có mã ${la.join(", ")}.`, "bad", 5000);
+    else if (ds.join() !== maTuan(w, key).join()) {
+      st.ledger[w] = st.loc[w] = BG.suaSo(st.ledger[w], w, k, ds, st.syl);
+      delete st.last[key];
+      delete st.lastTH[key];
+      delete st.theoKH[key];
+      BG.saveLedger(teacher.uid, st.nam, w, st.ledger[w], st.chu, st.tpl).then(() => delete st.loc[w], () => u.toast("Chưa lưu được lên máy chủ, sẽ giữ trong lần làm này.", "bad", 5000));
+    }
+    compute();
+    render();
+  }
+
+  /* ---------- Bảng phân chia số tiết ---------- */
+  const namSau = (n) => n.split("-").map((x) => Number(x) + 1).join("-");
+  function hopSoTiet(doc, moi) {
+    const nam = moi && moi.nam ? moi.nam : st.nam, sua = teacher.isAdmin;
+    let D = doc, khoi = Object.keys(D.khoi).map(Number).sort((a, b) => a - b).filter((k) => k > 5), cur = khoi.includes(st.kx) ? st.kx : khoi[0];
+    const m = u.modal("", { wide: true }), lechDs = (moi && moi.lech) || [];
+    const ve = () => {
+      const o = D.khoi[cur] || {}, rieng = Object.keys(D.lop || {}).filter((l) => BG.khoiOf(l) === cur), ten = Object.keys(o).sort((a, b) => (o[b].th || []).length - (o[a].th || []).length || a.localeCompare(b, "vi"));
+      const cell = (mon, t) => (sua ? `<input class="sm" data-st="${u.esc(mon)}|${t}" value="${u.esc(BG.vietKhoang(o[mon][t]))}" style="width:100%">` : u.esc(BG.vietKhoang(o[mon][t])));
+      m.el.innerHTML = `<button class="modal-x" data-close title="Đóng (Esc)" aria-label="Đóng">×</button><h2 style="margin-top:0">Phân chia số tiết năm học ${u.esc(nam.replace("-", "–"))}</h2>
+        <p class="small muted" style="margin-top:-6px">Số tiết mỗi tuần của từng môn. TH là tiết tự học, tăng cường. Số thay đổi theo tuần thì ghi “1–18: 1, 19–35: 2”. Nguồn: ${u.esc(D.nguon || "")}</p>
+        ${moi ? `<div class="bg-note small ${lechDs.some((x) => !x.ki1) ? "warn" : ""}"><b>Đọc được ${Object.keys(D.khoi).length} khối.</b> ${lechDs.length ? "" : "Tổng số tiết cả năm khớp với Syllabus."}${(() => {
+          // Môn mà Syllabus mới có đủ học kì I tách riêng với môn lệch thật
+          const ten = (x) => `${u.esc(x.mon)}${x.loai === "th" ? " (TH)" : ""}`, gom = (ds) => Object.entries(ds.reduce((a, x) => ((a[ten(x)] = a[ten(x)] || []).push(x.khoi), a), {})).map(([t, k]) => `${t} ${k.join(", ")}`).join("; ");
+          const ki1 = lechDs.filter((x) => x.ki1), that = lechDs.filter((x) => !x.ki1);
+          return `${ki1.length ? `<br>Syllabus mới có học kì I, cần tải thêm học kì II: ${gom(ki1)}.` : ""}${that.length ? `<br>Tổng số tiết cả năm lệch với Syllabus: ${that.map((x) => `${ten(x)} ${x.khoi} (bảng ${x.bang}, Syllabus ${x.syl})`).join("; ")}.` : ""}`;
+        })()}</div>` : ""}
+        <div class="row" style="gap:6px;margin:8px 0;flex-wrap:wrap">${khoi.map((k) => `<button class="btn sm ${k === cur ? "primary" : ""}" data-kx="${k}">Khối ${k}</button>`).join("")}</div>
+        <div class="tbl-wrap" style="max-height:46vh;overflow:auto"><table class="t bg-st"><tr><th>Môn</th><th>Chính khoá mỗi tuần</th><th>TH mỗi tuần</th></tr>${ten.map((mon) => `<tr><td>${u.esc(mon)}</td><td>${cell(mon, "c")}</td><td>${cell(mon, "th")}</td></tr>`).join("")}</table></div>
+        ${rieng.length ? `<p class="small muted">Riêng lớp ${rieng.map((l) => `${u.esc(l)}…`).join(", ")} (năng khiếu Tiếng Anh): ${rieng.map((l) => Object.entries(D.lop[l]).map(([mon, x]) => `${u.esc(mon)} ${[x.c && `${BG.vietKhoang(x.c)} tiết`, x.th && !x.th.length && (!x.c || (D.khoi[cur][mon] || { th: [] }).th.length) ? "không có TH" : ""].filter(Boolean).join(", ")}`).join(", ")).join("; ")}.</p>` : ""}
+        <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" id="stTai">${ic("download")} Tải bảng này (Excel)</button><span class="spacer"></span>${sua ? `<button class="btn primary" id="stLuu">${moi ? `Lưu cho năm học ${u.esc(nam.replace("-", "–"))}` : "Lưu thay đổi"}</button>` : ""}</div>`;
+      u.$("[data-close]", m.el).onclick = m.close;
+      u.$$("[data-kx]", m.el).forEach((b) => (b.onclick = () => ((cur = st.kx = Number(b.dataset.kx)), ve())));
+      u.$$("[data-st]", m.el).forEach((b) => (b.onchange = () => {
+        const i = b.dataset.st.lastIndexOf("|"), mon = b.dataset.st.slice(0, i), t = b.dataset.st.slice(i + 1);
+        try {
+          const v = BG.docKhoang(b.value);
+          D = JSON.parse(JSON.stringify(D));
+          D.khoi[cur][mon][t] = v;
+          b.classList.remove("sai");
+        } catch (e) {
+          b.classList.add("sai");
+          u.toast(e.message, "bad", 5000);
+        }
+      }));
+      u.$("#stTai", m.el).onclick = () => BG.xuatSoTiet(D, nam);
+      if (sua) u.$("#stLuu", m.el).onclick = async (e) => {
+        if (u.$(".sai", m.el)) return u.toast("Còn ô ghi chưa đúng.", "bad");
+        e.target.disabled = true;
+        try {
+          const d = await BG.saveSoTiet(nam, Object.assign({}, D, { by: teacher.name || "" }));
+          if (nam === st.nam) st.sotiet = d;
+          m.close();
+          if (st.tpl) compute();
+          render();
+          u.toast(`Đã lưu bảng số tiết năm học ${nam.replace("-", "–")}.`, "ok");
+        } catch (x) {
+          e.target.disabled = false;
+          u.toast("Chưa lưu được: " + (x.message || x), "bad", 5000);
+        }
+      };
+    };
+    ve();
+  }
+
+  // Quản trị chuẩn bị trước cho năm học sau: chọn năm trước khi tải tệp
+  const chonNam = () => `<label class="row nowrap small" style="gap:6px;margin-top:8px">Áp dụng cho năm học<select class="sm" data-namqt>${[st.nam, namSau(st.nam)].map((n) => `<option value="${n}" ${(st.namQT || st.nam) === n ? "selected" : ""}>${n.replace("-", "–")}</option>`).join("")}</select></label>`;
 
   /* ---------- Giao diện ---------- */
   function render() {
@@ -151,39 +285,18 @@
                   }</div>`;
                 })
                 .join("")}</div></section>
-            <section class="card"><h2>3. Sổ báo giảng và tiết đã báo</h2>
-              <p class="small muted" style="margin-top:-4px">Mỗi tuần làm trên hệ thống hoặc nạp từ tệp được ghi vào sổ. Tiết đã có trong sổ sẽ không bị báo lại.${st.la && st.la.length ? ` Tuần ${st.la.join(", ")} trong tài khoản này là tệp của giáo viên khác nên không tính vào sổ của ${u.esc(st.tpl.gv || "thầy cô")}.` : ""}</p>
-              ${strip()}${gapBox()}${soat()}
+            <section class="card"><h2>3. Các tuần đã báo</h2>
+              <p class="small muted" style="margin-top:-4px">Mỗi tuần làm trên hệ thống hoặc nạp từ tệp được ghi vào sổ, tuần sau báo tiếp từ đó.${st.la && st.la.length ? ` Tuần ${st.la.join(", ")} trong tài khoản này là tệp của giáo viên khác nên không tính vào sổ của ${u.esc(st.tpl.gv || "thầy cô")}.` : ""}</p>
               ${drop("prevDrop", "Nạp báo giảng các tuần trước (chọn được nhiều tệp)", "Dùng tệp đã điền: tệp tải từ hệ thống hoặc tệp “Lịch báo giảng” xuất từ CSDL.", true)}
-              <div class="tbl-wrap" style="margin-top:10px"><table class="t bg-tbl"><tr><th>Môn</th><th>Lớp</th><th>Số tiết tuần này</th><th>Đã báo đến tiết</th><th>Tuỳ chọn</th></tr>${ks
-                .map((k) => {
-                  const hd = BG.isHDTN(k.mon);
-                  const sty = hd ? BG.stylesOf(k.rows || []) : [];
-                  const kinds = [...new Set(sty.map((x) => x.s).filter(Boolean))];
-                  const opts = (k.rows || []).map((r, i) => `<option value="${u.esc(r[0])}" ${st.last[k.key] === r[0] ? "selected" : ""}>${u.esc(r[0])}${sty[i] && sty[i].s ? " · " + u.esc(sty[i].s) : ""} – ${u.esc(String(r[1]).slice(0, 60))}</option>`).join("");
-                  const inf = st.res.info[k.key] || {}, es = st.res.est[k.key], so = st.res.sot[k.key], cu = inf.cu || [];
-                  const role = st.roles[k.key] || "auto";
-                  const hasTH = (k.rows || []).some(BG.isTH);
-                  return `<tr><td>${u.esc(k.mon)}</td><td><b>${u.esc(k.lop)}</b></td><td class="num">${k.n}</td><td>${
-                    k.rows ? (hd && role !== "all" && t.tuan
-                      ? `<span class="small">Tính theo tuần: tuần ${t.tuan} gồm tiết ${((w) => (w ? `<b>${u.esc(k.rows[w.cn][0])}</b> (GVCN), ${w.bm.map((i) => u.esc(k.rows[i][0])).join(", ")} (GVBM)` : "?"))(BG.hdtnWeek(k.rows, t.tuan))}</span>`
-                      : `<select data-last="${u.esc(k.key)}" style="max-width:340px"><option value="~" ${st.last[k.key] == null ? "selected" : ""}>${inf.need ? "Chưa biết: chọn tiết đã báo gần nhất" : cu.length || inf.tuan ? `Theo sổ: ${cu.length ? "tiết " + u.esc(cu[cu.length - 1]) : "đã lưu"} (tuần ${inf.tuan})` : "Theo sổ: chưa báo tiết nào"}</option><option value="" ${st.last[k.key] === "" ? "selected" : ""}>Bắt đầu từ tiết đầu</option>${opts}</select>${es ? `<div class="tiny bg-am">Tính bù ${st.res.gaps.map((w) => "tuần " + w).join(", ")}: tiết ${es.map(u.esc).join(", ")}</div>` : ""}${so ? `<div class="tiny bg-am">Bỏ sót trong sổ: tiết ${so.slice(0, 8).map(u.esc).join(", ")}${so.length > 8 ? "…" : ""}</div>` : ""}`) : `<span class="pill bad">Chưa có Syllabus</span>`
-                  }</td><td class="small">${
-                    hd
-                      ? `<select data-role="${u.esc(k.key)}" title="Kiểu tiết HĐTN cần báo"><option value="auto" ${role === "auto" ? "selected" : ""}>Tự động: tiết 1 thứ Hai là GVCN</option>${kinds
-                          .map((x) => `<option value="${u.esc(x)}" ${role === x ? "selected" : ""}>Chỉ tiết ${u.esc(x)}</option>`)
-                          .join("")}<option value="all" ${role === "all" ? "selected" : ""}>Tất cả các tiết</option></select>${kinds.length ? "" : `<div class="tiny muted">Syllabus chưa có kiểu tiết GVCN/GVBM</div>`}${inf.home ? `<div class="tiny muted">Thầy cô là chủ nhiệm lớp này</div>` : ""}`
-                      : ""
-                  }${hasTH ? `<label class="row nowrap small" style="gap:6px"><input type="checkbox" data-th="${u.esc(k.key)}" ${st.th[k.key] ? "checked" : ""}> Báo cả tiết TH (tăng cường)</label>` : ""}${BG.skipKT(k.mon) ? `<span class="tiny muted">Không báo tiết kiểm tra chung</span>` : ""}</td></tr>`;
-                })
-                .join("")}</table></div></section>
+              ${gapBox()}${needBox()}${soat()}${bangLop(ks)}
+              <p class="tiny muted" style="margin:8px 0 0">Bấm vào ô của tuần cũ để sửa đúng như đã báo trên CSDL. Ô viền đứt là tuần tính bù, chưa có trong sổ.</p></section>
             <section class="card"><div class="row"><h2 class="grow" style="margin:0">4. Kết quả</h2><span class="pill ok">${filled} tiết đã điền</span>${flagged.length ? `<span class="pill warn">${flagged.length} dòng cần xem</span>` : ""}</div>
-              <div class="tbl-wrap" style="margin-top:10px"><table class="t bg-tbl"><tr><th>Thứ</th><th>Buổi</th><th>Tiết</th><th>Kiểu</th><th>Môn</th><th>Lớp</th><th>Tiết theo PPCT</th><th>Tên bài dạy</th></tr>${st.res.rows
+              <div class="tbl-wrap" style="margin-top:10px"><table class="t bg-tbl bg-kq"><tr><th>Thứ</th><th>Buổi</th><th>Tiết</th><th>Kiểu</th><th>Môn</th><th>Lớp</th><th>Tiết theo PPCT</th><th>Tên bài dạy</th></tr>${st.res.rows
                 .filter((o) => o.mon || o.kieu)
                 .map((o) => {
                   const k = keys().find((x) => x.key === o.key);
-                  const sel = k && k.rows ? `<select data-fix="${o.r}" class="${o.auto ? "auto" : o.fixed ? "fixed" : ""}"><option value="">${o.auto ? u.esc(o.out) + " (tự động)" : "– để trống –"}</option>${k.rows.map((r) => `<option value="${u.esc(r[0])}" ${st.fix[o.r] === r[0] || (o.fixed && o.out === r[0]) ? "selected" : ""}>${u.esc(r[0])}</option>`).join("")}</select>` : `<b>${u.esc(o.out || "")}</b>`;
-                  return `<tr class="${o.lv === "off" ? "off" : o.lv === "bad" ? "bad" : o.lv === "warn" || o.alt ? "warn" : ""}" id="r${o.r}"><td>${u.esc(o.thu)}</td><td>${u.esc(o.buoi)}</td><td>${u.esc(o.tkb)}</td><td>${u.esc(o.kieuOut || "")}</td><td>${u.esc(o.mon)}</td><td><b>${u.esc(o.lop)}</b></td><td>${sel}</td><td class="small">${o.kieuTiet ? `<span class="pill" style="font-size:11px;padding:1px 7px;margin-right:6px">${u.esc(o.kieuTiet)}</span>` : ""}${u.esc(o.ten || "")}${o.alt ? `<div class="bg-flag">${o.goi ? "Gợi ý theo phân phối 35 tuần:" : "Hệ thống tính ra"} <b>${u.esc(o.alt)}</b> – ${u.esc(o.altTen || "")} <button class="btn sm" data-alt="${o.r}">Dùng ${u.esc(o.alt)}</button></div>` : ""}${o.flag ? `<div class="bg-flag ${o.lv === "info" ? "info" : ""}">${u.esc(o.flag)}${o.noteOut && o.flag === "Ngày nghỉ" ? ": " + u.esc(o.noteOut) : ""}</div>` : ""}</td></tr>`;
+                  const sel = k && k.rows ? `<select data-fix="${o.r}" class="${o.auto ? "auto" : o.fixed ? "fixed" : ""}" title="${o.auto ? "Hệ thống tự điền, bấm để chọn mã khác" : "Chọn mã tiết"}"><option value="">${o.auto ? u.esc(o.out) : "– để trống –"}</option>${k.rows.map((r) => `<option value="${u.esc(r[0])}" ${st.fix[o.r] === r[0] || (o.fixed && o.out === r[0]) ? "selected" : ""}>${u.esc(r[0])}</option>`).join("")}</select>` : `<b>${u.esc(o.out || "")}</b>`;
+                  return `<tr class="${o.lv === "off" ? "off" : o.lv === "bad" ? "bad" : o.lv === "warn" || o.alt ? "warn" : ""}" id="r${o.r}"><td>${u.esc(o.thu)}</td><td>${u.esc(o.buoi)}</td><td>${u.esc(o.tkb)}</td><td>${u.esc(o.kieuOut || "")}</td><td>${u.esc(o.mon)}</td><td><b>${u.esc(o.lop)}</b></td><td>${sel}</td><td class="small">${o.loai === "th" ? `<span class="pill bg-pth">TH</span>` : ""}${o.kieuTiet ? `<span class="pill" style="font-size:11px;padding:1px 7px;margin-right:6px">${u.esc(o.kieuTiet)}</span>` : ""}${u.esc(o.ten || "")}${o.alt ? `<div class="bg-flag">${o.goi ? "Gợi ý theo bảng số tiết:" : "Hệ thống tính ra"} <b>${u.esc(o.alt)}</b> – ${u.esc(o.altTen || "")} <button class="btn sm" data-alt="${o.r}">Dùng ${u.esc(o.alt)}</button></div>` : ""}${o.flag ? `<div class="bg-flag ${o.lv === "info" ? "info" : ""}">${u.esc(o.flag)}${o.noteOut && o.flag === "Ngày nghỉ" ? ": " + u.esc(o.noteOut) : ""}</div>` : ""}</td></tr>`;
                 })
                 .join("")}</table></div>
               ${((v) => (v.length ? `<div class="bg-note bad" id="vuong"><b>Còn ${v.length} việc cần xử lí trước khi tải tệp:</b><ul>${v.slice(0, 8).map((x) => `<li><a href="${x.to}">${u.esc(x.t)}</a></li>`).join("")}${v.length > 8 ? `<li>và ${v.length - 8} dòng khác</li>` : ""}</ul>${v.every((x) => x.r) ? `<label class="row nowrap small" style="gap:7px"><input type="checkbox" id="chiu" ${st.chiu ? "checked" : ""}> Tôi đã đối chiếu từng dòng ở trên và vẫn muốn tải như vậy</label>` : ""}</div>` : ""))(vuong())}
@@ -197,19 +310,22 @@
       </div>
       <aside class="col" style="gap:16px;min-width:0">
         <section class="card bg-rules"><h3>Quy tắc điền</h3><ul class="small">
-          <li>Báo lần lượt theo từng tuần; mỗi tiết của một lớp chỉ báo một lần. Thiếu tuần ở giữa thì hệ thống báo ngay và không báo lại tiết của tuần đó.</li>
+          <li>Báo lần lượt theo từng tuần; mỗi tiết của một lớp chỉ báo một lần.</li>
+          <li><b>Môn có tiết TH</b> (Toán, Ngữ văn, môn tự chọn lớp 12): mỗi tuần báo đủ số tiết chính khoá trước, các tiết còn lại lần lượt là TH. Ví dụ Ngữ văn 10 có 5 tiết: 3 tiết chính khoá rồi TH1, TH2. Tuần chỉ còn 4 tiết thì TH2 dồn sang tuần sau.</li>
+          <li>Thiếu tuần trong sổ thì tính bù theo bảng phân chia số tiết của trường, kể cả môn đổi số tiết giữa kì như Lịch sử, Địa lí THCS.</li>
           <li>Ngữ văn, Lịch sử, Địa lí, LS&amp;ĐL, GDCD, GDKT&amp;PL (kiểm tra chung toàn trường): <b>không</b> báo tiết kiểm tra. Hôm nào kiểm tra tại lớp thì chọn tay mã tiết (KTGHK…) ở dòng đó.</li>
           <li>GDĐP, HĐTN (kiểm tra, đánh giá tại lớp): báo tiết kiểm tra như tiết thường.</li>
           <li>HĐTN: mỗi tuần 3 tiết của Syllabus. <b>Tiết đầu tiên của tuần là của GVCN</b> (thứ tự 1, 4, 7, 10…), hai tiết sau là của GVBM. Ai có HĐTN ở <b>tiết 1 sáng thứ Hai</b> thì mặc định là GVCN lớp đó. Tính theo số tuần nên thiếu tuần nào cũng không bị lệch.</li>
-          <li>Tiết “TH…” (luồng tăng cường) không báo, trừ khi chọn “Báo cả tiết TH”.</li>
           <li>Dạy thay, lấp giờ: thầy cô tự chọn mã tiết của lớp đó.</li></ul></section>
         <section class="card"><h3>Syllabus năm học ${u.esc(st.nam.replace("-", "–"))}</h3><div class="small">${
           st.idx.length ? st.idx.map((x) => `<div class="row nowrap" style="gap:6px;margin:3px 0"><b>Khối ${x.khoi}</b><span class="muted grow">${x.mon.length} môn · ${x.rows} tiết</span><span class="tiny muted">${u.esc(x.nguon || "")}</span></div>`).join("") : `<p class="muted">Chưa có Syllabus.</p>`
         }</div>${
           teacher.isAdmin
-            ? `<div style="margin-top:10px">${drop("sylDrop", "Quản trị: tải Syllabus năm học", "Tệp Syllabus_CSDL_K*.xlsx và Syllabus_HDTNHN_K*.xlsx (chọn nhiều tệp cùng lúc).", true)}</div>`
+            ? `<div style="margin-top:10px">${drop("sylDrop", "Quản trị: tải Syllabus năm học", "Tệp Syllabus_CSDL_K*.xlsx và Syllabus_HDTNHN_K*.xlsx (chọn nhiều tệp cùng lúc).", true)}</div>${chonNam()}`
             : `<p class="tiny muted" style="margin-top:8px">Quản trị viên cập nhật Syllabus mỗi năm học.</p>`
         }</section>
+        <section class="card"><h3>Phân chia số tiết</h3><p class="small muted" style="margin-top:-4px">${st.sotiet ? `Số tiết chính khoá, TH mỗi tuần của từng môn. ${u.esc(st.sotiet.nguon || "")}${st.sotiet.up ? `, cập nhật ${fmtD(new Date(st.sotiet.up))}` : ""}.` : "Năm học này chưa có bảng số tiết: hệ thống chia đều cho 35 tuần."}</p>
+          ${st.sotiet ? `<button class="btn sm" id="xemST">Xem bảng số tiết</button>` : ""}${teacher.isAdmin ? `<div style="margin-top:10px">${drop("stDrop", "Quản trị: tải bảng phân chia số tiết", "Tệp phân công chuyên môn có trang Kế hoạch giáo dục, hoặc bảng Excel tải từ đây.")}</div>${chonNam()}` : ""}</section>
         <section class="card"><h3>Lịch nghỉ của trường</h3><div class="small">${
           st.cal.length ? st.cal.map((c, i) => `<div class="row nowrap" style="gap:6px;margin:3px 0"><span>${u.esc(c.from.split("-").reverse().join("/"))}${c.to && c.to !== c.from ? "–" + u.esc(c.to.split("-").reverse().join("/")) : ""}</span><span class="grow muted">${u.esc(c.note || "")}</span>${teacher.isAdmin || teacher.isLeader ? `<button class="btn sm ghost" data-caldel="${i}">✕</button>` : ""}</div>`).join("") : `<p class="muted">Chưa khai báo.</p>`
         }</div>${
@@ -222,15 +338,16 @@
   }
 
   async function openTpl(t) {
-    Object.assign(st, { tpl: t, nam: t.nam, done: "", fix: {}, off: {}, last: {}, gap: {}, redo: false, chiu: false });
+    Object.assign(st, { tpl: t, nam: t.nam, done: "", fix: {}, off: {}, last: {}, lastTH: {}, cq: {}, theoKH: {}, mo: "", gap: {}, redo: false, chiu: false });
     await loadSyl();
+    st.sotiet = await BG.soTietDoc(st.nam);
     st.cal = await BG.loadCalendar(st.nam);
     st.idx = await BG.syllabusIndex(st.nam);
     st.prog = await BG.loadProgress(teacher.uid, st.nam);
     // Sổ trên máy chủ là chính; phần vừa nạp mà chưa lưu được thì giữ lại trong phiên này
     // Đổi sang tệp của giáo viên khác thì mở sổ của người đó, không trộn hai sổ
     const ai = `${st.nam}|${t.maGv || BG.norm(t.gv || "")}`;
-    if (st.ledgerAi !== ai) Object.assign(st, { loc: {}, ledger: {}, roles: {}, th: {} });
+    if (st.ledgerAi !== ai) Object.assign(st, { loc: {}, ledger: {}, roles: {}, th: {}, kt: {} });
     const L = await BG.loadLedger(teacher.uid, st.nam, t);
     st.la = L.la;
     st.ledger = Object.assign({}, st.ledger, L.so, st.loc);
@@ -243,6 +360,7 @@
     st.chu = BG.laChu(t, teacher);
     st.roles = Object.assign({}, op.roles, st.roles);
     st.th = Object.assign({}, op.th, st.th);
+    st.kt = Object.assign({}, op.kt, st.kt);
     keys().forEach((k) => BG.isHDTN(k.mon) && !st.roles[k.key] && (st.roles[k.key] = "auto"));
     autoOff();
     compute();
@@ -280,7 +398,7 @@
         }
         // Tệp cũ có thể gồm khối chưa có trong template tuần này
         for (const w of ok) for (const r of st.ledger[w].rows) { const k = BG.khoiOf(r.lop); if (k && st.syl[k] === undefined) st.syl[k] = await BG.syllabus(st.nam, k); }
-        st.last = {};
+        Object.assign(st, { last: {}, lastTH: {}, theoKH: {} });
         compute();
         render();
         if (ok.length) u.toast(`Đã ghi vào sổ: ${ok.sort((x, y) => x - y).map((w) => "tuần " + w).join(", ")}.`, "ok", 3500);
@@ -293,7 +411,35 @@
     if (u.$("#redo")) u.$("#redo").onchange = (e) => ((st.redo = e.target.checked), (st.fix = {}), compute(), render());
     if (u.$("#fixAll")) u.$("#fixAll").onclick = () => (lech().forEach((o) => (st.fix[o.r] = o.alt)), compute(), render());
     u.$$("[data-alt]").forEach((b) => (b.onclick = () => ((st.fix[b.dataset.alt] = (st.res.rows.find((o) => String(o.r) === b.dataset.alt) || {}).alt), compute(), render())));
-    u.$$("[data-gap]").forEach((b) => (b.onchange = () => ((st.gap[b.dataset.gap] = b.value), compute(), render())));
+    u.$$("[name=gap]").forEach((b) => (b.onchange = () => (st.res.chan.forEach((w) => (st.gap[w] = b.value)), compute(), render())));
+    if (u.$("#theoKH")) u.$("#theoKH").onclick = () => (st.res.need.forEach((k) => (st.res.info[k] || {}).khoach && (st.theoKH[k] = 1)), compute(), render());
+    u.$$("[data-o]").forEach((b) => (b.onclick = () => {
+      st.mo = b.dataset.o;
+      render();
+      const i = u.$("[data-osua]");
+      if (i) (i.focus(), i.select());
+    }));
+    const os = u.$("[data-osua]");
+    if (os) {
+      let xong = false;
+      const ghi = (luu) => xong || ((xong = true), luu ? suaO(os.dataset.osua, os.value) : ((st.mo = ""), render()));
+      os.onkeydown = (e) => (e.key === "Enter" ? ghi(true) : e.key === "Escape" ? ghi(false) : 0);
+      os.onblur = () => ghi(true);
+    }
+    u.$$("[data-cq]").forEach((b) => (b.onchange = () => (b.value === "" ? delete st.cq[b.dataset.cq] : (st.cq[b.dataset.cq] = Math.max(0, Number(b.value) || 0)), compute(), render())));
+    u.$$("[data-tc]").forEach((b) => (b.onclick = () => hopTuyChon(b.dataset.tc)));
+    if (u.$("#rong")) u.$("#rong").onclick = () => ((st.rong = !st.rong), render());
+    u.$$("[data-namqt]").forEach((b) => (b.onchange = () => ((st.namQT = b.value), u.$$("[data-namqt]").forEach((x) => (x.value = b.value)))));
+    if (u.$("#xemST")) u.$("#xemST").onclick = () => hopSoTiet(st.sotiet);
+    bindDrop("stDrop", async (fs) => {
+      try {
+        const nam = st.namQT || st.nam, doc = await BG.parseSoTiet(fs[0]), syls = {};
+        for (const k of Object.keys(doc.khoi)) if (Number(k) > 5) syls[k] = await BG.syllabus(nam, k);
+        hopSoTiet(doc, { nam, lech: BG.soiSoTiet(doc, syls) });
+      } catch (e) {
+        u.toast(e.message || "Không đọc được tệp.", "bad", 6000);
+      }
+    });
     bindDrop("sylDrop", async (fs) => {
       try {
         const parsed = [];
@@ -304,21 +450,21 @@
         for (const p of parsed.filter((x) => x.kind === "csdl")) {
           for (const [k, mons] of Object.entries(p.docs)) {
             const doc = BG.mergeStyles({ v: 1, khoi: Number(k), nguon: p.name, up: Date.now(), mon: mons }, styles[k] || {});
-            await BG.saveSyllabus(st.nam, k, doc);
+            await BG.saveSyllabus(st.namQT || st.nam, k, doc);
             n++;
           }
         }
         if (!n && Object.keys(styles).length) {
           // Chỉ tải tệp HĐTN-HN: ghép vào Syllabus đang dùng.
           for (const [k, v] of Object.entries(styles)) {
-            const doc = await BG.syllabus(st.nam, k);
-            if (doc) await BG.saveSyllabus(st.nam, k, BG.mergeStyles(Object.assign({}, doc, { up: Date.now() }), v)), n++;
+            const doc = await BG.syllabus(st.namQT || st.nam, k);
+            if (doc) await BG.saveSyllabus(st.namQT || st.nam, k, BG.mergeStyles(Object.assign({}, doc, { up: Date.now() }), v)), n++;
           }
         }
         st.idx = await BG.syllabusIndex(st.nam);
         if (st.tpl) (st.syl = {}), await loadSyl(), compute();
         render();
-        u.toast(n ? `Đã cập nhật Syllabus ${n} khối cho năm học ${st.nam}.` : "Không thấy dữ liệu Syllabus trong tệp.", n ? "ok" : "bad", 4000);
+        u.toast(n ? `Đã cập nhật Syllabus ${n} khối cho năm học ${(st.namQT || st.nam).replace("-", "–")}.` : "Không thấy dữ liệu Syllabus trong tệp.", n ? "ok" : "bad", 4000);
       } catch (e) {
         u.toast(e.message || "Không đọc được tệp Syllabus.", "bad", 5000);
       }
@@ -327,7 +473,7 @@
       if (!st.done && !(await u.confirm("Báo giảng tuần này **chưa tải về**. Vẫn xoá để làm báo giảng tuần mới?", "Làm tuần mới"))) return;
       // Giữ lựa chọn GVCN/GVBM, tiết TH của từng lớp; tiết đã báo đọc lại từ sổ khi nạp template tuần mới.
       const nx = st.queue.shift();
-      Object.assign(st, { tpl: null, res: null, last: {}, src: {}, off: {}, fix: {}, prog: {}, done: "", gap: {}, redo: false, chiu: false });
+      Object.assign(st, { tpl: null, res: null, last: {}, lastTH: {}, cq: {}, theoKH: {}, mo: "", src: {}, off: {}, fix: {}, prog: {}, done: "", gap: {}, redo: false, chiu: false });
       if (nx) return window.scrollTo(0, 0), openTpl(nx);
       render();
       window.scrollTo(0, 0);
@@ -350,15 +496,15 @@
       (b) =>
         (b.onchange = () => {
           const k = b.dataset.last;
+          delete st.theoKH[k];
           if (b.value === "~") delete st.last[k];
           else st.last[k] = b.value;
           compute();
           render();
         })
     );
-    const keepOpts = () => BG.saveOpts(teacher.uid, st.nam, st.roles, st.th).catch(() => {});
+    const keepOpts = () => BG.saveOpts(teacher.uid, st.nam, st.roles, st.th, st.kt).catch(() => {});
     u.$$("[data-role]").forEach((b) => (b.onchange = () => ((st.roles[b.dataset.role] = b.value), keepOpts(), compute(), render())));
-    u.$$("[data-th]").forEach((b) => (b.onchange = () => ((st.th[b.dataset.th] = b.checked), keepOpts(), compute(), render())));
     u.$$("[data-fix]").forEach(
       (b) =>
         (b.onchange = () => {
@@ -390,8 +536,8 @@
           let kept = true;
           st.ledger[st.tpl.tuan] = st.loc[st.tpl.tuan] = { tuan: st.tpl.tuan, src: "web", rows: st.res.rows.filter((o) => o.mon && o.lop).map((o) => ({ thu: o.thu, buoi: o.buoi, tkb: o.tkb, mon: o.mon, lop: o.lop, ppct: o.out || "", kieu: o.kieuOut || "" })) };
           try {
-            await BG.saveProgress(teacher.uid, st.nam, st.tpl.tuan, st.res.last, st.res.rows, st.chu, st.tpl);
-            await BG.saveOpts(teacher.uid, st.nam, st.roles, st.th);
+            await BG.saveProgress(teacher.uid, st.nam, st.tpl.tuan, st.res.last, st.res.rows, st.chu, st.tpl, st.res.lastTH);
+            await BG.saveOpts(teacher.uid, st.nam, st.roles, st.th, st.kt);
             delete st.loc[st.tpl.tuan];
           } catch (e) {
             kept = false;
@@ -432,6 +578,7 @@
   (async function init() {
     teacher = await L360.Auth.requireTeacher(app, { title: "Đăng nhập để làm báo giảng" });
     st.idx = await BG.syllabusIndex(st.nam);
+    st.sotiet = await BG.soTietDoc(st.nam);
     st.cal = await BG.loadCalendar(st.nam);
     render();
   })();

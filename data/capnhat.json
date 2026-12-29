@@ -1,5 +1,19 @@
 [
  {
+  "id": "2026-12-29d",
+  "ten": "Báo giảng: chính khoá trước, TH sau",
+  "muc": [
+   "Toán, Ngữ văn, môn tự chọn lớp 12: mỗi tuần báo đủ tiết chính khoá trước, các tiết còn lại lần lượt là TH1, TH2… Tuần mất tiết thì TH dồn sang tuần sau.",
+   "Mục 3 hiện mã đã báo của các tuần gần đây theo từng lớp; bấm vào ô để sửa đúng như đã báo trên CSDL.",
+   "Sổ thiếu tuần thì tính bù theo bảng phân chia số tiết của trường, đúng cả với Lịch sử, Địa lí THCS đổi số tiết theo chặng. Chỉ cần nạp tệp của tuần gần nhất.",
+   "Quản trị viên tải, sửa bảng phân chia số tiết cho năm học này và năm học sau ngay trên trang Báo giảng."
+  ],
+  "trang": [
+   "baogiang.html",
+   "Mở Báo giảng"
+  ]
+ },
+ {
   "id": "2026-12-29c",
   "ten": "Trò chơi hết báo đợi mạng, PDF đúng phông chữ",
   "muc": [
