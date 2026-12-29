@@ -54,8 +54,8 @@ TAY = r"""()=>{const L=window.L360,b=window.__b=window.__b||{h:-1,go:-1,tre:[],n
  setTimeout(()=>{const g=document.querySelector('#send');if(nhin(g))g.click()},350);return 'chon'}"""
 
 async def tran(M):
-    t = await M.vao_gv(); ma = await tao(t, dict(pace="gv"), dict(khu="san", tro="trongtran", team=2, time=20, cd=None, kc=None, pw=False, lb=False, shufQ=False, shufO=False, em=True), n=NC); print("mã", ma)
-    L = LopTrong(ma, NAO); L.vao(0, NAO - 2 if BIEN else None); C = await M.chieu(ma); HS = [await M.hs(ma, ten, w, h) for (_, w, h, ten) in KHO]
+    t = await M.vao_gv(); ma = await tao(t, dict(pace="gv"), dict(khu="san", tro="trongtran", team=2, time=20, cd=None, kc=None, pw=False, lb=False, shufQ=False, shufO=False, em=True), n=NC); print("mã", ma); await t.close()
+    L = LopTrong(ma, NAO); L.vao(0, NAO - 2 if BIEN else None); C = await M.chieu(ma, *[int(x) for x in next((y[4:] for y in sys.argv if y.startswith("man=")), "1600x900").split("x")]); HS = [await M.hs(ma, ten, w, h) for (_, w, h, ten) in KHO]
     for g in HS: await cho(g, "document.querySelector('.man-cho')", 15000); await g.evaluate("window.__san=()=>{const G=L360.HS.G;return (G.ST||{}).san}")
     await C.wait_for_timeout(2500); await anh(C, "0_cho"); de = [(await khong_de(C, "chờ"))["tong"]]
     th = threading.Thread(target=L.choi, daemon=True); th.start(); await C.keyboard.press("Enter") if not await C.locator('[data-a="start"]').count() else await C.locator('[data-a="start"]').first.click()
@@ -64,7 +64,7 @@ async def tran(M):
         if ten in xong or (CHI and not re.search(CHI, ten)): return
         xong.add(ten); await anh(C, ten); de.append((await khong_de(C, ten))["tong"])
         for i, g in enumerate(HS): await anh(g, f"{ten}_hs{i}"); de.append((await khong_de(g, f"{ten} · {KHO[i][0]}"))["tong"])
-    await C.evaluate("(()=>{window.__f=[];let n=0,t0=performance.now();const f=t=>{n++;if(t-t0>=1000){window.__f.push([document.querySelector('[data-canh]')?.dataset.canh,Math.round(n*1000/(t-t0))]);n=0;t0=t}requestAnimationFrame(f)};requestAnimationFrame(f)})()")
+    DEM = "(()=>{window.__f=[];let n=0,t0=performance.now();const f=t=>{n++;if(t-t0>=1000){window.__f.push([document.querySelector('[data-canh]')?.dataset.canh,Math.round(n*1000/(t-t0))]);n=0;t0=t}requestAnimationFrame(f)};requestAnimationFrame(f)})()"; bc["_dem"] = DEM; await C.evaluate(DEM)
     while time.time() - t0 < 60 + NC * 60:
         s = db(f"arena/s/{ma}/state/san") or {}; e = time.time() - s.get("t", 0) / 1000; h = s.get("h", 0); b = s.get("b")
         for g in HS:
@@ -85,6 +85,24 @@ async def tran(M):
     await C.wait_for_timeout(5200); await chup("z_ket"); L.dung = True; d = db(f"arena/s/{ma}"); kq = d["san"]["kq"]; kq = list(kq.values()) if isinstance(kq, dict) else kq
     kt("trận chạy tới vinh danh", d["state"]["san"]["b"] == "ket", d["state"]["san"]); kt("0 chỗ đè ở mọi cảnh, mọi máy", sum(de) == 0, de); kt("đủ số hiệp", len([x for x in kq if x]) == NC + 1, len(kq))
     n = sum(len(y) if isinstance(y, dict) else len([z for z in y if z]) for x in d["ans"].values() for y in [x["1"] if isinstance(x, dict) else x[1]]); kt("máy thật gửi được bài và nhịp", all(any(x in (y or {}) for z in (d["san"]["nh"].values() if isinstance(d["san"]["nh"], dict) else d["san"]["nh"]) if z for y in (z.values() if isinstance(z, dict) else z)) for x in d["ans"] if not x.startswith("ao")), "")
-    F = {}; [F.setdefault(a, []).append(b) for a, b in await C.evaluate("window.__f")]; print("khung hình/giây", {a: (round(statistics.mean(b)), min(b)) for a, b in F.items() if a}, "· thời gian", round(time.time() - t0), "s · lượt trả lời", n, "· điểm", d["state"]["san"]["cong"], "· dữ liệu phiên", round(len(json.dumps(d)) / 1024), "KB"); [print("  ", a, b) for a, b in bc.items()]
-async def bien(M, C, HS, L, s, e, bc, ma): pass
+    F = {}; [F.setdefault(a, []).append(b) for a, b in await C.evaluate("window.__f||[]")]; print("khung hình/giây", {a: (round(statistics.mean(b)), min(b)) for a, b in F.items() if a}, "· thời gian", round(time.time() - t0), "s · lượt trả lời", n, "· điểm", d["state"]["san"]["cong"], "· dữ liệu phiên", round(len(json.dumps(d)) / 1024), "KB"); [print("  ", a, b) for a, b in bc.items() if a[0] != "_"]
+async def bien(M, C, HS, L, s, e, bc, ma):
+    """Các chuyện hay gặp ở lớp thật, mỗi chuyện một lần"""
+    h, b = s.get("h", 0), s.get("b")
+    if h == 0 and b == "hoi" and e > 5 and "muộn" not in bc:
+        L.vao(NAO - 2); await C.wait_for_timeout(3500); d = db(f"arena/s/{ma}"); x = [(d["ctl"].get(y["id"]) or {}).get("tm") for y in L.hs[NAO - 2:]]
+        bc["muộn"] = f"hai em vào giữa hiệp 1, được xếp đội {x}"; kt("em vào muộn có đội và hiện trên màn chiếu", all(y is not None for y in x) and await C.locator(".tt-ben [data-k]").count() == NAO + len(HS), x)
+    if h == 1 and b == "hoi" and e > 1 and "mất mạng" not in bc and HS:
+        bc["mất mạng"] = "đang chạy"; g = HS[0]; await g.context.set_offline(True); t0 = time.time()
+        while time.time() - t0 < 8: await g.evaluate(TAY); await asyncio.sleep(.3)
+        await g.context.set_offline(False); uid = await g.evaluate("L360.HS.G.uid"); ok = False
+        for _ in range(40):
+            if (db(f"arena/s/{ma}/ans/{uid}/1") or {}) and str(s["i"]) in json.dumps(list(((lambda z: z if isinstance(z, dict) else {str(i): v for i, v in enumerate(z) if v})(db(f"arena/s/{ma}/ans/{uid}/1") or {})).keys())): ok = True; break
+            await g.evaluate(TAY); await asyncio.sleep(.25)
+        bc["mất mạng"] = f"điện thoại rớt mạng 8 giây giữa câu, bài tới máy chủ sau khi có mạng lại: {ok}"; kt("mất mạng 8 giây, bài vẫn tới", ok)
+    if h == 1 and b == "danh" and e > 3 and "tải lại" not in bc:
+        t0 = time.time(); await C.reload(); ok = await cho(C, "document.querySelector('[data-canh=trong],[data-canh=hoi]')", 20000); await C.evaluate(bc["_dem"]); bc["tải lại"] = f"tải lại màn chiếu giữa lúc gõ trống, hiện lại cảnh sau {time.time() - t0:.1f} giây"; kt("tải lại màn chiếu, trận chạy tiếp", ok)
+    if h == 2 and b == "hoi" and e > 3 and "tạm dừng" not in bc:
+        await C.locator('[data-a="pause"]').first.click(); t0 = time.time(); await C.wait_for_timeout(1500); a = db(f"arena/s/{ma}/state/san"); nghi = [await g.locator(".che-nghi").count() for g in HS]; await C.wait_for_timeout(4500); await anh(C, "tam_dung"); await C.locator('.nghi [data-a="pause"]').first.click(); lau = time.time() - t0; await C.wait_for_timeout(1500); z = db(f"arena/s/{ma}/state/san")
+        bc["tạm dừng"] = f"nghỉ {lau:.1f} giây, đồng hồ được dời {(z['t'] - a['t']) / 1000:.1f} giây; máy học sinh hiện màn nghỉ: {nghi}"; kt("tạm dừng giữ nguyên thời gian còn lại", z["h"] == a["h"] and abs((z["t"] - a["t"]) / 1000 - lau) < 1.5, bc["tạm dừng"])
 chay(tran)
