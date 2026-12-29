@@ -261,9 +261,15 @@ class Bai:
         if s.vong:
             a = T + int(round(s.tg((s.vong[0] + s.vong[1]) * s.nhip) * SR)); x, c = int(1.2 * SR), int(.07 * SR); u = np.linspace(0, 1, x - c, dtype=np.float32)[:, None]; u = .5 - .5 * np.cos(math.pi * u); s.lech_noi = float(20 * np.log10(np.sqrt(((z[E - x:E - c] - z[a - x:a - c]) ** 2).mean()) / np.sqrt((z[a - x:a - c] ** 2).mean()) + 1e-9)); z = z.copy(); z[E - x:E - c] = z[E - x:E - c] * (1 - u) + z[a - x:a - c] * u; z[E - c:E] = z[a - c:a]; s.song = z[T:E]; s.diem = (a - T) / SR, (E - T) / SR; return np.concatenate([np.zeros((int(.2 * SR), 2), np.float32), z[T:E], z[a:a + P]])
         n = int(.05 * SR); w = np.linspace(0, 1, n, dtype=np.float32)[:, None]; z[E - n:E] = z[E - n:E] * (1 - w) + z[T - n:T] * w; v = z[T:E]; s.song = v; s.diem = 0., N / SR; return np.concatenate([v[-int(.2 * SR):], v, v[:P]])
+    def _ma_hoa(s, w, f, kb): # AAC có khi dội đỉnh: hạ dần vài kb/s tới khi đỉnh thật sau giải mã không quá −1,2 dBTP
+        do = {}
+        for k in range(kb, kb - 8, -1):
+            ma_hoa_tep(w, f, s.ten, k); do[k] = 20 * math.log10(dinh_that(doc_song(f)) + 1e-9)
+            if do[k] <= -1.2: return k
+        k = min(do, key=do.get); ma_hoa_tep(w, f, s.ten, k); return k
     def xuat(s, noi=True, muc=-16., can=(0, 0), ep=1., kb=None, ra=None, nguon='studio', lang_cua=None):
         """lang_cua: bài đầy đủ mà đây là bản lắng (cùng nhịp, cùng hoà âm): dùng chung điểm nối, ghi vào mục 'lang' của bài ấy."""
-        y = s.hoan_thien(s.tron(noi), muc, can, ep); w = f'{KHO}/{s.id}.wav'; ghi_wav(w, y); f = f'{ra or RA}/{s.id}.m4a'; kb = kb or min(128, int(2.72e6 * 8 / 1000 / (len(y) / SR))); ma_hoa_tep(w, f, s.ten, kb); tr = 1 if s.thang in ('th', 'do', 'ph', 'ht') else 0; t_ = lambda o: round(o * s.nhip * s.q + .2, 2) if o else 0; a, b = s.diem
+        y = s.hoan_thien(s.tron(noi), muc, can, ep); w = f'{KHO}/{s.id}.wav'; ghi_wav(w, y); f = f'{ra or RA}/{s.id}.m4a'; kb = kb or min(128, int(2.72e6 * 8 / 1000 / (len(y) / SR))); kb = s._ma_hoa(w, f, kb); tr = 1 if s.thang in ('th', 'do', 'ph', 'ht') else 0; t_ = lambda o: round(o * s.nhip * s.q + .2, 2) if o else 0; a, b = s.diem
         if lang_cua is not None:
             s.diem = lang_cua.diem; J = f'{RA}/nhac.json'; D = json.load(open(J, encoding='utf-8')); D['bai'][lang_cua.id]['lang'] = dict(f=os.path.basename(f), v=hashlib.md5(open(f, 'rb').read()).hexdigest()[:8]); json.dump(D, open(J, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         elif s.vong: # nhảy ngay trước phách mạnh, chỗ hai bên trùng nhau nhất sau khi mã hoá
