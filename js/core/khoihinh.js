@@ -308,7 +308,7 @@
   function dongSong(b, w, h) {
     const o = (p) => [(so(p[0]) / 100) * w, (so(p[1]) / 100) * h], hop = (p) => arr(p).length === 2 && p.every((v) => isFinite(so(v, NaN)));
     let S = arr(b.song); if (S.length && S.every(hop)) S = [{ d: S }];
-    S = S.map((x) => (Array.isArray(x) ? { d: x } : x)).filter((x) => x && arr(x.d).filter(hop).length > 1).map((x) => ({ P: x.d.filter(hop).map(o), rong: (Math.max(4, Math.min(48, so(x.rong, 15))) / 100) * h, ten: txt(x.ten || x.chu) }));
+    S = S.map((x) => (Array.isArray(x) ? { d: x } : x)).filter((x) => x && arr(x.d).filter(hop).length > 1).map((x) => ({ P: x.d.filter(hop).map(o), rong: (Math.max(4, Math.min(48, so(x.rong || 18, 18))) / 100) * h, ten: txt(x.ten || x.chu) }));
     if (S.length || b.nen !== "so-do") return S;
     const co = new Map(arr(b.diem).filter((d) => d && hop(d.o)).map((d) => [chuan(txt(d)), d.o])), tua = `${txt(b.title)} ${txt(b.caption)}`, coSong = /(^|[^\p{L}])(khúc sông|dòng sông|sông|cửa biển|kênh|rạch)\s+\p{Lu}/iu.test(tua); let Q = arr(b.mui).filter((m) => m && m.duong === "thuy").flatMap((m) => [m.tu, ...arr(m.qua), m.den]).map((d) => (hop(d) ? d : co.get(chuan(txt(d) || d)))).filter(Boolean);
     if (Q.length < 2 && coSong) Q = [...co.values()]; if (Q.length < 2) return [];
@@ -350,7 +350,7 @@
       const trongK = (p) => p[0] >= 0.02 && p[0] <= w - 0.02 && p[1] >= 0.02 && p[1] <= h - 0.02;
       S.forEach(({ L, R }) => [L, R].forEach((V) => { let c = []; const xong = () => { if (c.length > 1) B.net(c, { c: "#7FB2CC", lw: 3 }); c = []; }; V.forEach((p) => (trongK(p) ? c.push(p) : xong())); xong(); }));
       S.forEach(({ g, L, R }) => { const P = catKhung(L.concat(R.slice().reverse()), 0.015, 0.015, w - 0.015, h - 0.015); if (P.length > 2) B.net(P, { kin: 1, fill: "#A9D0E2" }); if (g.ten) tenSong.push(g); });
-      arr(b.diem).forEach((d) => { if (!laCuLao(d)) return; const q = trongO(d); if (q) B.tron(q[0], q[1], Math.max(0.3, (so(d.rong, 21) / 200) * w), Math.max(0.11, (so(d.cao, 8) / 200) * h), { fill: "#DCE3B4", c: "#8FA05A", lw: 1.5 }); });
+      arr(b.diem).forEach((d) => { if (!laCuLao(d)) return; const q = trongO(d); if (q) B.tron(q[0], q[1], Math.max(0.3, (so(d.rong || 21, 21) / 200) * w), Math.max(0.11, (so(d.cao || 8, 8) / 200) * h), { fill: "#DCE3B4", c: "#8FA05A", lw: 1.5 }); });
     }
     arr(b.vung).forEach((v, i) => {
       const P = arr(v.tinh).concat(arr(v.o).length && arr(v.o[0]).length === 2 ? v.o.map((q) => ({ o: q })) : []).map((t) => tim(typeof t === "object" ? t : { ten: t })).filter(Boolean); if (!P.length) return;
