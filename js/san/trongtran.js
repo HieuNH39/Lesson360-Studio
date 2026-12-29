@@ -114,7 +114,7 @@
     const E = { thanh: $(".tt-thanh", el), hoi: $(".tt-hoi", el), ben: u.$$(".tt-ben", el), gio: $(".tt-gio", el), tr: $(".tt-tr", el), so: u.$$(".tt-tr .so", el), giua: $(".tt-tr .giua", el), h1: $(".tt-tr h1", el), vd: $(".tt-vd", el), kh: $(".kh", el) };
     const nen = Canh ? Canh.dung(el, "sandau", { vai: "chieu" }) : null, SP = {}, sanE = document.createElement("div"); let nen2 = null; // nen: cả đấu trường · nen2: sàn trống cho cảnh gõ trống
     sanE.className = "sn-nen2"; el.insertBefore(sanE, nen ? el.children[1] : el.firstChild); if (Canh) { nen2 = Canh.dung(sanE, "sandau", { vai: "san" }); const m = (Canh.get("sandau").mau || {}).phieu; if (m) { el.style.setProperty("--p1", m[0]); el.style.setProperty("--p2", m[1]); } }
-    let S, SD = null, SG = null, s = null, mo = 0, co = [0, 1].map(() => ({ danh: 0, dem: 0, vong: [], m: 0.7 })), HG = [[], []], VAT = [], mocAm = {}, hiepCu = -2, khungCu = "", benCu = "", canh = "", dan_ = -2, nhanP = 0.5, nv = [], ketRoi = "", nao = 0;
+    let S, SD = null, SG = null, s = null, mo = 0, co = [0, 1].map(() => ({ danh: 0, dem: 0, vong: [], m: 0.7 })), HG = [[], []], VAT = [], mocAm = {}, hiepCu = -2, khungCu = "", benCu = "", canh = "", dan_ = -2, nhanP = 0.5, VD = null, ketRoi = "", nao = 0;
     const W = () => S.VW, px = (n) => (n * S.w) / S.VW, X0 = (i) => (i ? 1 : -1), vat = (loai, ten, x, y, w, h, nhom) => VAT.push({ loai, ten, x, y, w, h, nhom });
     const mot = (k, f) => { if (!mocAm[k]) { mocAm[k] = 1; f(); } };
     const viet = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } };
@@ -138,7 +138,7 @@
       const ds = String((s && s.dt) || "").split(",");
       HG = [0, 1].map((i) => {
         const l = ((ctx.doi[i] || {}).nguoi || []).filter((y) => y.on && y.uid.slice(0, 10) !== ds[i]).slice(0, 26), hang = l.length > 7 ? 2 : 1, cot = Math.ceil(l.length / hang) || 1, rong = W() / 2 - 70, o = Math.min(118, rong / cot), cao = Math.min(o * 1.6, hang > 1 ? 134 : 178), tam = W() / 2 + X0(i) * (W() / 4 + 4);
-        return l.map((y, j) => { const h = Math.floor(j / cot), dong = Math.min(cot, l.length - h * cot); return { ma: y.av, ten: y.ten, x: tam + ((j % cot) - (dong - 1) / 2) * o, y: (hang > 1 ? 746 : 812) + h * (cao * 0.97 + 4), cao, pha: (j * 0.37) % 1 }; });
+        return l.map((y, j) => { const h = Math.floor(j / cot), dong = Math.min(cot, l.length - h * cot); return { ma: V().gon(y.av), ten: y.ten, x: tam + ((j % cot) - (dong - 1) / 2) * o, y: (hang > 1 ? 746 : 812) + h * (cao * 0.97 + 4), cao, pha: (j * 0.37) % 1 }; });
       });
     };
     const veTrong = (x, t, dt) => {
@@ -161,7 +161,7 @@
         vat("trống", d.ten, B.h < 0 ? mx - R0 * 0.5 : mx - R0 * 1.45, YT - R0 * 1.14, R0 * 1.95, R0 * 2.74, "d" + i);
         HG[i].forEach((q) => {
           const reo = w === i, nay2 = it ? 0 : reo ? Math.abs(Math.sin(t * 6 + q.pha)) * 7 : o.danh * 9 * o.m, kieu = reo ? "reo" : w >= 0 ? "buon" : L && e > L.trong - 0.4 && e < L.hetTrong ? "vui" : "thuong", hinh = v.nv(q.ma, { tt: kieu, co: 120, mau: d.m, sang: SANGD }) || v.nv(q.ma, { tt: "thuong", co: 120, mau: d.m, sang: SANGD });
-          Z.bong(x, q.x, q.y - 1, q.cao * 0.2, 10, 0, 0.55); v.datNv(x, hinh, q.x, q.y - nay2, q.cao, { lat: B.h > 0, mau: d.m }); VAT.push({ loai: "người", ten: q.ten, hinh, X: q.x, Y: q.y, cao: q.cao, lat: B.h > 0 });
+          Z.bong(x, q.x, q.y - 1, q.cao * 0.2, 10, 0, 0.55); v.datNv(x, hinh, q.x, q.y - nay2, q.cao, { mau: d.m }); VAT.push({ loai: "người", ten: q.ten, hinh, X: q.x, Y: q.y, cao: q.cao });
         });
       });
     };
@@ -254,20 +254,10 @@
     /* --- Vinh danh: ba trống đồng dùng chung, ba bạn góp sức nhiều nhất của đội thắng --- */
     const ket = () => {
       const k = `${s.t}`; if (ketRoi === k) return; ketRoi = k; datCanh("ket");
-      const H = xepHang(s, 2), hoa = H[0].cong === H[1].cong, w = H[0].i, d = San.DOI[w], KQ = tinh(ctx), VD = Canh.bucVD, TR = [1, 2, 3].map(Canh.trong), CAO = [322, 276, 258];
-      const l = (hoa ? ctx.nguoi : (ctx.doi[w] || { nguoi: [] }).nguoi).slice().sort((a, b) => ((KQ.hs[b.uid] || {}).sao || 0) - ((KQ.hs[a.uid] || {}).sao || 0)).slice(0, 3);
-      veThanh(s.cong, true);
-      E.vd.innerHTML = `<h1>${hoa ? "Hai đội hoà nhau" : `Đội ${d.ten} thắng trận`}</h1><p class="ts">${H.map((h) => `<span style="--c:${San.DOI[h.i].m}"><i>${San.hieu(h.i)}</i>${San.DOI[h.i].ten} <b>${San.so(h.cong)}</b></span>`).join("")}</p><div class="buc">${[1, 2, 0].map((j) => (l[j] || j < 1 ? `<img src="${TR[j].src}" alt="Hạng ${j + 1}" data-de-duoc style="left:${VD[j].x - TR[j].mat.x * VD[j].k}px;bottom:${VD[j].mat + TR[j].mat.y * VD[j].k - TR[j].h * VD[j].k}px;width:${TR[j].w * VD[j].k}px">` : "")).join("")}${l.map((p, j) => { const o = KQ.hs[p.uid] || {}, cao = CAO[j], w1 = (cao * 304) / 380, tt = j ? "vui" : "reo", dinh = Math.min(...[0, 0.2, 0.4, 0.6, 0.8].map((pha) => TH.hop(p.av, { khung: "than", tt, co: w1, pha, dauHieu: false }).y)); return `<div class="nv" data-j="${j}" style="left:${VD[j].x - w1 / 2}px;bottom:${VD[j].mat - cao * (1 - A.CHAN())}px;width:${w1}px;height:${cao}px"></div><p class="ten" data-j="${j}" style="left:${VD[j].x}px;bottom:${VD[j].mat + cao * A.CHAN() - dinh + 12}px"><b>${u.esc(p.ten)}</b><span>${(o.dung || 0) + (o.go || 0)} câu đúng, nhịp ${o.trong || 0}%</span></p>`; }).join("")}</div>`;
-      nv.forEach((n) => n.huy()); nv = [];
-      [2, 1, 0].forEach((j, i) => setTimeout(() => {
-        const o = $(`.nv[data-j="${j}"]`, E.vd), t = $(`.ten[data-j="${j}"]`, E.vd); if (!o || ketRoi !== k || !el.isConnected) return;
-        nv.push(TH.song(o, l[j].av, { tt: j ? "vui" : "reo", sang: { vien: "#FFC98A", huong: [-0.8, -0.6], vien2: "#8FD0E8", huong2: [0.8, -0.6], troi: "#3A2208", dam: 0.1 }, dat: { rx: TR[j].mat.rx * VD[j].k, ry: TR[j].mat.ry * VD[j].k, mau: "#1E0D03", bong: 0.62, phan: 0.16 } }));
-        o.classList.add("hien"); t.classList.add("hien"); T.trong(0.8);
-        const g = el.getBoundingClientRect(), r = o.getBoundingClientRect(), X = r.left - g.left + r.width / 2, Y = r.bottom - g.top - r.height * (1 - A.CHAN());
-        SD && SD.den("b" + j, { x: X, y: -20, tx: X, ty: Y, rong: px(300), mau: ["#FFE3A6", "#E9F2F0", "#FFD9B8"][j], manh: 0.85 }); SD && !it && SD.vong(X, Y, { mau: "#FFE3B0", co: px(420), det: 0.2, t: 800 });
-        if (!j && SG && !it) { SD.tia("w", { x: X, y: Y - px(170), co: px(900), mau: "#FFD98A", manh: 0.5 }); [[0.16, -62], [0.84, -118]].forEach(([p, goc]) => SG.phao(S.w * p, S.h, { goc, luc: 1.4 * px(1), so: 90, mau: [d.m, d.s, "#FFE08A", "#FFFFFF"] })); SG.kim({ so: 60 }); }
-      }, it ? 0 : 500 + i * 1300));
-      T.thang(); L360.AN && L360.AN.khuc && L360.AN.khuc("vinhdanh");
+      const H = xepHang(s, 2), hoa = H[0].cong === H[1].cong, w = H[0].i, d = San.DOI[w], KQ = tinh(ctx), o = (x) => KQ.hs[x.uid] || {};
+      const l = (hoa ? ctx.nguoi : (ctx.doi[w] || { nguoi: [] }).nguoi).slice().sort((a, b) => (o(b).sao || 0) - (o(a).sao || 0)).slice(0, 3);
+      veThanh(s.cong, true); VD && VD.huy();
+      VD = v.vinhDanh(el, E.vd, { h1: hoa ? "Hai đội hoà nhau" : `Đội ${d.ten} thắng trận`, ts: H.map((h) => ({ i: h.i, ten: San.DOI[h.i].ten, chu: San.so(h.cong) })), ds: l.map((p) => ({ av: p.av, ten: p.ten, chu: `${(o(p).dung || 0) + (o(p).go || 0)} câu đúng, nhịp ${o(p).trong || 0}%` })), mau: [d.m, d.s], SD, SG, S, con: () => ketRoi === k && el.isConnected });
     };
 
     S = v.canh(el, { cao: 900, ve, trong: true, doi: () => { Object.keys(SP).forEach((k) => delete SP[k]); } });
@@ -278,7 +268,7 @@
     window.__vat = () => VAT.map((o) => { const k = S.w / S.VW, r = el.getBoundingClientRect(); if ("hinh" in o) { if (!o.hinh) return null; const b = v.hop(o.hinh), w = (o.cao * o.hinh.width) / o.hinh.height, x0 = o.lat ? 1 - b[2] : b[0]; return { loai: o.loai, ten: o.ten, nhom: o.nhom, x: r.left + (o.X - w / 2 + x0 * w) * k, y: r.top + (o.Y - o.cao * v.CHAN() + b[1] * o.cao) * k, w: (b[2] - b[0]) * w * k, h: (b[3] - b[1]) * o.cao * k }; } return { loai: o.loai, ten: o.ten, nhom: o.nhom, x: r.left + o.x * k, y: r.top + o.y * k, w: o.w * k, h: o.h * k }; }).filter(Boolean);
     L360.AN && L360.AN.phat && L360.AN.phat("trongtran", { to: 0.5 });
     const h = setInterval(nhip, 120);
-    return { capNhat, huy() { clearInterval(h); ro.disconnect(); nv.forEach((n) => n.huy()); SG && SG.huy(); SD && SD.huy(); S.huy(); nen && nen.huy && nen.huy(); nen2 && nen2.huy && nen2.huy(); window.__vat = null; L360.AN && L360.AN.diu && L360.AN.diu(false); el.innerHTML = ""; el.classList.remove("nghi"); }, S };
+    return { capNhat, huy() { clearInterval(h); ro.disconnect(); VD && VD.huy(); SG && SG.huy(); SD && SD.huy(); S.huy(); nen && nen.huy && nen.huy(); nen2 && nen2.huy && nen2.huy(); window.__vat = null; L360.AN && L360.AN.diu && L360.AN.diu(false); el.innerHTML = ""; el.classList.remove("nghi"); }, S };
   };
   const C_ = () => San.V.C;
   const cat = (s, n) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(" ", n)) + "…");

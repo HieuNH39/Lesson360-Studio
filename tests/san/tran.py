@@ -57,7 +57,7 @@ async def tran(M):
     t = await M.vao_gv(); ma = await tao(t, dict(pace="gv"), dict(khu="san", tro="trongtran", team=2, time=20, cd=None, kc=None, pw=False, lb=False, shufQ=False, shufO=False, em=True), n=NC); print("mã", ma); await t.close()
     L = LopTrong(ma, NAO); L.vao(0, NAO - 2 if BIEN else None); C = await M.chieu(ma, *[int(x) for x in next((y[4:] for y in sys.argv if y.startswith("man=")), "1600x900").split("x")]); HS = [await M.hs(ma, ten, w, h) for (_, w, h, ten) in KHO]
     for g in HS: await cho(g, "document.querySelector('.man-cho')", 15000); await g.evaluate("window.__san=()=>{const G=L360.HS.G;return (G.ST||{}).san}")
-    await C.wait_for_timeout(2500); await anh(C, "0_cho"); de = [(await khong_de(C, "chờ"))["tong"]]
+    await C.wait_for_timeout(2500); await anh(C, "0_cho"); [await anh(g, f"0_cho_hs{i}") for i, g in enumerate(HS)]; de = [(await khong_de(C, "chờ"))["tong"]]
     th = threading.Thread(target=L.choi, daemon=True); th.start(); await C.keyboard.press("Enter") if not await C.locator('[data-a="start"]').count() else await C.locator('[data-a="start"]').first.click()
     await cho(C, "document.querySelector('[data-canh=hoi]')", 25000); xong = set(); t0 = time.time(); fps = []; bc = {}
     async def chup(ten):
