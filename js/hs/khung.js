@@ -58,9 +58,10 @@
   /* ---------- Dựng khung ---------- */
   let goc, lopCanh, lopDau, lopMan, lopBay, canh = null, cdId = "", man = null, viec = [];
   HS.dung = (app) => {
-    app.innerHTML = `<div class="hs"><div class="hs-canh" aria-hidden="true"></div><div class="hs-phu" aria-hidden="true"></div><header class="hs-dau" hidden></header><main class="hs-man"></main><div class="hs-bay" aria-hidden="true"></div><div class="hs-bao" role="status" aria-live="polite"></div></div>`;
+    app.innerHTML = `<div class="hs"><div class="hs-canh" aria-hidden="true"></div><div class="hs-phu" aria-hidden="true"></div><header class="hs-dau" hidden></header><main class="hs-man"></main><div class="hs-bay" aria-hidden="true"></div></div>`;
     goc = app.firstElementChild;
-    [lopCanh, , lopDau, lopMan, lopBay, HS.lopBao] = goc.children;
+    [lopCanh, , lopDau, lopMan, lopBay] = goc.children;
+    document.body.append((HS.lopBao = u.html(`<div class="hs-bao" role="status" aria-live="polite"></div>`))); // đứng ngoài khung để tủ đồ, hộp nổi không che mất
     HS.goc = goc;
     HS.lopDau = lopDau;
     // Bàn phím ảo che nửa dưới: báo chiều cao còn lại để nút Trả lời luôn nằm trên bàn phím
@@ -229,16 +230,17 @@
     return { el: e.firstElementChild, tat };
   };
 
-  /* ---------- Dải báo ở mép trên: mất mạng, được gọi tên, cả lớp nhân điểm ---------- */
-  const bao = {};
+  /* ---------- Dải báo ở mép trên: mất mạng, được gọi tên ---------- thay chỗ thanh trên trong lúc hiện, không đè lên câu hỏi; nhiều tin cùng lúc thì hiện tin mới nhất */
+  const bao = {}, coBao = () => de.classList.toggle("co-bao", !!u.$(".bao-d:not(.ra)", HS.lopBao));
   HS.bao = (k, html, { ms = 0, cls = "" } = {}) => {
     clearTimeout((bao[k] || {}).h);
-    if (!html) { const x = bao[k]; delete bao[k]; if (x) (x.e.classList.add("ra"), setTimeout(() => x.e.remove(), 200)); return; }
+    if (!html) { const x = bao[k]; delete bao[k]; if (x) (x.e.classList.add("ra"), setTimeout(() => (x.e.remove(), coBao()), 170)); return; }
     let x = bao[k];
     if (!x) { x = bao[k] = { e: document.createElement("div") }; HS.lopBao.append(x.e); }
     x.e.className = "bao-d " + cls;
     if (x.s !== html) x.e.innerHTML = x.s = html;
     if (ms) x.h = setTimeout(() => HS.bao(k), ms);
+    coBao();
     return x.e;
   };
 

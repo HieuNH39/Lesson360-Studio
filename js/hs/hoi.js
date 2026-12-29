@@ -16,7 +16,7 @@
     kieu = k;
     const doi = khu === "san" && L360.San && L360.San.DOI && G.C.tm != null ? L360.San.DOI[G.C.tm] : null, nhip = khu === "nhip";
     HS.lopDau.className = `hs-dau d-${khu}`;
-    HS.lopDau.innerHTML = `<div class="d-t">${khu === "luyen" ? `<button type="button" class="d-n" id="thoat" aria-label="Thôi luyện">${HS.ic("sai")}</button>` : `<img class="d-logo" src="assets/img/logo-arena.svg" alt="360° Arena">`}${nhip ? `${o1("d-hang", "cup", 1)}${biet ? o1("d-diem", "sao") : ""}${o1("d-chuoi", "lua", 1)}` : khu === "tinh" ? o1("d-vung", "dung") : ""}</div>
+    HS.lopDau.innerHTML = `<div class="d-t">${khu === "luyen" ? `<button type="button" class="d-n" id="thoat" aria-label="Thôi luyện">${HS.ic("sai")}</button>` : `<img class="d-logo" src="assets/img/logo-arena.svg" alt="360° Arena">`}${nhip ? `${o1("d-hang", "cup", 1)}${biet ? o1("d-diem", "sao") : ""}${o1("d-chuoi", "lua", 1)}${o1("d-nhan", "x2", 1)}` : khu === "tinh" ? o1("d-vung", "dung") : ""}</div>
       <div class="d-g">${khu === "thi" ? `<p class="d-ten">${u.esc(G.M.title)}</p><p class="d-lam"><b></b> câu</p>`
         : khu === "san" ? `<p class="d-ten">${u.esc(A.tenKhu(G.M))}</p>${doi ? `<p class="d-doi" style="--d:${doi.m}">${L360.San.hieu(G.C.tm)}<span>${doi.ten}</span></p>` : ""}`
         : khu === "tinh" ? `<div class="d-cao" role="img"></div>` : `<div class="d-thanh" role="img"></div>`}</div>
@@ -83,6 +83,18 @@
     d.setAttribute("aria-label", `Đã vững ${T.vung} trên ${T.tong} câu, qua ${L.doan} trên ${L.tong} chốt`);
   };
   window.addEventListener("resize", () => HS.lopDau && !HS.lopDau.hidden && e(".d-cao") && G.M && Dau.cao(false));
+  // Thầy cô bật nhân điểm cho cả lớp: ô đếm giây cạnh ô điểm. b: { k: hệ số, t, d } hoặc null
+  Dau.nhan = (b) => {
+    const o = e(".d-nhan");
+    if (!o) return;
+    const mo = !!b && HS.tenMan() === "hoi";
+    if (mo && o.hidden) HS.dong(o, [{ transform: "scale(.6)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], 360);
+    o.hidden = !mo;
+    if (!mo) return;
+    const s = Math.max(0, Math.ceil((b.t + b.d * 1000 - S.now()) / 1000));
+    u.$("b", o).textContent = `×${String(b.k).replace(".", ",")} điểm · ${s} giây`;
+    o.setAttribute("aria-label", `Cả lớp nhân ${b.k} điểm, còn ${s} giây`);
+  };
   // Hạng của em (chỉ khi thầy cô bật bảng xếp hạng): tính theo bản mới nhất máy em có. Trả về số bạn vừa vượt
   let hangCu = 0;
   Dau.hang = () => {
@@ -98,7 +110,7 @@
   Dau.oDiem = () => (e(".d-diem") || e(".d-vung") || HS.lopDau).getBoundingClientRect();
   // Đồng hồ: một nét sáng mảnh chạy lùi ngay dưới thanh trên; số giây nằm cạnh số câu trên khung câu hỏi. Phòng Thi hiện phút giây ở thanh trên
   Dau.gio = (con, lim) => {
-    const n = e(".d-net"), tg = e(".d-tg"), c = Math.max(0, con), so = u.$(".de-gio", HS.manEl() || document.body), gap = lim > 0 && c <= 5;
+    const n = e(".d-net"), tg = e(".d-tg"), c = Math.max(0, con), so = tg ? null : u.$(".de-gio", HS.manEl() || document.body), gap = lim > 0 && c <= 5;
     if (tg) { tg.hidden = !lim; u.$("b", tg).textContent = lim ? HS.phut(Math.ceil(c)) : ""; tg.classList.toggle("gap", lim > 0 && c <= 60); }
     if (n) { n.hidden = !lim; if (lim) n.firstElementChild.style.transform = `scaleX(${Math.min(1, c / lim).toFixed(4)})`; n.classList.toggle("gap", gap); }
     if (so) { so.hidden = !lim; const t = lim >= 100 ? HS.phut(Math.ceil(c)) : String(Math.ceil(c)); const b = u.$("b", so); if (b.textContent !== t) b.textContent = t; so.classList.toggle("gap", gap); }
@@ -294,7 +306,7 @@
     const phien = u.$(".pa.ok.on", tl) || u.$(".pa.on", tl), moc = phien || tl, rm = moc.getBoundingClientRect(), rn = u.$(".nv", goc).getBoundingClientRect(), cap = x.cap || (() => {});
     // Dải đúng/sai ở đáy
     const nut = x.tiep && (x.tu ? (lg ? HS.nut("giu", "Lời giải", "phu", "tin") : "") : HS.nut("next", x.nut || "Câu tiếp", "chinh", ">tiep"));
-    H.dai(x.ve === "ok" ? "dung" : x.ve === "no" ? "sai" : x.ve === "mid" ? "nua" : "cho", `<p class="dai-c"><b>${x.ve === "cho" ? "" : HS.ic(x.ve === "no" ? "sai" : "dung")}<span>${x.dau}</span>${x.diem && (HS.doc() ? x.ve === "ok" : !phien) ? `<em>+${HS.so(x.diem)}</em>` : ""}</b>${x.diem && x.ve !== "ok" && HS.doc() ? `<small>+${HS.so(x.diem)} điểm</small>` : x.qua ? `<small>Thêm quyền ${x.qua}</small>` : x.phu || x.choChu ? `<small>${[x.phu, x.choChu].filter(Boolean).join(" ")}</small>` : ""}</p><div class="dk">${nut || ""}</div>`);
+    H.dai(x.ve === "ok" ? "dung" : x.ve === "no" ? "sai" : x.ve === "mid" ? "nua" : "cho", `<p class="dai-c"><b>${x.ve === "cho" ? "" : HS.ic(x.ve === "no" ? "sai" : "dung")}<span>${x.dau}</span>${x.diem && (HS.doc() ? x.ve === "ok" : !phien) ? `<em>+${HS.so(x.diem)}</em>` : ""}</b>${x.diem && x.ve !== "ok" && HS.doc() ? `<small>+${HS.so(x.diem)} điểm</small>` : x.qua ? `<small>Thêm quyền ${x.qua}</small>` : x.phu || x.choChu ? `<small>${[x.phu && x.choChu ? x.phu.replace(/\.$/, "") : x.phu, x.choChu].filter(Boolean).join(" · ")}</small>` : ""}</p><div class="dk">${nut || ""}</div>`);
     // Điểm nổi trên phiến rồi đốm sáng bay về ô điểm
     if (x.diem && phien && !HS.doc()) phien.insertAdjacentHTML("beforeend", `<i class="cong" data-de-duoc>+${HS.so(x.diem)}</i>`);
     if (x.im) cap();
@@ -353,7 +365,7 @@
   document.addEventListener("keydown", (ev) => ev.key === "Tab" && (tab = true), true);
   document.addEventListener("pointerdown", () => (tab = false), true);
   document.addEventListener("keydown", (ev) => {
-    if (ev.defaultPrevented || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || !Hoi.dang() || u.$(".hop-n,.anh-n,.td,.che-gs,.menu-n")) return;
+    if (ev.defaultPrevented || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || !Hoi.dang() || u.$(".hop-n,.anh-n,.td,.che-gs,.che-nghi,.menu-n")) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
     const so = /^(?:Digit|Numpad)([1-6])$/.exec(ev.code || "") || /^([1-6])$/.exec(ev.key), n = so && !ev.shiftKey ? so[1] - 1 : /^[a-f]$/i.test(ev.key) ? "abcdef".indexOf(ev.key.toLowerCase()) : -1;
     if (performance.now() - H.luc < CHAM) return void ev.preventDefault();

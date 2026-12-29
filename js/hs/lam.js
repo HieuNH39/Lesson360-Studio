@@ -98,8 +98,9 @@
   };
   Lam.xem = (i, so) => {
     const lo = G.M.show === 2 && (!G.dan() || (G.ST.open || {})[i] === 2), r = G.biet() ? G.cham(i) : null;
-    const h = HS.hop(`<div class="xem-c"><article class="de"></article><div class="tl"></div>${lo && G.cfg().exp !== false && G.K[i] ? HS.Cau.loiGiai(G.K[i].e) : ""}</div>`, { ten: `Câu ${so}`, cls: "rong" });
-    const c = HS.Cau.dung(u.$(".xem-c", h.el), G.Q[i], { ord: G.pa(i), v: (G.cua2(i) || G.cua(i)).v, xem: "gon", so: `Câu ${so}`, phu: r == null ? "Em đã gửi câu này" : r === 1 ? "Em đã làm đúng" : r > 0 ? "Em làm đúng một phần" : "Em chưa làm đúng câu này" });
+    const h = HS.hop(`<div class="xl-n xem-c co-de"><article class="de"></article><div class="tl"></div>${lo && G.cfg().exp !== false && G.K[i] ? HS.Cau.loiGiai(G.K[i].e) : ""}</div>`, { ten: `Câu ${so}`, cls: "rong" });
+    const c = HS.Cau.dung(u.$(".xem-c", h.el), G.Q[i], { ord: G.pa(i), v: (G.cua2(i) || G.cua(i)).v, xem: "gon", phu: "" });
+    u.$(".xem-c", h.el).insertAdjacentHTML("afterbegin", `<h2>Câu ${so}</h2><p class="nho">${r == null ? "Em đã gửi câu này" : r === 1 ? "Em đã làm đúng" : r > 0 ? "Em làm đúng một phần" : "Em chưa làm đúng câu này"}</p>`);
     if (r != null) c.cham({ k: (G.K[i] || {}).k, es: (G.K[i] || {}).es, r, lo });
   };
 })();

@@ -87,11 +87,13 @@
   /* ----- Tạm dừng: che bài lại, chữ đang gõ và lựa chọn vẫn còn nguyên bên dưới ----- */
   let dung = null;
   GS.nghi = (bat) => {
-    if (!bat) { if (dung) ((dung.classList.add("ra")), setTimeout(((d) => () => d.remove())(dung), 200), (dung = null)); return; }
+    const an = (on) => u.$$(".hs-man,.hs-dau").forEach((e) => (e.inert = on, on ? e.setAttribute("aria-hidden", "true") : e.removeAttribute("aria-hidden"))); // bài nằm yên bên dưới, bấm phím hay chạm đều không tới
+    if (!bat) { if (dung) (an(false), (dung.classList.add("ra")), setTimeout(((d) => () => d.remove())(dung), 200), (dung = null)); return; }
     if (dung) return;
     dung = u.html(`<div class="che-nghi" role="status">${HS.theGiua({ de: "Tạm dừng", chu: "Cả lớp nhìn lên bảng, nghe thầy cô nhé." })}</div>`);
     u.$(".tg-nv", dung).innerHTML = L360.TH.svg(G.P ? G.P.av : L360.TD.look, { khung: "ban", tt: "thuong" });
     HS.goc.append(dung);
+    an(true);
   };
 
   /* ----- Mạng: báo nhẹ ở mép trên, bài vẫn giữ và tự gửi tiếp khi có mạng ----- */
@@ -105,10 +107,7 @@
   window.addEventListener("online", () => HS.mang(true));
   HS.goiTen = () => { HS.bao("goi", `${HS.ic("nguoi")}<span>Thầy cô mời <b>em</b> trả lời!</span>`, { ms: 8000, cls: "goi" }); HS.am("nhan"); navigator.vibrate && navigator.vibrate([200, 90, 200]); };
   // Thầy cô nhắc riêng em (chưa làm bài, ngồi yên quá lâu)
-  HS.nhacEm = () => { HS.bao("nhac", `${HS.ic("nguoi")}<span>Thầy cô nhắc em tiếp tục làm bài nhé</span>`, { ms: 6000, cls: "goi" }); HS.am("nhan"); navigator.vibrate && navigator.vibrate(120); };
-  // Thầy cô bật nhân điểm cho cả lớp: thẻ đếm giây ở mép trên
-  setInterval(() => {
-    const b = G.M && G.M.status === "run" && HS.tenMan() === "hoi" && G.khu() === "nhip" ? A.boostNow(G.ST, S.now()) : null;
-    HS.bao("nhan", b ? `${HS.ic("lua")}<span>Cả lớp <b>×${String(b.k).replace(".", ",")} điểm</b></span><em>${Math.max(0, Math.ceil((b.t + b.d * 1000 - S.now()) / 1000))}</em>` : "", { cls: "nhan-d" });
-  }, 400);
+  HS.nhacEm = () => { HS.bao("nhac", `${HS.ic("nguoi")}<span>Thầy cô nhắc em làm tiếp nhé</span>`, { ms: 6000, cls: "goi" }); HS.am("nhan"); navigator.vibrate && navigator.vibrate(120); };
+  // Thầy cô bật nhân điểm cho cả lớp
+  setInterval(() => HS.Dau.nhan(G.M && G.M.status === "run" && G.khu() === "nhip" ? A.boostNow(G.ST, S.now()) : null), 400);
 })();
