@@ -1,0 +1,204 @@
+/* 360° Arena – màn chiếu: ĐANG LÀM (em tự làm) và BẢNG XẾP HẠNG giữa hai câu khi thầy cô dẫn.
+   Trên: thanh cả lớp, khối xanh từ trái, khối đỏ từ phải, khuyên trắng ghi phần trăm. Giữa: ba thẻ Bảng xếp hạng · Câu hỏi · Theo dõi. Dưới: khung nội dung.
+   Bảng xếp hạng một cột, cuộn trong khung và tự cuộn chậm khi không ai chạm chuột; nút "Xem cả lớp" trải ra hai, ba cột thấy hết mọi bạn. */
+(function () {
+  const L360 = window.L360, u = L360.u, A = L360.Arena, C = L360.Chieu, S = L360.store, { IC, vn, dongHo } = C, esc = u.esc, Nhin = L360.Nhin, BG = L360.BG;
+  const yen = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches);
+
+  /* ================= THANH CẢ LỚP ================= dùng cả ở Tổng kết */
+  C.caLop = (el, chu = "Cả lớp đúng") => {
+    el.innerHTML = `<div class="cl"><i class="d"></i><i class="s"></i><p><b></b><span>${chu}</span></p></div>`;
+    const [d, s, p] = el.firstElementChild.children, b = p.firstElementChild;
+    return {
+      ve(V, { p: so, dung = V.caLop.dung, sai = V.caLop.sai } = {}) {
+        const pc = so === undefined ? V.caLop.p : so;
+        // khối ngắn nhất 8 điểm để luôn thấy hai đầu xanh, đỏ; hai khối chừa một khe cho khuyên
+        d.style.width = `max(8px,${(dung * 100).toFixed(2)}%)`;
+        s.style.width = `max(8px,${(sai * 100).toFixed(2)}%)`;
+        p.style.left = `clamp(66px,${(((dung + 1 - sai) / 2) * 100).toFixed(2)}%,calc(100% - 66px))`;
+        const t = pc == null ? "0%" : `${pc}%`;
+        if (b.textContent !== t) b.textContent = t;
+      }
+    };
+  };
+
+  /* ================= BẢNG XẾP HẠNG ================= */
+  // Số chạy từ giá trị cũ tới giá trị mới
+  const chaySo = BG.so;
+  C.bangXep = (el, K, o = {}) => {
+    el.innerHTML = `<div class="xh-d"><span>Thứ hạng</span><span>Tên</span><span>Điểm số</span></div><div class="xh-c" tabindex="-1"><div class="xh-l"></div></div>`;
+    const cuon = u.$(".xh-c", el), ds = u.$(".xh-l", el), hang = new Map();
+    let tt = [], hen = 0, luc = 0, V = null, truoc = null, L = {}, yenTu = Date.now(), pha = 0, chamT = 0, nghi = 0;
+    // Lưới: một cột (cuộn), hoặc cả lớp trên một màn
+    const luoi = (n, ca) => {
+      if (!ca) return { C: 1, R: Math.max(1, n), b: 68, h: 60 };
+      const C1 = n <= 30 ? 2 : n <= 48 ? 3 : 4, R = Math.max(8, Math.ceil(n / C1)), b = Math.min(62, cuon.clientHeight / R);
+      return { C: C1, R, b, h: Math.floor(b - 6) };
+    };
+    const rong = () => (ds.clientWidth - (L.C - 1) * 14) / L.C;
+    const cho = (i) => `translate(${Math.round(Math.floor(i / L.R) * (rong() + 14))}px,${Math.round((i % L.R) * L.b)}px)`;
+    const tao = (b) => {
+      const e = u.html(`<div class="xh" data-hs="${b.uid}"><b class="xh-h"></b><img class="dau" alt="" draggable="false"><span class="xh-t"></span><span class="xh-s"><b>0</b></span><span class="xh-b"><span></span><em></em></span><i class="xh-tt"></i></div>`), $ = (s) => u.$(s, e);
+      const x = { e, h: $(".xh-h"), im: $(".dau"), t: $(".xh-t"), s: $(".xh-s b"), sw: $(".xh-s"), b: $(".xh-b span"), bw: $(".xh-b"), l: $(".xh-b em"), tt: $(".xh-tt"), sig: "" };
+      ds.appendChild(e);
+      hang.set(b.uid, x);
+      return x;
+    };
+    const dong = (x, b, vua) => {
+      const dn = b.thanh.doan, sig = dn.map((q) => q.i + q.k + Math.round(q.p * 10)).join("|"), w = 100 / Math.max(1, b.n), dai = dn.length * w;
+      if (sig !== x.sig) {
+        const cu = x.sig ? x.sig.split("|") : [], nay = sig ? sig.split("|") : [], noi = vua && nay.length > cu.length && cu.every((v, i) => v === nay[i]);
+        const mot = (q, m) => `<i class="${q.k}${m ? " vao" : ""}" style="width:${w.toFixed(4)}%${q.k === "m" ? `;--p:${Math.round(q.p * 100)}%` : ""}"></i>`;
+        if (noi) x.b.insertAdjacentHTML("beforeend", dn.slice(cu.length).map((q) => mot(q, 1)).join(""));
+        else x.b.innerHTML = dn.map((q) => mot(q)).join("");
+        x.sig = sig;
+        x.l.style.setProperty("--vt", dai.toFixed(2) + "%");
+      }
+      if (vua) {
+        if (vua.them > 0 && !yen()) { const f = u.html(`<em data-de-duoc>+${vn(vua.them)}</em>`); x.sw.appendChild(f); setTimeout(() => f.remove(), 1250); }
+        // đầu thanh nở sáng, chỉ với hàng đang nhìn thấy
+        const r = x.bw.getBoundingClientRect(), c = cuon.getBoundingClientRect();
+        if (r.top >= c.top - 4 && r.bottom <= c.bottom + 4) { const q = K.diem(r.left + (r.width * dai) / 100, r.top + r.height / 2); K.tren.no(q.x, q.y, { mau: vua.dung === false ? "#FF8A84" : "#7CF2B8", co: vua.dung === false ? 90 : 150, t: 520 }); }
+        o.khiDap && o.khiDap(b, vua);
+      }
+      chaySo(x.s, b.diem, vua ? 700 : 0);
+      const rt = L.C === 1 ? 250 : L.C === 2 ? 168 : L.C === 3 ? 124 : 96, t = C.tenVua(b, rt, L.C === 1 ? 20 : L.C === 2 ? 19 : 17, L.C === 1 ? "du" : "ten");
+      if (x.tv !== t) x.t.textContent = x.tv = t;
+      if (x.av !== b.av) x.im.src = A.thAnh((x.av = b.av), { khung: "dau" });
+      tinhTrang(x, b);
+    };
+    // Đầu thanh: ngọn lửa và số câu đúng liền; bạn rời màn hình thì chỗ ấy đếm giờ rời
+    const tinhTrang = (x, b) => {
+      const k = b.tt, g = k === "roi" ? `rời ${dongHo(b.lau + S.now() - V.luc)}` : k === "mat" ? "mất mạng" : k === "xong" || V.tt === "het" ? "" : `${IC.lua}${b.chuoi}`;
+      if (x.kt !== k) ((x.e.dataset.tt = x.kt = k), (x.tt.innerHTML = k === "xong" ? IC.xong : k === "roi" ? IC.mat : k === "mat" ? IC.song : ""));
+      if (x.gv !== g) x.l.innerHTML = x.gv = g;
+    };
+    const xep = () => {
+      hen = 0;
+      luc = Date.now();
+      const cu = Object.fromEntries(tt.map((id, i) => [id, i])), dau = !tt.length;
+      tt = V.ban.map((b) => b.uid);
+      V.ban.forEach((b, i) => {
+        const x = hang.get(b.uid), len = !dau && cu[b.uid] > i;
+        x.e.style.transform = cho(i);
+        x.e.style.zIndex = len ? 5 : 1;
+        if (x.hg !== i + 1) x.h.textContent = x.hg = i + 1;
+        x.e.dataset.top = b.diem > 0 && i < 3 ? i + 1 : "";
+        if (len) {
+          x.e.classList.add("len");
+          clearTimeout(x.hl);
+          x.hl = setTimeout(() => x.e.classList.remove("len"), 900);
+          if (i === 0 && o.khiDan) o.khiDan(b);
+        }
+      });
+    };
+    const dat = (n) => {
+      const l = luoi(n, o.ca && o.ca());
+      if (l.C === L.C && l.R === L.R && l.h === L.h && L.w === ds.clientWidth) return false;
+      L = Object.assign(l, { w: ds.clientWidth });
+      el.dataset.cot = L.C;
+      el.style.setProperty("--h", L.h + "px");
+      el.style.setProperty("--w", Math.floor(rong()) + "px");
+      ds.style.height = L.C === 1 ? n * L.b - 8 + "px" : "100%";
+      return true;
+    };
+    const cham = () => ((yenTu = Date.now()), (pha = 0));
+    ["wheel", "pointerdown", "pointermove", "keydown"].forEach((k) => cuon.addEventListener(k, cham, { passive: true }));
+    return {
+      ve(v) {
+        const vua = Object.fromEntries(Nhin.doi(truoc, v).filter((x) => x.k === "dap").map((x) => [x.b.uid, x]));
+        V = truoc = v;
+        const doi = dat(v.ban.length), con = new Set(v.ban.map((b) => b.uid));
+        hang.forEach((x, id) => con.has(id) || (x.e.remove(), hang.delete(id)));
+        v.ban.forEach((b) => dong(hang.get(b.uid) || tao(b), b, vua[b.uid]));
+        if (doi || v.ban.length !== tt.length) (clearTimeout(hen), xep());
+        else if (v.ban.map((b) => b.uid).join() !== tt.join() && !hen) hen = setTimeout(xep, Math.max(420, 950 - (Date.now() - luc))); // thấy điểm cộng rồi mới đổi chỗ
+      },
+      nhip() {
+        if (!V) return;
+        if (++chamT % 5 === 0) V.ban.forEach((b) => hang.get(b.uid) && tinhTrang(hang.get(b.uid), b));
+        // Tự cuộn: yên tay 6 giây thì trôi xuống chậm, tới cuối dừng 4 giây rồi về đầu
+        const het = cuon.scrollHeight - cuon.clientHeight;
+        if (L.C !== 1 || het < 8 || Date.now() - yenTu < 6000 || Date.now() < nghi || yen()) return;
+        if (cuon.scrollTop >= het - 2) { if (pha !== 2) ((pha = 2), (nghi = Date.now() + 4000)); else (cuon.scrollTo({ top: 0, behavior: "smooth" }), (pha = 0), (nghi = Date.now() + 6500)); return; }
+        pha = 1;
+        cuon.scrollBy({ top: 9, behavior: "auto" });
+      },
+      lai: () => { L = {}; V && this_ve(V); },
+      huy() { clearTimeout(hen); }
+    };
+    function this_ve(v) { dat(v.ban.length); v.ban.forEach((b) => dong(hang.get(b.uid), b)); xep(); }
+  };
+
+  /* ================= THẺ CÂU HỎI ================= */
+  const LOAI = { mcq: "Một đáp án đúng", multi: "Nhiều đáp án đúng", tf: "Đúng, sai từng ý", dien: "Điền câu trả lời", essay: "Tự luận", ghep: "Ghép đôi", sapxep: "Sắp xếp", phanloai: "Phân loại", chotrong: "Điền chỗ trống", khaosat: "Hỏi ý kiến", maytu: "Đám mây từ" };
+  C.bangCau = (el, K) => {
+    let kho = false, V = null, mo = false;
+    el.innerHTML = `<div class="ca-s"></div><div class="ca-l"></div>`;
+    const so = u.$(".ca-s", el), ds = u.$(".ca-l", el);
+    const ve = () => {
+      const l = kho ? V.kho.concat(V.cau.filter((c) => !V.kho.includes(c))) : V.cau, dap = mo || V.tt === "het";
+      K.thay(so, l.map((c) => `<button type="button" class="${c.muc}" data-nhay="${c.i}" title="Câu ${c.i + 1}${c.p == null ? "" : `, đúng ${c.p}%`}">${c.i + 1}</button>`).join(""));
+      K.thay(ds, l.map((c) => {
+        const q = c.c.q, key = String(c.c.key).split(","), lc = A.choice(q.type) || q.type === "khaosat" || q.type === "tf";
+        return `<article class="ca ${c.muc}" data-k="${c.i}"><header><span class="ca-t">${LOAI[q.type] || "Câu hỏi"}</span><p><small>Thời gian trung bình</small><b>${c.n ? `${c.giay} giây` : "Chưa có"}</b></p><p class="ca-p"><i><u class="d" style="width:${(c.dung * 100).toFixed(1)}%"></u><u class="s" style="width:${(c.sai * 100).toFixed(1)}%"></u></i><b>${c.ks ? `${c.tl} bạn trả lời` : `${Math.round(c.c.sum)} đúng, ${c.n - Math.round(c.c.sum)} sai`}</b></p></header>
+          <h3>${c.i + 1}. ${A.dien(A.clean(q.q)) || esc(c.de)}</h3>${q.img ? `<img src="${esc(q.img)}" alt="" loading="lazy">` : ""}${lc ? `<ul>${q.opts.map((o, i) => { const d = !c.ks && (q.type === "tf" ? c.c.key[i] === "1" : key.includes(String(i))); return `<li class="${dap && d ? "d" : ""}"><i></i><span>${A.clean(o)}</span>${dap ? `<b>${c.c.cnt[i]}</b>` : ""}</li>`; }).join("")}</ul>` : dap && q.type !== "essay" && !c.ks ? `<ul><li class="d"><i></i><span>${esc(A.vText(q, c.c.key))}</span></li></ul>` : ""}</article>`;
+      }).join(""));
+    };
+    el.onclick = (ev) => { const b = ev.target.closest("[data-nhay]"); if (b) { const a = u.$(`.ca[data-k="${b.dataset.nhay}"]`, ds); if (a) el.scrollTo({ top: a.offsetTop - 70, behavior: "smooth" }); } };
+    return { ve(v) { V = v; ve(); }, kho: (x) => ((kho = x), V && ve()), mo: (x) => ((mo = x), V && ve()), huy() {} };
+  };
+
+  /* ================= THẺ THEO DÕI ================= */
+  C.bangTheo = (el, K) => {
+    let V = null;
+    const ve = () => {
+      const them = S.now() - V.luc, l = V.ban.filter((b) => b.roi.lan || b.tt === "mat").sort((a, b) => (b.tt === "roi") - (a.tt === "roi") || (b.tt === "mat") - (a.tt === "mat") || b.roi.tong - a.roi.tong);
+      K.thay(el, l.length ? `<div class="th-l">${l.map((b) => `<div class="th-r" data-k="${b.uid}" data-hs="${b.uid}" data-tt="${b.tt}">${C.dau(b)}<b>${esc(C.tenVua(b, 260, 20, "du"))}</b><span>${b.tt === "roi" ? `đang rời ${dongHo(b.lau + them)}` : b.tt === "mat" ? "mất kết nối" : "đã quay lại"}</span><span>${b.roi.lan ? `${b.roi.lan} lần` : ""}</span><span>${b.roi.lan ? BG.giay(b.roi.tong + (b.tt === "roi" ? them : 0)) : ""}</span></div>`).join("")}</div>` : `<div class="th-0">${IC.kinh}<b>Cả lớp đang tập trung</b><p>Bạn nào chuyển sang trang khác, thu nhỏ hoặc mất mạng sẽ hiện ở đây.</p></div>`);
+    };
+    let n = 0;
+    return { ve(v) { V = v; ve(); }, nhip() { V && ++n % 5 === 0 && ve(); }, huy() {} };
+  };
+
+  /* ================= MÀN ================= */
+  const TEN = { xep: "Bảng xếp hạng", cau: "Câu hỏi", theo: "Theo dõi" };
+  // rieng: chỉ bảng xếp hạng (giữa hai câu khi thầy cô dẫn)
+  C.lam = (e, K, rieng) => {
+    e.innerHTML = `<div class="lm"><div class="lm-l"></div>${rieng ? "" : `<nav class="lm-t" role="tablist">${Object.keys(TEN).map((k) => `<button type="button" role="tab" data-a="the" data-i="${k}">${TEN[k]}</button>`).join("")}</nav>`}<section class="lm-k"><header class="lm-h"></header><div class="lm-b"></div></section></div>`;
+    const g = e.firstElementChild, lop = C.caLop(u.$(".lm-l", e)), h = u.$(".lm-h", e), b = u.$(".lm-b", e);
+    let bang = null, cu = "", keuT = 0, V = null, kho = false, mo = false;
+    const ca = () => K.nho("ca") === "1";
+    const TAO = {
+      xep: () => C.bangXep(b, K, { ca: () => g.classList.contains("ca"), khiDan: () => K.keu("len"), khiDap: (x, v) => { if (Date.now() - keuT > 2600 && v.dung) ((keuT = Date.now()), K.keu("cong")); } }),
+      cau: () => { const x = C.bangCau(b, K); x.kho(kho); x.mo(mo); return x; },
+      theo: () => C.bangTheo(b, K)
+    };
+    g.addEventListener("click", (ev) => {
+      const q = ev.target.closest("[data-l]");
+      if (!q) return;
+      if (q.dataset.l === "ca") (K.nho("ca", ca() ? "" : "1"), ve(V));
+      if (q.dataset.l === "kho") ((kho = !kho), bang.kho(kho), ve(V));
+      if (q.dataset.l === "mo") ((mo = !mo), bang.mo(mo), ve(V));
+    });
+    const ve = (v) => {
+      V = v;
+      const k = rieng ? "xep" : K.the(), rong = k === "xep" && ca() && v.ban.length > 6, doiKhung = g.classList.contains("ca") !== rong;
+      g.classList.toggle("ca", rong);
+      if (k !== cu) {
+        bang && bang.huy();
+        b.className = "lm-b b-" + k;
+        b.innerHTML = "";
+        b.scrollTop = 0;
+        bang = TAO[(cu = k)]();
+      }
+      if (!rieng) u.$$("[role=tab]", g).forEach((x) => x.setAttribute("aria-selected", x.dataset.i === k));
+      const roi = v.ban.filter((x) => x.roi.lan || x.tt === "mat").length, o = (l, t, on) => `<button type="button" class="lm-o" data-l="${l}" role="checkbox" aria-checked="${on}">${t}<i></i></button>`;
+      K.thay(h, `<p>${k === "cau" ? `${IC.ds}<b>${v.n}</b> câu hỏi${v.vuong.length ? `<span>Cả lớp đang vướng câu ${v.vuong.map((i) => i + 1).join(", ")}</span>` : ""}` : k === "theo" ? `${IC.mat}<b>${roi}</b> bạn từng rời màn hình` : `${IC.nguoi}<b>${v.ban.length}</b> bạn tham gia${v.gv ? `<span>Câu ${v.i + 1}/${v.n}</span>` : v.caLop.xong ? `<span>${v.caLop.xong} bạn đã xong</span>` : ""}${rong && v.caLop.p != null ? `<span>Cả lớp đúng ${v.caLop.p}%</span>` : ""}`}</p>
+        <div>${k === "cau" ? o("mo", "Hiện đáp án", mo) + o("kho", "Sắp theo độ khó", kho) : k === "xep" && v.ban.length > 6 ? `<button type="button" class="t-n" data-l="ca">${rong ? "Thu gọn" : "Xem cả lớp"}</button>` : ""}</div>`);
+      lop.ve(v);
+      if (doiKhung && bang.lai && v.ban.length) bang.ve(v), bang.lai();
+      else bang.ve(v);
+    };
+    return { ve, nhip() { bang && bang.nhip && bang.nhip(); }, huy() { bang && bang.huy(); } };
+  };
+})();
