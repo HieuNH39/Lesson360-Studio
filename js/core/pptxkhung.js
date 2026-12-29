@@ -487,8 +487,8 @@
       D.rrect(s, x, y, w, h, { r: h / 2, fill: s._toi ? D.mix(T.DARK, "FFFFFF", 0.16) : T.SOFT, line: T.GOLD, lw: 1, ten: "Cap_gio" });
       D.rrect(s, x, y, w, h, { r: h / 2, fill: T.GOLD, ten: `T${k}_dem${m * 60000}_gio` });
       D.ic(s, "dongho", x + 0.16, y + 0.1, 0.28, "d", { ten: "Cap_gio" });
-      D.chu(s, `${m} phút`, x, y, w, h, { pt: 20, dam: true, al: "c", va: "m", c: T.DARK, le: [0, 0.06, 0, 0.4], ten: `T${k}_btn_gio`, dau: 1, fill: null });
-      D.chu(s, "Hết giờ", x, y, w, h, { pt: 20, dam: true, al: "c", c: "FFFFFF", fill: T.MAIN, r: h / 2, le: 0, ten: `T${k}_sau${m * 60000}_gio`, dau: 1 });
+      D.chu(s, `${m} ${(D.nhan || {}).phut || "phút"}`, x, y, w, h, { pt: 20, dam: true, al: "c", va: "m", c: T.DARK, le: [0, 0.06, 0, 0.4], ten: `T${k}_btn_gio`, dau: 1, fill: null });
+      D.chu(s, (D.nhan || {}).gio || "Hết giờ", x, y, w, h, { pt: 20, dam: true, al: "c", c: "FFFFFF", fill: T.MAIN, r: h / 2, le: 0, ten: `T${k}_sau${m * 60000}_gio`, dau: 1 });
       return w + 0.2;
     };
     return D;

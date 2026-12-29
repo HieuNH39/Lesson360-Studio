@@ -86,6 +86,15 @@
     x.title = toStr(p.title) || "Bài học";
     x.objectives = strs(p.objectives);
     x.steps = arr(p.steps).filter((st) => st && typeof st === "object").map(sachBuoc);
+    // Ảnh tìm tự động không đúng nội dung trang thì bỏ, trang chuyển sang hình vẽ của bài
+    const mon = `${toStr(p.subject)} ${toStr(p.subjectId)}`, dia = /địa l[íý]|dia-li/i.test(mon) && !/khởi nghĩa|phong trào|chiến tranh|cách mạng|triều|vua|nhà nước|thế kỉ|kháng chiến|văn minh|đế quốc|trung đại|cổ đại/i.test(x.title + " " + x.steps.map((s) => toStr(s.title)).join(" "));
+    const hop = (b, t) => dia || !L360.Images || !L360.Images.hopTrang || L360.Images.hopTrang(b, t, mon);
+    x.steps.forEach((s) => (s.pages = Array.isArray(s.pages) ? s.pages.map((pg) => Object.assign({}, pg, { blocks: arr(pg.blocks).map((b) => {
+      const t = `${toStr(pg.title)} ${toStr(b.title)}`;
+      if (b.kind === "image" && !hop(b, t)) return Object.assign({}, b, { src: "" });
+      if (b.kind === "gallery") return Object.assign({}, b, { images: arr(b.images).filter((im) => hop(im, t)) });
+      return b;
+    }) })) : s.pages));
     return x;
   }
 
@@ -246,7 +255,15 @@
     const h = mucLoi(x, /hỏi/i).split("\n")[0].trim();
     if (h) return h.length <= 170 ? h : (h.match(/[^.?!]*\?/) || [""])[0].trim();
     const L = (loiCua(x).filter(([k]) => /giảng|dẫn/i.test(k)).map(([, t]) => t).join(" ").match(/[^.?!…:]*\?/g) || []).map((t) => t.replace(/^[\s”"]+/, "").trim()).filter((t) => t.length > 14 && t.length <= 150);
-    return L.length ? L[L.length - 1].charAt(0).toUpperCase() + L[L.length - 1].slice(1) : "";
+    if (L.length) return L[L.length - 1].charAt(0).toUpperCase() + L[L.length - 1].slice(1);
+    // Câu hỏi cụt ("Vì sao?"): lấy cả câu đứng trước cho đủ ý
+    const c = loiCua(x).filter(([k]) => /giảng|dẫn/i.test(k)).map(([, t]) => t).join(" ").match(/([^.?!:]{12,120}[.!])\s+((?:Vì sao|Tại sao|Để làm gì|Nhằm mục đích gì|Như thế nào)[^.?!]*\?)/);
+    return c ? `${c[1].trim()} ${c[2]}` : "";
+  }
+  // Đáp án nằm trong lời giảng: "Đáp án: …" (bấm mới hiện)
+  function dapLoi(x) {
+    const m = loiCua(x).map(([, t]) => t).join("\n").match(/Đáp án\s*:\s*([^\n]+)/i);
+    return m && m[1].length <= 190 ? m[1].trim().replace(/[.;]\s*$/, "") : "";
   }
   const nhieuNhom = (M, q) => q.groups.length > 3 || q.items.length > 8 || q.items.some((x) => M.rong(txt(x), M20) > 5.4) || (q.groups.length === 3 && q.items.length > 6);
   const NGAN = (t) => { const x = thuan(t).trim(); return x.length <= 28 && !/\n/.test(x); };
@@ -291,7 +308,7 @@
             const nd = [];
             pg.blocks.forEach((b) => {
               if (b.kind === "tenbai" || b.kind === "chude") {
-                if (!hanhTrinh && b.kind === "tenbai") trang({ k: "hanhtrinh", pg, muc: mucCa });
+                if (!hanhTrinh && b.kind === "tenbai" && (mucCa.length > 1 || arr(b.muc).length > 1 || arr(p.objectives).length > 1)) trang({ k: "hanhtrinh", pg, muc: mucCa });
                 hanhTrinh = hanhTrinh || b.kind === "tenbai";
               } else if (b.kind === "muc") trang({ k: "momuc", pg, b, i: nMuc++, nhom: p.steps.filter((x) => x.muc && x.muc === s.muc) });
               else if (b.kind === "note") chiaVo(M, b).forEach((ds, i, a) => trang({ k: "ghibai", pg, b, ds, phan: a.length > 1 ? i + 1 : 0, muc: s.muc }));
@@ -308,7 +325,7 @@
           if (thap && !gonThap(M, qs) && s.keyword) trang({ k: "matlenh", qs });
         } else if (T === "match") {
           const ps = arr(s.pairs).filter((x) => txt(x.left) && txt(x.right));
-          for (let i = 0; i < ps.length; i += 6) trang({ k: "ghep", ps: ps.slice(i, i + 6), i });
+          chiaGhep(M, ps, txt(s.question)).reduce((i, x) => (trang({ k: "ghep", ps: x, i }), i + x.length), 0);
         } else if (T === "order") {
           trang({ k: "xep" });
           trang({ k: "xepkq" });
@@ -455,22 +472,30 @@
     const dauTen = ten.match(/^((?:Đọc hiểu|Đọc|Văn bản|Thực hành|Viết|Nói và nghe|Ôn tập|Unit \d+|Lesson \d+|Chủ đề|Tiết \d+)[^:]{0,32})\s*[:–]\s+(.{4,})$/i), dMo = dauTen ? dauTen[1] : "";
     if (dauTen) ten = dauTen[2];
     const ngoac = ten.match(/^(.{4,}?)\s*\(([^()]{4,80})\)\s*$/);
-    let phuDe = ngoac ? ngoac[2] : "";
+    let phuDe = ngoac ? ngoac[2] : "", tuGoi = false;
     if (ngoac) ten = ngoac[1];
     const phan = !phuDe && ten.match(/^(.{4,}?)\s+[–-]\s+((?:Lesson|Tiết|Part|Phần|Period|Skills|A closer look|Getting started|Quản lí|Chủ đề)[\s\S]{4,})$/i);
     if (phan) (ten = phan[1]), (phuDe = phan[2]);
+    const gon = (t) => thuan(t || "").toLowerCase().replace(/[^\p{L}\d]+/gu, " ").trim(), g1 = gon(b.ten), g2 = gon(p.title);
+    if (!phuDe && !dMo && g1 && g2 && !g1.includes(g2) && !g2.includes(g1) && g2.length <= 70 && !g2.split(" ").every((w) => g1.includes(w))) (phuDe = thuan(p.title).trim()), (tuGoi = true);
     const TEN = ten.length <= 60 ? ten.toUpperCase() : ten;
     let y = 1.75;
     if (so) (D.chu(s, so.toUpperCase(), MX, y, 5, 0.62, { f: "H", dam: true, pt: 34, c: sang ? T.CAM : T.GOLDD || T.GOLD, ten: "So_bai", va: "m" }), (y += 0.62));
     if (dMo) (D.chu(s, dMo.toUpperCase(), MX, y, 6.8, 0.5, { f: "H", dam: true, max: 26, min: M20, c: sang ? T.CAM : T.GOLDD || T.GOLD, ten: "Mo_ten", va: "m" }), (y += 0.55));
     const trai = arr(B0.roi).map(([v, x, yy, tl]) => { const q = N.cao(D.nd, v); return q ? [(x - (q.w * tl) / 2) * k, (yy - q.h * tl) * k] : null; }).filter((q) => q && q[1] < 4.3 && q[0] < 8.1).map((q) => q[0]);
-    const wT = Math.max(5.4, Math.min(7.3, ...trai.map((z) => z - MX - 0.1))), pt = D.vua(TEN, wT, phuDe ? 2.3 : 2.9, { f: "H", dam: true, max: 58, min: 34, ls: 0.95 });
+    const wT = Math.max(4.9, Math.min(7.3, ...trai.map((z) => z - MX - 0.1)));
+    let pt = D.vua(TEN, wT, phuDe ? 2.3 : 2.9, { f: "H", dam: true, max: 58, min: 34, ls: 0.95 });
+    // Chữ ở bìa dừng trên đỉnh các hình đứng bên trái: thu tên bài, bỏ phụ đề lấy từ gói bài nếu vẫn chật
+    const dinh = Math.min(7, ...arr(B0.roi).map(([v, x, yy, tl]) => { const q = N.cao(D.nd, v); return q && (x - (q.w * tl) / 2) * k < MX + 4.9 && (x + (q.w * tl) / 2) * k > MX ? (yy - q.h * tl + Math.min(110, q.h * tl * 0.28)) * k : 9; }).filter((z) => z > 3.6));
+    const day = (z) => y + D.cao(TEN, wT, z, { f: "H", dam: true, ls: 0.95 }) + 0.24 + (phuDe ? D.cao(phuDe, 6.8, 26, { f: "H" }) + 0.1 : 0) + 0.95;
+    while (pt > 34 && day(pt) > dinh) pt--;
+    if (tuGoi && day(pt) > dinh) phuDe = "";
     const hT = D.cao(TEN, wT, pt, { f: "H", dam: true, ls: 0.95 }) + 0.12;
     D.tua(s, D.canDong(TEN, wT, pt), { x: MX, y, w: wT, h: hT, fontSize: pt, lineSpacingMultiple: 0.95 });
     y += hT + 0.12;
     if (phuDe) { const h = D.cao(phuDe, 6.8, 26, { f: "H" }) + 0.1; D.chu(s, phuDe, MX, y, 6.8, h, { f: "H", nghieng: true, pt: 26, c: sang ? T.INK : T.KEMD, ten: "Phu_de" }); y += h; }
     y += 0.1;
-    const gv = D.o.author ? `**Giáo viên: ${D.o.author}**` : "", tr = D.o.truong || "";
+    const gv = D.o.author ? `**${L_("Giáo viên", "Teacher")}: ${D.o.author}**` : "", tr = D.o.truong || "";
     if (gv || tr) D.chu(s, [gv, tr].filter(Boolean).join("\n"), MX, y, 6.8, 0.9, { pt: 21, c: c1, ten: "Giao_vien" });
     return s;
   };
@@ -481,7 +506,13 @@
     const lon = txt((p.kichBan || {}).cauHoiLon) || "";
     const n = Math.max(1, m.length), nay = new Set(p.steps.flatMap((x) => arr(x.pages).flatMap((pg) => pg.blocks.filter((b) => b.kind === "muc").map((b) => txt(b.ten)))));
     const hD = lon ? 1.15 : 0, y0 = s._y0 + 0.1, H1 = Y1 - y0 - (hD ? hD + 0.25 : 0);
-    if (n <= 5) {
+    if (n < 2) {
+      // Bài chỉ có một mục: nêu điều em làm được sau bài, tranh của bài ở bên
+      const mt = arr(p.objectives).map((t) => thuan(t).replace(/\s*\([^)]*\)/g, "").replace(/[.;]\s*$/, "").trim()).filter(Boolean).slice(0, 4);
+      D.chu(s, L_("Sau bài học, em có thể", "By the end of the lesson, you can"), MX, y0 - 0.1, 7.7, 0.55, { f: "H", dam: true, pt: 26, c: T.CAM, va: "m", ten: "Cap_nhan" });
+      XK.hang(D, s, mt, { x: MX, y: y0 + 0.6, w: 7.7, h: H1 - 0.6 }, {});
+      D.tranh(s, MX + 8.15, y0, CW - 8.15, H1);
+    } else if (n <= 5) {
       // Đường đi lượn sóng qua từng mục
       const g = 0.28, cw = Math.min(3.6, (CW - g * (n - 1)) / n), x0 = MX + (CW - cw * n - g * (n - 1)) / 2;
       const cx = (i) => x0 + i * (cw + g) + cw / 2, cy = (i) => y0 + (i % 2 ? 1.12 : 0.62);
@@ -564,9 +595,12 @@
     const q = pg.flatMap((x) => x.blocks).find((b) => b.kind === "question");
     return t || (q ? thuan(q.text).split("\n")[0] : "");
   }
+  // Ảnh đứng ở trang mở mục phải nói đúng mục: tranh, tượng, di tích; hoặc tên ảnh trùng ít nhất hai từ với tên mục
+  const tuNgu = (t) => new Set((thuan(t).toLowerCase().match(/[\p{L}\d]{2,}/gu) || []).filter((w) => !/^(các|của|những|một|trong|với|cho|và|đến|theo|khi|là|được|về|ở|từ|có|bài|mục|sự|cuộc)$/.test(w)));
+  const anhMuc = (b, muc) => { const a = tuNgu(muc); return (L360.Images && L360.Images.laVatSu && L360.Images.laVatSu(b)) || [...tuNgu(`${b.caption || ""}`)].filter((w) => a.has(w)).length > 1; };
   R.momuc = (D, d) => {
     const T = D.T, s = D.trang("muc", { phan: phanCua(d) }), k = d.i % 4, trai = k === 1;
-    const vis = arr(d.nhom).flatMap((x) => arr(x.pages).flatMap((pg) => pg.blocks)).find((b) => b.kind === "image" && D.anhGoc[b.src] && D.tiLe(b.src) < 1.9 && !/lược đồ|bản đồ|sơ đồ|biểu đồ|mô hình|trận|diagram|\bmap\b|\.svg|hình vẽ|cấu tạo/i.test(`${b.caption || ""} ${b.alt || ""} ${b.src} ${b.moTaAnh || ""}`));
+    const vis = arr(d.nhom).flatMap((x) => arr(x.pages).flatMap((pg) => pg.blocks)).find((b) => b.kind === "image" && D.anhGoc[b.src] && D.tiLe(b.src) < 1.9 && !/lược đồ|bản đồ|sơ đồ|biểu đồ|mô hình|trận|diagram|\bmap\b|\.svg|hình vẽ|cấu tạo/i.test(`${b.caption || ""} ${b.alt || ""} ${b.src} ${b.moTaAnh || ""}`) && anhMuc(b, txt(d.b.ten || d.b.title)));
     // Tranh: cửa vòm, khung tròn; mục nào có ảnh thật thì ảnh nằm trong khung cửa vòm
     const x = trai ? MX + 6.2 : MX, wT = 6.1;
     if (k === 2) D.hinh(s, D.du("canhTron"), 7.15, 0.98, 5.75, 5.75, { alt: "Tranh mở mục", ten: "Tranh" });
@@ -616,9 +650,9 @@
     while (pt > 24 && L360.DoChu.rong(t, pt, "camb") > w) pt--;
     D.tua(s, pt <= 24 ? D.canDong(t, w, 24) : t, pt < 32 ? { x: 2.95, y: 0.6, w, h: 0.92, fontSize: pt } : null);
     const ds = d.ds, nh = ds.filter((x) => x[0]).length >= ds.length / 2;
-    let p = 27, hs;
+    let p = ds.length < 4 ? 30 : 27, hs;
     for (hs = caoVo(D, ds, p); p > M20 && (tong(hs) > 4.95 || (nh && ds.some(([a]) => a && a.split(/\s+/).some((z) => D.rong(z, p, { f: "H", dam: true }) > 2.5)))); ) hs = caoVo(D, ds, --p);
-    const them = Math.min(0.55, (5.05 - tong(hs)) / ds.length);
+    const them = Math.min(ds.length < 3 ? 1.35 : ds.length < 4 ? 1 : 0.6, (5.05 - tong(hs)) / ds.length);
     let y = 1.8;
     ds.forEach(([a, x], i) => {
       const r = i ? `A${D.bam(s)}_` : "", h = hs[i] + them;
@@ -692,10 +726,20 @@
         const w = r > 1.7 ? 8.6 : r < 0.95 ? 5.2 : 7.7, dao = D.uid % 2;
         const X = dao ? MX + CW - w : MX, X2 = dao ? MX : MX + w + 0.45, w2 = CW - w - 0.45;
         K[n0.kind].ve(D, s, n0, { x: X, y: y0, w, h: H1 }, {});
-        const q = hoiLoi || (XK.dsHoi(n0)[0] || {}).q || "";
+        const dh = XK.dsHoi(n0)[0] || {}, dl = dapLoi(pg.loi), q = dh.q || hoiLoi, y4 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+        const yDap = !q && dl ? dl.split(/\s*[;,]\s+/).filter(Boolean).map(y4) : [], dd = arr(n0.diem).map((x) => txt(x && (x.ten || x))).filter(Boolean);
+        const ds = yDap.length > 1 && yDap.length < 5 && yDap.every((t) => t.length < 60) ? yDap : !q && n0.kind === "luocdo" && dd.length > 1 ? dd.slice(0, 5) : [];
+        if (ds.length) {
+          // Không có câu hỏi riêng: ý trả lời cho tên trang, hoặc các địa danh cần tìm, bấm hiện từng ý
+          const nh = ds === yDap ? (/\?\s*$/.test(ten) ? "Trả lời" : "Ghi nhớ") : "Tìm trên lược đồ";
+          D.chu(s, L_(nh, "Key points"), X2, y0, w2, 0.55, { f: "H", dam: true, pt: 26, c: D.T.MAIN, va: "m", ten: "Cap_nhan" });
+          const cc = XK.caoHang(D, ds, w2 - 0.45, 24, false), dc = tong(cc) + 0.16 * (ds.length - 1), con = H1 - 0.7;
+          K.steps.ve(D, s, { kind: "steps", items: ds.map((t) => ({ text: t })) }, { x: X2, y: y0 + 0.7, w: w2, h: Math.min(con, Math.max(dc + 0.4, con * (ds.length > 2 ? 1 : 0.7))) }, {});
+          return s;
+        }
         const vh = 2.5;
         D.vatGiua(s, chonVat(), X2 + w2 / 2, y0 + vh / 2 + 0.05, Math.min(vh, w2 - 0.5), { ten: "Vat" });
-        if (q) K.question.ve(D, s, { kind: "question", text: q, dap: (XK.dsHoi(n0)[0] || {}).dap }, { x: X2, y: y0 + vh + 0.25, w: w2, h: H1 - vh - 0.25 }, { day: 1, max: 28 });
+        if (q) K.question.ve(D, s, { kind: "question", text: q, dap: dh.dap || dl }, { x: X2, y: y0 + vh + 0.25, w: w2, h: H1 - vh - 0.25 }, { day: 1, max: 28 });
         else D.dai(s, XK.capAnh(n0) || ten, X2, y0 + vh + 0.25, w2, H1 - vh - 0.25, { max: 30 });
         return s;
       }
@@ -790,17 +834,17 @@
     }
     const kt = Object.assign({ t: tDung }, {});
     if (q.kind === "mcq") {
-      const moi = q.answer == null, cot1 = nOp > 4 && w > 9 ? 3 : 2;
+      const moi = q.answer == null, cot1 = nOp > 4 && w > 9 && q.options.every((o) => D.cao(o, (w - 0.4) / 3 - 1.8, 24, { dam: true }) < (24 / 72) * 2.6) ? 3 : 2;
       let gt = moi ? "" : rutGon(D, q.explain, w - 0.5, 1.2), hg = gt ? D.cao(`**${L_("Vì sao?", "Why?")}** ${gt}`, w - 0.4, 22) + 0.24 : 0;
       const H1 = Y1 - y - (hg ? hg + 0.18 : 0), g = 0.2;
       // hai cột nếu vừa; phương án dài thì xếp một cột
-      const caoO = (wo, p) => Math.max(...q.options.map((o) => D.cao(o, wo - 1.62, p, { dam: true }))) + 0.24;
+      const caoO = (wo, p) => Math.max(...q.options.map((o) => D.cao(o, wo - 1.8, p, { dam: true }))) + 0.24;
       let m = nOp === 3 ? (q.options.every((o) => D.rong(o, 24, { dam: true }) < (w - 2 * g) / 3 - 1.8) ? 3 : 1) : cot1, wo = (w - g * (m - 1)) / m, hg2 = Math.ceil(nOp / m);
       if (hg2 * Math.max(0.8, caoO(wo, 21)) + g * (hg2 - 1) > H1 || w < 7) (m = 1), (wo = w), (hg2 = nOp);
       if (m === 1 && w > 9 && hg2 * Math.max(0.7, caoO(wo, 21)) + g * (hg2 - 1) > H1) (m = 2), (wo = (w - g) / 2), (hg2 = Math.ceil(nOp / 2));
       let p = 27;
       while (p > M20 && hg2 * caoO(wo, p) + g * (hg2 - 1) > H1) p--;
-      const ho = Math.min(1.55, (H1 - g * (hg2 - 1)) / hg2), dy = Math.max(0, (H1 - ho * hg2 - g * (hg2 - 1)) / 2);
+      const ho = Math.min(Math.max(1.55, caoO(wo, p)), (H1 - g * (hg2 - 1)) / hg2), dy = Math.max(0, (H1 - ho * hg2 - g * (hg2 - 1)) / 2);
       const vePA = (o, i, dung) => {
         const x = X + (i % m) * (wo + g), Y = y + dy + Math.floor(i / m) * (ho + g), t = i + 1, d1 = Math.min(0.72, ho - 0.14);
         const pre = dung ? `A1+T${t}_fxok` : `T${t}_btn`;
@@ -942,15 +986,29 @@
   };
 
   /* ===== Hoạt động khác ===== */
+  // Bề ngang hai cột: chữ bên trái ngắn thì nhường chỗ cho bên phải
+  const cotGhep = (D, ps) => { const a = Math.max(...ps.map((x) => D.rong(x.left, 23, { dam: true }))) * 1.06 + 1.05, wl = Math.max(2.7, Math.min(CW * 0.43, a)); return [wl, Math.min(CW - wl - 1.75, Math.max(CW * 0.42, Math.min(7.6, Math.max(...ps.map((x) => D.rong(x.right, 23))) * 1.06 + 1.1)))]; };
+  const caoGhep = (D, ps, z) => { const [wl, wr] = cotGhep(D, ps); return Math.max(...ps.map((x) => Math.max(D.cao(x.left, wl - 1.0, z, { dam: true }), D.cao(x.right, wr - 1.0, z)))) + 0.2; };
+  function chiaGhep(D, ps, q) {
+    const H1 = Y1 - PX.Y0 - (q ? Math.max(0.6, D.cao(q, CW - 0.6, 23, { dam: true }) + 0.2) + 0.2 : 0);
+    let out = [ps];
+    for (let m = Math.min(6, ps.length); m > 1; m--) {
+      const k = Math.ceil(ps.length / m), it = Math.floor(ps.length / k), du = ps.length % k;
+      out = [];
+      for (let i = 0, a = 0; i < k; i++) { const c = it + (i < du ? 1 : 0); out.push(ps.slice(a, a + c)); a += c; }
+      if (out.every((x) => (caoGhep(D, x, M20) - 0.15) * x.length + 0.15 * (x.length - 1) <= H1)) break;
+    }
+    return out.filter((x) => x.length);
+  }
   R.ghep = (D, d) => {
     const T = D.T, ps = d.ps, n = ps.length, s = D.trang("sang", { phan: phanCua(d) });
     D.dau(s, tenHoat(d, "Ghép đôi"), "manh", { phai: d.i ? 0 : D.gio(s, d.s.minutes) });
     let y = s._y0;
     const q = txt(d.s.question);
     if (q) { const h = Math.max(0.6, D.cao(q, CW - 0.6, 23, { dam: true }) + 0.2); D.hop(s, q, MX, y, CW, h, { max: 24, min: M20, dam: true, fill: T.SOFT, line: T.GOLD, al: "c", nhan: T.MAIN, ten: "Yeu_cau" }); y += h + 0.2; }
-    const xao = tron(ps.map((_, i) => i), (d.s.id || "") + q + d.i), wl = CW * 0.4, wr = CW * 0.42, g = 0.15, H1 = Y1 - y, xr = MX + CW - wr;
+    const xao = tron(ps.map((_, i) => i), (d.s.id || "") + q + d.i), [wl, wr] = cotGhep(D, ps), g = 0.15, H1 = Y1 - y, xr = MX + CW - wr;
     let p = 25;
-    const can = (z) => Math.max(...ps.map((x) => Math.max(D.cao(x.left, wl - 1.0, z, { dam: true }), D.cao(x.right, wr - 0.95, z)))) + 0.2;
+    const can = (z) => caoGhep(D, ps, z);
     while (p > M20 && can(p) * n + g * (n - 1) > H1) p--;
     const h = Math.min(1.1, (H1 - g * (n - 1)) / n), dy = (H1 - h * n - g * (n - 1)) / 2, Y = (i) => y + dy + i * (h + g), t0 = s._t;
     ps.forEach((x, i) => {
@@ -1125,8 +1183,10 @@
     else if (vai.length || tl.length) {
       const hai = vai.length && tl.length, w = hai ? (CW - 0.4) / 2 : CW;
       const khoi = (t, ds, X) => { D.chu(s, t, X, y, w, 0.46, { f: "H", dam: true, pt: 24, c: T.CAM, va: "m", ten: "De_muc" }); (w > 9 && ds.length > 3 ? K.text.ve(D, s, { kind: "list", items: ds }, { x: X, y: y + 0.55, w, h: Y1 - y - 0.55 }, { bam: false }) : XK.hang(D, s, ds, { x: X, y: y + 0.55, w, h: Y1 - y - 0.55 }, { bam: false })); };
-      if (vai.length) khoi("Vai trò trong nhóm", vai, MX);
-      if (tl.length) khoi("Tư liệu", tl, hai ? MX + w + 0.4 : MX);
+      const chat = (ds) => ds.reduce((a, t) => a + Math.max(0.5, D.cao(t, w - 1.0, M20) + 0.1) + 0.08, 0) > Y1 - y - 0.55;
+      const gop = (t, ds, X) => { D.chu(s, t, X, y, w, 0.46, { f: "H", dam: true, pt: 24, c: T.CAM, va: "m", ten: "De_muc" }); D.hop(s, ds.map((z) => "- " + z).join("\n"), X, y + 0.55, w, Y1 - y - 0.55, { max: 24, min: M20, va: "m", ten: "Gop" }); };
+      if (vai.length) (chat(vai) && w < 9 ? gop : khoi)("Vai trò trong nhóm", vai, MX);
+      if (tl.length) (chat(tl) && w < 9 ? gop : khoi)("Tư liệu", tl, hai ? MX + w + 0.4 : MX);
     } else if (f.length) K.text.ve(D, s, { kind: "list", title: "Sản phẩm cần có", items: f }, v, { bam: false });
     return s;
   };
@@ -1180,14 +1240,18 @@
     if (w < CW) D.tranh(s, MX + w + 0.45, y0, CW - w - 0.45, H1);
     return s;
   };
+  function nguonAnh(D, packs) {
+    const L = [];
+    packs.forEach((p) => p.steps.forEach((x) => arr(x.pages).forEach((pg) => pg.blocks.forEach((b) => (b.kind === "gallery" ? arr(b.images) : [b]).forEach((im) => im.src && D.anhGoc[im.src] && L.push(`${thuan(L360.shortCap ? L360.shortCap(im.caption || im.alt || "Ảnh") : im.caption || "Ảnh")}: ${thuan(L360.Images && L360.Images.tacGia ? L360.Images.tacGia(im.credit || im.source || "") : im.credit || im.source || "").trim() || "giáo viên cung cấp"}`))))));
+    return [...new Set(L)];
+  }
   R.nguon = (D, d) => {
-    const s = D.trang("sang", { phan: "Về nhà" }), L = [];
-    d.packs.forEach((p) => p.steps.forEach((x) => arr(x.pages).forEach((pg) => pg.blocks.forEach((b) => (b.kind === "gallery" ? arr(b.images) : [b]).forEach((im) => im.src && (im.credit || D.anhGoc[im.src]) && L.push(`${thuan(L360.shortCap ? L360.shortCap(im.caption || im.alt || "Ảnh") : im.caption || "Ảnh")}: ${thuan(im.credit || im.source || "").trim() || "giáo viên cung cấp"}`))))));
-    const ds = [...new Set(L)];
-    D.dau(s, "Nguồn ảnh trong bài", "mat");
+    const s = D.trang("sang", { phan: "Về nhà" }), ds = nguonAnh(D, d.packs);
+    D.dau(s, L_("Nguồn ảnh trong bài", "Image credits"), "mat");
     const hai = ds.length > 11, k = Math.ceil(ds.length / (hai ? 2 : 1)), w = hai ? (CW - 0.8) / 2 : CW - 0.6;
-    D.the(s, MX, s._y0, CW, Y1 - s._y0, { ten: "Khung" });
-    [ds.slice(0, k), ds.slice(k)].forEach((x, i) => x.length && D.chu(s, x.map((t) => "- " + t).join("\n"), MX + 0.3 + i * (w + 0.2), s._y0 + 0.2, w, Y1 - s._y0 - 0.4, { cap: true, max: 20, min: 13, ps: 5, ten: "Nguon" }));
+    const md0 = ds.map((t) => "- " + t).join("\n"), hN = hai ? Y1 - s._y0 : Math.min(Y1 - s._y0, D.cao(md0, w, 20, { ps: 5 }) + 0.6);
+    D.the(s, MX, s._y0, CW, hN, { ten: "Khung" });
+    [ds.slice(0, k), ds.slice(k)].forEach((x, i) => x.length && D.chu(s, x.map((t) => "- " + t).join("\n"), MX + 0.3 + i * (w + 0.2), s._y0 + 0.2, w, hN - 0.4, { cap: true, max: 20, min: 13, ps: 5, ten: "Nguon" }));
     return s;
   };
 
@@ -1252,6 +1316,9 @@
     opt.onProgress && opt.onProgress("Đang vẽ hoạ tiết của bài…");
     await D.nap();
     for (const [v] of arr(L360.HT.bo[nd.bo].roi)) await D.napVat(v);
+    // Không ảnh nào dùng được thì thôi trang nguồn ảnh
+    if (!nguonAnh(D, pl.packs).length) pl.slides = pl.slides.filter((d) => d.k !== "nguon");
+    D.nhan = { gio: L_("Hết giờ", "Time’s up"), phut: L_("phút", "min") };
     for (let i = 0; i < pl.slides.length; i++) {
       if (opt.only && !opt.only.includes(i)) continue;
       const d = pl.slides[i];
@@ -1282,7 +1349,7 @@
   function fileName(packs) {
     const p = plan(packs).packs[0], b = p.bai || {};
     const cut = (t, n) => (t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "").replace(/[\s.,;:–-]+$/, ""));
-    return `${b.so ? "Bài " + b.so + " - " : ""}${cut(thuan(b.ten || p.title).replace(/[\\/:*?"<>|]+/g, " "), 90)}${packs.length === 1 && (p.tiet || {}).tong > 1 ? ` - Tiết ${p.tiet.so}` : ""}.pptx`;
+    return `${b.so ? "Bài " + b.so + " - " : ""}${cut(thuan(b.ten || p.title).replace(/\s*[:|]\s*/g, " - ").replace(/[\\/*?"<>]+/g, " ").replace(/\s+/g, " "), 90)}${packs.length === 1 && (p.tiet || {}).tong > 1 ? ` - Tiết ${p.tiet.so}` : ""}.pptx`;
   }
   async function download(packs, opt = {}) {
     const blob = await blobOf(packs, opt);
