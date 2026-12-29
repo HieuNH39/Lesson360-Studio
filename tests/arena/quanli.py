@@ -33,7 +33,7 @@ async def soan(M):
         if await t.locator(".qe [data-pk]").count():
             for i in range(n): await t.click(f'.qe [data-pk="{i}"][data-x="{i % 2}"]')
         if k == "chotrong":
-            await t.evaluate("""()=>{const r=document.querySelector('.qe .rt[data-k="q"]'),n=r.firstChild,g=document.createRange(),i=n.textContent.indexOf('ba anh em');g.setStart(n,i);g.setEnd(n,i+9);const s=getSelection();s.removeAllRanges();s.addRange(g)}"""); await t.click("#qeLo")
+            await t.evaluate("""()=>{const r=document.querySelector('.qe .rt[data-k="q"]'),n=r.firstChild,g=document.createRange(),i=n.textContent.indexOf('ba anh em');g.setStart(n,i);g.setEnd(n,i+9);const s=getSelection();s.removeAllRanges();s.addRange(g)}"""); await t.click("#qeLo"); await t.click(".qe .qe-add"); await go(t, '.qe .rt[data-k="opt"][data-i="0"]', "hai anh em")
         x = await t.text_content("#qeP"); kt(f"  dạng {k}: đủ nội dung, sẵn sàng dùng", "đủ" in x, x)
     await anh(t, "q_qe"); await t.click("#qeX"); await t.wait_for_timeout(1800); l = bo_q(M, id); kt(f"  tự lưu đủ {len(K)} câu", len(l) == len(K), len(l)); kt("  không câu nào bị coi là chưa hoàn chỉnh", await t.evaluate("L=>L.map(L360.Arena.norm).filter(L360.Arena.problem).length", l) == 0)
     await t.fill("#ti", "Bộ đủ dạng câu"); await t.fill("#mon", "Lịch sử"); await t.select_option("#lop", "8"); await t.wait_for_timeout(1700); i = db(f"arena/sets/{M.uid}/l/{id}"); kt("  đổi tên, môn, khối tự lưu", i["title"] == "Bộ đủ dạng câu" and i["mon"] == "Lịch sử" and str(i["lop"]) == "8" and i["n"] == len(K), i)
