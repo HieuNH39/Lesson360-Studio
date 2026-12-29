@@ -174,7 +174,7 @@
     // Cả tổ đứng trước tủ: thử một, hai, ba hàng, lấy cách cho người to nhất
     const xepTo = () => {
       HG = ctx.doi.map((d, i) => {
-        const l = d.nguoi.filter((x) => x.on).slice(0, 24), rong = rCot() * 0.92, [cao, hang, c1, o] = [1, 2, 3].map((h) => { const c = Math.ceil(l.length / h) || 1, o = Math.min(128, rong / c); return [Math.min(o * 1.55, 318 / h - 10), h, c, o]; }).sort((p, q) => q[0] - p[0])[0];
+        const l = d.nguoi.filter((x) => x.on).slice(0, 24), rong = rCot() * 0.92, [cao, hang, c1, o] = [1, 2, 3].map((h) => { const c = Math.ceil(l.length / h) || 1, o = Math.min(128, rong / c); return [Math.min(o * 1.38, 318 / h - 10), h, c, o]; }).sort((p, q) => q[0] - p[0])[0];
         return l.map((x, j) => { const h = Math.floor(j / c1), dong = Math.min(c1, l.length - h * c1); return { ma: v.gon(x.av), ten: x.ten, x: cot(i) + ((j % c1) - (dong - 1) / 2) * o, y: (hang === 1 ? 800 : 872 - (hang - 1 - h) * (cao + 9)), cao, pha: (j * 0.37 + i * 0.21) % 1, kieu: ["soi", "thuong", "chi", "thuong"][u.hash(x.uid) % 4] }; });
       });
     };
@@ -258,7 +258,7 @@
     for (let i = 0; i < n; i++) { const c = { i, dung: 0, lam: 0, chacSai: 0 }; ctx.nguoi.forEach((x) => { const a = u.get(D, `ans/${x.uid}/1/${i}`); if (!a) return; const r = San.cham(ctx, i, a.v); if (r == null) return; c.lam++; if (r === 1) c.dung++; }); c.pt = c.lam ? Math.round((c.dung / c.lam) * 100) : null; cau.push(c); }
     ctx.nguoi.forEach((x) => { const an = u.get(D, `ans/${x.uid}/1`) || {}, d = Object.keys(dungCua(ctx, x.uid)).length, dau = Object.keys(an).filter((o) => Number(o) < A.L2 && San.cham(ctx, Number(o), an[o].v) === 1).length; hs[x.uid] = { dung: dau, lam: Object.keys(an).filter((o) => Number(o) < A.L2).length, mo: d, go: d - dau, chi: (ph[x.tm] || {})[x.uid], chacSai: 0 }; const h = hs[x.uid]; h.sao = d * 10 + (h.chi != null && Number(h.chi) === W.dap ? 25 : 0) + h.go; });
     const giai = [], da = new Set(), them = (ten, f, chu, min) => { const m = ctx.nguoi.filter((x) => !da.has(x.uid)).map((x) => [f(hs[x.uid]), x]).filter((y) => y[0] >= min).sort((a, b) => b[0] - a[0])[0]; if (m) (da.add(m[1].uid), giai.push({ ten, uid: m[1].uid, nguoi: m[1].ten, chu: chu(m[0]) })); };
-    them("Mở nhiều nấc nhất", (o) => o.mo, (v) => `${v} câu đúng`, 2); them("Kiên trì nhất", (o) => o.go, (v) => `sửa đúng ${v} câu`, 1); them("Thám tử nhạy bén", (o) => (Number(o.chi) === W.dap ? 1 + o.mo / 100 : 0), () => "chỉ đúng ngay", 1);
+    them("Góp nhiều câu đúng nhất", (o) => o.mo, (v) => `${v} câu`, 2); them("Kiên trì nhất", (o) => o.go, (v) => `sửa đúng ${v} câu`, 1); them("Thám tử nhạy bén", (o) => (Number(o.chi) === W.dap ? 1 + o.mo / 100 : 0), () => "chỉ đúng ngay", 1);
     const doi = ctx.doi.map((d) => { const x = toMo(to[d.i]); return { i: d.i, ten: `Tổ ${d.ten}`, mau: d.m, kl: kl[d.i] == null ? -1 : kl[d.i], dung: kl[d.i] === W.dap, mm: x.giu.length, diem: (kl[d.i] === W.dap ? 100 : 0) + x.giu.length * 5, r: x.r }; }).sort((a, b) => b.diem - a.diem || b.r - a.r);
     return { doi, cau, hs, giai, kho: cau.filter((c) => c.lam && c.pt < 75).sort((a, b) => a.pt - b.pt).slice(0, 2) };
   };

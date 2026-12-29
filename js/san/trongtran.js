@@ -137,7 +137,7 @@
     const xepHang2 = () => {
       const ds = String((s && s.dt) || "").split(",");
       HG = [0, 1].map((i) => {
-        const l = ((ctx.doi[i] || {}).nguoi || []).filter((y) => y.on && y.uid.slice(0, 10) !== ds[i]).slice(0, 26), hang = l.length > 7 ? 2 : 1, cot = Math.ceil(l.length / hang) || 1, rong = W() / 2 - 70, o = Math.min(118, rong / cot), cao = Math.min(o * 1.6, hang > 1 ? 134 : 178), tam = W() / 2 + X0(i) * (W() / 4 + 4);
+        const l = ((ctx.doi[i] || {}).nguoi || []).filter((y) => y.on && y.uid.slice(0, 10) !== ds[i]).slice(0, 26), hang = l.length > 7 ? 2 : 1, cot = Math.ceil(l.length / hang) || 1, rong = W() / 2 - 70, o = Math.min(hang > 1 ? 118 : 136, rong / cot), cao = Math.min(o * 1.36, hang > 1 ? 134 : 178), tam = W() / 2 + X0(i) * (W() / 4 + 4);
         return l.map((y, j) => { const h = Math.floor(j / cot), dong = Math.min(cot, l.length - h * cot); return { ma: V().gon(y.av), ten: y.ten, x: tam + ((j % cot) - (dong - 1) / 2) * o, y: (hang > 1 ? 746 : 812) + h * (cao * 0.97 + 4), cao, pha: (j * 0.37) % 1 }; });
       });
     };

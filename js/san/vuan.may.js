@@ -73,7 +73,7 @@
     const ban = (hop) => {
       const l = cuaEm(), khac = to().giu.map((x, k) => { const p = x !== ngan && ctx.nguoi.find((y) => y.uid === x); return p ? `${k + 1}. ${u.esc(San.tenNgan(p.ten))}` : ""; }).filter(Boolean);
       const m = man(`man-va ${hop ? "va-hop" : ""}`, `<div class="va-b"><aside class="va-mm"><h2>Manh mối của em</h2>${l.length ? l.map(({ k, m: x }) => `<p><b>Ngăn ${k + 1}</b>${x.tx}</p>`).join("") : `<p class="trong">${hop ? "Em nghe các bạn đọc manh mối rồi gạch bỏ dần nhé." : "Chưa có manh mối nào về tay em. Trả lời đúng để tổ mở ngăn hồ sơ."}</p>`}${khac.length ? `<small>Các ngăn khác: ${khac.join(", ")}</small>` : ""}</aside><div class="va-ds">${W.V.ds.map((_, i) => theM(i, hop)).join("")}</div></div>`, hop ? "nghi" : "soi");
-      m.loai = hop ? "hop" : "so"; u.$$(".va-t", m.goc).forEach((e) => { const i = Number(e.dataset.i), im = $("img", e); anh(W.V, i).then((x) => (im.src = x)); $(".g", e).onclick = () => { bo.has(i) ? bo.delete(i) : bo.add(i); luuBo(); HS.am("bam"); veBan(); }; const kl = $(".kl", e); if (kl) kl.onclick = () => { if (s.b !== "hop") return; chon = i; bo.delete(i); luuBo(); PH = Object.assign({}, PH, { [uid]: i }); HS.am("bam"); veBan(); ctx.gui(`san/ph/1/${tm()}/${uid}`, i).catch((er) => console.warn(er)); }; });
+      m.loai = hop ? "hop" : "so"; m.mm = l.length; u.$$(".va-t", m.goc).forEach((e) => { const i = Number(e.dataset.i), im = $("img", e); anh(W.V, i).then((x) => (im.src = x)); $(".g", e).onclick = () => { bo.has(i) ? bo.delete(i) : bo.add(i); luuBo(); HS.am("bam"); veBan(); }; const kl = $(".kl", e); if (kl) kl.onclick = () => { if (s.b !== "hop") return; chon = i; bo.delete(i); luuBo(); PH = Object.assign({}, PH, { [uid]: i }); HS.am("bam"); veBan(); ctx.gui(`san/ph/1/${tm()}/${uid}`, i).catch((er) => console.warn(er)); }; });
       if (hop) { $(".nv-ten", m.goc).textContent = ""; if (!xemPh && tm() != null) { xemPh = true; tat.push(ctx.nghe(`san/ph/1/${tm()}`, (x) => { PH = x || {}; if (chon == null && PH[uid] != null) chon = Number(PH[uid]); veBan(); }, 2000)); } }
       else { m.dk.innerHTML = HS.nut("cau", "Làm câu tiếp", "chinh"); $("#cau", m.dk).onclick = cau; }
       veBan();
@@ -111,7 +111,7 @@
         else { cho.push(...moi); if (moi.length && M && M.nut) M.nut(); }
         if (cho.length && M && M.loai !== "mm" && M.buoc !== "gui") { if (M.loai === "cau" && M.buoc === "hoi" && M.cau) { const v = M.cau.v(); if (v) nhap = { o: M.o, v }; } manhMoi(cho.shift()); }
         HS.Dau.gio(s.d - e, s.d);
-      } else if (s.b === "hop") { if (buoc !== "hop") { buoc = "hop"; cho.length = 0; ban(true); } HS.Dau.gio(s.d - e, s.d); }
+      } else if (s.b === "hop") { if (buoc !== "hop" || (M && M.loai === "hop" && M.mm !== cuaEm().length)) { buoc = "hop"; cho.length = 0; ban(true); } HS.Dau.gio(s.d - e, s.d); }
       else { if (buoc === "hop" || buoc === "dt") HS.Dau.gio(0, 0); if (s.b === "pha") pha(e); else if (s.b === "ket" && buoc !== "ket") { buoc = "ket"; HS.Dau.gio(0, 0); ket(); } }
     };
     const h = setInterval(nhip, 200);
