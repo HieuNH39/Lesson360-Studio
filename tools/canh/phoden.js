@@ -58,10 +58,10 @@ function matTien(o, i) {
   return [c, e];
 }
 const TRAI = [
-  { w: 4.6, h: 6.1, tuong: "#C98F36", mo: "den", bien: "ĐÈN LỒNG", lan: 1, cua: 2, day: 1 }, { w: 3.9, h: 3.9, tuong: "#B9A074", bien: "TRÀ SEN", mb: "#1F4A40" }, { w: 5, h: 6.3, tuong: "#D3A04A", mo: "lua", bien: "TƠ LỤA", cua: 3, la: "#3A5F7A" },
+  { w: 4.6, h: 6.1, tuong: "#C98F36", mo: "den", bien: "ĐÈN LỒNG", lan: 1, cua: 2, day: 1 }, { w: 3.9, h: 3.9, tuong: "#B9A074" }, { w: 5, h: 6.3, tuong: "#D3A04A", mo: "lua", bien: "TƠ LỤA", cua: 3, la: "#3A5F7A" },
   { w: 4.2, h: 5.9, tuong: "#7E9C8C", bien: "GỐM", mo: "gom", lan: 1, cua: 2, la: "#6A3B26" }, { w: 4.4, h: 4, tuong: "#CC9A44", day: 1 }, { w: 5, h: 6.5, tuong: "#C38A3A", mo: "sach", cua: 3, sangTren: 1 }, { w: 4.6, h: 6, tuong: "#B98F5A", cua: 2 }, { w: 5, h: 6.4, tuong: "#C99B4C", mo: "sach", cua: 3 }, { w: 5, h: 5.8, tuong: "#A98A5A", cua: 2 }, { w: 6, h: 6.2, tuong: "#B98A3E", cua: 3, mo: "sach" }];
 const PHAI = [
-  { w: 4.2, h: 6.2, tuong: "#D0953C", bien: "SÁCH CŨ", mo: "sach", cua: 2, lan: 1, la: "#2F6B68", mb: "#23424E" }, { w: 4.8, h: 6.4, tuong: "#BFA36C", bien: "CÀ PHÊ", mo: "gom", cua: 3, la: "#7A3A24", sangTren: 1 }, { w: 4, h: 4, tuong: "#C98F36", bien: "CHÈ SEN", mb: "#1F4A40", day: -1 },
+  { w: 4.2, h: 6.2, tuong: "#D0953C", bien: "SÁCH CŨ", mo: "sach", cua: 2, lan: 1, la: "#2F6B68", mb: "#23424E" }, { w: 4.8, h: 6.4, tuong: "#BFA36C", mo: "gom", cua: 3, la: "#7A3A24", sangTren: 1 }, { w: 4, h: 4, tuong: "#C98F36", bien: "CHÈ SEN", mb: "#1F4A40", day: -1 },
   { w: 4.8, h: 6.1, tuong: "#C59348", mo: "lua", bien: "MAY ĐO", cua: 2, lan: 1, day: -1 }, { w: 4.4, h: 6.4, tuong: "#8FA596", cua: 2, mo: "gom", la: "#7A3A24" }, { w: 5, h: 4.1, tuong: "#CF9C48" }, { w: 5, h: 6.3, tuong: "#C08B3E", mo: "sach", cua: 3, sangTren: 1 }, { w: 5, h: 6, tuong: "#BB9258", cua: 2 }, { w: 5, h: 6.4, tuong: "#C49246", mo: "lua", cua: 3 }, { w: 6, h: 6, tuong: "#B08E58", cua: 3 }];
 let NHA = null;
 CANH.phoden = async (K) => {
@@ -94,7 +94,7 @@ CANH.phoden = async (K) => {
   });
   // bảng hiệu treo ngang nhìn dọc phố
   const bang = (d, z, y, chu, nen, ch) => { const n = chu.length, w = 0.62, h = 0.52 * n + 0.24, c = V.mk(w * 260, h * 260), x = c.getContext("2d"); x.fillStyle = nen; x.fillRect(0, 0, c.width, c.height); x.strokeStyle = "#E3AC4B"; x.lineWidth = 9; x.strokeRect(9, 9, c.width - 18, c.height - 18); x.fillStyle = ch || "#FFE3A4"; x.font = '800 104px "Be Vietnam Pro"'; x.textAlign = "center"; x.textBaseline = "middle"; [...chu].forEach((q, i) => x.fillText(q, c.width / 2, (0.12 + 0.52 * (i + 0.55)) * 260)); const t = tex(c), m = std({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.32 }); const q = hop(w, h, 0.07, [go, go, go, go, m, m], d * (A.a - 0.62), y, -z); hop(0.7, 0.05, 0.05, go, d * (A.a - 0.4), y + h / 2 + 0.05, -z); return q; };
-  if (!doc) { bang(-1, 10.4, 4.7, "TRÀ", "#1F4A40"); bang(1, 9.4, 4.5, "PHỞ", "#8A1F1C"); bang(-1, 14.9, 4.6, "GỐM", "#2A4560"); bang(1, 18.4, 4.6, "LỤA", "#7A2A3A"); } else { bang(-1, 12.2, 4.8, "TRÀ", "#1F4A40"); bang(1, 12.8, 4.9, "PHỞ", "#8A1F1C"); bang(-1, 17, 4.6, "GỐM", "#2A4560"); }
+  if (!doc) { bang(-1, 10.4, 4.7, "", "#1F4A40"); bang(1, 9.4, 4.5, "", "#8A1F1C"); bang(-1, 14.9, 4.6, "", "#2A4560"); bang(1, 18.4, 4.6, "", "#7A2A3A"); } /* cờ vải bản ngang để trơn: chữ hay bị khung che nửa chừng */ else { bang(-1, 12.2, 4.8, "TRÀ", "#1F4A40"); bang(1, 12.8, 4.9, "PHỞ", "#8A1F1C"); bang(-1, 17, 4.6, "GỐM", "#2A4560"); }
   // đồ vật ven phố: tấm phẳng quay mặt về người xem, chịu đèn như mọi vật
   const vat = (c, X, Z, w, Y = 0.15) => { const h = (w * c.height) / c.width, q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), std({ map: tex(c), transparent: true, alphaTest: 0.35, emissiveMap: tex(c), emissive: 0xffffff, emissiveIntensity: 0.16 })); q.position.set(X, Y + h / 2, -Z); the.add(q); };
   const ve2 = (w, h, f) => { const c = V.mk(w * 2, h * 2), x = c.getContext("2d"); x.scale(2, 2); x.lineCap = x.lineJoin = "round"; f(x); return c; };

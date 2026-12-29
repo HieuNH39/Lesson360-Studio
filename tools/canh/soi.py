@@ -2,8 +2,11 @@
 """Soi chín chủ đề trong trang Arena thật (Firebase giả lập): phòng chờ và màn câu hỏi, màn chiếu 1920×1080 và máy học sinh 390×844.
 Kiểm: không thứ gì đè lên thứ gì (khong_de.py), không lỗi mã, cảnh vẽ xong, chế độ giảm chuyển động thì cảnh đứng yên.
   WT=<kho đã gộp arena, hocsinh, canh> DBP=9200 AUP=9299 [TRINHDUYET=webkit] [YEN=1] python3 tools/canh/soi.py [mã cảnh…]   ảnh → RA (mặc định /tmp/canh/soi)"""
-import asyncio, os, sys
+import asyncio, io, os, sys
+from PIL import Image, ImageChops
 WT = os.environ["WT"]; sys.path.insert(0, WT + "/tests/arena"); sys.path.insert(0, "/home/claude/bu"); RA = os.environ.get("RA", "/tmp/canh/soi"); os.makedirs(RA, exist_ok=True)
+import bo_thu
+if os.environ.get("TRINHDUYET") == "webkit": bo_thu.B = "http://l360.test/Lesson360-Studio/"  # WebKit chặn trang https gọi máy chủ giả lập http
 from bo_thu import *
 from khong_de import JS as DE
 CD = sys.argv[1:] or ["sandau", "phoden", "gatroi", "domdom", "vinhdem", "sanhe", "hoanglien", "caythan", "dentroi"]
@@ -12,8 +15,20 @@ TENMAN = "()=>{const m=document.querySelector('.man');return m&&m.dataset.ten||d
 CANH = "()=>{const c=[...document.querySelectorAll('.canh canvas')].filter(e=>e.offsetWidth);return c.length?c.every(e=>+getComputedStyle(e).opacity>.9):!!document.querySelector('.hs-canh,.canh')}"
 VET = "()=>{const c=[...document.querySelectorAll('.canh canvas')].find(e=>e.offsetWidth);if(!c)return '';const v=document.createElement('canvas');v.width=160;v.height=90;const x=v.getContext('2d');x.drawImage(c,0,0,160,90);return [...x.getImageData(0,0,160,90).data].reduce((h,a)=>(h*31+a)|0,7)}"
 async def soi(g, ten, cd):
-    r = await g.evaluate(DE); kt(f"{cd} · {ten}: không đè ({r['n']} vật)", not r["tong"], [f"{a} × {b} {s}px² {p}%" for a, b, s, p in r["loi"][:5]])
-    if YEN: a = await g.evaluate(VET); await g.wait_for_timeout(900); b = await g.evaluate(VET); kt(f"{cd} · {ten}: giảm chuyển động thì cảnh đứng yên", a == b, [a, b])
+    for _ in range(6):  # nhân vật còn đang chạy vào chỗ thì đợi đứng yên rồi mới đo
+        r = await g.evaluate(DE)
+        if not r["tong"]: break
+        await g.wait_for_timeout(900)
+    kt(f"{cd} · {ten}: không đè ({r['n']} vật)", not r["tong"], [f"{a} × {b} {s}px² {p}%" for a, b, s, p in r["loi"][:5]])
+    if YEN:  # không có canvas: trang dùng ảnh tĩnh của cảnh; có canvas: hai lần đo cách 0,9 giây phải y hệt. Hai màn chờ không có đồng hồ nên so cả trang
+        # Tinh thông: tiến độ lớp đổi thì cảnh vẽ lại đúng một khung (trời sáng thêm), nên đo tới khi hai lần liền nhau cùng tiến độ
+        TD2 = "()=>(document.querySelector('.ti-o')||{textContent:''}).textContent"
+        for _ in range(6):
+            c0 = await g.evaluate(TD2); a = await g.evaluate(VET); await g.wait_for_timeout(900); b = await g.evaluate(VET)
+            if await g.evaluate(TD2) == c0: break
+        kt(f"{cd} · {ten}: giảm chuyển động, cảnh {'đứng yên (canvas)' if a else 'là ảnh tĩnh'}", a == b, [a, b])
+        if ten.endswith("cho"):
+            tu = [Image.open(io.BytesIO(await g.screenshot())).convert("L")]; await g.wait_for_timeout(1100); tu.append(Image.open(io.BytesIO(await g.screenshot())).convert("L")); h = ImageChops.difference(*tu).histogram(); doi = sum(h[9:]) / sum(h); kt(f"{cd} · {ten}: giảm chuyển động, cả trang đứng yên", doi < 0.002, f"{doi * 100:.2f}% điểm ảnh còn đổi")
     await g.screenshot(path=f"{RA}/{cd}-{ten}{DUOI}.jpg", type="jpeg", quality=88)
 async def ham(M):
     await M.vao_gv(1366, 768); t = M.gv
