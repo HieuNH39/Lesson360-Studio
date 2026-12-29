@@ -8,6 +8,8 @@
   const CUM = { 1: [[0, 0]], 2: [[-0.53, 0], [0.53, 0]], 3: [[0, -0.5], [-0.55, 0.46], [0.55, 0.46]], 4: [[-0.53, -0.53], [0.53, -0.53], [-0.53, 0.53], [0.53, 0.53]], 5: [[-0.55, -0.53], [0.55, -0.53], [-1.08, 0.53], [0, 0.53], [1.08, 0.53]], 6: [[-1.07, -0.53], [0, -0.53], [1.07, -0.53], [-1.07, 0.53], [0, 0.53], [1.07, 0.53]] };
   const TAM = { 1: 0.52, 2: 1.06, 3: 1.06, 4: 1.06, 5: 1.6, 6: 1.6 }; // nửa bề ngang của cụm
 
+  const CONG = { hoanglien: 46 }; // nửa bề ngang cổng Xuất phát của cảnh: bạn chưa vững câu nào đứng chờ trước cổng, không che chữ trên cổng
+
   C.tinh = (e, K) => {
     e.innerHTML = `<div class="ti"><svg class="ti-d" aria-hidden="true"><path/></svg><div class="ti-n"></div><section class="ti-o"></section><aside class="ti-l"></aside></div>`;
     const g = e.firstElementChild, svg = u.$(".ti-d", e), n = u.$(".ti-n", e), o = u.$(".ti-o", e), al = u.$(".ti-l", e), co = new Map(), gom = new Map();
@@ -43,8 +45,9 @@
     const cho = (duong, p) => { const q = duong.vt(p); return K.canhKhung(q.x, q.y); };
     // Gom những bạn đứng gần nhau thành cụm, cụm nào chạm nhau thì nhập lại
     const cum = (V, duong) => {
-      let l = V.theoVao.map((b) => ({ p: b.tinh.vt, b: [b] }));
-      const dat = (c) => { const q = cho(duong, c.p); c.x = q.x; c.y = q.y; c.r = TAM[Math.min(6, c.b.length)] * DAU; };
+      const cong = CONG[Canh.get(V.cd).id], s = K.canhKhung(1, 0).x - K.canhKhung(0, 0).x, doi = cong ? V.theoVao.filter((b) => !b.tinh.vt) : [];
+      const l = V.theoVao.filter((b) => !doi.includes(b)).map((b) => ({ p: b.tinh.vt, b: [b] }));
+      const dat = (c) => { const q = cho(duong, c.p); c.r = TAM[Math.min(6, c.b.length)] * DAU; c.x = q.x - (c.b === doi ? cong * s + c.r + 10 : 0); c.y = q.y; };
       l.forEach(dat);
       for (let lap = 0; lap < 60; lap++) {
         let i, j, hit = null;
@@ -59,6 +62,7 @@
         dat(a);
         l.splice(hit[1], 1);
       }
+      if (doi.length) { const c = { p: 0, b: doi }; dat(c); l.push(c); }
       return l;
     };
     const duongVe = () => {

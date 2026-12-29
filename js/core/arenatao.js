@@ -18,10 +18,14 @@
   /* ================= KHU VÀ LUẬT ================= */
   const CUA = {
     nhip: { y: "Luyện nhanh, biết ngay chỗ hổng", d: "Mỗi câu em trả lời một lần, đúng sai hiện ngay. Hết bài xem lại câu sai.", cd: "sandau", tt: ["chay", "vui", "chay"] },
-    tinh: { y: "Làm tới khi vững hết", d: "Câu sai làm lại ngay, rồi hỏi lại ở chốt sau. Cả lớp cùng leo, không so nhanh chậm.", cd: "hoanglien", tt: ["leo", "nghi", "vui"] },
-    san: { y: "Vừa chơi vừa học, có đội", d: "Trống Trận, Vụ án 0 giờ, Thương cảng, Lật tranh. Trả lời đúng để đội chơi được nước hay.", cd: "sanhe", tt: ["trong", "reo", "trong"] }
+    tinh: { y: "Làm tới khi vững hết", d: "Câu sai làm lại ngay, rồi hỏi lại ở chốt sau. Cả lớp cùng leo, không so nhanh chậm.", cd: "hoanglien", cao: 80, tt: ["leo", "nghi", "vui"] },
+    san: { y: "Vừa chơi vừa học, có đội", d: "Trả lời đúng để đội chơi được nước hay.", cd: "sanhe", tt: ["trong", "reo", "trong"] }
   };
-  const TRO = () => (L360.San && L360.San.DS) || [];
+  const TRO = A.dsTro;
+  // Câu tả trên cửa: riêng Sân chơi kể tên những trò đang chơi được
+  const moTa = (k) => `${k === "san" && TRO().length ? `${TRO().map((x) => x.ten).join(", ")}. ` : ""}${CUA[k].d}`;
+  // Chủ đề đã chọn lần trước, nếu vẫn còn trong danh sách
+  const cdNho = (k) => { const l = Canh.ds(k === "tinh" ? "tinh" : "nhip"), c = nho(`cd-${k}`); return (l.find((x) => x.id === c) || {}).id; };
   const tro = () => TRO().find((x) => x.id === X.c.tro) || TRO()[0] || { id: "trongtran", ten: "Trống Trận", caiDat: [], nhip: "gv" };
   // Luật mặc định của từng khu; khoá nào khu đó không dùng thì không ghi
   const CHUNG = { review: 2, shufQ: true, shufO: true, exp: true, tf: "bo", em: true, theo: true, guard: false, nv: 3, act: "bao", anon: false, calm: false, mh: false, lb: true, total: 0, late: false };
@@ -214,12 +218,13 @@
   T.trang = async (id, buoc) => {
     E.root().innerHTML = "";
     if (!(await mo(id, false))) return;
+    if (buoc === "san") await A.napTranhTro();
     if (buoc) return caiDat(id, buoc);
     AN && AN.dung();
     X.o.kind = "live";
     const el = E.root();
     el.innerHTML = `<div class="cua"><header><a class="lui" href="#/"><i>‹</i>Thư viện</a><h1>${esc(X.set.title)}</h1><p>${X.qs0.length} câu${X.bad ? `, ${X.bad} câu chưa hoàn chỉnh không đưa vào` : ""}. Hôm nay lớp mình học theo cách nào?</p></header>
-      <div class="cua-3">${Object.keys(CUA).map((k) => `<button type="button" class="cua-o" data-khu="${k}" style="--nd:${Canh.get(CUA[k].cd).mau.phien};--ch:${Canh.get(CUA[k].cd).mau.chu};--nh:${Canh.get(CUA[k].cd).mau.nhan}"><span class="cua-a" aria-hidden="true"><img src="${Canh.anh(nho(`cd-${k}`) && Canh.get(nho(`cd-${k}`)).khu === k ? nho(`cd-${k}`) : CUA[k].cd, "doc")}" alt="" loading="eager"><span class="cua-n">${nhanvat(CUA[k].tt, k)}</span></span><span class="cua-t"><b>${A.KHU[k].ten}</b><em>${CUA[k].y}</em><span>${CUA[k].d}</span></span></button>`).join("")}</div>
+      <div class="cua-3">${Object.keys(CUA).map((k) => `<button type="button" class="cua-o" data-khu="${k}" style="--nd:${Canh.get(CUA[k].cd).mau.phien};--ch:${Canh.get(CUA[k].cd).mau.chu};--nh:${Canh.get(CUA[k].cd).mau.nhan}"><span class="cua-a" aria-hidden="true"><img src="${Canh.anh((k !== "san" && cdNho(k)) || CUA[k].cd, "doc")}" alt="" loading="eager" style="object-position:50% ${CUA[k].cao || 40}%"><span class="cua-n">${nhanvat(CUA[k].tt, k)}</span></span><span class="cua-t"><b>${A.KHU[k].ten}</b><em>${CUA[k].y}</em><span>${moTa(k)}</span></span></button>`).join("")}</div>
       <div class="cua-d"><button type="button" class="cua-p" data-khu="thi"><b>Phòng Thi</b><span>Một đồng hồ chung, làm toàn màn hình, rà soát rồi mới nộp</span></button><button type="button" class="cua-p" data-khu="qr"><b>Thẻ giấy QR</b><span>Lớp không có máy: các em giơ thẻ, thầy cô quét bằng điện thoại</span></button><button type="button" class="cua-p" data-khu="nha"><b>Giao về nhà</b><span>Đặt hạn nộp, gửi link hoặc mã cho lớp</span></button></div></div>`;
     u.$$("[data-khu]", el).forEach((b) => (b.onclick = () => (b.dataset.khu === "nha" ? E.go(`#/giao/${id}`) : E.go(`#/tochuc/${id}/${b.dataset.khu}`))));
   };
@@ -250,21 +255,22 @@
     if (!k) return E.go(`#/tochuc/${id}`);
     if (X.khu !== k || (buoc === "qr") !== qr() || home()) doiKhu(k, { kind: buoc === "qr" ? "qr" : "live", pace: buoc === "qr" ? "gv" : "hs" });
     const san = k === "san", thi = k === "thi", ch = () => (san ? X.c.tro : X.o.cd);
-    const the = () => (san ? TRO().map((x) => ({ id: x.id, ten: x.ten, mo: x.mo, anh: x.the, nhac: x.nhac })) : Canh.ds(k === "tinh" ? "tinh" : "nhip").map((x) => ({ id: x.id, ten: x.ten, mo: x.mo, anh: Canh.anh(x.id, "the"), nhac: x.id })));
-    const P = trangThe({ lui: `#/tochuc/${id}`, ten: buoc === "qr" ? "Thẻ giấy QR" : A.KHU[k].ten, mo: buoc === "qr" ? "Lớp không cần máy: mỗi em giơ một thẻ, thầy cô quét cả lớp bằng điện thoại." : `${(CUA[k] || { d: A.KHU[k].luat.join(" ") }).d}`, nut: thi ? "Mở phòng thi" : "Mở phòng", loa: !thi });
+    const the = () => (san ? TRO().map((x) => ({ id: x.id, ten: x.ten, mo: x.mo, anh: A.anhTro(x.id), nhac: x.nhac })) : Canh.ds(k === "tinh" ? "tinh" : "nhip").map((x) => ({ id: x.id, ten: x.ten, mo: x.mo, anh: Canh.anh(x.id, "the"), nhac: x.id })));
+    const mot = san && TRO().length === 1 ? TRO()[0] : null; // Sân chơi mới có một trò: vào thẳng trò đó, khỏi bày một ô chọn lẻ loi
+    const P = trangThe({ lui: `#/tochuc/${id}`, ten: buoc === "qr" ? "Thẻ giấy QR" : mot ? mot.ten : A.KHU[k].ten, mo: mot ? mot.mo : buoc === "qr" ? "Lớp không cần máy: mỗi em giơ một thẻ, thầy cô quét cả lớp bằng điện thoại." : san ? CUA.san.d : CUA[k] ? CUA[k].d : A.KHU[k].luat.join(" "), nut: thi ? "Mở phòng thi" : "Mở phòng", loa: !thi });
     const { el, s } = P, nutLoa = u.$(".mpn-a", el);
     let dang = "";
     const loa = () => { const on = AN && !AN.dangTat("nhac"); if (nutLoa) ((nutLoa.innerHTML = ic(on ? "soundOn" : "soundOff")), (nutLoa.title = on ? "Tắt nhạc nghe thử" : "Bật nhạc nghe thử"), nutLoa.setAttribute("aria-label", nutLoa.title), nutLoa.setAttribute("aria-pressed", !!on)); };
     const phat = (x) => AN && AN.phat(x, { vao: 500, to: 0.45 });
     const chon1 = () => { const l = the(); return l.find((x) => x.id === ch()) || l[0]; };
     // Hàng tranh chọn chủ đề hoặc trò chơi, nằm đầu thẻ
-    const cd = () => { const c = chon1(); return thi ? "" : `<h3 class="mpn-c">${san ? "Trò chơi" : "Chủ đề"}<small>${esc(c.mo)}</small></h3><div class="mph-d" role="radiogroup" aria-label="${san ? "Trò chơi" : "Chủ đề"}">${the().map((x) => `<button type="button" role="radio" aria-checked="${x.id === c.id}" data-cd="${x.id}"><img src="${x.anh}" alt="" loading="lazy"><b>${x.ten}</b></button>`).join("")}</div>`; };
+    const cd = () => { const c = chon1(); return thi || mot ? "" : `<h3 class="mpn-c">${san ? "Trò chơi" : "Chủ đề"}<small>${esc(c.mo)}</small></h3><div class="mph-d" role="radiogroup" aria-label="${san ? "Trò chơi" : "Chủ đề"}">${the().map((x) => `<button type="button" role="radio" aria-checked="${x.id === c.id}" data-cd="${x.id}"><img src="${x.anh}" alt="" loading="lazy"><b>${x.ten}</b></button>`).join("")}</div>`; };
     const doiTranh = () => {
       const c = thi ? null : chon1(), kk = c ? c.id : "thi";
       if (dang === kk) return;
       dang = kk;
       if (thi) return P.tranh("", "", "#14222B", nhanvat(["nghi", "vui"], "thi"));
-      if (san) P.tranh(c.anh, c.anh, "#14222B", "");
+      if (san) P.tranh(c.anh, A.anhTro(c.id, "toi"), "#14222B", nhanvat(["trong", "reo"], c.id));
       else P.tranh(Canh.anh(c.id), Canh.anh(c.id, "toi"), Canh.get(c.id).mau.nen, nhanvat(k === "tinh" ? ["leo", "vui"] : ["vui", "reo"], c.id));
       phat(c.nhac);
       loa();

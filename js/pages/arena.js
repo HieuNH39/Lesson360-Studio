@@ -112,7 +112,11 @@
   /* ---------- Thư viện: tìm, lọc, thư mục, yêu thích, chia sẻ ---------- */
   const LF = { q: "", mon: "", lop: "", fd: "", st: "at" };
   const BIA = Canh.ds();
-  const cover = (x, id) => (x.tro && L360.San ? `assets/san/${x.tro}-the.webp` : Canh.anh(x.cd || x.th || BIA[u.hash(id) % BIA.length].id, "the"));
+  const cover = (x, id) => {
+    if (x.tro) return A.anhTro(x.tro);
+    const c = x.cd || x.th ? Canh.get(x.cd || x.th) : null; // chủ đề đã cất đi thì lấy một chủ đề đang dùng
+    return Canh.anh(c && !c.chua ? c.id : BIA[u.hash(id) % BIA.length].id, "the");
+  };
   // Ảnh nền đầu trang: đường dẫn tính từ tệp CSS
   const nenBia = (id) => Canh.anh(id, "nen").replace(/^assets\//, "../");
   const qOf = async (p) => u.vals(await S.get(p)).map(A.norm);
@@ -241,6 +245,7 @@
   async function sessions() {
     const v = (await S.get(`arena/idx/${uid}`).catch((e) => (fail(e, "Chưa tải được danh sách."), null))) || {};
     const all = u.entries(v).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+    if (all.some(([, x]) => x.tro)) await A.napTranhTro();
     const el = u.$("#ls");
     if (!el || tab !== "ph") return;
     if (!all.length) return void (el.innerHTML = `<div class="card ar-empty"><h2>Chưa có phiên nào</h2><p>Mở một bộ câu hỏi trong Thư viện và bấm “Bắt đầu ngay” hoặc “Giao bài”.</p><a class="btn primary" href="#/">Mở Thư viện</a></div>`);

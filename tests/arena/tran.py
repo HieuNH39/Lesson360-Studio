@@ -39,7 +39,10 @@ class Em(threading.Thread):
                 if not s.c: s.c = http.client.HTTPConnection("127.0.0.1", int(DBP), timeout=30)
                 s.c.request(m, f"/l360/arena/s/{s.T.ma}/{p}.json?ns={NS}&auth={s.tk}", None if b is None else json.dumps(b), {"Content-Type": "application/json"}); r = s.c.getresponse(); d = r.read()
                 if r.status in (401, 403):
-                    if db(f"arena/s/{s.T.ma}/meta/status") == "run": s.T.tuchoi.append((p, m, b))  # bấm đúng lúc thầy cô vừa dừng thì luật chặn là đúng
+                    # Bấm đúng lúc thầy cô vừa dừng, hoặc câu vừa công bố đáp án: luật chặn là đúng, đếm riêng
+                    mo = str(db(f"arena/s/{s.T.ma}/state/open/{p.split('/')[-1]}")) == "1" if s.T.khu == "dan" else True
+                    if db(f"arena/s/{s.T.ma}/meta/status") == "run" and mo: s.T.tuchoi.append((p, m, b))
+                    else: s.T.tre += 1
                     return None
                 return json.loads(d or b"null")
             except Exception:
@@ -86,7 +89,7 @@ class Em(threading.Thread):
         if T.tt != "end": s.goi("PUT", f"done/{s.uid}/1", TS); s.xong = True
 
 class Tran:
-    def __init__(s, ma, khu, nghi): s.ma, s.khu, s.nghi, s.tuchoi, s.hong, s.tt, s.st, s.chay = ma, khu, nghi, [], 0, "wait", {}, True; s.N = db(f"arena/s/{ma}/meta/n"); s.K = db(f"arena/s/{ma}/key"); s.Q = db(f"arena/s/{ma}/q"); threading.Thread(target=s.canh, daemon=True).start()
+    def __init__(s, ma, khu, nghi): s.ma, s.khu, s.nghi, s.tuchoi, s.tre, s.hong, s.tt, s.st, s.chay = ma, khu, nghi, [], 0, 0, "wait", {}, True; s.N = db(f"arena/s/{ma}/meta/n"); s.K = db(f"arena/s/{ma}/key"); s.Q = db(f"arena/s/{ma}/q"); threading.Thread(target=s.canh, daemon=True).start()
     def canh(s):  # trạng thái chung, một luồng hỏi cho cả lớp ảo
         while s.chay:
             try: s.tt = db(f"arena/s/{s.ma}/meta/status") or "end"; s.st = db(f"arena/s/{s.ma}/state") or {}
@@ -154,7 +157,7 @@ async def mot_tran(M, khu):
         if await g.query_selector(".hh-n[data-k='1']"): await g.click(".hh-n[data-k='1']")
     kt("  vinh danh", await man(g, "buc|dinh", 15000)); await asyncio.sleep(11); await anh(g, f"tran_{khu}_vinhdanh"); await gom(); bot = False; kt("  máy em sang kết quả", await cho(tam[0], "/^kq/.test((document.querySelector('.man')||{dataset:{}}).dataset.ten||'')", 20000)); await anh(tam[0], f"tran_{khu}_hs_kq"); await g.keyboard.press("Space"); kt("  bấm tiếp: Tổng kết đủ 28 hàng", await man(g, "tong") and await cho(g, "document.querySelectorAll('.tk-x tbody tr').length===28")); await anh(g, f"tran_{khu}_tong"); await gom()
     cham = [y for x in tam for y in (await x.evaluate("(window.__bot||{tre:[]}).tre"))]
-    print(f"   SỐ LIỆU {khu}: bài tới màn chiếu (ms): {so(tre)} ({len(tre)} bài) · chạm tới lúc thấy đúng sai (ms): {so(cham)} ({len(cham)} lần)"); print("           khung hình/giây ở màn chiếu: " + " · ".join(f"{k} {round(statistics.median(v))} (thấp nhất {min(v)})" for k, v in fps.items() if v))
+    print(f"   SỐ LIỆU {khu}: bài tới màn chiếu (ms): {so(tre)} ({len(tre)} bài) " + (f" · {T.tre} bài tới sau khi đã công bố, bị chặn đúng luật" if gv else f" · chạm tới lúc thấy đúng sai (ms): {so(cham)} ({len(cham)} lần)")); print("           khung hình/giây ở màn chiếu: " + " · ".join(f"{k} {round(statistics.median(v))} (thấp nhất {min(v)})" for k, v in fps.items() if v))
     kt("  luật không từ chối lần ghi hợp lệ nào", len(T.tuchoi) == 0, T.tuchoi[:6]); kt("  không lần ghi nào hỏng đường truyền", T.hong == 0, T.hong); T.chay = False; T.tt = "end"; chay_tay.cancel(); dan and dan.cancel()
     for x in tam: await x.context.close()
     await g.close()
