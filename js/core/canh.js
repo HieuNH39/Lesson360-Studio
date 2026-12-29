@@ -275,7 +275,7 @@
     const veMot = (t) => {
       const choT = c.khu === "tinh" && !may && S.codong === "tren" ? 1 : 0; choK = dong && !dung ? choK + (choT - choK) * Math.min(1, (S.dg || 0.016) * 3.4) : choT; if (choA && Math.abs(choP - S.p) > 0.03) choA = null;
       const xaHan = choK > 0.99 && choA; x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; he(); S.t = t;
-      if (!xaHan) { tinhLang() ? S.nen(S.anh[S.doc ? "doc" : "nen"]) : mod.ve(S, x, t); if (laSan) { x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; he(); KHO.buc.ve(S, x, t); } }
+      if (!xaHan) { if (tinhLang()) { const a = S.anh[S.doc ? "doc" : "nen"]; a && S.nen(a); } else mod.ve(S, x, t); if (laSan) { x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; he(); KHO.buc.ve(S, x, t); } }
       if (choK > 0.004) { if (!choA) { choA = nhoeCho(); choP = S.p; } x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.globalAlpha = xaHan ? 1 : choK; x.drawImage(choA, 0, 0); he(); }
       x.globalAlpha = 1; x.globalCompositeOperation = "source-over";
     };
