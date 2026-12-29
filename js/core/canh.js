@@ -4,7 +4,7 @@
 (function () {
   const L360 = (window.L360 = window.L360 || {});
   const Canh = (L360.Canh = L360.Canh || {});
-  const BAN = "9eba33ad"; // mã nội dung của js/canh và assets/canh, do tools/build_pages.py ghi
+  const BAN = "a2589f6c"; // mã nội dung của js/canh và assets/canh, do tools/build_pages.py ghi
   const goc = (() => { const s = document.currentScript; return s && s.src ? s.src.replace(/js\/core\/canh\.js.*$/, "") : ""; })();
 
   /* ---------- Bảng màu ----------
@@ -25,7 +25,7 @@
       mau: { nen: "#2A141C", nen2: "#7C3A38", phien: "#1D1016", chu: "#FFF7EC", chu2: "#DCC7BC", nhan: "#FFB347", nhan2: "#4FC0C0", chuNhan: "#2C1300", vien: "#6A4446", o: ["#A8482C", "#7F4A4A", "#57546A", "#27607A"], dung: "#1F7546", sai: "#AE3B32", dungS: "#6BDD92", saiS: "#FF9A85" } },
     { id: "chuyentau", khu: "nhip", ten: "Chuyến tàu xuyên Việt", mo: "Ngồi bên cửa sổ tàu, cảnh đất nước trôi từ Bắc vào Nam", toi: true,
       mau: { nen: "#0C2226", nen2: "#2D6A66", phien: "#0D1E22", chu: "#F6FFF9", chu2: "#BFD3CE", nhan: "#FFC65C", nhan2: "#5FD0B4", chuNhan: "#2A1A02", vien: "#35585A", o: ["#1F7568", "#2A6573", "#30587C", "#2C4C84"], dung: "#1F7546", sai: "#A83F34", dungS: "#6BDD92", saiS: "#FF9A85" } },
-    { id: "hoanglien", khu: "tinh", ten: "Đỉnh Hoàng Liên", mo: "Từ ruộng bậc thang qua rừng già, vượt biển mây lên đỉnh núi", toi: true,
+    { id: "hoanglien", khu: "tinh", ten: "Đỉnh Hoàng Liên", mo: "Từ ruộng bậc thang, qua đồi thông và biển mây, lên đỉnh Fansipan", toi: true,
       mau: { nen: "#13283A", nen2: "#C98A63", phien: "#14293A", chu: "#F7F2E2", chu2: "#BCCBCD", nhan: "#FFC15A", nhan2: "#E9694F", chuNhan: "#2B1804", vien: "#3C5A6B", o: ["#2C5F47", "#2C5675", "#7A5522", "#7B3F3C"], dung: "#24724A", sai: "#A33F33", dungS: "#6AD592", saiS: "#FF9179" } },
     { id: "caythan", khu: "tinh", ten: "Cây thần", mo: "Leo thân cây khổng lồ, qua nhà nấm và cầu dây lên tán mây", toi: true,
       mau: { nen: "#132219", nen2: "#7C8F3C", phien: "#1D2A1C", chu: "#FFF6DA", chu2: "#CBD2AE", nhan: "#FFCB52", nhan2: "#F0824A", chuNhan: "#2C1C03", vien: "#4B5F39", o: ["#6A5120", "#3C612A", "#1D6054", "#83482A"], dung: "#2E7433", sai: "#A4412F", dungS: "#94DB6B", saiS: "#FF9777" } },
@@ -60,9 +60,9 @@
       nguon: N([[610, 356, 340, "#FFE6A2"], [335, 256, 50, "#FFB45A"], [1275, 215, 50, "#FFB45A"], [1409, 328, 50, "#FFB45A"], [1010, 128, 150, "#FFE9BC"]]),
       nguonDoc: N([[300, 690, 280, "#FFE6A2"], [754, 575, 50, "#FFB45A"], [604, 440, 130, "#FFE9BC"]]) },
     chuyentau: { den: "#FFE9BE", vien: "#FFF6DC", huong: [0.45, 0.89], troi: "#9FC4BC", phan: 0.12, dat: { y1: 760, y2: 870 }, datDoc: { y1: 1250, y2: 1520 }, nguon: N([[1180, 150, 260, "#FFF3CC"]]), nguonDoc: N([[640, 260, 240, "#FFF3CC"]]) },
-    hoanglien: { den: "#FFD9A0", vien: "#FFE6BC", huong: [-0.78, 0.62], troi: "#5C8592", phan: 0, dat: { y1: 724, y2: 862 }, datDoc: { y1: 1230, y2: 1540 },
-      nguon: N([[1330, 300, 320, "#FFDFA0"], [1248, 636, 120, "#FFA53E"], [1382, 666, 90, "#FFA53E"], [236, 500, 100, "#FFA53E"], [1166, 340, 80, "#FFB070"], [1236, 346, 56, "#9FE0D2"]]),
-      nguonDoc: N([[730, 590, 260, "#FFDFA0"], [189, 1214, 110, "#FFA53E"], [170, 966, 90, "#FFA53E"], [192, 712, 74, "#FFB070"]]) },
+    hoanglien: { den: "#FFE2B0", vien: "#FFE9C4", huong: [0.7, -0.7], troi: "#4C7890", phan: 0, dat: { y1: 740, y2: 862 }, datDoc: { y1: 1300, y2: 1540 },
+      nguon: N([[985, 268, 240, "#FFE6B4"], [784, 748, 60, "#FFB04E"], [1114, 714, 66, "#FFB04E"], [752, 618, 56, "#FFB04E"], [354, 570, 60, "#FFB04E"], [692, 467, 50, "#FFB04E"], [1010, 408, 54, "#FFB04E"], [1000, 790, 70, "#FFB04E"]]),
+      nguonDoc: N([[640, 646, 220, "#FFE6B4"], [492, 1402, 66, "#FFB04E"], [754, 1336, 72, "#FFB04E"], [462, 1212, 60, "#FFB04E"], [152, 1130, 68, "#FFB04E"], [442, 986, 58, "#FFB04E"], [730, 892, 62, "#FFB04E"]]) },
     caythan: { den: "#FFECAE", vien: "#FFF3C0", huong: [-0.62, 0.78], troi: "#6FA88C", phan: 0, dat: { y1: 800, y2: 872 }, datDoc: { y1: 1440, y2: 1560 },
       nguon: N([[812, 140, 190, "#FFD25A"], [1290, 150, 320, "#FFF0B4"], [800, 706, 90, "#FFB04E"], [1276, 616, 90, "#FFB04E"], [208, 468, 90, "#FFB04E"]]),
       nguonDoc: N([[486, 386, 180, "#FFD25A"], [720, 230, 260, "#FFF0B4"], [470, 1392, 90, "#FFB04E"], [152, 1220, 80, "#FFB04E"]]) },
@@ -84,7 +84,7 @@
   /* ---------- Đường lên (khu tinh) ----------
      Bốn chặng 0–25–50–75–100 %, mỗi chặng là chuỗi điểm [x, y, cỡ] nối cong; nhân vật đặt gót tại điểm. */
   const DUONG = {
-    hoanglien: {ngang:[[[236,846,1],[350,850,1],[470,836,.99],[590,830,.98],[700,802,.97],[820,790,.95],[930,756,.94],[1040,728,.92],[1150,682,.9]],[[1150,682,.9],[1040,662,.88],[930,634,.87],[810,622,.86],[700,596,.85],[580,584,.84],[460,552,.82],[340,524,.8]],[[340,524,.8],[450,508,.78],[560,478,.77],[670,466,.75],[780,438,.74],[890,424,.72],[990,394,.7],[1090,364,.68]],[[1090,364,.68],[1000,344,.66],[910,318,.65],[820,304,.63],[740,278,.61],[676,250,.6],[712,220,.58],[770,196,.57],[812,172,.56]]],doc:[[[165,1496,1],[280,1500,1],[400,1476,1],[530,1462,.99],[650,1424,.98],[742,1384,.97],[645,1352,.96],[525,1332,.96],[400,1296,.95],[285,1268,.94]],[[285,1268,.94],[395,1240,.93],[510,1212,.92],[632,1172,.91],[738,1130,.9],[632,1096,.89],[512,1072,.88],[385,1032,.87],[262,996,.86]],[[262,996,.86],[370,970,.85],[482,936,.84],[592,908,.83],[690,864,.82],[592,830,.81],[486,808,.8],[385,768,.79],[292,732,.78]],[[292,732,.78],[385,710,.77],[476,676,.76],[560,650,.75],[622,606,.74],[550,576,.73],[470,548,.72],[396,500,.7],[430,458,.69],[486,420,.68]]]},
+    hoanglien: {ngang:[[[480,826,1],[800,780,.97],[1080,710,.94]],[[1080,710,.94],[760,650,.9],[400,566,.86]],[[400,566,.86],[700,500,.82],[980,408,.78]],[[980,408,.78],[780,356,.75],[604,302,.73],[650,246,.71],[735,198,.7]]],doc:[[[250,1478,1],[500,1436,.98],[716,1332,.95]],[[716,1332,.95],[470,1246,.92],[206,1126,.88]],[[206,1126,.88],[450,1024,.85],[690,892,.82]],[[690,892,.82],[530,812,.8],[386,716,.78],[420,636,.76],[500,566,.74]]]},
     caythan: {ngang:[[[236,848,1],[350,852,1],[470,842,.99],[590,820,.98],[700,796,.97],[820,772,.95],[930,738,.94],[1040,702,.92],[1150,664,.9]],[[1150,664,.9],[1040,652,.88],[930,630,.87],[810,610,.86],[700,590,.85],[580,566,.84],[460,534,.82],[340,508,.8]],[[340,508,.8],[450,494,.78],[560,470,.77],[670,452,.75],[780,432,.74],[890,410,.72],[990,382,.7],[1090,356,.68]],[[1090,356,.68],[1000,342,.66],[910,320,.65],[820,302,.63],[740,278,.61],[676,246,.6],[716,214,.58],[770,192,.57],[812,172,.56]]],doc:[[[165,1496,1],[280,1500,1],[400,1476,1],[530,1462,.99],[650,1424,.98],[742,1384,.97],[645,1352,.96],[525,1332,.96],[400,1296,.95],[285,1268,.94]],[[285,1268,.94],[395,1240,.93],[510,1212,.92],[632,1172,.91],[738,1130,.9],[632,1096,.89],[512,1072,.88],[385,1032,.87],[262,996,.86]],[[262,996,.86],[370,970,.85],[482,936,.84],[592,908,.83],[690,864,.82],[592,830,.81],[486,808,.8],[385,768,.79],[292,732,.78]],[[292,732,.78],[385,710,.77],[476,676,.76],[560,650,.75],[622,606,.74],[550,576,.73],[470,548,.72],[396,500,.7],[430,458,.69],[486,420,.68]]]},
     dentroi: {ngang:[[[236,832,1],[350,846,1],[470,840,.99],[590,816,.98],[700,806,.97],[820,780,.95],[930,738,.94],[1040,706,.92],[1150,674,.9]],[[1150,674,.9],[1040,672,.88],[930,648,.87],[810,616,.86],[700,602,.85],[580,578,.84],[460,536,.82],[340,512,.8]],[[340,512,.8],[450,510,.78],[560,486,.77],[670,456,.75],[780,440,.74],[890,416,.72],[990,378,.7],[1090,356,.68]],[[1090,356,.68],[1000,352,.66],[910,328,.65],[820,300,.63],[736,284,.61],[676,250,.6],[712,216,.58],[764,196,.57],[812,184,.56]]],doc:[[[165,1486,1],[280,1504,1],[400,1486,1],[530,1456,.99],[650,1430,.98],[742,1384,.97],[645,1362,.96],[525,1328,.96],[400,1302,.95],[285,1262,.94]],[[285,1262,.94],[395,1250,.93],[510,1210,.92],[632,1178,.91],[738,1130,.9],[632,1106,.89],[512,1068,.88],[385,1040,.87],[262,992,.86]],[[262,992,.86],[370,980,.85],[482,934,.84],[592,914,.83],[690,864,.82],[592,840,.81],[486,804,.8],[385,776,.79],[292,730,.78]],[[292,730,.78],[385,718,.77],[476,678,.76],[560,654,.75],[622,606,.74],[550,584,.73],[470,548,.72],[396,504,.7],[430,460,.69],[486,432,.68]]]},
     vucsau: {ngang:[[[240,810,1],[560,780,1],[900,720,.95],[1180,640,.9]],[[1180,640,.9],[880,580,.88],[560,530,.86],[360,470,.84]],[[360,470,.84],[640,410,.82],[940,360,.8],[1180,300,.78]],[[1180,300,.78],[960,240,.76],[800,190,.74],[800,130,.72]]]}
@@ -135,7 +135,7 @@
     caythan: { ngang: [800, 872, 60, 1000, 60, 1080, 0.9, 1.05], doc: [1440, 1560, 120, 780, 110, 790, 0.86, 1.02] },
     sanhe: { ngang: [704, 868, 330, 1230, 150, 1450, 0.8, 1.06], doc: [1262, 1530, 150, 750, 120, 780, 0.84, 1.06] },
     vinhdem: { ngang: [712, 868, 420, 1240, 230, 1370, 0.8, 1.06], doc: [1200, 1520, 200, 720, 140, 760, 0.82, 1.06] },
-    hoanglien: { ngang: [724, 862, 300, 1300, 200, 1400, 0.85, 1], doc: [1230, 1540, 150, 750, 130, 770, 0.8, 1] }
+    hoanglien: { ngang: [640, 866, 290, 1310, 270, 1330, 0.92, 1.04], doc: [1100, 1520, 130, 770, 120, 780, 0.9, 1.04] }
   };
   // đường chân nhân vật khi đứng một hàng, theo tỉ lệ chiều cao khung: Canh.get(id).dat = {ngang, doc}
   DS.forEach((x) => { const g = DAT[x.id] || {}, a = g.ngang || [624, 862], b = g.doc || [1010, 1500]; x.dat = { ngang: +((a[0] + (a[1] - a[0]) * 0.72) / 900).toFixed(3), doc: +((b[0] + (b[1] - b[0]) * 0.6) / 1600).toFixed(3) }; });
@@ -157,7 +157,7 @@
      Bục tròn hai tầng giữa sân, dùng cho vai "san". Canh.buc(id, doc) → { x, y: chỗ đặt chân, nv: chiều cao nhân vật nên dùng,
      tren, giua, duoi: các đường ellipse {y, rx, ry} của mặt bục, mép trên và mép dưới dải tên, cao1: chiều cao dải tên ở chính giữa } theo khung thiết kế.
      Trên màn thật dùng dung(...).buc() (đã đổi ra điểm ảnh) và dung(...).ten("tên của em"). */
-  const BUC = { ngang: { x: 800, hy: 300, by: 588, fs: 1000, r1: 1.72, h1: 0.42, r2: 1.22, h2: 0.7, nv: 262 }, doc: { x: 450, hy: 560, by: 930, fs: 1250, r1: 1.9, h1: 0.4, r2: 1.32, h2: 0.7, nv: 340 } }, BUCY = {}; // BUCY: dời xuống cho bục đặt đúng mặt đất của cảnh [ngang, dọc]
+  const BUC = { ngang: { x: 800, hy: 300, by: 588, fs: 1000, r1: 1.72, h1: 0.42, r2: 1.22, h2: 0.7, nv: 262 }, doc: { x: 450, hy: 560, by: 930, fs: 1250, r1: 1.9, h1: 0.4, r2: 1.32, h2: 0.7, nv: 340 } }, BUCY = { hoanglien: [96, 150], caythan: [96, 150], dentroi: [96, 150], vucsau: [96, 150], gatroi: [70, 110], domdom: [80, 120], vinhdem: [80, 120], sanhe: [80, 130], chuyentau: [80, 130], phoden: [40, 60] }; // BUCY: dời xuống cho bục đặt đúng mặt đất của cảnh [ngang, dọc]
   Canh.buc = (id, doc) => {
     const g = BUC[doc ? "doc" : "ngang"], d = (BUCY[Canh.get(id).id] || [0, 0])[doc ? 1 : 0], hy = g.hy + d, Zb = (3 * g.fs) / (g.by - g.hy);
     const diem = (a, R, h = 0) => { const Z = Zb + R * Math.cos(a); return [g.x + (g.fs * R * Math.sin(a)) / Z, hy + ((3 - h) * g.fs) / Z, Z]; }, el = (R, h) => { const a = diem(0, R, h)[1], b = diem(Math.PI, R, h)[1]; return { y: (a + b) / 2, rx: (g.fs * R) / Math.sqrt(Zb * Zb - R * R), ry: (b - a) / 2 }; };
@@ -213,7 +213,7 @@
     el.prepend(d);
     const x = cv.getContext("2d", { alpha: false }), dong = o.dong !== false && !calm(), laSan = vai === "san", may = vai === "may" || laSan;
     // S: trạng thái cảnh, đưa cho js/canh/<mã>.js
-    const S = { id: c.id, vai, may, dong, mau: m, W: 1600, H: 900, doc: false, s: 1, ox: 0, oy: 0, w: 0, h: 0, p: kep(o.p == null ? (c.khu === "nhip" ? 1 : 0) : +o.p || 0), chat: 2, anh: {}, lop, yen: may };
+    const S = { id: c.id, vai, may, dong, mau: m, W: 1600, H: 900, doc: false, s: 1, ox: 0, oy: 0, w: 0, h: 0, p: kep(o.p == null ? (c.khu === "nhip" ? 1 : 0) : +o.p || 0), chat: 2, anh: {}, lop, yen: may, duong: o.duong != null ? !!o.duong : vai === "sanh" }; // duong: cảnh tự vẽ nét đứt đường lên (màn chiếu của arena tự vẽ; máy học sinh chỉ hiện khi máy quay bám đường)
     let mod = null, dich = S.p, raf = 0, dung = false, huy = false, xong = false, t0 = 0, truoc = 0, tg = 0, dem = 0, tong = 0, cham = 0, ranh = 0, hoi = 0, dpr = 1, nenP = -1, nenC = null, nenA = null, nenB = null, lan = 0;
     const HD = { ngang: [1600, 900], doc: [900, 1600] };
     const NEN = new Map(), QS = {}; // ảnh nền đã phóng, quầng sáng vẽ sẵn theo cỡ điểm ảnh hiện tại
@@ -235,7 +235,7 @@
     };
     const khung = () => ({ s: S.k, x: S.ox / dpr, y: S.oy / dpr, w: S.w, h: S.h, doc: S.doc });
     // phóng ảnh nền đúng cỡ khung, phủ hạt giấy, dịu xuống khi là máy học sinh
-    const phong = (img) => { const v = mk(cv.width, cv.height), y = v.getContext("2d", { alpha: false }); y.imageSmoothingQuality = "high"; y.drawImage(img, S.ox, S.oy, S.W * S.s, S.H * S.s); if (o.hat !== false && !(mod && mod.hat === 0)) { y.globalCompositeOperation = "overlay"; y.fillStyle = y.createPattern(hat(), "repeat"); y.fillRect(0, 0, v.width, v.height); } if (S.diu) { y.globalCompositeOperation = "source-over"; y.globalAlpha = S.diu; y.fillStyle = m.nen; y.fillRect(0, 0, v.width, v.height); } return v; };
+    const phong = (img) => { const v = mk(cv.width, cv.height), y = v.getContext("2d", { alpha: false }); y.imageSmoothingQuality = "high"; if (tinhLang()) { const a = mk(S.W / 9, S.H / 9), b = mk(S.W / 18, S.H / 18), za = a.getContext("2d"), zb = b.getContext("2d"), k = 1.16; za.imageSmoothingQuality = zb.imageSmoothingQuality = "high"; za.drawImage(img, 0, 0, a.width, a.height); zb.drawImage(a, 0, 0, b.width, b.height); za.drawImage(b, 0, 0, a.width, a.height); y.drawImage(a, S.ox - ((k - 1) * S.W * S.s) / 2, S.oy - (k - 1) * S.H * S.s * 0.8, S.W * S.s * k, S.H * S.s * k); } /* sân chờ: cảnh lùi xa, nhoè dịu */ else y.drawImage(img, S.ox, S.oy, S.W * S.s, S.H * S.s); if (o.hat !== false && !(mod && mod.hat === 0)) { y.globalCompositeOperation = "overlay"; y.fillStyle = y.createPattern(hat(), "repeat"); y.fillRect(0, 0, v.width, v.height); } if (S.diu) { y.globalCompositeOperation = "source-over"; y.globalAlpha = S.diu; y.fillStyle = m.nen; y.fillRect(0, 0, v.width, v.height); } return v; };
     S.phong = (img, X, Y, w, h) => { const v = mk(w * S.s, h * S.s), y = v.getContext("2d"); y.imageSmoothingQuality = "high"; y.drawImage(img, 0, 0, v.width, v.height); v.o = [X, Y, w, h]; return v; };
     // vẽ nền: một ảnh, hoặc nhiều ảnh nối tiếp, trộn theo p (0..1). S.nen(a) · S.nen(a, b, p) · S.nen([a, b, c], p)
     S.nen = (a, b, p) => {
@@ -255,8 +255,9 @@
     S.dat = (img, X, Y, a = 1) => { if (a <= 0.004) return; x.globalAlpha = a > 1 ? 1 : a; x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(img, Math.round(S.ox + X * S.s - img.width / 2), Math.round(S.oy + Y * S.s - img.height / 2)); he(); };
     // về hệ toạ độ thiết kế
     const he = (S.he = () => x.setTransform(S.s, 0, 0, S.s, S.ox, S.oy));
-    const veMot = (t) => { x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; he(); S.t = t; mod.ve(S, x, t); if (laSan) { x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; he(); KHO.buc.ve(S, x, t); } x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; };
-    const dungLai = () => { mod.dung && mod.dung(S); laSan && KHO.buc.dung(S); };
+    const veMot = (t) => { x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; he(); S.t = t; tinhLang() ? S.nen(S.anh[S.doc ? "doc" : "nen"]) : mod.ve(S, x, t); if (laSan) { x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; he(); KHO.buc.ve(S, x, t); } x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; };
+    const tinhLang = () => laSan && !mod.anhSan; // sân chờ dùng ảnh tĩnh của cảnh
+    const dungLai = () => { mod.dung && !tinhLang() && mod.dung(S); laSan && KHO.buc.dung(S); };
     const nhip = (now) => {
       raf = 0; if (huy || dung) return;
       raf = requestAnimationFrame(nhip);
@@ -271,10 +272,10 @@
     };
     const chay = () => { if (!huy && !dung && xong && dong && !raf) { truoc = performance.now(); dem = tong = 0; raf = requestAnimationFrame(nhip); } };
     const nap = () => {
-      const l = ++lan, A = (laSan && mod.anhSan) || (may && mod.anhMay) || mod.anh || {}, ds = [...((S.doc ? A.doc : A.ngang) || []), ...(A.chung || [])];
+      const l = ++lan, A = laSan ? mod.anhSan || { ngang: ["nen"], doc: ["doc"] } : (may && mod.anhMay) || mod.anh || {}, ds = [...((S.doc ? A.doc : A.ngang) || []), ...(A.chung || [])];
       return Promise.all(ds.map((f) => taiAnh(`${c.id}-${f}`).then((i) => [f, i]))).then((r) => {
         if (huy || l !== lan) return;
-        S.anh = Object.fromEntries(r); S.diu = laSan ? (mod.anhSan ? 0 : 0.46) : may ? (mod.diu == null ? 0.55 : mod.diu) : 0; NEN.clear(); nenA = null;
+        S.anh = Object.fromEntries(r); S.diu = laSan ? (mod.anhSan ? 0 : 0.42) : may ? (mod.diu == null ? 0.55 : mod.diu) : 0; NEN.clear(); nenA = null;
         dungLai();
         xong = true; if (!tg) tg = mod.t0 || 8;
         veMot(tg); cv.style.opacity = 1; chay();
@@ -296,6 +297,7 @@
       vt: (p) => { const q = Canh.duong(c.id, S.doc).vt(p), K = khung(); return { ...q, x: Q.x + (K.x + q.x * K.s) * Q.z, y: Q.y + (K.y + q.y * K.s) * Q.z, k: q.k * K.s * Q.z }; },
       // Máy quay lướt tới điểm p trên đường (phóng z lần, mặc định 1,45 ở khung dọc); nhin(null) là về toàn cảnh. Trả về Promise khi lướt xong
       nhin: (p, ms = 700, z = S.doc ? 1.45 : 1.3) => {
+        if (vai === "may" && o.duong == null) { S.duong = p != null; if (xong && (!dong || dung)) veMot(tg); } // máy quay bám đường thì hiện nét đứt
         const K = khung(), q = p == null ? null : Canh.duong(c.id, S.doc).vt(p), k = q ? Math.max(1, z) : 1, X = q ? K.x + q.x * K.s : 0, Y = q ? K.y + (q.y - 40) * K.s : 0;
         Q = { z: k, x: q ? kep(S.w / 2 - X * k, S.w - S.w * k, 0) : 0, y: q ? kep(S.h * 0.54 - Y * k, S.h - S.h * k, 0) : 0 };
         const t = calm() ? 0 : Math.max(0, +ms || 0); quay.style.transition = t ? `transform ${t}ms cubic-bezier(.45,.05,.2,1)` : "none"; quay.style.transform = k === 1 ? "none" : `translate(${Q.x}px,${Q.y}px) scale(${k})`;
