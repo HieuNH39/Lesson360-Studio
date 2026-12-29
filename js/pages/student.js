@@ -53,6 +53,38 @@
     tin = doc("tin", {});
   };
   const saveLocal = () => (ghi("mine", mine), ghi("pts", pts), ghi("nb", nb));
+  // Dữ liệu trên máy thuộc đúng phiên học và đúng mã học sinh: phòng mở lại, hoặc bạn khác dùng chung máy, thì bắt đầu mới
+  function dungPhien() {
+    const nay = `${(meta && meta.createdAt) || ""}|${code}`;
+    const cu = doc("phien", "");
+    if (cu && cu !== nay) {
+      mine = {};
+      pts = {};
+      nb = [];
+      nhap = {};
+      tin = {};
+      saveLocal();
+      ghi("nhap", nhap);
+      ghi("tin", tin);
+    }
+    ghi("phien", nay);
+  }
+  // Máy có bài mà máy chủ chưa có (tải lại trang lúc mạng yếu): gửi lại giúp em
+  const guiLai = {};
+  function guiSot(k) {
+    if (mine[k] == null || guiLai[k] || !state || state.phase !== "open") return;
+    guiLai[k] = 1;
+    setTimeout(() => {
+      delete guiLai[k];
+      if (live.sub || k !== lastKey || mine[k] == null || !state || state.phase !== "open") return;
+      Room.Student.submit(R, k, code, mine[k]).catch(() => {
+        delete mine[k];
+        saveLocal();
+        lastRender = "";
+        render();
+      });
+    }, 1500);
+  }
 
   // Nút mở SGK đúng trang của bài (không tính là rời bài khi đang ở chế độ tự học).
   function sgkBtn() {
@@ -251,6 +283,7 @@
     return t;
   };
   function startClass() {
+    dungPhien();
     S.presence(`rooms/${R}/presence/${code}`, { on: true });
     // Chế độ tự học (giáo viên có thể tắt khi mở phòng).
     if (L360.Lock && !(meta && meta.lock === false)) L360.Lock.enable({ report: (v) => S.set(`rooms/${R}/focus/${code}`, v).catch(() => {}) });
@@ -417,7 +450,7 @@
       if (v) {
         mine[key] = v.v;
         saveLocal();
-      }
+      } else guiSot(key);
       render();
     });
     watch("feat", `rooms/${R}/pub/featured/${key}/${code}`, (v) => ((live.featured = v), render()));
