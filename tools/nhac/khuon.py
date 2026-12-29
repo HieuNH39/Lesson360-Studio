@@ -60,4 +60,6 @@ def de_men(N, to=.003, hat=31): # dế đêm: từng chùm ba tiếng rung, mỗ
                 i = int((k + j * .072) * SR); m = int(.05 * SR); x = np.arange(m) / SR; y = np.sin(TAU * f * x) * np.hanning(m) * v; o[i:i + m, 0] += y * (1 - pan_); o[i:i + m, 1] += y * pan_
             k += ck * R.uniform(.92, 1.1)
     return (o * to * 3 + gio(N, to * .8, 33, 160, 600)).astype(np.float32)
+def K_cay(): # trống dàn nhạc nhẹ cho điệu van: trống lớn, chũm choẹ, tam giác, lục lạc tay, gỗ gõ
+    W = SK + '/Woodblock'; return K_nui() | dict(tb=(tep(SK, 'Tambourine 1/Tamb1_Shake*|Tambourine 2/Tamb2_Shake*', 'Tambourine 1/Tamb1_Hit*|Tambourine 2/Tamb2_Hit*'), xl(cat_(.16, .05), E_(('hp', 1800),)), -12, .42), wb=(tep(W, 'wood_click_pp*', 'wood_click_mp*|wood_click2*', 'wood_click_f*'), xl(E_(('hp', 300),)), -8, .3), w2=(tep(W, 'wood_click3*'), xl(cao_(-4), E_(('hp', 220),)), -8, -.34), sn=(tep(MB + '/Snare Drum, Rope Tension', 'Low/RopeSnare_low_sn_Main_vl1*', 'Low/RopeSnare_low_sn_Main_vl2*', 'Low/RopeSnare_low_sn_Main_vl3*'), xl(E_(('hp', 130), ('lp', 9500))), -7, -.08), fc=(tep(SK + '/Finger Cymbals', '*.wav'), xl(E_(('hp', 900),)), -13, -.3))
 __all__ = [k for k in list(globals()) if not k.startswith('__')]
