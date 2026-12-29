@@ -19,7 +19,7 @@
      A.khu(m) là chỗ duy nhất quyết định một phiên thuộc khu nào. Phiên cũ không có cfg.khu: Leo đỉnh xem như Tinh thông, các kiểu còn lại như Học theo nhịp độ. */
   A.KHU = {
     nhip: { ten: "Học theo nhịp độ", mo: "Mỗi câu trả lời một lần, biết ngay đúng sai.", luat: ["Mỗi câu em trả lời một lần, biết ngay đúng hay sai.", "Đúng và nhanh thì được nhiều điểm hơn.", "Đúng liên tiếp được cộng thêm điểm chuỗi."] },
-    tinh: { ten: "Tinh thông", mo: "Câu sai quay lại cho tới khi em làm đúng.", luat: ["Không tính nhanh chậm, em cứ đọc kĩ.", "Câu sai sẽ quay lại sau vài câu, làm đúng là vững.", "Đúng thì lên cao, sai chỉ tụt nhẹ, có trại giữ em lại."] },
+    tinh: { ten: "Tinh thông", mo: "Câu sai được làm lại ngay, tới khi em vững.", luat: ["Không tính nhanh chậm, em cứ đọc kĩ.", "Sai thì xem lời giải rồi làm lại ngay chính câu đó.", "Câu từng sai được hỏi lại ở chốt sau, đúng lúc ấy là vững."] },
     san: { ten: "Sân chơi", mo: "Trả lời để đội mình chơi được nước hay.", luat: [] },
     thi: { ten: "Phòng Thi", mo: "Một đồng hồ chung, rà soát rồi mới nộp.", luat: ["Làm bài trong một đồng hồ chung.", "Được đánh dấu câu và quay lại sửa trước khi nộp."] }
   };
@@ -324,7 +324,7 @@
   };
   A.hits = hits;
   A.climb = (rows, m) => {
-    const g = (Number((m.cfg || {}).goal) || 80) / 100, me = (r) => (r.tinh ? r.tinh.p : r.items.reduce((s, x) => s + (x.r || 0), 0) / A.nTinh([r], m));
+    const g = (Number((m.cfg || {}).goal) || 80) / 100, me = (r) => (r.tinh ? r.tinh.v : r.items.reduce((s, x) => s + (x.r || 0), 0) / A.nTinh([r], m));
     const c = rows.length ? rows.reduce((s, r) => s + me(r), 0) / rows.length : 0;
     return { goal: g, cls: c, me, top: rows.filter((r) => me(r) >= g - 1e-9).length, ok: rows.length > 0 && c >= g - 1e-9 };
   };
@@ -525,12 +525,15 @@
     return o;
   };
   /* ---------- Tinh thông ----------
-     Câu sai được làm lại tới khi đúng. Mọi lần trả lời nằm chung ở ans/<em>/<lượt>/<ô>, ô = i + n·k: lần thứ k (0, 1, 2…) của câu i.
+     Sai: máy hiện đáp án, lời giải ngắn, rồi CHÍNH CÂU ĐÓ quay lại ngay, đảo phương án ("Lần 2", "Lần 3"…) tới khi đúng.
+     Đúng ngay lần đầu là vững. Đúng từ lần 2: đi tiếp, câu ấy được hỏi lại một lần ở chốt kế tiếp ("Kiểm lại"); đúng lúc đó mới vững, sai thì lặp như trên và kiểm lại ở chốt sau nữa.
+     Chốt nằm cuối mỗi đoạn (A.doan). Qua chốt khi mọi câu của đoạn đã đúng ít nhất một lần và các câu đến hạn kiểm lại đã đúng.
+     Độ cao = (số câu đã đúng ít nhất một lần + số câu vững) / (2 × tổng). Lên đỉnh khi mọi câu vững.
+     Mọi lần trả lời nằm chung ở ans/<em>/<lượt>/<ô>, ô = i + n·k: lần thứ k (0, 1, 2…) của câu i.
      Ô chỉ có ba chữ số (0…999); em nào làm quá số ô thì nộp lượt đó rồi mở lượt kế tiếp, A.tinh gộp hết các lượt.
-     Phiên Leo đỉnh cũ mỗi vòng sửa là một lượt, vẫn tính được bằng đúng hàm này. */
+     Phiên Leo đỉnh cũ (mỗi vòng sửa là một lượt, đúng một lần là xong) vẫn tính được bằng đúng hàm này. */
   A.TRAI = [0, 0.25, 0.5, 0.75, 1];
   A.O_MAX = 999;
-  A.CACH = 4; // câu sai quay lại sau 4 câu khác
   A.o = (i, k, n) => i + n * k;
   A.tuO = (o, n) => [Number(o) % n, Math.floor(Number(o) / n)];
   // Mọi lần trả lời của một em, xếp theo giờ: { i, k, o, tr, v, t, r }. r: 0…1, null = không chấm (tự luận, khảo sát) hoặc máy chưa có đáp án
@@ -548,52 +551,65 @@
   };
   // Câu có tính vững hay không: tự luận, khảo sát, đám mây từ thì chỉ cần làm qua
   A.tinhDuoc = (q) => !q || !(q.type === "essay" || A.ks(q.type));
-  // Độ cao 0…1: theo số câu đã vững; sai liền mấy câu thì tụt nhẹ (tối đa ba nấc), không bao giờ dưới trại gần nhất
-  A.doCao = (vung, tong, lien = 0) => {
-    const p = tong ? vung / tong : 0, trai = A.TRAI.filter((x) => x <= p + 1e-9).pop();
-    return p >= 1 ? 1 : Math.max(trai, p - Math.min(3, lien) * Math.max(0.35 / tong, 0.012));
-  };
-  /* → { tong, vung, p: phần đã vững, vt: độ cao đang đứng, trai: 0…4, lien: sai liên tiếp, ket: câu đang kẹt (sai từ hai lần) hoặc null,
-         cau: { i: { lan, sai, vung } }, con: [câu từng sai chưa vững], chua: số câu chưa làm lần nào, sua: số câu sai đã sửa đúng, dinh, luc, kq: mọi lần trả lời } */
+  // Trạng thái của một câu sau một lần trả lời. 0 chưa làm · 1 đang sai, làm lại ngay · 2 đã sửa đúng, chờ kiểm lại · 3 vững
+  const buoc = (tt, r, cu) => (tt === 3 || r == null ? tt : r !== 1 ? 1 : tt === 1 && !cu ? 2 : 3);
+  // Nhãn trên khung câu hỏi: "Lần 2", "Kiểm lại" hoặc trống. c: một phần tử của A.tinh(...).cau
+  A.nhanTinh = (c) => (!c ? "" : c.tt === 1 ? `Lần ${c.lien + 1}` : c.tt === 2 ? "Kiểm lại" : "");
+  // Độ cao để vẽ: p là độ cao thật; sai liền mấy lần thì tụt nhẹ (tối đa ba nấc) nhưng không bao giờ dưới trại gần nhất
+  A.doCao = (p, tong, lien = 0) => (p >= 1 ? 1 : Math.max(A.TRAI.filter((x) => x <= p + 1e-9).pop(), p - Math.min(3, lien) * Math.max(0.35 / (tong || 1), 0.012)));
+  /* → { tong, dung: số câu đã đúng ít nhất một lần, vung: số câu vững, v: vung/tong, p: độ cao 0…1, vt: độ cao để vẽ, trai: 0…4, lien: sai liên tiếp, ket: câu đang kẹt (sai liền từ hai lần) hoặc null,
+         cau: { i: { lan, sai, lien, tt, dung, vung } }, con: [câu từng sai chưa vững], chua: số câu chưa làm lần nào, sua: số câu sai đã sửa đúng, lai: tổng số lần phải làm lại, dinh, luc, kq: mọi lần trả lời } */
   A.tinh = (D, uid) => {
-    const n = D.meta.n, kq = A.cacLan(D, uid), cau = {}, out = { tong: 0, vung: 0, lien: 0, sua: 0, luc: 0, kq, cau, con: [], ket: null };
+    const n = D.meta.n, cu = (D.meta.cfg || {}).khu !== "tinh", kq = A.cacLan(D, uid), cau = {}, out = { tong: 0, dung: 0, vung: 0, lien: 0, sua: 0, lai: 0, luc: 0, kq, cau, con: [], ket: null };
     for (let i = 0; i < n; i++) if (A.tinhDuoc((D.q || {})[i])) out.tong++;
     kq.forEach((x) => {
-      const c = cau[x.i] || (cau[x.i] = { lan: 0, sai: 0, vung: false }), q = (D.q || {})[x.i];
+      const c = cau[x.i] || (cau[x.i] = { lan: 0, sai: 0, lien: 0, tt: 0, dung: false, vung: false }), q = (D.q || {})[x.i];
       c.lan++;
-      if (!A.tinhDuoc(q)) return void (c.vung = true);
-      if (c.vung || x.r == null) return;
-      if (x.r === 1) {
-        c.vung = true;
-        out.vung++;
-        out.lien = 0;
-        if (c.sai) out.sua++;
-        if (out.vung >= out.tong) out.luc = x.t;
-      } else (c.sai++, out.lien++, (c.t = x.t));
+      if (!A.tinhDuoc(q)) return void ((c.tt = 3), (c.dung = c.vung = true));
+      if (c.tt === 3 || x.r == null) return;
+      c.tt = buoc(c.tt, x.r, cu);
+      if (c.tt === 1) return void (c.sai++, c.lien++, out.lien++, out.lai++, (c.t = x.t));
+      if (!c.dung) ((c.dung = true), out.dung++);
+      c.lien = out.lien = 0;
+      if (c.tt === 3) { c.vung = true; out.vung++; if (out.vung >= out.tong) out.luc = x.t; }
     });
-    out.con = Object.keys(cau).map(Number).filter((i) => cau[i].sai && !cau[i].vung).sort((a, b) => cau[a].t - cau[b].t);
-    out.ket = out.con.filter((i) => cau[i].sai >= 2).pop();
+    const so = Object.keys(cau).map(Number);
+    out.con = so.filter((i) => cau[i].sai && !cau[i].vung).sort((a, b) => cau[a].t - cau[b].t);
+    out.sua = so.filter((i) => cau[i].sai && cau[i].dung && cau[i].tt > 1).length;
+    out.ket = out.con.filter((i) => (cu ? cau[i].sai : cau[i].lien) >= 2).pop();
     if (out.ket == null) out.ket = null;
-    out.chua = n - Object.keys(cau).length;
-    out.p = out.tong ? out.vung / out.tong : 0;
+    out.chua = n - so.length;
+    out.v = out.tong ? out.vung / out.tong : 0;
+    out.p = out.tong ? (out.dung + out.vung) / (2 * out.tong) : 0;
     out.dinh = out.tong > 0 && out.vung >= out.tong;
-    out.vt = A.doCao(out.vung, out.tong, out.lien);
+    out.vt = A.doCao(out.p, out.tong, out.lien);
     out.trai = A.TRAI.filter((x) => x <= out.p + 1e-9).length - 1;
     return out;
   };
-  /* Hàng câu của một em. ord: thứ tự lượt đầu; kq: các lần trả lời theo giờ (A.tinh(...).kq). Phần tử đầu là câu tiếp theo.
-     Câu sai chen lại sau `cach` câu khác; máy nào tính cũng ra như nhau nên tải lại trang vẫn đúng chỗ. */
-  A.hangTinh = (ord, kq, D, cach = A.CACH) => {
-    const h = ord.slice();
+  // Chia đề thành các đoạn đều nhau: 4 đến 6 đoạn, đề dưới 8 câu thì 2 hoặc 3
+  A.soDoan = (n) => (n < 2 ? 1 : n < 6 ? 2 : n < 8 ? 3 : n < 16 ? 4 : n < 25 ? 5 : 6);
+  A.doan = (ord) => { const n = ord.length, s = A.soDoan(n); return Array.from({ length: s }, (_, j) => ord.slice(Math.round((j * n) / s), Math.round(((j + 1) * n) / s))); };
+  /* Lịch làm bài của một em. ord: thứ tự lượt đầu; kq: các lần trả lời theo giờ (A.tinh(...).kq). Máy nào tính cũng ra như nhau nên tải lại trang vẫn đúng chỗ.
+     → { hang: [câu còn phải làm, phần tử đầu là câu tiếp theo], doan: đang ở đoạn mấy (0…tong; bằng tong là chặng cuối, chỉ còn câu kiểm lại), tong: số đoạn, xong: số câu của đoạn đã đúng, cua: số câu của đoạn, kiem: [câu đang chờ kiểm lại] } */
+  A.lichTinh = (ord, kq, D) => {
+    const doan = A.doan(ord), S1 = doan.length, tt = {}, han = {}, thu = {}, co = new Set(ord);
+    let s = 0, dem = 0;
+    const con = () => ord.some((i) => (tt[i] || 0) < 3), het = () => (s >= S1 || doan[s].every((i) => (tt[i] || 0) > 1)) && !ord.some((i) => tt[i] === 1 || (tt[i] === 2 && han[i] <= s));
+    const qua = () => { while (con() && het()) s++; };
     kq.forEach((x) => {
-      const j = h.indexOf(x.i);
-      if (j < 0) return;
-      h.splice(j, 1);
-      if (x.r === 1 || !A.tinhDuoc(u.get(D || {}, `q/${x.i}`))) return;
-      h.splice(Math.min(cach, h.length), 0, x.i);
+      if (!co.has(x.i)) return;
+      const cu = tt[x.i] || 0, moi = A.tinhDuoc(u.get(D || {}, `q/${x.i}`)) ? buoc(cu, x.r) : 3;
+      tt[x.i] = moi;
+      if (moi === 2) ((han[x.i] = s + 1), (thu[x.i] = dem++)); // sửa đúng rồi: hẹn kiểm lại ở chốt sau
+      qua();
     });
-    return h;
+    const kiem = ord.filter((i) => tt[i] === 2).sort((a, b) => han[a] - han[b] || thu[a] - thu[b]), hang = ord.filter((i) => tt[i] === 1);
+    const cuoi = Math.max(S1, ...kiem.map((i) => han[i]));
+    for (let k = s; k <= cuoi; k++) hang.push(...(doan[k] || []).filter((i) => !tt[i]), ...kiem.filter((i) => (k === s ? han[i] <= s : han[i] === k)));
+    const d = doan[s] || [];
+    return { hang, doan: Math.min(s, S1), tong: S1, xong: d.filter((i) => (tt[i] || 0) > 1).length, cua: d.length, kiem };
   };
+  A.hangTinh = (ord, kq, D) => A.lichTinh(ord, kq, D).hang;
   // Đưa kết quả Tinh thông về cùng khuôn với một lượt làm thường, để bảng, báo cáo, tải Excel dùng chung
   const dongTinh = (D, uid) => {
     const m = D.meta, first = A.run(D, uid, 1), T = A.tinh(D, uid), tr = u.get(D, `p/${uid}/try`) || 1;

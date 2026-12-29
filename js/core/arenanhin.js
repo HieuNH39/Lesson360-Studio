@@ -45,7 +45,7 @@
       const T = A.thanh(r, D), t = A.tinhTrang(r, m), x = r.tinh;
       return {
         uid: r.uid, r, // r: dòng gốc của A.board, dùng khi cần chi tiết hơn
-        hang: k + 1, // hạng hiện tại (tinh thông: theo số câu đã vững)
+        hang: k + 1, // hạng hiện tại (tinh thông: theo độ cao)
         ten: ten[r.uid], goi: goi[r.uid], goi1: goi[r.uid].replace(/^.\. /, ""), du: r.show, av: r.p.av || "~0", vao: r.p.at || 0,
         diem: r.game, toiDa: T.max, thanh: { p: T.p, doan: T.doan }, // doan: [{ i câu, w bề rộng 0..1, p phần điểm đạt 0..1, k 'd' đúng | 'm' một phần | 's' sai | 'c' chờ chấm }]
         chuoi: r.fin || r.done >= m.n ? 0 : r.streak || 0, // số câu đúng liền đang giữ
@@ -54,7 +54,7 @@
         roi: N.roi(r, m), khoa: !!(r.ctl && r.ctl.lock), doi: r.ctl && r.ctl.tm != null ? r.ctl.tm : null,
         gui: gv ? !!(r.items[i] && r.items[i].v != null) : null, // đã gửi câu đang hỏi
         cuoi: r.items.filter((q) => q.v != null).reduce((a, q) => (!a || q.t > a.t ? q : a), null), // câu vừa trả lời
-        tinh: x ? { vt: x.vt, p: x.p, vung: x.vung, tong: x.tong, trai: x.trai, dinh: x.dinh, ket: x.ket, sua: x.sua, con: x.con } : null
+        tinh: x ? { vt: x.vt, p: x.p, vung: x.vung, tong: x.tong, trai: x.trai, dinh: x.dinh, ket: x.ket, sua: x.sua, lai: x.lai, con: x.con } : null // p: độ cao; vung: số câu vững; lai: số lần phải làm lại
       };
     });
     const L = A.caLop(rows, m), cau = A.byQuestion(D, rows).map((c) => {
@@ -73,7 +73,7 @@
       cau, vuong: cau.filter((c) => c.n >= Math.max(3, rows.length * 0.25) && c.p < 50).sort((a, b) => a.p - b.p).slice(0, 3).map((c) => c.i), // câu cả lớp đang vướng
       kho: cham, // câu có chấm, khó trước
       yeu: cham.filter((c) => c.p < N.YEU * 100), // cần dạy lại
-      tinh: C ? { p: lam(C.cls), muc: lam(C.goal), dat: C.ok, dinh: ban.filter((b) => b.tinh.dinh).length, sua: ban.reduce((s, b) => s + b.tinh.sua, 0), ben: ban.filter((b) => b.tinh.sua).sort((a, b) => b.tinh.sua - a.tinh.sua).slice(0, 3) } : null,
+      tinh: C ? { p: lam(C.cls), muc: lam(C.goal), dat: C.ok, dinh: ban.filter((b) => b.tinh.dinh).length, sua: ban.reduce((s, b) => s + b.tinh.sua, 0), lai: ban.reduce((s, b) => s + b.tinh.lai, 0), ben: ban.filter((b) => b.tinh.sua).sort((a, b) => b.tinh.sua - a.tinh.sua).slice(0, 3) } : null,
       giai: het && !thi ? A.awards(rows, m).map((x) => ({ ten: x.ten, tx: x.tx, ban: ban.find((b) => b.uid === x.r.uid) })) : [], // danh hiệu
       kin: thi || cf.lb === false // không cho cả lớp thấy điểm từng bạn
     };

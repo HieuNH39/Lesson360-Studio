@@ -80,10 +80,13 @@ thu("tinh thông: độ cao, trại, kẹt câu, đã sửa, mục tiêu cả l�
   let b = tinh(D).ban[0];
   assert.deepEqual([b.tinh.vung, b.tinh.tong, b.tinh.ket, b.tinh.dinh], [2, 4, 1, false]);
   lam(1 + 2 * n, 1, 6000); lam(3, 1, 7000);
+  b = tinh(D).ban[0];
+  assert.deepEqual([b.tinh.vung, b.tinh.sua, b.tinh.lai, b.tinh.dinh, b.tinh.p], [3, 1, 2, false, 7 / 8], "đã sửa đúng nhưng chưa kiểm lại");
+  lam(1 + 3 * n, 1, 8000);
   const V = tinh(D);
   b = V.ban[0];
   assert.deepEqual([b.tinh.vung, b.tinh.sua, b.tinh.dinh, b.tinh.ket], [4, 1, true, null]);
-  assert.deepEqual([V.tinh.p, V.tinh.muc, V.tinh.dat, V.tinh.dinh, V.tinh.sua], [100, 80, true, 1, 1]);
+  assert.deepEqual([V.tinh.p, V.tinh.muc, V.tinh.dat, V.tinh.dinh, V.tinh.sua, V.tinh.lai], [100, 80, true, 1, 1, 2]);
 });
 thu("đồng hồ: câu thầy cô dẫn có cộng giờ, cả trận hẹn phút, đếm ngược", () => {
   const D = mo({ pace: "gv" });
