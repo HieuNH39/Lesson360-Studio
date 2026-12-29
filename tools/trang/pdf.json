@@ -1,0 +1,11 @@
+{
+  "ten": "Chuyển Word sang PDF – Lesson 360°",
+  "css": [
+    "assets/css/l360.css"
+  ],
+  "js": [
+    "@loi",
+    "js/core/word2pdf.js",
+    "js/pages/pdf.js"
+  ]
+}

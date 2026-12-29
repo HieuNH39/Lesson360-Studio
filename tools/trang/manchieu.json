@@ -1,0 +1,14 @@
+{
+  "ten": "Màn chiếu – Lesson 360°",
+  "sanKhau": true,
+  "than": "<div class=\"stage\" id=\"stage\"></div>",
+  "css": [
+    "assets/css/l360.css",
+    "assets/css/screen.css"
+  ],
+  "js": [
+    "@loi",
+    "@baimau",
+    "js/pages/screen.js"
+  ]
+}

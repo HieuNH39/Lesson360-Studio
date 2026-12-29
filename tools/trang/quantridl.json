@@ -1,0 +1,13 @@
+{
+  "ten": "Quản trị dữ liệu – Ngân hàng & đề – Lesson 360°",
+  "css": [
+    "assets/css/l360.css"
+  ],
+  "js": [
+    "@loi",
+    "@nganhang",
+    "js/core/tronde.js",
+    "js/core/nhimport.js",
+    "js/pages/quantridl.js"
+  ]
+}

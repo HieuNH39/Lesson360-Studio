@@ -1,48 +1,34 @@
 #!/usr/bin/env python3
-"""Sinh các trang HTML với cùng một danh sách thư viện (chạy lại khi thêm tệp JS hoặc bài mẫu)."""
+"""Sinh các trang HTML. Chạy lại sau khi sửa tệp JS, CSS, dữ liệu hoặc bài mẫu.
+Trang nào nạp tệp nào: xem và sửa trong tools/trang/ (tệp này không chứa danh sách, nên các nhóm gộp nhánh không đụng nhau):
+  tools/trang/<trang>.json   ten, moTa, js, css; tuỳ trang có thêm font, mau (màu thanh trình duyệt), them (thẻ trong head), than (phần thân), sanKhau, khungCho, bieuTuong
+  tools/trang/<bộ>.txt       một bộ tệp dùng chung, mỗi dòng một tệp; trong js viết "@<bộ>" để nạp cả bộ. "@baimau" = mọi tệp packs/*.js
+  tools/trang/luc-chay.txt   tệp nạp lúc chạy, không trang nào nạp sẵn
+  tools/trang/arena-cu.json  ba trang 360° Arena bản đang chạy; có tools/trang/arena*.json riêng thì mục nào khai ở đó thay mục cùng tên ở đây"""
 import base64, os, glob, hashlib, re, json, time
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CORE = ["js/config.js", "js/vendor/qrcode.js", "js/vendor/firebase/firebase-app-compat.js", "js/vendor/firebase/firebase-auth-compat.js", "js/vendor/firebase/firebase-database-compat.js",
-        "js/core/util.js", "js/core/dochu.js", "js/core/congthuc.js", "js/core/store.js", "js/core/design.js", "js/core/nhandien.js", "js/core/sound.js", "js/core/ui.js", "js/core/blocks.js", "js/core/khoimon.js", "js/core/khoihinh.js", "js/core/docai.js",
-        "js/data/sgk.js", "js/data/sgkkhac.js", "js/data/eduhistory.js", "js/core/curriculum.js", "js/core/pack.js", "js/core/khobai.js", "js/core/nac.js", "js/core/nhanlop.js", "js/core/viec.js", "js/core/khungday.js", "js/core/room.js", "js/core/shell.js", "js/core/capnhat.js", "js/core/lich.js", "js/core/help.js", "js/core/auth.js", "js/core/library.js", "js/core/ppct.js",
-        "js/data/heritage-sites.js", "js/activities/basic.js", "js/activities/game.js", "js/activities/interactive.js", "js/activities/group.js", "js/activities/explore.js", "js/activities/web.js", "js/activities/fun.js", "js/activities/thaoluan.js", "js/activities/cungdo.js"]
-LOI_HS = {"js/config.js", "js/vendor/firebase/firebase-app-compat.js", "js/vendor/firebase/firebase-auth-compat.js", "js/vendor/firebase/firebase-database-compat.js",
-          "js/core/util.js", "js/core/congthuc.js", "js/core/store.js", "js/core/sound.js", "js/core/ui.js", "js/core/blocks.js"}
-PACKS = sorted(os.path.relpath(p, root) for p in glob.glob(os.path.join(root, "packs/*.js")))
-NH = ["js/core/nh.js", "js/core/nhxuat.js", "js/core/nhai.js", "js/core/nhedit.js", "js/core/nhde.js"]
-STUDIO = ["js/data/mucluc.js", "js/data/nlai2422.js", "js/core/monhoc.js", "js/core/architect.js", "js/core/kichban.js", "js/core/loinhac.js", "js/core/images.js", "js/core/khbd.js", "js/core/pptxkhung.js", "js/core/pptxhauki.js", "js/core/pptxkhoi.js", "js/core/pptx.js"]
-PAGES = {
-    "index.html": ("Lesson 360° Studio – Xưởng AI kiến tạo bài học số từ giáo án", [], True, "js/pages/portal.js", ""),
-    "thuvien.html": ("Thư viện bài học – Lesson 360°", [], True, "js/pages/library.js", ""),
-    "studio.html": ("Xem và sửa bài – Lesson 360° Studio", STUDIO, True, "js/pages/studio.js", ""),
-    "giaovien.html": ("Dạy học – Lesson 360°", ["js/core/nhanxet.js", "js/core/lophoc.js"], True, "js/pages/host.js", ""),
-    "manchieu.html": ("Màn chiếu – Lesson 360°", [], True, "js/pages/screen.js", "screen"),
-    "hocsinh.html": ("Vào lớp – Lesson 360°", ["js/core/lock.js"], True, "js/pages/student.js", ""),
-    "insight.html": ("Dữ liệu 360 – Lesson 360°", ["js/core/architect.js"], True, "js/pages/insight.js", ""),
-    "ppct.html": ("Phụ lục 1 – Kế hoạch dạy học môn – Lesson 360°", [], False, "js/pages/ppct.js", ""),
-    "taikhoan.html": ("Tài khoản & quản trị – Lesson 360°", [], False, "js/pages/account.js", ""),
-    "giaoan.html": ("Soạn bài: giáo án, PowerPoint, tiết học – Lesson 360°", STUDIO, False, "js/pages/giaoan.js", ""),
-    "baogiang.html": ("Báo giảng CSDL – Lesson 360°", ["js/core/baogiang.js"], False, "js/pages/baogiang.js", ""),
-    "tiendo.html": ("Tiến độ của tổ – Lesson 360°", [], False, "js/pages/tiendo.js", ""),
-    "lophoc.html": ("Danh sách lớp – Lesson 360°", ["js/core/lophoc.js"], False, "js/pages/lophoc.js", ""),
-    "tronde.html": ("Trộn đề kiểm tra – Lesson 360°", ["js/core/tronde.js"], False, "js/pages/tronde.js", ""),
-    "pdf.html": ("Chuyển Word sang PDF – Lesson 360°", ["js/core/word2pdf.js"], False, "js/pages/pdf.js", ""),
-    "anhword.html": ("Chuyển ảnh, PDF sang Word – Lesson 360°", ["js/core/anhword.js"], False, "js/pages/anhword.js", ""),
-    "checkdiem.html": ("Check điểm – điền và đối chiếu điểm – Lesson 360°", ["js/core/diem.js"], False, "js/pages/checkdiem.js", ""),
-    "nganhang.html": ("Ngân hàng câu hỏi (lớp 6–12) – Lesson 360°", NH, False, "js/pages/nganhang.js", ""),
-    "taode.html": ("Tạo đề kiểm tra từ ma trận – Lesson 360°", NH, False, "js/pages/taode.js", ""),
-    "khode.html": ("Kho đề – Lesson 360°", NH + ["js/core/tronde.js", "js/core/nhimport.js"], False, "js/pages/khode.js", ""),
-    "phieu.html": ("Phiếu bài tập, phiếu ôn tập – Lesson 360°", NH, False, "js/pages/phieu.js", ""),
-    "hoclieu.html": ("Thư viện học liệu – Lesson 360°", NH, False, "js/pages/hoclieu.js", ""),
-    "quantridl.html": ("Quản trị dữ liệu – Ngân hàng & đề – Lesson 360°", NH + ["js/core/tronde.js", "js/core/nhimport.js"], False, "js/pages/quantridl.js", ""),
-    "lich.html": ("Lịch & ghi chú – Lesson 360°", [], False, "js/pages/lich.js", ""),
-    "ghichep.html": ("Ghi chép cuộc họp – Lesson 360°", ["js/core/ghichep.js"], False, "js/pages/ghichep.js", ""),
-    "bieumau.html": ("Kho biểu mẫu – Lesson 360°", [], False, "js/pages/bieumau.js", ""),
-    "arena.html": ("360° Arena – Lesson 360° Studio", ["js/core/lophoc.js", "js/core/ve2d.js", "js/core/ve2dao.js", "js/core/ve2dtrum.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/chude.js", "js/core/arenahost.js", "js/core/arenatao.js", "js/core/arenaedit.js", "js/core/arenaimport.js", "js/core/arenaquet.js"], False, "js/pages/arena.js", "arena"),
-    "arenachoi.html": ("360° Arena – Nhập mã phòng để vào trận", ["js/core/ve2d.js", "js/core/ve2dao.js", "js/core/ve2dtrum.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/chude.js", "js/core/tudo.js", "js/core/trochoi.js", "js/choi/hinh.js", "js/choi/may.js", "js/choi/leo.js", "js/choi/dua.js", "js/choi/trum.js", "js/choi/xay.js", "js/choi/keoco.js", "js/choi/kho.js", "js/choi/tranh.js", "js/choi/dat.js"], False, "js/pages/arenachoi.js", "arena"),
-    "arenachieu.html": ("Màn chiếu 360° Arena – Lesson 360°", ["js/core/ve2d.js", "js/core/ve2dao.js", "js/core/ve2dtrum.js", "js/core/nhanvat.js", "js/core/arena.js", "js/core/chude.js", "js/core/arenahost.js", "js/core/sankhau.js"], False, "js/pages/arenachieu.js", "arena"),
-    "huongdan.html": ("Hướng dẫn sử dụng – Lesson 360° Studio", [], False, "js/pages/huongdan.js", ""),
-}
+DT = os.path.join(root, "tools/trang")
+def bo(ten):
+    if ten == "baimau": return sorted(os.path.relpath(p, root) for p in glob.glob(os.path.join(root, "packs/*.js")))
+    p = os.path.join(DT, ten + ".txt")
+    if not os.path.exists(p) and ten == "tohe": return sorted(os.path.relpath(p, root) for p in glob.glob(os.path.join(root, "js/tohe/*.js"))) + ["js/core/tohe.js"]
+    ds = [x.strip() for x in open(p, encoding="utf-8") if x.strip() and not x.startswith("#")]
+    return list(dict.fromkeys(ds))  # hai nhánh cùng thêm một tệp thì chỉ nạp một lần
+PAGES = {}
+_cu = os.path.join(DT, "arena-cu.json")
+if os.path.exists(_cu): PAGES.update(json.load(open(_cu, encoding="utf-8")))
+for p in sorted(glob.glob(os.path.join(DT, "*.json"))):
+    n = os.path.basename(p)[:-5]
+    if n != "arena-cu": PAGES[n + ".html"] = {**PAGES.get(n + ".html", {}), **json.load(open(p, encoding="utf-8"))}
+for n, c in PAGES.items():
+    c["tep"] = list(dict.fromkeys(y for x in c["js"] for y in (bo(x[1:]) if x.startswith("@") else [x])))
+    thieu = [x for x in c["tep"] + c["css"] + c.get("font", []) if not os.path.exists(os.path.join(root, x))]
+    assert not thieu, f"{n}: có tệp không tồn tại: {thieu}"
+# Tệp mã không trang nào nạp, cũng không được nạp lúc chạy: hầu như luôn là quên khai trong tools/trang
+_nap = {x for c in PAGES.values() for x in c["tep"]}
+_ma = "\n".join(open(p, encoding="utf-8").read() for p in glob.glob(os.path.join(root, "js/**/*.js"), recursive=True) if "/vendor/" not in p)
+_quen = [x for x in sorted(os.path.relpath(p, root) for d in ("core", "activities", "data", "pages") for p in glob.glob(os.path.join(root, f"js/{d}/*.js"))) if x not in _nap and x not in _ma and x not in bo("luc-chay")]
+if _quen: print("CHÚ Ý: chưa trang nào nạp", ", ".join(_quen))
 # Khung trang hiện ngay khi mở (trước khi tải xong ~35 tệp mã và đăng nhập): dựng lại thanh trên + menu dọc từ ảnh chụp
 # trang trước (sessionStorage, do js/core/shell.js lưu khi rời trang), đánh dấu đúng mục đang mở. Không có ảnh chụp thì bỏ qua.
 BOOT = (
@@ -67,13 +53,21 @@ def V(path):
     except OSError:
         return path
 GOC = "https://hieunh39.github.io/Lesson360-Studio/"
-MO_TA = {"arenachoi.html": "360° Arena: học sinh nhập mã phòng 6 chữ số để vào trận ôn tập, không cần tài khoản. Trường TH, THCS & THPT FPT Bắc Giang.", "arena.html": "360° Arena: giáo viên tải câu hỏi từ Word, PDF, Excel, tổ chức thi đấu, trò chơi, kiểm tra và giao bài về nhà."}
-THEM = {"arenachoi.html": f'\n<link rel="canonical" href="{GOC}arenachoi.html">\n<link rel="manifest" href="arena.webmanifest">\n<meta name="apple-mobile-web-app-title" content="360° Arena">\n<meta property="og:title" content="Vào phòng 360° Arena">\n<meta property="og:description" content="Nhập mã phòng 6 chữ số để vào trận.">\n<meta property="og:image" content="{GOC}assets/arena/vutru.webp">', "index.html": f'\n<link rel="canonical" href="{GOC}">'}
 BT = """<link rel="icon" href="assets/img/logo-l360.svg" type="image/svg+xml">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">"""
 BT_ARENA = """<link rel="icon" href="assets/img/logo-arena.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/arena-512m.png">"""
+# Cảnh Arena: js/canh/*.js và assets/canh/* nạp lúc chạy, không nằm trong trang, nên mã nội dung của chúng ghi thẳng vào js/core/canh.js (BAN)
+_cj = os.path.join(root, "js/core/canh.js")
+if os.path.exists(_cj):
+    _h = hashlib.md5()
+    for _f in sorted(glob.glob(os.path.join(root, "js/canh/*.js")) + glob.glob(os.path.join(root, "assets/canh/*"))):
+        _h.update(open(_f, "rb").read())
+    _t = open(_cj, encoding="utf-8").read()
+    _m = re.sub(r'const BAN = "[0-9a-f]+"', f'const BAN = "{_h.hexdigest()[:8]}"', _t, count=1)
+    if _m != _t:
+        open(_cj, "w", encoding="utf-8").write(_m)
 # Chính sách nội dung (CSP): trình duyệt chỉ chạy mã nằm trong tệp của ứng dụng. Mã chèn qua ô nhập, bài nộp (<img onerror=…>, <script>…) bị chặn
 # ngay cả khi một chỗ nào đó quên thoát kí tự. Đoạn mã viết thẳng trong trang và các onclick cố định trong mã nguồn được nhận bằng mã băm.
 def bam(ma): return "'sha256-" + base64.b64encode(hashlib.sha256(ma.encode()).digest()).decode() + "'"
@@ -107,38 +101,36 @@ def csp(html):
         "form-action 'self'",
     ])
 TRANG = {}
-for name, (title, extra, packs, page, kind) in PAGES.items():
-    # Máy học sinh trong Arena chỉ cần phần loi: cả lớp vào cùng lúc nên tải càng ít càng nhanh
-    loi = [x for x in CORE if x in LOI_HS] if name == "arenachoi.html" else CORE
-    scripts = loi + (PACKS if packs else []) + extra + [page]
-    css = f'<link rel="stylesheet" href="{V("assets/css/l360.css")}">' + (f'\n<link rel="stylesheet" href="{V("assets/css/screen.css")}">' if kind == "screen" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/lop.css")}">' if name in ("hocsinh.html", "giaovien.html") else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/san.css" if name == "arenachoi.html" else "assets/css/arena.css")}">' if kind == "arena" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/choi.css")}">' if name == "arenachoi.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenachieu.css")}">' if name == "arenachieu.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenagv.css")}">' if name == "arena.html" else "")
-    body = '<div class="stage" id="stage"></div>' if kind == "screen" else '<div id="app"></div>'
-    stage = name in ("manchieu.html", "hocsinh.html", "arenachoi.html", "arenachieu.html")
-    # 360° Arena có khung riêng nên không dựng lại menu của Lesson 360° lúc tải
-    if not stage and kind != "screen" and name != "arena.html":
+FONT = ["assets/fonts/be-vietnam-pro-400-normal.woff2", "assets/fonts/be-vietnam-pro-700-normal.woff2"]
+for name, c in PAGES.items():
+    stage = c.get("sanKhau", False)  # màn chiếu, máy học sinh: giữ cỡ chữ gốc, không khung chờ, không sáng/tối
+    body = c.get("than", '<div id="app"></div>')
+    if not stage and c.get("khungCho", True):
+        page = next(x for x in reversed(c["tep"]) if x.startswith("js/pages/"))
         m = re.search(r'sub: "([^"]+)"', open(os.path.join(root, page), encoding="utf-8").read())
         body += "\n<script>" + BOOT.replace("__SUB__", json.dumps(m.group(1) if m else "", ensure_ascii=False)) + "</script>"
-    # Trang của giáo viên: lớp "app" + chọn sáng/tối ngay khi tải (tránh nháy màu); màn chiếu, máy học sinh giữ cỡ chữ gốc.
+    # Trang của giáo viên: lớp "app" + chọn sáng/tối ngay khi tải (tránh nháy màu)
     head_js = "" if stage else ("<script>try{var t=localStorage.getItem('l360:theme'),d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);"
                                 "document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}</script>\n")
+    phong = "\n".join(f'<link rel="preload" href="{x}" as="font" type="font/woff2" crossorigin>' for x in c.get("font", FONT))
+    css = "\n".join(f'<link rel="stylesheet" href="{V(x)}">' for x in c["css"])
     html = f'''<!doctype html>
 <html lang="vi" class="{'stage-page' if stage else 'app'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-{'' if stage else '<meta name="l360-ban" content="@BAN@">' + chr(10)}<title>{title}</title>
-<meta name="description" content="{MO_TA.get(name, 'Lesson 360° Studio – Xưởng AI kiến tạo bài học số từ giáo án. Trường TH, THCS & THPT FPT Bắc Giang.')}">
-<meta name="theme-color" content="{'#2C1478' if name == 'arenachoi.html' else '#F4F7FA'}">{THEM.get(name, '')}
+{'' if stage else '<meta name="l360-ban" content="@BAN@">' + chr(10)}<title>{c["ten"]}</title>
+<meta name="description" content="{c.get('moTa', 'Lesson 360° Studio – Xưởng AI kiến tạo bài học số từ giáo án. Trường TH, THCS & THPT FPT Bắc Giang.')}">
+<meta name="theme-color" content="{c.get('mau', '#F4F7FA')}">{"".join(chr(10) + x for x in c.get("them", []))}
 {head_js}
-{BT_ARENA if name in ("arenachoi.html", "arena.html", "arenachieu.html") else BT}
-<link rel="preload" href="assets/fonts/be-vietnam-pro-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/be-vietnam-pro-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+{BT_ARENA if c.get("bieuTuong") == "arena" else BT}
+{phong}
 {css}
 </head>
 <body>
 {body}
 <div id="toast"></div>
-''' + "\n".join(f'<script src="{V(s)}"></script>' for s in scripts) + "\n</body>\n</html>\n"
+''' + "\n".join(f'<script src="{V(s)}"></script>' for s in c["tep"]) + "\n</body>\n</html>\n"
     # Đặt ngay sau charset để có hiệu lực trước mọi đoạn mã
     html = html.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + csp(html) + '">\n', 1)
     TRANG[name] = html
@@ -158,4 +150,4 @@ json.dump({"ma": ma, "luc": luc, "ban": CN[:12]}, open(pb, "w", encoding="utf-8"
 for name, html in TRANG.items():
     open(os.path.join(root, name), "w", encoding="utf-8").write(html.replace("@BAN@", f"{ma}|{CN[0]['id']}|{luc}"))
 print("Bản", ma, CN[0]["id"])
-print("Đã sinh", len(PAGES), "trang;", len(PACKS), "bài mẫu")
+print("Đã sinh", len(PAGES), "trang;", len(bo("baimau")), "bài mẫu")

@@ -1125,7 +1125,8 @@
         .map((t) => Object.assign(t, { nls: arr(t.nls), ai: arr(t.ai) }))
         .flatMap(unglue)
         .sort((x, y) => x.so - y.so);
-      return Object.assign(b, { tiet });
+      // Mô tả cả bài dồn vào ô của tiết đầu ("… Tiết 2: … Tiết 3: …") thì trả về đúng từng tiết
+      return Object.assign(b, { tiet: C.chiaTiet ? C.chiaTiet(tiet) : tiet });
     });
     d.kt = arr(d.kt);
     if (Number(d.tongTiet) >= 1000) d.tongTiet = Math.max(0, ...d.bai.flatMap((b) => b.tiet.map((t) => t.so)).filter((n) => n < 1000));

@@ -1,0 +1,11 @@
+{
+  "ten": "Check điểm – điền và đối chiếu điểm – Lesson 360°",
+  "css": [
+    "assets/css/l360.css"
+  ],
+  "js": [
+    "@loi",
+    "js/core/diem.js",
+    "js/pages/checkdiem.js"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "ten": "Hướng dẫn sử dụng – Lesson 360° Studio",
+  "css": [
+    "assets/css/l360.css"
+  ],
+  "js": [
+    "@loi",
+    "js/pages/huongdan.js"
+  ]
+}

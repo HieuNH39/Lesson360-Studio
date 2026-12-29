@@ -11,6 +11,8 @@
 
   // Chức năng thêm sau bản PDF 30/11/2026 – hướng dẫn ngắn, bấm để mở đúng trang.
   const MOI = [
+    ["spark", "Soạn bài: một trang, một lời nhắc", "giaoan.html", "Thay cho chương 3 và chương 6 của bản PDF. Chọn bài → Soạn nhanh hoặc Soạn kĩ → Sao chép lời nhắc → dán vào trợ lý AI → dán câu trả lời về. Nhận cùng lúc giáo án Word, PowerPoint và tiết học; xem, sửa, tải hoặc mở lớp ngay trên trang này."],
+    ["trophy", "360° Arena: trò chơi ôn tập", "arena.html", "Tải câu hỏi từ Word, PDF, Excel hoặc soạn từng câu, bấm Bắt đầu ngay, chọn Học sinh tự làm hoặc Giáo viên dẫn nhịp. Học sinh vào bằng mã 6 chữ số hoặc mã QR, không cần tài khoản. Hết trận có báo cáo và giao bài về nhà."],
     ["list", "Ngân hàng câu hỏi (lớp 6–12)", "nganhang.html", "Chọn cấp → lớp → môn, lọc theo học kì, chủ đề – bài, mức độ, dạng câu. Bấm vào câu để xem đáp án, lời giải; tích chọn nhiều câu rồi đưa vào đề, phiếu hoặc Bộ sưu tập. “AI soạn câu” tạo lời nhắc để dán vào AI, kết quả vào kho ở trạng thái “AI đề xuất” chờ duyệt."],
     ["olist", "Tạo đề theo ma trận", "taode.html", "6 bước: thông tin đề → ma trận (mẫu CV 7991 hoặc tự thiết kế) → bản đặc tả → chọn câu (tự động/tay/đổi câu) → kiểm tra chất lượng → tạo nhiều mã đề, tải Word/PDF (đề HS, đề GV, đáp án – HDC, ma trận, đặc tả) và lưu Kho đề."],
     ["book", "Kho đề", "khode.html", "Xem các đề đã lưu của cá nhân, tổ, trường; xem trước từng mã, tải theo quyền, dùng làm mẫu. Tải đề có sẵn (Word/PDF) lên phải ghi nguồn và giấy phép."],

@@ -1,0 +1,10 @@
+{
+  "ten": "Tài khoản & quản trị – Lesson 360°",
+  "css": [
+    "assets/css/l360.css"
+  ],
+  "js": [
+    "@loi",
+    "js/pages/account.js"
+  ]
+}

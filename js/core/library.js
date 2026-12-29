@@ -206,7 +206,7 @@
   L360.Lib = L360.library = Lib;
 
   /* ==================== Gửi lên máy chủ, gộp với bản ở nơi khác ==================== */
-  const X = { db: null, luc: 0, gui: null, hen: 0, lan: 0, loi: null, hoi: {}, moId: "", tatMo: null, cuaSo: 0, may: null, banKhac: null, them: 0, an: "", xong: 0, mat: null, traLoi: null };
+  const X = { khongMl: 0, db: null, luc: 0, gui: null, hen: 0, lan: 0, loi: null, hoi: {}, moId: "", tatMo: null, cuaSo: 0, may: null, banKhac: null, them: 0, an: "", xong: 0, mat: null, traLoi: null };
   const doi = (ms) => new Promise((r) => setTimeout(r, ms));
   const coMang = () => navigator.onLine !== false;
   const han = (p, ms) => Promise.race([p, doi(ms).then(() => Promise.reject(Object.assign(new Error("Máy chủ chưa trả lời"), { cham: 1 })))]);
@@ -221,6 +221,18 @@
     return "Máy chủ báo lỗi. Bài tự gửi lại sau ít phút.";
   };
   const duong = (id) => ({ goc: `drafts/${Kho.uid}/${id}`, ml: `mine/${Kho.uid}/bai/${id}` });
+  // Bài và mục lục ghi cùng một lệnh. Luật trên máy chủ chưa mở nhánh mục lục thì cả lệnh bị từ chối: ghi riêng bài như trước và nhớ cho cả phiên.
+  const tuChoi = (e) => /permission|denied|unauthorized|\b401\b/i.test(String((e && (e.code || "")) + " " + ((e && e.message) || e || "")));
+  const rieng = (v) => Object.fromEntries(Object.entries(v).filter(([k]) => k.startsWith("drafts/")));
+  const ghiBai = (v) =>
+    X.khongMl
+      ? S().update("", rieng(v))
+      : S()
+          .update("", v)
+          .catch((e) => {
+            if (!tuChoi(e)) throw e;
+            return S().update("", rieng(v)).then(() => void (X.khongMl = 1));
+          });
 
   // Gộp một bài vừa lấy từ máy chủ vào kho trên máy.
   function ap(id, kia) {
@@ -248,7 +260,7 @@
     if (!coMang()) throw matMang();
     const truoc = Date.now(), n0 = Kho.ds().length;
     const goc = `drafts/${uid}`;
-    const [ml, khoa] = await Promise.all([S().get(`mine/${uid}/bai`).then((v) => v || {}, () => ({})), S().keys(goc).catch(() => null)]);
+    const [ml, khoa] = await Promise.all([S().get(`mine/${uid}/bai`).then((v) => v || {}, (e) => (tuChoi(e) && (X.khongMl = 1), {})), S().keys(goc).catch(() => null)]);
     // Chỉ tải những bài mà bản trên máy chưa có hoặc đã cũ
     const lay = khoa && khoa.filter((id) => !(Kho.lay(id) && ml[id] && Kho.lay(id).biet.includes(ml[id].r)));
     let co = khoa;
@@ -264,11 +276,11 @@
       const r = Kho.lay(id);
       if (r && !r.cho && (!ml[id] || ml[id].x)) bo[`mine/${uid}/bai/${id}`] = { r: ma(r.goi.meta), t: r.luc || 0 };
     });
-    if (Object.keys(bo).length) S().update("", bo).catch(() => {});
+    if (Object.keys(bo).length && !X.khongMl) S().update("", bo).catch(() => {});
     [...Kho.kho.values()].forEach((r) => {
       if (r.cho || cos.has(r.id)) return;
       if (ml[r.id] && ml[r.id].x) Kho.xoaHan(r.id); // đã xoá ở máy khác
-      else Kho.ghi(Object.assign({}, r, { cho: 1 })); // máy chủ không có: gửi lại
+      else if (!X.khongMl) Kho.ghi(Object.assign({}, r, { cho: 1 })); // máy chủ không có: gửi lại
     });
     // Lấy về chậm hơn lúc trang đã dựng xong danh sách: mời hiện thêm
     if (Date.now() - truoc > 2400 && Kho.ds().length > n0 && !X.moId && /(studio|giaovien)\.html/.test(location.pathname)) X.them = Kho.ds().length - n0;
@@ -316,7 +328,7 @@
         u.toast("Bài vừa được sửa ở máy khác nên chưa xoá.", "", 5000);
         return id;
       }
-      await han(S().update("", { [goc]: null, [ml]: { r: "", x: 1, t: S().TS } }), 12000);
+      await han(ghiBai({ [goc]: null, [ml]: { r: "", x: 1, t: S().TS } }), 12000);
       await Kho.xoaHan(id);
       return id;
     }
@@ -331,7 +343,7 @@
     let t = treo[id];
     const goi = JSON.stringify(r.goi);
     if (!t || t.v !== v) {
-      t = treo[id] = { v, p: S().update("", { [goc]: JSON.parse(goi), [ml]: { r: v, t: S().TS } }) };
+      t = treo[id] = { v, p: ghiBai({ [goc]: JSON.parse(goi), [ml]: { r: v, t: S().TS } }) };
       const bo = () => treo[id] === t && delete treo[id];
       t.p.then(() => {
         bo();
