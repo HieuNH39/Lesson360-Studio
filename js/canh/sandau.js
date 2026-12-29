@@ -40,7 +40,7 @@
       // băng hoa văn sáng dần từ giữa ra hai bên, nối tiếp sóng trên mặt trống
       const F = ((u - 0.42 + 1) % 1) * 1.75 * (g.xa + 3); g.vong.forEach((v) => { const w = Math.exp(-(((v.i - F) / (v.i < F ? 4.2 : 1.6)) ** 2)) * song * D * (0.5 + 0.5 * muot(5, 12, v.i)); if (w < 0.04) return; x.globalAlpha = w; x.strokeStyle = x.fillStyle = "#FFF0C4"; x.lineWidth = 0.04 * v.k; x.stroke(v.p); x.fill(v.c); S.dat(S.vang("#FFB54A", 0.62 * v.k), v.X, v.Y, w * 0.8); });
       x.globalCompositeOperation = "source-over"; x.globalAlpha = 1; if (!g.gian) return;
-      const mo = (g.du += ((S.codong === "du" ? 1 : 0) - g.du) * Math.min(1, (S.dt || 0.016) * 4)), ph = (t / NHIP) % 1, j = Math.floor(ph * N);
+      const mo = (g.du += ((S.codong === "du" ? 1 : 0) - g.du) * Math.min(1, (S.dg || 0.016) * 4)), ph = (t / NHIP) % 1, j = Math.floor(ph * N);
       g.gian.forEach((q) => {
         const dx = q.d * 30 * mo * q.kn, X = Math.round(S.ox + (q.X + dx) * S.s - q.w / 2 + (q.d > 0 ? 0.5 - KT[2] / KT[0] : KT[2] / KT[0] - 0.5) * q.w), Y = Math.round(S.oy + q.Y * S.s - (KT[3] / KT[1]) * q.h);
         // cờ hội rủ từ diềm mái, bay nhẹ

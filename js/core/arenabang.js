@@ -45,9 +45,10 @@
   };
   BG.so = (e, b, ms = 700) => {
     const a = Number(e.dataset.v || 0);
+    if (a === b && (e._so || e.textContent === vn(b))) return; // đã đúng số, hoặc đang chạy tới đúng số ấy
     e.dataset.v = b;
     if (e._so) chay.delete(e._so);
-    if (a === b || yen()) return void (e.textContent = vn(b));
+    if (a === b || !ms || yen()) return void (e.textContent = vn(b));
     chay.add((e._so = { e, a, b, ms, t0: 0 }));
     if (!vong) vong = requestAnimationFrame(lap);
   };

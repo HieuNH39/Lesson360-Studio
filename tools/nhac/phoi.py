@@ -155,7 +155,7 @@ class Bai:
                 if c in 'aA': z = hop_tai(H, min(u + l, H[-1].u + H[-1].l - 1)); g = lo + (z.b - lo) % 12; p = g - 1 if c == 'a' else g + 2
                 else: p = g + {'R': 0, '8': 12, '5': 7 if 7 in iv or not ({6, 8} & iv) else (6 if 6 in iv else 8), '3': 3 if 3 in iv else 4 if 4 in iv else 5, '7': 11 if 11 in iv else 10, '6': 9}[c]
                 if p > lo + 17: p -= 12
-                r.append([u, p, l, v + (.08 if t - l == 0 else 0) + (.12 if '!' in d else 0), ({'ngat': 1} if '-' in d else {}) | ({'truot': 1.} if '/' in d else {})])
+                r.append([u, p, l, v + (.08 if t - l == 0 else 0) + (.12 if '!' in d else 0), ({'ngat': 1} if '-' in d else {}) | ({'truot': 1.} if '/' in d else {}) | ({'tat': 1} if 't' in d else {})])
             assert t == s.nhip, (O[i % len(O)], t)
         s.them(b, r, o, k, hoi=hoi)
     def go(s, b, P, o0, o1, v=1., tru=()):
@@ -244,20 +244,25 @@ class Bai:
             v = mix[:N].copy(); d = mix[N:]
             while len(d): m = min(len(d), N); v[:m] += d[:m]; d = d[m:]
             v += nn(N) if nn else 0; T = min(N, X); y = np.concatenate([v[-T:], v, v[:SR]]); E = T + N
-        y = eq(y, ('hp', 27)); y = y * db(-18 - lufs(v)); y = nen(y, -12., 1.7, .03, .22, 8., 0.); D = np.clip((duong_mau(can) - pho_bang(y[T:E])) * .5 * ep, -3.2, 3.2); s.sua_pho = [round(float(x), 1) for x in D[::3]]
+        y = eq(y, ('hp', 27)); y = y * db(-18 - lufs(v))
+        if getattr(s, 'tong', None): x = [T / SR + o * s.nhip * s.q for o, _ in s.tong]; y = y * db(np.interp(np.arange(0, len(y), 512) / SR, x, [g for _, g in s.tong])).repeat(512)[:len(y), None].astype(np.float32) # đường to nhỏ của cả bài
+        y = nen(y, -12., 1.7, .03, .22, 8., 0.); D = np.clip((duong_mau(can) - pho_bang(y[T:E])) * .5 * ep, -3.2, 3.2); s.sua_pho = [round(float(x), 1) for x in D[::3]]
         h = signal.firwin2(1025, np.concatenate([[0], BANG, [SR / 2]]), db(np.clip(np.concatenate([[D[0]], D, [D[-1]]]), -6, 6)), fs=SR); y = np.stack([signal.oaconvolve(y[:, c], h)[512:512 + len(y)] for c in (0, 1)], 1).astype(np.float32); y = bao_hoa(y, .55); g = muc - lufs(y[T:E])
         for _ in range(4): z = gioi_han(y * db(g), db(-1.35)); g += muc - lufs(z[T:E])
         P = int(.35 * SR)
         if s.vong:
             a = T + int(round(s.tg((s.vong[0] + s.vong[1]) * s.nhip) * SR)); x, c = int(1.2 * SR), int(.07 * SR); u = np.linspace(0, 1, x - c, dtype=np.float32)[:, None]; u = .5 - .5 * np.cos(math.pi * u); s.lech_noi = float(20 * np.log10(np.sqrt(((z[E - x:E - c] - z[a - x:a - c]) ** 2).mean()) / np.sqrt((z[a - x:a - c] ** 2).mean()) + 1e-9)); z = z.copy(); z[E - x:E - c] = z[E - x:E - c] * (1 - u) + z[a - x:a - c] * u; z[E - c:E] = z[a - c:a]; s.song = z[T:E]; s.diem = (a - T) / SR, (E - T) / SR; return np.concatenate([np.zeros((int(.2 * SR), 2), np.float32), z[T:E], z[a:a + P]])
         n = int(.05 * SR); w = np.linspace(0, 1, n, dtype=np.float32)[:, None]; z[E - n:E] = z[E - n:E] * (1 - w) + z[T - n:T] * w; v = z[T:E]; s.song = v; s.diem = 0., N / SR; return np.concatenate([v[-int(.2 * SR):], v, v[:P]])
-    def xuat(s, noi=True, muc=-16., can=(0, 0), ep=1., kb=None, ra=None, nguon='studio'):
+    def xuat(s, noi=True, muc=-16., can=(0, 0), ep=1., kb=None, ra=None, nguon='studio', lang_cua=None):
+        """lang_cua: bài đầy đủ mà đây là bản lắng (cùng nhịp, cùng hoà âm): dùng chung điểm nối, ghi vào mục 'lang' của bài ấy."""
         y = s.hoan_thien(s.tron(noi), muc, can, ep); w = f'{KHO}/{s.id}.wav'; ghi_wav(w, y); f = f'{ra or RA}/{s.id}.m4a'; kb = kb or min(128, int(2.74e6 * 8 / 1000 / (len(y) / SR))); ma_hoa_tep(w, f, s.ten, kb); tr = 1 if s.thang in ('th', 'do', 'ph', 'ht') else 0; t_ = lambda o: round(o * s.nhip * s.q + .2, 2) if o else 0; a, b = s.diem
-        if s.vong: # nhảy ngay trước phách mạnh, chỗ hai bên trùng nhau nhất sau khi mã hoá
+        if lang_cua is not None:
+            s.diem = lang_cua.diem; J = f'{RA}/nhac.json'; D = json.load(open(J, encoding='utf-8')); D['bai'][lang_cua.id]['lang'] = dict(f=os.path.basename(f), v=hashlib.md5(open(f, 'rb').read()).hexdigest()[:8]); json.dump(D, open(J, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        elif s.vong: # nhảy ngay trước phách mạnh, chỗ hai bên trùng nhau nhất sau khi mã hoá
             z = doc_song(f); A, E = int((a + .2) * SR), int((b + .2) * SR); k = np.arange(int(-.058 * SR), int(-.012 * SR)); q = np.abs(z[E + k] - z[A + k]).max(1) + np.abs(z[E + k + 1] - z[A + k + 1]).max(1) + .15 * np.abs(z[A + k]).max(1); i = int(k[np.argmin(q)]); a += i / SR; b += i / SR; s.diem = a, b
         gd, d = [[t_(o), g, tr] for o, g in s.giong_doi], [[t_(o), t] for t, o in s.doan]
         if s.vong: gd.append([round(s.L + .2, 2), [g for o, g in s.giong_doi if o <= s.vong[0]][-1], tr]); d.append([round(s.L + .2, 2), [t for t, o in s.doan if o <= s.vong[0]][-1]])
-        ghi_danh_muc(s.id, dict(ten=s.ten, f=os.path.basename(f), v=hashlib.md5(open(f, 'rb').read()).hexdigest()[:8], dau=.2, a=round(.2 + a, 5), b=round(.2 + b, 5), bpm=round(s.bpm * 4 * s.phach / s.nhip, 3), n=s.phach, p0=.2, g=s.g, m=tr, gd=gd, d=d, ng=nguon))
+        if lang_cua is None: ghi_danh_muc(s.id, dict(ten=s.ten, f=os.path.basename(f), v=hashlib.md5(open(f, 'rb').read()).hexdigest()[:8], dau=.2, a=round(.2 + a, 5), b=round(.2 + b, 5), bpm=round(s.bpm * 4 * s.phach / s.nhip, 3), n=s.phach, p0=.2, g=s.g, m=tr, gd=gd, d=d, ng=nguon))
         pickle.dump(dict(id=s.id, ten=s.ten, bpm=s.bpm, nhip=s.nhip, q=s.q, L=s.L, T=s.T, vong=s.vong, o=s.o, g=s.g, thang=s.thang, doan=s.doan, H=[(h.u, h.l, h.g, h.iv, h.ten) for h in s.H], be={k: (B.n, B.c['chinh'], B.c['trong']) for k, B in s.be.items()}, giong=s.giong_doi, sw=s.sw, diem=s.diem, bang=s.bang, noi_bat=s.noi_bat), open(f'{KHO}/{s.id}.pkl', 'wb'))
         v = s.song; print(f'{s.id}: {len(v) / SR // 60:.0f}:{len(v) / SR % 60:04.1f} (vòng {a:.1f}–{b:.1f} s)  {lufs(v):.1f} LUFS  đỉnh thật {20 * math.log10(dinh_that(v)):.1f} dBTP  {os.path.getsize(f) / 1e6:.2f} MB ({kb} kb/s)  sửa phổ {s.sua_pho}  chỗ nối lệch {getattr(s, "lech_noi", 0):.0f} dB', flush=True); return y
 
@@ -271,7 +276,7 @@ def ma_hoa_tep(w, f, ten, kb):
     if f.endswith('.mp3'): return ma_hoa_mp3(w, f, ten, kb)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', w, '-map_metadata', '-1', '-c:a', 'aac', '-aac_coder', 'twoloop', '-b:a', f'{kb}k', '-cutoff', '17500', '-movflags', '+faststart', '-metadata', f'title={ten}', '-metadata', 'artist=Nhạc của Lesson 360° Studio', f], check=True)
 def ghi_danh_muc(id, muc, nhom='bai'):
-    J = f'{RA}/nhac.json'; D = json.load(open(J, encoding='utf-8')) if os.path.exists(J) else {'v': 1, 'bai': {}, 'muon': {}, 'khuc': {}, 'hieu': {}}; D.setdefault(nhom, {})[id] = muc; json.dump(D, open(J, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    J = f'{RA}/nhac.json'; D = json.load(open(J, encoding='utf-8')) if os.path.exists(J) else {'v': 1, 'bai': {}, 'muon': {}, 'khuc': {}, 'hieu': {}}; D.setdefault(nhom, {})[id] = muc; nhom == 'bai' and D.get('muon', {}).pop(id, None); json.dump(D, open(J, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 BANG = np.array([31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000])
 _MAU_PHO = np.array([-7, -1, 3.5, 6, 6.8, 6.8, 6.4, 6, 5.5, 5, 4.2, 3.2, 2.2, 1.2, .5, 0, -.9, -2.2, -3.9, -5.6, -6.9, -7.6, -8.4, -9.8, -11.8, -14.2, -17.5, -23]) # 2–4 kHz thoáng để không đè giọng thầy cô

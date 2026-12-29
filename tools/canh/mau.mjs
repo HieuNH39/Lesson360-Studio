@@ -1,4 +1,4 @@
-// Kiểm bảng màu chủ đề: tương phản chữ (WCAG) và độ khác nhau giữa bốn phiến đáp án (CIEDE2000).
+// Kiểm bảng màu chủ đề: tương phản chữ (WCAG); dải màu phiến đáp án (mau.phieu) không mang sắc đỏ, hồng, xanh lá và khác hẳn màu đúng, sai (CIEDE2000).
 //   node tools/canh/mau.mjs
 import fs from "fs";
 import vm from "vm";
@@ -15,13 +15,12 @@ const de = (p, q) => { const [L1, a1, b1] = lab(p), [L2, a2, b2] = lab(q), R = M
 let xau = 0;
 for (const c of w.L360.Canh.ds()) {
   const m = c.mau, k = [["chu/phien", m.chu, m.phien, 7], ["chu2/phien", m.chu2, m.phien, 4.5], ...m.o.map((o, i) => ["chu/o" + "ABCD"[i], m.chu, o, 4.8]), ["chu/dung", m.chu, m.dung, 4.8], ["chu/sai", m.chu, m.sai, 4.8], ["chuNhan/nhan", m.chuNhan, m.nhan, 4.8], ["nhan/phien", m.nhan, m.phien, 4.5], ["dungS/phien", m.dungS, m.phien, 4.5], ["saiS/phien", m.saiS, m.phien, 4.5]];
-  let ds = [];
-  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) ds.push(de(m.o[i], m.o[j]));
-  const kd = m.o.map((o) => Math.min(de(o, m.dung), de(o, m.sai)));
+  const dai = Array.from({ length: 9 }, (_, i) => "#" + [1, 3, 5].map((j) => Math.round(parseInt(m.phieu[0].slice(j, j + 2), 16) * (1 - i / 8) + parseInt(m.phieu[1].slice(j, j + 2), 16) * (i / 8)).toString(16).padStart(2, "0")).join(""));
+  const sac = dai.map((h) => { const [, A, B] = lab(h), C = Math.hypot(A, B), g = (Math.atan2(B, A) * 180) / Math.PI; return [C, g < 0 ? g + 360 : g]; }), kd = Math.min(...dai.map((o) => Math.min(de(o, m.dung), de(o, m.sai)))), tr = Math.min(...dai.map((o) => tp("#FFFFFF", o)));
   const loi = k.filter(([, a, b, g]) => tp(a, b) < g).map(([t, a, b, g]) => `${t}=${tp(a, b).toFixed(2)}<${g}`);
-  if (Math.min(...ds) < 9) loi.push("ô giống nhau " + ds.map((x) => x.toFixed(0)).join(","));
-  if (Math.min(...kd) < 7) loi.push("ô giống đúng/sai " + kd.map((x) => x.toFixed(0)).join(","));
+  if (tr < 4.5) loi.push("chữ trắng trên phiến " + tr.toFixed(2)); if (kd < 14) loi.push("phiến giống đúng/sai " + kd.toFixed(0));
+  const lac = sac.find(([C, g]) => C > 11 && !((g > 58 && g < 100) || (g > 185 && g < 315))); if (lac) loi.push("phiến lạc sắc đỏ, hồng hoặc xanh lá, góc " + lac[1].toFixed(0));
   xau += loi.length;
-  console.log(c.id.padEnd(10), "nhỏ nhất", Math.min(...k.map(([, a, b]) => tp(a, b))).toFixed(2), "ΔE ô", Math.min(...ds).toFixed(1), loi.length ? "✗ " + loi.join(" · ") : "✓");
+  console.log(c.id.padEnd(10), "nhỏ nhất", Math.min(...k.map(([, a, b]) => tp(a, b))).toFixed(2), "· trắng trên phiến", tr.toFixed(2), "· khác đúng/sai", kd.toFixed(0), loi.length ? "✗ " + loi.join(" · ") : "✓");
 }
 process.exit(xau ? 1 : 0);

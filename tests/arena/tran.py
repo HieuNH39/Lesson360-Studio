@@ -135,7 +135,8 @@ async def mot_tran(M, khu):
         while T.tt != "end":
             await asyncio.sleep(.4)
             if T.tt != "run": continue
-            m = await g.evaluate("document.documentElement.dataset.man"); n = await g.evaluate("(document.querySelector('.da-d b')||{textContent:''}).textContent")
+            try: m = await g.evaluate("document.documentElement.dataset.man"); n = await g.evaluate("(document.querySelector('.da-d b')||{textContent:''}).textContent")
+            except Exception: continue  # đúng lúc trang đang tải lại
             if m == "xep" or (m == "dan" and (await g.query_selector("#dh") is None or int((re.match(r"\d+", n) or ["0"])[0]) >= len(em) - 1)):
                 await asyncio.sleep(1.2)
                 try: await g.click(".da-n .nc, .le-n", timeout=1500)
