@@ -43,6 +43,7 @@ async def ngu_canh(br, w=1600, h=900, **k):
         f = urllib.parse.unquote(u[len(B):].split("?")[0].split("#")[0]) or "index.html"
         if f == "js/config.js": return await r.fulfill(content_type="text/javascript", body=_c)
         if not os.path.isfile(f"{GOC}/{f}"): return await r.fulfill(status=404, body="")
+        if os.environ.get("TRE"): await asyncio.sleep(float(os.environ["TRE"])) # TRE=0.3: mỗi tệp tĩnh tới chậm 0,3 giây như mạng thật
         if f.endswith(".html") and os.environ.get("CSP") == "1": # CSP=1: giữ chính sách bảo mật như trang thật, chỉ thêm máy chủ giả lập
             return await r.fulfill(content_type="text/html; charset=utf-8", body=open(f"{GOC}/{f}", encoding="utf-8").read().replace("https://*.firebaseio.com;", "https://*.firebaseio.com http://127.0.0.1:*;", 1).replace("frame-src 'self'", "frame-src 'self' http://127.0.0.1:*", 1))
         await r.fulfill(path=f"{GOC}/{f}", headers={"Content-Type": MIME.get(f.rsplit(".", 1)[-1], "application/octet-stream"), "Access-Control-Allow-Origin": "*"})

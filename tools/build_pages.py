@@ -68,6 +68,16 @@ if os.path.exists(_cj):
     _m = re.sub(r'const BAN = "[0-9a-f]+"', f'const BAN = "{_h.hexdigest()[:8]}"', _t, count=1)
     if _m != _t:
         open(_cj, "w", encoding="utf-8").write(_m)
+# Trò Sân chơi cũng nạp lúc chạy: mã nội dung ghi vào js/san/chung.js (BAN)
+_sj = os.path.join(root, "js/san/chung.js")
+if os.path.exists(_sj):
+    _h = hashlib.md5()
+    for _f in sorted(glob.glob(os.path.join(root, "js/san/*.js"))) + [os.path.join(root, x) for x in ("assets/css/santro.css", "js/core/anhsang.js")]:
+        _h.update(re.sub(rb'const BAN = "[0-9a-f]+"', b"", open(_f, "rb").read()))
+    _t = open(_sj, encoding="utf-8").read()
+    _m = re.sub(r'const BAN = "[0-9a-f]+"', f'const BAN = "{_h.hexdigest()[:8]}"', _t, count=1)
+    if _m != _t:
+        open(_sj, "w", encoding="utf-8").write(_m)
 # Chính sách nội dung (CSP): trình duyệt chỉ chạy mã nằm trong tệp của ứng dụng. Mã chèn qua ô nhập, bài nộp (<img onerror=…>, <script>…) bị chặn
 # ngay cả khi một chỗ nào đó quên thoát kí tự. Đoạn mã viết thẳng trong trang và các onclick cố định trong mã nguồn được nhận bằng mã băm.
 def bam(ma): return "'sha256-" + base64.b64encode(hashlib.sha256(ma.encode()).digest()).decode() + "'"

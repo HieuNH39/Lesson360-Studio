@@ -62,7 +62,10 @@
 
   /* ---------- Tải mã, giao diện của trò ---------- */
   const TEP = { trongtran: ["trongtran"], lattranh: ["lattranh"], vuan: ["vuan.vu", "vuan"], thuongcang: ["thuongcang"] }, MAY = { trongtran: ["trongtran.may"], vuan: ["vuan.may"] };
-  const ban = (f) => `${f}?v=${(window.L360_V || {})[f] || "s1"}`;
+  const BAN = "a3ac4636"; // mã nội dung của js/san, css và bộ ánh sáng, do tools/build_pages.py ghi: đổi trò là máy lấy bản mới ngay
+  const ban = (f) => `${f}?v=${BAN}`;
+  // Báo trình duyệt tải trước cả loạt cùng lúc; loadScript bên dưới vẫn chạy đúng thứ tự
+  const daBao = new Set(), baoTruoc = (ds) => ds.forEach((f) => { const h = ban(f); if (daBao.has(h)) return; daBao.add(h); const k = document.createElement("link"); k.rel = "preload"; k.as = "script"; k.href = h; document.head.appendChild(k); });
   San.ban = ban;
   let css = null;
   const napCss = () => css || (css = new Promise((r) => {
@@ -72,11 +75,12 @@
   }));
   const chu = () => Promise.race([Promise.all(["600 20px Nunito", "700 20px Nunito", "800 40px Nunito"].map((f) => document.fonts.load(f, "Trống Ải Đội"))).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
   San.nap = async (tro, vai) => {
-    const l = vai === "dan" ? [] : ["ve", "sang", "cau"];
+    const l = vai === "dan" ? [] : ["ve", "sang", "cau"], cua = (TEP[tro] || TEP.trongtran).concat(vai === "may" ? MAY[tro] || [] : []);
+    baoTruoc(l.filter((f) => !San["_" + f]).concat(San[tro] && vai !== "may" ? [] : cua).map((f) => `js/san/${f}.js`));
     if (vai !== "dan") napCss();
     if (vai !== "dan" && !L360.Sang) await u.loadScript(ban("js/core/anhsang.js")).catch(() => {}); // bộ ánh sáng chung; thiếu thì trò vẫn chạy
     for (const f of l) if (!San["_" + f]) await u.loadScript(ban(`js/san/${f}.js`));
-    for (const f of (TEP[tro] || TEP.trongtran).concat(vai === "may" ? MAY[tro] || [] : [])) await u.loadScript(ban(`js/san/${f}.js`));
+    for (const f of cua) await u.loadScript(ban(`js/san/${f}.js`));
     if (vai !== "dan") await Promise.all([napCss(), chu()]);
     return San[tro];
   };

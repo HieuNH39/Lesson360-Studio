@@ -58,7 +58,7 @@
   }
 
   /* ---------- Chọn màn theo trạng thái ---------- */
-  let kyCu = "", choGo = 0, hen = 0, dangTai = false, taiKhoa = "";
+  let napSan = false, kyCu = "", choGo = 0, hen = 0, dangTai = false, taiKhoa = "";
   // Chỉ xét lại khi trạng thái chung đổi, để không động vào câu em đang làm
   HS.ve = (buoc) => {
     if (!G.san) return;
@@ -78,6 +78,7 @@
     const khu = G.khu(), het = G.het();
     HS.GS.nghi(M.status === "pause" && !!G.P && !G.DONE && G.begun);
     if (!G.P) return het ? HS.thongBao("thuong", "Phiên này đã kết thúc", "Mã phòng đã hết hiệu lực.", `<a class="nut chinh" href="arenachoi.html"><span>Nhập mã khác</span></a>`) : HS.Vao.dangGo() ? undefined : HS.Vao.ten(); // đang gõ tên thì giữ nguyên, tránh mất chữ và đóng bàn phím
+    if (khu === "san" && !het && !napSan && L360.San) ((napSan = true), L360.San.nap(A.tro(M), "may").catch(() => (napSan = false))); // tải trò ngay từ phòng chờ, bấm Bắt đầu là chơi được
     // Sân chơi giữ cảnh vinh danh của trò tới khi em bấm xem bài làm
     if (khu === "san" && M.status !== "wait" && !(het && (G.xemKq || !(ST.san || HS.tenMan() === "san")))) return dem(sau) || ((G.begun = true), san());
     if (G.DONE || het) return HS.GS.tat(), HS.Hoi.thoi(), HS.KQ.dangLuyen ? undefined : HS.KQ.mo();
