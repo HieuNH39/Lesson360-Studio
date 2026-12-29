@@ -70,10 +70,11 @@
     l.rel = "stylesheet"; l.href = ban("assets/css/santro.css"); l.onload = l.onerror = () => r();
     document.head.appendChild(l);
   }));
-  const chu = () => Promise.race([Promise.all(["900 40px Phudu", "700 20px 'Be Vietnam Pro'", "800 20px 'Be Vietnam Pro'"].map((f) => document.fonts.load(f, "Trống Ải Đội"))).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
+  const chu = () => Promise.race([Promise.all(["600 20px Nunito", "700 20px Nunito", "800 40px Nunito"].map((f) => document.fonts.load(f, "Trống Ải Đội"))).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
   San.nap = async (tro, vai) => {
-    const l = vai === "dan" ? [] : ["ve", "cau"];
+    const l = vai === "dan" ? [] : ["ve", "sang", "cau"];
     if (vai !== "dan") napCss();
+    if (vai !== "dan" && !L360.Sang) await u.loadScript(ban("js/core/anhsang.js")).catch(() => {}); // bộ ánh sáng chung; thiếu thì trò vẫn chạy
     for (const f of l) if (!San["_" + f]) await u.loadScript(ban(`js/san/${f}.js`));
     for (const f of (TEP[tro] || TEP.trongtran).concat(vai === "may" ? MAY[tro] || [] : [])) await u.loadScript(ban(`js/san/${f}.js`));
     if (vai !== "dan") await Promise.all([napCss(), chu()]);
@@ -176,6 +177,7 @@
       lam: (k) => dan && dan.lam(k),
       dung: (on) => dan && dan.dung(on),
       dangDung: () => !!(ctx.san && ctx.san.g),
+      get S() { return v && v.S; }, // sân khấu (đo thời gian vẽ)
       tinh: () => T.tinh(ctx),
       huy() { dan && dan.huy(); v && v.huy(); ctx.tatDs && ctx.tatDs(); if (el) { el.classList.remove("sn", `sn-${vai}`, `sn-${id}`); el.innerHTML = ""; } }
     };
@@ -226,6 +228,28 @@
         return ctx.san && L.lam(k, ctx.gio());
       },
       dung(on) { return ctx.san && L.dung && L.dung(on, ctx.gio()); }
+    };
+  };
+
+  /* Hàng đội trên cùng của màn chiếu, dùng chung cho mọi trò chia đội: mỗi đội một ô, giữa là đồng hồ.
+     H.dat(i, số, phần 0…1, "nhat"|"mo"|"") · H.co(i, html) dấu nhỏ sau tên · H.gio(số, nhãn, gấp): không nhãn là đồng hồ sáng, có nhãn là ô chữ · H.an(true) ẩn cả hàng */
+  San.hang = (goc, ctx, ten = "Đội") => {
+    const e = document.createElement("header"), o = {}; let n = -1, g = null;
+    e.className = "sn-hang"; goc.appendChild(e);
+    const viet = (x, h) => { if (x && x._h !== h) { x._h = h; x.innerHTML = h; } };
+    return {
+      el: e,
+      dung() {
+        if (n === ctx.nDoi) return;
+        n = ctx.nDoi; e.dataset.n = n; const l = ctx.doi.map((d) => `<div class="sn-doi" data-tm="${d.i}" title="${ten} ${d.ten}" style="--c:${d.m};--s:${d.s}"><i>${San.hieu(d.i)}</i><b>${d.ten}</b><em></em><span></span><u><s></s></u></div>`), nua = Math.ceil(n / 2);
+        e.innerHTML = `<div>${l.slice(0, nua).join("")}</div><p class="sn-gio"><small></small><b></b></p><div>${l.slice(nua).join("")}</div>`;
+        ctx.doi.forEach((d) => { const x = e.querySelector(`[data-tm="${d.i}"]`); o[d.i] = { e: x, em: x.querySelector("em"), so: x.querySelector("span"), s: x.querySelector("s") }; });
+        g = e.querySelector(".sn-gio");
+      },
+      dat(i, chu, p = 0, lop = "") { const x = o[i]; if (!x) return; viet(x.so, chu); x.s.style.width = `${San.kep(p, 0, 1) * 100}%`; const k = `sn-doi ${lop}`; if (x.e.className !== k) x.e.className = k; },
+      co(i, h) { o[i] && viet(o[i].em, h); },
+      gio(so, nhan = "", gap = false) { if (!g) return; viet(g.firstChild, nhan); viet(g.lastChild, String(so)); g.className = `sn-gio ${nhan ? "chu" : ""} ${gap ? "gap" : ""} ${so === "" ? "trong" : ""}`; },
+      an(on) { e.classList.toggle("an", on); }
     };
   };
 

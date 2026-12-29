@@ -119,16 +119,26 @@
     return X;
   };
 
-  /* ---------- Màn chiếu ---------- */
+  /* ---------- Màn chiếu ----------
+     Khung câu hỏi (viên số câu gắn ở mép trên) và hàng phiến phương án cùng kiểu với máy học sinh.
+     Chữa bài: phiến đúng thành xanh, các phiến khác nhường chỗ cho khung lời giải và số bạn chọn từng phương án.
+     o: { nhan, key, dem, tong, dung, n, cs, giai } */
   K.bang = (q, o = {}) => {
-    const key = o.key ? String(o.key.k).split(",") : null, dem = o.dem, tong = o.tong || 0;
-    let d = "";
-    if (A.choice(q.type)) d = `<div class="sn-dap ${cot(q)}">${q.opts.map((a, i) => `<div class="${key ? (key.includes(String(i)) ? "dung" : "mo") : ""}"><b>${u.letter(i)}</b><span>${A.clean(a)}</span>${dem ? `<em style="--p:${tong ? dem[i] / tong : 0}">${dem[i]}</em>` : ""}</div>`).join("")}</div>`;
-    else if (q.type === "tf") d = `<div class="sn-tf">${q.opts.map((t, i) => `<div><p><b>${"abcdefgh"[i]})</b> ${A.clean(t)}</p>${o.key ? `<span><i class="${String(o.key.k)[i] === "1" ? "dung" : "sai"}">${String(o.key.k)[i] === "1" ? "Đúng" : "Sai"}</i></span>` : ""}</div>`).join("")}</div>`;
-    else if (q.type === "ghep" || q.type === "phanloai") d = `<div class="sn-kho">${q.opts.map((t) => `<span class="sn-the">${A.clean(t)}</span>`).join("")}</div><div class="sn-kho phu">${q.rs.map((t) => `<span class="sn-the">${A.clean(t)}</span>`).join("")}</div>`;
-    else if (q.type === "sapxep" || q.type === "chotrong") d = `<div class="sn-kho">${q.opts.map((t) => `<span class="sn-the">${A.clean(t)}</span>`).join("")}</div>`;
-    if (o.key && !A.choice(q.type) && q.type !== "tf" && !A.ks(q.type)) d = `<p class="sn-dung"><b>Đáp án:</b> ${u.esc(A.vText(q, o.key.k))}</p>`;
-    return `<section class="sn-ban ${coCau(q)}"><header><i>${o.nhan || ""}</i></header>${mat(q)}${anh(q)}<h2>${lo(A.clean(q.q))}</h2></section><div class="sn-tl t-${q.type}">${d}</div>`;
+    const key = o.key ? String(o.key.k) : null, ks = A.ks(q.type), lk = key && A.choice(q.type) && !ks ? key.split(",") : null, dem = o.dem || [], max = Math.max(1, ...dem);
+    const de = (them = "") => `<section class="sn-khung sn-de ${coCau(q)}"><i class="sn-vien">${o.nhan || ""}</i>${mat(q)}${anh(q)}<h2>${lo(A.clean(q.q))}</h2>${them}</section>`;
+    const phien = (i, lop = "", duoi = "") => `<div class="${lop}" style="--i:${i}"><b>${u.letter(i)}</b><span>${A.clean(q.opts[i])}</span>${duoi}</div>`;
+    const tyLe = o.n ? `<small>${o.dung} / ${o.n} bạn đúng</small>` : "";
+    const chan = dem.length ? `<div class="sn-tk">${dem.map((c, i) => `<p class="${lk && lk.includes(String(i)) ? "dung" : ""}"><b>${u.letter(i)}</b><i><s style="width:${(c / max) * 100}%"></s></i><em>${c}</em></p>`).join("")}</div>` : "";
+    const sai = o.cs ? `<p class="sn-luu">${o.cs} bạn chắc chắn mà sai</p>` : "";
+    if (A.choice(q.type)) {
+      const m = Math.max(0, ...q.opts.map(dai)), coAnh = q.opts.some((x) => /<img /.test(x)), n = q.opts.length, kieu = `${n <= 4 && m <= 80 ? "hang" : "luoi"} n${n} d${nac(m, [12, 30, 56])} ${coAnh ? "co-anh" : ""}`;
+      if (!key || ks) return de() + `<div class="sn-p ${kieu}">${q.opts.map((_, i) => phien(i, "", key && dem.length ? `<small>${dem[i]} bạn</small>` : "")).join("")}</div>`;
+      return de() + `<div class="sn-p hang kq n4 d${nac(m, [12, 30, 56])}">${lk.map((i, j) => phien(Number(i), "dung", j ? "" : tyLe)).join("")}<section class="sn-khung sn-lg">${o.giai ? `<p>${o.giai}</p>` : ""}${sai}${chan}</section></div>`;
+    }
+    if (q.type === "tf") return de(`<ul class="sn-y">${q.opts.map((t, i) => `<li><b>${"abcdefgh"[i]}</b><span>${A.clean(t)}</span>${key ? `<em class="${key[i] === "1" ? "dung" : "sai"}">${key[i] === "1" ? "Đúng" : "Sai"}</em>` : ""}</li>`).join("")}</ul>`) + (key ? `<div class="sn-p hang kq"><section class="sn-khung sn-lg">${o.giai ? `<p>${o.giai}</p>` : ""}${sai}${tyLe}</section></div>` : "");
+    const the = (l) => l.map((t) => `<span>${A.clean(t)}</span>`).join("");
+    if (!key) return de(q.type === "ghep" || q.type === "phanloai" ? `<div class="sn-the2">${the(q.opts)}</div><div class="sn-the2 phu">${the(q.rs)}</div>` : q.type === "sapxep" || q.type === "chotrong" ? `<div class="sn-the2">${the(q.opts)}</div>` : "");
+    return de() + `<div class="sn-p hang kq"><div class="dung"><span>${ks ? "Cảm ơn các em" : u.esc(A.vText(q, o.key.k))}</span>${tyLe}</div>${o.giai || o.cs ? `<section class="sn-khung sn-lg">${o.giai ? `<p>${o.giai}</p>` : ""}${sai}</section>` : ""}</div>`;
   };
   // Đếm số bạn chọn từng phương án
   K.dem = (q, l) => { const c = q.opts.map(() => 0); if (A.choice(q.type)) l.forEach((v) => String(v).split(",").forEach((x) => x !== "" && c[x] != null && c[x]++)); return c; };
