@@ -156,7 +156,7 @@
   const loi = (t, d) => (vao("loi:" + t, (e) => ((e.innerHTML = `<div class="loi"><h1>${t}</h1><p>${d}</p></div>`), { ve() {} })), dauVe());
   const demNguoc = () => { const st = D.state || {}; return D.meta.status === "run" && st.go && S.now() < st.go + 850 && !calm() && D.meta.kind === "live"; };
   // Độ tối phủ lên cảnh ở từng màn
-  const PHU = { cho: 0, dem: 0, lam: 0.22, xep: 0.22, dan: 0.4, thi: 0, tinh: 0, buc: 0.12, dinh: 0.1, tong: 0.4, san: 0, loi: 0.5 };
+  const PHU = { cho: 0, dem: 0.42, lam: 0.22, xep: 0.22, dan: 0.4, thi: 0, tinh: 0, buc: 0.12, dinh: 0.1, tong: 0.4, san: 0, loi: 0.5 };
   function ve() {
     if (!D || !D.meta) return datMau("sandau"), (V = null), loi("Không mở được phiên", "Mở màn chiếu từ trang điều khiển, trên máy đang đăng nhập tài khoản giáo viên.");
     const m = D.meta, rows = H.rows(), st = D.state || {}, i = st.i || 0, khu = A.khu(m), het = A.isOver(m);

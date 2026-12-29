@@ -7,7 +7,7 @@
 
   /* ================= THANH CẢ LỚP ================= dùng cả ở Tổng kết */
   C.caLop = (el, chu = "Cả lớp đúng") => {
-    el.innerHTML = `<div class="cl"><i class="d"></i><i class="s"></i><p><b></b><span>${chu}</span></p></div>`;
+    el.innerHTML = `<div class="cl"><i class="d"></i><i class="s"></i><p data-nhom="lop"><b></b><span>${chu}</span></p></div>`;
     const [d, s, p] = el.firstElementChild.children, b = p.firstElementChild;
     return {
       ve(V, { p: so, dung = V.caLop.dung, sai = V.caLop.sai } = {}) {
@@ -25,13 +25,14 @@
   /* ================= BẢNG XẾP HẠNG ================= */
   // Số chạy từ giá trị cũ tới giá trị mới
   const chaySo = BG.so;
+  const BUOC = 62; // một hàng cao 56, cách nhau 6
   C.bangXep = (el, K, o = {}) => {
     el.innerHTML = `<div class="xh-d"><span>Thứ hạng</span><span>Tên</span><span>Điểm số</span></div><div class="xh-c" tabindex="-1"><div class="xh-l"></div></div>`;
     const cuon = u.$(".xh-c", el), ds = u.$(".xh-l", el), hang = new Map();
-    let tt = [], hen = 0, luc = 0, V = null, truoc = null, L = {}, yenTu = Date.now(), pha = 0, chamT = 0, nghi = 0;
+    let tt = [], hen = 0, luc = 0, V = null, truoc = null, L = {}, yenTu = Date.now(), chamT = 0, nghi = 0, trang = 7;
     // Lưới: một cột (cuộn), hoặc cả lớp trên một màn
     const luoi = (n, ca) => {
-      if (!ca) return { C: 1, R: Math.max(1, n), b: 68, h: 60 };
+      if (!ca) return { C: 1, R: Math.max(1, n), b: BUOC, h: BUOC - 6 };
       const C1 = n <= 30 ? 2 : n <= 48 ? 3 : 4, R = Math.max(8, Math.ceil(n / C1)), b = Math.min(62, cuon.clientHeight / R);
       return { C: C1, R, b, h: Math.floor(b - 6) };
     };
@@ -94,15 +95,19 @@
     };
     const dat = (n) => {
       const l = luoi(n, o.ca && o.ca());
-      if (l.C === L.C && l.R === L.R && l.h === L.h && L.w === ds.clientWidth) return false;
-      L = Object.assign(l, { w: ds.clientWidth });
+      if (l.C === L.C && l.R === L.R && l.h === L.h && L.w === ds.clientWidth && L.H === K.H()) return false;
+      L = Object.assign(l, { w: ds.clientWidth, H: K.H() });
       el.dataset.cot = L.C;
       el.style.setProperty("--h", L.h + "px");
       el.style.setProperty("--w", Math.floor(rong()) + "px");
-      ds.style.height = L.C === 1 ? n * L.b - 8 + "px" : "100%";
+      ds.style.height = L.C === 1 ? n * L.b - 6 + "px" : "100%";
+      // khung cuộn luôn chứa trọn số hàng, không có hàng nào bị cắt đôi
+      const R = Math.max(3, Math.floor((K.H() - 470 - (o.rieng ? -84 : 0) + 6) / BUOC));
+      trang = Math.min(R, n);
+      cuon.style.maxHeight = L.C === 1 ? R * BUOC - 6 + "px" : "";
       return true;
     };
-    const cham = () => ((yenTu = Date.now()), (pha = 0));
+    const cham = () => (yenTu = Date.now());
     ["wheel", "pointerdown", "pointermove", "keydown"].forEach((k) => cuon.addEventListener(k, cham, { passive: true }));
     return {
       ve(v) {
@@ -117,12 +122,12 @@
       nhip() {
         if (!V) return;
         if (++chamT % 5 === 0) V.ban.forEach((b) => hang.get(b.uid) && tinhTrang(hang.get(b.uid), b));
-        // Tự cuộn: yên tay 6 giây thì trôi xuống chậm, tới cuối dừng 4 giây rồi về đầu
+        // Tự lật trang: yên tay 6 giây thì sang các hàng kế tiếp, tới cuối thì về đầu (trang đầu ở lại lâu hơn)
         const het = cuon.scrollHeight - cuon.clientHeight;
-        if (L.C !== 1 || het < 8 || Date.now() - yenTu < 6000 || Date.now() < nghi || yen()) return;
-        if (cuon.scrollTop >= het - 2) { if (pha !== 2) ((pha = 2), (nghi = Date.now() + 4000)); else (cuon.scrollTo({ top: 0, behavior: "smooth" }), (pha = 0), (nghi = Date.now() + 6500)); return; }
-        pha = 1;
-        cuon.scrollBy({ top: 9, behavior: "auto" });
+        if (L.C !== 1 || het < 8 || Date.now() - yenTu < 6000 || Date.now() < nghi) return;
+        const dau = cuon.scrollTop >= het - 4;
+        cuon.scrollTo({ top: dau ? 0 : Math.min(het, Math.round(cuon.scrollTop / BUOC) * BUOC + trang * BUOC), behavior: yen() ? "auto" : "smooth" });
+        nghi = Date.now() + (dau ? 9000 : 6000);
       },
       lai: () => { L = {}; V && this_ve(V); },
       huy() { clearTimeout(hen); }
@@ -169,7 +174,7 @@
     let bang = null, cu = "", keuT = 0, V = null, kho = false, mo = false;
     const ca = () => K.nho("ca") === "1";
     const TAO = {
-      xep: () => C.bangXep(b, K, { ca: () => g.classList.contains("ca"), khiDan: () => K.keu("len"), khiDap: (x, v) => { if (Date.now() - keuT > 2600 && v.dung) ((keuT = Date.now()), K.keu("cong")); } }),
+      xep: () => C.bangXep(b, K, { rieng, ca: () => g.classList.contains("ca"), khiDan: () => K.keu("len"), khiDap: (x, v) => { if (Date.now() - keuT > 2600 && v.dung) ((keuT = Date.now()), K.keu("cong")); } }),
       cau: () => { const x = C.bangCau(b, K); x.kho(kho); x.mo(mo); return x; },
       theo: () => C.bangTheo(b, K)
     };
