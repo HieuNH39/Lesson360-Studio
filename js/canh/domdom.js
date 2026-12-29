@@ -7,7 +7,7 @@
     doc: { cx: 450, bs: 985, bt: 1085, cu: [270, 206], nam: [[190, 1262, 1.2, 0], [96, 1206, 0.9, 0], [724, 1262, 1.15, 1], [806, 1200, 0.9, 0], [290, 1326, 0.8, 2]], cua: [832, 1150, 160] }
   };
   C.them("domdom", {
-    anh: { ngang: ["n1"], doc: ["d1"], chung: ["t1", "s1"] }, t0: 21, diu: 0.28,
+    anh: { ngang: ["n1"], doc: ["d1"], chung: ["t1", "s1"] }, t0: 21, diu: 0.55, em: 0.86,
     dung(S) {
       const g = S.g || (S.g = {}), h = (g.h = S.doc ? H.doc : H.ngang), r = rd(12), n = S.may ? 48 : S.chat ? 128 : 70, { W, H: cao } = S, A = S.anh[S.doc ? "d1" : "n1"];
       // rừng đầy đom đóm: ánh vàng xanh hắt lên thân cây, mặt suối, thảm rêu (vẽ một lần)
@@ -32,8 +32,8 @@
       const nhip = (X, Y, q) => { const s = Math.sin(t * 1.35 - X * 0.0042 - Y * 0.002 + 0.35 * Math.sin(q)); return Math.pow(kep(0.5 + 0.5 * s), 2.2); };
       for (const d of g.dom) {
         const co = muot(d.th - 0.035, d.th + 0.02, day); if (co < 0.01) continue; // từng con hiện dần
-        const X = d.X + Math.sin(t * d.v + d.f) * d.a + Math.sin(t * d.v * 2.7 + d.q) * d.a * 0.22, Y = d.Y + Math.cos(t * d.v * 1.3 + d.q) * d.b + Math.sin(t * d.v * 3.1 + d.f) * d.b * 0.25, l = nhip(X, Y, d.q), a = (0.2 + 0.8 * l) * co, k = d.k * 1.3;
-        S.dat(S.vang(d.m ? "#FFC247" : "#CDEB4E", 26 * k), X, Y, 0.72 * a); S.dat(S.vang("#FFFCD0", 7.5 * k), X, Y, (0.35 + 0.65 * l) * co);
+        const X = d.X + Math.sin(t * d.v + d.f) * d.a + Math.sin(t * d.v * 2.7 + d.q) * d.a * 0.22, Y = d.Y + Math.cos(t * d.v * 1.3 + d.q) * d.b + Math.sin(t * d.v * 3.1 + d.f) * d.b * 0.25, l = nhip(X, Y, d.q), em = S.em(X, Y), a = (0.2 + 0.8 * l) * co * em, k = d.k * 1.3;
+        S.dat(S.vang(d.m ? "#FFC247" : "#CDEB4E", 26 * k), X, Y, 0.72 * a); S.dat(S.vang("#FFFCD0", 7.5 * k), X, Y, (0.35 + 0.65 * l) * co * em);
         if (Y < h.bs && Y > h.bs - 330 && l > 0.25) { const yr = h.bs + (h.bs - Y) * 0.26 + 6; if (yr < h.bt - 3) S.dat(S.vang(d.m ? "#FFC247" : "#CDEB4E", 20 * k, 0.5), X + 3 * Math.sin(t * 2 + X), yr, 0.42 * l * co); }
       }
       x.globalCompositeOperation = "source-over"; x.globalAlpha = 1;

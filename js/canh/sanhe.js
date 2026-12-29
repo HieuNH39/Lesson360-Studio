@@ -11,7 +11,7 @@
   const CH = (() => { const L = []; const cung = (a, b, dinh) => { const t1 = Math.sqrt((2 * (dinh - a[2])) / g0), t2 = Math.sqrt((2 * (dinh - b[2])) / g0); L.push([t1 + t2, a, b, dinh, t1]); }; cung([-7.4, 5.9, 0], [-5.4, 6.1, 0], 1.25); cung([-5.4, 6.1, 0], [-3.7, 6.6, 0], 1.1); cung([-3.7, 6.6, 0], [-2.4, 7.2, 0], 1.0); cung([-2.4, 7.2, 0], [0, 8.95, 3.05], 4.35); cung([0, 8.95, 3.05], [0.12, 8.85, 0], 3.06); cung([0.12, 8.85, 0], [1.15, 8.3, 0], 0.85); cung([1.15, 8.3, 0], [2, 7.85, 0], 0.42); cung([2, 7.85, 0], [2.7, 7.5, 0], 0.18); L.push([3.2, [2.7, 7.5, 0], [9.5, 6.4, 0], 0, 0]); return L; })(), VAO = CH.slice(0, 4).reduce((a, q) => a + q[0], 0), TONG = CH.reduce((a, q) => a + q[0], 0), CK = TONG + 2.2;
   const bong = (u) => { let k = 0; while (k < CH.length && u > CH[k][0]) u -= CH[k++][0]; if (k >= CH.length) return null; const [T, a, b, d, t1] = CH[k], q = u / T; let h = d ? d - (g0 / 2) * (u - t1) * (u - t1) : 0; return { X: lerp(a[0], b[0], d ? q : 1 - (1 - q) ** 1.6), Z: lerp(a[1], b[1], q), h: Math.max(0, h), k }; };
   C.them("sanhe", {
-    anh: { ngang: ["n1"], doc: ["d1"], chung: ["v"] }, t0: 3.05, diu: 0,
+    anh: { ngang: ["n1"], doc: ["d1"], chung: ["v"] }, t0: 3.05, diu: 0.55, em: 0.7, emDam: 0.4, emMau: "#7A4038",
     dung(S) {
       const g = S.g || (S.g = {}), h = (g.h = S.doc ? H.doc : H.ngang), A = S.anh[S.doc ? "d1" : "n1"], r = rd(7);
       // bản chạng vạng: phủ lam lên trời và sân, giữ ấm chân trời (vẽ một lần)

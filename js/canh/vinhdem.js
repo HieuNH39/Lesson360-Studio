@@ -26,7 +26,7 @@
     const v = Math.sin(t * 1.7) * 26; x.save(); x.translate(X, Y); x.scale(s * d, s); x.strokeStyle = "#2C7C8C"; x.lineWidth = 3; x.lineCap = "round"; x.beginPath(); x.moveTo(-40, 2); x.quadraticCurveTo(-100, 6 + v * 0.2, -160, 2 - v * 0.3); x.stroke(); const g = x.createLinearGradient(0, -40, 0, 30); g.addColorStop(0, "#5FC4C4"); g.addColorStop(0.5, "#1F6A7C"); g.addColorStop(1, "#0C3646"); x.fillStyle = g; x.beginPath(); x.moveTo(62, 0); x.quadraticCurveTo(34, -22, 4, -34 - v * 1.3); x.quadraticCurveTo(-18, -14, -44, 0); x.quadraticCurveTo(-14, 12, 10, 28 + v * 0.7); x.quadraticCurveTo(38, 14, 62, 0); x.fill(); x.fillStyle = "#BFFFF2"; for (const [a, b] of [[6, -14], [-8, -8], [22, -6], [0, 6], [-20, 0]]) { x.beginPath(); x.arc(a, b, 2.2, 0, TAU); x.fill(); } x.fillStyle = "#1F6A7C"; x.beginPath(); x.moveTo(58, -4); x.quadraticCurveTo(76, -8, 78, -1); x.quadraticCurveTo(72, -2, 60, 3); x.fill(); x.restore();
   }
   C.them("vinhdem", {
-    anh: { ngang: ["n1", "nl"], doc: ["d1", "dl"] }, t0: 12, diu: 0.26,
+    anh: { ngang: ["n1", "nl"], doc: ["d1", "dl"] }, t0: 12, diu: 0.55, em: 0.86,
     dung(S) {
       const g = S.g || (S.g = {}), h = (g.h = S.doc ? H.doc : H.ngang), r = rd(5), A = S.anh[S.doc ? "d1" : "n1"], day = S.may ? 0.5 : S.chat ? 1 : 0.6;
       if (g.goc !== A) { g.goc = A; g.ram = S.bien(A, (y, w, k, q) => { h.san.forEach(([X, Y, R, m]) => { S.loe(y, q, X, Y, R * 1.35, m, 0.4); S.loe(y, q, X, Y + R * 0.4, R * 1.8, m, 0.24, 0.26); }); S.loe(y, q, h.mx, -40, S.doc ? 520 : 700, "#8FF0E0", 0.4, 0.8); S.loe(y, q, h.mx, h.sy + 110, S.doc ? 420 : 620, "#6FE0D0", 0.12, 0.3); }); }
