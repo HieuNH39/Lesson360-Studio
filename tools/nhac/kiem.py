@@ -4,6 +4,20 @@ import sys, pickle, warnings; warnings.filterwarnings('ignore')
 from phoi import *
 import xu_ly as X
 KY = X.KY
+def cau_lap(P): # câu hai ô (cao độ tương đối, nhịp) của từng bè giai điệu lặp y hệt mấy lần
+    from collections import defaultdict
+    nh, N = P['nhip'], P['o']; D = defaultdict(set)
+    for k, (ns, chinh, tr) in P['be'].items():
+        if not chinh: continue
+        for o in range(0, N - 1):
+            c = sorted((round(x[5] - o * nh), round(x[1])) for x in ns if o * nh - .3 <= x[5] < (o + 2) * nh - .3)
+            if len(c) >= 6: D[tuple((u, p - c[0][1]) for u, p in c)].add(o)
+    ds = [sorted(v) for v in D.values()]; m = max((len(v) for v in ds), default=0); return m, [v for v in ds if len(v) == m][:3]
+def so_do(P, y): # mật độ nốt, độ sáng phổ, độ to, tỉ lệ trống của từng đoạn
+    o_s = P['nhip'] * P['q']; ed = [o for _, o in P['doan']] + [P['o']]; R = []
+    for (t, a), b in zip(P['doan'], ed[1:]):
+        z = y[int(a * o_s * SR):int(b * o_s * SR)]; f, S = signal.welch(z.mean(1), SR, nperseg=4096); n = sum(1 for ns, _, _ in P['be'].values() for x in ns if a * P['nhip'] <= x[5] < b * P['nhip']) / ((b - a) * o_s); R.append((t, round(n, 1), round(float((f * S ** .5).sum() / (S ** .5).sum())), round(lufs(z), 1)))
+    return R
 def bai(id):
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
     P = pickle.load(open(f'{KHO}/{id}.pkl', 'rb')); y0 = X.doc(f'{RA}/{id}.m4a'); q, nh, N = P['q'], P['nhip'], P['o']; o_s = nh * q; T = P.get('T', 0.); a_, b_ = P.get('diem', (0., P['L'])); H = [HopAm(u, l, g, iv, g, t) for u, l, g, iv, t in P['H']]; y = y0[int(.2 * SR):int((.2 + P['L']) * SR)]; tong = hop = cang = 0; xau = []
@@ -34,5 +48,6 @@ def bai(id):
     a = fig.add_subplot(G[3, 0]); a.imshow(Q, origin='lower', cmap='viridis', vmin=.3, vmax=1); [(a.axvline(b - .5, color='w', lw=.7), a.axhline(b - .5, color='w', lw=.7)) for b in B[1:-1]]; a.set_title('Tự giống nhau theo ô nhịp')
     a = fig.add_subplot(G[3, 1]); w4 = int(3.5 * SR); dd = np.concatenate([y0[E - w4:E], y0[A:A + w4]]).mean(1); f_, u, Pp = signal.spectrogram(dd, SR, nperseg=2048, noverlap=1536); a.pcolormesh(u - 3.5, f_, 10 * np.log10(Pp + 1e-11), vmin=-95, vmax=-35, cmap='magma', shading='auto', rasterized=True); a.set_yscale('log'); a.set_ylim(40, 14000); a.axvline(0, color='cyan', lw=.8); a.set_title(f'Nghe qua chỗ nối vòng ({b_:.1f} s về {a_:.1f} s)')
     a = fig.add_subplot(G[2, 2]); t = np.arange(len(im)) / 10; a.plot(t, 20 * np.log10(im + 1e-9), 'k', lw=.7); a.set_ylim(-50, -5); [a.axvline(b * o_s, color='r', lw=.8) for b in B]; a.set_title('Độ lớn (dB)'); a = fig.add_subplot(G[3, 2]); a.semilogx(BANG, pho_bang(y), 'b'); a.semilogx(BANG, duong_mau(), 'k--'); a.set_ylim(-35, 15); a.set_title('Phổ trung bình và đường mẫu'); plt.tight_layout(); plt.savefig(f'{XEM}/{id}.png', dpi=58); plt.close()
-    return dict(hop=hop / tong * 100, cang=cang / tong * 100, giong=KY[g[1]] + ('m' if g[2] else ''), lap=lap, e=e, im=20 * np.log10(im.min() + 1e-9), noi=np.mean(np.array(kh) < noi) * 100, lr=lr, P=P, dai=len(y0) / SR - .55, lufs=lufs(y0[int(.2 * SR):E]), tp=20 * np.log10(dinh_that(y0)), mb=os.path.getsize(f'{RA}/{id}.m4a') / 1e6)
+    im2 = im[5:-5]; vo = int((np.abs(y0) >= .995).sum()); cl = cau_lap(P); sd = so_do(P, y)
+    return dict(vo=vo, lap_cau=cl, sd=sd, im_t=float((np.argmin(im2) + 5) / 10), hop=hop / tong * 100, cang=cang / tong * 100, giong=KY[g[1]] + ('m' if g[2] else ''), lap=lap, e=e, im=20 * np.log10(im.min() + 1e-9), noi=np.mean(np.array(kh) < noi) * 100, lr=lr, P=P, dai=len(y0) / SR - .55, lufs=lufs(y0[int(.2 * SR):E]), tp=20 * np.log10(dinh_that(y0)), mb=os.path.getsize(f'{RA}/{id}.m4a') / 1e6)
 if __name__ == '__main__': [bai(k) for k in sys.argv[1:]]

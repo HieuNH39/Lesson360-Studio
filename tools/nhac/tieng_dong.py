@@ -4,6 +4,7 @@ import sys, json, os, math, hashlib, subprocess, warnings
 warnings.filterwarnings('ignore')
 from may import *
 from may import _loc, _tim
+import tap as TP
 GOC = os.path.dirname(os.path.abspath(__file__)); RA = os.path.normpath(GOC + '/../../assets/nhac'); NOTS = (53, 58, 63, 68, 73, 78, 83, 88)
 CO = lambda y: y.mean(1) if y.ndim > 1 else y
 def cong(*a): # cộng nhiều lớp (mẫu, dB)
@@ -24,21 +25,26 @@ def ghita(p):
     global _ghita; _ghita = _ghita or tone('guitar-acoustic'); return _ghita.ve(not_(p, .8), S(1.3))
 def hac(p):
     global _hac; _hac = _hac or tone('harp'); return _hac.ve(not_(p, 1.), S(1.6))
+def that(t, p, l=.8, v=.8, r=.25): return TP.gay_(t, [(0., p, l, v, {})], S(l + r * 5 + .1), rel=r, lech=0) # nhạc cụ thu thật
+def hat(t, p, l=.2, v=.8): return TP.ngan_(t, [(0., p, l, v, {'nhanh': 1})], S(l + .5), mem=.012, rel=.06, vuot=0.)
+def dan_tranh(p, l=.9): return TP.tranh().dung([(0., p, l, .8, {'dut': 1})], S(l + 1.2), ngan=.3)
+DONG = ((1, .8, .9), (2.0, .3, .5), (2.99, .34, .34), (4.1, .2, .2), (5.43, .12, .12)) # âm đồng thanh nhỏ
 AM = { # âm sắc từng chủ đề: (tên nhạc cụ, hàm dựng một nốt, thời gian ngân, lọc)
-    'phoden': ('đàn tranh, đàn điện', lambda p: cong((gay(not_(p, 1.1), S(1.5), 'tranh', t60=5), 0), (ep(not_(p, .9), S(1.4)), -11)), 1.25, (('hs', 5000, .7, -3),)),
-    'gatroi': ('synth gảy, chuông kính', lambda p: cong((cua(not_(p, .14), S(1.), so=5, lech=10, A=.002, D=.16, S=.0, Rl=.12, fc=500, fe=4600, fd=.08, res=.3), 0), (chuong(not_(p + 12, .5, .6), S(1.1), THUY_TINH), -13)), .95, (('lp', 8000),)),
-    'domdom': ('kalimba', lambda p: cong((chuong(not_(p), S(1.2), KALIMBA), 0), (soi(p, 1., 108), -4)), 1.1, (('hp', 120),)),
-    'vinhdem': ('marimba, giọt nước', lambda p: cong((soi(p, .9, 12), 0), (chuong(not_(p), S(1.), GO_GO), -4), (np.pad(giot(float(hz(p)) * 1.0, .07), (S(.012), 0)), -13)), .95, (('lp', 9000),)),
-    'sanhe': ('kèn đồng, đàn điện', lambda p: cong((cat_ngan(CO(soi(p, .22, 61)), .2, .05), 0), (ep(not_(p, .5), S(.8)), -6)), .55, (('lp', 6800), ('hp', 110), ('pk', 900, .8, 2))),
-    'chuyentau': ('ghi-ta thùng, chuông nhỏ', lambda p: cong((ghita(p), 0), (soi(p + 12, .8, 9), -15)), 1.15, (('hp', 90),)),
-    'hoanglien': ('đàn đá, sáo Mông', lambda p: cong((chuong(not_(p), S(1.2), DAN_DA), 0), (np.pad(CO(hoi(not_(p, .2, .7), S(.6), 'saomong', att=.02, nha=.07, vut=-.6)), (S(.01), 0)), -9)), 1., (('lp', 8500),)),
-    'caythan': ('dây bật, celesta', lambda p: cong((soi(p, .6, 45), 0), (soi(p + 12 if p < 76 else p, .8, 8), -9)), 1., ()),
-    'dentroi': ('đàn hạc, chuông kính', lambda p: cong((hac(p), 0), (chuong(not_(p + 12, .6, .5), S(1.6), THUY_TINH), -17)), 1.45, (('hs', 6000, .7, -2),)),
-    'vucsau': ('đàn rung, tiếng sonar', lambda p: cong((soi(p, 1.2, 11), 0), (np.sin(TAU * float(hz(p)) * np.arange(S(1.5)) / SR) * np.exp(-np.arange(S(1.5)) / SR / .4) * np.minimum(1, np.arange(S(1.5)) / SR / .012), -5)), 1.5, (('lp', 5200),)),
-    'trongtran': ('đàn nguyệt, phách', lambda p: cong((gay(not_(p, .6), S(1.), 'nguyet', t60=1.9, vt=.16, sang=.22), 0), (go_vanh(1900, dai=.06), -14)), .85, (('lp', 8000),)),
-    'vuan': ('đàn rung', lambda p: cong((soi(p, 1., 11), 0), (gay(not_(p - 12, .3), S(.7), 'ghita', t60=1., vt=.2, sang=.35), -13)), 1.15, (('lp', 7500),)),
-    'thuongcang': ('măng-đô-lin, phong cầm', lambda p: cong((soi(p, .9, 25, 16), 0), (cat_ngan(CO(soi(p, .3, 21)), .24, .07), -12)), .95, (('lp', 9000),)),
-    'sanh': ('synth gảy, marimba', lambda p: cong((cua(not_(p, .12), S(.9), so=3, lech=7, A=.002, D=.14, S=.0, Rl=.1, fc=420, fe=3000, fd=.07, vuong=.3), 0), (soi(p, .8, 12), -2)), .85, (('lp', 8500),)),
+    'sandau': ('đàn tranh, chuông đồng', lambda p: cong((dan_tranh(p), 0), (chuong(not_(p), S(1.2), DONG), -6)), 1.1, (('hs', 6000, .7, -2),)),
+    'phoden': ('đàn tranh, Rhodes', lambda p: cong((dan_tranh(p, 1.1), 0), (that(TP.rhodes, p, .9), -10)), 1.25, (('hs', 6000, .7, -2),)),
+    'gatroi': ('synth gảy, đàn FM', lambda p: cong((cua(not_(p, .14), S(1.), so=5, lech=10, A=.002, D=.16, S=.0, Rl=.12, fc=500, fe=4600, fd=.08, res=.3), 0), (that(TP.fm, p + 12 if p < 80 else p, .6), -7)), .95, (('lp', 8000),)),
+    'domdom': ('kalimba', lambda p: cong((that(TP.kalimba, p, 1.), 0), (that(TP.chuong_nho, p + 12 if p < 80 else p, .6), -17)), 1.1, (('hp', 120),)),
+    'vinhdem': ('marimba, giọt nước', lambda p: cong((that(TP.marimba, p, .9), 0), (np.pad(giot(float(hz(p)), .07), (S(.012), 0)), -12)), .95, (('lp', 9000),)),
+    'sanhe': ('kèn trumpet, Rhodes', lambda p: cong((that(TP.trompet_ngan, p, .22, r=.05), 0), (that(TP.rhodes, p, .5), -6)), .55, (('lp', 7200), ('hp', 140))),
+    'chuyentau': ('ghi-ta thùng, chuông nhỏ', lambda p: cong((that(TP.vom, p, .9), 0), (that(TP.chuong_nho, p + 12 if p < 80 else p, .7), -15)), 1.15, (('hp', 90),)),
+    'hoanglien': ('mõ gỗ, sáo Mông', lambda p: cong((that(TP.marimba, p, .5), 0), (hat(TP.luoi_ga, p, .22), -5)), .9, (('lp', 8000),)),
+    'caythan': ('dây bật, celesta', lambda p: cong((that(TP.violin_bat if p > 62 else TP.viola_bat, p, .5), 0), (soi(p + 12 if p < 76 else p, .8, 8), -9)), 1., ()),
+    'dentroi': ('đàn hạc, chuông kính', lambda p: cong((that(TP.hac, p, 1.1, r=.4), 0), (chuong(not_(p + 12, .6, .5), S(1.6), THUY_TINH), -17)), 1.45, (('hs', 6000, .7, -2),)),
+    'vucsau': ('đàn rung, tiếng sonar', lambda p: cong((that(TP.rung_em, p, 1.2), 0), (np.sin(TAU * float(hz(p)) * np.arange(S(1.5)) / SR) * np.exp(-np.arange(S(1.5)) / SR / .4) * np.minimum(1, np.arange(S(1.5)) / SR / .012), -5)), 1.5, (('lp', 5200),)),
+    'trongtran': ('đàn nguyệt, phách', lambda p: cong((that(TP.nguyet, p, .6), 0), (go_vanh(1900, dai=.06), -14)), .85, (('lp', 8500),)),
+    'vuan': ('đàn rung, contrabass', lambda p: cong((that(TP.rung_cung, p, 1.), 0), (that(TP.contra, p - 24, .3), -12)), 1.15, (('lp', 7500),)),
+    'thuongcang': ('măng-đô-lin, phong cầm', lambda p: cong((soi(p, .9, 25, 16), 0), (hat(TP.luoi_ga, p, .26), -11)), .95, (('lp', 9000),)),
+    'sanh': ('marimba, Rhodes', lambda p: cong((that(TP.marimba, p, .8), 0), (that(TP.rhodes, p, .6), -4)), .9, (('lp', 8500),)),
 }
 def _tim1(m): return cat_dau(doc_tep(_tim('minicut*/package/' + m)[0]))
 def tieng_chung():
