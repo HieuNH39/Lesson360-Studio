@@ -103,7 +103,7 @@
       let sang = 0, vong = [], chu = "", chuT = 0, mauChu = "", tr = null, cuK = 0;
       loi.textContent = s.h ? "" : "Gõ khi vòng sáng chạm mặt trống";
       const ve = (x, dt, t, st) => {
-        if (!s || s.b !== "danh") return; const e = e0(), W = st.VW, H = st.VH, R = Math.min(W * 0.35, H * 0.34), X = W / 2, Y = H * 0.52, xa = Math.min(0.95, (W * 0.5 - 10) / R - 1.02 + 0.12), p = (e - L.trong) / L.p; sang = Math.max(0, sang - dt * 4);
+        if (!s || s.b !== "danh") return; const e = e0(), W = st.VW, H = st.VH, R = Math.min(W * 0.35, H * 0.31), X = W / 2, Y = H * 0.5, xa = Math.min(0.95, (W * 0.5 - 10) / R - 0.9, (H * 0.5 - (s.h ? 10 : 72)) / R - 1.04), p = (e - L.trong) / L.p; sang = Math.max(0, sang - dt * 4);
         if (!tr || cuK !== st.K * R) { cuK = st.K * R; tr = dungTrong(d, R, Math.min(2, st.K), 1); }
         m.vat = [X, Y, R]; Z.den(x, X, Y, R * 2.3, d.s, 0.2 + sang * 0.45); const nay = 1 + sang * sang * 0.045; x.save(); x.translate(X, Y); x.scale(nay, nay); x.drawImage(tr.c, -tr.ox, -tr.oy, tr.w, tr.h); if (sang > 0.02) { x.globalCompositeOperation = "lighter"; x.globalAlpha = Math.min(0.85, sang); x.drawImage(tr.g, -tr.ox, -tr.oy, tr.w, tr.h); } x.restore();
         vong = vong.filter((q) => { q.t += dt; Z.vong(x, X, Y, R, R, q.t / 0.55, q.c, { k0: 0.15, k1: q.to ? 1.7 : 1.05, day: R * 0.1, a: q.to ? 1 : 0.6 }); return q.t < 0.55; });
