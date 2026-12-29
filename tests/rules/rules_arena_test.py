@@ -1,7 +1,7 @@
 # Kiểm thử luật bảo mật nhánh l360/arena trên Firebase Database Emulator.
 # Chạy: cd tests/rules && firebase emulators:exec --only database --project demo-l360 "python3 rules_arena_test.py"
-import json, base64, time, urllib.request, urllib.error, sys
-B = "http://127.0.0.1:9000"; NS = "demo-l360-default-rtdb"
+import json, base64, os, time, urllib.request, urllib.error, sys
+B = "http://127.0.0.1:" + os.environ.get("DBP", "9000"); NS = "demo-l360-default-rtdb"
 def tok(uid, prov="password"):
     if uid == "owner": return "owner"
     e = lambda o: base64.urlsafe_b64encode(json.dumps(o).encode()).rstrip(b"=").decode()
