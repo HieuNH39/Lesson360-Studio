@@ -3,25 +3,25 @@
 import base64, os, glob, hashlib, re, json, time
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORE = ["js/config.js", "js/vendor/qrcode.js", "js/vendor/firebase/firebase-app-compat.js", "js/vendor/firebase/firebase-auth-compat.js", "js/vendor/firebase/firebase-database-compat.js",
-        "js/core/util.js", "js/core/congthuc.js", "js/core/store.js", "js/core/design.js", "js/core/sound.js", "js/core/ui.js", "js/core/blocks.js", "js/core/khoimon.js", "js/core/docai.js",
-        "js/data/sgk.js", "js/data/sgkkhac.js", "js/data/eduhistory.js", "js/core/curriculum.js", "js/core/pack.js", "js/core/khobai.js", "js/core/room.js", "js/core/shell.js", "js/core/capnhat.js", "js/core/lich.js", "js/core/help.js", "js/core/auth.js", "js/core/library.js", "js/core/ppct.js",
-        "js/data/heritage-sites.js", "js/activities/basic.js", "js/activities/game.js", "js/activities/interactive.js", "js/activities/group.js", "js/activities/explore.js", "js/activities/web.js", "js/activities/fun.js"]
+        "js/core/util.js", "js/core/dochu.js", "js/core/congthuc.js", "js/core/store.js", "js/core/design.js", "js/core/nhandien.js", "js/core/sound.js", "js/core/ui.js", "js/core/blocks.js", "js/core/khoimon.js", "js/core/khoihinh.js", "js/core/docai.js",
+        "js/data/sgk.js", "js/data/sgkkhac.js", "js/data/eduhistory.js", "js/core/curriculum.js", "js/core/pack.js", "js/core/khobai.js", "js/core/nac.js", "js/core/nhanlop.js", "js/core/viec.js", "js/core/khungday.js", "js/core/room.js", "js/core/shell.js", "js/core/capnhat.js", "js/core/lich.js", "js/core/help.js", "js/core/auth.js", "js/core/library.js", "js/core/ppct.js",
+        "js/data/heritage-sites.js", "js/activities/basic.js", "js/activities/game.js", "js/activities/interactive.js", "js/activities/group.js", "js/activities/explore.js", "js/activities/web.js", "js/activities/fun.js", "js/activities/thaoluan.js", "js/activities/cungdo.js"]
 LOI_HS = {"js/config.js", "js/vendor/firebase/firebase-app-compat.js", "js/vendor/firebase/firebase-auth-compat.js", "js/vendor/firebase/firebase-database-compat.js",
           "js/core/util.js", "js/core/congthuc.js", "js/core/store.js", "js/core/sound.js", "js/core/ui.js", "js/core/blocks.js"}
 PACKS = sorted(os.path.relpath(p, root) for p in glob.glob(os.path.join(root, "packs/*.js")))
 NH = ["js/core/nh.js", "js/core/nhxuat.js", "js/core/nhai.js", "js/core/nhedit.js", "js/core/nhde.js"]
-STUDIO = ["js/core/monhoc.js", "js/core/architect.js", "js/core/images.js", "js/core/khbd.js", "js/core/pptmau.js", "js/core/pptx.js"]
+STUDIO = ["js/data/mucluc.js", "js/data/nlai2422.js", "js/core/monhoc.js", "js/core/architect.js", "js/core/kichban.js", "js/core/loinhac.js", "js/core/images.js", "js/core/khbd.js", "js/core/pptxkhung.js", "js/core/pptxhauki.js", "js/core/pptxkhoi.js", "js/core/pptx.js"]
 PAGES = {
     "index.html": ("Lesson 360° Studio – Xưởng AI kiến tạo bài học số từ giáo án", [], True, "js/pages/portal.js", ""),
     "thuvien.html": ("Thư viện bài học – Lesson 360°", [], True, "js/pages/library.js", ""),
-    "studio.html": ("Soạn bài – Lesson 360° Studio", STUDIO, True, "js/pages/studio.js", ""),
+    "studio.html": ("Xem và sửa bài – Lesson 360° Studio", STUDIO, True, "js/pages/studio.js", ""),
     "giaovien.html": ("Dạy học – Lesson 360°", ["js/core/nhanxet.js", "js/core/lophoc.js"], True, "js/pages/host.js", ""),
     "manchieu.html": ("Màn chiếu – Lesson 360°", [], True, "js/pages/screen.js", "screen"),
     "hocsinh.html": ("Vào lớp – Lesson 360°", ["js/core/lock.js"], True, "js/pages/student.js", ""),
     "insight.html": ("Dữ liệu 360 – Lesson 360°", ["js/core/architect.js"], True, "js/pages/insight.js", ""),
     "ppct.html": ("Phụ lục 1 – Kế hoạch dạy học môn – Lesson 360°", [], False, "js/pages/ppct.js", ""),
     "taikhoan.html": ("Tài khoản & quản trị – Lesson 360°", [], False, "js/pages/account.js", ""),
-    "giaoan.html": ("Soạn giáo án (Phụ lục 4) – Lesson 360°", STUDIO, False, "js/pages/giaoan.js", ""),
+    "giaoan.html": ("Soạn bài: giáo án, PowerPoint, tiết học – Lesson 360°", STUDIO, False, "js/pages/giaoan.js", ""),
     "baogiang.html": ("Báo giảng CSDL – Lesson 360°", ["js/core/baogiang.js"], False, "js/pages/baogiang.js", ""),
     "tiendo.html": ("Tiến độ của tổ – Lesson 360°", [], False, "js/pages/tiendo.js", ""),
     "lophoc.html": ("Danh sách lớp – Lesson 360°", ["js/core/lophoc.js"], False, "js/pages/lophoc.js", ""),
@@ -49,7 +49,7 @@ BOOT = (
     "(function(){try{var r=document.documentElement,a=document.getElementById('app');r.classList.add('l360-boot');"
     "if(/giaodien=ngang/.test(location.search)||localStorage.getItem('l360:menu')==='ngang')return;"
     "var s=JSON.parse(sessionStorage.getItem('l360:shell')||'null');if(!s||s.v!==1||!s.h||!s.a)return;"
-    "var f=(location.pathname.split('/').pop()||'index.html').toLowerCase(),home=f==='index.html',sub=__SUB__;"
+    "var f=(location.pathname.split('/').pop()||'index.html').toLowerCase(),home=f==='index.html',sub=__SUB__;if(f==='studio.html')f='giaoan.html';"
     "a.innerHTML=s.h+s.a+'<div class=\"sb-scrim no-print\" id=\"sbScrim\"></div><main class=\"wrap l360-wait\"></main>';"
     "r.classList.add('sb','app');r.classList.remove('sb-live','sb-open');r.classList.toggle('sb-mini',localStorage.getItem('l360:sbmini')==='1');"
     "var on=null;[].forEach.call(a.querySelectorAll('.sb-nav a,.sb-foot a'),function(x){var m=(x.getAttribute('href')||'').split('?')[0].toLowerCase()===f;"
@@ -111,7 +111,7 @@ for name, (title, extra, packs, page, kind) in PAGES.items():
     # Máy học sinh trong Arena chỉ cần phần loi: cả lớp vào cùng lúc nên tải càng ít càng nhanh
     loi = [x for x in CORE if x in LOI_HS] if name == "arenachoi.html" else CORE
     scripts = loi + (PACKS if packs else []) + extra + [page]
-    css = f'<link rel="stylesheet" href="{V("assets/css/l360.css")}">' + (f'\n<link rel="stylesheet" href="{V("assets/css/screen.css")}">' if kind == "screen" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/san.css" if name == "arenachoi.html" else "assets/css/arena.css")}">' if kind == "arena" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/choi.css")}">' if name == "arenachoi.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenachieu.css")}">' if name == "arenachieu.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenagv.css")}">' if name == "arena.html" else "")
+    css = f'<link rel="stylesheet" href="{V("assets/css/l360.css")}">' + (f'\n<link rel="stylesheet" href="{V("assets/css/screen.css")}">' if kind == "screen" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/lop.css")}">' if name in ("hocsinh.html", "giaovien.html") else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/san.css" if name == "arenachoi.html" else "assets/css/arena.css")}">' if kind == "arena" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/choi.css")}">' if name == "arenachoi.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenachieu.css")}">' if name == "arenachieu.html" else "") + (f'\n<link rel="stylesheet" href="{V("assets/css/arenagv.css")}">' if name == "arena.html" else "")
     body = '<div class="stage" id="stage"></div>' if kind == "screen" else '<div id="app"></div>'
     stage = name in ("manchieu.html", "hocsinh.html", "arenachoi.html", "arenachieu.html")
     # 360° Arena có khung riêng nên không dựng lại menu của Lesson 360° lúc tải
