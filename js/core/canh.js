@@ -4,15 +4,15 @@
 (function () {
   const L360 = (window.L360 = window.L360 || {});
   const Canh = (L360.Canh = L360.Canh || {});
-  const BAN = "f8888481"; // mã nội dung của js/canh và assets/canh, do tools/build_pages.py ghi
+  const BAN = "9eba33ad"; // mã nội dung của js/canh và assets/canh, do tools/build_pages.py ghi
   const goc = (() => { const s = document.currentScript; return s && s.src ? s.src.replace(/js\/core\/canh\.js.*$/, "") : ""; })();
 
   /* ---------- Bảng màu ----------
      nen, nen2: nền trang khi ảnh chưa kịp tải · phien: phiến câu hỏi · chu: chữ (đọc được trên phien, cả bốn ô, dung và sai) · chu2: chữ phụ trên phien
      nhan, nhan2: màu nhấn · chuNhan: chữ đặt trên nhan · o: bốn phiến đáp án · dung, sai: phiến khi đúng, sai · dungS, saiS: xanh, đỏ sáng rõ cho thanh điểm, con số trên phien · vien: nét viền mảnh */
   const DS = [
-    { id: "sandau", khu: "nhip", ten: "Sân trống đồng", mo: "Đấu trường đêm dưới mái đình cong, mặt sân là mặt trống đồng khổng lồ", toi: true,
-      mau: { nen: "#120A26", nen2: "#241749", phien: "#100B1E", chu: "#FFFFFF", chu2: "#CFC8E2", nhan: "#FFB43F", nhan2: "#3FC2EA", chuNhan: "#2A1400", vien: "#4B3F7C", o: ["#C8433A", "#923F55", "#5C3B6C", "#27377F"], dung: "#1E7A48", sai: "#B2343A", dungS: "#5FE09A", saiS: "#FF8C82" } },
+    { id: "sandau", khu: "nhip", ten: "Sân trống đồng", mo: "Đêm hội dưới mái đình, ánh vàng toả lên từ mặt trống đồng khổng lồ", toi: true,
+      mau: { nen: "#070B24", nen2: "#17386E", phien: "#0B1230", chu: "#FFFFFF", chu2: "#C3D0E6", nhan: "#FFC04D", nhan2: "#4FD6C0", chuNhan: "#2A1602", vien: "#3A568C", o: ["#2F6FA8", "#295894", "#234183", "#1C2A6E"], dung: "#1E7A48", sai: "#B2343A", dungS: "#5FE09A", saiS: "#FF8C82", vienPhieu: "#FFD58A", buc: ["#2B1511", "#B4702C", "#FFD58A", "#E89A40"] } },
     { id: "phoden", khu: "nhip", ten: "Phố đèn lồng", mo: "Phố cổ sau cơn mưa đêm, đèn lồng soi xuống mặt đường còn ướt", toi: true,
       mau: { nen: "#0C1A22", nen2: "#17343A", phien: "#12242B", chu: "#FFF3DC", chu2: "#C9D3C6", nhan: "#F2A93B", nhan2: "#E4603F", chuNhan: "#2A1405", vien: "#3E5A5C", o: ["#73303F", "#83501F", "#5F5A25", "#285C55"], dung: "#1F7046", sai: "#A33A33", dungS: "#5FD08C", saiS: "#FF8A78" } },
     { id: "gatroi", khu: "nhip", ten: "Ga trời", mo: "Nhà ga vòm kính giữa vũ trụ, tàu sao chạy qua hành tinh có vành", toi: true,
@@ -35,15 +35,15 @@
       mau: { nen: "#031019", nen2: "#0F7E8E", phien: "#06232F", chu: "#ECFBF6", chu2: "#A8CCCE", nhan: "#FFD25A", nhan2: "#38C9C2", chuNhan: "#2A1D02", vien: "#1F5868", o: ["#0C5868", "#124D7A", "#3F5E2E", "#744728"], dung: "#0F7257", sai: "#A33F3A", dungS: "#55DDA9", saiS: "#FF9384" } }
   ];
   // mau.phieu: bốn phiến đáp án cùng một dải màu [trên, dưới], chữ trắng đọc được ở cả hai đầu
-  const PHIEU = { sandau: ["#C8433A", "#27377F"], phoden: ["#B8432F", "#1C5560"], gatroi: ["#B04A3C", "#22497F"], domdom: ["#5F6A1C", "#14544A"], vinhdem: ["#1A7480", "#3A3F8C"], sanhe: ["#BF4A2A", "#245E78"], chuyentau: ["#1F7568", "#2C4F86"], hoanglien: ["#A9563A", "#234F73"], caythan: ["#75641A", "#1D5A44"], dentroi: ["#B4503F", "#3A3F90"], vucsau: ["#12707F", "#2B3C86"] };
+  const PHIEU = { sandau: ["#2F6FA8", "#1C2A6E"], phoden: ["#B8432F", "#1C5560"], gatroi: ["#B04A3C", "#22497F"], domdom: ["#5F6A1C", "#14544A"], vinhdem: ["#1A7480", "#3A3F8C"], sanhe: ["#BF4A2A", "#245E78"], chuyentau: ["#1F7568", "#2C4F86"], hoanglien: ["#A9563A", "#234F73"], caythan: ["#75641A", "#1D5A44"], dentroi: ["#B4503F", "#3A3F90"], vucsau: ["#12707F", "#2B3C86"] };
   /* ---------- Ánh sáng ---------- để nhân vật, chữ, hiệu ứng ăn nhập với cảnh (toạ độ theo khung 1600×900)
      den: màu đèn chính · vien: viền sáng hắt lên nhân vật · huong: hướng tia sáng đi tới, [phải, xuống] · troi: màu môi trường · phan: mặt đất soi bóng 0..1
      dat: dải mặt đất đứng được · nguon: nguồn sáng nhìn thấy [{x, y, r, mau}] · nguonDoc, datDoc: bản dọc 900×1600 */
   const N = (L) => L.map(([x, y, r, mau]) => ({ x, y, r, mau }));
   const SANG = {
-    sandau: { den: "#FFEAD6", vien: "#FFD9BE", huong: [0, 1], troi: "#3B2B72", phan: 0.12, dat: { y1: 600, y2: 870 }, datDoc: { y1: 900, y2: 1500 },
-      nguon: N([[428, 78, 110, "#FF9A5C"], [1172, 78, 110, "#5CCBF0"], [190, 610, 260, "#FF8A4A"], [1410, 610, 260, "#3FC2EA"], [330, 430, 300, "#FF8A4A"], [1270, 430, 300, "#3FC2EA"]]),
-      nguonDoc: N([[104, 368, 90, "#FF9A5C"], [796, 368, 90, "#5CCBF0"], [150, 700, 220, "#FF8A4A"], [750, 700, 220, "#3FC2EA"]]) },
+    sandau: { den: "#FFD894", vien: "#FFD48A", huong: [0, -1], troi: "#1D3A72", phan: 0.14, dat: { y1: 600, y2: 870 }, datDoc: { y1: 900, y2: 1500 },
+      nguon: N([[800, 790, 420, "#E89A40"], [436, 78, 90, "#F2A63C"], [1164, 78, 90, "#F2A63C"], [140, 560, 200, "#F2A63C"], [1460, 560, 200, "#F2A63C"]]),
+      nguonDoc: N([[450, 1050, 330, "#E89A40"], [104, 368, 80, "#F2A63C"], [796, 368, 80, "#F2A63C"]]) },
     phoden: { den: "#FFB45A", vien: "#FFC88A", huong: [0.18, 0.98], troi: "#2C5458", phan: 0.45, dat: { y1: 606, y2: 864 }, datDoc: { y1: 1010, y2: 1500 },
       nguon: N([[338, 114, 120, "#FF6A34"], [523, 153, 120, "#FF9A3C"], [708, 173, 120, "#FF9C8A"], [892, 173, 120, "#FFC24E"], [1077, 153, 120, "#FFE2A6"], [1262, 114, 120, "#FF5A34"], [800, 178, 84, "#FF9C8A"], [594, 158, 84, "#FF6A34"], [1006, 158, 84, "#FFE2A6"], [1286, 420, 190, "#FFB25A"], [500, 440, 120, "#FFB25A"], [1010, 92, 130, "#D8F0E4"]]),
       nguonDoc: N([[222, 352, 100, "#FF6A34"], [374, 387, 100, "#FF9A3C"], [526, 387, 100, "#FF9C8A"], [678, 352, 100, "#FFC24E"], [830, 690, 150, "#FFB25A"], [600, 250, 130, "#D8F0E4"]]) },
@@ -165,6 +165,12 @@
     return { x: g.x, y: tren.y + 3, nv: g.nv, r1: g.r1, h1: g.h1, r2: g.r2, h2: g.h2, r1x: duoi.rx, diem, tren, giua: el(g.r1, g.h1), duoi, cao1: diem(Math.PI, g.r1, 0)[1] - diem(Math.PI, g.r1, g.h1)[1] };
   };
   Canh.bucHS = (() => { const f = (doc) => { const b = Canh.buc("sandau", doc); return { x: b.x, y: Math.round(b.y), cao: b.nv, dai: { x: b.x, y: b.giua.y, rx: b.giua.rx, ry: b.giua.ry, cao: b.cao1 } }; }; return Object.assign(f(false), { doc: f(true) }); })();
+
+  /* ---------- Bục vinh danh ---------- ba trống đồng, dùng cho mọi chủ đề
+     Canh.trong(1|2|3) → { src: ảnh nền trong, w, h: cỡ thiết kế, mat: {x, y, rx, ry} mặt trống (đặt điểm giữa hai chân nhân vật ở (x, y)), day: mép dưới chân trống }
+     Canh.bucVD: chỗ đặt gợi ý trong khung rộng 1600, y tính từ đáy màn lên: [{so, x: tâm, mat: độ cao mặt trống, k: cỡ}] theo thứ tự hạng 1, 2, 3. */
+  Canh.trong = (so) => { const h = { 1: [493.9, 454.9], 2: [427.2, 388.3], 3: [372.4, 333.4] }[so]; return { src: `${goc}assets/canh/trong-${so}.webp?v=${BAN}`, w: 386, h: h[0], mat: { x: 193, y: 126, rx: 150, ry: 30 }, day: h[1] }; };
+  Canh.bucVD = [{ so: 1, x: 800, mat: 362, k: 1.04 }, { so: 2, x: 446, mat: 292, k: 1.04 }, { so: 3, x: 1154, mat: 234, k: 1.04 }];
 
   /* ---------- Dựng cảnh ---------- */
   const calm = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches);
