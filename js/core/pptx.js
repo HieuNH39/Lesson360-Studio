@@ -472,18 +472,24 @@
     const dauTen = ten.match(/^((?:Đọc hiểu|Đọc|Văn bản|Thực hành|Viết|Nói và nghe|Ôn tập|Unit \d+|Lesson \d+|Chủ đề|Tiết \d+)[^:]{0,32})\s*[:–]\s+(.{4,})$/i), dMo = dauTen ? dauTen[1] : "";
     if (dauTen) ten = dauTen[2];
     const ngoac = ten.match(/^(.{4,}?)\s*\(([^()]{4,80})\)\s*$/);
-    let phuDe = ngoac ? ngoac[2] : "";
+    let phuDe = ngoac ? ngoac[2] : "", tuGoi = false;
     if (ngoac) ten = ngoac[1];
     const phan = !phuDe && ten.match(/^(.{4,}?)\s+[–-]\s+((?:Lesson|Tiết|Part|Phần|Period|Skills|A closer look|Getting started|Quản lí|Chủ đề)[\s\S]{4,})$/i);
     if (phan) (ten = phan[1]), (phuDe = phan[2]);
     const gon = (t) => thuan(t || "").toLowerCase().replace(/[^\p{L}\d]+/gu, " ").trim(), g1 = gon(b.ten), g2 = gon(p.title);
-    if (!phuDe && !dMo && g1 && g2 && !g1.includes(g2) && !g2.includes(g1) && g2.length <= 70 && !g2.split(" ").every((w) => g1.includes(w))) phuDe = thuan(p.title).trim();
+    if (!phuDe && !dMo && g1 && g2 && !g1.includes(g2) && !g2.includes(g1) && g2.length <= 70 && !g2.split(" ").every((w) => g1.includes(w))) (phuDe = thuan(p.title).trim()), (tuGoi = true);
     const TEN = ten.length <= 60 ? ten.toUpperCase() : ten;
     let y = 1.75;
     if (so) (D.chu(s, so.toUpperCase(), MX, y, 5, 0.62, { f: "H", dam: true, pt: 34, c: sang ? T.CAM : T.GOLDD || T.GOLD, ten: "So_bai", va: "m" }), (y += 0.62));
     if (dMo) (D.chu(s, dMo.toUpperCase(), MX, y, 6.8, 0.5, { f: "H", dam: true, max: 26, min: M20, c: sang ? T.CAM : T.GOLDD || T.GOLD, ten: "Mo_ten", va: "m" }), (y += 0.55));
     const trai = arr(B0.roi).map(([v, x, yy, tl]) => { const q = N.cao(D.nd, v); return q ? [(x - (q.w * tl) / 2) * k, (yy - q.h * tl) * k] : null; }).filter((q) => q && q[1] < 4.3 && q[0] < 8.1).map((q) => q[0]);
-    const wT = Math.max(5.4, Math.min(7.3, ...trai.map((z) => z - MX - 0.1))), pt = D.vua(TEN, wT, phuDe ? 2.3 : 2.9, { f: "H", dam: true, max: 58, min: 34, ls: 0.95 });
+    const wT = Math.max(4.9, Math.min(7.3, ...trai.map((z) => z - MX - 0.1)));
+    let pt = D.vua(TEN, wT, phuDe ? 2.3 : 2.9, { f: "H", dam: true, max: 58, min: 34, ls: 0.95 });
+    // Chữ ở bìa dừng trên đỉnh các hình đứng bên trái: thu tên bài, bỏ phụ đề lấy từ gói bài nếu vẫn chật
+    const dinh = Math.min(7, ...arr(B0.roi).map(([v, x, yy, tl]) => { const q = N.cao(D.nd, v); return q && (x - (q.w * tl) / 2) * k < MX + 4.9 && (x + (q.w * tl) / 2) * k > MX ? (yy - q.h * tl + Math.min(110, q.h * tl * 0.28)) * k : 9; }).filter((z) => z > 3.6));
+    const day = (z) => y + D.cao(TEN, wT, z, { f: "H", dam: true, ls: 0.95 }) + 0.24 + (phuDe ? D.cao(phuDe, 6.8, 26, { f: "H" }) + 0.1 : 0) + 0.95;
+    while (pt > 34 && day(pt) > dinh) pt--;
+    if (tuGoi && day(pt) > dinh) phuDe = "";
     const hT = D.cao(TEN, wT, pt, { f: "H", dam: true, ls: 0.95 }) + 0.12;
     D.tua(s, D.canDong(TEN, wT, pt), { x: MX, y, w: wT, h: hT, fontSize: pt, lineSpacingMultiple: 0.95 });
     y += hT + 0.12;
