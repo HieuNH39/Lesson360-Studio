@@ -1,0 +1,12 @@
+{
+  "ten": "Xem và sửa bài – Lesson 360° Studio",
+  "css": [
+    "assets/css/l360.css"
+  ],
+  "js": [
+    "@loi",
+    "@baimau",
+    "@soanbai",
+    "js/pages/studio.js"
+  ]
+}

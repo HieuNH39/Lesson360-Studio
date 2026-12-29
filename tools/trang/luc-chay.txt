@@ -1,0 +1,5 @@
+# Tệp mã nạp lúc chạy (không nằm trong trang nào): khai ở đây để build_pages.py khỏi nhắc.
+js/core/hoatiet.js
+js/core/hoatiet-tn.js
+js/core/hoatiet-vat.js
+js/core/hoatiet-xh.js

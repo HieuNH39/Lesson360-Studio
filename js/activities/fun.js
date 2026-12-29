@@ -7,6 +7,11 @@
   const ui = L360.ui;
   const snd = L360.sound;
   const arr = (x) => (Array.isArray(x) ? x : x == null ? [] : [x]);
+  const Man = L360.Man;
+  const HS = L360.HS;
+  const anhHS = (m) => (m && (m.image || m.src) ? `<figure class="hq-a"><img src="${u.esc(m.image || m.src)}" alt="${u.esc(m.caption || "")}" data-xem></figure>` : "");
+  const gonAnh = (m) => (m && (m.image || m.src) ? { image: m.image || m.src, caption: m.caption || "", credit: m.credit || "" } : null);
+  const HOP = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26h48v32H8z" fill="currentColor"/><path d="M4 16h56v12H4z" fill="currentColor" opacity=".8"/><path d="M27 16h10v42H27z" fill="#fff" opacity=".85"/><path d="M32 16C20 16 14 4 23 4c6 0 9 7 9 12zm0 0c12 0 18-12 9-12-6 0-9 7-9 12z" fill="none" stroke="currentColor" stroke-width="4"/></svg>';
   const GC = ["#2F6FDB", "#E8930C", "#1E8E5A", "#D2453B", "#0C9A9A", "#8A5A2B", "#6B7A1F", "#C77700"];
 
   /* ================= Hình thức trò chơi cho Trắc nghiệm ================= */
@@ -57,7 +62,7 @@
   Q.publicMeta = (s) => {
     const m = modeOf(s);
     if (m === "classic") return {};
-    return { mode: m, image: m === "puzzle" ? s.image || "" : "", keyClue: s.keyClue || "", tl: tiles(s).map((t) => t.i), kwq: kwIndex(s) };
+    return { mode: m, keyClue: s.keyClue || "", tl: tiles(s).map((t) => t.i), kwq: kwIndex(s) };
   };
   const qKey = (s, i) => `${s.id}__q${i}`;
   const answered = (data, s, i) => !!(data && data.pub && data.pub.answers && data.pub.answers[qKey(s, i)]);
@@ -82,56 +87,47 @@
   L360.rcvState = rcvState;
 
   function puzzleBoard(ctx, big) {
-    const s = ctx.step;
+    const s = ctx.full || ctx.step;
     const data = ctx.data || {};
     const T = tiles(s);
     const kwq = kwIndex(s);
     const all = kwq >= 0 ? answered(data, s, kwq) : T.every((t) => answered(data, s, t.i));
     const kwAns = kwq >= 0 && all ? (data.pub.answers[qKey(s, kwq)] || {}).answer : s.keyword;
-    const cols = gridCols(T.length);
     const cur = ctx.state.q || 0;
-    return `<div class="qm-pz ${big ? "big" : ""}"><div class="qm-pic">${s.image ? `<img src="${u.esc(s.image)}" alt="">` : `<div class="qm-noimg">?</div>`}
-      <div class="qm-tiles" style="--c:${cols}">${T.map((t, k) => `<div class="qm-tile ${all || answered(data, s, t.i) ? "open" : ""} ${t.i === cur && ctx.state.phase !== "observe" ? "cur" : ""}" style="--g:${GC[k % GC.length]}"><b>${k + 1}</b></div>`).join("")}</div></div>
-      ${all && kwAns ? `<div class="qm-key">🖼 ${u.esc(kwAns)}</div>` : `<p class="qm-hint">${u.esc(s.keyClue || "Trả lời đúng để mở từng mảnh ghép, đoán bức tranh bí ẩn!")}</p>`}</div>`;
+    return `<div class="gh ${big ? "to" : ""}"><div class="gh-a">${s.image ? `<img src="${u.esc(s.image)}" alt="">` : `<div class="gh-k">?</div>`}
+      <div class="gh-o" style="--c:${gridCols(T.length)}">${T.map((t, k) => `<div class="${all || answered(data, s, t.i) ? "mo" : ""} ${t.i === cur && ctx.state.phase !== "observe" ? "nay" : ""}"><b>${k + 1}</b></div>`).join("")}</div></div>
+      ${all && kwAns ? `<p class="gh-t">${u.esc(kwAns)}</p>` : big ? `<p class="mc-ghi">${u.rich(s.keyClue || "Mỗi câu trả lời xong, một mảnh được mở. Bức tranh nói về điều gì?")}</p>` : ""}</div>`;
   }
   function giftBoard(ctx, big) {
-    const s = ctx.step;
-    const data = ctx.data || {};
+    const s = ctx.full || ctx.step;
     const T = tiles(s);
     const cur = ctx.state.q || 0;
-    return `<div class="qm-gift ${big ? "big" : ""}" style="--c:${Math.min(T.length, big ? 6 : 3)}">${T.map((t, k) => {
-      const open = answered(data, s, t.i);
-      const now = t.i === cur && ctx.state.phase !== "observe" && !open;
-      return `<div class="qm-box ${open ? "open" : ""} ${now ? "cur" : ""}" style="--g:${GC[k % GC.length]}"><span class="ic">${open ? "✓" : "🎁"}</span><b>${k + 1}</b></div>`;
+    return `<div class="hop ${big ? "to" : ""}" style="--c:${Math.min(T.length, big ? (T.length > 8 ? 6 : 4) : 4)}">${T.map((t, k) => {
+      const mo = answered(ctx.data || {}, s, t.i);
+      return `<div class="${mo ? "mo" : ""} ${t.i === cur && ctx.state.phase !== "observe" ? "nay" : ""}" style="--g:${GC[k % GC.length]}">${HOP}<b>${k + 1}</b></div>`;
     }).join("")}</div>`;
   }
   function rcvPanel(ctx) {
-    const s = ctx.step;
+    const s = ctx.full || ctx.step;
     const codes = ctx.joinedCodes || [];
     const r = rcvState(s, ctx.data || {}, codes);
-    const lastQ = qCount(s) - 1;
-    const done = answered(ctx.data, s, lastQ);
-    const names = r.alive.map((c) => (ctx.nameOf ? ctx.nameOf(c) : c));
-    return `<div class="qm-rcv"><div class="bell">🔔</div><div class="cnt"><b>${r.alive.length}</b>/${codes.length || 0}</div><div class="lbl">${done ? "bạn trụ vững đến cuối!" : "bạn còn trên sàn thi đấu"}</div>
-      ${names.length && (done || names.length <= 14) ? `<div class="qm-names">${names.map((n) => `<span class="chip">${u.esc(n)}</span>`).join("")}</div>` : ""}</div>`;
+    const done = answered(ctx.data, s, qCount(s) - 1);
+    const ten = r.alive.map((c) => (ctx.nameOf ? ctx.nameOf(c) : c));
+    return `${Man.tong(r.alive.length, codes.length || 0, done ? "bạn trụ vững đến câu cuối" : "bạn còn trên sàn đấu")}${done && ten.length && ten.length <= 12 ? `<div class="rcv-t">${ten.map((n) => `<span>${u.esc(n)}</span>`).join("")}</div>` : ""}`;
   }
   const scr0 = Q.screen;
   Q.screen = function (el, ctx) {
-    const s = ctx.step;
+    const s = ctx.full || ctx.step;
     const m = modeOf(s);
-    if (m === "classic") return scr0.call(Q, el, ctx);
     const st = ctx.state;
-    // Chưa mở câu: bảng trò chơi chiếm cả màn chiếu.
-    if (st.phase === "observe" && m !== "rcv") {
-      el.innerHTML = `<div class="qm-stage"><div class="pill accent" style="font-size:1.2rem">${u.esc(MODE_NAME[m])}${s.title && s.title !== MODE_NAME[m] ? " · " + u.esc(s.title) : ""}</div>${
-        m === "puzzle" ? puzzleBoard(ctx, true) : giftBoard(ctx, true)
-      }<p class="muted center" style="font-size:1.3rem">${m === "gift" ? "Lớp chọn một hộp quà – mỗi hộp là một câu hỏi bí mật." : "Mỗi câu trả lời đúng mở một mảnh ghép."}</p></div>`;
-      return;
-    }
-    const inner = document.createElement("div");
-    scr0.call(Q, inner, ctx);
-    el.innerHTML = `<div class="qm qm-m-${m}"><aside class="qm-side">${m === "puzzle" ? puzzleBoard(ctx) : m === "gift" ? giftBoard(ctx) : rcvPanel(ctx)}</aside><div class="qm-main"></div></div>`;
-    el.querySelector(".qm-main").append(...inner.childNodes);
+    // Chưa mở câu: bảng trò chơi chiếm cả màn chiếu
+    if (st.phase === "observe" && (m === "puzzle" || m === "gift")) return void (el.innerHTML = m === "puzzle" ? puzzleBoard(ctx, true) : `${giftBoard(ctx, true)}<p class="mc-ghi">Cả lớp chọn một hộp quà. Mỗi hộp giấu một câu hỏi.</p>`);
+    scr0.call(Q, el, ctx);
+    if (m === "classic" || st.phase !== "revealed") return;
+    const h = m === "puzzle" ? puzzleBoard(ctx) : m === "gift" ? giftBoard(ctx) : rcvPanel(ctx);
+    const p = u.$(".mk-ph", el);
+    if (p) p.insertAdjacentHTML("afterbegin", h);
+    else el.insertAdjacentHTML("beforeend", h);
   };
   const host0 = Q.host;
   Q.host = function (el, ctx) {
@@ -142,14 +138,14 @@
       const r = rcvState(s, ctx.data || {}, ctx.joinedCodes || []);
       el.insertAdjacentHTML(
         "afterbegin",
-        `<p class="small"><b>🔔 Rung chuông vàng:</b> còn <b>${r.alive.length}</b>/${(ctx.joinedCodes || []).length} em.${
+        `<p class="small"><b>Rung chuông vàng:</b> còn <b>${r.alive.length}</b>/${(ctx.joinedCodes || []).length} em.${
           Object.keys(r.out).length ? ` Đã dừng: ${Object.entries(r.out).map(([c, i]) => `${u.esc(ctx.nameOf ? ctx.nameOf(c) : c)} (câu ${i + 1})`).join(", ")}.` : ""
         }</p>`
       );
     } else if (m !== "classic") {
       const T = tiles(s);
       const done = T.filter((t) => answered(ctx.data, s, t.i)).length;
-      el.insertAdjacentHTML("afterbegin", `<p class="small"><b>${m === "gift" ? "🎁 Hộp quà" : "🧩 Mảnh ghép"}:</b> đã mở ${done}/${T.length}.${m === "puzzle" && s.keyword ? ` Từ khoá: <b>${u.esc(s.keyword)}</b>.` : ""}</p>`);
+      el.insertAdjacentHTML("afterbegin", `<p class="small"><b>${m === "gift" ? "Hộp quà" : "Mảnh ghép"}:</b> đã mở ${done}/${T.length}.${m === "puzzle" && s.keyword ? ` Từ khoá: <b>${u.esc(s.keyword)}</b>.` : ""}</p>`);
     }
   };
   const c0 = Q.controls;
@@ -163,8 +159,8 @@
     const T = tiles(s);
     const left = T.filter((t) => !answered(data, s, t.i) && !(t.i === (st.q || 0) && st.phase === "revealed"));
     c = c.filter((x) => !/Câu tiếp theo|Câu trước|Mở câu|Bảng xếp hạng/.test(x.label));
-    left.forEach((t) => c.push({ label: `🎁 ${T.indexOf(t) + 1}`, cls: "primary", fn: () => ctx.host.setQ(t.i, true) }));
-    if (!left.length) c.push({ label: "🏆 Bảng xếp hạng", cls: "primary", fn: () => ctx.host.setScreen("board") });
+    left.forEach((t) => c.push({ label: `Hộp ${T.indexOf(t) + 1}`, cls: "primary", fn: () => ctx.host.setQ(t.i, true) }));
+    if (!left.length) c.push({ label: "Bảng xếp hạng", cls: "primary", fn: () => ctx.host.setScreen("board") });
     return c;
   };
 
@@ -205,51 +201,38 @@
     },
     publicPayload: (s) => ({ question: s.question || "", fronts: s.pairs.map((p) => p.left), backs: s.pairs.map((p) => p.right) }),
     publicMeta: (s) => ({ question: s.question || "", pairs: s.pairs }),
-    describe: (s, key, v) => (v && Array.isArray(v.known) ? `Nhớ ${v.known.length}/${s.pairs.length} thẻ` : ""),
+    describe: (s, key, v) => (v && Array.isArray(v.known) ? `Nhớ ${v.known.filter((x) => x >= 0).length}/${s.pairs.length} thẻ` : ""),
     student: {
+      bai: (ctx) => `Em đã nhớ <b>${arr((ctx.sub.v || {}).known).filter((x) => x >= 0).length}/${arr(ctx.item.fronts).length}</b> thẻ.`,
       input(el, ctx) {
         const it = ctx.item || {};
-        const prev = (ctx.sub && ctx.sub.v) || {};
-        const known = new Set(arr(prev.known));
-        const flipped = new Set();
-        const draw = () => {
-          el.innerHTML = `<div class="card"><div class="row"><span class="pill accent">Thẻ ghi nhớ</span><span class="spacer"></span>${ui.timer()}</div>
-            <h2 style="margin-top:12px">${u.rich(it.question || "Lật thẻ để kiểm tra trí nhớ.")}</h2><p class="small muted">Chạm thẻ để lật. Nhớ đúng thì đánh dấu ✓.</p>
-            <div class="fc-grid">${arr(it.fronts)
-              .map(
-                (f, i) => `<div class="fc ${flipped.has(i) ? "flip" : ""}" data-fc="${i}"><div class="fc-in"><div class="fc-f"><b>${i + 1}</b>${u.rich(f)}</div><div class="fc-b">${u.rich(arr(it.backs)[i] || "")}</div></div></div>
-                <label class="fc-k row nowrap small"><input type="checkbox" data-kn="${i}" ${known.has(i) ? "checked" : ""}> Em đã nhớ thẻ ${i + 1}</label>`
-              )
-              .join("")}</div>
-            <button class="btn primary lg block" style="margin-top:16px" data-send>Gửi (${known.size}/${arr(it.fronts).length} thẻ đã nhớ)</button></div>`;
-          u.$$("[data-fc]", el).forEach((c) => (c.onclick = () => (flipped.has(+c.dataset.fc) ? flipped.delete(+c.dataset.fc) : flipped.add(+c.dataset.fc), c.classList.toggle("flip"))));
-          u.$$("[data-kn]", el).forEach((c) => (c.onchange = () => (c.checked ? known.add(+c.dataset.kn) : known.delete(+c.dataset.kn), (u.$("[data-send]", el).textContent = `Gửi (${known.size}/${arr(it.fronts).length} thẻ đã nhớ)`))));
-          u.$("[data-send]", el).onclick = () => ctx.submit({ known: [...known].sort((a, b) => a - b) });
-        };
-        draw();
+        const cu = ctx.nhap || (ctx.sub && ctx.sub.v) || {};
+        const nho = new Set(arr(cu.known));
+        const n = arr(it.fronts).length;
+        el.innerHTML = HS.khung(ctx, { hoi: u.rich(it.question || "Lật thẻ để kiểm tra trí nhớ"), than: `<p class="hq-p">Chạm thẻ để lật. Nhớ đúng rồi thì bấm “Em đã nhớ”.</p><div class="tn-l">${arr(it.fronts).map((f, i) => `<div class="tn"><button class="tn-m" data-f="${i}"><i>${i + 1}</i><span class="tr-1">${u.rich(f)}</span><span class="tr-2">${u.rich(arr(it.backs)[i] || "")}</span></button><button class="tn-k" data-k="${i}">Em đã nhớ</button></div>`).join("")}</div>`, chi: "" });
+        const lay = () => ({ known: [...nho].sort((a, b) => a - b), n: n });
+        ctx.giu(() => (nho.size ? { known: lay().known } : null));
+        const nut = u.$("[data-send]", el);
+        const ve = () => (u.$$("[data-k]", el).forEach((b) => (b.classList.toggle("on", nho.has(+b.dataset.k)), b.setAttribute("aria-pressed", nho.has(+b.dataset.k)))), (nut.textContent = `Gửi (${nho.size}/${n} thẻ)`));
+        u.$$("[data-f]", el).forEach((b) => (b.onclick = () => b.classList.toggle("lat")));
+        u.$$("[data-k]", el).forEach((b) => (b.onclick = () => (nho.has(+b.dataset.k) ? nho.delete(+b.dataset.k) : nho.add(+b.dataset.k), ve())));
+        nut.onclick = () => ctx.submit({ known: lay().known.length ? lay().known : [-1] });
+        ve();
       },
       result(el, ctx) {
         const it = ctx.item || {};
-        const v = (ctx.sub && ctx.sub.v) || {};
-        const k = new Set(arr(v.known));
-        el.innerHTML = `<div class="card"><h2>${u.rich(it.question || "Thẻ ghi nhớ")}</h2><p>Em đã nhớ <b>${k.size}/${arr(it.fronts).length}</b> thẻ.</p>
-          <div class="col" style="gap:8px">${arr(it.fronts)
-            .map((f, i) => `<div class="card flat" style="padding:10px 14px;${k.has(i) ? "border-color:var(--ok);background:var(--ok-bg)" : ""}"><b>${i + 1}. ${u.rich(f)}</b><br><span class="small">${u.rich(arr(it.backs)[i] || "")}</span></div>`)
-            .join("")}</div></div>`;
+        const k = new Set(arr(((ctx.sub && ctx.sub.v) || {}).known));
+        const n = arr(it.fronts).filter((_, i) => k.has(i)).length;
+        el.innerHTML = `<div class="hq hq-kq">${HS.dai("cho", `Em đã nhớ ${n}/${arr(it.fronts).length} thẻ`, "Đọc lại những thẻ chưa nhớ nhé.")}<div class="xs">${arr(it.fronts).map((f, i) => `<div class="xs-o ${k.has(i) ? "dung" : ""}"><div class="xs-t"><i>${i + 1}</i><span><b>${u.rich(f)}</b><br>${u.rich(arr(it.backs)[i] || "")}</span></div></div>`).join("")}</div></div>`;
       }
     },
     screen(el, ctx) {
-      const s = ctx.step;
+      const s = ctx.full || ctx.step;
       const on = new Set(flipOf(ctx.state, s));
       const subs = u.vals(ctx.subs).map((x) => x.v).filter(Boolean);
-      const rate = (i) => u.pct(subs.filter((v) => arr(v.known).includes(i)).length, subs.length);
-      el.innerHTML = `<h1 class="scr-q">${u.rich(s.question || s.title)}</h1><div class="fc-grid scr" style="--c:${s.pairs.length > 8 ? 4 : s.pairs.length > 4 ? 4 : s.pairs.length}">${s.pairs
-        .map(
-          (p, i) => `<div class="fc ${on.has(i) ? "flip" : ""}"><div class="fc-in"><div class="fc-f"><b>${i + 1}</b>${u.rich(p.left)}</div><div class="fc-b">${u.rich(p.right)}</div></div>${
-            subs.length && ctx.state.phase !== "open" ? `<span class="fc-r pill ${rate(i) >= 70 ? "ok" : rate(i) >= 40 ? "warn" : "bad"}">${rate(i)}% nhớ</span>` : ""
-          }</div>`
-        )
-        .join("")}</div>`;
+      const ti = (i) => u.pct(subs.filter((v) => arr(v.known).includes(i)).length, subs.length);
+      const n = s.pairs.length;
+      el.innerHTML = `${Man.cau(u.rich(s.question || s.title), "nho")}<div class="tnm" style="--c:${n > 8 ? 4 : n > 4 ? Math.ceil(n / 2) : n}">${s.pairs.map((p, i) => `<div class="${on.has(i) ? "lat" : ""}"><i>${i + 1}</i><span>${u.rich(on.has(i) ? p.right : p.left)}</span>${subs.length && ctx.state.phase !== "open" ? `<em>${ti(i)}% bạn nhớ</em>` : ""}</div>`).join("")}</div>`;
     },
     host(el, ctx) {
       const s = ctx.step;
@@ -282,9 +265,10 @@
         const [x1, y1] = pt(i * a - a / 2, R - 4);
         const [x2, y2] = pt(i * a + a / 2, R - 4);
         const [tx, ty] = pt(i * a, R * 0.62);
-        const lab = String(t).length > 22 ? String(t).slice(0, 21) + "…" : String(t);
+        // Trên vòng chỉ ghi số và nhãn ngắn, nội dung đầy đủ nằm ở danh sách bên cạnh
+        const lab = `${i + 1}${String(t).length <= 14 ? ". " + t : ""}`;
         return `<path d="M${R},${R} L${x1},${y1} A${R - 4},${R - 4} 0 ${n <= 2 ? 1 : 0} 1 ${x2},${y2} Z" fill="${GC[i % GC.length]}" stroke="#fff" stroke-width="3"/>
-          <text x="${tx}" y="${ty}" transform="rotate(${(i * 360) / n + (n > 4 ? 90 : 0)} ${tx} ${ty})" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-weight="800" font-size="${Math.max(12, Math.min(26, (size / 16) * (10 / Math.max(10, lab.length)) * 1.6))}">${u.esc(lab)}</text>`;
+          <text x="${tx}" y="${ty}" transform="rotate(${(i * 360) / n + (n > 4 ? 90 : 0)} ${tx} ${ty})" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-weight="800" font-size="${lab.length < 4 ? size / 9 : Math.max(20, Math.min(34, (size / 16) * (10 / Math.max(10, lab.length)) * 1.6))}">${u.esc(lab)}</text>`;
       })
       .join("");
     return `<svg viewBox="0 0 ${size} ${size}" class="wh-svg">${segs}<circle cx="${R}" cy="${R}" r="${size * 0.08}" fill="#fff" stroke="#0F2742" stroke-width="4"/></svg>`;
@@ -320,9 +304,8 @@
         const s = ctx.step;
         const it = ctx.item || {};
         const w = wheelOf(ctx.state, s);
-        el.innerHTML = `<div class="card"><span class="pill accent">🎡 Vòng quay may mắn</span><h2 style="margin-top:12px">${u.rich(it.question || "Quan sát vòng quay trên màn chiếu.")}</h2>
-          ${w && w.r != null ? `<div class="wh-res">Kết quả: <b>${u.esc(arr(it.items)[w.r] || "")}</b></div>` : `<p class="muted">Chờ giáo viên quay…</p>`}
-          <ol class="small">${arr(it.items).map((x, i) => `<li ${w && arr(w.hist).includes(i) ? 'style="opacity:.55;text-decoration:line-through"' : ""}>${u.esc(x)}</li>`).join("")}</ol></div>`;
+        el.innerHTML = `<div class="hq"><div class="hq-c nho">${u.rich(it.question || "Nhìn vòng quay trên màn chiếu.")}</div>${w && w.r != null ? HS.dai("dung", u.esc(arr(it.items)[w.r] || ""), "Cả lớp cùng làm nội dung này.") : HS.dai("cho", "Chờ thầy cô quay", "")}
+          <div class="xs">${arr(it.items).map((x, i) => `<div class="xs-o ${w && arr(w.hist).includes(i) ? "qua" : ""}"><div class="xs-t"><i>${i + 1}</i><span>${u.rich(x)}</span></div></div>`).join("")}</div></div>`;
       }
     },
     screen(el, ctx) {
@@ -330,15 +313,15 @@
       const w = wheelOf(ctx.state, s);
       let box = el.querySelector(".wh-wrap");
       if (!box || box.dataset.id !== s.id) {
-        el.innerHTML = `<div class="wh-wrap" data-id="${u.esc(s.id)}"><div class="wh-l"><h1 class="scr-q">${u.rich(s.question || s.title)}</h1><div class="wh-out"></div><div class="wh-hist"></div></div><div class="wh-r"><div class="wh-ptr">▼</div><div class="wh-rot">${wheelSvg(s.items, 600)}</div></div></div>`;
+        el.innerHTML = `<div class="wh-wrap" data-id="${u.esc(s.id)}"><div class="wh-l">${Man.cau(u.rich(s.question || s.title), "nho")}<div class="wh-out"></div><ol class="wh-ds">${s.items.map((x) => `<li>${u.rich(x)}</li>`).join("")}</ol></div><div class="wh-r"><div class="wh-ptr"></div><div class="wh-rot">${wheelSvg(s.items, 600)}</div></div></div>`;
         box = el.querySelector(".wh-wrap");
         box._n = null;
       }
       const rot = box.querySelector(".wh-rot");
       const out = box.querySelector(".wh-out");
       const show = () => {
-        out.innerHTML = w && w.r != null ? `<div class="wh-res big">${u.esc(s.items[w.r] || "")}</div>` : `<p class="muted" style="font-size:1.3rem">Giáo viên bấm “Quay”.</p>`;
-        box.querySelector(".wh-hist").innerHTML = w && arr(w.hist).length > 1 ? `<p class="small muted">Đã ra: ${arr(w.hist).map((i) => u.esc(s.items[i] || "")).join(" · ")}</p>` : "";
+        out.innerHTML = w && w.r != null ? `<div class="wh-kq"><b>${w.r + 1}</b><span>${u.rich(s.items[w.r] || "")}</span></div>` : "";
+        u.$$(".wh-ds li", box).forEach((x, i) => (x.classList.toggle("nay", !!w && w.r === i), x.classList.toggle("qua", !!w && arr(w.hist).includes(i) && w.r !== i)));
       };
       if (w && w.n !== box._n) {
         const first = box._n == null;
@@ -356,7 +339,7 @@
         } else {
           rot.style.transition = "transform 4.2s cubic-bezier(.12,.6,.18,1)";
           rot.style.transform = `rotate(${to}deg)`;
-          out.innerHTML = `<p class="muted" style="font-size:1.4rem">Đang quay…</p>`;
+          out.innerHTML = `<p class="mc-ghi">Đang quay…</p>`;
           if (ctx.state.sound !== false && snd) snd.drumroll(4);
           clearTimeout(box._t);
           box._t = setTimeout(show, 4300);
@@ -367,7 +350,7 @@
       const s = ctx.step;
       const w = wheelOf(ctx.state, s) || {};
       const hist = arr(w.hist);
-      el.innerHTML = `<button class="btn primary lg" data-spin>🎡 Quay</button> <button class="btn sm ghost" data-reset>Làm lại từ đầu</button>
+      el.innerHTML = `<button class="btn primary lg" data-spin>Quay</button> <button class="btn sm ghost" data-reset>Làm lại từ đầu</button>
         ${w.r != null ? `<p style="margin-top:10px">Kết quả: <b>${u.esc(s.items[w.r] || "")}</b></p>` : ""}${hist.length ? `<p class="small muted">Đã ra: ${hist.map((i) => u.esc(s.items[i] || "")).join(" · ")}</p>` : ""}`;
       u.$("[data-spin]", el).onclick = () => {
         let pool = s.items.map((_, i) => i).filter((i) => !hist.includes(i));
@@ -414,56 +397,57 @@
     validate(s, err) {
       if (!s.question) err("Chưa có nhận định.");
     },
-    publicPayload: (s) => ({ question: s.question, options: s.options, reasonPrompt: s.reasonPrompt || "", maxWords: s.maxWords }),
-    publicMeta: (s) => ({ question: s.question, options: s.options }),
+    publicPayload: (s) => ({ question: s.question, options: s.options, reasonPrompt: s.reasonPrompt || "", maxWords: s.maxWords, media: gonAnh(s.media) }),
+    publicMeta: (s) => ({ question: s.question, options: s.options, from: s.from || "" }),
     answerPayload: (s) => ({ conclusion: s.conclusion || "" }),
     describe: (s, key, v) => (v ? `${s.options[v.o] || ""}${v.text ? " | " + v.text : ""}` : ""),
     student: {
+      bai: (ctx) => { const v = ctx.sub.v || {}; return `<b>${u.rich(arr(ctx.item.options)[v.o] || "")}</b>${v.text ? `<p>${u.esc(v.text)}</p>` : ""}`; },
       input(el, ctx) {
         const it = ctx.item || {};
-        const prev = (ctx.sub && ctx.sub.v) || {};
-        let o = prev.o == null ? null : prev.o;
-        const draw = () => {
-          const text = u.$("#ta", el) ? u.$("#ta", el).value : prev.text || "";
-          el.innerHTML = `<div class="card"><div class="row"><span class="pill accent">Bày tỏ quan điểm</span><span class="spacer"></span>${ui.timer()}</div>
-            <h2 style="margin-top:12px">${u.rich(it.question)}</h2>
-            <div class="st-opts">${arr(it.options).map((x, i) => `<button class="st-opt ${o === i ? "on" : ""}" data-o="${i}" style="--g:${GC[i % GC.length]}">${u.esc(x)}</button>`).join("")}</div>
-            ${it.reasonPrompt ? `<p style="margin:16px 0 6px;font-weight:650">${u.esc(it.reasonPrompt)}</p>${ui.textarea("ta", { value: text, max: it.maxWords, rows: 3 })}` : ""}
-            <button class="btn primary lg block" style="margin-top:16px" data-send>Gửi</button></div>`;
-          ui.bindWordCount(el);
-          u.$$("[data-o]", el).forEach((b) => (b.onclick = () => ((o = Number(b.dataset.o)), draw())));
-          u.$("[data-send]", el).onclick = () => {
-            if (o == null) return u.toast("Hãy chọn quan điểm của em.", "bad");
-            const t = u.$("#ta", el) ? u.$("#ta", el).value.trim() : "";
-            if (it.reasonPrompt && !t) return u.toast("Hãy nêu lí do.", "bad");
-            if (u.words(t) > it.maxWords) return u.toast(`Tối đa ${it.maxWords} từ.`, "bad");
-            ctx.submit({ o, text: t });
-          };
+        const truoc = ctx.step.from ? ctx.mine[ctx.step.from] : null;
+        const cu = ctx.nhap || (ctx.sub && ctx.sub.v) || {};
+        let o = cu.o == null ? null : Number(cu.o);
+        el.innerHTML = HS.khung(ctx, {
+          hoi: u.rich(it.question),
+          tren: anhHS(it.media) + (truoc ? `<div class="hx-b"><small>Đầu giờ em chọn</small><div><b>${u.rich(arr(it.options)[truoc.o] || "")}</b>${truoc.text ? ` – ${u.esc(truoc.text)}` : ""}</div></div>` : ""),
+          than: `<div class="gc" style="--c:${arr(it.options).length > 3 ? 2 : arr(it.options).length}">${arr(it.options).map((x, i) => `<button data-o="${i}" style="--g:${GC[i % GC.length]}">${u.rich(x)}</button>`).join("")}</div>${it.reasonPrompt ? `<label class="hq-ng"><span>${u.rich(it.reasonPrompt)}</span>${ui.textarea("ta", { value: cu.text || "", max: it.maxWords, rows: 3 })}</label>` : ""}`,
+          chi: truoc ? "Nghe các bạn rồi, em giữ hay đổi ý?" : "Không có câu trả lời đúng hay sai. Em nêu ý của mình nhé."
+        });
+        ui.bindWordCount(el);
+        const lay = () => ({ o, text: u.$("#ta", el) ? u.$("#ta", el).value.trim().slice(0, 1200) : "" });
+        ctx.giu(() => (o == null ? null : lay()));
+        const ve = () => (u.$$("[data-o]", el).forEach((b) => (b.classList.toggle("on", Number(b.dataset.o) === o), b.setAttribute("aria-pressed", Number(b.dataset.o) === o))), (u.$("[data-send]", el).disabled = o == null));
+        u.$$("[data-o]", el).forEach((b) => (b.onclick = () => ((o = Number(b.dataset.o)), ve())));
+        u.$("[data-send]", el).onclick = () => {
+          const v = lay();
+          if (it.reasonPrompt && !v.text) return u.toast("Em nêu thêm lí do nhé.", "bad");
+          if (u.words(v.text) > it.maxWords) return u.toast(`Tối đa ${it.maxWords} từ.`, "bad");
+          ctx.submit(v);
         };
-        draw();
+        ve();
       },
       result(el, ctx) {
         const it = ctx.item || {};
-        const v = (ctx.sub && ctx.sub.v) || {};
-        el.innerHTML = `<div class="card"><h2>${u.rich(it.question)}</h2><p>Em chọn: <b>${u.esc(arr(it.options)[v.o] || "–")}</b></p>${v.text ? `<div class="card flat" style="background:var(--paper)">${u.rich(v.text)}</div>` : ""}
-          ${ctx.answer && ctx.answer.conclusion ? `<div class="card flat" style="margin-top:12px;border-color:var(--accent)"><b>Kết luận.</b><div class="md">${ui.md(ctx.answer.conclusion)}</div></div>` : ""}</div>`;
+        const v = (ctx.sub && ctx.sub.v) || null;
+        el.innerHTML = `<div class="hq hq-kq">${HS.dai(ctx.featured ? "dung" : "cho", v ? (ctx.featured ? "Ý của em được chọn để chiếu" : "Đã nhận ý kiến của em") : "Em chưa chọn", "")}<div class="hq-c nho">${u.rich(it.question)}</div>${v ? `<div class="hx-b"><small>Em chọn</small><div><b>${u.rich(arr(it.options)[v.o] || "")}</b>${v.text ? `<p>${u.esc(v.text)}</p>` : ""}</div></div>` : ""}${ctx.answer && ctx.answer.conclusion ? HS.giai("Thầy cô chốt.", ui.md(ctx.answer.conclusion)) : ""}</div>`;
       }
     },
     screen(el, ctx) {
-      const s = ctx.step;
+      const s = ctx.full || ctx.step;
+      if (ctx.state.phase === "observe" && !ctx.item) return void (el.innerHTML = Man.mo(ctx, ["Chọn góc của em rồi nêu lí do", s.timer ? Man.gioY(s.timer) : ""]));
       const subs = u.vals(ctx.subs).map((x) => x.v).filter(Boolean);
+      const truoc = s.from && ctx.data.subs ? u.vals(ctx.data.subs[s.from]).map((x) => x.v).filter(Boolean) : null;
       const show = ctx.mode === "live" || ctx.state.phase !== "open";
       const feat = u.vals(ctx.featured).filter((x) => typeof x === "string");
-      el.innerHTML = `<h1 class="scr-q">${u.rich(s.question)}</h1><div class="st-corners" style="--n:${s.options.length}">${s.options
-        .map((o, i) => {
-          const n = subs.filter((v) => v.o === i).length;
-          return `<div class="st-c" style="--g:${GC[i % GC.length]}"><div class="st-h">${u.esc(o)}</div>${
-            show ? `<div class="st-n">${n}<small> em · ${u.pct(n, subs.length)}%</small></div><div class="st-bar"><i style="width:${u.pct(n, subs.length)}%"></i></div>` : `<div class="st-n muted">?</div>`
-          }</div>`;
-        })
-        .join("")}</div>
-        ${feat.length ? `<div class="scr-feats">${feat.map((t) => `<blockquote class="scr-feat">“${u.esc(t)}”</blockquote>`).join("")}</div>` : ""}
-        ${ctx.answer && ctx.answer.conclusion ? `<div class="scr-explain"><b>Kết luận.</b> ${ui.md(ctx.answer.conclusion)}</div>` : ""}`;
+      const dem = (l, i) => l.filter((v) => Number(v.o) === i).length;
+      const m = gonAnh(s.media);
+      const chot = ctx.answer && ctx.answer.conclusion ? Man.giai("Chốt lại.", ui.md(ctx.answer.conclusion)) : "";
+      if (!show) return void (el.innerHTML = `${Man.cau(u.rich(s.question))}${m ? `<div class="mc-ca">${Man.anh(m)}` : ""}<div class="gcm" style="--c:${m ? 1 : s.options.length > 3 ? 2 : s.options.length}">${s.options.map((o, i) => `<div style="--g:${GC[i % GC.length]}"><b>${u.rich(o)}</b></div>`).join("")}</div>${m ? "</div>" : ""}`);
+      const trai = truoc && truoc.length
+        ? `<div class="mk-l">${s.options.map((o, i) => `<div class="mk mv"><span class="k" style="background:${GC[i % GC.length]};color:#fff">${i + 1}</span><div class="mk-g"><div class="mk-t"><span>${u.rich(o)}</span></div><div class="mv-r"><small>Lần đầu</small><span><i style="width:${u.pct(dem(truoc, i), truoc.length)}%"></i></span><b>${dem(truoc, i)}</b></div><div class="mv-r r2"><small>Lần này</small><span><i style="width:${u.pct(dem(subs, i), subs.length)}%"></i></span><b>${dem(subs, i)}</b></div></div></div>`).join("")}</div>`
+        : Man.hang(s.options.map((o, i) => ({ k: i + 1, t: u.rich(o), n: dem(subs, i) })), subs.length, { diem: false });
+      el.innerHTML = Man.cau(u.rich(s.question), "nho") + Man.hai(trai, `${feat.slice(0, 3).map((t) => Man.goi("Ý của bạn.", `“${u.esc(t)}”`)).join("")}${chot}${feat.length ? "" : Man.anh(m)}`);
     },
     host(el, ctx) {
       const s = ctx.step;
@@ -476,9 +460,9 @@
         (u
           .entries(ctx.subs)
           .filter(([, x]) => x.v && x.v.text)
-          .map(([c, x]) => `<div class="row nowrap" style="align-items:flex-start;margin-bottom:8px"><button class="btn sm ${feats[c] ? "primary" : ""}" data-feat="${c}">★</button><div><b>${c}</b> <span class="pill">${u.esc(s.options[x.v.o] || "")}</span> ${u.esc(x.v.text)}</div></div>`)
+          .map(([c, x]) => `<div class="row nowrap" style="align-items:flex-start;margin-bottom:8px"><button class="btn sm ${feats[c] ? "primary" : ""}" data-feat="${u.esc(c)}" title="Đưa lên màn chiếu">★</button><div><b>${u.esc(ctx.nameOf(c))}</b> <span class="pill">${u.esc(s.options[x.v.o] || "")}</span> ${u.esc(x.v.text)}</div></div>`)
           .join("") || `<p class="muted small">Chưa có lí do.</p>`);
-      u.$$("[data-feat]", el).forEach((b) => (b.onclick = () => host.feature(key, b.dataset.feat, `${s.options[ctx.subs[b.dataset.feat].v.o] || ""}: ${ctx.subs[b.dataset.feat].v.text}`)));
+      u.$$("[data-feat]", el).forEach((b) => (b.onclick = () => host.feature(ctx.key, b.dataset.feat, `${s.options[ctx.subs[b.dataset.feat].v.o] || ""}: ${ctx.subs[b.dataset.feat].v.text}`)));
     }
   });
 
@@ -513,47 +497,48 @@
     publicMeta: (s) => ({ question: s.question, stage: s.stage, from: s.from || "" }),
     describe: (s, key, v) => (v ? ["k", "w", "l"].filter((k) => v[k]).map((k) => `${k.toUpperCase()}: ${v[k]}`).join(" | ") : ""),
     student: {
+      bai: (ctx) => KWL.filter(([k]) => (ctx.sub.v || {})[k]).map(([k, lab]) => `<p><b>${lab.replace(/^. – /, "")}:</b> ${u.esc(ctx.sub.v[k])}</p>`).join(""),
       input(el, ctx) {
         const it = ctx.item || {};
-        const prev = (ctx.sub && ctx.sub.v) || {};
+        const cu = ctx.nhap || (ctx.sub && ctx.sub.v) || {};
         const cols = it.stage === "l" ? KWL.slice(2) : KWL.slice(0, 2);
-        el.innerHTML = `<div class="card"><div class="row"><span class="pill accent">Bảng KWL</span><span class="spacer"></span>${ui.timer()}</div><h2 style="margin-top:12px">${u.rich(it.question)}</h2>
-          ${cols.map(([k, lab, c]) => `<p style="margin:14px 0 6px;font-weight:700;color:${c}">${lab}</p>${ui.textarea("kw-" + k, { value: prev[k] || "", max: it.maxWords, rows: 3 })}`).join("")}
-          <button class="btn primary lg block" style="margin-top:16px" data-send>Gửi</button></div>`;
+        el.innerHTML = HS.khung(ctx, { hoi: u.rich(it.question), than: cols.map(([k, lab]) => `<label class="hq-ng"><span>${lab.replace(/^. – /, "")}</span>${ui.textarea("kw-" + k, { value: cu[k] || "", max: it.maxWords, rows: 3 })}</label>`).join(""), chi: "Viết ngắn gọn, mỗi ô một ý. Hết giờ, máy tự nộp phần em đã viết." });
         ui.bindWordCount(el);
-        u.$("[data-send]", el).onclick = () => {
+        const lay = () => {
           const v = {};
-          for (const [k] of cols) {
-            const t = u.$("#kw-" + k, el).value.trim();
-            if (!t) return u.toast("Hãy điền đủ các ô.", "bad");
-            if (u.words(t) > it.maxWords) return u.toast(`Mỗi ô tối đa ${it.maxWords} từ.`, "bad");
-            v[k] = t;
-          }
+          cols.forEach(([k]) => { const t = u.$("#kw-" + k, el).value.trim().slice(0, 1200); if (t) v[k] = t; });
+          return Object.keys(v).length ? v : null;
+        };
+        ctx.giu(lay);
+        u.$("[data-send]", el).onclick = () => {
+          const v = lay();
+          if (!v) return u.toast("Em viết ít nhất một ô nhé.", "bad");
+          if (Object.values(v).some((t) => u.words(t) > it.maxWords)) return u.toast(`Mỗi ô tối đa ${it.maxWords} từ.`, "bad");
           ctx.submit(v);
         };
       },
       result(el, ctx) {
         const v = (ctx.sub && ctx.sub.v) || {};
-        el.innerHTML = `<div class="card"><h2>${u.rich((ctx.item || {}).question || "")}</h2>${KWL.filter(([k]) => v[k]).map(([k, lab, c]) => `<p><b style="color:${c}">${lab}:</b> ${u.esc(v[k])}</p>`).join("")}</div>`;
+        el.innerHTML = `<div class="hq hq-kq">${HS.dai("cho", ctx.sub ? "Đã nhận bài của em" : "Em chưa nộp bài này", "Em nhìn lên màn chiếu nhé.")}<div class="hq-c nho">${u.rich((ctx.item || {}).question || "")}</div>${KWL.filter(([k]) => v[k]).map(([k, lab]) => `<div class="hx-b"><small>${lab.replace(/^. – /, "")}</small><div>${u.esc(v[k])}</div></div>`).join("")}</div>`;
       }
     },
     screen(el, ctx) {
-      const s = ctx.step;
+      const s = ctx.full || ctx.step;
+      if (ctx.state.phase === "observe" && !ctx.item) return void (el.innerHTML = Man.mo(ctx, [s.stage === "l" ? "Viết điều em đã học được" : "Viết điều em đã biết và muốn biết", s.timer ? Man.gioY(s.timer) : ""]));
       const mine = u.vals(ctx.subs).map((x) => x.v).filter(Boolean);
-      const prev = s.from && ctx.data && ctx.data.subs ? u.vals(ctx.data.subs[s.from] || {}).map((x) => x.v).filter(Boolean) : [];
+      const prev = s.from && ctx.data && ctx.data.subs ? u.vals(ctx.data.subs[s.from]).map((x) => x.v).filter(Boolean) : [];
       const src = { k: s.stage === "kw" ? mine : prev, w: s.stage === "kw" ? mine : prev, l: s.stage === "l" ? mine : [] };
       const show = ctx.mode === "live" || ctx.state.phase !== "open";
-      el.innerHTML = `<h1 class="scr-q">${u.rich(s.question)}</h1><div class="kwl">${KWL.map(([k, lab, c]) => {
-        const list = src[k].map((v) => v[k]).filter(Boolean);
-        const act = s.stage === "kw" ? k !== "l" : k === "l";
-        return `<div class="kwl-c ${act ? "act" : ""}" style="--g:${c}"><div class="kwl-h">${lab} <span>${list.length}</span></div><div class="kwl-b">${
-          show || !act ? list.slice(-12).map((t) => `<div class="kwl-n">${u.esc(t)}</div>`).join("") : `<p class="muted">Học sinh đang viết…</p>`
-        }</div></div>`;
+      const cot = s.stage === "kw" ? KWL.slice(0, 2) : prev.length ? KWL.slice(1) : KWL.slice(2);
+      el.innerHTML = `${Man.cau(u.rich(s.question), "nho")}<div class="kwm" style="--c:${cot.length}">${cot.map(([k, lab, c]) => {
+        const l = L360.Viec.gopTu(Object.fromEntries(src[k].map((v, i) => [i, { v: v[k] }])), 8); // ý trùng nhau gộp làm một, kèm số bạn
+        const act = s.stage === "kw" || k === "l";
+        return `<div style="--g:${c}"><h3>${lab.replace(/^. – /, "")}<b>${src[k].filter((v) => v[k]).length}</b></h3>${show || !act ? l.map((x) => `<p>${u.esc(x.t)}${x.n > 1 ? `<i>${x.n} bạn</i>` : ""}</p>`).join("") : `<p class="cho">Cả lớp đang viết</p>`}</div>`;
       }).join("")}</div>`;
     },
     host(el, ctx) {
       const subs = u.entries(ctx.subs).filter(([, x]) => x.v);
-      el.innerHTML = `<p class="small muted">${subs.length} em đã gửi.</p>${subs.map(([c, x]) => `<div class="small" style="margin-bottom:6px"><b>${c}</b>: ${["k", "w", "l"].filter((k) => x.v[k]).map((k) => `<b>${k.toUpperCase()}</b> ${u.esc(x.v[k])}`).join(" · ")}</div>`).join("")}`;
+      el.innerHTML = `<p class="small muted">${subs.length} em đã gửi.</p>${subs.map(([c, x]) => `<div class="small" style="margin-bottom:6px"><b>${u.esc(ctx.nameOf(c))}</b>: ${["k", "w", "l"].filter((k) => x.v[k]).map((k) => `<b>${k.toUpperCase()}</b> ${u.esc(x.v[k])}`).join(" · ")}</div>`).join("")}`;
     }
   });
 })();

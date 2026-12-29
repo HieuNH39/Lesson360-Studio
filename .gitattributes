@@ -1,0 +1,2 @@
+# Danh sách tệp dùng chung: hai nhánh cùng thêm dòng thì git giữ cả hai
+tools/trang/*.txt merge=union

@@ -1,0 +1,11 @@
+{
+  "ten": "Thư viện học liệu – Lesson 360°",
+  "css": [
+    "assets/css/l360.css"
+  ],
+  "js": [
+    "@loi",
+    "@nganhang",
+    "js/pages/hoclieu.js"
+  ]
+}

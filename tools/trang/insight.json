@@ -1,0 +1,12 @@
+{
+  "ten": "Dữ liệu 360 – Lesson 360°",
+  "css": [
+    "assets/css/l360.css"
+  ],
+  "js": [
+    "@loi",
+    "@baimau",
+    "js/core/architect.js",
+    "js/pages/insight.js"
+  ]
+}

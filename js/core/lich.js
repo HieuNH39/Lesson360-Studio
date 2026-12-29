@@ -316,7 +316,9 @@
         const mo = Number(m[2]);
         let y = m[3] ? Number(m[3]) : base.getFullYear();
         if (y < 100) y += 2000;
-        if (d < 1 || d > 31 || mo < 1 || mo > 12) return;
+        // 31/02, 45/13: báo lại chứ không tự đổi sang ngày khác
+        const that = (n) => d >= 1 && mo >= 1 && mo <= 12 && d <= new Date(n, mo, 0).getDate();
+        if (!that(y) && (m[3] || !that(y + 1))) return void (r.sai = `Không có ngày ${m[0].trim().replace(/^ngày\s+/, "")}`);
         let day = `${y}-${pad(mo)}-${pad(d)}`;
         if (!m[3] && day < addDays(t0, -60)) day = `${y + 1}-${pad(mo)}-${pad(d)}`;
         r.day = day;
@@ -329,7 +331,7 @@
       const p = (m[3] || period || "").toLowerCase();
       if ((p === "chiều" || p === "tối") && h < 12) h += 12;
       if (p === "trưa" && h < 11) h += 12;
-      if (h > 23 || mi > 59) return;
+      if (h > 23 || mi > 59) return void (r.sai = r.sai || `Không có giờ ${m[0].trim().replace(/^(lúc|vào)\s*/i, "")}`);
       r.tm = `${pad(h)}:${pad(mi)}`;
     });
     if (!r.tm && period) r.tm = { sáng: "07:30", trưa: "11:30", chiều: "14:00", tối: "19:30" }[period.toLowerCase()] || "";

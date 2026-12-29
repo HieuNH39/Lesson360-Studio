@@ -120,7 +120,22 @@
     }
     return out;
   }
-  const ceNote = (t) => (/\\/.test(t) ? t : /^t\s*(\^\s*(o|0|\\circ|\{o\})|°|⁰|o)?$/i.test(t.trim()) ? "\\text{t}^{\\circ}" : `\\text{${t.replace(/[{}]/g, "").replace(/\^o|\^0/g, "°")}}`);
+  // Điều kiện trên mũi tên: t°, công thức hoá học (MnO2 → chỉ số dưới), chữ thường.
+  const ceNote = (t) => {
+    if (/\\/.test(t)) return t;
+    return t
+      .split(/(\s*[,;]\s*)/)
+      .map((x) => {
+        const v = x.trim();
+        if (!v) return "";
+        if (/^[,;]$/.test(v)) return `\\text{${v} }`;
+        if (/^t\s*(\^\s*(o|0|\{o\})|°|⁰|o)?$/i.test(v)) return "\\text{t}^{\\circ}";
+        const m = v.match(/^((?:[A-Z][a-z]?\d*|[()\d])+)(\s+.*)?$/);
+        if (m && (/\d/.test(m[1]) || /^(?:[A-Z][a-z]?){1,3}$/.test(m[1])) && /[A-Z]/.test(m[1])) return ce(m[1]) + (m[2] ? `\\text{ ${m[2].trim()}}` : "");
+        return `\\text{${v.replace(/[{}]/g, "").replace(/\^o|\^0/g, "°")}}`;
+      })
+      .join("");
+  };
 
   /* ---------- Cây công thức ---------- */
   const cache = new Map();
@@ -410,7 +425,7 @@
   const simple = (n) => ["n", "i", "t"].includes(n.k) || (n.k === "row" && n.c.length === 1 && simple(n.c[0]));
   function tx(n) {
     if (!n) return "";
-    const par = (x) => (simple(x) || tx(x).length < 2 ? tx(x) : `(${tx(x)})`);
+    const par = (x) => (simple(x) || tx(x).length < 2 || /^[A-Z][A-Z'′]*$/.test(tx(x)) ? tx(x) : `(${tx(x)})`);
     const scr = (x, M, ch) => {
       const s = tx(x);
       return s && [...s].every((c) => M[c]) ? [...s].map((c) => M[c]).join("") : s ? ch + (s.length > 1 ? `(${s})` : s) : "";
@@ -461,10 +476,53 @@
 
   /* ---------- Tách chữ thường và công thức trong một chuỗi ---------- */
   const RE = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$(?=\S)((?:\\.|[^$\\\n])+?)\$(?!\d)|(\\ce\{(?:[^{}]|\{[^{}]*\})*\})/g;
-  const has = (s) => /\$|\\\(|\\\[|\\ce\{/.test(s);
+  const has = (s) => /\$|\\\(|\\\[|\\ce\{|\\[a-zA-Z]{2,}/.test(s);
+  /* Lệnh LaTeX viết trần, quên dấu $: gom cụm kí hiệu đứng quanh lệnh thành một công thức (không bao giờ in \frac{…} ra màn chiếu). */
+  const TRAN = /\\(?:d?frac|sqrt|vec|over|under|bar|hat|text|math|sum|int|lim|sin|cos|tan|cot|log|ln|left|right|begin|times|cdot|div|pm|leq?|geq?|neq?|approx|equiv|sim|in|notin|subset|cup|cap|parallel|perp|angle|triangle|widehat|to|rightarrow|Rightarrow|Leftrightarrow|infty|circ|degree|alpha|beta|gamma|delta|Delta|epsilon|theta|lambda|mu|nu|pi|rho|sigma|tau|varphi|phi|omega|Omega|ce)(?![a-zA-Z])/;
+  function boc(s) {
+    if (!TRAN.test(s)) return s;
+    const giu = [];
+    let t = s.replace(RE, (m) => (giu.push(m), `\uE020${giu.length - 1}\uE021`));
+    if (TRAN.test(t)) {
+      // tách từ theo khoảng trắng nhưng giữ trọn nhóm { … }
+      const tu = [];
+      let cur = "", d = 0;
+      for (const c of t) {
+        if (c === "{") d++;
+        else if (c === "}") d--;
+        if (/\s/.test(c) && d <= 0) tu.push(cur, c), (cur = ""), (d = 0);
+        else cur += c;
+      }
+      tu.push(cur);
+      const kh = (x) => /\\[a-zA-Z]/.test(x);
+      const phu = (x) => /^\d*[A-Za-z]{1,3}['′]?$|^[-+−=<>≤≥≠≈.·×/|()\d,;^_{}°%']+$|^[A-Za-z0-9'′(){}_^+\-−=/.,]*[=^_][A-Za-z0-9'′(){}_^+\-−=/.,\\]*$/.test(x) && !/\uE020/.test(x);
+      const ok = tu.map(kh);
+      for (let i = 0; i < tu.length; i += 2) {
+        if (!kh(tu[i])) continue;
+        for (let j = i + 2; j < tu.length && (kh(tu[j]) || (phu(tu[j]) && !/[,;.]$/.test(tu[j - 2]))); j += 2) ok[j] = true;
+        for (let j = i - 2; j >= 0 && phu(tu[j]) && !/[,;.:]$/.test(tu[j]); j -= 2) ok[j] = true;
+      }
+      let ra = "", i = 0;
+      while (i < tu.length) {
+        if (!ok[i]) {
+          ra += tu[i] + (tu[i + 1] || "");
+          i += 2;
+          continue;
+        }
+        let j = i, g = tu[i];
+        while (ok[j + 2]) (g += tu[j + 1] + tu[j + 2]), (j += 2);
+        const duoi = (g.match(/[.,;:!?]+$/) || [""])[0];
+        ra += "$" + g.slice(0, g.length - duoi.length) + "$" + duoi + (tu[j + 1] || "");
+        i = j + 2;
+      }
+      t = ra;
+    }
+    return t.replace(/\uE020(\d+)\uE021/g, (m, i) => giu[Number(i)]);
+  }
   function split(s) {
     s = String(s == null ? "" : s);
     if (!has(s)) return [{ s }];
+    s = boc(s);
     const out = [];
     let last = 0;
     s.replace(RE, (m, d1, d2, i1, i2, c, off) => {
@@ -485,8 +543,139 @@
     if (last < s.length) out.push({ s: s.slice(last) });
     return out.length ? out : [{ s }];
   }
+  /* ---------- Xếp công thức thành mẩu chữ và nét (nhãn trên hình vẽ; bản dự phòng trên phần mềm không hiểu công thức gốc) ----------
+     → { w, l (cao trên đường chân), x (sâu dưới đường chân), o:[{t,x,y,pt,i,b}|{g:[[x,y]…],lw,mt}] } – đơn vị inch, y dương hướng xuống. */
+  function xep(tex, pt, o = {}) {
+    const D = L360.DoChu;
+    const ho = o.f || "cam";
+    const chu = (t, p, i) => {
+      const e = p / 72;
+      return { w: D.rong(t, p, o.b ? ho + "b" : ho) * (i ? 0.98 : 1), l: 0.72 * e, x: 0.2 * e, o: [{ t, x: 0, y: 0, pt: p, i: !!i, b: !!o.b }] };
+    };
+    const doi = (b, dx, dy) => b.o.map((q) => (q.g ? Object.assign({}, q, { g: q.g.map(([x, y]) => [x + dx, y + dy]) }) : Object.assign({}, q, { x: q.x + dx, y: q.y + dy })));
+    const rong0 = { w: 0, l: 0, x: 0, o: [] };
+    const hang = (L) => {
+      const r = { w: 0, l: 0, x: 0, o: [] };
+      L.forEach((b) => {
+        r.o.push(...doi(b, r.w + (b.tr || 0), 0));
+        r.w += b.w + (b.tr || 0) + (b.ph || 0);
+        r.l = Math.max(r.l, b.l);
+        r.x = Math.max(r.x, b.x);
+      });
+      return r;
+    };
+    const ngoac = (c, tren, duoi, p) => {
+      const e = p / 72, h = tren + duoi;
+      if (!c) return rong0;
+      if (h < 1.25 * e) return chu(c, p);
+      const w = 0.3 * e, y0 = -tren - 0.04 * e, y1 = duoi + 0.04 * e, m = (y0 + y1) / 2, trai = /[(\[{⟨|]/.test(c);
+      const X = (v) => (trai ? v * w : (1 - v) * w);
+      const P = /[()]/.test(c) ? Array.from({ length: 9 }, (_, i) => [X(0.25 + 0.6 * Math.pow(Math.abs(i / 4 - 1), 2)), y0 + ((y1 - y0) * i) / 8]) : /[[\]]/.test(c) ? [[X(0.85), y0], [X(0.35), y0], [X(0.35), y1], [X(0.85), y1]] : /[{}]/.test(c) ? [[X(0.9), y0], [X(0.55), y0 + 0.08 * e], [X(0.55), m - 0.1 * e], [X(0.15), m], [X(0.55), m + 0.1 * e], [X(0.55), y1 - 0.08 * e], [X(0.9), y1]] : [[w / 2, y0], [w / 2, y1]];
+      return { w, l: -y0, x: y1, o: [{ g: P, lw: Math.max(1, p / 18) }] };
+    };
+    const box = (n, p) => {
+      const e = p / 72;
+      if (!n) return rong0;
+      switch (n.k) {
+        case "row":
+          return hang(
+            n.c.map((x, i, a) => {
+              const b = Object.assign({}, box(x, p));
+              if (x.k === "o") {
+                const dau = /^[−+±]$/.test(x.t) && am(a[i - 1]);
+                if (!dau && /^[=<>≤≥≠≈≡≅∼→⇒⇔⇌↔←∈∉⊂⊃⊆∪∩∥⊥:]$/.test(x.t)) b.tr = b.ph = 0.24 * e;
+                else if (!dau && /^[−+±×÷·∧∨]$/.test(x.t)) b.tr = b.ph = 0.18 * e;
+                else if (/^[,;]$/.test(x.t)) b.ph = 0.16 * e;
+              }
+              if (x.k === "f") b.ph = 0.12 * e;
+              if (x.k === "frac") b.tr = b.ph = 0.05 * e;
+              return b;
+            })
+          );
+        case "i":
+          return chu(n.t, p, true);
+        case "sp":
+          return { w: n.t === "\u2003" ? e : n.t.length > 1 ? 2 * e : 0.2 * e, l: 0, x: 0, o: [] };
+        case "frac": {
+          const q = o._sau ? p * 0.78 : p;
+          const s0 = o._sau;
+          o._sau = (s0 || 0) + 1;
+          const a = box(n.a, q), b = box(n.b, q);
+          o._sau = s0;
+          const w = Math.max(a.w, b.w) + 0.16 * e, tr = -0.25 * e, k = 0.1 * e;
+          return { w: w + 0.1 * e, l: -tr + k + a.x + a.l, x: k + b.l + b.x + tr, o: doi(a, 0.05 * e + (w - a.w) / 2, tr - k - a.x).concat(doi(b, 0.05 * e + (w - b.w) / 2, tr + k + b.l), [{ g: [[0.05 * e, tr], [0.05 * e + w, tr]], lw: Math.max(1, p / 17) }]) };
+        }
+        case "sqrt": {
+          const a = box(n.a, p), so = n.n ? box(n.n, p * 0.55) : rong0;
+          const y0 = -a.l - 0.12 * e, x0 = Math.max(0, so.w - 0.12 * e), k = 0.5 * e;
+          return { w: x0 + k + a.w + 0.1 * e, l: -y0, x: a.x, o: doi(a, x0 + k + 0.03 * e, 0).concat(doi(so, 0, -0.42 * e), [{ g: [[x0, -0.28 * e], [x0 + 0.12 * e, -0.36 * e], [x0 + 0.27 * e, a.x], [x0 + 0.46 * e, y0], [x0 + k + a.w + 0.08 * e, y0]], lw: Math.max(1, p / 18) }]) };
+        }
+        case "sup":
+        case "sub":
+        case "ss": {
+          const a = box(n.a, p);
+          const phay = n.sup && n.sup.t && /^′+$/.test(n.sup.t);
+          const u1 = n.sup ? (phay ? chu(n.sup.t, p * 0.95) : box(n.sup, p * 0.66)) : rong0, d1 = n.sub ? box(n.sub, p * 0.66) : rong0;
+          const yu = phay ? 0 : -Math.max(0.36 * e, a.l - 0.36 * e), yd = Math.max(0.17 * e, a.x - 0.04 * e);
+          const lui = phay ? 0.02 * e : 0.03 * e;
+          return { w: a.w + Math.max(u1.w, d1.w) + lui, l: Math.max(a.l, u1.w && !phay ? -yu + u1.l : 0), x: Math.max(a.x, d1.w ? yd + d1.x : 0), o: a.o.concat(doi(u1, a.w + lui, yu), doi(d1, a.w + lui, yd)) };
+        }
+        case "under": {
+          const a = box(n.a, p), b = box(n.b, p * 0.62), w = Math.max(a.w, b.w);
+          return { w: w + 0.1 * e, l: a.l, x: 0.12 * e + b.l + b.x, o: doi(a, (w - a.w) / 2, 0).concat(doi(b, (w - b.w) / 2, 0.12 * e + b.l)) };
+        }
+        case "acc": {
+          const a = box(n.a, p), y = -a.l - 0.1 * e, w = Math.max(a.w, 0.4 * e), lw = Math.max(1, p / 20);
+          const g = n.t === "→" ? [{ g: [[0, y], [w, y]], lw, mt: true }] : n.t === "‾" ? [{ g: [[0.02 * e, y], [w, y]], lw }] : n.t === "⌢" ? [{ g: Array.from({ length: 7 }, (_, i) => [(w * i) / 6, y + 0.03 * e - Math.sin((Math.PI * i) / 6) * 0.13 * e]), lw }] : n.t === "~" ? [{ g: [[w * 0.2, y], [w * 0.4, y - 0.08 * e], [w * 0.6, y], [w * 0.8, y - 0.08 * e]], lw }] : n.t === "^" ? [{ g: [[w * 0.12, y + 0.02 * e], [w / 2, y - 0.12 * e], [w * 0.88, y + 0.02 * e]], lw }] : chu(n.t, p).o.map((q) => Object.assign(q, { x: w / 2 - 0.15 * e, y: y + 0.6 * e }));
+          return { w: w + 0.02 * e, l: -y + 0.12 * e, x: a.x, o: doi(a, (w - a.w) / 2, 0).concat(g) };
+        }
+        case "arr": {
+          const t = box(n.over, p * 0.64), d = box(n.under, p * 0.64), w = Math.max(t.w, d.w, 0.9 * e) + 0.5 * e, y = -0.27 * e, lw = Math.max(1.25, p / 16), hai = /[⇌]/.test(n.t);
+          const g = hai ? [{ g: [[0.08 * e, y - 0.05 * e], [w - 0.08 * e, y - 0.05 * e]], lw, mt: true }, { g: [[w - 0.08 * e, y + 0.07 * e], [0.08 * e, y + 0.07 * e]], lw, mt: true }] : n.t === "←" ? [{ g: [[w - 0.08 * e, y], [0.08 * e, y]], lw, mt: true }] : [{ g: [[0.08 * e, y], [w - 0.08 * e, y]], lw, mt: true }];
+          return { w, l: -y + 0.12 * e + t.l + t.x, x: d.w ? y + 0.14 * e + d.l + d.x : 0.05 * e, o: doi(t, (w - t.w) / 2, y - 0.12 * e - t.x).concat(doi(d, (w - d.w) / 2, y + 0.14 * e + d.l), g) };
+        }
+        case "fence": {
+          const a = box(n.a, p), t = Math.max(a.l, 0.72 * e), d = Math.max(a.x, 0.2 * e);
+          return hang([ngoac(n.o, t, d, p), a, ngoac(n.c, t, d, p)]);
+        }
+        case "mat": {
+          const c = n.rows.map((r) => r.map((x) => box(x, p)));
+          const nc = Math.max(1, ...c.map((r) => r.length)), cw = Array.from({ length: nc }, (_, j) => Math.max(0, ...c.map((r) => (r[j] ? r[j].w : 0))));
+          const hh = c.map((r) => [Math.max(0.72 * e, ...r.map((x) => x.l)), Math.max(0.2 * e, ...r.map((x) => x.x))]);
+          const cao = hh.reduce((a, [l, x]) => a + l + x, 0) + (hh.length - 1) * 0.28 * e;
+          let y = -0.26 * e - cao / 2;
+          const out = [], gx = 0.55 * e;
+          c.forEach((r, i) => {
+            y += hh[i][0];
+            let x = 0;
+            r.forEach((b, j) => {
+              out.push(...doi(b, x + (n.left ? 0 : (cw[j] - b.w) / 2), y));
+              x += cw[j] + gx;
+            });
+            y += hh[i][1] + 0.28 * e;
+          });
+          const than = { w: cw.reduce((a, b) => a + b, 0) + (nc - 1) * gx, l: 0.26 * e + cao / 2, x: cao / 2 - 0.26 * e, o: out };
+          return hang([ngoac(n.o, than.l, than.x, p), Object.assign(than, { tr: 0.08 * e, ph: 0.08 * e }), ngoac(n.c, than.l, than.x, p)]);
+        }
+        case "nary": {
+          const s1 = chu(n.t, p * 1.45), lim = /[∑∏⋃⋂]/.test(n.t), a = n.sup ? box(n.sup, p * 0.62) : rong0, b = n.sub ? box(n.sub, p * 0.62) : rong0;
+          s1.o[0].y = 0.16 * e;
+          if (lim) {
+            const w = Math.max(s1.w, a.w, b.w);
+            return { w: w + 0.12 * e, l: 0.95 * e + a.l + a.x, x: 0.38 * e + b.l + b.x, o: doi(s1, (w - s1.w) / 2, 0).concat(doi(a, (w - a.w) / 2, -0.95 * e - a.x), doi(b, (w - b.w) / 2, 0.38 * e + b.l)) };
+          }
+          return { w: s1.w + Math.max(a.w, b.w) + 0.1 * e, l: 0.95 * e + a.l * 0.5, x: 0.4 * e, o: s1.o.concat(doi(a, s1.w, -0.72 * e), doi(b, s1.w * 0.8, 0.34 * e)) };
+        }
+        default:
+          return chu(n.t || "", p, false);
+      }
+    };
+    return box(typeof tex === "string" ? parse(tex) : tex, pt);
+  }
   const M = {
     parse,
+    xep,
+    boc,
     split,
     has,
     ce,

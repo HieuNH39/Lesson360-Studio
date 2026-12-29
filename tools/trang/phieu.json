@@ -1,0 +1,11 @@
+{
+  "ten": "Phiếu bài tập, phiếu ôn tập – Lesson 360°",
+  "css": [
+    "assets/css/l360.css"
+  ],
+  "js": [
+    "@loi",
+    "@nganhang",
+    "js/pages/phieu.js"
+  ]
+}

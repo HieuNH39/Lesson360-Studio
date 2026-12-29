@@ -1,5 +1,5 @@
 # Vật lí, Hoá học, Sinh học 10–12 – chủ đề theo nội dung Chương trình GDPT 2018 (tên chương tham khảo SGK Kết nối tri thức với cuộc sống).
-# Câu hỏi do AI (Claude) soạn mới, trạng thái “AI đề xuất”, cần giáo viên kiểm duyệt.
+# Câu hỏi soạn mới, chưa thẩm định, cần giáo viên kiểm duyệt trước khi dùng chính thức.
 
 @shard vat-li 10
 @cd c1 | Mở đầu
@@ -11,11 +11,12 @@
 @cd c7 | Biến dạng của vật rắn
 
 Q mcq NB c2
-Trong chuyển động thẳng biến đổi đều, đại lượng nào sau đây không đổi theo thời gian?
+Trong chuyển động thẳng biến đổi đều, đại lượng nào sau đây **không** đổi theo thời gian?
 A. Vận tốc
 *B. Gia tốc
 C. Quãng đường đi được trong mỗi giây
 D. Độ dịch chuyển
+LG: Chuyển động thẳng biến đổi đều có gia tốc không đổi; vận tốc thay đổi đều nên quãng đường trong mỗi giây và độ dịch chuyển đều thay đổi.
 
 Q mcq TH c2
 Một vật được thả rơi tự do từ độ cao 20 m, lấy g = 10 m/s². Thời gian rơi của vật là
@@ -31,6 +32,7 @@ Biểu thức của định luật II Newton là
 B. F = m / a
 C. F = a / m
 D. F = m · v
+LG: Định luật II Newton: a = F/m, suy ra F = m · a; gia tốc cùng hướng với lực.
 
 Q mcq TH c4
 Một lực 10 N kéo vật dịch chuyển 5 m theo đúng hướng của lực. Công của lực là
@@ -38,6 +40,7 @@ A. 2 J
 B. 15 J
 *C. 50 J
 D. 0,5 J
+LG: A = F · s · cos 0° = 10 · 5 · 1 = 50 (J).
 
 Q mcq NB c5
 Động lượng của một vật được xác định bằng biểu thức
@@ -45,6 +48,7 @@ Q mcq NB c5
 B. p = m · a
 C. p = m · g · h
 D. p = ½ m · v²
+LG: Động lượng p = m · v, đơn vị kg·m/s. Biểu thức m · a là lực, m · g · h là thế năng, ½m · v² là động năng.
 
 Q tf TH c3
 Xét tính đúng – sai của mỗi nhận định sau:
@@ -52,10 +56,12 @@ a) Lực và phản lực luôn có cùng độ lớn. |Đ
 b) Lực và phản lực tác dụng vào hai vật khác nhau. |Đ
 c) Lực và phản lực là hai lực cân bằng nhau. |S
 d) Lực ma sát trượt ngược hướng với chuyển động tương đối của vật trên bề mặt tiếp xúc. |Đ
+LG: Lực và phản lực cùng độ lớn, ngược hướng, đặt vào hai vật khác nhau (a, b đúng) nên không cân bằng nhau (c sai). Lực ma sát trượt cản trở chuyển động tương đối (d đúng).
 
 Q short VD c4
 Một máy thực hiện công 6 000 J trong 10 s. Công suất của máy là bao nhiêu oát?
 DA: 600
+LG: P = A : t = 6 000 : 10 = 600 (W).
 
 Q essay VD c3 d=1 tl2=tinh-toan
 Một vật khối lượng 2 kg đang đứng yên trên mặt phẳng ngang thì chịu lực kéo 10 N theo phương ngang. Lực ma sát tác dụng lên vật là 4 N. Tính gia tốc của vật và quãng đường vật đi được sau 3 s.
@@ -75,6 +81,7 @@ Trong dao động điều hoà, tần số f và chu kì T liên hệ với nhau
 B. f = T
 C. f = 2πT
 D. f = T²
+LG: Tần số là số dao động trong một giây, bằng nghịch đảo của chu kì: f = 1/T.
 
 Q mcq TH c1
 Chu kì dao động của con lắc lò xo có khối lượng m, độ cứng k là
@@ -82,6 +89,7 @@ Chu kì dao động của con lắc lò xo có khối lượng m, độ cứng k
 B. T = 2π√(k/m)
 C. T = √(m/k)
 D. T = 2πmk
+LG: Con lắc lò xo có ω = √(k/m) nên T = 2π/ω = 2π√(m/k).
 
 Q mcq NB c2
 Sóng ngang là sóng mà các phần tử môi trường dao động theo phương
@@ -89,6 +97,7 @@ A. trùng với phương truyền sóng.
 *B. vuông góc với phương truyền sóng.
 C. luôn nằm ngang.
 D. luôn thẳng đứng.
+LG: Sóng ngang có phần tử dao động vuông góc với phương truyền sóng; dao động trùng phương truyền là sóng dọc.
 
 Q mcq TH c2
 Một sóng âm có tốc độ truyền 340 m/s và tần số 170 Hz. Bước sóng của sóng âm này là
@@ -96,6 +105,7 @@ A. 0,5 m
 *B. 2 m
 C. 510 m
 D. 57 800 m
+LG: λ = v : f = 340 : 170 = 2 (m).
 
 Q mcq NB c3
 Theo định luật Coulomb, độ lớn lực tương tác giữa hai điện tích điểm tỉ lệ nghịch với
@@ -103,6 +113,7 @@ A. khoảng cách giữa hai điện tích.
 *B. bình phương khoảng cách giữa hai điện tích.
 C. tích độ lớn hai điện tích.
 D. căn bậc hai khoảng cách giữa hai điện tích.
+LG: /r² nên lực tỉ lệ nghịch với bình phương khoảng cách và tỉ lệ thuận với tích độ lớn hai điện tích.
 
 Q tf TH c4
 Xét tính đúng – sai của mỗi nhận định sau:
@@ -110,10 +121,12 @@ a) Để đo cường độ dòng điện, ampe kế được mắc nối tiếp
 b) Đơn vị của điện trở là ôm (Ω). |Đ
 c) Điện trở của dây dẫn kim loại không phụ thuộc vào nhiệt độ. |S
 d) Suất điện động của nguồn điện đặc trưng cho khả năng thực hiện công của nguồn điện. |Đ
+LG: Ampe kế mắc nối tiếp, điện trở đo bằng ôm, suất điện động đặc trưng khả năng sinh công của nguồn (a, b, d đúng). Điện trở kim loại tăng khi nhiệt độ tăng nên c sai.
 
 Q short VD c4
 Một bóng đèn có công suất 100 W hoạt động liên tục trong 5 giờ. Điện năng bóng đèn tiêu thụ là bao nhiêu kWh?
 DA: 0,5
+LG: A = P · t = 0,1 kW · 5 h = 0,5 kWh.
 
 Q essay VD c3 d=1 tl2=tinh-toan
 Hai điện tích điểm q₁ = q₂ = 2 · 10⁻⁶ C đặt cách nhau 3 cm trong chân không. Tính độ lớn lực tương tác giữa hai điện tích và cho biết đó là lực hút hay lực đẩy (k = 9 · 10⁹ N·m²/C²).
@@ -133,6 +146,7 @@ A. 0 K
 B. 100 K
 *C. 273 K
 D. −273 K
+LG: T(K) = t(°C) + 273 nên 0 °C ứng với 273 K.
 
 Q mcq TH c1
 Nhiệt lượng cần cung cấp để 2 kg nước tăng thêm 10 °C là bao nhiêu? Biết nhiệt dung riêng của nước là 4 200 J/(kg·K).
@@ -140,6 +154,7 @@ A. 8 400 J
 *B. 84 000 J
 C. 42 000 J
 D. 840 J
+LG: Q = m · c · Δt = 2 · 4 200 · 10 = 84 000 (J).
 
 Q mcq NB c2
 Theo định luật Boyle, khi nhiệt độ của một lượng khí xác định được giữ không đổi thì
@@ -147,6 +162,7 @@ Theo định luật Boyle, khi nhiệt độ của một lượng khí xác đ�
 B. áp suất tỉ lệ thuận với thể tích.
 C. áp suất không phụ thuộc thể tích.
 D. thể tích tỉ lệ thuận với nhiệt độ.
+LG: Định luật Boyle: khi nhiệt độ không đổi, pV = hằng số nên áp suất tỉ lệ nghịch với thể tích.
 
 Q mcq TH c3
 Một đoạn dây dẫn dài 0,1 m mang dòng điện 2 A đặt vuông góc với các đường sức của từ trường đều có cảm ứng từ 0,5 T. Độ lớn lực từ tác dụng lên đoạn dây là
@@ -154,6 +170,7 @@ Một đoạn dây dẫn dài 0,1 m mang dòng điện 2 A đặt vuông góc v�
 B. 1 N
 C. 10 N
 D. 0,01 N
+LG: F = B · I · l = 0,5 · 2 · 0,1 = 0,1 (N).
 
 Q mcq NB c4
 Hạt nhân nguyên tử được cấu tạo từ
@@ -161,6 +178,7 @@ Hạt nhân nguyên tử được cấu tạo từ
 B. proton và electron.
 C. electron và neutron.
 D. chỉ có proton.
+LG: Hạt nhân gồm proton và neutron, gọi chung là nucleon; electron chuyển động ở lớp vỏ.
 
 Q tf TH c4
 Về hiện tượng phóng xạ, xét tính đúng – sai của mỗi nhận định sau:
@@ -168,10 +186,12 @@ a) Phóng xạ là quá trình phân rã tự phát của hạt nhân không b�
 b) Tia α là dòng các hạt nhân helium. |Đ
 c) Chu kì bán rã của một chất phóng xạ phụ thuộc vào nhiệt độ môi trường. |S
 d) Sau một chu kì bán rã, số hạt nhân chưa phân rã còn lại một nửa. |Đ
+LG: Phóng xạ là phân rã tự phát, tia α là hạt nhân helium, sau một chu kì còn một nửa số hạt nhân (a, b, d đúng). Chu kì bán rã không phụ thuộc nhiệt độ, áp suất nên c sai.
 
 Q short VD c4
 Sau 3 chu kì bán rã, số hạt nhân chưa phân rã của một chất phóng xạ còn lại bao nhiêu phần trăm so với ban đầu?
 DA: 12,5
+LG: Sau n chu kì, phần còn lại là 1/2ⁿ. Với n = 3: 1/8 = 12,5%.
 
 Q essay VD c2 d=1 tl2=tinh-toan
 Một lượng khí lí tưởng có thể tích 10 lít ở áp suất 2 atm. Nén đẳng nhiệt lượng khí này đến thể tích 4 lít. Tính áp suất của khí sau khi nén.
@@ -194,6 +214,7 @@ A. 11
 B. 12
 *C. 23
 D. 1
+LG: Số khối A = Z + N = 11 + 12 = 23 (nguyên tử sodium).
 
 Q mcq TH c2
 Trong một chu kì, theo chiều tăng dần của điện tích hạt nhân, bán kính nguyên tử của các nguyên tố nhóm A nhìn chung
@@ -201,6 +222,7 @@ A. tăng dần.
 *B. giảm dần.
 C. không đổi.
 D. tăng rồi giảm.
+LG: Trong một chu kì, số lớp electron như nhau nhưng điện tích hạt nhân tăng nên lực hút tăng, bán kính nguyên tử giảm.
 
 Q mcq NB c3
 Liên kết trong phân tử H₂ là
@@ -208,6 +230,7 @@ Liên kết trong phân tử H₂ là
 B. liên kết cộng hoá trị phân cực.
 C. liên kết ion.
 D. liên kết kim loại.
+LG: Hai nguyên tử H giống nhau, cặp electron dùng chung không lệch về phía nào nên liên kết cộng hoá trị không phân cực.
 
 Q mcq TH c4
 Trong phản ứng Fe + CuSO₄ → FeSO₄ + Cu, chất khử là
@@ -215,6 +238,7 @@ Trong phản ứng Fe + CuSO₄ → FeSO₄ + Cu, chất khử là
 B. CuSO₄
 C. FeSO₄
 D. Cu
+LG: Fe nhường 2 electron (số oxi hoá tăng từ 0 lên +2) nên là chất khử; CuSO₄ là chất oxi hoá.
 
 Q mcq NB c6
 Yếu tố nào sau đây thường làm tăng tốc độ phản ứng hoá học?
@@ -222,6 +246,7 @@ Yếu tố nào sau đây thường làm tăng tốc độ phản ứng hoá h�
 B. Giảm nồng độ chất phản ứng
 C. Giảm diện tích bề mặt tiếp xúc
 D. Giảm áp suất (với chất khí)
+LG: Tăng nhiệt độ làm các phân tử chuyển động nhanh hơn, số va chạm hiệu quả tăng nên tốc độ phản ứng tăng; ba yếu tố còn lại làm giảm.
 
 Q tf TH c7
 Về các nguyên tố nhóm VIIA, xét tính đúng – sai của mỗi nhận định sau:
@@ -229,10 +254,12 @@ a) Nhóm VIIA gồm các nguyên tố fluorine, chlorine, bromine, iodine… |Đ
 b) Tính oxi hoá của các đơn chất halogen giảm dần từ fluorine đến iodine. |Đ
 c) Ở điều kiện thường, chlorine là chất khí màu vàng lục. |Đ
 d) Fluorine có tính oxi hoá yếu nhất trong nhóm. |S
+LG: Nhóm VIIA là nhóm halogen, tính oxi hoá giảm từ fluorine đến iodine, chlorine là khí màu vàng lục (a, b, c đúng). Fluorine có tính oxi hoá mạnh nhất nên d sai.
 
 Q short TH c5
 Phản ứng có biến thiên enthalpy ΔrH° < 0 là phản ứng toả nhiệt hay thu nhiệt?
 DA: toả nhiệt
+LG: ΔrH° < 0: hệ giải phóng nhiệt ra môi trường nên là phản ứng toả nhiệt; ΔrH° > 0 là phản ứng thu nhiệt.
 
 Q essay VD c4 d=1
 Lập phương trình hoá học của phản ứng sau theo phương pháp thăng bằng electron: Cu + HNO₃ (loãng) → Cu(NO₃)₂ + NO + H₂O.
@@ -255,6 +282,7 @@ Dung dịch có pH < 7 có môi trường
 B. base.
 C. trung tính.
 D. lưỡng tính.
+LG: pH < 7 là môi trường acid, pH = 7 là trung tính, pH > 7 là môi trường base (ở 25 °C).
 
 Q mcq TH c1
 Dung dịch có nồng độ ion H⁺ bằng 10⁻³ M thì có pH bằng
@@ -262,6 +290,7 @@ A. 1
 *B. 3
 C. 7
 D. 11
+LG: pH = −log[H⁺] = −log 10⁻³ = 3.
 
 Q mcq NB c2
 Ở điều kiện thường, khí nitrogen tương đối trơ về mặt hoá học là do
@@ -269,6 +298,7 @@ Q mcq NB c2
 B. nitrogen là phi kim yếu nhất.
 C. nitrogen không có electron hoá trị.
 D. phân tử N₂ có khối lượng lớn.
+LG: Liên kết ba N≡N có năng lượng rất lớn nên ở điều kiện thường nitrogen khó tham gia phản ứng.
 
 Q mcq NB c4
 Công thức chung của dãy đồng đẳng alkane là
@@ -276,6 +306,7 @@ Công thức chung của dãy đồng đẳng alkane là
 B. CₙH₂ₙ (n ≥ 2)
 C. CₙH₂ₙ₋₂ (n ≥ 2)
 D. CₙH₂ₙ₋₆ (n ≥ 6)
+LG: Alkane là hydrocarbon no, mạch hở, có công thức chung CₙH₂ₙ₊₂ (n ≥ 1). CₙH₂ₙ là alkene, CₙH₂ₙ₋₂ là alkyne.
 
 Q mcq TH c5
 Cho ethanol tác dụng với kim loại sodium, sản phẩm khí thu được là
@@ -283,6 +314,7 @@ Cho ethanol tác dụng với kim loại sodium, sản phẩm khí thu được 
 B. O₂
 C. CO₂
 D. Cl₂
+LG: 2C₂H₅OH + 2Na → 2C₂H₅ONa + H₂; khí thu được là hydrogen.
 
 Q tf TH c3
 Về hợp chất hữu cơ, xét tính đúng – sai của mỗi nhận định sau:
@@ -290,10 +322,12 @@ a) Hợp chất hữu cơ nhất thiết phải chứa nguyên tố carbon. |Đ
 b) Liên kết trong phân tử hợp chất hữu cơ chủ yếu là liên kết cộng hoá trị. |Đ
 c) CO₂ là hợp chất hữu cơ. |S
 d) Đồng phân là những hợp chất có cùng công thức phân tử nhưng khác nhau về cấu tạo. |Đ
+LG: Hợp chất hữu cơ chứa carbon, chủ yếu có liên kết cộng hoá trị; đồng phân cùng công thức phân tử, khác cấu tạo (a, b, d đúng). CO₂ là hợp chất vô cơ nên c sai.
 
 Q short VD c4
 Ứng với công thức phân tử C₄H₁₀ có bao nhiêu đồng phân cấu tạo?
 DA: 2
+LG: C₄H₁₀ có 2 đồng phân: butane (mạch không nhánh) và 2-methylpropane (mạch nhánh).
 
 Q essay VD c6 d=1
 Viết phương trình hoá học của acetic acid lần lượt với: dung dịch NaOH; dung dịch Na₂CO₃; kim loại Mg.
@@ -319,6 +353,7 @@ Phản ứng thuỷ phân chất béo trong môi trường kiềm được gọi
 B. ester hoá.
 C. trùng hợp.
 D. hydrogen hoá.
+LG: Thuỷ phân chất béo trong môi trường kiềm tạo glycerol và muối của acid béo (xà phòng) nên gọi là phản ứng xà phòng hoá.
 
 Q mcq NB c2
 Glucose có công thức phân tử là
@@ -326,6 +361,7 @@ Glucose có công thức phân tử là
 B. C₁₂H₂₂O₁₁
 C. (C₆H₁₀O₅)ₙ
 D. C₂H₅OH
+LG: Glucose là C₆H₁₂O₆; C₁₂H₂₂O₁₁ là saccharose; (C₆H₁₀O₅)ₙ là tinh bột, cellulose; C₂H₅OH là ethanol.
 
 Q mcq TH c3
 Dung dịch chất nào sau đây làm quỳ tím chuyển sang màu xanh?
@@ -333,6 +369,7 @@ Dung dịch chất nào sau đây làm quỳ tím chuyển sang màu xanh?
 B. Aniline
 C. Glycine
 D. Acetic acid
+LG: Methylamine có tính base đủ mạnh để làm xanh quỳ tím. Aniline có tính base rất yếu, glycine gần trung tính, acetic acid làm đỏ quỳ tím.
 
 Q mcq NB c4
 Polyethylene (PE) được điều chế từ ethylene bằng phản ứng
@@ -340,6 +377,7 @@ Polyethylene (PE) được điều chế từ ethylene bằng phản ứng
 B. trùng ngưng.
 C. thuỷ phân.
 D. ester hoá.
+LG: Nhiều phân tử ethylene (có liên kết đôi) cộng hợp liên tiếp thành polyethylene, không tạo sản phẩm phụ, đó là phản ứng trùng hợp.
 
 Q mcq TH c6
 Kim loại nào sau đây dẫn điện tốt nhất?
@@ -347,6 +385,7 @@ A. Nhôm
 B. Đồng
 *C. Bạc
 D. Sắt
+LG: Khả năng dẫn điện giảm theo thứ tự: Ag > Cu > Au > Al > Fe nên bạc dẫn điện tốt nhất.
 
 Q tf TH c5
 Về pin điện hoá Zn – Cu, xét tính đúng – sai của mỗi nhận định sau:
@@ -354,6 +393,7 @@ a) Điện cực Zn là anode (cực âm). |Đ
 b) Ở cathode xảy ra quá trình khử. |Đ
 c) Electron di chuyển từ điện cực Cu sang điện cực Zn qua dây dẫn. |S
 d) Pin điện hoá chuyển hoá năng thành điện năng. |Đ
+LG: Trong pin Zn – Cu, Zn là anode bị oxi hoá, ở cathode xảy ra sự khử, hoá năng chuyển thành điện năng (a, b, d đúng). Electron đi từ Zn sang Cu qua dây dẫn nên c sai.
 
 Q short VD c6
 Cho 5,6 gam Fe tác dụng hết với dung dịch HCl dư. Tính thể tích khí H₂ thu được ở điều kiện chuẩn (đơn vị lít; 1 mol khí ở điều kiện chuẩn chiếm 24,79 lít; Fe = 56).
@@ -384,6 +424,7 @@ Cấp độ tổ chức sống cơ bản nhất của thế giới sống là
 B. phân tử.
 C. cơ thể.
 D. quần thể.
+LG: Tế bào là cấp độ nhỏ nhất có đầy đủ đặc trưng của sự sống; phân tử chưa phải là cấp độ sống, cơ thể và quần thể được tạo nên từ tế bào.
 
 Q mcq NB c2
 Đơn phân cấu tạo nên phân tử protein là
@@ -391,6 +432,7 @@ Q mcq NB c2
 B. nucleotide.
 C. glucose.
 D. acid béo.
+LG: Protein cấu tạo từ các amino acid nối với nhau bằng liên kết peptide. Nucleotide là đơn phân của DNA, RNA.
 
 Q mcq TH c3
 Bào quan thực hiện chức năng quang hợp ở tế bào thực vật là
@@ -398,6 +440,7 @@ A. ti thể.
 *B. lục lạp.
 C. ribosome.
 D. không bào.
+LG: Lục lạp chứa diệp lục, là nơi diễn ra quang hợp. Ti thể thực hiện hô hấp tế bào, ribosome tổng hợp protein.
 
 Q mcq NB c4
 Đặc điểm của hình thức vận chuyển thụ động các chất qua màng tế bào là
@@ -405,6 +448,7 @@ Q mcq NB c4
 B. luôn tiêu tốn năng lượng ATP.
 C. vận chuyển ngược chiều gradient nồng độ.
 D. chỉ xảy ra ở tế bào động vật.
+LG: Vận chuyển thụ động theo chiều gradient nồng độ (từ cao đến thấp) nên không tiêu tốn ATP; vận chuyển chủ động mới cần ATP.
 
 Q mcq TH c6
 Một tế bào thực hiện nguyên phân liên tiếp 3 lần. Số tế bào con được tạo ra là
@@ -412,6 +456,7 @@ A. 3
 B. 6
 *C. 8
 D. 9
+LG: Mỗi lần nguyên phân, số tế bào tăng gấp đôi. Sau 3 lần: 2³ = 8 tế bào.
 
 Q tf TH c6
 Về quá trình giảm phân, xét tính đúng – sai của mỗi nhận định sau:
@@ -419,10 +464,12 @@ a) Giảm phân gồm hai lần phân bào liên tiếp. |Đ
 b) Từ một tế bào 2n qua giảm phân tạo ra bốn tế bào con có bộ nhiễm sắc thể n. |Đ
 c) Giảm phân xảy ra ở tế bào sinh dưỡng. |S
 d) Hiện tượng trao đổi chéo có thể xảy ra ở kì đầu của giảm phân I. |Đ
+LG: Giảm phân gồm hai lần phân bào, tạo 4 tế bào n, có thể trao đổi chéo ở kì đầu I (a, b, d đúng). Giảm phân xảy ra ở tế bào sinh dục chín nên c sai.
 
 Q short VD c8
 Một loài vi khuẩn có thời gian thế hệ là 20 phút. Từ 1 tế bào ban đầu, sau 2 giờ trong điều kiện thuận lợi sẽ tạo ra bao nhiêu tế bào?
 DA: 64
+LG: 2 giờ = 120 phút = 6 thế hệ. Số tế bào: 2⁶ = 64.
 
 Q essay VD c9 d=1
 Nêu các con đường lây truyền phổ biến của bệnh do virus ở người và ba biện pháp phòng tránh.
@@ -443,6 +490,7 @@ Rễ cây trên cạn hấp thụ nước chủ yếu qua
 B. tế bào mạch gỗ.
 C. tế bào khí khổng.
 D. tế bào biểu bì lá.
+LG: Tế bào lông hút có thành mỏng, bề mặt tiếp xúc lớn với đất nên là nơi hấp thụ nước chủ yếu.
 
 Q mcq TH c1
 Pha sáng của quá trình quang hợp diễn ra ở
@@ -450,6 +498,7 @@ Pha sáng của quá trình quang hợp diễn ra ở
 B. chất nền (stroma) của lục lạp.
 C. ti thể.
 D. tế bào chất.
+LG: Pha sáng diễn ra ở màng thylakoid, nơi có diệp lục; pha tối (chu trình Calvin) diễn ra ở chất nền lục lạp.
 
 Q mcq NB c1
 Hệ tuần hoàn của người là
@@ -457,6 +506,7 @@ Hệ tuần hoàn của người là
 B. hệ tuần hoàn hở.
 C. hệ tuần hoàn kín, tuần hoàn đơn.
 D. hệ tuần hoàn hở, tuần hoàn kép.
+LG: Máu người chảy trong mạch kín, qua hai vòng tuần hoàn (phổi và cơ thể) nên là hệ tuần hoàn kín, tuần hoàn kép.
 
 Q mcq NB c2
 Thân cây non uốn cong về phía có ánh sáng là kiểu
@@ -464,6 +514,7 @@ Thân cây non uốn cong về phía có ánh sáng là kiểu
 B. hướng sáng âm.
 C. hướng trọng lực dương.
 D. hướng nước.
+LG: Hướng sáng dương là sinh trưởng hướng về nguồn sáng. Rễ cây tránh ánh sáng là hướng sáng âm.
 
 Q mcq TH c3
 Hormone thực vật nào sau đây thúc đẩy quả chín?
@@ -471,6 +522,7 @@ A. Auxin
 B. Gibberellin
 *C. Ethylene
 D. Cytokinin
+LG: Ethylene là hormone dạng khí, kích thích quả chín và rụng lá. Auxin, gibberellin, cytokinin chủ yếu kích thích sinh trưởng.
 
 Q tf TH c4
 Về sinh sản ở thực vật, xét tính đúng – sai của mỗi nhận định sau:
@@ -478,10 +530,12 @@ a) Giâm cành là hình thức sinh sản sinh dưỡng nhân tạo. |Đ
 b) Hạt được hình thành từ noãn đã được thụ tinh. |Đ
 c) Quả được hình thành từ bầu nhuỵ. |Đ
 d) Sinh sản vô tính tạo ra các cá thể con đa dạng di truyền hơn sinh sản hữu tính. |S
+LG: Giâm cành là sinh sản sinh dưỡng nhân tạo, hạt từ noãn đã thụ tinh, quả từ bầu nhuỵ (a, b, c đúng). Sinh sản vô tính tạo cá thể giống nhau về di truyền nên d sai.
 
 Q short TH c1
 Để tổng hợp được một phân tử glucose trong quang hợp, cây cần sử dụng bao nhiêu phân tử CO₂?
 DA: 6
+LG: Phương trình quang hợp: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂, nên cần 6 phân tử CO₂.
 
 Q essay VD c1 d=1
 Vì sao cần bón phân hợp lí cho cây trồng? Nêu hậu quả của việc bón quá nhiều phân hoá học.
@@ -506,6 +560,7 @@ A. tái bản DNA.
 *B. phiên mã.
 C. dịch mã.
 D. đột biến.
+LG: Phiên mã tổng hợp RNA từ mạch khuôn của gene; dịch mã tổng hợp chuỗi polypeptide; tái bản nhân đôi DNA.
 
 Q mcq TH c1
 Mỗi bộ ba mã hoá (codon) trên mRNA gồm bao nhiêu nucleotide?
@@ -513,6 +568,7 @@ A. 2
 *B. 3
 C. 4
 D. 6
+LG: Mã di truyền là mã bộ ba: ba nucleotide liền nhau trên mRNA mã hoá một amino acid hoặc báo kết thúc dịch mã.
 
 Q mcq TH c3
 Ở một loài, alen A (trội hoàn toàn) quy định hoa đỏ, alen a quy định hoa trắng. Phép lai Aa × Aa cho đời con có tỉ lệ kiểu hình là
@@ -520,20 +576,23 @@ Q mcq TH c3
 B. 1 hoa đỏ : 1 hoa trắng.
 C. 1 hoa đỏ : 2 hoa hồng : 1 hoa trắng.
 D. 100% hoa đỏ.
+LG: Aa × Aa cho 1AA : 2Aa : 1aa. A trội hoàn toàn nên kiểu hình là 3 hoa đỏ : 1 hoa trắng.
 
 Q mcq NB c4
 Một quần thể ở trạng thái cân bằng di truyền Hardy – Weinberg với hai alen A, a có tần số p, q thì cấu trúc di truyền là
 *A. p²AA + 2pqAa + q²aa = 1
-B. pAA + qaa = 1
-C. p²AA + q²aa = 1
-D. 2pAA + 2qaa = 1
+B. p²AA + pqAa + q²aa = 1
+C. 2pqAA + p²Aa + q²aa = 1
+D. pAA + 2pqAa + qaa = 1
+LG: Theo định luật Hardy – Weinberg, tần số kiểu gene là tích tần số các alen: AA = p², Aa = 2pq, aa = q², tổng bằng 1.
 
 Q mcq NB c6
-Nhân tố nào sau đây không phải là nhân tố tiến hoá?
+Nhân tố nào sau đây **không** phải là nhân tố tiến hoá?
 A. Đột biến
 B. Chọn lọc tự nhiên
 C. Di – nhập gene
 *D. Giao phối ngẫu nhiên
+LG: Nhân tố tiến hoá làm thay đổi tần số alen hoặc thành phần kiểu gene. Giao phối ngẫu nhiên giữ quần thể ở trạng thái cân bằng nên không phải nhân tố tiến hoá.
 
 Q tf TH c8
 Về quần thể sinh vật, xét tính đúng – sai của mỗi nhận định sau:
@@ -541,10 +600,12 @@ a) Quần thể là tập hợp các cá thể cùng loài, cùng sống trong m
 b) Mật độ cá thể là số lượng cá thể trên một đơn vị diện tích hay thể tích. |Đ
 c) Các cá thể trong quần thể không bao giờ cạnh tranh với nhau. |S
 d) Kích thước quần thể có thể thay đổi theo mùa. |Đ
+LG: Định nghĩa quần thể, mật độ và sự thay đổi kích thước theo mùa đều đúng (a, b, d). Khi thiếu thức ăn, nơi ở, các cá thể cùng quần thể vẫn cạnh tranh nhau nên c sai.
 
 Q short VD c4
 Một quần thể ở trạng thái cân bằng di truyền có tần số alen a là 0,3. Tần số kiểu gene aa là bao nhiêu?
 DA: 0,09
+LG: Quần thể cân bằng: tần số aa = q² = 0,3² = 0,09.
 
 Q essay VD c9 d=1
 Nêu vai trò của sinh vật sản xuất trong hệ sinh thái và ba biện pháp bảo vệ đa dạng sinh học.

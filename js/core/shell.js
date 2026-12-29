@@ -4,11 +4,10 @@
   const u = L360.u;
   const cfg = L360.cfg;
   const NAV = [
+    ["giaoan", "giaoan.html", "Soạn bài", "spark"],
     ["thuvien", "thuvien.html", "Thư viện", "grid"],
-    ["studio", "studio.html", "Soạn bài", "spark"],
     ["day", "giaovien.html", "Dạy học", "play"],
     ["arena", "arena.html", "360° Arena", "trophy"],
-    ["giaoan", "giaoan.html", "Giáo án", "doc"],
     ["tronde", "tronde.html", "Trộn đề", "dice"],
     ["pdf", "pdf.html", "Word → PDF", "print"],
     ["anhword", "anhword.html", "Ảnh → Word", "image"],
@@ -31,7 +30,7 @@
   // Nhóm mục cho menu dọc, mỗi nhóm một màu (ngôn ngữ thiết kế Homeroom: lavender, ngọc, bạc hà, đào, mật ong, hồng; mặc định xanh trời).
   NAV.push(["lophoc", "lophoc.html", "Danh sách lớp", "users"], ["taikhoan", "taikhoan.html", "Tài khoản", "user"]);
   const GROUPS = [
-    ["Bài học", ["thuvien", "studio", "day", "arena", "giaoan"], "lavender"],
+    ["Bài học", ["giaoan", "thuvien", "day", "arena"], "lavender"],
     ["Ngân hàng & đề", ["nganhang", "taode", "khode", "phieu", "hoclieu", "quantridl"], "dao"],
     ["Kiểm tra & hồ sơ", ["tronde", "pdf", "anhword", "checkdiem", "ppct", "baogiang"], "mat-ong"],
     ["Công việc", ["lich", "ghichep", "bieumau"], "bacha"],
@@ -39,7 +38,7 @@
     ["Cài đặt", ["lophoc", "taikhoan"], "hong"]
   ];
   // Màu nhóm của trang đang mở: theo mục menu, hoặc theo tên tệp với trang không có mục (tài khoản, danh sách lớp).
-  const PAGE_NAV = { "insight.html": "dulieu", "giaovien.html": "day", "lophoc.html": "lophoc", "taikhoan.html": "taikhoan" };
+  const PAGE_NAV = { "studio.html": "giaoan", "insight.html": "dulieu", "giaovien.html": "day", "lophoc.html": "lophoc", "taikhoan.html": "taikhoan" };
   const groupOf = (id) => GROUPS.find((g) => g[1].includes(id));
   const navOfPage = (nav) => nav || PAGE_NAV[(location.pathname.split("/").pop() || "index.html").toLowerCase()] || "";
   // Giao diện sáng / tối (xanh than) / theo máy – lưu trên máy.
@@ -107,7 +106,7 @@
   if (mq && mq.addEventListener) mq.addEventListener("change", applyTheme);
   // Viền ánh kim chỉ ở khung quan trọng nhất của mỗi màn (phần tử đầu tiên khớp bộ chọn của trang).
   const KEYFRAME = {
-    home: ".pt-join", studio: "#pane .grid > .card:first-child", day: ".host-setup > .card:first-child", giaoan: "#app .card", tronde: "#app .card",
+    home: ".pt-join", day: ".host-setup > .card:first-child", giaoan: "#app .card", tronde: "#app .card",
     pdf: "#app .card", ppct: "#docv", baogiang: "#app .card", lich: "#lcQa", ghichep: ".gc-main > .card, .gc-paper, .gc-empty", dulieu: "#app .card.no-print",
     tiendo: ".td-pilot", lophoc: "#app .card", taikhoan: "#app .card", thuvien: ".lib-side", bieumau: ".bm-list, #app .card"
   };

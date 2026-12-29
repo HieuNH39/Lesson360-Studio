@@ -3,13 +3,17 @@
   const L360 = window.L360;
   const u = L360.u;
   const ui = L360.ui;
+  const Man = L360.Man;
+  const HS = L360.HS;
+  const nhanMuc = (t) => (/[?!:…]\s*$/.test(String(t || "")) ? u.esc(t) : `${u.esc(t)}:`);
+  const nhanNhom = (g) => (g ? `<span class="nh-n" style="--g:${u.esc(g.color)}">${u.esc(g.name)}</span>` : "");
 
   const resFor = (s, gIndex) => (s.resources || []).filter((r) => !r.for || !r.for.length || r.for.includes(gIndex + 1));
   const resHtml = (list) =>
     list.length
       ? list
           .map(
-            (r) => `<div class="card flat" style="margin-bottom:10px"><h3>${u.esc(r.title || "Tư liệu")}</h3>${ui.media({
+            (r) => `<div class="hx-b gw-tl"><h3>${u.esc(r.title || "Tư liệu")}</h3>${ui.media({
               image: r.image,
               caption: r.caption,
               credit: r.credit,
@@ -18,7 +22,7 @@
             })}<div class="md">${ui.md(r.body || r.text || "")}</div></div>`
           )
           .join("")
-      : `<p class="muted">Nhóm em dùng sách giáo khoa và tư liệu giáo viên phát.</p>`;
+      : `<p class="hq-p">Nhóm em dùng sách giáo khoa và tư liệu thầy cô phát.</p>`;
 
   /* ---------------- Nhiệm vụ nhóm – hồ sơ chuyên gia ---------------- */
   L360.registerType({
@@ -57,17 +61,16 @@
       if (!s.task) warn("Chưa ghi nhiệm vụ của nhóm.");
     },
     keys: (s) => [{ key: s.id, label: s.title }],
-    publicPayload: (s) => ({ task: s.task || "", roles: s.roles, fields: s.fields, resources: s.resources || [] }),
+    publicPayload: (s) => ({ task: s.task || "", roles: s.roles, fields: s.fields.map((f) => ({ key: f.key, label: f.label, hint: f.hint || "" })), resources: s.resources || [] }),
     answerPayload: () => null,
-    describe: (s, key, v) => (v && v.fields ? s.fields.map((f) => `${f.key}. ${f.label}: ${v.fields[f.key] || ""}`).join(" | ") : ""),
+    describe: (s, key, v) => (v && v.fields ? s.fields.map((f) => `${f.key}. ${f.label}: ${(v.fields || {})[f.key] || ""}`).join(" | ") : ""),
     student: {
       render(el, ctx) {
         const it = ctx.item || {};
         const gi = ctx.groups.findIndex((g) => g.id === (ctx.group && ctx.group.id));
         const st = ctx.state;
-        el.innerHTML = `<div class="card"><div class="row">${ui.gbadge(ctx.group)}<span class="pill accent">Nhiệm vụ nhóm</span><span class="spacer"></span>${ui.timer()}</div>
-          <p style="margin-top:10px">${u.rich(it.task)}</p>
-          <div class="tabs" role="tablist"><button class="tab on" data-tab="res">Tư liệu</button><button class="tab" data-tab="role">Vai trò</button><button class="tab" data-tab="dos">Hồ sơ</button></div>
+el.innerHTML = `<div class="hq"><div class="hq-c dai">${u.rich(it.task)}</div>
+          <div class="tabs gw-tab" role="tablist"><button class="tab on" data-tab="res">Tư liệu</button><button class="tab" data-tab="role">Vai trò</button><button class="tab" data-tab="dos">Hồ sơ của nhóm</button></div>
           <div data-pane="res">${resHtml(resFor(it, gi))}</div>
           <div data-pane="role" class="hidden"><div data-live="roles"></div></div>
           <div data-pane="dos" class="hidden"><div data-live="dos"></div></div></div>`;
@@ -95,14 +98,12 @@
         const rEl = u.$('[data-live="roles"]', el);
         if (rEl) {
           rEl.innerHTML = `<p class="small muted">Chọn vai của em. Vai “${u.esc(it.roles[0])}” do một bạn đảm nhận để soạn và nộp hồ sơ.</p>
-            <div class="col" style="gap:8px">${it.roles
+            <div class="pas dai">${it.roles
               .map((r, i) => {
                 const who = Object.keys(roles).filter((c) => roles[c] === i);
                 const mine = roles[ctx.code] === i;
                 const holder = i === 0 ? (sec ? [sec] : []) : who;
-                return `<button class="opt ${mine || (i === 0 && isSec) ? "sel" : ""}" data-act="role" data-r="${i}" ${!open ? "disabled" : ""}><span class="k">${i + 1}</span><span class="grow">${u.esc(
-                  r
-                )}</span><span class="small muted">${holder.map((c) => u.esc(ctx.nameOf(c))).join(", ")}</span></button>`;
+                return `<button class="pa ${mine || (i === 0 && isSec) ? "chon" : ""}" data-act="role" data-r="${i}" ${!open ? "disabled" : ""}><span class="k">${i + 1}</span><span class="grow">${u.esc(r)}</span><small>${holder.map((c) => u.esc(ctx.nameOf(c))).join(", ")}</small></button>`;
               })
               .join("")}</div>`;
           u.$$('[data-act="role"]', rEl).forEach(
@@ -123,9 +124,10 @@
         const contrib = u.entries(gw.contrib).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
         const draft = gw.draft || {};
         if (submitted) {
-          dEl.innerHTML = `<div class="pill ok">✓ Nhóm đã nộp hồ sơ</div>${it.fields
-            .map((f) => `<div class="card flat" style="margin-top:8px"><b>${f.key}. ${u.esc(f.label)}</b><div>${u.rich(submitted.fields[f.key] || "")}</div></div>`)
-            .join("")}`;
+          const h = `${HS.dai("dung", "Nhóm đã nộp hồ sơ", "Chuẩn bị để báo cáo nhé.")}${it.fields.map((f) => `<div class="hx-b gw-muc"><b>${u.esc(f.key)}. ${u.esc(f.label)}</b><div>${u.esc((submitted.fields || {})[f.key] || "Chưa có")}</div></div>`).join("")}`;
+          if (dEl._h !== h) dEl.innerHTML = dEl._h = h;
+          delete dEl.dataset.sec;
+          delete dEl.dataset.mem;
           return;
         }
         if (isSec) {
@@ -135,8 +137,8 @@
             dEl.innerHTML = `<p class="small">Em là <b>${u.esc(it.roles[0])}</b>: soạn hồ sơ từ đóng góp của các bạn rồi bấm Nộp.</p>
               ${it.fields
                 .map(
-                  (f) => `<label class="field" style="margin-top:10px">${f.key}. ${u.esc(f.label)}${f.hint ? `<span class="hint">${u.esc(f.hint)}</span>` : ""}
-                <textarea rows="3" data-f="${f.key}">${u.esc(draft[f.key] || "")}</textarea></label>`
+                  (f) => `<label class="hq-ng"><span>${u.esc(f.key)}. ${u.esc(f.label)}${f.hint ? ` <small>${u.esc(f.hint)}</small>` : ""}</span>
+                <textarea rows="3" maxlength="2900" data-f="${u.esc(f.key)}">${u.esc(draft[f.key] || "")}</textarea></label>`
                 )
                 .join("")}
               <h3 style="margin-top:16px">Đóng góp của thành viên</h3><div data-live="contrib"></div>
@@ -146,9 +148,15 @@
               const save = u.debounce(() => ctx.gworkSet(`draft/${ta.dataset.f}`, ta.value), 700);
               ta.addEventListener("input", save);
             });
+            // Hết giờ mà Thư kí chưa bấm nộp: máy tự nộp phần đã soạn
+            if (ctx.giuNhom) ctx.giuNhom(() => {
+              const f = {};
+              u.$$("[data-f]", dEl).forEach((ta) => ta.value.trim() && (f[ta.dataset.f] = ta.value.trim().slice(0, 2900)));
+              return Object.keys(f).length ? { fields: f } : null;
+            }, (v) => ctx.gsubmit(v, true));
             u.$('[data-act="send"]', dEl).onclick = async () => {
               const fields = {};
-              u.$$("[data-f]", dEl).forEach((ta) => (fields[ta.dataset.f] = ta.value.trim()));
+              u.$$("[data-f]", dEl).forEach((ta) => (fields[ta.dataset.f] = ta.value.trim().slice(0, 2900)));
               const empty = it.fields.filter((f) => !fields[f.key]).map((f) => f.key);
               if (empty.length && !(await u.confirm(`Mục ${empty.join(", ")} còn trống. Vẫn nộp hồ sơ?`, "Nộp"))) return;
               await ctx.gsubmit({ fields });
@@ -159,9 +167,7 @@
           cEl.innerHTML = contrib.length
             ? contrib
                 .map(
-                  ([id, c]) => `<div class="card flat" style="padding:10px 12px;margin-bottom:6px"><span class="pill">${u.esc(c.field)}</span> <b>${u.esc(ctx.nameOf(c.code))}</b>: ${u.esc(
-                    c.text
-                  )} <button class="btn sm" data-ins="${id}">Chèn vào mục ${u.esc(c.field)}</button></div>`
+                  ([id, c]) => `<div class="hx-b gw-dg"><span><b>${u.esc(ctx.nameOf(c.code))}</b>, mục ${u.esc(c.field)}: ${u.esc(c.text)}</span><button class="btn sm" data-ins="${u.esc(id)}">Chèn vào mục ${u.esc(c.field)}</button></div>`
                 )
                 .join("")
             : `<p class="muted small">Chưa có đóng góp.</p>`;
@@ -169,7 +175,7 @@
             (b) =>
               (b.onclick = () => {
                 const c = gw.contrib[b.dataset.ins];
-                const ta = u.$(`[data-f="${c.field}"]`, dEl);
+                const ta = u.$$("[data-f]", dEl).find((x) => x.dataset.f === c.field);
                 if (!ta) return;
                 ta.value = (ta.value ? ta.value.trim() + "\n" : "") + c.text;
                 ta.dispatchEvent(new Event("input"));
@@ -179,7 +185,7 @@
           if (!dEl.dataset.mem) {
             dEl.dataset.mem = "1";
             dEl.innerHTML = `<p class="small">${sec ? `<b>${u.esc(ctx.nameOf(sec))}</b> là ${u.esc(it.roles[0])} của nhóm.` : `Nhóm chưa có ${u.esc(it.roles[0])} – vào tab Vai trò để nhận.`} Gửi ý của em vào một mục:</p>
-              <div class="row"><select data-cf style="max-width:140px">${it.fields.map((f) => `<option value="${f.key}">Mục ${f.key}</option>`).join("")}</select>
+              <div class="row"><select data-cf style="max-width:140px">${it.fields.map((f) => `<option value="${u.esc(f.key)}">Mục ${u.esc(f.key)}</option>`).join("")}</select>
               <span class="small muted grow" data-cl></span></div>
               <textarea rows="3" data-ct style="margin-top:8px" placeholder="Ý của em…"></textarea>
               <button class="btn primary block" style="margin-top:8px" data-act="contrib">Gửi đóng góp</button>
@@ -197,7 +203,7 @@
             };
           }
           const pv = u.$('[data-live="draft"]', dEl);
-          pv.innerHTML = it.fields.map((f) => `<div class="small" style="margin-bottom:6px"><b>${f.key}. ${u.esc(f.label)}:</b> ${u.esc(draft[f.key] || "…")}</div>`).join("");
+          pv.innerHTML = it.fields.map((f) => `<div class="hx-b gw-muc"><b>${u.esc(f.key)}. ${u.esc(f.label)}</b><div>${u.esc(draft[f.key] || "…")}</div></div>`).join("");
         }
         if (!open) u.$$("textarea,select,button[data-act]", el).forEach((x) => (x.disabled = true));
       }
@@ -205,25 +211,26 @@
     screen(el, ctx) {
       const s = ctx.step;
       const it = ctx.item;
-      const d = ctx.data;
-      const gws = (d.gwork && d.gwork[s.id]) || {};
-      const fields = (it && it.fields) || [];
-      el.innerHTML = `<p class="scr-sub">${u.esc((it && it.task) || s.instructions || "")}</p><div class="grid" style="grid-template-columns:repeat(${ctx.groups.length},minmax(0,1fr));gap:14px">${ctx.groups
-        .map((g) => {
-          const gw = gws[g.id] || {};
-          const mem = ctx.joinedCodes.filter((c) => (d.roster[c] || {}).group === g.id);
-          const sub = ctx.gsubs && ctx.gsubs[g.id];
-          const filled = fields.filter((f) => (sub ? sub.v.fields[f.key] : (gw.draft || {})[f.key]));
-          return `<div class="card" style="border-top:6px solid ${g.color}"><h2 style="color:${g.color}">${u.esc(g.name)}</h2>
-            <p class="small">Thành viên: <b>${mem.length}</b> · Đã nhận vai: <b>${Object.keys(gw.roles || {}).length}</b></p>
-            <p class="small">Thư kí: <b>${gw.sec ? u.esc(ctx.nameOf(gw.sec)) : "chưa có"}</b> · Đóng góp: <b>${Object.keys(gw.contrib || {}).length}</b></p>
-            <div class="row" style="gap:6px">${fields.map((f) => `<span class="pill ${filled.includes(f) ? "ok" : ""}">${f.key}</span>`).join("")}</div>
-            <p style="margin-top:10px">${sub ? `<span class="pill ok">✓ Đã nộp</span>` : `<span class="pill warn">Đang soạn</span>`}</p></div>`;
-        })
-        .join("")}</div>`;
+      if (!it) return void (el.innerHTML = Man.mo(ctx, [ctx.full ? `${ctx.full.fields.length} mục trong hồ sơ, bạn Thư kí nộp` : "", ctx.full && ctx.full.timer ? Man.gioY(ctx.full.timer) : ""]));
+      const gws = (ctx.data.gwork && ctx.data.gwork[s.id]) || {};
+      const fields = it.fields || [];
+      const nop = Object.keys(ctx.gsubs || {}).length;
+      el.innerHTML = `${Man.cau(u.rich(it.task || s.instructions || ""), "nho")}<div class="nhs" style="--c:${Math.min(4, ctx.groups.length)}">${ctx.groups.map((g) => {
+        const gw = gws[g.id] || {};
+        const sub = ctx.gsubs && ctx.gsubs[g.id];
+        const co = (f) => ((sub && sub.v && sub.v.fields) || gw.draft || {})[f.key];
+        const n = Object.keys(gw.contrib || {}).length;
+        return `<div class="nh ${sub ? "xong" : ""}" style="--g:${u.esc(g.color)}"><h3>${u.esc(g.name)}</h3><div class="nh-m">${fields.map((f) => `<i class="${co(f) ? "co" : ""}">${u.esc(f.key)}</i>`).join("")}</div><p>${sub ? `<b>Đã nộp hồ sơ</b>` : n ? `<b>${n}</b> ý đã góp` : "Đang đọc tư liệu"}</p></div>`;
+      }).join("")}</div>${ctx.state.phase === "open" ? "" : `<p class="mc-ghi">${nop}/${ctx.groups.length} nhóm đã nộp hồ sơ.</p>`}`;
     },
     host(el, ctx) {
-      L360.types.groupwork.screen(el, ctx);
+      const F = ctx.step.fields || [];
+      el.innerHTML = `<div class="gv-nhs">${ctx.groups.map((g) => {
+        const gw = ((ctx.data.gwork && ctx.data.gwork[ctx.step.id]) || {})[g.id] || {};
+        const sub = ctx.gsubs && ctx.gsubs[g.id];
+        const d = (sub && sub.v && sub.v.fields) || gw.draft || {};
+        return `<details class="card flat" ${sub ? "open" : ""}><summary>${ui.gbadge(g)} ${sub ? `<span class="pill ok">Đã nộp${sub.n ? " (máy nộp bản đang soạn)" : ""}</span>` : `<span class="pill">${Object.keys(gw.contrib || {}).length} ý đã góp</span>`}</summary>${F.map((f) => `<p class="small"><b>${u.esc(f.key)}. ${nhanMuc(f.label)}</b> ${u.esc(d[f.key] || "…")}</p>`).join("")}</details>`;
+      }).join("")}</div>`;
       const s = ctx.step;
       const gws = (ctx.data.gwork && ctx.data.gwork[s.id]) || {};
       el.insertAdjacentHTML(
@@ -231,8 +238,8 @@
         `<h3 style="margin-top:14px">Đổi Thư kí</h3><div class="row">${ctx.groups
           .map((g) => {
             const mem = ctx.joinedCodes.filter((c) => (ctx.data.roster[c] || {}).group === g.id);
-            return `<label class="field small" style="min-width:140px">${u.esc(g.name)}<select data-sec="${g.id}"><option value="">–</option>${mem
-              .map((c) => `<option ${(gws[g.id] || {}).sec === c ? "selected" : ""}>${c}</option>`)
+            return `<label class="field small" style="min-width:140px">${u.esc(g.name)}<select data-sec="${u.esc(g.id)}"><option value="">–</option>${mem
+              .map((c) => `<option value="${u.esc(c)}" ${(gws[g.id] || {}).sec === c ? "selected" : ""}>${u.esc(ctx.nameOf(c))}</option>`)
               .join("")}</select></label>`;
           })
           .join("")}</div>`
@@ -258,6 +265,7 @@
     icon: "◩",
     desc: "Lần lượt chiếu hồ sơ của từng nhóm (mặc định 75 giây/nhóm); các bạn nhóm khác chấm 3 tiêu chí và đặt câu hỏi.",
     releaseOnEnter: false,
+    nenSang: true, // cả lớp nghe báo cáo: giữ nền sáng, dành hết chỗ cho hồ sơ
     fields: [
       { key: "source", label: "Lấy hồ sơ từ bước (id)", kind: "text", hint: "Để trống: nhiệm vụ nhóm gần nhất phía trước" },
       { key: "perGroupSec", label: "Giây cho mỗi nhóm", kind: "number" },
@@ -288,80 +296,55 @@
     publicPayload: (s, st) => ({ g: st.q || 0, criteria: s.criteria, askQuestion: !!s.askQuestion }),
     answerPayload: () => null,
     describe: (s, key, v) => (v ? `${(v.scores || []).join("/")}${v.q ? ` | Hỏi: ${v.q}` : ""}` : ""),
+    manDau: (ctx) => {
+      const g = ctx.groups && ctx.groups[ctx.state.q || 0];
+      return ctx.state.phase === "observe" || !g ? {} : { tieuDe: `${g.name} báo cáo` };
+    },
     student: {
+      bai: (ctx) => { const v = ctx.sub.v || {}; return `${((ctx.item && ctx.item.criteria) || []).map((c, i) => `<p>${u.esc(c)}: <b>${u.vals(v.scores)[i] || "–"}/5</b></p>`).join("")}${v.q ? `<p>Em hỏi: ${u.esc(v.q)}</p>` : ""}`; },
       render(el, ctx) {
         const st = ctx.state;
         const expo = ctx.expo || { groups: {}, fields: [] };
-        if (st.phase === "observe") {
-          el.innerHTML = ui.wait("Triển lãm sắp bắt đầu", "Các nhóm lần lượt báo cáo. Em chấm nhóm bạn theo 3 tiêu chí.");
-          return;
-        }
-        const g = ctx.groups[st.q || 0];
-        const dossier = expo.groups[g.id] || {};
-        const card = `<div class="card" style="border-top:6px solid ${g.color};margin-bottom:14px"><h2 style="color:${g.color}">${u.esc(g.name)}</h2>${(expo.fields || [])
-          .map((f) => `<p><b>${f.key}. ${u.esc(f.label)}:</b> ${u.rich(dossier[f.key] || "…")}</p>`)
-          .join("")}</div>`;
-        if (ctx.group && ctx.group.id === g.id) {
-          el.innerHTML = card + ui.wait("Nhóm em đang báo cáo", "Các bạn nhóm khác đang chấm và đặt câu hỏi.");
-          return;
-        }
-        if (ctx.sub || st.phase !== "open") {
-          el.innerHTML = card + (ctx.sub ? ui.done("Đã gửi nhận xét", "Chờ nhóm tiếp theo.") : ui.wait("Đã hết lượt chấm nhóm này"));
-          return;
-        }
+        if (st.phase === "observe") return void (el.innerHTML = HS.cho("Triển lãm sắp bắt đầu", "Các nhóm lần lượt báo cáo. Em nghe và chấm nhóm bạn theo tiêu chí.", ctx));
+        const g = ctx.groups[st.q || 0] || {};
+        const ho = (expo.groups || {})[g.id] || {};
+        const the = `<details class="hx-b gw-ho" ${ctx.cham && innerWidth < 760 ? "" : "open"}><summary>${nhanNhom(g)} Hồ sơ của nhóm</summary>${u.vals(expo.fields).map((f) => `<p><b>${u.esc(f.key)}. ${nhanMuc(f.label)}</b> ${u.esc(ho[f.key] || "…")}</p>`).join("")}</details>`;
+        if (ctx.group && ctx.group.id === g.id) return void (el.innerHTML = `<div class="hq">${HS.dai("cho", "Nhóm em đang báo cáo", "Các bạn nhóm khác đang nghe, chấm và đặt câu hỏi.")}${the}</div>`);
+        if (ctx.sub || st.phase !== "open") return void (el.innerHTML = `<div class="hq">${ctx.sub ? HS.dai("cho", "Đã gửi nhận xét", "Em nghe tiếp nhóm sau nhé.") : HS.dai("cho", "Đã hết lượt chấm nhóm này", "")}${the}</div>`);
         const it = ctx.item;
-        if (!it) {
-          el.innerHTML = card + ui.wait("Chuẩn bị nhận xét", "Lắng nghe nhóm bạn báo cáo.");
-          return;
-        }
-        const sc = it.criteria.map(() => 0);
-        const draw = () => {
-          el.innerHTML =
-            card +
-            `<div class="card"><div class="row"><b>Nhận xét ${u.esc(g.name)}</b><span class="spacer"></span>${ui.timer()}</div>${it.criteria
-              .map(
-                (c, i) => `<p style="margin:12px 0 6px;font-weight:650">${u.esc(c)}</p><div class="chips">${[1, 2, 3, 4, 5]
-                  .map((n) => `<button class="chip ${sc[i] >= n ? "sel" : ""}" data-s="${i}" data-n="${n}">${n}★</button>`)
-                  .join("")}</div>`
-              )
-              .join("")}
-            ${it.askQuestion ? `<label class="field" style="margin-top:12px">Câu hỏi cho nhóm bạn (không bắt buộc)<input type="text" id="q" maxlength="160"></label>` : ""}
-            <button class="btn primary lg block" style="margin-top:14px" data-send>Gửi nhận xét</button></div>`;
-          u.$$("[data-s]", el).forEach((b) => (b.onclick = () => ((sc[Number(b.dataset.s)] = Number(b.dataset.n)), draw())));
-          u.$("[data-send]", el).onclick = () => {
-            if (sc.some((x) => !x)) return u.toast("Chấm đủ các tiêu chí.", "bad");
-            const v = { scores: sc.slice() };
-            const q = u.$("#q", el);
-            if (q && q.value.trim()) v.q = q.value.trim();
-            ctx.submit(v);
-          };
+        if (!it) return void (el.innerHTML = `<div class="hq">${HS.dai("cho", "Lắng nghe nhóm bạn báo cáo", "")}${the}</div>`);
+        const cu = ctx.nhap || {};
+        const sc = u.vals(it.criteria).map((_, i) => u.vals(cu.scores)[i] || 0);
+        el.innerHTML = HS.khung(ctx, {
+          tren: the,
+          than: `${u.vals(it.criteria).map((c, i) => `<div class="sao-r"><span>${u.esc(c)}</span><div class="sao" data-i="${i}">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n} trên 5">★</button>`).join("")}</div></div>`).join("")}
+          ${it.askQuestion ? `<label class="hq-ng"><span>Câu hỏi cho nhóm bạn (không bắt buộc)</span><input type="text" id="q" maxlength="160" value="${u.esc(cu.q || "")}"></label>` : ""}`,
+          nut: "Gửi nhận xét", chi: "Chấm đủ các tiêu chí rồi gửi."
+        });
+        const lay = () => { const q = u.$("#q", el); return Object.assign({ scores: sc.slice() }, q && q.value.trim() ? { q: q.value.trim() } : {}); };
+        ctx.giu(() => (sc.every(Boolean) ? lay() : null));
+        const ve = () => {
+          u.$$(".sao", el).forEach((r) => u.$$("button", r).forEach((b) => b.classList.toggle("on", Number(b.dataset.n) <= sc[Number(r.dataset.i)])));
+          u.$("[data-send]", el).disabled = sc.some((x) => !x);
         };
-        draw();
+        u.$$(".sao button", el).forEach((b) => (b.onclick = () => ((sc[Number(b.parentElement.dataset.i)] = Number(b.dataset.n)), ve())));
+        u.$("[data-send]", el).onclick = () => ctx.submit(lay());
+        ve();
       }
     },
     screen(el, ctx) {
       const st = ctx.state;
       const s = ctx.step;
       const expo = (ctx.data.pub && ctx.data.pub.expo && ctx.data.pub.expo[s.id]) || { groups: {}, fields: [] };
-      if (st.phase === "observe") {
-        el.innerHTML = `<div class="scr-center"><h1 style="font-size:3rem">Triển lãm hồ sơ</h1><p class="muted" style="font-size:1.4rem">${ctx.groups.length} nhóm lần lượt báo cáo · các bạn nhóm khác chấm theo tiêu chí</p></div>`;
-        return;
-      }
-      const g = ctx.groups[st.q || 0];
-      const dossier = expo.groups[g.id] || {};
-      const subs = u.vals(ctx.subs);
-      const crit = (ctx.item && ctx.item.criteria) || DEFAULT_CRIT;
-      el.innerHTML = `<div class="grid" style="grid-template-columns:2fr 1fr;gap:24px;height:100%">
-        <div class="card" style="border-top:8px solid ${g.color};font-size:1.25rem"><h1 style="color:${g.color}">${u.esc(g.name)}</h1>${(expo.fields || [])
-          .map((f) => `<p><b>${f.key}. ${u.esc(f.label)}:</b> ${u.rich(dossier[f.key] || "…")}</p>`)
-          .join("")}</div>
-        <div><h3>Nhận xét của các bạn (${subs.length})</h3>${crit
-          .map((c, i) => `<p style="margin:6px 0">${u.esc(c)}: <b>${subs.length ? u.round1(u.avg(subs.map((x) => x.v.scores[i]))) : "–"}</b>/5</p>`)
-          .join("")}${subs
-          .filter((x) => x.v.q)
-          .slice(-4)
-          .map((x) => `<blockquote class="scr-feat" style="font-size:1rem">${u.esc(x.v.q)}</blockquote>`)
-          .join("")}</div></div>`;
+      if (st.phase === "observe") return void (el.innerHTML = Man.mo(ctx, [`${ctx.groups.length} nhóm lần lượt báo cáo`, "Các nhóm khác chấm sao theo tiêu chí và đặt câu hỏi"]));
+      const g = ctx.groups[st.q || 0] || {};
+      const ho = (expo.groups || {})[g.id] || {};
+      const subs = u.vals(ctx.subs).map((x) => x.v || {});
+      const crit = u.vals((ctx.item && ctx.item.criteria) || DEFAULT_CRIT);
+      const hoi = subs.filter((x) => x.q).slice(-2);
+      const F = u.vals(expo.fields);
+      el.innerHTML = `<div class="tl-l"><div class="tl-h" style="--g:${u.esc(g.color)};--c:${F.length > 3 ? 2 : 1}">${F.map((f) => `<div><b><i>${u.esc(f.key)}</i>${u.esc(f.label)}</b><p>${u.esc(ho[f.key] || "Nhóm chưa ghi mục này")}</p></div>`).join("")}</div>
+        <div class="tl-p"><h3>Nhận xét của các bạn <small>${subs.length} lượt</small></h3>${crit.map((c, i) => { const d = subs.length ? u.round1(u.avg(subs.map((x) => Number(u.vals(x.scores)[i]) || 0))) : 0; return `<div class="tl-s"><p><span>${u.esc(c)}</span><b>${d || "–"}</b></p><i><u style="width:${d * 20}%"></u></i></div>`; }).join("")}${hoi.map((x) => Man.goi("Bạn hỏi:", u.esc(x.q))).join("")}</div></div>`;
     },
     host(el, ctx) {
       const s = ctx.step;
@@ -369,7 +352,7 @@
       el.innerHTML = `<table class="t"><tr><th>Nhóm</th>${s.criteria.map((c) => `<th class="num">${u.esc(c)}</th>`).join("")}<th class="num">Lượt</th></tr>${ctx.groups
         .map((g, i) => {
           const subs = u.vals(d.subs && d.subs[`${s.id}__g${i}`]);
-          return `<tr><td>${ui.gbadge(g)}</td>${s.criteria.map((c, k) => `<td class="num">${subs.length ? u.round1(u.avg(subs.map((x) => x.v.scores[k]))) : "–"}</td>`).join("")}<td class="num">${subs.length}</td></tr>`;
+          return `<tr><td>${ui.gbadge(g)}</td>${s.criteria.map((c, k) => `<td class="num">${subs.length ? u.round1(u.avg(subs.map((x) => Number(u.vals(x.v && x.v.scores)[k]) || 0))) : "–"}</td>`).join("")}<td class="num">${subs.length}</td></tr>`;
         })
         .join("")}</table>`;
     },
@@ -414,7 +397,7 @@
       timer: 120
     }),
     normalize(s) {
-      s.items = (s.items || []).map((x) => (typeof x === "string" ? { title: x } : x));
+      s.items = (s.items || []).map((x) => (typeof x === "string" ? { title: x } : Object.assign({}, x)));
       s.budget = Number(s.budget) || 100;
       s.min = Number(s.min) || 10;
       s.stepBy = Number(s.stepBy) || 5;
@@ -423,99 +406,97 @@
       if (!s.items || s.items.length < 2) err("Cần ít nhất 2 mục để chọn.");
     },
     keys: (s) => [{ key: s.id, label: s.title }],
-    publicPayload: (s) => ({ question: s.question || "", items: s.items, budget: s.budget, min: s.min, stepBy: s.stepBy }),
+    publicPayload: (s) => ({ question: s.question || "", items: s.items.map((x) => ({ title: x.title || "", text: x.text || "", image: x.image || "", credit: x.credit || "" })), budget: s.budget, min: s.min, stepBy: s.stepBy, truongNhom: s.truongNhom !== false }),
     answerPayload: () => null,
     describe: (s, key, v) => (v ? `${(s.items[v.item] || {}).title || ""} – ${v.amount} – ${v.reason || ""}` : ""),
     student: {
+      /* Chỉ trưởng nhóm đặt giá; các bạn khác bấm đề xuất để trưởng nhóm thấy ý kiến của cả nhóm */
       render(el, ctx) {
         const it = ctx.item || {};
         const st = ctx.state;
+        const g = ctx.group || {};
         const cur = ctx.gsub && ctx.gsub.v;
-        let item = cur ? cur.item : null;
-        let amount = cur ? cur.amount : it.min;
         const award = ctx.awards && ctx.awards[ctx.step.id];
-        const cards = (sel, dis) =>
-          `<div class="grid g2" style="gap:10px">${it.items
-            .map(
-              (x, i) => `<button class="opt ${sel === i ? "sel" : ""}" data-i="${i}" ${dis ? "disabled" : ""} style="flex-direction:column;align-items:stretch">${
-                x.image ? `<img src="${u.esc(x.image)}" alt="" style="height:110px;object-fit:cover;border-radius:10px">` : ""
-              }<b>${u.esc(x.title)}</b>${x.text ? `<span class="small muted">${u.esc(x.text)}</span>` : ""}</button>`
-            )
-            .join("")}</div>`;
+        const truong = ctx.truong[g.id];
+        const la = it.truongNhom === false || truong === ctx.code;
+        const the = (o = {}) => `<div class="dg">${it.items.map((x, i) => `<button class="dg-o ${o.sel === i ? "on" : ""}" data-i="${i}" ${o.tat ? "disabled" : ""}>${x.image ? `<img src="${u.esc(x.image)}" alt="">` : ""}<b>${u.rich(x.title)}</b>${x.text ? `<span>${u.rich(x.text)}</span>` : ""}<small data-yk="${i}"></small></button>`).join("")}</div>`;
         if (st.phase !== "open") {
-          el.innerHTML = `<div class="card"><h2>${u.rich(it.question)}</h2>${cards(item, true)}${
-            cur ? `<p style="margin-top:12px">Nhóm em: <b>${u.esc(it.items[cur.item].title)}</b> · ${cur.amount} · ${u.esc(cur.reason || "")}</p>` : `<p class="muted">Nhóm em chưa gửi lựa chọn.</p>`
-          }${award ? `<p class="pill ${award === (ctx.group || {}).id ? "ok" : ""}" style="margin-top:8px">Quyền giới thiệu: ${u.esc((ctx.groups.find((g) => g.id === award) || {}).name || "")}</p>` : ""}</div>`;
+          const tr = award && ctx.groups.find((x) => x.id === award);
+          el.innerHTML = `<div class="hq hq-kq">${tr ? HS.dai(award === g.id ? "dung" : "cho", award === g.id ? "Nhóm em được trao quyền!" : `Quyền giới thiệu: ${u.esc(tr.name)}`, award === g.id ? "Cả nhóm chuẩn bị trình bày nhé." : "") + (ctx.answer && ctx.answer.nd && ctx.answer.g === g.id ? `<div class="hx-b"><small>Nội dung nhóm em nghiên cứu</small><div>${u.rich(ctx.answer.nd)}</div></div>` : "") : HS.dai("cho", cur ? "Đã nhận lựa chọn của nhóm em" : "Nhóm em chưa gửi lựa chọn", "Chờ thầy cô công bố.")}<div class="hq-c nho">${u.rich(it.question)}</div>${the({ sel: cur ? Number(cur.item) : null, tat: true })}${cur ? `<div class="hx-b"><small>Nhóm em</small><div><b>${u.rich((it.items[cur.item] || {}).title || "")}</b>, mức giá ${Number(cur.amount) || 0}. ${u.esc(cur.reason || "")}</div></div>` : ""}</div>`;
           return;
         }
-        const draw = () => {
-          const reason = u.$("#rs", el) ? u.$("#rs", el).value : cur ? cur.reason : "";
-          el.innerHTML = `<div class="card"><div class="row">${ui.gbadge(ctx.group)}<span class="pill accent">Đại diện nhóm gửi</span><span class="spacer"></span>${ui.timer()}</div>
-            <h2 style="margin-top:12px">${u.rich(it.question)}</h2>${cards(item)}
-            <label class="field" style="margin-top:14px">Mức giá (${it.min}–${it.budget})<input type="range" id="am" min="${it.min}" max="${it.budget}" step="${it.stepBy}" value="${amount}"><b style="font-size:1.4rem" id="amv">${amount}</b></label>
-            <label class="field" style="margin-top:10px">Lí do của nhóm (bắt buộc)<textarea id="rs" rows="2">${u.esc(reason || "")}</textarea></label>
-            <button class="btn primary lg block" style="margin-top:12px" data-send>${cur ? "Cập nhật lựa chọn của nhóm" : "Gửi lựa chọn của nhóm"}</button>
-            <div data-live="gs" class="small" style="margin-top:10px"></div></div>`;
-          u.$$("[data-i]", el).forEach((b) => (b.onclick = () => ((item = Number(b.dataset.i)), draw())));
-          u.$("#am", el).oninput = (e) => ((amount = Number(e.target.value)), (u.$("#amv", el).textContent = amount));
-          u.$("[data-send]", el).onclick = () => {
-            const rs = u.$("#rs", el).value.trim();
-            if (item == null) return u.toast("Chọn một mục.", "bad");
-            if (!rs) return u.toast("Nhóm cần nêu lí do.", "bad");
-            ctx.gsubmit({ item, amount, reason: rs.slice(0, 300) });
-            u.toast("Đã gửi cho cả nhóm.", "ok");
-          };
-          L360.types.auction.student.update(el, ctx);
+        if (!la) {
+          let y = u.vals([(ctx.gwork && ctx.gwork.yk && ctx.gwork.yk[ctx.code])])[0];
+          el.innerHTML = `<div class="hq"><div class="hq-c nho">${u.rich(it.question)}</div><p class="hq-l">Bàn với nhóm rồi chạm mục em đề xuất. <b>${u.esc(truong ? ctx.nameOf(truong) : "Trưởng nhóm")}</b> thay mặt nhóm đặt giá.</p>${the({ sel: y })}<div data-live="gs"></div></div>`;
+          u.$$("[data-i]", el).forEach((b) => (b.onclick = () => {
+            y = Number(b.dataset.i);
+            u.$$("[data-i]", el).forEach((x) => x.classList.toggle("on", x === b));
+            ctx.gworkSet(`yk/${ctx.code}`, y);
+          }));
+          return void L360.types.auction.student.update(el, ctx);
+        }
+        const cu = cur || ctx.nhap || {};
+        let item = cu.item == null ? null : Number(cu.item);
+        el.innerHTML = HS.khung(ctx, {
+          hoi: u.rich(it.question),
+          nhan: it.truongNhom === false ? "" : "Em là trưởng nhóm: hỏi ý kiến các bạn rồi đặt giá",
+          than: `${the({ sel: item })}<div class="dg-g"><span>Mức giá</span><button class="btn" data-g="-1" aria-label="Giảm">−</button><b id="amv">${Number(cu.amount) || it.min}</b><button class="btn" data-g="1" aria-label="Tăng">+</button><input type="range" id="am" min="${it.min}" max="${it.budget}" step="${it.stepBy}" value="${Number(cu.amount) || it.min}" aria-label="Mức giá từ ${it.min} đến ${it.budget}"></div>
+          <label class="hq-ng"><span>Vì sao nhóm em chọn mục này?</span><textarea id="rs" rows="2" maxlength="300">${u.esc(cu.reason || "")}</textarea></label><div data-live="gs"></div>`,
+          nut: cur ? "Đặt lại giá" : "Đặt giá", chi: `Giá từ ${it.min} đến ${it.budget}`
+        });
+        const am = u.$("#am", el);
+        const lay = () => ({ item, amount: Number(am.value), reason: u.$("#rs", el).value.trim().slice(0, 300) });
+        ctx.giuNhom(() => (item == null ? null : lay()), (v) => ctx.gsubmit(v, true));
+        const ve = () => ((u.$("#amv", el).textContent = am.value), u.$$("[data-i]", el).forEach((x) => x.classList.toggle("on", Number(x.dataset.i) === item)), (u.$("[data-send]", el).disabled = item == null));
+        u.$$("[data-i]", el).forEach((b) => (b.onclick = () => ((item = Number(b.dataset.i)), ve())));
+        am.oninput = ve;
+        u.$$("[data-g]", el).forEach((b) => (b.onclick = () => ((am.value = Number(am.value) + Number(b.dataset.g) * it.stepBy), ve())));
+        u.$("[data-send]", el).onclick = async () => {
+          const v = lay();
+          if (!v.reason) return u.toast("Nhóm nêu lí do trước khi đặt giá nhé.", "bad");
+          if (await ctx.gsubmit(v)) u.toast("Đã đặt giá cho cả nhóm.", "ok");
         };
-        draw();
+        ve();
+        L360.types.auction.student.update(el, ctx);
       },
       update(el, ctx) {
         const box = u.$('[data-live="gs"]', el);
-        const cur = ctx.gsub && ctx.gsub.v;
         const it = ctx.item || {};
-        if (box)
-          box.innerHTML = cur
-            ? `<span class="pill ok">Nhóm đã gửi</span> ${u.esc(it.items[cur.item].title)} · ${cur.amount} · bởi ${u.esc(ctx.nameOf(ctx.gsub.by))}`
-            : `<span class="muted">Nhóm chưa gửi.</span>`;
+        const cur = ctx.gsub && ctx.gsub.v;
+        const yk = u.vals(ctx.gwork && ctx.gwork.yk);
+        u.$$("[data-yk]", el).forEach((x) => { const n = yk.filter((y) => Number(y) === Number(x.dataset.yk)).length; x.textContent = n ? `${n} bạn đề xuất` : ""; });
+        const h = cur ? HS.dai("dung", "Nhóm đã đặt giá", `${u.rich((it.items[cur.item] || {}).title || "")}, mức ${Number(cur.amount) || 0}`) : "";
+        if (box && box._h !== h) box.innerHTML = box._h = h;
       }
     },
     screen(el, ctx) {
       const it = ctx.item;
       const s = ctx.step;
-      if (!it) {
-        el.innerHTML = `<div class="scr-center"><h1 style="font-size:3rem">${u.esc(s.title)}</h1><p class="muted" style="font-size:1.4rem">${u.esc(s.instructions || "")}</p></div>`;
-        return;
-      }
+      if (!it) return void (el.innerHTML = Man.mo(ctx, [ctx.full ? `${ctx.full.items.length} mục để chọn` : "", ctx.full && ctx.full.truongNhom === false ? "" : "Trưởng nhóm đặt giá, cả nhóm cùng bàn", ctx.full && ctx.full.timer ? Man.gioY(ctx.full.timer) : ""]));
       const award = ctx.data.pub && ctx.data.pub.awards && ctx.data.pub.awards[s.id];
       const bids = ctx.gsubs || {};
-      el.innerHTML = `<h1 class="scr-q">${u.rich(it.question)}</h1><div class="grid" style="grid-template-columns:repeat(${Math.min(it.items.length, 5)},minmax(0,1fr));gap:14px">${it.items
-        .map((x, i) => {
-          const on = ctx.groups.filter((g) => bids[g.id] && bids[g.id].v.item === i);
-          return `<div class="card" style="padding:14px">${x.image ? `<img src="${u.esc(x.image)}" alt="" style="height:120px;width:100%;object-fit:cover;border-radius:10px">` : ""}<h3 style="margin-top:8px">${u.esc(
-            x.title
-          )}</h3><div class="col" style="gap:6px">${on
-            .map(
-              (g) =>
-                `<div class="row nowrap" style="gap:6px">${ui.gbadge(g)}<b>${bids[g.id].v.amount}</b>${award === g.id ? `<span class="pill ok">Quyền giới thiệu</span>` : ""}</div>${
-                  ctx.state.phase !== "open" ? `<div class="small muted">${u.esc(bids[g.id].v.reason || "")}</div>` : ""
-                }`
-            )
-            .join("")}</div></div>`;
-        })
-        .join("")}</div>`;
+      const mo = ctx.state.phase === "open";
+      const so = (g) => Number(bids[g.id] && bids[g.id].v && bids[g.id].v.amount) || 0;
+      const n = it.items.length;
+      el.innerHTML = `${Man.cau(u.rich(it.question), "nho")}<div class="dgm" style="--c:${Math.min(n, n > 4 ? 3 : 4)}">${it.items.map((x, i) => {
+        const on = ctx.groups.filter((g) => bids[g.id] && bids[g.id].v && Number(bids[g.id].v.item) === i).sort((a, b) => so(b) - so(a));
+        return `<div class="dgm-o ${on.some((g) => g.id === award) ? "thang" : ""}">${x.image ? `<img src="${u.esc(x.image)}" alt="">` : ""}<div><h3>${u.rich(x.title)}</h3>${on.map((g) => `<p style="--g:${u.esc(g.color)}"><i>${u.esc(g.name)}</i><b>${so(g)}</b>${award === g.id ? `<em>Được trao quyền</em>` : ""}</p>${mo ? "" : `<q>${u.esc((bids[g.id].v || {}).reason || "")}</q>`}`).join("")}</div></div>`;
+      }).join("")}</div>`;
     },
     host(el, ctx) {
       const s = ctx.step;
       const bids = ctx.gsubs || {};
       const award = ctx.data.pub && ctx.data.pub.awards && ctx.data.pub.awards[s.id];
-      el.innerHTML = `<table class="t"><tr><th>Nhóm</th><th>Chọn</th><th class="num">Giá</th><th>Lí do</th><th></th></tr>${ctx.groups
-        .map((g) => {
-          const b = bids[g.id] && bids[g.id].v;
-          return `<tr><td>${ui.gbadge(g)}</td><td>${b ? u.esc(s.items[b.item].title) : "–"}</td><td class="num">${b ? b.amount : ""}</td><td class="small">${b ? u.esc(b.reason) : ""}</td>
-            <td><button class="btn sm ${award === g.id ? "ok" : ""}" data-aw="${g.id}">${award === g.id ? "✓ Đã trao" : "Trao quyền"}</button></td></tr>`;
-        })
-        .join("")}</table>`;
-      u.$$("[data-aw]", el).forEach((b) => (b.onclick = () => ctx.host.award(s.id, b.dataset.aw)));
+      const yk = (g) => u.vals(((ctx.data.gwork && ctx.data.gwork[s.id]) || {})[g.id] && ctx.data.gwork[s.id][g.id].yk).length;
+      el.innerHTML = `<table class="t"><tr><th>Nhóm</th><th>Trưởng nhóm</th><th>Chọn</th><th class="num">Giá</th><th>Lí do</th><th></th></tr>${ctx.groups.map((g) => {
+        const b = bids[g.id] && bids[g.id].v;
+        const t = ctx.host.truong[g.id];
+        const m = ctx.joinedCodes.filter((c) => (ctx.data.roster[c] || {}).group === g.id);
+        return `<tr><td>${ui.gbadge(g)}</td><td><select data-tr="${u.esc(g.id)}" aria-label="Trưởng nhóm ${u.esc(g.name)}">${m.map((c) => `<option value="${u.esc(c)}" ${c === t ? "selected" : ""}>${u.esc(ctx.nameOf(c))}</option>`).join("")}</select></td><td>${b ? u.rich((s.items[b.item] || {}).title || "") : `<span class="muted small">${yk(g)} đề xuất</span>`}</td><td class="num"><b>${b ? Number(b.amount) || 0 : ""}</b></td><td class="small">${b ? u.esc(b.reason || "") : ""}</td>
+          <td><button class="btn sm ${award === g.id ? "ok" : ""}" data-aw="${u.esc(g.id)}">${award === g.id ? "Đã trao" : "Trao quyền"}</button></td></tr>`;
+      }).join("")}</table>`;
+      u.$$("[data-aw]", el).forEach((b) => (b.onclick = () => ctx.host.award(s.id, b.dataset.aw, null, (() => { const x = s.items[u.get(ctx.gsubs[b.dataset.aw] || {}, "v/item")]; return x && x.nd ? { g: b.dataset.aw, nd: String(x.nd) } : null; })())));
+      u.$$("[data-tr]", el).forEach((b) => (b.onchange = () => ctx.host.datTruong(b.dataset.tr, b.value)));
     }
   });
 })();

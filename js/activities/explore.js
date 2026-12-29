@@ -63,66 +63,46 @@
         const st = ctx.state;
         const v = ctx.sub && ctx.sub.v;
         const ans = ctx.answer;
-        const head = `<div class="card" style="border-top:6px solid var(--accent)"><div class="row"><span class="pill accent">Di sản 360</span><span class="spacer"></span>${
-          st.phase === "open" ? ui.timer() : ""
-        }</div><h2 style="margin-top:10px">${u.esc(it.siteName)}</h2>
-          <a class="btn primary block" href="${u.esc(it.url)}" target="_blank" rel="noopener">Mở Heritage Lens ↗</a>
-          <p class="small muted" style="margin-top:6px">Đọc, nghe thuyết minh, xem ảnh và làm câu đố của di tích, rồi quay lại trang này.</p>
-          <div class="card flat" style="margin-top:12px;background:var(--paper)"><b>Nhiệm vụ.</b> ${u.rich(it.mission)}</div></div>`;
+        const HS = L360.HS;
+        const dau = `<div class="hx-b"><small>${u.esc(it.siteName)}</small><div>${u.rich(it.mission)}</div><p><a class="btn primary" href="${u.esc(it.url)}" target="_blank" rel="noopener" data-allow-leave>Mở Heritage Lens</a></p><p class="hq-p">Đọc, nghe thuyết minh, xem ảnh của di tích, rồi quay lại trang này để trả lời.</p></div>`;
         if (st.phase !== "open" || (v && !el._editing)) {
-          let res = "";
-          if (v)
-            res = it.answerType === "choice" ? ui.options(it.options, { selected: v.choice, answer: ans ? ans.answer : null, mine: v.choice, disabled: true }) : `<div class="card flat">${u.rich(v.text)}</div>`;
-          el.innerHTML =
-            head +
-            `<div class="card" style="margin-top:12px">${v ? `<div class="small muted">Câu trả lời của em</div>${res}` : st.phase === "observe" ? `<p class="muted">Giáo viên sẽ mở phần trả lời sau khi cả lớp khám phá.</p>` : `<p class="muted">Em chưa trả lời.</p>`}
-            ${ans && ans.explain ? `<div class="card flat" style="margin-top:10px;border-color:var(--accent)">${ui.md(ans.explain)}</div>` : ""}
-            ${v && st.phase === "open" ? `<button class="btn sm" data-edit style="margin-top:10px">Sửa câu trả lời</button>` : ""}</div>`;
+          const bai = !v ? "" : it.answerType === "choice" ? HS.pa(it.options || [], { chon: v.choice, dung: ans && ans.answer != null ? ans.answer : null, tat: true }) : `<div class="hx-b"><small>Bài của em</small><div>${u.esc(v.text)}</div></div>`;
+          el.innerHTML = `<div class="hq hq-kq">${dau}${v ? "" : HS.dai("cho", st.phase === "observe" ? "Khám phá trước đã" : "Em chưa trả lời", st.phase === "observe" ? "Thầy cô sẽ mở phần trả lời sau." : "")}${bai}${ans && ans.explain ? HS.giai("Vì sao?", ui.md(ans.explain)) : ""}${v && st.phase === "open" ? `<p class="center"><button class="btn" data-edit>Sửa câu trả lời</button></p>` : ""}</div>`;
           const e = u.$("[data-edit]", el);
           if (e) e.onclick = () => ((el._editing = true), L360.types.explore.student.render(el, ctx));
           return;
         }
-        let sel = v && v.choice != null ? v.choice : null;
-        const draw = () => {
-          el.innerHTML =
-            head +
-            `<div class="card" style="margin-top:12px">${
-              it.answerType === "choice" ? ui.options(it.options, { selected: sel }) : ui.textarea("ta", { value: (v && v.text) || "", max: it.maxWords, rows: 4 })
-            }<button class="btn primary lg block" style="margin-top:12px" data-send>Gửi</button></div>`;
-          ui.bindWordCount(el);
-          u.$$("[data-opt]", el).forEach((b) => (b.onclick = () => ((sel = Number(b.dataset.opt)), draw())));
-          u.$("[data-send]", el).onclick = () => {
-            el._editing = false;
-            if (it.answerType === "choice") {
-              if (sel == null) return u.toast("Chọn một phương án.", "bad");
-              return ctx.submit({ choice: sel });
-            }
-            const t = u.$("#ta", el).value.trim();
-            if (!t) return u.toast("Hãy viết câu trả lời.", "bad");
-            if (u.words(t) > it.maxWords) return u.toast(`Tối đa ${it.maxWords} từ.`, "bad");
-            ctx.submit({ text: t });
-          };
+        const cu = ctx.nhap || v || {};
+        let sel = cu.choice != null ? cu.choice : null;
+        const chon = it.answerType === "choice";
+        el.innerHTML = HS.khung(ctx, { tren: dau, than: chon ? HS.pa(it.options || [], { chon: sel }) : ui.textarea("ta", { value: cu.text || "", max: it.maxWords, rows: 4 }) });
+        ui.bindWordCount(el);
+        const lay = () => (chon ? (sel == null ? null : { choice: sel }) : u.$("#ta", el).value.trim() ? { text: u.$("#ta", el).value.trim().slice(0, 2000) } : null);
+        ctx.giu(lay);
+        u.$$("[data-opt]", el).forEach((b) => (b.onclick = () => ((sel = Number(b.dataset.opt)), u.$$("[data-opt]", el).forEach((x) => x.classList.toggle("chon", x === b)))));
+        u.$("[data-send]", el).onclick = () => {
+          const t = lay();
+          if (!t) return u.toast(chon ? "Em chọn một phương án nhé." : "Em viết câu trả lời nhé.", "bad");
+          if (t.text && u.words(t.text) > it.maxWords) return u.toast(`Tối đa ${it.maxWords} từ.`, "bad");
+          el._editing = false;
+          ctx.submit(t);
         };
-        draw();
       }
     },
     screen(el, ctx) {
+      const Man = L360.Man;
       const it = ctx.item || {};
       const subs = u.vals(ctx.subs);
       const ans = ctx.answer;
-      let live = "";
+      let kq = "";
       if (ctx.mode === "live" || ctx.state.phase !== "open") {
         if (it.answerType === "choice") {
           const c = (it.options || []).map(() => 0);
           subs.forEach((s) => s.v && c[s.v.choice] != null && c[s.v.choice]++);
-          live = ui.bars((it.options || []).map((o, i) => ({ label: `${u.letter(i)}. ${u.esc(o)}`, value: c[i], correct: ans && ans.answer === i })), { total: subs.length || 1 });
-        } else live = ui.cloud(subs.map((s) => s.v && s.v.text));
+          if (subs.length) kq = Man.hang((it.options || []).map((o, i) => ({ k: u.letter(i), t: u.rich(o), n: c[i], dung: !!ans && ans.answer === i })), subs.length, { diem: !!ans });
+        } else kq = Man.noi(u.vals(ctx.featured).filter((x) => typeof x === "string").slice(0, 3)) || (subs.length ? `<p class="mc-ghi">${subs.length} bạn đã gửi câu trả lời.</p>` : "");
       }
-      el.innerHTML = `<div class="grid" style="grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start">
-        <div><div class="pill accent" style="font-size:1rem">Di sản 360 · Heritage Lens</div><h1 class="scr-q">${u.esc(it.siteName)}</h1>
-        <div class="scr-explain" style="margin-top:0"><b>Nhiệm vụ.</b> ${u.rich(it.mission)}</div>${live}
-        ${ans && ans.explain ? `<div class="scr-explain">${ui.md(ans.explain)}</div>` : ""}</div>
-        <div class="card center"><div style="background:#fff;padding:8px;border-radius:12px">${u.qr(it.url || base(), 6)}</div><p class="small muted" style="margin-top:8px;word-break:break-all">${u.esc(it.url || "")}</p></div></div>`;
+      el.innerHTML = Man.hai(`${Man.cau(`${u.esc(it.siteName || "")}`)}<div class="mk-giai">${u.rich(it.mission)}</div>${kq}${ans && ans.explain ? Man.giai("Vì sao?", ui.md(ans.explain)) : ""}`, `<div class="qr-t"><div>${u.qr(it.url || base(), 6)}</div><p>Quét mã để mở Heritage Lens</p></div>`, "rong");
     },
     host(el, ctx) {
       const s = ctx.step;
@@ -130,7 +110,7 @@
       el.innerHTML = `<p class="small"><a href="${u.esc(siteUrl(s))}" target="_blank" rel="noopener">${u.esc(siteName(s))} ↗</a></p>${
         subs.length
           ? subs
-              .map(([c, x]) => `<div class="small" style="border-bottom:1px solid var(--line);padding:6px 0"><b>${c}</b>: ${u.esc(L360.types.explore.describe(s, s.id, x.v))}</div>`)
+              .map(([c, x]) => `<div class="small" style="border-bottom:1px solid var(--line);padding:6px 0"><b>${u.esc(ctx.nameOf(c))}</b>: ${u.esc(L360.types.explore.describe(s, s.id, x.v))}</div>`)
               .join("")
           : `<p class="muted small">Chưa có câu trả lời.</p>`
       }`;

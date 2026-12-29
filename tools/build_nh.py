@@ -37,11 +37,11 @@ DANG = {d['id']: d for d in TAX['dang']}
 MD = [m['id'] for m in TAX['md']]
 TLOAI = {t['id'] for t in TAX['tuLieu']}
 TL2 = {t['id'] for t in TAX['tuLuan']}
-TODAY = '2026-12-03'
+TODAY = '2026-12-28'
 SEED_SRC = {
     'loai': 'ai',
-    'ten': 'Lesson 360° – câu hỏi do AI (Claude, Anthropic) soạn mới theo yêu cầu cần đạt của Chương trình GDPT 2018',
-    'tacGia': 'Claude (Anthropic) theo yêu cầu của tác giả Lesson 360°',
+    'ten': 'Lesson 360° – bộ câu hỏi khởi tạo theo yêu cầu cần đạt của Chương trình GDPT 2018',
+    'tacGia': 'Lesson 360° Studio',
     'luc': TODAY,
     'phep': 'noi-bo',
     'pham': ['day-hoc', 'tai-xuong', 'phan-phoi'],
@@ -323,6 +323,80 @@ def parse_q(head, body, shard, tls, cdmap, fname, lineno):
     return q
 
 
+# ---------- Vị trí đáp án ----------
+# Phương án dẫn chiếu (“Cả A và B”) giữ nguyên chỗ; phương án toàn số, năm thì xếp tăng dần; còn lại rải đều A–D theo từng bộ môn – lớp.
+REF = re.compile(r'(cả\s+[A-H]\s*(và|,|lẫn)|[A-H]\s+và\s+[A-H]\b|(tất\s+)?cả\s+(các\s+)?(phương án|đáp án|ý|câu)\s*(trên|đều)|(ba|bốn|các)\s+(phương án|đáp án|ý)\s+trên|không\s+(có\s+)?(phương án|đáp án|ý)\s+nào)', re.I)
+SO = re.compile(r'^\s*(?:năm\s+|khoảng\s+|thế kỉ\s+)?[-–−]?\d[\d.,]*(?:\s*(?:%|km²?|m²?|cm²?|kg|g|tấn|năm|tuổi|người|triệu|nghìn|tỉ|lần|ngày|°C|°|V|A|Ω|J|N|W|mol|lít))?\s*(?:TCN)?\s*\.?$', re.I)
+
+
+def bam(t):
+    return int(hashlib.sha1(t.encode()).hexdigest()[:8], 16)
+
+
+def gia_tri(t):
+    x = re.search(r'-?\d+(?:\.\d+)?', re.sub(r'\.(?=\d{3}\b)', '', re.sub(r'[–−]', '-', t)).replace(',', '.'))
+    v = float(x.group(0)) if x else 0
+    return -abs(v) if 'TCN' in t else v
+
+
+def can_bang(key, qs):
+    moc = {}
+    for q in qs:
+        n = len(q.get('pa', []))
+        if q['dang'] != 'mcq' or n < 3 or any(REF.search(p) for p in q['pa']):
+            continue
+        a = 'ABCDEFGH'.index(q['da'])
+        if all(SO.match(p) for p in q['pa']):
+            tt = sorted(range(n), key=lambda i: (gia_tri(q['pa'][i]), i))
+        else:
+            k = moc.get(n, 0)
+            moc[n] = k + 1
+            khoi = sorted(range(n), key=lambda i: bam(f'{key}|{n}|{k // n}|{i}'))
+            dich = khoi[k % n]
+            khac = sorted((i for i in range(n) if i != a), key=lambda i: bam(q['id'] + q['pa'][i]))
+            tt = khac[:dich] + [a] + khac[dich:]
+        moi = {'ABCDEFGH'[cu]: 'ABCDEFGH'[vt] for vt, cu in enumerate(tt)}
+        q['pa'] = [q['pa'][i] for i in tt]
+        q['da'] = moi['ABCDEFGH'[a]]
+        if q.get('lg'):
+            q['lg'] = re.sub(r'((?:[Đđ]áp án|[Pp]hương án|[Ll]ựa chọn|[Cc]họn|[Ýý])\s+)([A-H])(?![\w])', lambda m: m.group(1) + moi.get(m.group(2), m.group(2)), q['lg'])
+
+
+# ---------- Soát chất lượng: python3 tools/build_nh.py --soat ----------
+PHU_DINH = re.compile(r'(?<!\*)\b(không|KHÔNG|chưa|sai)\b(?!\*)')
+
+
+def soat(bo):
+    from collections import Counter
+    vt, dai, thieu, dam = Counter(), [], 0, []
+    for key, qs in bo.items():
+        for q in qs:
+            if q['dang'] != 'essay' and not q.get('lg'):
+                thieu += 1
+            if q['dang'] != 'mcq':
+                continue
+            a = 'ABCDEFGH'.index(q['da'])
+            vt[q['da']] += 1
+            L = [len(re.sub(r'[*_^{}]', '', p)) for p in q['pa']]
+            kh = [x for i, x in enumerate(L) if i != a]
+            if L[a] > 12 and L[a] > max(kh) * 1.25:
+                dai.append((q['id'], L[a], max(kh)))
+            hoi = q['de'].split('\n')[-1]
+            if re.search(r'(?<!\*)\bkhông\b(?!\*)[^?]*(\?|$)', hoi) and re.search(r'(nào|đâu|gì)[^?]{0,40}(?<!\*)\bkhông\b(?!\*)|(?<!\*)\bkhông (phải|đúng|thuộc|phản ánh|chính xác)\b(?!\*)', hoi):
+                dam.append(q['id'])
+    n = sum(vt.values())
+    print('Vị trí đáp án', dict(sorted(vt.items())), '· câu nhiều lựa chọn', n)
+    print('Đáp án dài hơn hẳn (trên 25%):', len(dai), [x[0] for x in dai[:12]])
+    print('Chưa có lời giải:', thieu, '· “không” chưa in đậm:', len(dam), dam[:12])
+    # Đủ câu cho ma trận định kì theo CV 7991 (12 nhiều lựa chọn, 2 đúng – sai, 4 trả lời ngắn, 3 tự luận)
+    can = {('mcq', 'NB'): 5, ('mcq', 'TH'): 4, ('mcq', 'VD'): 3, ('tf', 'NB'): 1, ('tf', 'TH'): 1, ('short', 'NB'): 2, ('short', 'TH'): 1, ('short', 'VD'): 1, ('essay', 'TH'): 1, ('essay', 'VD'): 2}
+    for key, qs in sorted(bo.items()):
+        c = Counter((q['dang'], 'VD' if q['md'] == 'VDC' else q['md']) for q in qs)
+        t = {f'{d} {m}': v - c[(d, m)] for (d, m), v in can.items() if c[(d, m)] < v}
+        if '--du' in sys.argv:
+            print(key, len(qs), 'ĐỦ' if not t else 'thiếu ' + ', '.join(f'{k}: {v}' for k, v in t.items()))
+
+
 def split_file(path):
     """Một tệp có thể chứa nhiều bộ môn – lớp, mỗi phần bắt đầu bằng dòng @shard."""
     lines = open(path, encoding='utf-8').read().split('\n')
@@ -421,7 +495,7 @@ def parse_file(path, totals_seen, lines=None, off=0):
 def main():
     os.makedirs(os.path.join(OUT, 'q'), exist_ok=True)
     json.dump(TAX, open(os.path.join(OUT, 'taxonomy.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    seen, index, hoclieu, errors = {}, {}, [], []
+    seen, index, hoclieu, errors, bo = {}, {}, [], [], {}
     parts = [(f, ls, off) for f in sorted(glob.glob(os.path.join(SRC, 'q', '*.txt'))) for ls, off in split_file(f)]
     for f, ls, off in parts:
         try:
@@ -431,13 +505,15 @@ def main():
         key = f"{shard['mon']}-{shard['lop']}"
         if key in index:
             errors.append(f'{key}: hai tệp cùng một môn – lớp'); continue
+        can_bang(key, qs)
+        bo[key] = qs
         data = dict(shard, ver=TAX['ver'], cd=cds, tl=list(tls.values()), q=qs, nguon=SEED_SRC, st='ai')
         json.dump(data, open(os.path.join(OUT, 'q', key + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         by = lambda k: {v: sum(1 for q in qs if q[k] == v) for v in sorted({q[k] for q in qs})}
         cov = {c['id']: sum(1 for q in qs if q['cd'] == c['id']) for c in cds}
         index[key] = {'mon': shard['mon'], 'lop': shard['lop'], 'cap': shard['cap'], 'n': len(qs), 'nCd': len(cds), 'cdCo': sum(1 for v in cov.values() if v), 'byDang': by('dang'), 'byMd': by('md'), 'byCd': {k: v for k, v in cov.items() if v}, 'nTl': len(tls)}
         for t in tls.values():
-            hoclieu.append({'id': f'tl_{key}_{t["id"]}', 'ten': t['ten'], 'loai': {'bang': 'bang', 'bieu-do': 'bieu-do', 'ban-do': 'ban-do', 'doc-hieu': 'bai-doc', 'doan-trich': 'bai-doc', 'nguon': 'tl-lich-su' if shard['mon'] == 'lich-su' else 'van-ban'}.get(t['loai'], 'van-ban'), 'mon': shard['mon'], 'lop': shard['lop'], 'cap': shard['cap'], 'bs': 'chung', 'muc': ['day-moi', 'luyen-tap', 'kiem-tra'], 'tl': {'shard': key, 'id': t['id']}, 'nguon': dict(SEED_SRC, ten='Lesson 360° – tư liệu do AI soạn mới để luyện kĩ năng' + (f' ({t["nguon"]})' if t.get('nguon') else '')), 'st': 'ai'})
+            hoclieu.append({'id': f'tl_{key}_{t["id"]}', 'ten': t['ten'], 'loai': {'bang': 'bang', 'bieu-do': 'bieu-do', 'ban-do': 'ban-do', 'doc-hieu': 'bai-doc', 'doan-trich': 'bai-doc', 'nguon': 'tl-lich-su' if shard['mon'] == 'lich-su' else 'van-ban'}.get(t['loai'], 'van-ban'), 'mon': shard['mon'], 'lop': shard['lop'], 'cap': shard['cap'], 'bs': 'chung', 'muc': ['day-moi', 'luyen-tap', 'kiem-tra'], 'tl': {'shard': key, 'id': t['id']}, 'nguon': dict(SEED_SRC, ten='Lesson 360° – tư liệu biên soạn để luyện kĩ năng' + (f' ({t["nguon"]})' if t.get('nguon') else '')), 'st': 'ai'})
     # Sách giáo khoa đọc trực tuyến (đường dẫn công khai của NXB Giáo dục Việt Nam).
     for b in SGK.values():
         lop = b['grade']
@@ -450,6 +526,8 @@ def main():
     if errors:
         print('\n'.join('LỖI ' + e for e in errors))
     print(f'{len(index)} bộ môn – lớp, {tot} câu hỏi, {len(hoclieu)} học liệu')
+    if '--soat' in sys.argv:
+        soat(bo)
     sys.exit(1 if errors else 0)
 
 
