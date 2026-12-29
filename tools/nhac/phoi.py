@@ -155,7 +155,7 @@ class Bai:
                 if c in 'aA': z = hop_tai(H, min(u + l, H[-1].u + H[-1].l - 1)); g = lo + (z.b - lo) % 12; p = g - 1 if c == 'a' else g + 2
                 else: p = g + {'R': 0, '8': 12, '5': 7 if 7 in iv or not ({6, 8} & iv) else (6 if 6 in iv else 8), '3': 3 if 3 in iv else 4 if 4 in iv else 5, '7': 11 if 11 in iv else 10, '6': 9}[c]
                 if p > lo + 17: p -= 12
-                r.append([u, p, l, v + (.08 if t - l == 0 else 0) + (.12 if '!' in d else 0), ({'ngat': 1} if '-' in d else {}) | ({'truot': 1.} if '/' in d else {})])
+                r.append([u, p, l, v + (.08 if t - l == 0 else 0) + (.12 if '!' in d else 0), ({'ngat': 1} if '-' in d else {}) | ({'truot': 1.} if '/' in d else {}) | ({'tat': 1} if 't' in d else {})])
             assert t == s.nhip, (O[i % len(O)], t)
         s.them(b, r, o, k, hoi=hoi)
     def go(s, b, P, o0, o1, v=1., tru=()):
