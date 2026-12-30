@@ -33,6 +33,20 @@
         <div class="row nowrap" style="margin-top:12px"><input id="rc" type="text" placeholder="MÃ PHÒNG" autocomplete="off" style="text-transform:uppercase;font-weight:800;letter-spacing:.12em;font-size:1.25rem"><button class="btn primary lg" id="go">Vào</button></div>
         <p class="tiny muted" style="margin:10px 0 0">Không cần tài khoản. Học sinh chỉ nhập tên hiển thị; không thu thập email, số điện thoại.</p></div>
     </section>
+    ${
+      L360.isLocal && packs.length
+        ? `<section class="card pt-thu"><h2>Thử một tiết học, không cần tài khoản</h2>
+      <p class="small muted" style="margin:0 0 12px">Dữ liệu chỉ nằm trong trình duyệt này. Mở cả ba màn hình trên cùng một máy, mỗi màn một tab.</p>
+      <div class="pt-steps ba">${[
+        ["1", "Mở phòng", "Bấm nút bên dưới, trang Dạy học mở sẵn bài mẫu Lịch sử 10. Bấm Mở phòng."],
+        ["2", "Mở màn chiếu", "Ở bảng điều khiển bấm Mở màn chiếu. Đây là màn hình cả lớp nhìn thấy."],
+        ["3", "Vào lớp", "Mở lại trang chủ này ở tab khác, gõ mã phòng vào ô Học sinh vào lớp rồi trả lời câu hỏi."]
+      ]
+        .map(([n, t, d]) => `<div class="pt-st"><span>${n}</span><b>${t}</b><p class="small muted">${d}</p></div>`)
+        .join("")}</div>
+      <div class="row" style="margin-top:14px"><a class="btn primary" href="${q("giaovien.html?pack=" + encodeURIComponent((packs.find((p) => /^ls10/.test(p.id)) || packs[0]).id))}">${ic("play")} Dạy thử bài mẫu</a><a class="btn" href="${q("huongdan.html")}">${ic("book")} Hướng dẫn sử dụng</a></div></section>`
+        : ""
+    }
     <section class="pt-pils">${pillars
       .map(
         ([i, n, d, href, cta]) => `<article class="card pt-pil"><span class="pt-pi">${ic(i)}</span><h3 style="margin:6px 0 0">${n}</h3><p class="small muted" style="margin:0">${d}</p><a class="btn sm" style="margin-top:auto" href="${q(href)}">${cta} ›</a></article>`
@@ -50,7 +64,7 @@
             .map((p) => {
               const sm = L360.Pack.summary(p);
               return `<div class="lib-card">${L360.Design.preview(p.design.style, p.design.palette, L360.Pack.label(p) || "Tiết mẫu")}<div style="margin-top:8px"><div class="small muted">${u.esc(C.subjectName(p.subjectId, p.grade) || p.subject)}${p.grade ? " · Lớp " + u.esc(p.grade) : ""}</div><b class="clamp2">${u.esc(p.title)}</b>
-                <p class="small muted" style="margin:4px 0 8px">${sm.steps} hoạt động · ${sm.minutes} phút</p></div><div class="row" style="gap:6px"><a class="btn sm primary" href="giaovien.html?pack=${encodeURIComponent(p.id)}">${ic("play")} Dạy thử</a></div></div>`;
+                <p class="small muted" style="margin:4px 0 8px">${sm.steps} hoạt động · ${sm.minutes} phút</p></div><div class="row" style="gap:6px"><a class="btn sm primary" href="${q("giaovien.html?pack=" + encodeURIComponent(p.id))}">${ic("play")} Dạy thử</a></div></div>`;
             })
             .join("")}</div></section>`
         : ""

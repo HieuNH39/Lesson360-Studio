@@ -5,7 +5,7 @@
   const ui = L360.ui;
   const Man = L360.Man;
   const HS = L360.HS;
-  const nhanMuc = (t) => (/[?!:…]\s*$/.test(String(t || "")) ? u.esc(t) : `${u.esc(t)}:`);
+  const nhanMuc = (t) => (/[?!:…]\s*$/.test(String(t || "")) ? u.rich(t) : `${u.rich(t)}:`);
   const nhanNhom = (g) => (g ? `<span class="nh-n" style="--g:${u.esc(g.color)}">${u.esc(g.name)}</span>` : "");
 
   const resFor = (s, gIndex) => (s.resources || []).filter((r) => !r.for || !r.for.length || r.for.includes(gIndex + 1));
@@ -13,7 +13,7 @@
     list.length
       ? list
           .map(
-            (r) => `<div class="hx-b gw-tl"><h3>${u.esc(r.title || "Tư liệu")}</h3>${ui.media({
+            (r) => `<div class="hx-b gw-tl"><h3>${u.rich(r.title || "Tư liệu")}</h3>${ui.media({
               image: r.image,
               caption: r.caption,
               credit: r.credit,
@@ -124,7 +124,7 @@ el.innerHTML = `<div class="hq"><div class="hq-c dai">${u.rich(it.task)}</div>
         const contrib = u.entries(gw.contrib).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
         const draft = gw.draft || {};
         if (submitted) {
-          const h = `${HS.dai("dung", "Nhóm đã nộp hồ sơ", "Chuẩn bị để báo cáo nhé.")}${it.fields.map((f) => `<div class="hx-b gw-muc"><b>${u.esc(f.key)}. ${u.esc(f.label)}</b><div>${u.esc((submitted.fields || {})[f.key] || "Chưa có")}</div></div>`).join("")}`;
+          const h = `${HS.dai("dung", "Nhóm đã nộp hồ sơ", "Chuẩn bị để báo cáo nhé.")}${it.fields.map((f) => `<div class="hx-b gw-muc"><b>${u.esc(f.key)}. ${u.rich(f.label)}</b><div>${u.esc((submitted.fields || {})[f.key] || "Chưa có")}</div></div>`).join("")}`;
           if (dEl._h !== h) dEl.innerHTML = dEl._h = h;
           delete dEl.dataset.sec;
           delete dEl.dataset.mem;
@@ -137,7 +137,7 @@ el.innerHTML = `<div class="hq"><div class="hq-c dai">${u.rich(it.task)}</div>
             dEl.innerHTML = `<p class="small">Em là <b>${u.esc(it.roles[0])}</b>: soạn hồ sơ từ đóng góp của các bạn rồi bấm Nộp.</p>
               ${it.fields
                 .map(
-                  (f) => `<label class="hq-ng"><span>${u.esc(f.key)}. ${u.esc(f.label)}${f.hint ? ` <small>${u.esc(f.hint)}</small>` : ""}</span>
+                  (f) => `<label class="hq-ng"><span>${u.esc(f.key)}. ${u.rich(f.label)}${f.hint ? ` <small>${u.esc(f.hint)}</small>` : ""}</span>
                 <textarea rows="3" maxlength="2900" data-f="${u.esc(f.key)}">${u.esc(draft[f.key] || "")}</textarea></label>`
                 )
                 .join("")}
@@ -203,7 +203,7 @@ el.innerHTML = `<div class="hq"><div class="hq-c dai">${u.rich(it.task)}</div>
             };
           }
           const pv = u.$('[data-live="draft"]', dEl);
-          pv.innerHTML = it.fields.map((f) => `<div class="hx-b gw-muc"><b>${u.esc(f.key)}. ${u.esc(f.label)}</b><div>${u.esc(draft[f.key] || "…")}</div></div>`).join("");
+          pv.innerHTML = it.fields.map((f) => `<div class="hx-b gw-muc"><b>${u.esc(f.key)}. ${u.rich(f.label)}</b><div>${u.esc(draft[f.key] || "…")}</div></div>`).join("");
         }
         if (!open) u.$$("textarea,select,button[data-act]", el).forEach((x) => (x.disabled = true));
       }
@@ -301,7 +301,7 @@ el.innerHTML = `<div class="hq"><div class="hq-c dai">${u.rich(it.task)}</div>
       return ctx.state.phase === "observe" || !g ? {} : { tieuDe: `${g.name} báo cáo` };
     },
     student: {
-      bai: (ctx) => { const v = ctx.sub.v || {}; return `${((ctx.item && ctx.item.criteria) || []).map((c, i) => `<p>${u.esc(c)}: <b>${u.vals(v.scores)[i] || "–"}/5</b></p>`).join("")}${v.q ? `<p>Em hỏi: ${u.esc(v.q)}</p>` : ""}`; },
+      bai: (ctx) => { const v = ctx.sub.v || {}; return `${((ctx.item && ctx.item.criteria) || []).map((c, i) => `<p>${u.rich(c)}: <b>${u.vals(v.scores)[i] || "–"}/5</b></p>`).join("")}${v.q ? `<p>Em hỏi: ${u.esc(v.q)}</p>` : ""}`; },
       render(el, ctx) {
         const st = ctx.state;
         const expo = ctx.expo || { groups: {}, fields: [] };
@@ -343,13 +343,13 @@ el.innerHTML = `<div class="hq"><div class="hq-c dai">${u.rich(it.task)}</div>
       const crit = u.vals((ctx.item && ctx.item.criteria) || DEFAULT_CRIT);
       const hoi = subs.filter((x) => x.q).slice(-2);
       const F = u.vals(expo.fields);
-      el.innerHTML = `<div class="tl-l"><div class="tl-h" style="--g:${u.esc(g.color)};--c:${F.length > 3 ? 2 : 1}">${F.map((f) => `<div><b><i>${u.esc(f.key)}</i>${u.esc(f.label)}</b><p>${u.esc(ho[f.key] || "Nhóm chưa ghi mục này")}</p></div>`).join("")}</div>
-        <div class="tl-p"><h3>Nhận xét của các bạn <small>${subs.length} lượt</small></h3>${crit.map((c, i) => { const d = subs.length ? u.round1(u.avg(subs.map((x) => Number(u.vals(x.scores)[i]) || 0))) : 0; return `<div class="tl-s"><p><span>${u.esc(c)}</span><b>${d || "–"}</b></p><i><u style="width:${d * 20}%"></u></i></div>`; }).join("")}${hoi.map((x) => Man.goi("Bạn hỏi:", u.esc(x.q))).join("")}</div></div>`;
+      el.innerHTML = `<div class="tl-l"><div class="tl-h" style="--g:${u.esc(g.color)};--c:${F.length > 3 ? 2 : 1}">${F.map((f) => `<div><b><i>${u.esc(f.key)}</i>${u.rich(f.label)}</b><p>${u.esc(ho[f.key] || "Nhóm chưa ghi mục này")}</p></div>`).join("")}</div>
+        <div class="tl-p"><h3>Nhận xét của các bạn <small>${subs.length} lượt</small></h3>${crit.map((c, i) => { const d = subs.length ? u.round1(u.avg(subs.map((x) => Number(u.vals(x.scores)[i]) || 0))) : 0; return `<div class="tl-s"><p><span>${u.rich(c)}</span><b>${d || "–"}</b></p><i><u style="width:${d * 20}%"></u></i></div>`; }).join("")}${hoi.map((x) => Man.goi("Bạn hỏi:", u.esc(x.q))).join("")}</div></div>`;
     },
     host(el, ctx) {
       const s = ctx.step;
       const d = ctx.data;
-      el.innerHTML = `<table class="t"><tr><th>Nhóm</th>${s.criteria.map((c) => `<th class="num">${u.esc(c)}</th>`).join("")}<th class="num">Lượt</th></tr>${ctx.groups
+      el.innerHTML = `<table class="t"><tr><th>Nhóm</th>${s.criteria.map((c) => `<th class="num">${u.rich(c)}</th>`).join("")}<th class="num">Lượt</th></tr>${ctx.groups
         .map((g, i) => {
           const subs = u.vals(d.subs && d.subs[`${s.id}__g${i}`]);
           return `<tr><td>${ui.gbadge(g)}</td>${s.criteria.map((c, k) => `<td class="num">${subs.length ? u.round1(u.avg(subs.map((x) => Number(u.vals(x.v && x.v.scores)[k]) || 0))) : "–"}</td>`).join("")}<td class="num">${subs.length}</td></tr>`;

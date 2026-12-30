@@ -131,6 +131,7 @@
 
   /* ---------- Vào lớp ---------- */
   function joinView(msg) {
+    if (!meta) NL.gan({}); // chưa có phòng (mở thẳng trang, gõ sai mã): vẫn phải đủ màu cho ô nhập và nút “Tiếp tục”
     const groups = (meta && meta.groups) || [];
     const codes = meta ? Room.codes(meta.classSize) : [];
     const saved = (R && Room.Student.saved(R)) || {};
@@ -187,7 +188,7 @@
 
   async function openRoom(r) {
     if (!r) return;
-    if (/^\d{6}$/.test(r)) return void (location.href = `arenachoi.html?ma=${r}`); // mã phòng 360° Arena
+    if (/^\d{6}$/.test(r)) return void (location.href = L360.giuThu(`arenachoi.html?ma=${r}`)); // mã phòng 360° Arena
     r = r.replace(/[^A-Z0-9]/g, "").slice(0, 12);
     if (!r) return joinView("Mã phòng chỉ gồm chữ và số.");
     R = r;
@@ -484,7 +485,7 @@
     datT("#soHS", String(Number(String(code).slice(1))));
     datT("#tenHS", u.esc((roster[code] && roster[code].name) || `Học sinh số ${Number(String(code).slice(1))}`));
     const cau = step && step.count > 1 && ["quiz", "video", "crossword"].includes(step.type) ? ` · Câu ${Math.min(step.count, (state.q || 0) + 1)}/${step.count}` : step && step.type === "slide" && step.pages > 1 ? ` · Trang ${(state.page || 0) + 1}/${step.pages}` : "";
-    datT("#who", `${g ? `<i style="--g:${u.esc(g.color)}">${u.esc(g.name)}</i>` : ""}<span class="hs-bt">${u.esc(step ? step.title : (meta && meta.title) || "")}${cau}</span>`);
+    datT("#who", `${g ? `<i style="--g:${u.esc(g.color)}">${u.esc(g.name)}</i>` : ""}<span class="hs-bt">${u.rich(step ? step.title : (meta && meta.title) || "")}${cau}</span>`);
     datT("#sgk", sgkBtn());
     datT("#gio", state && state.phase === "open" && state.dur ? NL.vong("hs-gio") : "");
     if (roster[code] && roster[code].uid && S.auth.user && roster[code].uid !== S.auth.user.uid) return void (main.innerHTML = HS.cho("Mã của em đang dùng trên máy khác", "Em báo thầy cô nhé."));

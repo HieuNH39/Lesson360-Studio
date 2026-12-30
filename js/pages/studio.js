@@ -692,7 +692,7 @@
         <details class="card st-addbox"><summary><b>+ Thêm hoạt động</b> <span class="small muted">trò chơi, câu hỏi, nhóm, video…</span></summary><div class="grid g3" style="margin-top:12px">${L360.typeOrder
           .map((t) => {
             const T = L360.types[t];
-            return `<button class="opt st-add" data-add="${t}"><b>${T.icon || ""} ${u.esc(T.label)}</b><span class="small muted">${u.esc(T.desc || "")}</span></button>`;
+            return `<button class="opt st-add" data-add="${t}" title="${u.esc(T.desc || "")}"><b>${T.icon || ""} ${u.esc(T.label)}</b><span class="small muted">${u.esc(T.desc || "")}</span></button>`;
           })
           .join("")}</div></details></div>
       <aside class="st-side"><section class="card xem-card" id="xemCard"><div class="row nowrap xem-bar"><b class="grow ellipsis" id="xemT">Xem trước</b><button class="btn sm" id="xemP" title="Trang trước (←)">‹</button><span class="small xem-n" id="xemN"></span><button class="btn sm" id="xemX" title="Trang sau (→)">›</button><button class="btn sm primary" id="xemF" title="Xem lần lượt cả bài, cỡ lớn">Xem cả bài</button></div>

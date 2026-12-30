@@ -93,8 +93,8 @@
           return;
         }
         const frame = it.studentOpen && it.embed;
-        el.innerHTML = `<div class="card web-card"><div class="row" style="gap:8px"><span class="pill accent">${u.esc(it.toolName)}</span><b class="grow">${u.esc(it.title)}</b>${it.code ? `<span class="pill">Mã: <b>${u.esc(it.code)}</b></span>` : ""}</div>
-          ${it.instructions ? `<p class="small" style="margin:8px 0">${u.esc(it.instructions)}</p>` : ""}
+        el.innerHTML = `<div class="card web-card"><div class="row" style="gap:8px"><span class="pill accent">${u.esc(it.toolName)}</span><b class="grow">${u.rich(it.title)}</b>${it.code ? `<span class="pill">Mã: <b>${u.esc(it.code)}</b></span>` : ""}</div>
+          ${it.instructions ? `<p class="small" style="margin:8px 0">${u.rich(it.instructions)}</p>` : ""}
           ${frame ? `<div class="web-frame"><iframe src="${u.esc(it.embed)}" allow="fullscreen; autoplay" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>` : ""}
           ${it.studentOpen ? `<a class="btn ${frame ? "sm" : "primary lg"}" href="${u.esc(it.url)}" target="_blank" rel="noopener" data-allow-leave style="margin-top:8px">Mở trò chơi ${frame ? "trong tab mới" : ""} ↗</a>` : `<p class="muted">Trò chơi chơi chung trên màn chiếu.</p>`}</div>`;
       }
@@ -104,7 +104,7 @@
       const k = it.embed + "|" + it.url;
       if (el.dataset.web === k && u.$(".web-scr", el)) return;
       el.dataset.web = k;
-      el.innerHTML = `<div class="web-scr wb">${it.embed ? `<div class="wb-f"><iframe src="${u.esc(it.embed)}" allow="fullscreen; autoplay" allowfullscreen></iframe></div>` : `<div class="wb-t">${L360.Man.cau(u.esc(it.title || ""))}<p class="mc-ghi">${u.esc(it.toolName || "")}${it.template ? " · " + u.esc(it.template) : ""}</p></div>`}<aside class="qr-t">${it.url ? `<div>${u.qr(it.url, 5)}</div><p>Quét mã để chơi trên máy của em</p>` : `<p>Thầy cô chưa dán đường dẫn trò chơi.</p>`}${it.code ? `<p>Mã tham gia</p><b>${u.esc(it.code)}</b>` : ""}</aside></div>`;
+      el.innerHTML = `<div class="web-scr wb">${it.embed ? `<div class="wb-f"><iframe src="${u.esc(it.embed)}" allow="fullscreen; autoplay" allowfullscreen></iframe></div>` : `<div class="wb-t">${L360.Man.cau(u.rich(it.title || ""))}<p class="mc-ghi">${u.esc(it.toolName || "")}${it.template ? " · " + u.esc(it.template) : ""}</p></div>`}<aside class="qr-t">${it.url ? `<div>${u.qr(it.url, 5)}</div><p>Quét mã để chơi trên máy của em</p>` : `<p>Thầy cô chưa dán đường dẫn trò chơi.</p>`}${it.code ? `<p>Mã tham gia</p><b>${u.esc(it.code)}</b>` : ""}</aside></div>`;
     },
     host(el, ctx) {
       const s = ctx.step;

@@ -141,7 +141,7 @@
     },
     cho(tieuDe, phu, ctx) {
       const n = ctx && ctx.nhan;
-      return `<div class="hq hq-x"><div class="hx">${n ? NL.veVat(n, !!ctx.sang, "to") : ""}<div><h2>${u.esc(tieuDe)}</h2>${phu ? `<p>${u.rich(phu)}</p>` : ""}</div></div></div>`;
+      return `<div class="hq hq-x"><div class="hx">${n ? NL.veVat(n, !!ctx.sang, "to") : ""}<div><h2>${u.rich(tieuDe)}</h2>${phu ? `<p>${u.rich(phu)}</p>` : ""}</div></div></div>`;
     },
     pa: (o, { chon, dung, tat, ten = "opt" } = {}) =>
       `<div class="pas ${o.some((x) => String(x).length > 60) ? "dai" : ""}">${o.map((x, i) => `<button class="pa ${chon === i ? "chon" : ""} ${dung === i ? "dung" : ""} ${dung != null && chon === i && dung !== i ? "sai" : ""}" data-${ten}="${i}" ${tat ? "disabled" : ""} aria-pressed="${chon === i}"><span class="k">${u.letter(i)}</span><span>${u.rich(x)}</span>${dung === i ? `<i class="pa-d">${TICK}</i>` : ""}</button>`).join("")}</div>`,

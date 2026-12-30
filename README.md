@@ -1,38 +1,66 @@
 # Lesson 360° Studio – Xưởng AI kiến tạo bài học số từ giáo án
 
-Sản phẩm dự thi **AI Educamp 2027 – Trường học số** của Trường TH, THCS & THPT FPT Bắc Giang. Tác giả: GV Nguyễn Hữu Hiệu, Tổ Khoa học xã hội.
+Ứng dụng web đi cùng giáo viên cả vòng làm việc của một tiết dạy: chọn bài theo Phụ lục 1, soạn giáo án cùng trợ lý AI, tải Word và PowerPoint, dạy trên lớp với màn chiếu và máy học sinh, giao luyện tập bằng 360° Arena, ra đề, điền báo giảng và xem lại dữ liệu. Dùng cho các môn từ lớp 6 đến lớp 12, giáo viên không cần biết lập trình.
 
-**Dùng thử:** https://hieunh39.github.io/Lesson360-Studio/
+Sản phẩm dự thi **AI Educamp 2027 – Trường học số** của Trường TH, THCS & THPT FPT Bắc Giang.
+Tác giả: Nguyễn Hữu Hiệu, giáo viên Lịch sử, Tổ Khoa học xã hội.
 
-Một giáo án → một tiết học tương tác cho mọi môn (có cả nhiệm vụ khám phá di sản Kinh Bắc) → một bảng dữ liệu cho cả trường. Giáo viên không cần biết lập trình.
+| | |
+|---|---|
+| Ứng dụng | https://hieunh39.github.io/Lesson360-Studio/ |
+| Dùng thử, không cần tài khoản | https://hieunh39.github.io/Lesson360-Studio/index.html?che-do=dien-tap&dev=1 |
+| Hướng dẫn sử dụng (36 trang) | https://hieunh39.github.io/Lesson360-Studio/huongdan.html |
 
-| Thành phần | Trang | Làm gì |
+Ở bản dùng thử, dữ liệu chỉ nằm trên máy đang mở và không gửi lên máy chủ. Trang chủ có sẵn ba bước thử một tiết học trên cùng một máy: bấm **Dạy thử bài mẫu** rồi **Mở phòng**, bấm **Mở màn chiếu**, và vào lớp bằng mã phòng ở một tab khác.
+
+## Có những gì
+
+| Nhóm | Công cụ | Làm được gì |
 |---|---|---|
-| **ENGINE – Lesson Architect** | `studio.html`, thư mục `skill/` | Trợ lý AI (Claude Skill, hoặc lời nhắc cho ChatGPT/Gemini) chuyển KHBD thành gói bài học; giáo viên duyệt, sửa, in phiếu |
-| **LIVE – Lớp học 360** | `giaovien.html`, `manchieu.html`, `hocsinh.html` | Giáo viên điều khiển, học sinh làm trên thiết bị, màn chiếu hiện kết quả cả lớp |
-| **INSIGHT – Dữ liệu 360** | `insight.html` | Tự tổng hợp minh chứng mọi tiết dạy cho GV, TTCM, BGH |
-| **EXPLORE – Di sản 360** | mẫu hoạt động `explore` | Nhiệm vụ khám phá 31 di tích trong [Heritage Lens – Kinh Bắc Ký Sự](https://hieunh39.github.io/Kinh-Bac-ky-su/) |
-| **PLAN – Phụ lục 1** | `ppct.html` | Kế hoạch dạy học môn theo năm học: bài, số tiết, thứ tự tiết – nền cho soạn bài, mở tiết, báo giảng |
-| **REPORT – Báo giảng CSDL** | `baogiang.html` | Điền "Tiết theo PPCT" vào template báo giảng tuần theo Syllabus của trường, xuất Excel giữ nguyên mẫu |
-| **TRACK – Tiến độ** | `tiendo.html` | Tổ trưởng, quản trị theo dõi soạn bài, dạy học, báo giảng của từng giáo viên |
+| Bài học | Soạn bài, Thư viện, Dạy học | Lời nhắc chuẩn cho ChatGPT, Gemini, Claude theo đúng bài trong Phụ lục 1; giáo án Word theo Công văn 5512 của Bộ GD&ĐT, PowerPoint, tiết học tương tác với 28 dạng hoạt động; thư viện tiết học dùng chung |
+| | 360° Arena | Ôn tập, thi thử, giao bài bằng trò chơi với 12 dạng câu; học theo nhịp độ, tinh thông từng chặng, sân chơi theo đội, phòng thi, thẻ giấy QR cho lớp không có máy |
+| Ngân hàng & đề | Ngân hàng câu hỏi, Tạo đề, Kho đề, Phiếu bài tập, Học liệu, Quản trị dữ liệu | Ma trận, bản đặc tả, đề và đáp án từ ngân hàng; ghi rõ nguồn và trạng thái thẩm định của từng câu |
+| Kiểm tra & hồ sơ | Trộn đề, Word → PDF, Ảnh → Word, Check điểm, Phụ lục 1, Báo giảng | Trộn nhiều mã đề, nhận chữ từ ảnh đề, điền và đối chiếu điểm, điền cột “Tiết theo PPCT” của báo giảng tuần |
+| Công việc | Lịch & ghi chú, Ghi chép họp, Kho biểu mẫu | Nhắc hạn, biên bản họp đúng thể thức, biểu mẫu dùng chung của trường |
+| Theo dõi | Dữ liệu, Tiến độ | Minh chứng từng tiết dạy, số liệu sử dụng, tiến độ của tổ |
 
-Ngoài ra: giáo án Word/PDF đặt tên theo quy định Edoc, có bảng ký xác nhận và phiếu học tập; nhận xét 30% học sinh sau mỗi tiết; trợ lý hướng dẫn sử dụng (nút "?").
+Tổ trưởng và quản trị viên có thêm trang duyệt tài khoản, danh sách lớp và phân quyền.
 
-## Dùng thử ngay
+## Chạy và triển khai
 
-Mở `index.html` qua GitHub Pages hoặc máy chủ web tĩnh và đăng nhập (Google hoặc email + mã mời của tổ). Bản chính thức luôn chạy trực tuyến; chế độ Diễn tập một máy chỉ dùng cho kiểm thử nội bộ (thêm `?che-do=dien-tap&dev=1`).
+Ứng dụng là trang tĩnh: GitHub Pages phục vụ trang, Firebase (gói miễn phí) giữ tài khoản và dữ liệu thời gian thực. Các bước cho một trường mới, cách đưa bản cập nhật và luật bảo mật nằm ở [docs/TRIEN-KHAI.md](docs/TRIEN-KHAI.md).
+
+Chạy trên máy: `python3 -m http.server` trong thư mục này rồi mở `http://localhost:8000/?che-do=dien-tap&dev=1`.
 
 ## Thư mục
 
-- `js/core/` – bộ máy: dữ liệu thời gian thực (Firebase hoặc Diễn tập), gói bài học, phòng học, thống kê, lời nhắc Lesson Architect
-- `js/activities/` – 11 mẫu hoạt động: trình chiếu, trắc nghiệm nhanh, hai vòng học từ bạn, trả lời ngắn/phiếu thoát, chọn thẻ, ghép nối, sắp xếp, nhiệm vụ nhóm, triển lãm, lựa chọn của nhóm, khám phá di sản
-- `packs/` – 3 gói bài học mẫu (Lịch sử 10, HĐTN-HN 10, Giáo dục địa phương) và bản JSON
-- `skill/lesson-architect/` – Claude Skill + script kiểm tra gói bài học
-- `firebase/database.rules.json` – luật bảo mật
-- `docs/TRIEN-KHAI.md` – hướng dẫn triển khai cho một trường
-- `tools/build.js` – sinh bản JSON của gói mẫu và tài nguyên cho Skill
-- `tools/build_syllabus.py` – sinh dữ liệu Syllabus báo giảng (`data/baogiang/`) từ tệp Syllabus CSDL và HĐTN-HN của trường
+| Đường dẫn | Nội dung |
+|---|---|
+| `*.html`, `js/pages/` | Mỗi trang một tệp HTML và một tệp mã |
+| `js/core/` | Bộ máy chung: dữ liệu, gói bài học, soạn bài, PowerPoint, Word, ngân hàng, báo giảng, Arena |
+| `js/activities/` | 28 dạng hoạt động của tiết học |
+| `js/canh/`, `js/tohe/`, `js/san/` | Cảnh, nhân vật Tò He, trò sân chơi của 360° Arena |
+| `packs/` | Bài học mẫu của các môn và bản JSON |
+| `skill/lesson-architect/` | Claude Skill chuyển giáo án thành gói bài học |
+| `data/`, `data-src/` | Phụ lục 1, Syllabus, ngân hàng câu hỏi dùng chung và tệp nguồn để sinh ra chúng |
+| `firebase/database.rules.json` | Luật bảo mật |
+| `tools/` | Lệnh sinh trang, dữ liệu, nhạc, cảnh, bản hướng dẫn sử dụng |
+| `tests/` | Kiểm thử, phần lớn chạy với Firebase giả lập |
+
+## Dữ liệu của học sinh
+
+Học sinh vào lớp bằng mã phòng, không cần tài khoản. Phòng học chỉ chứa mã và tên gọi ngắn; danh sách họ tên chỉ giáo viên đã được duyệt đọc được. Trong tiết học, máy học sinh không đọc được gói bài có đáp án; đáp án chỉ xuống máy khi giáo viên công bố. Mã nguồn không chứa khoá AI nào; `apiKey` trong `js/config.js` là mã định danh công khai của Firebase, quyền đọc và ghi do luật bảo mật quyết định.
 
 ## Minh bạch về AI
 
-Mã nguồn được viết bằng phương pháp vibe coding với trợ lý AI Claude (Anthropic); giáo viên mô tả yêu cầu, kiểm thử và chỉnh sửa trên lớp thật. Ảnh minh hoạ dùng giấy phép mở (Wikimedia Commons, Heritage Lens) và ghi nguồn. Nhân vật, trùm, cảnh nền, đạo cụ, huy hiệu và ảnh bìa của 360° Arena là hình phẳng do dự án tự vẽ bằng mã (`js/core/ve2d*.js`, `js/choi/hinh.js`, `tools/canh2d/`). Thư viện bên thứ ba: Firebase JS SDK (Apache-2.0), qrcode-generator (MIT).
+- Mã nguồn được viết theo cách vibe coding với trợ lý AI Claude của Anthropic: tác giả nêu yêu cầu, chọn phương án, kiểm thử, chỉnh sửa.
+- Trong ứng dụng, giáo viên tự dán lời nhắc sang trợ lý AI mình dùng rồi dán kết quả về, tự soát trước khi dạy.
+- 1.288 câu hỏi của kho chung do AI soạn, mang nhãn “AI đề xuất” cho tới khi tổ chuyên môn thẩm định. Đề có câu chưa thẩm định được ghi là bản nháp.
+
+## Nguồn và giấy phép
+
+- Ảnh minh hoạ: Wikimedia Commons và [Heritage Lens – Kinh Bắc Ký Sự](https://hieunh39.github.io/Kinh-Bac-ky-su/), ghi nguồn cạnh ảnh.
+- Hình của 360° Arena (nhân vật, cảnh, huy hiệu, ảnh bìa) do dự án tự vẽ bằng mã.
+- Nhạc và tiếng động soạn riêng cho ứng dụng, nguồn mẫu nhạc cụ ghi ở `assets/nhac/NGUON.txt`.
+- Phông chữ: SIL OFL 1.1 và GUST Font License, ghi ở `assets/fonts/LICENSE-fonts.txt`.
+- Thư viện: Firebase JS SDK, docx-preview, PDF.js, Tesseract.js, SheetJS Community Edition, qpdf (Apache-2.0); docx, jsPDF, PptxGenJS, JSZip, qrcode-generator, js-aruco2 (MIT).

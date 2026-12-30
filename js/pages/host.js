@@ -57,7 +57,7 @@
     const lops = L360.Lop ? await L360.Lop.list(nam).catch(() => []) : [];
     const lastLop = localStorage.getItem("l360:lastLop") || "";
     const lopLink = `lophoc.html${L360.isLocal && /che-do=dien-tap/.test(location.search) ? "?che-do=dien-tap&dev=1" : ""}`;
-    const manualFields = `<label class="field">Lớp<input id="cls" type="text" placeholder="VD: 10A2" value="${u.esc(localStorage.getItem("l360:lastClass") || "")}"></label>
+    const manualFields = `<label class="field">Lớp<input id="cls" type="text" placeholder="VD: 10A2" value="${u.esc(localStorage.getItem("l360:lastClass") || (L360.isLocal ? "10A" : ""))}"></label>
         <label class="field" style="margin-top:10px">Sĩ số<input id="size" type="number" min="1" max="${L360.cfg.maxClassSize}" value="${localStorage.getItem("l360:lastSize") || L360.cfg.defaultClassSize}"></label>`;
     // Ô Lớp/Sĩ số đặt sẵn một lần (giữ chữ đã nhập); phần chọn lớp theo khối vẽ lại khi đổi môn – khối.
     const lopPicker = `<div id="lopSelBox"></div><div id="clsInfo" class="cls-info" hidden></div><div id="manual" hidden>${manualFields}</div><p id="lopNote" class="tiny muted" style="margin:6px 0 0" hidden></p>`;
@@ -71,7 +71,7 @@
         ${lopPicker}
         <div style="margin-top:10px"><label class="field">Số nhóm<select id="gc">${[2, 3, 4, 5, 6].map((n) => `<option ${n === (Number(localStorage.getItem("l360:lastGroups")) || L360.cfg.defaultGroupCount) ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
         <label class="field" style="margin-top:10px">Mã phòng<span class="hint">Học sinh nhập mã này hoặc quét QR. Để trống để tạo ngẫu nhiên.</span><input id="rc" type="text" maxlength="12" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700" placeholder="Tự động"></label>
-        <label class="row small" style="margin-top:10px"><input type="checkbox" id="lock" ${localStorage.getItem("l360:lock") === "0" ? "" : "checked"}> Chế độ tự học: máy học sinh mở toàn màn hình, chặn sao chép – dán, báo khi rời bài</label>
+        <label class="row small" style="margin-top:10px"><input type="checkbox" id="lock" ${(localStorage.getItem("l360:lock") || (L360.isLocal ? "0" : "1")) === "0" ? "" : "checked"}> Chế độ tự học: máy học sinh mở toàn màn hình, chặn sao chép – dán, báo khi rời bài</label>
         <label class="row small" style="margin-top:6px" title="Mặc định máy học sinh hỏi máy chủ 1–3 giây một lần, không giữ kết nối, nên nhiều lớp học cùng lúc được."><input type="checkbox" id="liveCk" ${localStorage.getItem("l360:live") === "1" ? "checked" : ""}> Kết nối tức thời (dùng khi trình diễn; cả trường chỉ được khoảng 90 máy như vậy cùng lúc)</label>
         <label class="row small" style="margin-top:6px"><input type="checkbox" id="wipe"> Xoá dữ liệu cũ nếu mã phòng đã dùng (chỉ với phòng của tôi)</label>
         <button class="btn primary lg block" style="margin-top:16px" id="open">Mở phòng</button>
@@ -873,7 +873,7 @@
     if (!kinh) return void put(u.$("#keT"), `<small>Kế tiếp</small><b>${u.esc(ten)}</b>`);
     const tong = step && step.type === "slide" ? L360.Nac.tong((step.pages || [])[st.page || 0]) : 0;
     put(u.$("#keN"), step && step.type === "slide" ? `trang ${(st.page || 0) + 1}/${(step.pages || []).length}${tong ? `, đã hiện ${Math.min(tong, st.hien || 0)}/${tong} ý` : ""}` : "");
-    put(u.$("#keS"), u.esc(ten));
+    put(u.$("#keS"), u.rich(ten));
     const b = u.$("#keB");
     b.hidden = !(sau && s2.step === st.step && step.type === "slide");
     b.dataset.toi = s2.page;
@@ -927,7 +927,7 @@
           const hd = s.phase !== lastPh ? `<div class="hph phc-${s.phase}">${u.esc(L360.phase(s.phase).name)}</div>` : "";
           lastPh = s.phase;
           const note = s.ghiBai || (s.pages || []).some((pg) => L360.blocks.hasNote(pg));
-          return `${hd}<button class="hstep phc-${s.phase} ${i === st.step ? "cur" : i < st.step ? "done" : ""}" data-go="${i}"><span class="n">${i + 1}</span><span class="grow">${u.esc(s.title)}<br><span class="tiny muted">${u.esc(Ts.label || s.type)}${s.minutes ? ` · ${s.minutes} phút` : ""}${note ? " · ghi vở" : ""}</span></span></button>`;
+          return `${hd}<button class="hstep phc-${s.phase} ${i === st.step ? "cur" : i < st.step ? "done" : ""}" data-go="${i}"><span class="n">${i + 1}</span><span class="grow">${u.rich(s.title)}<br><span class="tiny muted">${u.esc(Ts.label || s.type)}${s.minutes ? ` · ${s.minutes} phút` : ""}${note ? " · ghi vở" : ""}</span></span></button>`;
         })
         .join("")}
       <button class="hstep ${st.step >= steps.length ? "cur" : ""}" data-go="${steps.length}"><span class="n">✓</span><span>Tổng kết</span></button>`);
@@ -972,7 +972,7 @@
       const phu = nutNow.map((b, i) => [b, i]).filter(([b]) => b !== chinh);
       const hop = phu.filter(([b]) => /^Hộp \d/.test(b.label));
       put(ctrl, `<div class="gv-d1"><div class="gv-dn"><span class="ph ph-${step.phase}">${u.esc(L360.phase(step.phase).name)}</span><span class="pill">${st.step + 1}/${steps.length} · ${u.esc(T.label || step.type)}</span>${T.noSubmit ? "" : `<span class="pill ${st.phase === "open" ? "ok" : st.phase === "revealed" ? "accent" : ""}">${ui.phaseLabel(st, T)}</span>`}${step.type === "quiz" ? `<span class="pill">Câu ${(st.q || 0) + 1}/${step.questions.length}</span>` : ""}${step.type === "poll2" ? `<span class="pill">Vòng ${st.round === 2 ? 2 : 1}</span>` : ""}${kd ? `<span class="pill">Không chấm điểm</span>` : ""}${coVo ? `<span class="ghi-badge">${L360.icon("ghiBai")} Nhắc ghi vở</span>` : ""}</div><div class="gv-2g">${giay ? `<span class="gv-gio"><small>Trang này</small>${L360.NhanLop.vong("", "trang").replace("data-vong", `data-tu="${st.pageAt || st.stepAt || 0}" data-tong="${giay}" data-vong`)}</span>` : ""}${ui.hourglass("mini").replace(/hg\d+/g, "hgx")}</div></div>
-        <h2 class="gv-ten">${u.esc(step.title)}</h2>
+        <h2 class="gv-ten">${u.rich(step.title)}</h2>
         ${step.instructions ? `<p class="small gv-hd"><b>Việc của học sinh:</b> ${u.rich(step.instructions)}</p>` : ""}
         <div class="gv-nut">${host._cong ? `<button class="btn lg" disabled>Đang nhận nốt bài của các em…</button>` : `<button class="btn lg primary" data-b="${nutNow.indexOf(chinh)}">${u.esc(gon(chinh.label))}</button>`}<span class="gv-phim" title="Dùng được cả bút trình chiếu. Phím B: màn đen">Phím <kbd>→</kbd> tiếp, <kbd>←</kbd> lùi</span></div>
         ${hop.length ? `<div class="gv-hop"><span>Mở hộp số</span>${hop.map(([b, i]) => `<button class="btn" data-b="${i}">${u.esc(b.label.replace(/\D/g, ""))}</button>`).join("")}</div>` : ""}

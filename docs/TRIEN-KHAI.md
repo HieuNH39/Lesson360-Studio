@@ -20,7 +20,7 @@ Web là trang tĩnh: **GitHub Pages** (hoặc Netlify) phục vụ trang, **Fire
 ## 3. Tạo Firebase
 
 1. Mở <https://console.firebase.google.com>, **Create a project** (tắt Google Analytics).
-2. **Build → Authentication → Get started**: bật **Email/Password** và **Anonymous** (học sinh vào lớp ẩn danh, không cần tài khoản).
+2. **Build → Authentication → Get started**: bật **Email/Password**, **Google** (nút “Đăng nhập bằng Google” của giáo viên) và **Anonymous** (học sinh vào lớp ẩn danh, không cần tài khoản).
 3. **Build → Realtime Database → Create Database**, vị trí **Singapore (asia-southeast1)**, chọn *locked mode*.
 4. Thẻ **Rules**: xoá hết, dán nội dung tệp `firebase/database.rules.json`, bấm **Publish**. Nếu dùng tên miền email khác `fpt.edu.vn`, thay tên miền trong tệp luật trước khi dán.
 5. **Project settings → Your apps → Web (</>)**, đăng kí app, sao chép `apiKey`, `authDomain`, `databaseURL`, `projectId`, `appId` vào mục `firebase` của `js/config.js`.
@@ -129,3 +129,19 @@ Riêng phần này chạy được với cả luật Firebase cũ lẫn luật m
 - **Gửi câu trả lời khi mạng "đứng ngầm".** Kết nối nằm yên trong lúc học sinh đọc đề bị thiết bị mạng cắt mà trình duyệt không biết, lần gửi kế tiếp treo 13–30 giây dù mạng vẫn tốt. `js/core/store.js`: mỗi lần gửi, đọc trên máy học sinh mở thêm đường mới sau 0,6–2,2 giây nếu đường cũ chưa trả lời (`goi`, tối đa bốn đường); ghi chồng cùng nội dung lên ô chỉ ghi một lần thì đọc lại để xác nhận (`khop`); kết nối thời gian thực có nhịp kiểm tra 9 giây (`thuTim`). Chữ "mất mạng" chỉ hiện khi `store.thu()` hỏi máy chủ không được.
 - **Làm lại câu sai.** Học theo nhịp độ có `cfg.sua`: cuối bài mỗi câu sai làm lại một lần, ghi ở ô `500 + i`, đúng được nửa điểm. Tinh thông có `cfg.chang`: chia 1–6 chặng (`A.mocChang`), câu sai xuống cuối chặng, đúng hết mới qua chặng. Phiên mở trước 29/12/2026 không có hai cờ này nên giữ luật cũ. Không cần luật Firebase mới.
 - **Kiểm thử** với Firebase giả lập: `tests/arena/tran.py` (trận 28 em, ba cách học), `tests/arena/lam_lai.py` (làm lại câu sai, chặng), `tests/san/tran.py`, `tests/san/vuan.py`, `tests/arena/quanli.py`, bốn tệp trong `tests/rules/`. Thêm `CSP=1` để giữ chính sách bảo mật như trang thật.
+
+## Bản hướng dẫn sử dụng (30/12/2026)
+
+Trang `huongdan.html` đọc `assets/huongdan/`: tệp PDF, ảnh từng trang và `index.json` (mục lục, chữ để tìm). Ba thứ này sinh từ `tools/huongdan/`:
+
+1. Sửa chữ ở `noidung.py`, nhớ đổi ngày ở `BAN`. Giao diện đổi thì chụp lại ảnh, để vào `goc/` cùng tên cũ. Ảnh chỉ dùng tên học sinh, giáo viên tự đặt.
+2. `python3 tools/huongdan/dung.py` dựng thử, báo trang nào tràn và ảnh nào thiếu.
+3. `python3 tools/huongdan/dung.py dua` xuất PDF và thay `assets/huongdan/`, rồi chạy `python3 tools/build_pages.py` như mọi lần.
+
+Chức năng ra sau bản PDF thì ghi tạm vào hằng `MOI` trong `js/pages/huongdan.js` để trang hiện mục “Cập nhật sau bản PDF”; khi làm bản mới thì để trống lại.
+
+## Kiểm thử phần đề, phiếu, giáo án
+
+- `python3 tests/nganhang/de_trong.py` (Firebase giả lập): đề, ma trận, phiếu còn phần trống vẫn mở được.
+- `node tests/soanbai/doc_cau_tra_loi.js`, `node tests/soanbai/cong_thuc.js`: đọc câu trả lời của trợ lý AI, công thức.
+- `python3 tests/tiendo/so_lieu.py` (Firebase giả lập): số liệu ở trang Tiến độ.

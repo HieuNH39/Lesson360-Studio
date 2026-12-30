@@ -169,7 +169,7 @@
       input(el, ctx) {
         const it = ctx.item || {};
         const cu = ctx.nhap || bai(ctx);
-        const t = (d) => `${u.esc(d.ten)}${d.donvi ? ` (${u.esc(d.donvi)})` : ""}`;
+        const t = (d) => `${u.rich(d.ten)}${d.donvi ? ` (${u.rich(d.donvi)})` : ""}`;
         el.innerHTML = HS.khung(ctx, { hoi: u.rich(it.question), than: `<table class="cd"><tr><th>Lần</th><th>${t(it.x)}</th><th>${t(it.y)}</th></tr>${Array.from({ length: it.soDong }, (_, i) => `<tr><td>${i + 1}</td>${["x", "y"].map((k) => `<td><input type="text" inputmode="decimal" autocomplete="off" maxlength="12" data-${k}="${i}" aria-label="${u.esc(it[k].ten)} lần ${i + 1}" value="${cu[k] && cu[k][i] != null ? vn(cu[k][i], 6) : ""}"></td>`).join("")}</tr>`).join("")}</table><p class="hq-p" data-loi></p>`, nut: "Gửi số đo", chi: "Nhập đủ từng cặp số. Dùng dấu phẩy cho số thập phân." });
         const lay = () => {
           const x = {}, y = {};
@@ -420,7 +420,7 @@
     },
     host(el, ctx) {
       const s = ctx.step, p = tronTen(s), l = u.vals(ctx.subs).map((x) => (x.v || {}).m).filter(Boolean);
-      el.innerHTML = ui.bars(s.hinh.diem.map((d, i) => ({ label: `${i + 1}. ${u.esc(d.ten)}`, value: l.filter((m) => Number(m[i]) === p.indexOf(i)).length, correct: true })), { total: l.length || 1 });
+      el.innerHTML = ui.bars(s.hinh.diem.map((d, i) => ({ label: `${i + 1}. ${u.rich(d.ten)}`, value: l.filter((m) => Number(m[i]) === p.indexOf(i)).length, correct: true })), { total: l.length || 1 });
     }
   });
 

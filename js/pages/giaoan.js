@@ -527,7 +527,7 @@
     const fonts = [["", "Cambria + Calibri"], ["Times New Roman", "Times New Roman"]];
     if (!fonts.some((x) => x[0] === st.font)) st.font = ""; // phông đã chọn ở bản cũ (Arial…) thì về mặc định
     const to = K.toChuyenMon(st.mon, teacher);
-    return `<div class="card ga-bar"><div class="row" style="gap:10px;align-items:flex-start"><div class="grow"><h2 style="margin:0">${u.esc(k.tenBai)}</h2><p class="small muted" style="margin:3px 0 0">${k.tiet.length} tiết · ${slides} trang chiếu · ${packs.reduce((a, p) => a + p.steps.filter((s) => s.type !== "slide").length, 0)} hoạt động, bộ câu hỏi<span id="gLuu"></span></p></div></div>
+    return `<div class="card ga-bar"><div class="row" style="gap:10px;align-items:flex-start"><div class="grow"><h2 style="margin:0">${u.esc(k.tenBai)}</h2><p class="small muted" style="margin:3px 0 0">${k.tiet.length} tiết · ${slides} trang PowerPoint · ${packs.reduce((a, p) => a + p.steps.filter((s) => s.type !== "slide").length, 0)} hoạt động, bộ câu hỏi<span id="gLuu"></span></p></div></div>
         ${cho ? `<div class="ga-tb warn">Mới có giáo án (lượt 1). Tải Word được ngay; làm tiếp lượt 2 ở bên trái để có bài giảng${k.tiet.length > 1 ? ` tiết ${l.tiet + 1}` : ""}.</div>` : ""}
         <div class="ga-dl"><button class="btn primary" id="dWord">${ic("download")} Giáo án Word</button><button class="btn ${cho ? "" : "primary"}" id="dPpt" ${cho && !tietXong().some(Boolean) ? "disabled" : ""}>${ic("slides")} PowerPoint</button><button class="btn" id="dPdf">${ic("print")} Giáo án PDF</button></div>
         <div class="ga-mo">${packs
@@ -614,30 +614,86 @@
       el.innerHTML = `<div class="ga-doc">${K.html(k, { gon: !st.day })}</div>`;
       return;
     }
-    const B = L360.blocks;
-    const cau = (q, i) => `<div class="ga-pg"><div class="ga-pgi"><div class="pg-t">Câu ${i + 1}${q.loi ? ` <span style="color:#B1352C">(${u.esc(q.loi)})</span>` : ""}</div><p style="font-size:1.4rem;font-weight:700">${u.rich(q.q || "")}</p>${
-      q.kind === "tf" ? arr(q.statements).map((x, j) => `<div class="ga-opt ${x.answer ? "ok" : ""}">${"abcdefgh"[j]}) ${u.rich(x.text)} <b>${x.answer == null ? "?" : x.answer ? "Đ" : "S"}</b></div>`).join("") : q.kind === "short" ? `<div class="ga-opt ok">${u.rich(q.answer)} ${u.esc(q.donvi || "")}</div>` : arr(q.options).map((o, j) => `<div class="ga-opt ${q.answer === j ? "ok" : ""}">${"ABCDEFGH"[j]}. ${u.rich(o)}</div>`).join("") || `<p>${u.rich(q.text || "")}</p>`
-    }</div></div>`;
-    const hd = (s) => {
-      const d = K.describe(s);
-      return `<div class="ga-pg"><div class="ga-pgi"><div class="pg-t">${u.esc((L360.types[s.type] || {}).label || s.type)}</div><p style="font-size:1.35rem;font-weight:700">${u.rich(s.question || s.task || s.instructions || s.title)}</p><p style="font-size:1.1rem">${d.lines.slice(0, 5).map((x) => u.rich(String(x).slice(0, 220))).join("<br>")}</p></div></div>`;
-    };
-    el.innerHTML = `<div class="ga-slides">${built.packs
+    veChieu(el);
+  }
+
+  /* Thẻ Bài giảng: khung trên là chính trang màn chiếu (manchieu.html?xem=1) nên hiện đúng như khi dạy, có đáp án cho người soát;
+     danh sách dưới gồm mọi hoạt động, bấm tên để nhảy tới. */
+  let vt = 0; // trang đang xem, tính trên cả bài
+  let khungXong = false;
+  const trangChieu = () =>
+    built.packs.flatMap((p, pi) =>
+      p.steps.flatMap((s, si) => {
+        const n = Math.max(1, s.type === "slide" ? arr(s.pages).length : arr(s.questions).length);
+        return Array.from({ length: n }, (_, j) => ({ pi, si, j, n, s }));
+      })
+    );
+  function dapAn(t) {
+    const q = t.s.type === "slide" ? null : arr(t.s.questions)[t.j];
+    if (!q) return "";
+    let d = "";
+    if (q.kind === "tf") d = arr(q.statements).map((x, i) => `${"abcdefgh"[i]}) ${x.answer == null ? "?" : x.answer ? "Đúng" : "Sai"}`).join(" · ");
+    else if (q.kind === "short") d = `${u.rich(q.answer == null ? "" : String(q.answer))} ${u.esc(q.donvi || "")}`;
+    else if (q.kind === "fill") d = (String(q.text || "").match(/\[\[.+?\]\]/g) || []).map((x) => u.rich(x.slice(2, -2))).join(" · ");
+    else if (q.kind === "sort") d = arr(q.groups).map((g, i) => `<b>${u.rich(g)}:</b> ${arr(q.items).filter((x) => x.group === i).map((x) => u.rich(x.text)).join(", ")}`).join("; ");
+    else if (arr(q.options).length && Number.isInteger(q.answer)) d = `<b>${"ABCDEFGH"[q.answer]}.</b> ${u.rich(arr(q.options)[q.answer] || "")}`;
+    return `${q.loi ? `<span class="ga-loi">${u.esc(q.loi)}</span> ` : ""}${d ? `Đáp án: ${d}` : ""}`;
+  }
+  function veChieu(el) {
+    const T = trangChieu();
+    vt = Math.max(0, Math.min(vt, T.length - 1));
+    if (!u.$("#gaPrev", el)) {
+      khungXong = false;
+      el.innerHTML = `<div class="ga-chieu"><div class="xem-w"><iframe id="gaPrev" title="Màn chiếu xem trước" src="manchieu.html?xem=1"></iframe></div>
+        <div class="ga-chieu-b"><button class="btn sm" id="gaT">‹ Trang trước</button><b id="gaN"></b><button class="btn sm" id="gaS">Trang sau ›</button></div>
+        <p class="ga-da" id="gaDa"></p></div><div class="ga-ds" id="gaDs"></div>`;
+      const w = u.$(".xem-w", el);
+      const vua = () => (u.$("#gaPrev", el) ? (u.$("#gaPrev", el).style.transform = `scale(${w.clientWidth / 1600})`) : 0);
+      vua();
+      if (window.ResizeObserver) new ResizeObserver(vua).observe(w);
+      u.$("#gaT", el).onclick = () => chieu(vt - 1);
+      u.$("#gaS", el).onclick = () => chieu(vt + 1);
+    }
+    u.$("#gaDs", el).innerHTML = built.packs
       .map(
         (p, pi) =>
           `<h3>Tiết ${p.tiet.so}/${p.tiet.tong} <span class="small muted">${p.steps.reduce((a, s) => a + s.minutes, 0)} phút</span></h3>${p.steps
-            .map((s) => {
-              const ph = L360.phase(s.phase);
-              const pages = s.type === "slide" ? arr(s.pages).map((pg) => `<div class="ga-pg"><div class="ga-pgi">${B.page(pg)}</div></div>`).join("") : (s.type === "quiz" || arr(s.questions).length ? arr(s.questions).map(cau).join("") : hd(s));
-              return `<div class="ga-step"><div class="row nowrap" style="gap:8px"><span class="pill ga-ph ph-${s.phase}">${u.esc(s.nv && !/^(KD|LT|VD)$/.test(s.nv) ? s.nv : ph.name)}</span><b class="grow">${u.esc(s.title)}</b><span class="tiny muted">${s.minutes ? s.minutes + " phút" : "đi liền"}</span><button class="btn sm ghost" data-suab="${pi}|${u.esc(s.id)}">${ic("edit")} Sửa</button></div><div class="ga-pgs">${pages}</div></div>`;
+            .map((s, si) => {
+              const k0 = T.findIndex((t) => t.pi === pi && t.si === si);
+              const n = T[k0].n;
+              return `<div class="ga-hd" data-hd="${pi}|${si}"><button class="ga-hd-n" data-nhay="${k0}"><span class="pill ga-ph ph-${s.phase}">${u.esc(s.nv && !/^(KD|LT|VD)$/.test(s.nv) ? s.nv : L360.phase(s.phase).name)}</span><b>${u.esc(s.title)}</b><span class="tiny muted">${[s.minutes ? s.minutes + " phút" : "đi liền", n > 1 ? n + (s.type === "slide" ? " trang" : " câu") : ""].filter(Boolean).join(" · ")}</span></button><button class="btn sm ghost" data-suab="${pi}|${u.esc(s.id)}">${ic("edit")} Sửa</button></div>`;
             })
             .join("")}`
       )
-      .join("")}</div>`;
+      .join("");
     u.$$("[data-suab]", el).forEach((b) => (b.onclick = () => { const [i, id] = b.dataset.suab.split("|"); moSua(Number(i), id); }));
-    // Thu nhỏ trang chiếu vừa khung xem trước.
-    requestAnimationFrame(() => u.$$(".ga-pg", el).forEach((x) => x.firstElementChild && (x.firstElementChild.style.transform = `scale(${x.clientWidth / 960})`)));
+    u.$$("[data-nhay]", el).forEach((b) => (b.onclick = () => chieu(Number(b.dataset.nhay), true)));
+    chieu(vt);
   }
+  function chieu(i, cuon) {
+    const f = u.$("#gaPrev");
+    if (!f || !built) return;
+    const T = trangChieu();
+    vt = Math.max(0, Math.min(i, T.length - 1));
+    const t = T[vt];
+    if (!t) return;
+    const lon = t.s.type === "slide";
+    if (khungXong) f.contentWindow.postMessage({ type: "l360-xem", pack: u.clone(built.packs[t.pi]), step: t.si, page: lon ? t.j : 0, q: lon ? 0 : t.j }, location.origin);
+    u.$("#gaN").textContent = `${vt + 1}/${T.length}`;
+    u.$("#gaT").disabled = vt === 0;
+    u.$("#gaS").disabled = vt === T.length - 1;
+    const d = u.$("#gaDa");
+    d.innerHTML = dapAn(t);
+    d.hidden = !d.innerHTML;
+    u.$$("#gaDs [data-hd]").forEach((x) => x.classList.toggle("on", x.dataset.hd === `${t.pi}|${t.si}`));
+    if (cuon) u.$(".ga-chieu").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  window.addEventListener("message", (e) => {
+    const f = u.$("#gaPrev");
+    if (e.origin !== location.origin || !f || e.source !== f.contentWindow || !e.data || e.data.type !== "l360-xem-san-sang") return;
+    khungXong = true;
+    chieu(vt);
+  });
 
   // Tìm và kiểm tra ảnh cho các trang chiếu (chạy ngầm; PowerPoint chờ xong mới dựng).
   function fillImages() {

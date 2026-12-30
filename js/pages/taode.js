@@ -157,7 +157,7 @@
       </div><div id="duCau" style="margin-top:12px"></div></div>
       <div class="card" style="margin-top:14px"><h2>Chọn mẫu ma trận</h2>
         <p class="small muted">Mẫu được ghi rõ căn cứ: <b>hướng dẫn chuyên môn của Bộ</b> (CV 7991), <b>cấu trúc đề tham khảo của kì thi</b> (QĐ 764 – chỉ dùng cho đề thi thử, không bắt buộc cho kiểm tra định kì) hay <b>cấu hình của trường/tổ</b>. Mọi tỉ lệ, số câu, điểm đều sửa được ở bước sau.</p>
-        <div class="nh-list">${tpls.map((t) => `<label class="nh-pick" style="cursor:pointer;display:flex;gap:10px;align-items:flex-start"><input type="radio" name="tpl" value="${t.id}" ${st.tpl === t.id ? "checked" : ""}><span class="grow"><b>${u.esc(t.name)}</b><br><span class="tiny muted">${u.esc(NH.name("loaiCanCu", t.loai) || (T.loaiCanCu.find((x) => x.id === t.loai) || {}).name || "")}${t.canCu ? " · " + u.esc((T.by.canCu[t.canCu] || {}).name || "") : ""}${t.apDung ? " · " + u.esc(t.apDung) : ""}</span><br><span class="tiny">${t.parts.map((p) => `${u.esc(p.ten)}: ${p.soCau ? p.soCau + " câu, " : ""}${X().fmtPts(p.diem)} điểm`).join(" · ") || "Tự thiết lập"}${t.mucTieu ? " · mức độ " + Object.entries(t.mucTieu).map(([k, v]) => `${k} ${v}%`).join("/") : ""}</span></span></label>`).join("")}</div>
+        <div class="nh-list">${tpls.map((t) => `<label class="nh-pick" style="cursor:pointer;display:flex;gap:10px;align-items:flex-start"><input type="radio" name="tpl" value="${t.id}" ${st.tpl === t.id ? "checked" : ""}><span class="grow"><b>${u.esc(t.name)}</b><br><span class="tiny muted">${u.esc((T.loaiCanCu.find((x) => x.id === t.loai) || {}).name || "")}${t.canCu ? " · " + u.esc((T.by.canCu[t.canCu] || {}).name || "") : ""}${t.apDung ? " · " + u.esc(t.apDung) : ""}</span><br><span class="tiny">${t.parts.map((p) => `${u.esc(p.ten)}: ${p.soCau ? p.soCau + " câu, " : ""}${X().fmtPts(p.diem)} điểm`).join(" · ") || "Tự thiết lập"}${t.mucTieu ? " · mức độ " + Object.entries(t.mucTieu).map(([k, v]) => `${k} ${v}%`).join("/") : ""}</span></span></label>`).join("")}</div>
         ${st.mt ? `<p class="small" style="margin-top:8px">Đang có ma trận “${u.esc(st.mt.ten || "chưa đặt tên")}” với ${st.mt.rows.length} chủ đề. Chọn mẫu khác sẽ dựng lại ma trận.</p>` : ""}
       </div>${nav(null, 1)}`;
     const $ = (s) => u.$(s);
@@ -421,11 +421,15 @@
     bindNav();
   }
 
+  // Bấm thẳng tới bước 5, 6 mà chưa qua bước Chọn câu: chọn tự động theo ma trận, không để ra đề trống
+  const duCau = () => !Object.keys(st.picks).length && (st.picks = DE().autoPick(sh, st.mt, {}, { draft: st.draft }));
+  const soCau = (versions) => versions[0].parts.reduce((a, p) => a + p.items.length, 0);
+
   /* ---------- Bước 4: chọn câu ---------- */
   function step3() {
     const mt = st.mt;
     const lvs = DE().levels(mt.scheme);
-    if (!Object.keys(st.picks).length) st.picks = DE().autoPick(sh, mt, {}, { draft: st.draft });
+    duCau();
     const cells = [];
     mt.rows.forEach((r, ri) => mt.parts.forEach((p, pi) => lvs.forEach((l) => {
       const need = Number(r.cells[`${pi}|${l.id}`] || 0);
@@ -547,6 +551,7 @@
   }
   async function step4() {
     body().innerHTML = `<div class="card"><p class="muted">Đang kiểm tra đề…</p></div>`;
+    duCau();
     const { versions } = await buildAll();
     const checks = await DE().checkExam(null, versions, st.mt, st.info, { draft: st.draft });
     st.checks = checks;
@@ -596,6 +601,7 @@
 
   /* ---------- Bước 6: mã đề, xuất, lưu ---------- */
   async function step5() {
+    duCau();
     const { versions } = await buildAll();
     const rep = DE().equivReport(versions, st.mt.scheme);
     const lvs = DE().levels(st.mt.scheme);
@@ -631,6 +637,7 @@
     $("#pvA").onchange = pv;
     pv();
     $("#xGo").onclick = async () => {
+      if (!soCau(versions)) return u.toast("Đề chưa có câu hỏi nào. Thầy cô xem lại bước Ma trận và Chọn câu hỏi rồi tải.", "bad", 5000);
       readX();
       const d = demDu(st.mt, st.picks);
       if (d.co < d.can && !(await u.confirm(`Đề mới có **${d.co} trên ${d.can} câu** theo ma trận. Vẫn tải bộ đề?`, "Vẫn tải"))) return;
@@ -669,6 +676,7 @@
       btn.disabled = false;
     };
     $("#kGo").onclick = async () => {
+      if (!soCau(versions)) return u.toast("Đề chưa có câu hỏi nào. Thầy cô xem lại bước Ma trận và Chọn câu hỏi rồi lưu.", "bad", 5000);
       const hasErr = st.checks && st.checks.some((x) => x.lv === "err");
       let stt = $("#kSt").value;
       if (hasErr && stt !== "nhap") {

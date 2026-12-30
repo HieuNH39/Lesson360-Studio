@@ -679,7 +679,7 @@
     return api;
   }
 
-  // Bản chính thức luôn chạy trực tuyến. Chế độ diễn tập (1 máy) chỉ dành cho kiểm thử nội bộ: cần thêm dev=1.
+  // Bản chính thức luôn chạy trực tuyến. Chế độ diễn tập (1 máy) dành cho dùng thử không cần tài khoản và kiểm thử: lần đầu cần thêm dev=1.
   const qsDev = /[?&]dev=1(&|$)/.test(location.search);
   let devOk = qsDev;
   try {
@@ -692,6 +692,19 @@
     history.replaceState(history.state, "", location.pathname + (q === "?" ? "" : q) + location.hash);
   }
   const forcedRehearsal = askRehearsal && devOk;
+  // Dùng thử một máy: đường dẫn nội bộ nào thiếu tham số thì thêm vào, để người thử không bị đưa sang trang đăng nhập.
+  L360.giuThu = (s) => (forcedRehearsal && !/[?&]che-do=/.test(s) ? s.replace(/(#.*)?$/, (h) => (s.includes("?") ? "&" : "?") + "che-do=dien-tap" + h) : s);
+  if (forcedRehearsal)
+    ["pointerdown", "click", "auxclick"].forEach((k) =>
+      document.addEventListener(
+        k,
+        (e) => {
+          const a = e.target && e.target.closest && e.target.closest("a[href]");
+          if (a && a.origin === location.origin && /(\.html|\/)$/.test(a.pathname) && !/[?&]che-do=/.test(a.search)) a.search += (a.search ? "&" : "?") + "che-do=dien-tap";
+        },
+        true
+      )
+    );
   const hasFirebase =
     cfg.firebase && cfg.firebase.apiKey && cfg.firebase.databaseURL && typeof window.firebase !== "undefined";
   L360.xem = xem;

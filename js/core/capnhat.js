@@ -33,7 +33,9 @@
   const dangBan = () =>
     !!u.$("#scr") || root.classList.contains("present") || root.classList.contains("sb-live") || /^#\/(phien|quet)\//.test(location.hash) || !!document.fullscreenElement;
   // Chấm báo ở mục “Có gì mới” trên menu.
-  const cham = () => root.classList.toggle("cn-cham", coMoi() || (!!BAN && daXem() < BAN));
+  // Bản dùng thử một máy: người mở lần đầu chưa từng thấy bản cũ, không báo “vừa được cập nhật”.
+  const chuaXem = () => !!BAN && !L360.isLocal && daXem() < BAN;
+  const cham = () => root.classList.toggle("cn-cham", coMoi() || chuaXem());
 
   function hoi(ep) {
     if (X.dangHoi) return X.dangHoi;
@@ -68,7 +70,7 @@
   function ve() {
     cham();
     if (X.dangLam) return;
-    const chua = BAN && daXem() < BAN;
+    const chua = chuaXem();
     const loai = !X.may || dangBan() ? "" : coMoi() ? (Date.now() >= X.hen ? "moi" : "") : chua ? "vua" : "";
     const khoa = loai && loai + X.may.ma + (loai === "moi" && X.doDang ? "*" : "");
     if (!loai) return go();

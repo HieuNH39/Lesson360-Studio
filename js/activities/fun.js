@@ -240,9 +240,9 @@
       const subs = u.vals(ctx.subs).map((x) => x.v).filter(Boolean);
       const set = (list) => ctx.host.patchState({ flip: { id: s.id, on: list } });
       el.innerHTML = `<p class="small muted">Bấm để lật thẻ trên màn chiếu.</p><div class="row" style="gap:6px;flex-wrap:wrap">${s.pairs
-        .map((p, i) => `<button class="btn sm ${on.has(i) ? "primary" : ""}" data-fl="${i}">${i + 1}. ${u.esc(p.left).slice(0, 24)}</button>`)
+        .map((p, i) => `<button class="btn sm ${on.has(i) ? "primary" : ""}" data-fl="${i}">${i + 1}. ${/\$/.test(p.left) ? u.rich(p.left) : u.esc(String(p.left).slice(0, 24))}</button>`)
         .join("")}<button class="btn sm" data-fla="1">Lật tất cả</button><button class="btn sm ghost" data-fla="0">Úp tất cả</button></div>${ui.bars(
-        s.pairs.map((p, i) => ({ label: `${i + 1}. ${u.esc(p.left)}`, value: subs.filter((v) => arr(v.known).includes(i)).length, correct: true })),
+        s.pairs.map((p, i) => ({ label: `${i + 1}. ${u.rich(p.left)}`, value: subs.filter((v) => arr(v.known).includes(i)).length, correct: true })),
         { total: subs.length || 1 }
       )}`;
       u.$$("[data-fl]", el).forEach((b) => (b.onclick = () => {
@@ -351,7 +351,7 @@
       const w = wheelOf(ctx.state, s) || {};
       const hist = arr(w.hist);
       el.innerHTML = `<button class="btn primary lg" data-spin>Quay</button> <button class="btn sm ghost" data-reset>Làm lại từ đầu</button>
-        ${w.r != null ? `<p style="margin-top:10px">Kết quả: <b>${u.esc(s.items[w.r] || "")}</b></p>` : ""}${hist.length ? `<p class="small muted">Đã ra: ${hist.map((i) => u.esc(s.items[i] || "")).join(" · ")}</p>` : ""}`;
+        ${w.r != null ? `<p style="margin-top:10px">Kết quả: <b>${u.rich(s.items[w.r] || "")}</b></p>` : ""}${hist.length ? `<p class="small muted">Đã ra: ${hist.map((i) => u.rich(s.items[i] || "")).join(" · ")}</p>` : ""}`;
       u.$("[data-spin]", el).onclick = () => {
         let pool = s.items.map((_, i) => i).filter((i) => !hist.includes(i));
         let h = hist;
@@ -455,12 +455,12 @@
       const feats = (data.pub && data.pub.featured && data.pub.featured[key]) || {};
       const subs = u.vals(ctx.subs).map((x) => x.v).filter(Boolean);
       el.innerHTML =
-        ui.bars(s.options.map((o, i) => ({ label: u.esc(o), value: subs.filter((v) => v.o === i).length })), { total: subs.length || 1 }) +
+        ui.bars(s.options.map((o, i) => ({ label: u.rich(o), value: subs.filter((v) => v.o === i).length })), { total: subs.length || 1 }) +
         `<h3 style="margin-top:14px">Lí do</h3>` +
         (u
           .entries(ctx.subs)
           .filter(([, x]) => x.v && x.v.text)
-          .map(([c, x]) => `<div class="row nowrap" style="align-items:flex-start;margin-bottom:8px"><button class="btn sm ${feats[c] ? "primary" : ""}" data-feat="${u.esc(c)}" title="Đưa lên màn chiếu">★</button><div><b>${u.esc(ctx.nameOf(c))}</b> <span class="pill">${u.esc(s.options[x.v.o] || "")}</span> ${u.esc(x.v.text)}</div></div>`)
+          .map(([c, x]) => `<div class="row nowrap" style="align-items:flex-start;margin-bottom:8px"><button class="btn sm ${feats[c] ? "primary" : ""}" data-feat="${u.esc(c)}" title="Đưa lên màn chiếu">★</button><div><b>${u.esc(ctx.nameOf(c))}</b> <span class="pill">${u.rich(s.options[x.v.o] || "")}</span> ${u.esc(x.v.text)}</div></div>`)
           .join("") || `<p class="muted small">Chưa có lí do.</p>`);
       u.$$("[data-feat]", el).forEach((b) => (b.onclick = () => host.feature(ctx.key, b.dataset.feat, `${s.options[ctx.subs[b.dataset.feat].v.o] || ""}: ${ctx.subs[b.dataset.feat].v.text}`)));
     }

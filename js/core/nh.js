@@ -620,11 +620,29 @@
   };
 
   /* ---------------- Tài liệu (ma trận, đề, phiếu, học liệu, nguồn) theo kho ---------------- */
+  // Firebase bỏ mọi mảng, đối tượng rỗng khi lưu (phần chưa có câu, ô ma trận trống…): đọc lên phải dựng lại,
+  // không thì một đề hay một phiếu còn trống làm hỏng cả trang.
+  const mang = (x) => u.vals(x).filter((v) => v != null);
+  const duMt = (m) => Object.assign(m, { parts: mang(m.parts), rows: mang(m.rows).map((r) => Object.assign(r, { cells: r.cells || {} })) });
+  const duWs = (w) => Object.assign(w, { sections: mang(w.sections).map((x) => (x.t === "cau-hoi" ? Object.assign(x, { items: mang(x.items) }) : x)) });
+  const DU = {
+    mt: duMt,
+    de: (d) => {
+      d.versions = mang(d.versions).map((v) => Object.assign(v, { parts: mang(v.parts).map((p) => Object.assign(p, { items: mang(p.items) })) }));
+      if (d.mt) duMt(d.mt);
+      return Object.assign(d, { qs: d.qs || {}, tls: d.tls || {}, picks: d.picks || {} });
+    },
+    ws: (d) => {
+      if (d.ws) duWs(d.ws);
+      Object.values(d.vers || {}).forEach(duWs);
+      return d;
+    }
+  };
   NH.listDocs = async (kind, { scopes } = {}) => {
     const scs = scopes || NH.readScopes();
     const res = await Promise.all(scs.map((sc) => S().get(NH.base(kind, sc)).catch(() => null)));
     const out = [];
-    res.forEach((obj, i) => Object.values(obj || {}).forEach((d) => d && d.id && out.push(Object.assign(d, { _scope: scs[i] }))));
+    res.forEach((obj, i) => Object.values(obj || {}).forEach((d) => d && d.id && out.push(Object.assign(DU[kind] ? DU[kind](d) : d, { _scope: scs[i] }))));
     return out.sort((a, b) => (b.up || b.at || 0) - (a.up || a.at || 0));
   };
   NH.saveDoc = async (kind, doc, scope) => {

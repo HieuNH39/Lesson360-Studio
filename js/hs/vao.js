@@ -43,7 +43,7 @@
     let gui = false;
     const vao = async () => {
       const v = sach();
-      if (/^[A-Z0-9]{5}$/.test(v) && /[A-Z]/.test(v)) return void (location.href = `hocsinh.html?phong=${v}`); // mã lớp học của Lesson 360°
+      if (/^[A-Z0-9]{5}$/.test(v) && /[A-Z]/.test(v)) return void (location.href = window.L360.giuThu(`hocsinh.html?phong=${v}`)); // mã lớp học của Lesson 360°
       if (!/^\d{6}$/.test(v)) return baoLoi("Mã phòng có đúng 6 chữ số.");
       if (gui) return;
       gui = true;

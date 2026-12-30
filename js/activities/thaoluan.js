@@ -19,7 +19,7 @@
   // Trục ngang: trucX[0] bên trái, trucX[1] bên phải. Trục dọc: trucY[0] ở trên, trucY[1] ở dưới. Điểm đặt tính theo % (0–100).
   const o4 = (p) => (Number(p[1]) < 50 ? 0 : 2) + (Number(p[0]) < 50 ? 0 : 1);
   const tenO = (it, k) => `${it.trucY[k < 2 ? 0 : 1]}, ${String(it.trucX[k % 2]).toLowerCase()}`;
-  const khungMT = (it, trong, cls = "") => `<div class="mt4 ${cls}"><span class="ax t">${u.esc(it.trucY[0])}</span><span class="ax b">${u.esc(it.trucY[1])}</span><span class="ax l">${u.esc(it.trucX[0])}</span><span class="ax r">${u.esc(it.trucX[1])}</span><div class="mt4-o" data-ban><i></i><i></i><i></i><i></i>${trong}</div></div>`;
+  const khungMT = (it, trong, cls = "") => `<div class="mt4 ${cls}"><span class="ax t">${u.rich(it.trucY[0])}</span><span class="ax b">${u.rich(it.trucY[1])}</span><span class="ax l">${u.rich(it.trucX[0])}</span><span class="ax r">${u.rich(it.trucX[1])}</span><div class="mt4-o" data-ban><i></i><i></i><i></i><i></i>${trong}</div></div>`;
   L360.registerType({
     type: "matran",
     label: "Ma trận 2 × 2",
@@ -188,7 +188,7 @@
         const cu = ctx.nhap || bai(ctx);
         const s = it.tieuChi.map((_, i) => ((cu.s || {})[i] == null ? null : Number(cu.s[i])));
         const nhom = it.ai === "ban" ? (ctx.trongNhom || []).filter((x) => x.code !== ctx.code) : [];
-        el.innerHTML = HS.khung(ctx, { hoi: u.rich(it.question), tren: nhom.length ? `<label class="hq-ng"><span>Em đánh giá bạn nào?</span><select id="bkB">${nhom.map((x) => `<option value="${u.esc(x.code)}" ${cu.b === x.code ? "selected" : ""}>${u.esc(x.name)}</option>`).join("")}</select></label>` : "", than: `<div class="hds">${it.tieuChi.map((t, i) => `<div class="hd-r bk"><span class="hd-t">${u.rich(t)}</span><span class="hd-n">${it.muc.map((m, k) => `<button data-i="${i}" data-k="${k}">${u.esc(m)}</button>`).join("")}</span></div>`).join("")}</div>`, nut: "Gửi", chi: it.ai === "ban" ? "Đánh giá công bằng, góp ý để bạn tiến bộ." : "Đánh giá thật với mình, không ai bị chấm điểm." });
+        el.innerHTML = HS.khung(ctx, { hoi: u.rich(it.question), tren: nhom.length ? `<label class="hq-ng"><span>Em đánh giá bạn nào?</span><select id="bkB">${nhom.map((x) => `<option value="${u.esc(x.code)}" ${cu.b === x.code ? "selected" : ""}>${u.esc(x.name)}</option>`).join("")}</select></label>` : "", than: `<div class="hds">${it.tieuChi.map((t, i) => `<div class="hd-r bk"><span class="hd-t">${u.rich(t)}</span><span class="hd-n">${it.muc.map((m, k) => `<button data-i="${i}" data-k="${k}">${u.rich(m)}</button>`).join("")}</span></div>`).join("")}</div>`, nut: "Gửi", chi: it.ai === "ban" ? "Đánh giá công bằng, góp ý để bạn tiến bộ." : "Đánh giá thật với mình, không ai bị chấm điểm." });
         const lay = () => {
           const o = {};
           s.forEach((x, i) => x != null && (o[i] = x));
@@ -213,7 +213,7 @@
       if (!hien) return void (el.innerHTML = Man.cau(u.rich(it.question), "nho") + Man.pa(it.tieuChi, { so: true, cot: it.tieuChi.length > 4 ? 2 : 1 }));
       const dem = it.tieuChi.map((_, i) => it.muc.map((_, k) => l.filter((s) => Number(s[i]) === k).length));
       const kem = dem.map((c, i) => [c[0], i]).sort((a, b) => b[0] - a[0])[0];
-      el.innerHTML = `${Man.cau(u.rich(it.question), "nho")}<div class="bkm"><p class="bkm-c">${it.muc.map((m, k) => `<span class="m${Math.round((k / (it.muc.length - 1)) * 3)}">${u.esc(m)}</span>`).join("")}</p>${it.tieuChi.map((t, i) => `<div><b>${u.rich(t)}</b><p>${dem[i].map((n, k) => (n ? `<i class="m${Math.round((k / (it.muc.length - 1)) * 3)}" style="flex:${n}">${n}</i>` : "")).join("") || `<i class="m9" style="flex:1"></i>`}</p></div>`).join("")}</div>${l.length && kem && kem[0] ? Man.goi(`${kem[0]} bạn còn vướng ở tiêu chí ${kem[1] + 1}.`, "Bạn nào đã làm tốt chia sẻ cách của mình?") : ""}`;
+      el.innerHTML = `${Man.cau(u.rich(it.question), "nho")}<div class="bkm"><p class="bkm-c">${it.muc.map((m, k) => `<span class="m${Math.round((k / (it.muc.length - 1)) * 3)}">${u.rich(m)}</span>`).join("")}</p>${it.tieuChi.map((t, i) => `<div><b>${u.rich(t)}</b><p>${dem[i].map((n, k) => (n ? `<i class="m${Math.round((k / (it.muc.length - 1)) * 3)}" style="flex:${n}">${n}</i>` : "")).join("") || `<i class="m9" style="flex:1"></i>`}</p></div>`).join("")}</div>${l.length && kem && kem[0] ? Man.goi(`${kem[0]} bạn còn vướng ở tiêu chí ${kem[1] + 1}.`, "Bạn nào đã làm tốt chia sẻ cách của mình?") : ""}`;
     },
     host(el, ctx) {
       const s = ctx.step;

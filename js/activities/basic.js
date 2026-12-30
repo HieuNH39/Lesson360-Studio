@@ -255,14 +255,14 @@
         const ten = ctx.nameOf;
         if (v.kieu === "chon") {
           const c = Viec.demChon(ctx.subs, v.luaChon.length);
-          kq = ui.bars(v.luaChon.map((t, i) => ({ label: `${u.letter(i)}. ${u.esc(t)}`, value: c[i], correct: v.dapAn === i })), { total: n || 1 });
+          kq = ui.bars(v.luaChon.map((t, i) => ({ label: `${u.letter(i)}. ${u.rich(t)}`, value: c[i], correct: v.dapAn === i })), { total: n || 1 });
         } else if (v.kieu === "tu") kq = `<div class="gv-tu">${Viec.gopTu(ctx.subs, 60).map((x) => `<span class="pill">${u.esc(x.t)}${x.n > 1 ? ` <b>${x.n}</b>` : ""}</span>`).join(" ")}</div>`;
         else if (v.kieu === "doan") kq = `<table class="t">${v.o.map((o, j) => `<tr><td>${u.esc(o.n)}</td><td><b>${u.esc(o.d)}</b></td><td class="num">${Viec.tiLeDoan(v, ctx.key, ctx.subs, j) == null ? "" : Viec.tiLeDoan(v, ctx.key, ctx.subs, j) + "% đúng"}</td></tr>`).join("")}</table>`;
         else if (v.kieu === "dien") kq = u.entries(ctx.subs).map(([c, x]) => `<div class="small"><b>${u.esc(ten(c))}</b>: ${u.esc((Array.isArray(x.v) ? x.v : []).filter(Boolean).join("; "))}</div>`).join("");
         else if (v.kieu === "cham") kq = v.vung ? `<p class="small">${Viec.baiCua(ctx.subs).filter((p) => Array.isArray(p) && Math.hypot(p[0] - v.vung[0], p[1] - v.vung[1]) <= v.vung[2]).length}/${n} em chạm đúng vùng.</p>` : "";
       }
-      el.innerHTML = `<div class="gv-tr">${pages.map((p, i) => `<button class="gv-tb ${i === cur ? "on" : ""}" data-pg="${i}" title="${u.esc(p.title || "")}"><b>${i + 1}</b>${u.esc((p.title || (Nac.laDau(p) ? "Đề mục" : "Trang")).slice(0, 34))}${Viec.cua(ctx.step, i) ? `<i title="Có việc cho học sinh"></i>` : ""}</button>`).join("")}</div>
-        ${v ? `<div class="gv-viec"><div class="gv-vd"><span class="pill accent">${Viec.TEN[v.kieu]}</span><span class="pill">${n}/${ctx.joined} em đã gửi</span>${v.tu ? '<span class="small muted">Ứng dụng tự tạo từ nội dung trang</span>' : ""}</div><p class="gv-vh">${u.esc(v.hoi)}</p>${kq}</div>` : ""}`;
+      el.innerHTML = `<div class="gv-tr">${pages.map((p, i) => `<button class="gv-tb ${i === cur ? "on" : ""}" data-pg="${i}" title="${u.esc(p.title || "")}"><b>${i + 1}</b>${/\$/.test(p.title || "") ? u.rich(p.title) : u.esc((p.title || (Nac.laDau(p) ? "Đề mục" : "Trang")).slice(0, 34))}${Viec.cua(ctx.step, i) ? `<i title="Có việc cho học sinh"></i>` : ""}</button>`).join("")}</div>
+        ${v ? `<div class="gv-viec"><div class="gv-vd"><span class="pill accent">${Viec.TEN[v.kieu]}</span><span class="pill">${n}/${ctx.joined} em đã gửi</span>${v.tu ? '<span class="small muted">Ứng dụng tự tạo từ nội dung trang</span>' : ""}</div><p class="gv-vh">${u.rich(v.hoi)}</p>${kq}</div>` : ""}`;
       u.$$("[data-pg]", el).forEach((b) => (b.onclick = () => ctx.host.setPage(Number(b.dataset.pg))));
       void pg;
     },
@@ -296,7 +296,7 @@
       giua = kq ? Man.hang(v.luaChon.map((t, i) => ({ k: u.letter(i), t: u.rich(t), n: c[i], dung: da === i })), n || 1, { diem: da != null }) : `<div class="vm-o">${v.luaChon.map((t, i) => `<div><span class="k">${u.letter(i)}</span>${u.rich(t)}</div>`).join("")}</div>`;
       if (st.phase === "revealed" && (v.giai || (ctx.answer && ctx.answer.giai))) giua += Man.giai("", u.rich(v.giai || ctx.answer.giai));
     }
-    if (v.kieu === "doan" && cho === "phai") giua = `<div class="vm-o hoi">${(v.kho || v.o.map((x) => x.d)).slice().sort((a, b) => u.hash(a) - u.hash(b)).map((t) => `<div>${u.esc(t)}<i>?</i></div>`).join("")}</div>`;
+    if (v.kieu === "doan" && cho === "phai") giua = `<div class="vm-o hoi">${(v.kho || v.o.map((x) => x.d)).slice().sort((a, b) => u.hash(a) - u.hash(b)).map((t) => `<div><span>${u.rich(t)}</span><i>?</i></div>`).join("")}</div>`;
     const dem = nl ? nl.vat.dem : "Đã gửi";
     const tong = Math.max(ctx.joined, n) || 1;
     return `<aside class="vm vm-${cho} vm-k-${v.kieu}"><div class="vm-d"><div><small>Việc của em</small><b>${u.rich(v.hoi)}</b></div>${st.phase === "open" && st.dur ? L360.NhanLop.vong("vm-g") : ""}</div>${giua}<div class="vm-t"><p><span>${dem}</span><b>${n}/${ctx.joined}</b></p>${nl ? L360.NhanLop.tienDo(nl, n, tong, { kieu: cho === "phai" && !giua ? "luoi" : "hang" }) : ""}</div></aside>`;
@@ -598,15 +598,15 @@
               if (j >= 0) con.splice(j, 1);
             });
             than = `<div class="fl-text">${(it.parts || [])
-              .map((t, i) => u.esc(t) + (i < sel.length ? `<button class="fl-b ${sel[i] != null ? "full" : ""} ${act === i ? "act" : ""}" data-fb="${i}"><i>${i + 1}</i>${sel[i] != null ? u.esc(sel[i]) : "……"}</button>` : ""))
-              .join("")}</div><div class="fl-bank">${con.map((w) => `<button class="dd-chip" data-fw="${u.esc(w)}">${u.esc(w)}</button>`).join("") || `<span class="hq-p">Đã dùng hết từ.</span>`}</div><p class="hq-p">Chạm chỗ trống rồi chạm từ, hoặc kéo từ vào chỗ trống. Chạm lại chỗ đã điền để bỏ.</p>`;
+              .map((t, i) => u.rich(t) + (i < sel.length ? `<button class="fl-b ${sel[i] != null ? "full" : ""} ${act === i ? "act" : ""}" data-fb="${i}"><i>${i + 1}</i>${sel[i] != null ? u.rich(sel[i]) : "……"}</button>` : ""))
+              .join("")}</div><div class="fl-bank">${con.map((w) => `<button class="dd-chip" data-fw="${u.esc(w)}">${u.rich(w)}</button>`).join("") || `<span class="hq-p">Đã dùng hết từ.</span>`}</div><p class="hq-p">Chạm chỗ trống rồi chạm từ, hoặc kéo từ vào chỗ trống. Chạm lại chỗ đã điền để bỏ.</p>`;
             xong = sel.every((x) => x != null);
           } else if (kind === "sort") {
-            const chip = (x) => `<button class="dd-chip ${act === x.i ? "act" : ""}" data-si-it="${x.i}">${u.esc(x.text)}</button>`;
+            const chip = (x) => `<button class="dd-chip ${act === x.i ? "act" : ""}" data-si-it="${x.i}">${u.rich(x.text)}</button>`;
             const cho = (it.items || []).filter((x) => sel[x.i] == null);
             than = `<div class="so-pool">${cho.map(chip).join("") || `<span class="hq-p">Đã xếp hết. Kiểm tra lại rồi gửi.</span>`}</div>
               <div class="so-groups" style="--n:${(it.groups || []).length}">${(it.groups || [])
-                .map((g, gi) => `<div class="so-g" data-sg="${gi}"><div class="so-gh">${u.esc(g)}</div><div class="so-gb">${(it.items || []).filter((x) => sel[x.i] === gi).map(chip).join("")}</div></div>`)
+                .map((g, gi) => `<div class="so-g" data-sg="${gi}"><div class="so-gh">${u.rich(g)}</div><div class="so-gb">${(it.items || []).filter((x) => sel[x.i] === gi).map(chip).join("")}</div></div>`)
                 .join("")}</div><p class="hq-p">Kéo từng mục vào nhóm, hoặc chạm mục rồi chạm nhóm. Chạm mục đã xếp để đưa về.</p>`;
             xong = sel.every((x) => x != null);
           } else {
@@ -706,9 +706,9 @@
           const m = mang(mine, (it.parts || []).length - 1);
           than = `<div class="fl-text">${(it.parts || [])
             .map((t, i) => {
-              if (i >= (it.parts || []).length - 1) return u.esc(t);
+              if (i >= (it.parts || []).length - 1) return u.rich(t);
               const ok = ans && partOk(ans, mine, i);
-              return u.esc(t) + `<span class="fl-b full ${ans ? (ok ? "right" : "wrong") : ""}"><i>${i + 1}</i>${u.esc(m[i] == null || m[i] === "" ? "……" : m[i])}${ans && !ok ? ` <small>→ ${u.esc(ans.answers[i])}</small>` : ""}</span>`;
+              return u.rich(t) + `<span class="fl-b full ${ans ? (ok ? "right" : "wrong") : ""}"><i>${i + 1}</i>${u.rich(m[i] == null || m[i] === "" ? "……" : m[i])}${ans && !ok ? ` <small>→ ${u.rich(ans.answers[i])}</small>` : ""}</span>`;
             })
             .join("")}</div>`;
         } else if (kind === "sort") {
@@ -716,13 +716,13 @@
           than = `<div class="so-groups" style="--n:${(it.groups || []).length}">${(it.groups || [])
             .map(
               (g, gi) =>
-                `<div class="so-g"><div class="so-gh">${u.esc(g)}</div><div class="so-gb">${(it.items || [])
+                `<div class="so-g"><div class="so-gh">${u.rich(g)}</div><div class="so-gb">${(it.items || [])
                   .filter((x) => m[x.i] === gi)
-                  .map((x) => `<span class="dd-chip ${ans ? (partOk(ans, mine, x.i) ? "right" : "wrong") : ""}">${u.esc(x.text)}${ans && !partOk(ans, mine, x.i) ? ` <small>→ ${u.esc(it.groups[ans.answers[x.i]] || "")}</small>` : ""}</span>`)
+                  .map((x) => `<span class="dd-chip ${ans ? (partOk(ans, mine, x.i) ? "right" : "wrong") : ""}">${u.rich(x.text)}${ans && !partOk(ans, mine, x.i) ? ` <small>→ ${u.rich(it.groups[ans.answers[x.i]] || "")}</small>` : ""}</span>`)
                   .join("")}</div></div>`
             )
             .join("")}</div>`;
-        } else than = `<div class="hx-b"><small>Em trả lời</small><div>${u.esc(mine == null ? "–" : mine)}</div></div>${ans ? `<div class="hx-b"><small>Đáp án</small><div>${u.esc(ans.answer)}</div></div>` : ""}`;
+        } else than = `<div class="hx-b"><small>Em trả lời</small><div>${u.esc(mine == null ? "–" : mine)}</div></div>${ans ? `<div class="hx-b"><small>Đáp án</small><div>${u.rich(ans.answer)}</div></div>` : ""}`;
         const dai = !ans
           ? HS.dai("cho", mine == null ? "Em chưa gửi câu này" : "Đã nhận bài của em", "Chờ thầy cô công bố.")
           : kd
@@ -786,23 +786,23 @@
         const np = (it.parts || []).length;
         body = `<div class="fl-text scr">${(it.parts || [])
           .map((t, i) => {
-            if (i >= np - 1) return u.esc(t);
+            if (i >= np - 1) return u.rich(t);
             const ok = ans ? subs.filter((v) => partOk(ans, v, i)).length : 0;
-            return u.esc(t) + `<span class="fl-b ${ans ? "full right" : ""}"><i>${i + 1}</i>${ans ? u.esc(ans.answers[i]) + `<small> ${ok}/${n}</small>` : "……"}</span>`;
+            return u.rich(t) + `<span class="fl-b ${ans ? "full right" : ""}"><i>${i + 1}</i>${ans ? u.rich(ans.answers[i]) + `<small> ${ok}/${n}</small>` : "……"}</span>`;
           })
-          .join("")}</div>${ans ? "" : `<div class="fl-bank scr">${(it.bank || []).map((w) => `<span class="dd-chip">${u.esc(w)}</span>`).join("")}</div>`}`;
+          .join("")}</div>${ans ? "" : `<div class="fl-bank scr">${(it.bank || []).map((w) => `<span class="dd-chip">${u.rich(w)}</span>`).join("")}</div>`}`;
       } else if (kind === "sort") {
         body = ans
           ? `<div class="so-groups scr" style="--n:${(it.groups || []).length}">${(it.groups || [])
               .map(
                 (g, gi) =>
-                  `<div class="so-g"><div class="so-gh">${u.esc(g)}</div><div class="so-gb">${(it.items || [])
+                  `<div class="so-g"><div class="so-gh">${u.rich(g)}</div><div class="so-gb">${(it.items || [])
                     .filter((x) => ans.answers[x.i] === gi)
-                    .map((x) => `<span class="dd-chip right">${u.esc(x.text)} <small>${subs.filter((v) => partOk(ans, v, x.i)).length}/${n}</small></span>`)
+                    .map((x) => `<span class="dd-chip right">${u.rich(x.text)} <small>${subs.filter((v) => partOk(ans, v, x.i)).length}/${n}</small></span>`)
                     .join("")}</div></div>`
               )
               .join("")}</div>`
-          : `<div class="so-pool scr">${(it.items || []).map((x) => `<span class="dd-chip">${u.esc(x.text)}</span>`).join("")}</div><div class="so-groups scr" style="--n:${(it.groups || []).length}">${(it.groups || []).map((g) => `<div class="so-g"><div class="so-gh">${u.esc(g)}</div></div>`).join("")}</div>`;
+          : `<div class="so-pool scr">${(it.items || []).map((x) => `<span class="dd-chip">${u.rich(x.text)}</span>`).join("")}</div><div class="so-groups scr" style="--n:${(it.groups || []).length}">${(it.groups || []).map((g) => `<div class="so-g"><div class="so-gh">${u.rich(g)}</div></div>`).join("")}</div>`;
       } else {
         const g = Viec.gopTu(Object.fromEntries(Object.entries(ctx.subs || {}).map(([c, x]) => [c, { v: String(x.v == null ? "" : x.v) }])), 6);
         body = xem ? Man.hang(g.map((x) => ({ t: u.esc(x.t), n: x.n, dung: !!(ans && !kd && shortOk(ans, x.t)) })), n || 1, { diem: !!ans && !kd }) : hinh || `<p class="mc-trong">Các em gõ câu trả lời trên máy của mình.</p>`;
@@ -829,11 +829,11 @@
         const ans = L360.types.quiz.answerPayload(s, { q: qi });
         const subs = u.vals(ctx.subs).map((x) => x.v);
         const rows = q.kind === "fill" ? ans.answers.map((a, j) => [`(${j + 1})`, a]) : (q.items || []).map((x) => [x.text, (q.groups || [])[x.group] || ""]);
-        body = `<table class="t">${rows.map((r, j) => `<tr><td>${u.esc(r[0])}</td><td><b>${u.esc(r[1])}</b></td><td class="num">${u.pct(subs.filter((v) => partOk(ans, v, j)).length, n || 1)}% đúng</td></tr>`).join("")}</table>`;
+        body = `<table class="t">${rows.map((r, j) => `<tr><td>${u.rich(r[0])}</td><td><b>${u.rich(r[1])}</b></td><td class="num">${u.pct(subs.filter((v) => partOk(ans, v, j)).length, n || 1)}% đúng</td></tr>`).join("")}</table>`;
       } else {
         const ans = { answer: q.answer, accept: q.accept, tol: q.tol, donvi: q.donvi || q.unit };
         const ok = u.vals(ctx.subs).filter((x) => shortOk(ans, x.v)).length;
-        body = `<p class="small muted">Đáp án: <b>${u.esc(q.answer)}</b>${(q.accept || []).length ? ` (chấp nhận: ${u.esc(q.accept.join(", "))})` : ""}${q.tol ? ` · sai số ${u.esc(q.tol)}` : ""} · ${ok}/${n} đúng</p><div class="small">${u
+        body = `<p class="small muted">Đáp án: <b>${u.rich(q.answer)}</b>${(q.accept || []).length ? ` (chấp nhận: ${u.esc(q.accept.join(", "))})` : ""}${q.tol ? ` · sai số ${u.esc(q.tol)}` : ""} · ${ok}/${n} đúng</p><div class="small">${u
           .entries(ctx.subs)
           .map(([c, x]) => `<span class="pill ${shortOk(ans, x.v) ? "ok" : ""}">${u.esc(ctx.nameOf(c))}: ${u.esc(x.v)}</span>`)
           .join(" ")}</div>`;

@@ -1,5 +1,21 @@
 [
  {
+  "id": "2026-12-30c",
+  "ten": "Hướng dẫn sử dụng mới, 36 trang",
+  "muc": [
+   "Hướng dẫn sử dụng làm lại theo giao diện hiện tại: ảnh có đánh số theo từng bước, trang “Tôi muốn… thì vào đâu?” để tra nhanh, ô tìm đưa đúng chương lên đầu.",
+   "Soạn bài: thẻ Bài giảng hiện đúng như trên màn chiếu, lật từng trang, đáp án nằm ngay bên dưới để soát trước khi dạy.",
+   "Công thức hiện đúng ở câu xếp nhóm, sắp xếp, điền chỗ trống và tên hoạt động, trên màn chiếu, máy học sinh và bảng điều khiển.",
+   "Kho đề, Phiếu bài tập mở được cả khi có đề hoặc phiếu còn phần trống. Tạo đề: bấm thẳng tới bước cuối vẫn đủ câu.",
+   "Học sinh gõ sai mã phòng thấy lại nút Tiếp tục để gõ lại.",
+   "Ô hỏi của trợ lý hướng dẫn rộng đúng cỡ, chữ nhãn ở nền tối dễ đọc hơn."
+  ],
+  "trang": [
+   "huongdan.html",
+   "Mở Hướng dẫn sử dụng"
+  ]
+ },
+ {
   "id": "2026-12-30b",
   "ten": "Tiến độ: số liệu sử dụng và khảo sát",
   "muc": [

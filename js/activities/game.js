@@ -148,7 +148,7 @@
       const ok = u.vals(ctx.subs).filter((x) => up(x.v) === (q >= s.rows.length ? s.keyword : (s.rows[q] || {}).answer)).length;
       el.innerHTML = `<p class="small muted">Chọn hàng để mở · ${ok}/${Object.keys(ctx.subs || {}).length} đúng ở lượt này</p><div class="col" style="gap:6px">${s.rows
         .map(
-          (r, i) => `<button class="btn sm ${i === q ? "primary" : ""}" data-row="${i}" style="justify-content:flex-start">${answers[`${s.id}__q${i}`] ? "✓" : i + 1}. ${u.esc(r.answer)} — <span class="small" style="font-weight:500">${u.esc(r.clue)}</span></button>`
+          (r, i) => `<button class="btn sm ${i === q ? "primary" : ""}" data-row="${i}" style="justify-content:flex-start">${answers[`${s.id}__q${i}`] ? "✓" : i + 1}. ${u.esc(r.answer)} — <span class="small" style="font-weight:500">${u.rich(r.clue)}</span></button>`
         )
         .join("")}<button class="btn sm ${q >= s.rows.length ? "primary" : ""}" data-row="${s.rows.length}">Từ khoá: ${u.esc(s.keyword)}</button></div>`;
       u.$$("[data-row]", el).forEach(
@@ -318,7 +318,7 @@
       const cps = cpOf(s);
       el.innerHTML = cps.length
         ? `<div class="col" style="gap:6px">${cps
-            .map((q, i) => `<button class="btn sm ${i === (ctx.state.q || 0) ? "primary" : ""}" data-cp="${i}" style="justify-content:flex-start">⏸ ${fmt(q.t)} · Câu ${i + 1}: ${u.esc(String(q.q).slice(0, 60))}</button>`)
+            .map((q, i) => `<button class="btn sm ${i === (ctx.state.q || 0) ? "primary" : ""}" data-cp="${i}" style="justify-content:flex-start">⏸ ${fmt(q.t)} · Câu ${i + 1}: ${/\$/.test(q.q) ? u.rich(q.q) : u.esc(String(q.q).slice(0, 60))}</button>`)
             .join("")}</div>`
         : `<p class="muted small">Video không có câu hỏi xen giữa.</p>`;
       u.$$("[data-cp]", el).forEach(
