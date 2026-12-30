@@ -5,6 +5,7 @@
   ],
   "js": [
     "@loi",
+    "js/core/baogiang.js",
     "js/pages/tiendo.js"
   ]
 }

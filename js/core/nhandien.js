@@ -195,7 +195,7 @@
     const muc = [], ma = [];
     ((p && p.steps) || []).forEach((s) => {
       if (s.phase === "hinh-thanh" && s.title) muc.push(s.title);
-      (s.pages || []).forEach((g) => { if (g && g.title) ma.push(g.title); ((g && g.blocks) || []).forEach((k) => k && k.kind === "muc" && muc.push(k.ten)); });
+      (Array.isArray(s.pages) ? s.pages : []).forEach((g) => { if (g && g.title) ma.push(g.title); ((g && g.blocks) || []).forEach((k) => k && k.kind === "muc" && muc.push(k.ten)); });
     });
     const b = (p && p.bai) || {};
     return { ten: chuan(`${b.ten || ""} ${(p && p.title) || ""}`), muc: chuan(muc.join(" . ")), khac: chuan(`${((p && p.objectives) || []).join(" . ")} ${ma.join(" . ")}`) };

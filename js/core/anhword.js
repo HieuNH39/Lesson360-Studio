@@ -1141,7 +1141,7 @@
         if (b.type === "img") return pg + `<p style="text-align:${b.align}"><img src="${b.src}" alt="Hình trong tài liệu" style="width:${(b.frac * 100).toFixed(1)}%;max-width:100%"></p>`;
         if (b.type === "tabs") {
           const cells = b.tabs.map((t) => `<span class="aw-tab" style="${t.al === "right" ? "right:0;text-align:right;" : `left:${(t.pos * 100).toFixed(1)}%;`}${t.al === "center" ? "transform:translateX(-50%);text-align:center;" : ""}">${R(t.words)}</span>`).join("");
-          return pg + `<div class="aw-tabs${b.opt ? " opt" : ""}">${cells}</div>`;
+          return pg + `<div class="aw-tabs${b.opt ? " pan" : ""}">${cells}</div>`;
         }
         if (b.type === "table") {
           const t = b.t;

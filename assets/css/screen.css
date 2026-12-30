@@ -5,7 +5,7 @@ html,body{height:100%;overflow:hidden;background:#0B1220}
 .stage{--serif:"Bitter L360",Cambria,Georgia,serif;position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;overflow:hidden;font-family:"Be Vietnam Pro",Calibri,system-ui,sans-serif;font-size:34px;line-height:1.36;color:var(--n-chu,#241F2E);background:var(--n-giay,#FDF4E3);--accent:var(--n-chinh);--accent-2:var(--n-toi);--accent-ink:#fff;--soft:var(--n-chon);--accent-a12:var(--n-toi-a);--accent-a25:var(--n-toi-a);--ink:var(--n-chu);--c-ink:var(--n-chu);--muted:var(--n-mo);--c-surface:var(--n-the);--card:var(--n-the);--line:var(--n-vien);--line-2:var(--n-vien);--l-bg:var(--n-giay);--l-ink:var(--n-chu)}
 .stage *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .m-nen{position:absolute;inset:0;background:var(--n-nensang) 0 0/100% 100% no-repeat}
-.toi .m-nen{background:var(--n-nentoi) 0 0/100% 100% no-repeat,var(--n-toi)}
+.toi .m-nen{background:var(--n-nentoi,none) 0 0/100% 100% no-repeat,var(--n-toi)}
 .m-dai{position:absolute;left:0;top:0;width:100%;height:71px;background:var(--n-dai) 0 0/1600px 71px repeat-x;z-index:3}
 .m-day{position:absolute;left:0;bottom:0;width:100%;height:12px;background:var(--n-toi)}
 .toi .m-day{background:var(--n-toi2)}

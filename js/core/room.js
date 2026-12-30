@@ -160,6 +160,7 @@
     boGV,
     canKiem,
     khongDiem,
+    ndCua,
     laMa: (c) => MA.test(c || ""),
     async exists(room) {
       return !!(await S().get(R(room, "meta")));

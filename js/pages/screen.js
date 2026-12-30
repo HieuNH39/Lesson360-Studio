@@ -557,7 +557,7 @@
         meta: { title: p.title, className: "", classSize: 30, groups: Pack.groups(p, 4), khongDiem: Room.khongDiem(p) },
         state: st,
         roster: {},
-        pub: { meta: Object.assign(Pack.publicMeta(p), { khongDiem: Room.khongDiem(p) }), items: step ? { [key]: Pack.publicItem(step, st) } : {} }
+        pub: { meta: Object.assign(Pack.publicMeta(p), { khongDiem: Room.khongDiem(p), nd: Room.ndCua(m.pack) }), items: step ? { [key]: Pack.publicItem(step, st) } : {} }
       };
       sigOld = "";
       render();

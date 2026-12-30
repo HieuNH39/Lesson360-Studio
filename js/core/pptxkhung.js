@@ -375,6 +375,8 @@
     D.vatGiua = (s, v, cx, cy, d, q) => {
       const k = D.hoa[v];
       if (!k) return;
+      // Trang nền tối: nhiều hình có nét màu tối của bài, đặt trên đĩa sáng thì mới thấy đủ
+      if (s._toi && !/^tiendo/.test(v) && !(q && q.dia)) D.oval(s, cx - d / 2, cy - d / 2, d, d, { fill: T.SOFT, line: T.GOLD, lw: 2, ten: (q && q.ten) || "Vat" }), (d *= 0.7);
       const t = Math.min(d / k.w, d / k.h);
       D.vat(s, v, cx - (k.w * t) / 2, cy - (k.h * t) / 2, k.h * t, q);
     };
@@ -454,7 +456,7 @@
         // vật của bài đứng trên bục, nền là vầng tròn nhạt
         const d = Math.min(w, h * 0.86), yy = cy + d * 0.42;
         D.oval(s, cx - d / 2, cy - d / 2 - 0.1, d, d, { fill: T.SOFT, line: T.GOLD, lw: 2, ten: "Tranh" });
-        D.vatGiua(s, a, cx, cy - 0.05, d * 0.74, { ten: "Tranh" });
+        D.vatGiua(s, a, cx, cy - 0.05, d * 0.74, { ten: "Tranh", dia: 1 });
         const kt = (v, cao, x1, y1) => { const q = D.hoa[v], m = Math.min(cao, (w * 0.8 * q.h) / q.w); D.vat(s, v, x1 - (m * q.w) / q.h / 2, y1 - m, m, { ten: "Tranh" }); };
         if (k === 4 || w > 3.4) (kt(b, d * 0.36, cx - d * 0.4, yy + 0.22), kt(c, d * 0.34, cx + d * 0.42, yy + 0.24));
       }

@@ -1,5 +1,21 @@
 [
  {
+  "id": "2026-12-30b",
+  "ten": "Tiến độ: số liệu sử dụng và khảo sát",
+  "muc": [
+   "Trang Tiến độ có khung Số liệu sử dụng: số giáo viên, lớp, tiết dạy, lượt học sinh; tổ trưởng và quản trị viên tải được tệp Excel.",
+   "Khảo sát giáo viên khoảng 3 phút: thời gian làm việc trước và sau khi dùng ứng dụng, mức hài lòng, dễ dùng, hữu ích.",
+   "Tổ trưởng, quản trị viên thấy ngay ở trang Tiến độ giáo viên nào còn tuần báo giảng thiếu tiết TH, lớp nào, tuần nào.",
+   "Xem và sửa: khung xem trước trang chiếu hiện đúng màu của bài, không còn chữ trắng trên nền sáng.",
+   "PowerPoint nền tối: hình trang trí có nền sáng phía sau nên nhìn rõ.",
+   "Ảnh → Word: bản xem trước bỏ khung viền thừa quanh các phương án."
+  ],
+  "trang": [
+   "tiendo.html",
+   "Mở Tiến độ"
+  ]
+ },
+ {
   "id": "2026-12-30",
   "ten": "Báo giảng: tuần nào cũng có TH đúng nhịp",
   "muc": [

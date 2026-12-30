@@ -887,7 +887,7 @@ html[data-theme='dark'] .ga-tb.bad{color:#FFB4AC}html[data-theme='dark'] .ga-tb.
 @keyframes gaw{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
 
 /* ---------- Góp ý nhanh của học sinh ---------- */
-.fb-q{font-weight:700;margin:12px 0 8px}
+.fb-q{font-weight:700;margin:12px 0 8px}.td-ks input{width:104px}.td-ks td,.td-ks th{vertical-align:middle}
 .fb-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .fb-o{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line-2,#DCE2EA);background:var(--c-surface);border-radius:14px;padding:8px 14px;font:inherit;font-weight:650;cursor:pointer;color:var(--ink)}
 .fb-o span{font-size:1.3rem}
@@ -1660,7 +1660,7 @@ html.app:not(.sb) body{min-height:100vh}
 .aw-paper .aw-red{color:#e00000}
 .aw-paper .aw-low{background:#fff2a8;color:inherit;border-radius:2px}
 .aw-paper .aw-tabs{position:relative;min-height:1.35em;margin:0 0 3px}
-.aw-paper .aw-tabs.opt .aw-tab{white-space:normal;max-width:48%}
+.aw-paper .aw-tabs.pan .aw-tab{white-space:normal;max-width:48%}
 .aw-paper .aw-tab{position:absolute;top:0;white-space:nowrap}
 .aw-paper .aw-pg{font:600 11px/1.4 var(--font,system-ui);color:#98a2b3;border-top:1px dashed #d0d5dd;margin:14px 0 8px;padding-top:4px}
 .aw-paper .aw-pg:first-child{margin-top:0}
