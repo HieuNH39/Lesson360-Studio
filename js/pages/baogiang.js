@@ -89,6 +89,7 @@
     const v = thieu.length ? [{ t: `${thieu.length > 1 ? `Tuần ${thieu[0]} đến ${thieu[thieu.length - 1]}` : `Tuần ${thieu[0]}`} chưa có trong sổ: nạp tệp tuần ${thieu[thieu.length - 1]} hoặc chọn cách tính ở mục 3`, to: "#gap" }] : [];
     const chua = st.res.need.length, cb = (o) => st.res.need.includes(o.key) && !o.out;
     if (chua) v.push({ t: `${chua} lớp chưa biết đã báo đến tiết nào: xem mục 3`, to: "#chuaBiet" });
+    nhomTH().forEach((l) => v.push({ t: `${l[0].mon} ${l.map((k) => k.lop).join(", ")} chưa biết đã báo TH đến số mấy: chọn ở mục 3`, to: "#moTH" }));
     st.res.rows.filter((o) => o.mon && o.lv === "bad" && !cb(o)).forEach((o) => v.push({ t: `Thứ ${o.thu} ${String(o.buoi).toLowerCase()} tiết ${o.tkb}, ${o.mon} ${o.lop}: ${o.flag}`, to: `#r${o.r}`, r: 1 }));
     lech().forEach((o) => v.push({ t: `Thứ ${o.thu} ${String(o.buoi).toLowerCase()} tiết ${o.tkb}, ${o.mon} ${o.lop}: tệp ghi ${o.out}, hệ thống tính ra ${o.alt}`, to: `#r${o.r}`, r: 1 }));
     return v;
@@ -116,6 +117,24 @@
     if (!ds.length) return "";
     return `<div class="bg-note warn" id="chuaBiet"><b>${ds.length === 1 ? `${u.esc(ds[0].mon)} ${u.esc(ds[0].lop)} chưa` : `${ds.length} lớp chưa`} biết đã báo đến tiết nào.</b> Chắc nhất là nạp tệp đã báo của tuần ${st.tpl.tuan - 1} ở ô bên trên.
       ${co.length ? `<div class="row" style="gap:10px;margin-top:8px"><button class="btn sm primary" id="theoKH">Dùng tiến độ theo bảng số tiết${co.length < ds.length ? ` cho ${co.length} lớp` : ""}</button><span class="small">Hết tuần ${st.tpl.tuan - 1}: ${co.slice(0, 4).map((k) => `${u.esc(k.mon)} ${u.esc(k.lop)} tiết <b>${u.esc(R.info[k.key].khoach.c)}</b>`).join(" · ")}${co.length > 4 ? " …" : ""}</span></div>` : ""}</div>`;
+  }
+  // Lớp tuần này có TH mà sổ không cho biết các tuần trước đã báo TH đến số mấy; gộp các lớp cùng môn, cùng khối để chọn một lần
+  function nhomTH() {
+    const g = {};
+    keys().forEach((k) => {
+      const f = st.res.info[k.key] || {};
+      if (f.moTH && f.n > f.soC) (g[k.mon + k.khoi] = g[k.mon + k.khoi] || []).push(k);
+    });
+    return Object.values(g);
+  }
+  function thBox() {
+    const g = nhomTH(), t = st.tpl.tuan - 1;
+    if (!g.length) return "";
+    return `<div class="bg-note warn" id="moTH"><b>Đến hết tuần ${t} đã báo TH đến số mấy?</b> Sổ không có tiết TH nào của các lớp này. Chọn đúng số TH cuối cùng đã báo trên CSDL để tuần ${t + 1} báo tiếp, không trùng số. Lớp nào khác các lớp còn lại thì sửa riêng ở cột “Đã báo đến”.
+      <div class="bg-hoi">${g.map((l) => {
+        const kh = ((st.res.info[l[0].key] || {}).khoach || {}).th;
+        return `<label class="field">${u.esc(l[0].mon)} ${l.map((k) => u.esc(k.lop)).join(", ")}<select data-nhomth="${u.esc(l.map((k) => k.key).join("~"))}"><option value="~" selected disabled>Chọn số TH</option><option value="">Chưa báo TH lần nào, bắt đầu từ TH1</option>${l[0].rows.filter(BG.isTH).map((r) => `<option value="${u.esc(r[0])}">Đến ${u.esc(r[0])}</option>`).join("")}</select>${kh ? `<span class="tiny muted">Tuần nào cũng báo TH thì khoảng ${u.esc(kh)}</span>` : ""}</label>`;
+      }).join("")}</div></div>`;
   }
   // Chọn nhiều tuần cùng lúc: làm lần lượt, hoặc để hệ thống tính cả loạt rồi gộp vào một tệp .zip
   function hangCho() {
@@ -157,7 +176,7 @@
     };
     const chon = (k, th) => {
       const inf = R.info[k.key] || {}, v = (th ? st.lastTH : st.last)[k.key], cu = (th ? inf.cuTH : inf.cu) || [], ds = k.rows.filter((r) => BG.isTH(r) === th), es = (R.est[k.key] || []).filter((c) => /^TH\d/i.test(c) === th);
-      const goi = th ? (cu.length ? `Đến ${u.esc(cu[cu.length - 1])}` : es.length ? "Tính bù" : "Chưa báo TH") : inf.need ? "Chưa biết" : inf.theoKH ? `Theo bảng số tiết: ${u.esc((inf.khoach || {}).c || "")}` : inf.tuTep != null ? (inf.tuTep ? `Đến tiết ${u.esc(inf.tuTep)}` : "Chưa báo tiết nào") : cu.length ? `Đến tiết ${u.esc(es.length ? es[es.length - 1] : cu[cu.length - 1])}` : inf.tuan ? "Theo tiến độ đã lưu" : "Chưa báo tiết nào";
+      const goi = th ? (cu.length ? `Đến ${u.esc(cu[cu.length - 1])}` : es.length ? "Tính bù" : inf.moTH ? "Chưa rõ số TH" : "Chưa báo TH") : inf.need ? "Chưa biết" : inf.theoKH ? `Theo bảng số tiết: ${u.esc((inf.khoach || {}).c || "")}` : inf.tuTep != null ? (inf.tuTep ? `Đến tiết ${u.esc(inf.tuTep)}` : "Chưa báo tiết nào") : cu.length ? `Đến tiết ${u.esc(es.length ? es[es.length - 1] : cu[cu.length - 1])}` : inf.tuan ? "Theo tiến độ đã lưu" : "Chưa báo tiết nào";
       return `<select data-${th ? "lastth" : "last"}="${u.esc(k.key)}" class="${v != null ? "fixed" : ""}" aria-label="${th ? "TH đã báo đến" : "Đã báo đến tiết"}"><option value="~" ${v == null ? "selected" : ""}>${goi}</option><option value="" ${v === "" ? "selected" : ""}>Bắt đầu từ ${th ? "TH1" : "tiết đầu"}</option>${ds.map((r) => `<option value="${u.esc(r[0])}" ${v === r[0] ? "selected" : ""}>${u.esc(r[0])} – ${u.esc(String(r[1]).slice(0, 60))}</option>`).join("")}</select>`;
     };
     st.chonMa = chon;
@@ -313,7 +332,7 @@
             <section class="card"><h2>3. Các tuần đã báo</h2>
               <p class="small muted" style="margin-top:-4px">Mỗi tuần làm trên hệ thống hoặc nạp từ tệp được ghi vào sổ, tuần sau báo tiếp từ đó.${st.la && st.la.length ? ` Tuần ${st.la.join(", ")} trong tài khoản này là tệp của giáo viên khác nên không tính vào sổ của ${u.esc(st.tpl.gv || "thầy cô")}.` : ""}</p>
               ${drop("prevDrop", "Nạp báo giảng các tuần trước (chọn được nhiều tệp)", "Dùng tệp đã điền: tệp tải từ hệ thống hoặc tệp “Lịch báo giảng” xuất từ CSDL.", true)}
-              ${xongLo()}${gapBox()}${needBox()}${chuaTach(ks)}${soat()}${bangLop(ks)}
+              ${xongLo()}${gapBox()}${needBox()}${chuaTach(ks)}${thBox()}${soat()}${bangLop(ks)}
               <p class="tiny muted" style="margin:8px 0 0">Bấm vào ô của tuần cũ để sửa đúng như đã báo trên CSDL. Ô viền đứt là tuần tính bù, chưa có trong sổ.</p></section>
             <section class="card"><div class="row"><h2 class="grow" style="margin:0">4. Kết quả</h2><span class="pill ok">${filled} tiết đã điền</span>${flagged.length ? `<span class="pill warn">${flagged.length} dòng cần xem</span>` : ""}</div>
               <div class="tbl-wrap" style="margin-top:10px"><table class="t bg-tbl bg-kq"><tr><th>Thứ</th><th>Buổi</th><th>Tiết</th><th>Kiểu</th><th>Môn</th><th>Lớp</th><th>Tiết theo PPCT</th><th>Tên bài dạy</th></tr>${st.res.rows
@@ -603,6 +622,13 @@
         })
     );
     u.$$("[data-offn]").forEach((b) => (b.onchange = () => ((st.off[b.dataset.offn] = b.value.trim() || "Nghỉ lễ"), compute(), render())));
+    u.$$("select[data-nhomth]").forEach((b) => (b.onchange = () => {
+      b.dataset.nhomth.split("~").forEach((k) => (st.lastTH[k] = b.value));
+      compute();
+      render();
+      const x = st.queue.length && !vuong().length && u.$("#hangCho");
+      if (x) x.scrollIntoView({ block: "center", behavior: "smooth" });
+    }));
     u.$$("select[data-lastth]").forEach((b) => (b.onchange = () => (b.value === "~" ? delete st.lastTH[b.dataset.lastth] : (st.lastTH[b.dataset.lastth] = b.value), compute(), render())));
     u.$$("[data-last]").forEach(
       (b) =>

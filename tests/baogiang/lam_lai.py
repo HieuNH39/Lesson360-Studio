@@ -29,6 +29,11 @@ async def ham(M):
     T=[tep(10,CU[10],'t10.xlsx'),tep(9,['1']*6,'t9_cu.xlsx',luc=1),tep(8,CU[8],'t8.xlsx'),tep(9,CU[9],'t9.xlsx',thay)]
     await moi(); await t.set_input_files('#tplDrop input',T); await t.wait_for_selector('#hangCho'); await t.wait_for_timeout(500)
     kt('chọn 4 tệp của 3 tuần: xếp theo tuần, tệp trùng tuần thì dùng tệp lưu sau','Đã chọn 3 tuần: 8–10' in await t.inner_text('#hangCho'),await t.inner_text('#hangCho'))
+    # Sổ trống, tệp cũ không có mã TH nào: hỏi số TH trước khi làm
+    async def th(v): await t.wait_for_selector('#moTH'); await t.select_option('[data-nhomth]',v); await t.wait_for_timeout(400)
+    await t.click('#caLo'); await t.wait_for_timeout(900); x=await t.inner_text('#moTH')
+    kt('chưa rõ số TH: dừng lại hỏi, không tự đánh từ TH1','Đến hết tuần 7 đã báo TH đến số mấy?' in x and 'Toán 10A1' in x and await t.locator('.modal-bg').count()==0 and await t.is_disabled('#dlx'),x)
+    await th(''); kt('  chọn xong thì hết việc vướng',await t.locator('#moTH').count()==0 and await t.locator('#vuong').count()==0)
     async with t.expect_download(timeout=60000) as d: await t.click('#caLo')
     f=await d.value; p=os.path.join(THU,'ra.zip'); await f.save_as(p); z=zipfile.ZipFile(p)
     kt('tải một tệp zip gồm ba tuần',f.suggested_filename=='BaoGiang_Tuan8-10_gvthu.zip' and sorted(z.namelist())==['Tuan10_gvthu.xlsx','Tuan8_gvthu.xlsx','Tuan9_gvthu.xlsx'],(f.suggested_filename,z.namelist()))
@@ -43,14 +48,14 @@ async def ham(M):
     async with t.expect_download(timeout=30000) as d: await t.click('#dlx')
     p=os.path.join(THU,'t11r.xlsx'); await (await d.value).save_as(p); x=ma(open(p,'rb').read()); kt('tuần 11 báo tiếp từ sổ đã sửa',x==['30','12','31','10','32','TH4'],x)
     # Thiếu một tuần ở giữa thì dừng lại hỏi, chọn xong làm tiếp
-    [db(f'baogiang/{x}/{M.uid}',None,'DELETE') for x in ('reports','progress')]; await moi(); await t.set_input_files('#tplDrop input',[T[0],T[2]]); await t.wait_for_selector('#hangCho'); await t.wait_for_timeout(300)
+    [db(f'baogiang/{x}/{M.uid}',None,'DELETE') for x in ('reports','progress')]; await moi(); await t.set_input_files('#tplDrop input',[T[0],T[2]]); await t.wait_for_selector('#hangCho'); await t.wait_for_timeout(300); await th('')
     await t.click('#caLo'); await cho(t,"/Đã xong tuần 8/.test((document.querySelector('#hangCho')||{}).innerText)",20000); await t.wait_for_timeout(500); kt('thiếu tuần 9: dừng ở tuần 10',await t.locator('#gap').count()==1 and await t.locator('.modal-bg').count()==0)
     await t.check('[name=gap][value=du]'); await t.wait_for_timeout(300)
     async with t.expect_download(timeout=60000) as d: await t.click('#caLo')
     p=os.path.join(THU,'ra2.zip'); await (await d.value).save_as(p); z=zipfile.ZipFile(p); x=ma(z.read('Tuan10_gvthu.xlsx')); kt('  tính bù tuần 9 (tuần kiểm tra bớt 2 tiết Toán, 1 tiết Công nghệ) rồi làm tiếp, tuần 10 vẫn có TH',x==['26','10','27','9','28','TH2'],x)
     # Sau tuần thi giữa kì lớp chỉ còn một tiết chính khoá: tuần sau vẫn đúng 3 chính khoá + 1 TH
     [db(f'baogiang/{x}/{M.uid}',None,'DELETE') for x in ('reports','progress')]; await moi(); await t.set_input_files('#tplDrop input',tep(10,[None]*6,'t10b.xlsx')); await t.wait_for_selector('#prevDrop')
-    await t.set_input_files('#prevDrop input',[tep(8,['22','8','23','8','24',None],'t8b.xlsx'),tep(9,['OTGHK1',None,None,'KTGHK1',None,None],'t9b.xlsx')]); await cho(t,"/Tuần 9/.test(document.querySelector('.bg-lop').innerText)",15000); await t.wait_for_timeout(700)
+    await t.set_input_files('#prevDrop input',[tep(8,['22','8','23','8','24',None],'t8b.xlsx'),tep(9,['OTGHK1',None,None,'KTGHK1',None,None],'t9b.xlsx')]); await cho(t,"/Tuần 9/.test(document.querySelector('.bg-lop').innerText)",15000); await t.wait_for_timeout(700); await th('')
     async with t.expect_download(timeout=30000) as d: await t.click('#dlx')
     p=os.path.join(THU,'t10r.xlsx'); await (await d.value).save_as(p); x=ma(open(p,'rb').read()); kt('sau tuần kiểm tra tập trung (lớp chỉ còn 1 tiết) vẫn 3 chính khoá + 1 TH',x==['25','10','26','9','27','TH1'],x)
     # Trang mở từ trước khi có bản mới: mời tải lại, không tính theo quy tắc cũ

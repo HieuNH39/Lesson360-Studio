@@ -685,9 +685,12 @@
         const themTay = () => {
           if (manT != null) (L.pth = manT === "" ? -1 : L.idx(manT)), (L.manualTH = true);
         };
+        // Sổ không có tiết TH nào của lớp mà cũng không đủ từ tuần 1: chưa biết đã báo TH đến số mấy, trang phải hỏi rồi mới cho tải
+        const hoiTH = (biet) => (L.moTH = !!L.tach && cur > 1 && manT == null && !biet && !(tu[1] && tu[1].n));
         if (man != null) {
           L.ptr = man === "" ? -1 : L.idx(man);
           L.manual = true;
+          hoiTH(L.pth >= 0);
           themTay();
           return L;
         }
@@ -706,6 +709,7 @@
             if (dau("th") > 0) L.pth = day.th[dau("th") - 1];
             L.tuTep = true;
             L.dauTep = L.ptr;
+            hoiTH(dau("th") >= 0);
             themTay();
             tinhLech(kh);
             return L;
@@ -728,6 +732,7 @@
         };
         // Đi lần lượt từng tuần, từ tuần đầu tiên biết tiến độ của lớp. Tuần có trong sổ thì theo sổ; tuần thiếu thì tính bù theo bảng số tiết
         // (môn không có trong bảng thì coi như dạy đủ theo thời khoá biểu). Dãy nào (chính khoá, TH) đã có tuần sau ghi rồi thì theo tuần sau
+        hoiTH(L.pth >= 0);
         const coMa = (w, loai) => !!tu[w] && tu[w][loai].length > 0, biet = before.filter((w) => coMa(w, "c") || coMa(w, "th"));
         const cuoi = { c: before.filter((w) => coMa(w, "c")).pop() || 0, th: before.filter((w) => coMa(w, "th")).pop() || 0 };
         const tuanDau = biet.length ? biet[0] : seenW, v = biet.length ? { c: -1, th: -1 } : { c: L.ptr, th: L.pth }, dinh = { c: -1, th: -1 };
@@ -897,7 +902,7 @@
         const ma = (loai) => cu.filter((i) => isTH(L.rows[i]) === (loai === "th") && !cac.includes(L.rows[i][0])).map((i) => L.rows[i][0]);
         lst[L.key] = {
           manual: !!L.manual, manualTH: !!L.manualTH, theoKH: !!L.theoKH, need: !!L.need, home: !!L.home, tuan: L.seenW || 0, cu: ma("c"), cuTH: ma("th"),
-          tuTep: L.tuTep ? (L.rows[L.dauTep] || [""])[0] : null, conC: L.conC1 == null ? null : L.conC1,
+          tuTep: L.tuTep ? (L.rows[L.dauTep] || [""])[0] : null, conC: L.conC1 == null ? null : L.conC1, moTH: !!L.moTH,
           tach: L.tach, coTH: L.coTH, boKT: L.boKT, n: L.n || 0, c: L.c, soC: L.soC, them: L.them || 0,
           khoach: L.khoach ? { c: (L.rows[L.khoach.c] || [])[0] || "", th: (L.rows[L.khoach.th] || [])[0] || "", lech: L.khoach.lech } : null
         };

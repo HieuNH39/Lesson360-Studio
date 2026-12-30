@@ -91,4 +91,16 @@ const cu11=()=>tuan(11,[...tiet([[2,'CHIEU',2,'31'],[3,'SANG',5,'32'],[4,'CHIEU'
 r=F(cu11(),{redo:true});kt('Làm lại tuần 11 đã điền sẵn 31 32 33 34: 31 32 33 TH1',ra(r,'11A2'),['31','32','33','TH1']);kt('  giữ mã tiết dạy thay, chuyên đề không đổi',[ra(r,'11A3','Ngữ Văn'),ra(r,'11A3','Chuyên đề Ngữ văn'),r.need.length],[['20'],['11'],0]);
 r=F(cu11(),{redo:true,lastTH:{'11|Ngữ Văn|11A2':'TH20'}});kt('  chọn TH đã báo đến TH20: 31 32 33 TH21',ra(r,'11A2'),['31','32','33','TH21']);
 {const l12=so({12:tiet([[2,'CHIEU',2,'35'],[3,'SANG',5,'33']],'Ngữ Văn','11A2')});r=F(cu11(),{redo:true,ledger:l12});const a=r.rows.some(x=>/làm lại tuần 12/.test(x.flag));r=F(cu11(),{redo:true,ledger:l12,khac:[{tuan:12,rows:[]}]});kt('  tuần sau trùng mã thì nhắc, đang chờ làm lại thì không nhắc',[a,r.rows.some(x=>/làm lại tuần 12/.test(x.flag))],[true,false]);}
+// 13. Sổ không có tiết TH nào và cũng không đủ từ tuần 1: phải hỏi đã báo TH đến số mấy, không tự đánh lại từ TH1
+{const key='11|Ngữ Văn|11A2',V=(...c)=>tiet(c.map((x,i)=>[2+i,'SANG',1,x]),'Ngữ Văn','11A2'),t9=(...c)=>tuan(9,V(...(c.length?c:['','','','']))),hoi=(o,t)=>F(t||t9(),o).info[key].moTH;
+ const s78=so({7:V('19','20','21'),8:V('22')}),s7=so({7:V('19','20','21','TH7'),8:V('22')}),s1=so({1:V('1','2','3'),7:V('19','20','21'),8:V('22')});
+ kt('Sổ tuần 7, 8 không có tiết TH: hỏi số TH',hoi({ledger:s78}),true);
+ kt('  sổ có TH7, sổ có từ tuần 1, đã chọn số TH, chọn không báo TH: không hỏi',[hoi({ledger:s7}),hoi({ledger:s1}),hoi({ledger:s78,lastTH:{[key]:''}}),hoi({ledger:s78,lastTH:{[key]:'TH7'}}),hoi({ledger:s78,th:{[key]:'khong'}})],[false,false,false,false,false]);
+ kt('  sổ có TH7: báo tiếp TH8',ra(F(t9(),{ledger:s7}),'11A2'),['23','24','25','TH8']);
+ kt('  chọn TH7 trên trang: báo tiếp TH8',ra(F(t9(),{ledger:s78,lastTH:{[key]:'TH7'}}),'11A2'),['23','24','25','TH8']);
+ kt('  chọn tay tiết chính khoá đã báo đến: vẫn hỏi số TH',hoi({last:{[key]:'22'}}),true);
+ kt('  tệp điền sẵn chỉ có chính khoá thì hỏi, tệp đã có mã TH thì không',[hoi({redo:true},t9('23','24','25','26')),hoi({redo:true},t9('23','24','25','TH8')),ra(F(t9('23','24','25','TH8'),{redo:true}),'11A2')],[true,false,['23','24','25','TH8']]);
+ kt('  tiến độ lưu có số TH: không hỏi, báo tiếp',[hoi({prev:{[key]:{code:'22',th:'TH7',tuan:8}}}),ra(F(t9(),{prev:{[key]:{code:'22',th:'TH7',tuan:8}}}),'11A2')],[false,['23','24','25','TH8']]);
+ kt('  môn không có tiết TH, và tuần 1: không hỏi',[F(tuan(9,tiet([[5,'SANG',4,'']],'Chuyên đề Ngữ văn','11A3')),{last:{'11|Chuyên đề Ngữ văn|11A3':'8'}}).info['11|Chuyên đề Ngữ văn|11A3'].moTH,F(tuan(1,V('','','','')),{}).info[key].moTH],[false,false]);
+}
 console.log(`${dat}/${tong} đạt`);process.exit(dat===tong?0:1);
