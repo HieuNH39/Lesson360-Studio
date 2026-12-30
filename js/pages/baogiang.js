@@ -152,12 +152,19 @@
     return `<div class="bg-note" id="xongLo"><b>Đã làm xong tuần ${noiTuan(x.tuan)}</b> và tải về tệp <b>${u.esc(x.ten)}</b>. ${doi.length ? `Tuần ${noiTuan(doi)} có đổi mã so với tệp cũ: thầy cô nộp lại các tuần đó lên CSDL. Trong bảng dưới đây, mã gạch ngang là mã cũ.` : "Không tuần nào đổi mã so với tệp cũ."}
       <div class="row" style="margin-top:10px"><button class="btn sm" id="taiLo">${ic("download")} Tải lại tệp .zip</button></div></div>`;
   }
-  // Các tuần trước báo theo cách cũ (tiết nào cũng là chính khoá, chưa có TH): chỉ cách sửa
+  // Các tuần trước báo theo cách cũ (tiết nào cũng là chính khoá, chưa có TH): nói rõ tuần nào, lớp nào và cách sửa
   function chuaTach(ks) {
     if (st.queue.length || st.lo) return "";
-    const ds = ks.filter((k) => { const f = st.res.info[k.key] || {}; return f.tach && !f.need && !f.tuTep && f.cu.length > 1 && !f.cuTH.length && st.lastTH[k.key] == null && st.last[k.key] == null && f.khoach && f.khoach.lech > 1; });
+    const cur = st.tpl.tuan, sai = BG.tuanThieuTH(st.syl, st.sotiet, st.ledger, st.th), nhom = {};
+    ks.forEach((k) => (sai[k.key] || []).filter((w) => w < cur).forEach((w) => {
+      const g = (nhom[k.mon] = nhom[k.mon] || { lop: new Set(), tuan: new Set() });
+      g.lop.add(k.lop);
+      g.tuan.add(w);
+    }));
+    const ds = Object.entries(nhom);
     if (!ds.length) return "";
-    return `<div class="bg-note warn" id="chuaTach"><b>${Object.entries(ds.reduce((a, k) => ((a[k.mon] = a[k.mon] || []).push(k.lop), a), {})).map(([m, l]) => `${u.esc(m)} ${l.map(u.esc).join(", ")}`).join("; ")}: các tuần trước báo mọi tiết là chính khoá, chưa có tiết TH.</b> Quy tắc đúng là mỗi tuần báo đủ chính khoá trước, các tiết còn lại là TH. Muốn sửa các tuần đó: bấm “Đổi template”, chọn một lượt tệp của các tuần cần sửa và cả tuần này, rồi bấm nút làm một lượt.</div>`;
+    const dau = Math.min(...ds.flatMap(([, g]) => [...g.tuan]));
+    return `<div class="bg-note warn" id="chuaTach">${ds.map(([m, g]) => `<div><b>${u.esc(m)} ${[...g.lop].map(u.esc).join(", ")}: tuần ${noiTuan([...g.tuan].sort((a, b) => a - b))} báo mọi tiết là chính khoá, chưa có tiết TH.</b></div>`).join("")}Quy tắc của trường là mỗi tuần báo đủ chính khoá trước, các tiết còn lại là TH. Cần làm lại từ tuần ${dau}: bấm “Đổi template”, chọn một lượt tệp từ tuần ${dau} đến tuần ${cur}, rồi bấm nút làm một lượt.</div>`;
   }
   // Mã đã báo của một lớp trong một tuần của sổ
   const maTuan = (w, key) => u.vals((st.ledger[w] || {}).rows || {}).filter((o) => BG.keyFor(st.syl, o) === key && !/^(dạy thay|lấp giờ)$/i.test(o.kieu || "")).flatMap((o) => String(o.ppct || "").split(/[,;]/).map(BG.maOf).filter(Boolean));
@@ -392,7 +399,7 @@
     BG.lastFallback = false;
     const t = st.tpl, blob = await BG.exportXlsx(t, st.res.rows), f = { tuan: t.tuan, fname: outName(), blob, kept: true, tam: BG.lastFallback };
     if (tai) u.downloadBlob(f.fname, blob);
-    st.ledger[t.tuan] = st.loc[t.tuan] = { tuan: t.tuan, src: "web", rows: st.res.rows.filter((o) => o.mon && o.lop).map((o) => ({ thu: o.thu, buoi: o.buoi, tkb: o.tkb, mon: o.mon, lop: o.lop, ppct: o.out || "", kieu: o.kieuOut || "" })) };
+    st.ledger[t.tuan] = st.loc[t.tuan] = { tuan: t.tuan, src: "web", ban: (L360.CapNhat && L360.CapNhat.ma) || "", rows: st.res.rows.filter((o) => o.mon && o.lop).map((o) => ({ thu: o.thu, buoi: o.buoi, tkb: o.tkb, mon: o.mon, lop: o.lop, ppct: o.out || "", kieu: o.kieuOut || "" })) };
     try {
       await BG.saveProgress(teacher.uid, st.nam, t.tuan, st.res.last, st.res.rows, st.chu, t, st.res.lastTH);
       await BG.saveOpts(teacher.uid, st.nam, st.roles, st.th, st.kt);

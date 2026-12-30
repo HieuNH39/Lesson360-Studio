@@ -58,6 +58,14 @@ async def ham(M):
     await t.set_input_files('#prevDrop input',[tep(8,['22','8','23','8','24',None],'t8b.xlsx'),tep(9,['OTGHK1',None,None,'KTGHK1',None,None],'t9b.xlsx')]); await cho(t,"/Tuần 9/.test(document.querySelector('.bg-lop').innerText)",15000); await t.wait_for_timeout(700); await th('')
     async with t.expect_download(timeout=30000) as d: await t.click('#dlx')
     p=os.path.join(THU,'t10r.xlsx'); await (await d.value).save_as(p); x=ma(open(p,'rb').read()); kt('sau tuần kiểm tra tập trung (lớp chỉ còn 1 tiết) vẫn 3 chính khoá + 1 TH',x==['25','10','26','9','27','TH1'],x)
+    # Các tuần trước báo theo cách cũ: mở tuần mới thì chỉ rõ tuần nào phải làm lại; làm lại xong thì hết nhắc
+    [db(f'baogiang/{x}/{M.uid}',None,'DELETE') for x in ('reports','progress')]; await moi(); await t.set_input_files('#tplDrop input',tep(11,[None]*6,'t11c.xlsx')); await t.wait_for_selector('#prevDrop')
+    await t.set_input_files('#prevDrop input',[T[2],T[3],T[0]]); await cho(t,"/Tuần 8/.test(document.querySelector('.bg-lop').innerText)",15000); await t.wait_for_timeout(700)
+    x=await t.inner_text('#chuaTach'); kt('tuần cũ báo toàn chính khoá: nhắc đúng tuần, đúng lớp','Toán 10A1: tuần 8–10 báo mọi tiết là chính khoá' in x and 'từ tuần 8 đến tuần 11' in x,x)
+    await moi(); await t.set_input_files('#tplDrop input',[T[2],T[3],T[0],tep(11,[None]*6,'t11d.xlsx')]); await t.wait_for_selector('#hangCho'); await th('')
+    async with t.expect_download(timeout=60000) as d: await t.click('#caLo')
+    await (await d.value).path(); await t.wait_for_selector('#xongLo'); a=await t.locator('#chuaTach').count(); await moi(); await t.set_input_files('#tplDrop input',tep(12,[None]*6,'t12.xlsx')); await t.wait_for_selector('.bg-kq'); await t.wait_for_timeout(500)
+    kt('  làm lại xong thì hết nhắc, kể cả khi mở tuần sau',a==0 and await t.locator('#chuaTach').count()==0)
     # Trang mở từ trước khi có bản mới: mời tải lại, không tính theo quy tắc cũ
     await moi(); await t.route('**/phienban.json*',lambda r: r.fulfill(json={'ma':'moihon1','luc':9999999999999,'ban':[{'id':'2099-01-01','ten':'Bản mới','muc':['x']}]})); await t.set_input_files('#tplDrop input',T[0]); await t.wait_for_selector('#taiBan',timeout=8000)
     kt('trang bản cũ: mời tải lại trước khi tính',await t.locator('.bg-kq').count()==0); await t.unroute('**/phienban.json*')

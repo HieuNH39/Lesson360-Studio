@@ -973,6 +973,25 @@
       ds.forEach((o, i) => (o.ppct = i === ds.length - 1 ? codes.slice(i).join(",") : codes[i] || ""));
       return Object.assign(n, { rows: rows.filter((o) => o.thu || o.ppct), at: Date.now(), tay: 1 });
     },
+    // Tuần đã báo theo cách cũ: môn có TH mà tuần ấy báo quá số tiết chính khoá của bảng số tiết, không có mã TH nào.
+    // Tuần tính bằng quy tắc hiện nay có ghi mã bản (ban) nên bỏ qua. Trả về {khoá lớp–môn: [tuần]}
+    tuanThieuTH(syl, bang, ledger, th) {
+      const ra = {};
+      u.entries(ledger).forEach(([w, rec]) => {
+        if (!rec || rec.ban) return;
+        const dem = {};
+        u.vals(rec.rows || {}).forEach((o) => {
+          const key = o && o.ppct && !THAY.test(norm(o.kieu)) ? BG.keyFor(syl, o) : "";
+          if (key) String(o.ppct).split(/[,;]/).map(maOf).filter(Boolean).forEach((c) => ((dem[key] = dem[key] || { c: 0, th: 0 })[/^TH\d/i.test(c) ? "th" : "c"]++));
+        });
+        Object.entries(dem).forEach(([key, d]) => {
+          const [k, mon, lop] = key.split("|"), q = (th || {})[key] !== "khong" && BG.soTiet(bang, k, mon, lop, Number(w));
+          if (q && q.th > 0 && !d.th && d.c > q.c) (ra[key] = ra[key] || []).push(Number(w));
+        });
+      });
+      Object.values(ra).forEach((ds) => ds.sort((a, b) => a - b));
+      return ra;
+    },
     // Tệp báo giảng tuần cũ → bản ghi cho sổ
     toLedger(t) {
       return { tuan: t.tuan, at: Date.now(), src: "tep", rows: t.rows.filter((o) => o.mon && o.lop).map((o) => ({ thu: o.thu, buoi: o.buoi, tkb: o.tkb, mon: o.mon, lop: o.lop, ppct: o.ppct || "", kieu: o.kieu || "" })) };

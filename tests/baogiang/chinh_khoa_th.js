@@ -103,4 +103,16 @@ r=F(cu11(),{redo:true,lastTH:{'11|Ngữ Văn|11A2':'TH20'}});kt('  chọn TH đ�
  kt('  tiến độ lưu có số TH: không hỏi, báo tiếp',[hoi({prev:{[key]:{code:'22',th:'TH7',tuan:8}}}),ra(F(t9(),{prev:{[key]:{code:'22',th:'TH7',tuan:8}}}),'11A2')],[false,['23','24','25','TH8']]);
  kt('  môn không có tiết TH, và tuần 1: không hỏi',[F(tuan(9,tiet([[5,'SANG',4,'']],'Chuyên đề Ngữ văn','11A3')),{last:{'11|Chuyên đề Ngữ văn|11A3':'8'}}).info['11|Chuyên đề Ngữ văn|11A3'].moTH,F(tuan(1,V('','','','')),{}).info[key].moTH],[false,false]);
 }
+// 14. Chỉ đúng tuần đã báo theo cách cũ (toàn chính khoá) ở mọi môn có tiết TH; tuần báo đúng quy tắc thì không nhắc
+{const NG=[[2,'SANG'],[3,'SANG'],[4,'SANG'],[5,'SANG'],[6,'SANG'],[7,'SANG'],[2,'CHIEU'],[3,'CHIEU']],cu=[],dung=[];let mon=0;
+ for(const k of [6,7,8,9,10,11,12])for(const ten of Object.keys(syl[k].mon).filter(t=>syl[k].mon[t].some(BG.isTH))){mon++;
+  const lop=k+'A1',key=BG.keyOf(k,ten,lop),c=syl[k].mon[ten].filter(x=>!BG.isTH(x)&&!BG.isKT(x)).map(x=>x[0]),n=w=>{const q=BG.soTiet(st,k,ten,lop,w);return q.c+q.th},dong=(m)=>tiet(m.map((x,i)=>[...NG[i],2,x]),ten,lop);
+  let p=0;const l1={};for(const w of [9,10,11])l1[w]={src:'web',rows:dong(Array.from({length:n(w)},()=>c[p++]))};
+  const a=BG.tuanThieuTH(syl,st,l1);if(JSON.stringify(a[key])!=='[9,10,11]')cu.push([k,ten,a]);
+  const l2={};for(let w=1;w<=18;w++)l2[w]={src:'tep',rows:F(tuan(w,dong(Array(n(w)).fill(''))),{ledger:l2}).rows.map(x=>Object.assign({},x,{ppct:x.out}))};
+  const b=BG.tuanThieuTH(syl,st,l2);if(Object.keys(b).length)dung.push([k,ten,b]);}
+ kt(`${mon} môn–khối có TH: tuần báo toàn chính khoá được chỉ đúng`,cu,[]);kt('  18 tuần báo đúng quy tắc: không nhắc tuần nào',dung,[]);
+ const V=(m,o)=>({9:Object.assign({src:'web',rows:tiet(m.map((x,i)=>[...NG[i],2,x]),'Ngữ Văn','11A2')},o)}),T=(l,th)=>Object.values(BG.tuanThieuTH(syl,st,l,th)).flat();
+ kt('  tuần chỉ còn 3 tiết, tuần tính bằng bản mới, lớp chọn không báo TH, tiết dạy thay: không nhắc',[T(V(['23','24','25'])),T(V(['23','24','25','26'],{ban:'x'})),T(V(['23','24','25','26']),{'11|Ngữ Văn|11A2':'khong'}),T({9:{rows:[...V(['23','24','25'])[9].rows,...tiet([[6,'SANG',2,'26']],'Ngữ Văn','11A2',{kieu:'Dạy thay'})]}})],[[],[],[],[]]);
+}
 console.log(`${dat}/${tong} đạt`);process.exit(dat===tong?0:1);
