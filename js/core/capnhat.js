@@ -108,6 +108,9 @@
     );
   }
 
+  // Hỏi máy chủ ngay lúc này: trang đang mở có phải bản cũ không (quá 3 giây chưa trả lời thì cho làm tiếp)
+  const banCu = () => Promise.race([hoi(true).then(coMoi, () => false), new Promise((r) => setTimeout(r, 3000, false))]);
+
   // Tải lại trang để dùng bản mới. Xin lại chính trang này trước để trình duyệt không lấy bản cũ trong bộ nhớ đệm.
   async function lam(nut) {
     if (X.dangLam) return;
@@ -194,5 +197,5 @@
     ["pointermove", "pointerdown", "keydown", "wheel"].forEach((k) => addEventListener(k, () => (X.dongTay = Date.now()), { passive: true }));
   }
 
-  L360.CapNhat = { start, xem, _x: X };
+  L360.CapNhat = { start, xem, lam, banCu, ma: MA, ban: BAN, _x: X };
 })();

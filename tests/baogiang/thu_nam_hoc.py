@@ -24,10 +24,13 @@ def cat(k,m,w):  # tuần kiểm tra chung: tiết kiểm tra diễn ra ngoài t
     if not q: return 0
     a=sum(ke(k,m,x)[0] for x in range(1,w));L=[r for r in SYL[k][m] if not laTH(r[0])]
     return sum(1 for r in L[a:a+q[0]] if bo(m,r))
-def hetki1(k,m):  # bao nhiêu mã chính khoá thuộc học kì I theo bảng của trường
+def het(k,m,w):  # bao nhiêu mã chính khoá phải báo xong đến hết học kì I (tuần 1–18) hoặc hết năm, theo bảng của trường
     if not ke(k,m,1): return 999
-    a=sum(ke(k,m,x)[0] for x in range(1,19));L=[r for r in SYL[k][m] if not laTH(r[0])]
+    a=sum(ke(k,m,x)[0] for x in range(1,19 if w<=18 else 36));L=[r for r in SYL[k][m] if not laTH(r[0])]
     return sum(1 for r in L[:a] if not bo(m,r))
+def muc(k,m,w,da):  # tuần w, đã báo `da` mã chính khoá: mức chính khoá của tuần. Theo bảng số tiết; theo nhịp ấy không kịp hết học kì thì mới thêm
+    con=het(k,m,w)-da;sau=sum(min(ke(k,m,x)[0],max(0,sum(ke(k,m,x))-cat(k,m,x))) for x in range(w+1,19 if w<=18 else 36))
+    return min(con,max(ke(k,m,w)[0],con-sau))
 def seq(k,m):  # các mã được báo, theo thứ tự
     o=[]
     for x in SYL[k][m]:
@@ -65,7 +68,7 @@ def run(seed,cases,exp):
     off=set();coNghi=rng.random()<.5  # giáo viên có ngày nghỉ thì sổ đủ tuần, giáo viên thiếu tuần thì không có ngày nghỉ
     for _ in range(rng.choice([1,3,8]) if coNghi else 0): off.add(day(rng.randint(1,35),rng.randint(2,7)))
     cal=[{'from':d.isoformat(),'to':d.isoformat(),'note':'Nghỉ'} for d in off]
-    pos={};truth={};no={};bat={}
+    pos={};truth={}
     for w in range(1,36):
         rows=[];hdc={};dem={};dau={}
         # Số tiết thật còn lại của từng lớp trong tuần (đã trừ ngày nghỉ) → bao nhiêu tiết chính khoá
@@ -88,8 +91,7 @@ def run(seed,cases,exp):
                 if kind.startswith('#') and q and int(kind[1:])>=sum(q)-cat(k,m,w): continue
                 S=seq(k,m);T=[r[0] for r in SYL[k][m] if laTH(r[0])];i,j=pos.get(x,(0,0));tach=bool(T) and q and q[1]>0
                 if x not in dau: dau[x]=i  # đã báo bao nhiêu mã chính khoá khi vào tuần
-                gh=hetki1(k,m) if w<=18 else len(S)
-                chinh=min(con.get(x,0),q[0]+no.get(x,0),max(0,gh-dau[x])) if tach else 99
+                chinh=min(con.get(x,0),max(0,muc(k,m,w,dau[x]))) if tach else 99
                 if not nghi:
                     if dem.get(x,0)<chinh and i<len(S): c=S[i];i+=1
                     elif tach and j<len(T): c=T[j];j+=1
@@ -97,19 +99,6 @@ def run(seed,cases,exp):
                     dem[x]=dem.get(x,0)+1;pos[x]=(i,j)
             rows.append(dict(thu=t,buoi=b,tkb=str(s),mon=m,lop=lop,kieu='Lên lớp',ppct='' if nghi else c))
         truth[w]=rows
-        # Phần chính khoá tuần này chưa đủ (vì mất tiết) thì tuần sau báo bù
-        for x,(i,j) in pos.items():
-            k=int(''.join(c for c in x[1][:2] if c.isdigit()));q=ke(k,x[0],w)
-            if not q or not q[1]: continue
-            cu=bat.get(x);gh=hetki1(k,x[0])
-            if w<=18 and cu is not None and cu>=gh or w==19 and cu is not None and cu>=gh: no[x]=0  # xong chính khoá học kì I thì hết nợ
-            han=min(q[0],max(0,gh-cu)) if w<=18 and cu is not None else q[0]
-            if cu is not None:
-                di=i-cu
-                if di<han and con.get(x,0)<han: no[x]=no.get(x,0)+han-di
-                elif di>han: no[x]=max(0,no.get(x,0)-(di-han))
-            bat[x]=i
-            if w==18 and i>=gh: no[x]=0
     miss=set() if coNghi else {w for w in range(2,35) if rng.random()<rng.choice([0,.05,.2])}
     fmt=rng.random()<.5
     for w in range(1,36):

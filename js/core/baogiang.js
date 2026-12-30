@@ -5,7 +5,8 @@
      GDĐP, HĐTN-HN, Mĩ thuật, Âm nhạc, Thể chất, Tin học kiểm tra tại lớp: báo tiết kiểm tra như tiết thường;
      các môn còn lại kiểm tra tập trung: không báo tiết kiểm tra giữa kì, cuối kì.
    - Môn có tiết tự học, tăng cường (mã TH… : Toán, Ngữ văn, môn tự chọn lớp 12): hai dãy số chạy riêng. Mỗi tuần báo đủ số tiết chính khoá
-     theo bảng phân chia số tiết của trường trước, các tiết còn lại trong tuần mới lần lượt là TH. Tuần mất tiết thì TH dồn sang tuần sau.
+     theo bảng phân chia số tiết của trường trước, các tiết còn lại trong tuần mới lần lượt là TH. Tuần mất tiết thì số thứ tự lùi sang tuần sau, không báo dồn:
+     tuần sau vẫn đúng số tiết chính khoá ấy rồi tới TH. Chỉ khi theo nhịp đó không kịp xong chính khoá trong học kì thì mới báo thêm (BG.fill, L.mucC).
      Báo hết tiết chính khoá của học kì I (theo bảng số tiết) thì các tiết còn lại của học kì I là TH; tuần 19 mới sang tiết của học kì II.
    - Phân chia số tiết (BG.soTiet): số tiết chính khoá, TH mỗi tuần của từng khối – môn. Dùng để tách TH và để tính bù tuần chưa có trong sổ
      (Lịch sử, Địa lí THCS đổi số tiết theo từng chặng tuần nên không đếm theo thời khoá biểu của tuần khác được).
@@ -595,16 +596,22 @@
         // Dòng chính khoá cuối cùng của học kì I theo bảng số tiết. Trong học kì I, lớp có tiết TH báo xong chính khoá học kì I
         // thì các tiết còn lại là TH, không lấn sang tiết của học kì II
         L.hk1 = luy[HK1] && day.c.length ? L.toi(-1, luy[HK1], "c") : -1;
-        L.conLai = (p, w, bo) => day.c.filter((i) => i > p && L.ok(i) && (w > HK1 || L.hk1 < 0 || i <= L.hk1) && !(bo && bo.has(i))).length;
-        // Phần chính khoá còn nợ sau một tuần: tuần ít tiết hơn số chính khoá phải dạy (han) thì phần thiếu dồn sang tuần sau
-        L.noSau = (no, han, di, n) => (di < han && n < han ? no + han - di : di > han ? Math.max(0, no - (di - han)) : no);
-        L.hetNo = (c, w) => !L.conLai(c, w) || (w === HK1 + 1 && !L.conLai(c, HK1)); // xong chính khoá của học kì thì hết nợ
-        // Một tuần dạy đủ theo bảng số tiết (trừ `mat` tiết rơi vào ngày nghỉ) thì báo lần lượt những dòng nào; v = {c, th, no}.
-        // Kiểm tra tập trung diễn ra ngoài thời khoá biểu: tuần nào có tiết kiểm tra thì lớp bớt đúng số tiết ấy.
-        // Mất tiết thì mất TH trước, rồi mới tới chính khoá. Trả về số tiết của lớp trong tuần
+        const nam = luy[35] && day.c.length ? L.toi(-1, luy[35], "c") : -1;
+        // Còn bao nhiêu tiết chính khoá chưa báo của học kì I (tuần 1–18) hoặc của cả năm (từ tuần 19)
+        L.conLai = (p, w, bo) => day.c.filter((i) => i > p && L.ok(i) && ((w > HK1 ? nam : L.hk1) < 0 || i <= (w > HK1 ? nam : L.hk1)) && !(bo && bo.has(i))).length;
+        // Kiểm tra tập trung diễn ra ngoài thời khoá biểu: tuần nào có tiết kiểm tra thì lớp bớt đúng số tiết ấy
+        const ktT = luy.map((_, w) => (w && L.boKT ? day.c.slice(luy[w - 1], luy[w]).filter((i) => isKT(L.rows[i])).length : 0));
+        // Tuần w lớp có n tiết, học kì còn `con` tiết chính khoá chưa báo: báo bao nhiêu tiết chính khoá?
+        // Đúng số tiết chính khoá của tuần trong bảng số tiết, các tiết còn lại là TH. Tuần mất tiết thì cả hai dãy số lùi sang tuần sau, tuần sau
+        // vẫn báo đúng số ấy. Chỉ khi theo nhịp đó không kịp xong chính khoá trong học kì thì mới báo thêm chính khoá
+        L.mucC = (w, con, n) => {
+          let sau = 0;
+          for (let x = w + 1; x <= (w > HK1 ? 35 : HK1); x++) if (bang[x]) sau += Math.min(bang[x].c, Math.max(0, L.nHay(x) - ktT[x]));
+          return Math.min(n, con, Math.max((bang[w] && bang[w].c) || L.c, luy[35] ? con - sau : 0));
+        };
+        // Một tuần dạy đủ (trừ `mat` tiết rơi vào ngày nghỉ) thì báo lần lượt những dòng nào; v = {c, th}
         L.motTuan = (w, v, mat, ghi) => {
-          const p = L.kh(w), kt = L.boKT ? day.c.slice(luy[w - 1], luy[w]).filter((i) => isKT(L.rows[i])).length : 0;
-          const co = Math.max(0, p.c + (L.tach ? p.th : 0) - mat - kt), n = Math.min(co, p.c + (L.tach ? v.no : 0), L.tach ? L.conLai(v.c, w) : Infinity);
+          const p = bang[w], co = Math.max(0, (L.tach ? L.nHay(w) : p.c) - mat - ktT[w]), n = L.tach ? L.mucC(w, L.conLai(v.c, w), co) : co;
           let x = 0;
           for (; x < n; x++) {
             const i = BG.nextOk(L, v.c);
@@ -616,20 +623,13 @@
             if (i === v.th) break;
             ghi((v.th = i));
           }
-          return co;
         };
-        // Theo bảng số tiết, hết tuần w thì báo đến đâu
+        // Theo bảng số tiết, hết tuần w thì báo đến đâu; kt = số tiết kiểm tra tập trung đã qua
         L.viTri = (w) => {
-          if (!(w > 0) || !luy[Math.min(w, 35)]) return null;
-          if (!L.tach) return { c: L.toi(-1, luy[Math.min(w, 35)], "c"), th: -1 };
-          const v = { c: -1, th: -1, no: 0 };
-          for (let x = 1; x <= w; x++) {
-            if (!L.kh(x)) continue;
-            if (L.hetNo(v.c, x)) v.no = 0;
-            const cu = v.c, han = Math.min(L.kh(x).c, L.conLai(cu, x)), n = L.motTuan(x, v, 0, () => {});
-            v.no = L.noSau(v.no, han, L.demOk(v.c) - L.demOk(cu), n);
-          }
-          return v;
+          const x = Math.min(w, 35), v = { c: -1, th: -1 };
+          if (!(w > 0) || !luy[x]) return null;
+          if (L.tach) for (let y = 1; y <= x; y++) if (bang[y]) L.motTuan(y, v, 0, () => {});
+          return { c: L.toi(-1, luy[x], "c"), th: v.th, kt: ktT.slice(0, x + 1).reduce((a, b) => a + b, 0) };
         };
         const tu = {}; // tuần → chỉ số đã báo trong sổ
         let seenW = 0;
@@ -662,10 +662,25 @@
           seenW = Number(old.tuan) || 0;
         }
         L.seenW = seenW;
+        // Mỗi tuần lớp thường có mấy tiết: số hay gặp nhất ở các tuần đã biết có cùng số tiết trong bảng (Toán 10 học kì I 4 tiết, học kì II 5 tiết);
+        // chưa biết tuần nào như vậy thì theo bảng
+        const tongT = (w) => (bang[w] ? bang[w].c + bang[w].th : 0), lan = {};
+        Object.keys(tu).filter((w) => Number(w) !== cur).map((w) => [w, tu[w].n]).concat(cur ? [[cur, cnt(tpl.rows, key, cur)]] : []).forEach(([w, n]) => {
+          const a = (lan[tongT(w)] = lan[tongT(w)] || {});
+          if (n) a[n] = (a[n] || 0) + 1;
+        });
+        L.nHay = (w) => {
+          const a = lan[tongT(w)] || {};
+          return Number(Object.keys(a).sort((x, y) => a[y] - a[x] || y - x)[0]) || tongT(w);
+        };
         const kh = L.viTri(cur - 1);
-        if (kh) L.khoach = { c: kh.c, th: kh.th, lech: 0 };
-        // Nhanh (+) hay chậm (−) bao nhiêu tiết so với bảng số tiết
-        const tinhLech = (kh) => kh && (L.khoach.lech = L.tach ? L.demOk(L.ptr) - L.demOk(kh.c) : L.dem(L.ptr, "c") - L.dem(kh.c, "c"));
+        if (kh) L.khoach = { c: day.c.filter((i) => i <= kh.c && L.ok(i)).pop(), th: kh.th, lech: 0 };
+        // Nhanh (+) hay chậm (−) bao nhiêu tiết so với bảng số tiết. Tiết kiểm tra tập trung không báo nên lớp có tiết TH được nhanh hơn chừng ấy
+        const tinhLech = (kh) => {
+          if (!kh) return;
+          const x = L.tach ? L.demOk(L.ptr) - L.demOk(kh.c) : L.dem(L.ptr, "c") - L.dem(kh.c, "c");
+          L.khoach.lech = L.tach && x > 0 ? Math.max(0, x - kh.kt) : x;
+        };
         const manT = (opt.lastTH || {})[key], man = (opt.last || {})[key];
         const themTay = () => {
           if (manT != null) (L.pth = manT === "" ? -1 : L.idx(manT)), (L.manualTH = true);
@@ -715,14 +730,11 @@
         // (môn không có trong bảng thì coi như dạy đủ theo thời khoá biểu). Dãy nào (chính khoá, TH) đã có tuần sau ghi rồi thì theo tuần sau
         const coMa = (w, loai) => !!tu[w] && tu[w][loai].length > 0, biet = before.filter((w) => coMa(w, "c") || coMa(w, "th"));
         const cuoi = { c: before.filter((w) => coMa(w, "c")).pop() || 0, th: before.filter((w) => coMa(w, "th")).pop() || 0 };
-        const tuanDau = biet.length ? biet[0] : seenW, v = biet.length ? { c: -1, th: -1, no: 0 } : { c: L.ptr, th: L.pth, no: 0 }, dinh = { c: -1, th: -1 }, bu = [];
+        const tuanDau = biet.length ? biet[0] : seenW, v = biet.length ? { c: -1, th: -1 } : { c: L.ptr, th: L.pth }, dinh = { c: -1, th: -1 };
         for (let w = tuanDau; w < cur; w++) {
-          const p = L.kh(w), cu = v.c, moi = w === tuanDau;
-          if (L.tach && !moi && L.hetNo(cu, w)) (v.no = 0), (bu.length = 0);
-          let n = 0; // số tiết của lớp trong tuần
+          const p = L.kh(w);
           if (biet.includes(w)) {
             ["c", "th"].forEach((loai) => coMa(w, loai) && (v[loai] = dinh[loai] = Math.max(dinh[loai], ...tu[w][loai])));
-            n = tu[w].n;
           } else if (gaps.includes(w) && (opt.gap || {})[w] !== "bo") {
             const ghi = (i) => w > cuoi[isTH(L.rows[i]) ? "th" : "c"] && ghiBu(i, w);
             const near = before.filter((x) => x < w).pop();
@@ -730,26 +742,19 @@
               // Tiết rơi vào ngày nghỉ của trường (theo thời khoá biểu gần nhất) thì không dạy
               const cua = (rows) => rows.filter((o) => !thay(o) && !nghi(o) && BG.keyFor(opt.syl, o) === key);
               const gan = near && cua(led[near]).length ? cua(led[near]) : cua(tpl.rows);
-              n = L.motTuan(w, v, gan.filter((o) => BG.isOff(tpl, o.thu, w, opt.cal)).length, ghi);
+              L.motTuan(w, v, gan.filter((o) => BG.isOff(tpl, o.thu, w, opt.cal)).length, ghi);
             } else if (w > cuoi.c) {
-              n = (near && cnt(led[near], key, w)) || cnt(tpl.rows, key, w);
-              for (let x = n; x > 0; x--) {
+              for (let x = (near && cnt(led[near], key, w)) || cnt(tpl.rows, key, w); x > 0; x--) {
                 const i = BG.nextOk(L, v.c);
                 if (i < 0) break;
                 ghi((v.c = i));
               }
             }
           }
-          if (!L.tach || moi) continue;
-          const no = v.no;
-          v.no = L.noSau(no, Math.min(p && p.c ? p.c : L.c, L.conLai(cu, w)), L.demOk(v.c) - L.demOk(cu), n);
-          v.no > no ? bu.push(w) : v.no || (bu.length = 0);
         }
         (L.ptr = v.c), (L.pth = v.th);
         themTay();
         tinhLech(kh);
-        if (L.tach && L.hetNo(L.ptr, cur)) v.no = 0;
-        if (v.no) (L.no = v.no), (L.noTuan = bu.slice());
         return L;
       };
 
@@ -772,9 +777,11 @@
       });
       // Mỗi lớp: tuần này mấy tiết chính khoá, còn lại là TH
       Object.values(lists).forEach((L) => {
-        const cq = (opt.cq || {})[L.key], n = L.n || 0, con = L.tach ? (L.cdC || 0) + L.conLai(L.ptr, cur || HK1 + 1, L.taken) : 0;
-        L.soC = !L.tach ? n : Math.min(n, cq != null && cq !== "" ? Math.max(0, Number(cq) || 0) : Math.min(L.c + (L.no || 0), con));
-        L.conC1 = L.tach && cq == null && con < Math.min(n, L.c + (L.no || 0)) ? con : null; // học kì (hoặc cả năm) chỉ còn chừng này tiết chính khoá
+        const cq = (opt.cq || {})[L.key], n = L.n || 0, biet = !L.need || L.hint != null;
+        const con = L.tach ? (biet ? (L.cdC || 0) + L.conLai(L.need ? L.hint : L.ptr, cur || HK1 + 1, L.taken) : Infinity) : 0;
+        L.soC = !L.tach ? n : Math.min(n, cq != null && cq !== "" ? Math.max(0, Number(cq) || 0) : biet ? L.mucC(cur, con, n) : L.c); // chưa biết đã báo đến đâu thì chỉ theo số tiết của tuần
+        L.them = L.tach && (cq == null || cq === "") ? Math.max(0, L.soC - L.c) : 0; // báo thêm để kịp xong chính khoá trong học kì
+        L.conC1 = L.tach && cq == null && con < Math.min(n, L.c) ? con : null; // học kì (hoặc cả năm) chỉ còn chừng này tiết chính khoá
         L.conC = L.tach ? Math.max(0, L.soC - (L.cdC || 0)) : Infinity;
       });
       const bao = (ws) => `tuần ${[...new Set(ws)].sort((x, y) => x - y).join(", ")}`;
@@ -891,7 +898,7 @@
         lst[L.key] = {
           manual: !!L.manual, manualTH: !!L.manualTH, theoKH: !!L.theoKH, need: !!L.need, home: !!L.home, tuan: L.seenW || 0, cu: ma("c"), cuTH: ma("th"),
           tuTep: L.tuTep ? (L.rows[L.dauTep] || [""])[0] : null, conC: L.conC1 == null ? null : L.conC1,
-          tach: L.tach, coTH: L.coTH, boKT: L.boKT, n: L.n || 0, c: L.c, soC: L.soC, no: L.no || 0, noTuan: L.noTuan || [],
+          tach: L.tach, coTH: L.coTH, boKT: L.boKT, n: L.n || 0, c: L.c, soC: L.soC, them: L.them || 0,
           khoach: L.khoach ? { c: (L.rows[L.khoach.c] || [])[0] || "", th: (L.rows[L.khoach.th] || [])[0] || "", lech: L.khoach.lech } : null
         };
         if (L.ptr >= 0) last[L.key] = L.rows[L.ptr][0];
@@ -1208,6 +1215,7 @@
         ma: tpl.maGv || "",
         tuan,
         at: Date.now(),
+        ban: (L360.CapNhat && L360.CapNhat.ma) || "", // bản đang chạy, để biết tuần nào tính bằng bản cũ
         rows: rows.filter((o) => o.mon && o.lop).map((o) => ({ thu: o.thu, buoi: o.buoi, tkb: o.tkb, mon: o.mon, lop: o.lop, ppct: o.out || "", kieu: o.kieuOut || "" }))
       });
     },

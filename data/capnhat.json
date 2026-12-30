@@ -1,5 +1,18 @@
 [
  {
+  "id": "2026-12-30",
+  "ten": "Báo giảng: tuần nào cũng có TH đúng nhịp",
+  "muc": [
+   "Toán, Ngữ văn, môn tự chọn lớp 12: mỗi tuần báo đúng số tiết chính khoá theo bảng số tiết rồi tới TH. Tuần mất tiết hoặc tuần kiểm tra tập trung thì số thứ tự lùi sang tuần sau, không báo dồn chính khoá nên tuần sau vẫn có TH.",
+   "Lớp nào chậm đến mức không kịp xong chính khoá trong học kì thì hệ thống mới báo thêm chính khoá và ghi rõ ở mục 3.",
+   "Trang mở từ trước khi có bản mới thì hệ thống mời tải lại trước khi tính, để không tính theo quy tắc cũ."
+  ],
+  "trang": [
+   "baogiang.html",
+   "Mở Báo giảng"
+  ]
+ },
+ {
   "id": "2026-12-29e",
   "ten": "Báo giảng: làm lại nhiều tuần một lượt",
   "muc": [

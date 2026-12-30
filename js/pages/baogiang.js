@@ -171,9 +171,9 @@
       }
       const kh = inf.khoach, lech = kh && !inf.need && !inf.theoKH ? kh.lech : 0, th = inf.cuTH || [], dTH = st.lastTH[k.key], nTH = (inf.n || 0) - inf.soC;
       const nay = inf.tach
-        ? `<label class="bg-cq"><input type="number" class="sm" min="0" max="${inf.n}" value="${inf.soC}" data-cq="${u.esc(k.key)}"> chính khoá</label><div class="tiny">${`<b>${Math.max(0, nTH)}</b> tiết TH`}</div>${inf.no && st.cq[k.key] == null ? `<div class="tiny bg-am">Bù ${inf.no} tiết chính khoá tuần ${noiTuan(inf.noTuan)} chưa báo đủ</div>` : ""}${inf.conC != null ? `<div class="tiny">${inf.conC ? `Còn ${inf.conC} tiết chính khoá` : "Đã xong chính khoá"}${cur <= BG.HK1 ? " của học kì I" : ""}</div>` : ""}`
-        : `<b>${inf.n || k.n}</b> tiết`;
-      return `<tr class="${inf.need ? "warn" : ""}">${dau0}${ws.map((w) => oTuan(k, w)).join("")}<td>${chon(k, false)}${inf.tach ? `<div class="tiny muted">${th.length && dTH == null ? `TH đến ${u.esc(th[th.length - 1])}` : cur > 1 ? chon(k, true) : ""}</div>` : ""}${so ? `<div class="tiny bg-am">Bỏ sót trong sổ: ${so.slice(0, 6).map(u.esc).join(", ")}${so.length > 6 ? "…" : ""}</div>` : ""}${Math.abs(lech) > 1 ? `<div class="tiny muted">${lech > 0 ? "Nhanh" : "Chậm"} ${Math.abs(lech)} tiết so với bảng số tiết (tuần ${cur - 1}: tiết ${u.esc(kh.c)})</div>` : ""}</td><td>${nay}<button type="button" class="bg-tc" data-tc="${u.esc(k.key)}">Tuỳ chọn</button></td></tr>`;
+        ? `<label class="bg-cq"><input type="number" class="sm" min="0" max="${inf.n}" value="${inf.soC}" data-cq="${u.esc(k.key)}"> chính khoá</label><div class="tiny">${`<b>${Math.max(0, nTH)}</b> tiết TH`}</div>${inf.them ? `<div class="tiny bg-am">Thêm ${inf.them} tiết để kịp xong chính khoá ${cur <= BG.HK1 ? "học kì I" : "năm học"}</div>` : inf.n && !nTH && inf.conC == null && st.cq[k.key] == null ? `<div class="tiny">Tuần này lớp chỉ có ${inf.n} tiết</div>` : ""}${inf.conC != null ? `<div class="tiny">${inf.conC ? `Còn ${inf.conC} tiết chính khoá` : "Đã xong chính khoá"}${cur <= BG.HK1 ? " của học kì I" : ""}</div>` : ""}`
+        : `<b>${inf.n || k.n}</b> tiết${inf.coTH && !inf.need ? `<div class="tiny bg-am">${st.th[k.key] === "khong" ? "Đang chọn không báo TH" : "Theo bảng số tiết, tuần này không có TH"}</div>` : ""}`;
+      return `<tr class="${inf.need ? "warn" : ""}">${dau0}${ws.map((w) => oTuan(k, w)).join("")}<td>${chon(k, false)}${inf.tach ? `<div class="tiny muted">${th.length && dTH == null ? `TH đến ${u.esc(th[th.length - 1])}` : cur > 1 ? chon(k, true) : ""}</div>` : ""}${so ? `<div class="tiny bg-am">Bỏ sót trong sổ: ${so.slice(0, 6).map(u.esc).join(", ")}${so.length > 6 ? "…" : ""}</div>` : ""}${Math.abs(lech) > 2 ? `<div class="tiny muted">${lech > 0 ? "Nhanh" : "Chậm"} ${Math.abs(lech)} tiết so với bảng số tiết (tuần ${cur - 1}: tiết ${u.esc(kh.c)})</div>` : ""}</td><td>${nay}<button type="button" class="bg-tc" data-tc="${u.esc(k.key)}">Tuỳ chọn</button></td></tr>`;
     }).join("")}</table></div>${dau > 1 || st.rong ? `<button type="button" class="btn sm ghost" id="rong" style="margin-top:6px">${st.rong === true ? "Thu gọn, chỉ xem các tuần gần đây" : "Xem các tuần trước"}</button>` : ""}`;
   }
   // Tuỳ chọn riêng của một lớp – môn: có báo TH, có báo tiết kiểm tra không
@@ -334,9 +334,9 @@
         }
       </div>
       <aside class="col" style="gap:16px;min-width:0">
-        <section class="card bg-rules"><h3>Quy tắc điền</h3><ul class="small">
+        <section class="card bg-rules"><h3>Quy tắc điền</h3>${L360.CapNhat && L360.CapNhat.ban ? `<p class="tiny muted" style="margin:-4px 0 8px">Bản cập nhật ${L360.CapNhat.ban.slice(0, 10).split("-").reverse().join("/")}</p>` : ""}<ul class="small">
           <li>Báo lần lượt theo từng tuần; mỗi tiết của một lớp chỉ báo một lần.</li>
-          <li><b>Môn có tiết TH</b> (Toán, Ngữ văn, môn tự chọn lớp 12): mỗi tuần báo đủ số tiết chính khoá trước, các tiết còn lại lần lượt là TH. Ví dụ Ngữ văn 10 có 5 tiết: 3 tiết chính khoá rồi TH1, TH2. Tuần chỉ còn 4 tiết thì TH2 dồn sang tuần sau.</li>
+          <li><b>Môn có tiết TH</b> (Toán, Ngữ văn, môn tự chọn lớp 12): mỗi tuần báo đủ số tiết chính khoá trước, các tiết còn lại lần lượt là TH. Ví dụ Ngữ văn 10 có 5 tiết: 3 tiết chính khoá rồi TH1, TH2. Tuần chỉ còn 4 tiết thì TH2 sang tuần sau. Tuần mất cả tiết chính khoá thì số thứ tự lùi sang tuần sau, tuần sau vẫn 3 tiết chính khoá.</li>
           <li>Thiếu tuần trong sổ thì tính bù theo bảng phân chia số tiết của trường, kể cả môn đổi số tiết giữa kì như Lịch sử, Địa lí THCS.</li>
           <li>Hết tiết chính khoá của học kì I mà vẫn còn tuần thì các tiết còn lại là TH. Tuần 19 mới sang tiết của học kì II.</li>
           <li><b>Kiểm tra tại lớp</b> (GDĐP, HĐTN-HN, Mĩ thuật, Âm nhạc, Thể chất, Tin học): báo tiết kiểm tra như tiết thường.</li>
@@ -468,6 +468,12 @@
   function bind() {
     bindDrop("tplDrop", async (fs) => {
       try {
+        // Trang mở từ hôm trước vẫn chạy quy tắc cũ: hỏi máy chủ trước khi tính, có bản mới thì mời tải lại
+        if (L360.CapNhat && (await L360.CapNhat.banCu())) {
+          const m = u.modal(`<h2 style="margin-top:0">Báo giảng đã có bản mới</h2><p>Trang đang mở là bản cũ, tính theo quy tắc cũ. Thầy cô tải lại trang rồi chọn lại tệp.</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn primary" id="taiBan">Tải lại trang</button></div>`);
+          u.$("#taiBan", m.el).onclick = (e) => L360.CapNhat.lam(e.currentTarget);
+          return;
+        }
         const doc = [], q = [], bo = [];
         for (const f of fs) doc.push(Object.assign(await BG.readTemplate(f), { luc: f.lastModified || 0 }));
         // Hai tệp cùng một tuần thì dùng tệp mới hơn
