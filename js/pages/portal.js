@@ -44,7 +44,7 @@
       ]
         .map(([n, t, d]) => `<div class="pt-st"><span>${n}</span><b>${t}</b><p class="small muted">${d}</p></div>`)
         .join("")}</div>
-      <div class="row" style="margin-top:14px"><a class="btn primary" href="${q("giaovien.html?pack=" + encodeURIComponent((packs.find((p) => /^ls10/.test(p.id)) || packs[0]).id))}">${ic("play")} Dạy thử bài mẫu</a><a class="btn" href="${q("huongdan.html")}">${ic("book")} Hướng dẫn sử dụng</a></div></section>`
+      <div class="row" style="margin-top:14px"><a class="btn primary" href="${q("giaovien.html?pack=" + encodeURIComponent((packs.find((p) => /^ls10/.test(p.id)) || packs[0]).id))}">${ic("play")} Dạy thử bài mẫu</a><a class="btn" href="${q("arena.html")}">${ic("trophy")} Chơi thử 360° Arena</a><a class="btn" href="${q("huongdan.html")}">${ic("book")} Hướng dẫn sử dụng</a></div></section>`
         : ""
     }
     <section class="pt-pils">${pillars

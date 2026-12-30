@@ -33,7 +33,7 @@
         K.thay(b, `<div class="ch-a">${IC.gio}${hen ? `<span>Tự bắt đầu sau <b id="henT"></b></span><button type="button" data-a="henH" title="Bỏ hẹn" aria-label="Bỏ hẹn">${IC.dong}</button>` : `<span>Tự bắt đầu sau</span><select data-v="henP" aria-label="Số phút">${[1, 2, 3, 5, 10].map((x) => `<option value="${x}" ${K.henP() === x ? "selected" : ""}>${x} phút</option>`).join("")}</select><button type="button" data-a="henB" ${N ? "" : "disabled"} title="Hẹn giờ" aria-label="Hẹn giờ">${IC.choi}</button>`}</div><button type="button" class="nc" data-a="step" ${s.off ? "disabled" : ""}>Bắt đầu</button>`);
         K.thay(d, `${IC.nguoi}<b>${N}${V.si ? `<small>/${V.si}</small>` : ""}</b>`);
         o0.hidden = !!N;
-        K.thay(o0.lastElementChild, giay ? "Giơ thẻ lên, thầy cô quét là có tên" : "Mở điện thoại, vào trang trên hoặc quét mã");
+        K.thay(o0.lastElementChild, giay ? "Giơ thẻ lên, thầy cô quét là có tên" : L360.isLocal ? "Bản dùng thử một máy: mở trang chủ ở tab khác rồi nhập mã này" : "Mở điện thoại, vào trang trên hoặc quét mã");
         // ----- Xếp chỗ: mỗi bạn một ô, hàng cuối canh giữa
         const l = V.theoVao, [, c0, tran, chu] = BAC.find((x) => N <= x[0]), cot = c0 || Math.max(1, N), hang = Math.max(1, Math.ceil(N / cot)), o = Math.min(200, (1600 - 2 * LE) / cot), vung = K.H() - TREN - 14, ten = chu + 9;
         // một ô từ trên xuống: người, thành đĩa (5% chiều cao), khe hẹp, tên, khe rộng

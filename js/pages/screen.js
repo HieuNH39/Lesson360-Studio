@@ -75,7 +75,7 @@
     const ten = co.sort((a, b) => a[0].localeCompare(b[0]));
     el.innerHTML = `<div class="lb"><div class="lb-q"><div class="lb-qr">${u.qr(joinUrl(), 8)}</div><p>Mã phòng</p><b>${u.esc(R)}</b></div>
       <div class="lb-t"><p class="lb-n">${[pm && pm.subject ? pm.subject + (pm.grade ? " " + pm.grade : "") : "", pm && pm.label, meta.className ? "Lớp " + meta.className : ""].filter(Boolean).map(u.esc).join(" · ")}</p>
-      <p class="lb-c">Quét mã QR, hoặc mở <b>${u.esc(joinUrl().replace(/^https?:\/\//, "").replace(/\?.*$/, ""))}</b> rồi nhập mã phòng. Chọn tên của em${groups.length ? " và nhóm" : ""}.</p>
+      <p class="lb-c">${L360.isLocal ? "Bản dùng thử một máy: mở trang chủ ở tab khác rồi nhập mã phòng." : `Quét mã QR, hoặc mở <b>${u.esc(joinUrl().replace(/^https?:\/\//, "").replace(/\?.*$/, ""))}</b> rồi nhập mã phòng.`} Chọn tên của em${groups.length ? " và nhóm" : ""}.</p>
       <div class="lb-d"><div class="lb-s"><b>${co.length}/${meta.classSize}</b><span>bạn đã vào lớp</span></div>${nhan ? NL.tienDo(nhan, co.length, Number(meta.classSize) || 30, { kieu: "luoi" }) : ""}</div>
       ${ten.length ? `<div class="lb-te">${ten.slice(-24).map(([c, r]) => `<span>${u.esc(r.name || c)}</span>`).join("")}</div>` : ""}
       ${groups.length > 1 ? `<div class="lb-g">${groups.map((g) => `<span style="--g:${u.esc(g.color)}"><b>${u.esc(g.name)}</b><i>${co.filter(([, r]) => r.group === g.id).length}</i></span>`).join("")}</div>` : ""}<div class="lb-am"></div></div></div>`;

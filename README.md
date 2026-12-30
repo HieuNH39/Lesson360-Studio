@@ -11,7 +11,7 @@ Tác giả: Nguyễn Hữu Hiệu, giáo viên Lịch sử, Tổ Khoa học xã 
 | Dùng thử, không cần tài khoản | https://hieunh39.github.io/Lesson360-Studio/index.html?che-do=dien-tap&dev=1 |
 | Hướng dẫn sử dụng (36 trang) | https://hieunh39.github.io/Lesson360-Studio/huongdan.html |
 
-Ở bản dùng thử, dữ liệu chỉ nằm trên máy đang mở và không gửi lên máy chủ. Trang chủ có sẵn ba bước thử một tiết học trên cùng một máy: bấm **Dạy thử bài mẫu** rồi **Mở phòng**, bấm **Mở màn chiếu**, và vào lớp bằng mã phòng ở một tab khác.
+Ở bản dùng thử, dữ liệu chỉ nằm trên máy đang mở và không gửi lên máy chủ. Trang chủ có sẵn ba bước thử một tiết học trên cùng một máy: bấm **Dạy thử bài mẫu** rồi **Mở phòng**, bấm **Mở màn chiếu**, và vào lớp bằng mã phòng ở một tab khác. 360° Arena có sẵn một bộ mẫu 10 câu để chơi thử theo cách đó.
 
 ## Có những gì
 

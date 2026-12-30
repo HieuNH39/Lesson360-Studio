@@ -945,7 +945,7 @@
     if (st.step < 0) {
       const miss = meta.classId ? Room.codes(meta.classSize).filter((c) => !(d.roster && d.roster[c] && d.roster[c].uid)) : [];
       put(ctrl, `<div class="gv-cho"><div class="gv-qr">${u.qr(studentUrl(host.room), 5)}</div>
-        <div><span class="pill">Phòng chờ</span><h2 style="margin-top:8px">${u.esc(host.pack.title)}</h2><p>Học sinh quét mã QR hoặc mở <b>${u.esc(studentUrl(host.room))}</b>, chọn mã và nhóm.</p>
+        <div><span class="pill">Phòng chờ</span><h2 style="margin-top:8px">${u.esc(host.pack.title)}</h2><p>${L360.isLocal ? `Bản dùng thử một máy: <a href="${u.esc(studentUrl(host.room))}" target="_blank" rel="noopener">mở trang học sinh ở tab mới</a>, chọn số thứ tự và nhóm.` : `Học sinh quét mã QR hoặc mở <b>${u.esc(studentUrl(host.room))}</b>, chọn mã và nhóm.`}</p>
         <p style="font-size:1.4rem"><b>${joined.length}</b>/${meta.classSize} đã vào lớp</p>${
         !meta.classId ? "" : miss.length ? `<p class="small muted" style="margin:-4px 0 8px">Chưa vào (${miss.length}): ${u.esc(miss.slice(0, 14).map((c) => `${c} ${((d.roster || {})[c] || {}).name || ""}`).join(", "))}${miss.length > 14 ? "…" : ""}. Khi thầy cô bấm “Bắt đầu tiết học”, các em chưa vào được ghi vắng.</p>` : `<p class="small" style="margin:-4px 0 8px;color:var(--ok)">Đủ sĩ số</p>`
       }

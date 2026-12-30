@@ -1,0 +1,224 @@
+{
+ "title": "Văn minh Ai Cập cổ đại (bộ mẫu)",
+ "mon": "Lịch sử",
+ "lop": 10,
+ "th": "sandau",
+ "qs": [
+  {
+   "id": "mau1",
+   "mat": "",
+   "rs": [],
+   "tag": "Văn minh Ai Cập cổ đại",
+   "pt": 1,
+   "time": 0,
+   "img": "",
+   "media": "",
+   "type": "mcq",
+   "q": "Ai gọi Ai Cập là “tặng phẩm của sông Nin”?",
+   "opts": [
+    "Săm-pô-li-ông",
+    "Hê-rô-đốt",
+    "Pi-ta-go",
+    "Ác-si-mét"
+   ],
+   "key": "1",
+   "exp": "Nhà sử học Hy Lạp cổ đại Hê-rô-đốt nhận xét Ai Cập là tặng phẩm của sông Nin.",
+   "lv": "B"
+  },
+  {
+   "id": "mau2",
+   "mat": "",
+   "rs": [],
+   "tag": "Văn minh Ai Cập cổ đại",
+   "pt": 1,
+   "time": 0,
+   "img": "",
+   "media": "",
+   "type": "mcq",
+   "q": "Chữ viết của người Ai Cập cổ đại là",
+   "opts": [
+    "chữ hình nêm",
+    "chữ cái La-tinh",
+    "chữ tượng hình",
+    "chữ Phạn"
+   ],
+   "key": "2",
+   "exp": "Người Ai Cập dùng chữ tượng hình; chữ hình nêm là của người Lưỡng Hà.",
+   "lv": "B"
+  },
+  {
+   "id": "mau3",
+   "mat": "",
+   "rs": [],
+   "tag": "Văn minh Ai Cập cổ đại",
+   "pt": 1,
+   "time": 0,
+   "img": "",
+   "media": "",
+   "type": "mcq",
+   "q": "Người Ai Cập cổ đại viết chữ chủ yếu trên",
+   "opts": [
+    "thẻ tre ghép",
+    "giấy pa-pi-rút",
+    "phiến đất sét",
+    "tấm lụa"
+   ],
+   "key": "1",
+   "exp": "Giấy pa-pi-rút (papyrus) làm từ thân cây cói mọc ven sông Nin.",
+   "lv": "B"
+  },
+  {
+   "id": "mau4",
+   "mat": "",
+   "rs": [],
+   "tag": "Văn minh Ai Cập cổ đại",
+   "pt": 1,
+   "time": 0,
+   "img": "",
+   "media": "",
+   "type": "dien",
+   "q": "Lịch của người Ai Cập cổ đại chia một năm thành 12 tháng, mỗi tháng 30 ngày, cộng thêm mấy ngày cuối năm?",
+   "opts": [
+    "5",
+    "năm"
+   ],
+   "key": "",
+   "exp": "12 tháng × 30 ngày, cộng thêm 5 ngày cuối năm = 365 ngày.",
+   "lv": "H"
+  },
+  {
+   "id": "mau5",
+   "mat": "",
+   "rs": [],
+   "tag": "Văn minh Ai Cập cổ đại",
+   "pt": 1,
+   "time": 0,
+   "img": "",
+   "media": "",
+   "type": "mcq",
+   "q": "Công trình nào là lăng mộ của các pharaoh?",
+   "opts": [
+    "Kim tự tháp",
+    "Vườn treo Ba-bi-lon",
+    "Vạn Lý Trường Thành",
+    "Đền Pác-tê-nông"
+   ],
+   "key": "0",
+   "exp": "Kim tự tháp là lăng mộ của các pharaoh, tiêu biểu là kim tự tháp Kê-ốp.",
+   "lv": "B"
+  },
+  {
+   "id": "mau6",
+   "mat": "",
+   "rs": [],
+   "tag": "Văn minh Ai Cập cổ đại",
+   "pt": 1,
+   "time": 0,
+   "img": "",
+   "media": "",
+   "type": "mcq",
+   "q": "Nhu cầu nào thúc đẩy người Ai Cập giỏi hình học?",
+   "opts": [
+    "Xây dựng nhà ở cho dân",
+    "Buôn bán trên đường biển",
+    "Đo đạc lại ruộng đất sau lũ",
+    "Đúc tiền đồng để trao đổi"
+   ],
+   "key": "2",
+   "exp": "Lũ sông Nin xoá ranh giới ruộng đất, nên phải đo đạc, tính diện tích lại sau mỗi mùa lũ.",
+   "lv": "H"
+  },
+  {
+   "id": "mau7",
+   "mat": "",
+   "rs": [],
+   "tag": "Văn minh Ai Cập cổ đại",
+   "pt": 1,
+   "time": 0,
+   "img": "",
+   "media": "",
+   "type": "tf",
+   "q": "Mỗi nhận định sau về văn hoá và văn minh đúng hay sai?",
+   "opts": [
+    "Văn hoá có từ khi loài người xuất hiện.",
+    "Văn minh là giai đoạn phát triển cao của văn hoá.",
+    "Tranh vẽ trên vách hang của người nguyên thuỷ là biểu hiện của văn minh.",
+    "Chữ viết và nhà nước là dấu hiệu của văn minh."
+   ],
+   "key": "1101",
+   "exp": "Người nguyên thuỷ chưa có chữ viết, chưa có nhà nước nên tranh vách hang là văn hoá, chưa phải văn minh.",
+   "lv": "H"
+  },
+  {
+   "id": "mau8",
+   "mat": "",
+   "rs": [
+    "Hình học: tính diện tích các hình",
+    "Lịch 365 ngày",
+    "Chữ tượng hình trên giấy papyrus",
+    "Kim tự tháp và kĩ thuật ướp xác"
+   ],
+   "tag": "Văn minh Ai Cập cổ đại",
+   "pt": 1,
+   "time": 0,
+   "img": "",
+   "media": "",
+   "type": "ghep",
+   "q": "Ghép mỗi nhu cầu của cư dân Ai Cập với thành tựu ra đời để đáp ứng nhu cầu đó.",
+   "opts": [
+    "Đo đạc lại ruộng đất sau mỗi mùa lũ",
+    "Biết thời điểm nước lũ để gieo trồng",
+    "Ghi chép, quản lí đất nước",
+    "Niềm tin vào cuộc sống sau cái chết"
+   ],
+   "key": "",
+   "exp": "Thành tựu ra đời từ nhu cầu thực tiễn và lao động sáng tạo của cư dân sông Nin.",
+   "lv": "H"
+  },
+  {
+   "id": "mau9",
+   "mat": "",
+   "rs": [
+    "Toán học",
+    "Kiến trúc, điêu khắc"
+   ],
+   "tag": "Văn minh Ai Cập cổ đại",
+   "pt": 1,
+   "time": 0,
+   "img": "",
+   "media": "",
+   "type": "phanloai",
+   "q": "Xếp mỗi thành tựu của Ai Cập cổ đại vào đúng lĩnh vực.",
+   "opts": [
+    "Hệ đếm thập phân",
+    "Kim tự tháp",
+    "Tính diện tích các hình",
+    "Tượng Nhân sư"
+   ],
+   "key": "0,1,0,1",
+   "exp": "Hệ đếm thập phân, cách tính diện tích thuộc toán học; kim tự tháp, tượng Nhân sư thuộc kiến trúc, điêu khắc.",
+   "lv": "B"
+  },
+  {
+   "id": "mau10",
+   "mat": "",
+   "rs": [],
+   "tag": "Văn minh Ai Cập cổ đại",
+   "pt": 1,
+   "time": 0,
+   "img": "",
+   "media": "",
+   "type": "sapxep",
+   "q": "Sắp xếp theo sơ đồ hình thành văn minh Ai Cập đã học.",
+   "opts": [
+    "Điều kiện tự nhiên bên sông Nin",
+    "Nhu cầu trị thuỷ, đo đạc, tính lịch",
+    "Tổ chức xã hội, lập nhà nước",
+    "Thành tựu văn minh"
+   ],
+   "key": "",
+   "exp": "Điều kiện tự nhiên → nhu cầu của con người → tổ chức xã hội → thành tựu văn minh.",
+   "lv": "V"
+  }
+ ]
+}

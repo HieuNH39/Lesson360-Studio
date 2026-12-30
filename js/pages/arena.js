@@ -141,13 +141,30 @@
     u.$$(".ar-pk button", m.el).forEach((b) => (b.disabled = true));
     on(m);
   }
+  // Bộ mẫu lấy từ tiết EGYPT 360° (Lịch sử 10, Bài 4): data/arena-mau.json
+  async function layMau() {
+    try {
+      const m = await fetch("data/arena-mau.json").then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))), id = u.uid(10);
+      await S.update(`arena/sets/${uid}`, { [`l/${id}`]: { title: m.title, n: m.qs.length, mon: m.mon, lop: m.lop, th: m.th, at: S.TS }, [`q/${id}`]: pack(m.qs) });
+      return id;
+    } catch (e) {
+      fail(e, "Chưa lấy được bộ mẫu.");
+      return "";
+    }
+  }
   async function sets() {
     const v = (await S.get(setP("l")).catch((e) => (fail(e, "Chưa tải được danh sách."), null))) || {};
     const el = u.$("#ls");
     if (!el || tab !== "bo") return;
     const all = u.entries(v);
     if (!all.length) {
-      el.innerHTML = `<div class="card ar-empty">${nhom()}<h2>Chưa có bộ câu hỏi nào</h2><p>Tải tệp Word có tô đỏ đáp án đúng, hệ thống tự tách câu và nhận đáp án. Thầy cô rà lại rồi cho học sinh chơi.</p></div>`;
+      // Bản dùng thử một máy: có sẵn bộ mẫu để chơi ngay; giáo viên thì tự bấm lấy
+      if (L360.isLocal && !sessionStorage.getItem("l360:ar:mau") && (sessionStorage.setItem("l360:ar:mau", "1"), await layMau())) return sets();
+      el.innerHTML = `<div class="card ar-empty">${nhom()}<h2>Chưa có bộ câu hỏi nào</h2><p>Tải tệp Word có tô đỏ đáp án đúng, hệ thống tự tách câu và nhận đáp án. Thầy cô rà lại rồi cho học sinh chơi.</p><button class="btn" id="arMau">${ic("play")} Chơi thử bộ mẫu 10 câu</button></div>`;
+      u.$("#arMau", el).onclick = async (e) => {
+        e.currentTarget.disabled = true;
+        (await layMau()) ? (u.toast("Đã thêm bộ mẫu. Bấm Bắt đầu để chơi thử.", "ok"), sets()) : (u.$("#arMau", el).disabled = false);
+      };
       return;
     }
     const patch = async (id, o) => {
