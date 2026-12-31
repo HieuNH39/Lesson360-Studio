@@ -55,7 +55,31 @@
       macTro();
     }
   };
-  const macTro = () => (tro().caiDat || []).forEach((x) => x.md != null && (X.c[x.k] = x.md));
+  const macTro = () => { if (!tro().doi) X.c.team = 0; (tro().caiDat || []).forEach((x) => x.md != null && (X.c[x.k] = x.md)); };
+
+  /* Hộp chọn tranh của trò Lật tranh. Ngoài trang cài đặt chỉ ghi "đã chọn", không hiện tranh, để lớp ngồi trước màn chiếu không thấy trước. */
+  const chonTranh = (xong) => {
+    const L = L360.San.TRANH, d = u.modal("<div></div>", { wide: true }), hop = d.el.lastElementChild;
+    let img = X.o.img || "", id = img ? "" : X.o.tranh || "", kw = X.o.kw || "";
+    const o = (k, h, ten) => `<button type="button" class="ltr-o" role="radio" aria-checked="${!img && id === k}" data-t="${k}">${h}<b>${ten}</b></button>`;
+    const ve = () => {
+      hop.innerHTML = `<div class="ltr"><h2>Chọn bức tranh</h2><p class="ltr-p">Bức tranh là bí mật tới cuối trận. Thầy cô chọn trước khi nối màn chiếu nhé.</p>
+        <div class="ltr-l" role="radiogroup" aria-label="Bức tranh">${o("", `<img src="assets/san/tranh/gach-n.webp" alt="">`, "Để máy chọn")}${L.map((x) => o(x.id, `<img src="${x.nho}" alt="">`, x.ten)).join("")}
+        <label class="ltr-o" role="radio" aria-checked="${!!img}" tabindex="0">${img ? `<img src="${img}" alt="Ảnh đã chọn">` : `<span class="ltr-c">+</span>`}<b>${img ? "Đổi ảnh khác" : "Ảnh của thầy cô"}</b><input type="file" accept="image/*" hidden></label></div>
+        ${img ? `<label class="ltr-k"><b>Đáp án của bức tranh</b><input id="kw" maxlength="60" value="${esc(kw)}" placeholder="Ví dụ: Khuê Văn Các" autocomplete="off"><small>Có nhiều cách gọi thì viết cách nhau bằng dấu /. Máy không bắt lỗi viết hoa, dấu hay khoảng trắng.</small></label>` : ""}
+        <div class="ltr-n"><button type="button" class="btn primary" data-xong>Xong</button></div></div>`;
+      u.$$("[data-t]", hop).forEach((b) => (b.onclick = () => ((id = b.dataset.t), (img = ""), ve())));
+      const f = u.$("input[type=file]", hop), k = u.$("#kw", hop), nhan = f.closest("label");
+      nhan.onkeydown = (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), f.click());
+      f.onchange = async () => { const t = f.files[0]; if (!t) return; try { img = await A.shrink(t, 1200, 160000); kw = ""; ve(); u.$("#kw", hop).focus(); } catch (er) { E.fail(er, "Không đọc được ảnh này."); } };
+      if (k) k.oninput = () => (kw = k.value);
+      u.$("[data-xong]", hop).onclick = () => {
+        if (img && !kw.trim()) return k.focus(), u.toast("Thầy cô gõ đáp án để máy so được lời đoán của học sinh.", "bad", 4500);
+        Object.assign(X.o, { img, tranh: img ? "" : id, kw: img ? kw.trim() : "" }); d.close(); xong();
+      };
+    };
+    ve();
+  };
 
   /** Chuẩn bị một bộ câu hỏi để tổ chức. Trả về false khi bộ chưa có câu nào dùng được. */
   T.prep = async (set, all, preset = {}) => {
@@ -116,7 +140,7 @@
     time: () => khu() === "nhip" && !qr() && X.c.tg !== "khong" && hang("Thời gian mỗi câu", chon("time", [[0, "Không hẹn giờ"], ...[10, 15, 20, 30, 45, 60, 90, 120, 180].map((x) => [x, `${x} giây`])])),
     phut: () => khu() === "thi" && hang("Thời gian làm bài", chon("total", [[0, "Không giới hạn"], ...[10, 15, 30, 45, 50, 60, 90, 120].map((x) => [x, `${x} phút`])])),
     goal: () => khu() === "tinh" && !home() && hang("Mục tiêu cả lớp", vien("goal", [60, 70, 80, 90, 100].map((x) => [x, `${x}%`]), X.c.goal), "Phần câu cả lớp cần làm vững"),
-    tro: () => khu() === "san" && (tro().caiDat || []).filter((x) => x.kieu !== "chon" || x.chon.length > 1).map((x) => x.kieu === "anh" ? hang(x.ten, `${X.o.img ? `<img class="cs-anh" src="${X.o.img}" alt="Bức tranh đã chọn">` : ""}<label class="btn">${X.o.img ? "Đổi ảnh" : "Chọn ảnh"}<input type="file" id="anh" accept="image/*" hidden></label>`, X.o.img ? "" : "Chưa chọn thì dùng một cảnh có sẵn") : x.kieu === "chu" ? hang(x.ten, `<input id="kw" maxlength="60" placeholder="Ví dụ: Khuê Văn Các" value="${esc(X.o.kw || "")}" aria-label="${esc(x.ten)}">`, x.goiY || "") : hang(x.ten, x.chon.length <= 5 && x.chon.every(([, t]) => t.length < 9) ? vien(x.k, x.chon.map(([v, t]) => [v, t.replace(/ (đội|tổ)$/, "")]), X.c[x.k]) : chon(x.k, x.chon), x.goiY || "")).join(""),
+    tro: () => khu() === "san" && (tro().caiDat || []).filter((x) => x.kieu !== "chon" || x.chon.length > 1).map((x) => x.kieu === "tranh" ? hang(x.ten, `<button type="button" class="btn" data-tranh>${X.o.img || X.o.tranh ? "Đổi tranh" : "Chọn tranh"}</button>`, X.o.img ? "Đã chọn ảnh của thầy cô" : X.o.tranh ? "Đã chọn một bức có sẵn" : "Máy tự chọn một bức có sẵn") : hang(x.ten, x.chon.length <= 5 && x.chon.every(([, t]) => t.length < 9) ? vien(x.k, x.chon.map(([v, t]) => [v, t.replace(/ (đội|tổ)$/, "")]), X.c[x.k]) : chon(x.k, x.chon), x.goiY || "")).join(""),
     sua: () => khu() === "nhip" && !gv() && !qr() && Number(X.c.show) >= 1 && hang("Làm lại câu sai", gat("sua"), "Câu nào sai quay lại một lần ở cuối bài, sửa đúng được nửa số điểm"),
     // --- cài đặt khác
     title: () => hang("Tên phiên", `<input id="tt" maxlength="120" value="${esc(X.o.title)}" aria-label="Tên phiên">`),
@@ -167,15 +191,7 @@
     so("the", 1, () => 60);
     if ($("#cl")) $("#cl").onchange = (e) => ((o.cls = e.target.value), ve());
     if ($("#tt")) $("#tt").oninput = (e) => (o.title = e.target.value);
-    if ($("#kw")) $("#kw").oninput = (e) => (o.kw = e.target.value);
-    if ($("#anh")) $("#anh").onchange = async (e) => {
-      try {
-        o.img = await A.shrink(e.target.files[0], 1200, 160000);
-      } catch (er) {
-        return E.fail(er, "Không đọc được ảnh này.");
-      }
-      ve();
-    };
+    if ($("[data-tranh]")) $("[data-tranh]").onclick = () => chonTranh(ve);
     $$("[data-tag]").forEach((x) => (x.onchange = () => {
       const t = X.tags[x.dataset.tag];
       x.checked ? o.tags.add(t) : o.tags.delete(t);
@@ -349,7 +365,7 @@
     if (q && l && l.hs.length > 60) return u.toast("Bộ thẻ có 60 số, lớp này đông hơn.", "bad", 4500);
     const nhip = sn ? tro().nhip : gv() || q ? "gv" : "hs", vp = k === "nhip" && !q && nhip === "hs" && c.pw && Number(c.show) >= 1;
     // kc, gm giữ cho các phần còn đọc cách ghi cũ: tinh → "dinh", còn lại → "dua"
-    const cfg = Object.assign({}, c, { tries: null, show: null, review: null, late: null, khu: t ? null : k, tro: sn ? c.tro : null, cd: t || sn ? null : o.cd, kc: k === "tinh" ? "dinh" : "dua", gm: 0, pw: vp ? 2 : false, lockQ: k === "nhip" && c.tg === "khoa", team: sn ? Number(c.team) || 0 : 0 });
+    const cfg = Object.assign({}, c, { tries: null, show: null, review: null, late: null, khu: t ? null : k, tro: sn ? c.tro : null, cd: t || sn ? null : o.cd, kc: k === "tinh" ? "dinh" : "dua", gm: 0, pw: vp ? 2 : false, lockQ: k === "nhip" && c.tg === "khoa", team: sn && tro().doi ? Number(c.team) || 0 : 0 });
     if (k === "tinh") Object.assign(cfg, { time: 0, tg: "khong", va: 99, chang: 1 });
     cfg.sua = k === "nhip" && nhip === "hs" && !q && Number(c.show) >= 1 && c.sua ? 1 : null;
     if (h || nhip === "gv") cfg.total = sn ? c.total || 0 : 0;
@@ -366,7 +382,11 @@
     nut.textContent = "Đang mở phòng…";
     try {
       const code = await A.create(E.uid, set, qs, JSON.parse(JSON.stringify(meta)));
-      if (sn && c.tro === "lattranh" && (o.img || o.kw)) await S.set(A.p(code, "gr/_tranh"), { img: o.img || "", kw: (o.kw || "").trim().slice(0, 60) });
+      if (sn && c.tro === "lattranh") { // tranh và đáp án nằm ở nhánh chỉ thầy cô đọc được; máy tự chọn thì tránh bức vừa dùng lần trước
+        const L = L360.San.TRANH, m = o.img ? null : L.find((x) => x.id === o.tranh) || u.shuffle(L.filter((x) => x.id !== nho("tranh")), Date.now())[0];
+        await S.set(A.p(code, "gr/_tranh"), m ? { img: m.tep, kw: m.kw } : { img: o.img, kw: o.kw });
+        if (m) nho("tranh", m.id);
+      }
       if (q) {
         const d = l ? L360.Lop.roster(l) : Array.from({ length: o.the }, (_, i) => ({ name: `Thẻ ${i + 1}` })), rand = (i) => (L360.TH ? L360.TH.rand(`the${i}`) : L360.NV.rand());
         await S.update(A.p(code), Object.fromEntries(d.map((x, i) => [`p/qr${u.pad(i + 1)}`, Object.assign({ name: x.name.slice(0, 24), av: rand(i), try: 1, at: S.TS }, x.code ? { sid: x.code } : {})])));

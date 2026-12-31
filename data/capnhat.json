@@ -1,5 +1,18 @@
 [
  {
+  "id": "2026-12-31b",
+  "ten": "360° Arena: trò Lật tranh",
+  "muc": [
+   "Sân chơi có trò Lật tranh để khởi động cả lớp: lớp trả lời đúng thì gạch bông lật ra, lộ dần một bức tranh bí mật. Em nào đoán ra thì gửi trên máy, đoán càng sớm càng nhiều điểm.",
+   "Có sẵn sáu bức: Chùa Một Cột, Tháp Rùa, Cột cờ Hà Nội, Kim tự tháp, Đền Pác-tê-nông, Vạn Lí Trường Thành. Thầy cô dùng được ảnh của mình, chỉ cần gõ đáp án.",
+   "Máy tự so lời đoán: không bắt lỗi viết hoa, dấu, khoảng trắng; gần đúng thì nhắc em viết lại. Đáp án không gửi về máy học sinh."
+  ],
+  "trang": [
+   "arena.html",
+   "Mở 360° Arena"
+  ]
+ },
+ {
   "id": "2026-12-31",
   "ten": "360° Arena: thêm trò Đua thuyền rồng, nhạc, bảng xếp hạng",
   "muc": [
