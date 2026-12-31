@@ -54,9 +54,9 @@
     const ket = async () => {
       const d = await K.demDung(), [sao, hang] = String(R.k || "").split(",").map(Number);
       if (K.dong || !K.s || K.s.b !== "ket") return;
-      K.the({ nhan: u.esc(K.s.kw || ""), de: hang === 1 ? "Em đứng đầu cả lớp!" : hang ? `Em đứng thứ ${hang}` : "Xong rồi!", them: `<div class="tt-so"><p><b>${d.dung}/${d.n}</b>câu đúng</p>${trung() ? `<p><b>${San.so(R.p)}</b>điểm đoán tranh</p>` : ""}${hang ? `<p><b>${San.so(sao)}</b>điểm cả trận</p>` : ""}</div>`, nut: HS.nut("xemkq", "Xem lại bài làm", "chinh") }, hang && hang <= 3 ? "reo" : "vui");
+      K.the({ nhan: u.esc(K.s.kw || ""), de: !sao || !hang ? "Xong rồi!" : hang === 1 ? "Em đứng đầu cả lớp!" : `Em đứng thứ ${hang}`, them: `<div class="tt-so"><p><b>${d.dung}/${d.n}</b>câu đúng</p>${trung() ? `<p><b>${San.so(R.p)}</b>điểm đoán tranh</p>` : ""}${hang ? `<p><b>${San.so(sao)}</b>điểm cả trận</p>` : ""}</div>`, nut: HS.nut("xemkq", "Xem lại bài làm", "chinh") }, sao && hang <= 3 ? "reo" : "vui");
       $("#xemkq", K.M.goc).onclick = () => ctx.xong();
-      if (hang && hang <= 3 && !K.it) HS.no(innerWidth / 2, innerHeight * 0.5, 90, { goc: -90, xoe: 60 });
+      if (sao && hang <= 3 && !K.it) HS.no(innerWidth / 2, innerHeight * 0.5, 90, { goc: -90, xoe: 60 });
     };
     return { capNhat: K.nhip, huy: K.huy, get S() { return K.S; } };
   };
