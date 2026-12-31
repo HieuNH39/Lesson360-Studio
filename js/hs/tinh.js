@@ -42,11 +42,11 @@
   }
   // L0, c: lịch và tình trạng của câu trước khi em trả lời
   function xong(i, kq, v, L0, c) {
-    const T = G.tinh(), L = lich(T), q = G.Q[i], tt = (T.cau[i] || {}).tt, r = kq.r, dinh = !L.hang.length, chot = L.doan > L0.doan, chang = !!L.cau, con = L.cua - L.xong;
+    const T = G.tinh(), L = lich(T), q = G.Q[i], tt = (T.cau[i] || {}).tt, r = kq.r, dinh = !L.hang.length, chot = L.doan > L0.doan, chang = !!L.cau, con = L.cua - L.xong, bac = A.bac(T), len = bac < A.bac(Object.assign({}, T, { vung: T.vung - (tt === 3 && c.tt !== 3 ? 1 : 0) })) ? `Em lên bậc ${A.BAC[bac].ten}!` : "";
     const tiep = () => (dinh || chot ? qua(L, T, dinh) : (Hoi.thoi(), HS.ve(true)));
     let x;
     if (!A.tinhDuoc(q)) x = { ve: "cho", dau: A.ks(q.type) ? "Đã gửi ý kiến" : "Đã gửi", phu: q.type === "essay" ? "Thầy cô sẽ đọc câu này." : "Cảm ơn em đã góp ý.", tu: 1000 };
-    else if (tt === 3) x = c.tt === 2 ? { ve: "ok", lon: true, lo: true, dau: "Vững rồi", phu: HS.doc() ? "Giờ em đã nắm chắc." : "Câu từng sai, giờ em đã nắm chắc.", tu: Hoi.TU + 400 } : { ve: "ok", lo: true, dau: Hoi.DUNG[i % Hoi.DUNG.length], phu: !chang ? `Đã vững ${T.vung} trên ${T.tong} câu` : dinh || chot ? "Xong cả chặng!" : `Chặng này còn ${con} câu`, tu: Hoi.TU };
+    else if (tt === 3) x = c.tt === 2 ? { ve: "ok", lon: true, lo: true, dau: "Vững rồi", phu: HS.doc() ? "Giờ em đã nắm chắc." : "Câu từng sai, giờ em đã nắm chắc.", tu: Hoi.TU + 400 } : { ve: "ok", lo: true, dau: Hoi.DUNG[i % Hoi.DUNG.length], phu: len || (!chang ? `Đã vững ${T.vung} trên ${T.tong} câu` : dinh || chot ? "Xong cả chặng!" : `Chặng này còn ${con} câu`), tu: len ? Hoi.TU + 500 : Hoi.TU };
     else if (tt === 2) x = { ve: "ok", lo: true, dau: "Đúng rồi", phu: HS.doc() ? "Tới chốt sẽ hỏi lại." : "Tới chốt, câu này được hỏi lại một lần.", tu: Hoi.TU + 600 };
     else { const y = G.K[i] ? HS.Loai.dem(q, G.K[i].k, v) : null; x = { ve: r > 0 ? "mid" : "no", lo: true, dau: r > 0 && y ? `Đúng ${y.ok}/${y.n} ${y.ten}` : "Chưa đúng", phu: chang ? (L.hang[0] === i ? "Em làm lại câu này nhé." : "Câu này quay lại ở cuối chặng.") : r > 0 ? (HS.doc() ? "Cần đúng hết." : "Đúng hết mới qua được câu này.") : "Em làm lại câu này nhé.", tu: Hoi.SAI }; }
     Hoi.phanHoi(Object.assign(x, { r, nut: chang && L.hang[0] !== i ? "Câu tiếp" : "Làm lại", tiep, cap: () => Dau.cao(true, T, L0.doan) }));
@@ -66,7 +66,7 @@
     dangQua = true;
     Hoi.thoi();
     nen();
-    const con = T.tong - T.vung, r = HS.man("qua", `<div class="cg ${dinh ? "cg-dinh" : ""}" aria-hidden="true">${dinh ? DINH : CONG}<div class="cg-nv"></div></div><div class="cg-c" role="status"><h1>${dinh ? "Lên tới đỉnh!" : L.cau ? `Qua chặng ${L.doan}!` : `Qua chốt ${L.doan} trên ${L.tong}`}</h1><p>${dinh ? `Em đã vững cả ${T.tong} câu` : L.cau ? `Còn ${L.tong - L.doan} chặng, ${con} câu nữa là tới đỉnh` : `Còn ${con} câu nữa là vững cả bài`}</p></div>`, { dau: true, vao: false }), s = HS.song(u.$(".cg-nv", r), G.P.av, dinh ? "vui" : "thuong");
+    const con = T.tong - T.vung, r = HS.man("qua", `<div class="cg ${dinh ? "cg-dinh" : ""}" aria-hidden="true">${dinh ? DINH : CONG}<div class="cg-nv"></div></div><div class="cg-c" role="status"><h1>${dinh ? "Lên tới đỉnh!" : L.cau ? `Qua chặng ${L.doan}!` : `Qua chốt ${L.doan} trên ${L.tong}`}</h1><p>${dinh ? `Em đã vững cả ${T.tong} câu, đỗ ${A.BAC[0].ten}` : L.cau ? `Còn ${L.tong - L.doan} chặng, ${con} câu nữa là tới đỉnh` : `Còn ${con} câu nữa là vững cả bài`}</p></div>`, { dau: true, vao: false }), s = HS.song(u.$(".cg-nv", r), G.P.av, dinh ? "vui" : "thuong");
     let di = null;
     const cho = new Promise((ok) => (di = ok));
     r.onclick = di;

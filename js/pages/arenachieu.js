@@ -192,12 +192,14 @@
     if (A.khu(m) === "san" && m.status !== "wait") return; // trò tự lo nhạc
     if (tat) return void (nhacCu && ((nhacCu = ""), AN.dung()));
     const to = m.status === "wait" ? 0.5 : A.isOver(m) ? 0.42 : 0.34, k = `${id}|${to}`;
-    if (k !== nhacCu) ((nhacCu = k), AN.phat(id, { vao: 900, to }));
+    if (k !== nhacCu) ((nhacCu = k), AN.phat(id, { vao: 900, to, moc: m.at, gio: S.now })); // mốc chung: máy các em phát đúng chỗ này của bài
     // Lúc công bố đáp án, tạm dừng, chữa bài: hạ nhạc để thầy cô giảng
     const i = st.i || 0, giang = m.status === "pause" || (m.pace === "gv" && (st.open || {})[i] === 2 && st.bd == null) || st.rv != null;
     if (nhac.g !== giang) ((nhac.g = giang), AN.diu(giang));
   };
-  const coTieng = () => !!AN && (!AN.dangTat("nhac") || !AN.dangTat("hieu"));
+  // Trình duyệt chỉ cho kêu sau lần bấm đầu tiên: chưa kêu được thì nút loa hiện là đang tắt, đừng báo nhầm
+  const coTieng = () => !!AN && (!AN.dangTat("nhac") || !AN.dangTat("hieu")) && !(AN.ctx && AN.ctx.state !== "running");
+  const emNghe = () => { const m = D.meta; return m.kind !== "live" || m.mode !== "toc" || calm() || cfg().paper ? null : cfg().nhacHs !== false; };
 
   /* ================= ĐỒ NGHỀ ĐƯA CHO TỪNG MÀN ================= */
   let the = "xep"; // thẻ đang mở ở nhịp độ: xep | cau | theo
@@ -298,7 +300,7 @@
 
   /* ---------- Thanh trên ---------- */
   const thanh = C.thanh(kh, K);
-  let mo = ""; // bảng đang mở ở lề phải: chude | tro
+  let mo = "", tiengCu = null; // bảng đang mở ở lề phải: chude | tro | tieng
   function dauVe() {
     const mk = manK.split(":")[0];
     kh.hidden = /^(dem|buc)$/.test(mk);
@@ -327,7 +329,7 @@
     ] : [];
     if (!tg.length && mo === "tro") mo = "";
     if (!(V.tt === "cho" || V.tt === "chay") && mo === "chude") mo = "";
-    thay(kl, `${mo === "chude" ? C.bangChuDe(V) : mo === "tro" ? C.bangTro(V, tg) : ""}${buoc ? `<button type="button" class="nc le-n" data-a="${buoc[0]}">${buoc[1]}</button>` : tg.length && mo !== "tro" ? `<button type="button" class="le-t" data-a="tro" title="Hỗ trợ cả lớp" aria-label="Hỗ trợ cả lớp">${IC.sao}</button>` : ""}${bo ? `<p class="le-s"><b>×${String(bo.k).replace(".", ",")}</b><span>điểm mỗi câu đúng</span><em id="boT"></em></p>` : ""}`);
+    thay(kl, `${mo === "chude" ? C.bangChuDe(V) : mo === "tieng" && AN ? C.bangTieng({ nhac: !AN.dangTat("nhac"), hieu: !AN.dangTat("hieu"), em: emNghe(), to: AN.amLuong() }) : mo === "tro" ? C.bangTro(V, tg) : ""}${buoc ? `<button type="button" class="nc le-n" data-a="${buoc[0]}">${buoc[1]}</button>` : tg.length && mo !== "tro" ? `<button type="button" class="le-t" data-a="tro" title="Hỗ trợ cả lớp" aria-label="Hỗ trợ cả lớp">${IC.sao}</button>` : ""}${bo ? `<p class="le-s"><b>×${String(bo.k).replace(".", ",")}</b><span>điểm mỗi câu đúng</span><em id="boT"></em></p>` : ""}`);
     ck.classList.toggle("co-nut", !!buoc);
     ck.classList.toggle("co-mo", !!mo);
   }
@@ -363,6 +365,7 @@
     const bo = m.status === "run" ? A.boostNow(D.state || {}, S.now()) : null, k = bo ? String(bo.k) : "", e = u.$("#boT");
     if (k !== boC) ((boC = k), leVe());
     if (bo && e) { const t = String(Math.max(0, Math.ceil((bo.t + bo.d * 1000 - S.now()) / 1000))); if (e.textContent !== t) e.textContent = t; }
+    if (tiengCu !== coTieng()) ((tiengCu = coTieng()), dauVe());
     if (tro && V.khu === "san" && V.tt === "chay") dauVe();
     if (henT && Date.now() >= henT) ((henT = 0), m.status === "wait" && H.rows().length ? H.start() : ve());
   }
@@ -522,7 +525,11 @@ giao: () => ((K.tk.giao = !K.tk.giao), ve()),
     doiCd: (b) => H.upd({ "meta/cfg/cd": b.dataset.i }),
     henB: () => ((henT = Date.now() + henP * 60000), ve()),
     henH: () => ((henT = 0), ve()),
-    tieng: () => { const t = coTieng(); AN.tat(t, "nhac"); AN.tat(t, "hieu"); if (!t) ((nhacCu = ""), nhac()); dauVe(); },
+    tieng: () => moB("tieng"),
+    tatTieng: () => { const t = coTieng() && !AN.vuaMo(); AN.tat(t, "nhac"); AN.tat(t, "hieu"); dauVe(); leVe(); }, // phím M: tắt, bật cả hai
+    tiengN: () => { const on = AN.dangTat("nhac"); AN.tat(!on, "nhac"); dauVe(); leVe(); },
+    tiengH: () => { const on = AN.dangTat("hieu"); AN.tat(!on, "hieu"); on && keu("nhan"); dauVe(); leVe(); },
+    tiengEm: () => H.upd({ "meta/cfg/nhacHs": cfg().nhacHs === false }),
     phao: () => { [[260, -66], [1340, -114]].forEach(([x, g]) => tren.phao(x, cao + 8, { goc: g, luc: 1.35, so: 70 })); keu("chuoi", { bac: 5 }); },
     sucB: (b) => ((mo = ""), H.boost(Number(b.dataset.k2), Number(b.dataset.d)), keu("nhan")),
     them: () => H.more(15),
@@ -533,7 +540,7 @@ giao: () => ((K.tk.giao = !K.tk.giao), ve()),
   function lam(a, b) {
     const n = b || u.$(`[data-a="${a}"]`);
     if (!D || !D.meta || !VIEC[a] || (n && n.disabled)) return;
-    if (!n && !["step", "back", "goiX", "dongT", "pick", "nhac1", "themP", "auto", "pause", "them", "tieng", "fs"].includes(a)) return;
+    if (!n && !["step", "back", "goiX", "dongT", "pick", "nhac1", "themP", "auto", "pause", "them", "tatTieng", "fs"].includes(a)) return;
     VIEC[a](n);
   }
   function gan() {
@@ -546,6 +553,7 @@ giao: () => ((K.tk.giao = !K.tk.giao), ve()),
       if (hsX && !e.target.closest(".hs")) moThe("");
       if (mo && !e.target.closest(".mn,.tg")) moB(mo);
     });
+    document.addEventListener("input", (e) => { if (e.target.dataset.v === "loa") AN.amLuong(e.target.value / 100); });
     document.addEventListener("change", (e) => { if (e.target.dataset.v === "henP") ((henP = Number(e.target.value)), nho("hen", String(henP))); });
     // Yên chuột ba giây thì ẩn con trỏ
     let h = 0;
@@ -554,9 +562,10 @@ giao: () => ((K.tk.giao = !K.tk.giao), ve()),
     document.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector(".modal,.hh") || /^(SELECT|INPUT)$/.test(e.target.tagName)) return;
       const m = D && D.meta, chay = m && m.status === "run" && !A.isOver(m), tu = chay && m.pace !== "gv", nh = tu && A.khu(m) === "nhip" && m.mode === "toc";
-      const k = { " ": "step", ArrowRight: "step", PageDown: "step", Enter: "step", ArrowLeft: "back", PageUp: "back", g: chay ? "pick" : "", a: chay && !tu ? "auto" : "", p: chay || (m && m.status === "pause") ? "pause" : "", m: "tieng", f: "fs", n: tu ? "nhac1" : "", t: chay ? (tu ? "themP" : "them") : "", h: m && A.isOver(m) ? "an" : "", Escape: hsX ? "dongT" : mo ? mo : m && A.isOver(m) && (D.state || {}).rv != null ? "dong" : (D && (D.state || {}).pk && "goiX") || "" }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+      const k = { " ": "step", ArrowRight: "step", PageDown: "step", Enter: "step", ArrowLeft: "back", PageUp: "back", g: chay ? "pick" : "", a: chay && !tu ? "auto" : "", p: chay || (m && m.status === "pause") ? "pause" : "", m: "tatTieng", f: "fs", n: tu ? "nhac1" : "", t: chay ? (tu ? "themP" : "them") : "", h: m && A.isOver(m) ? "an" : "", Escape: hsX ? "dongT" : mo ? mo : m && A.isOver(m) && (D.state || {}).rv != null ? "dong" : (D && (D.state || {}).pk && "goiX") || "" }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
       if (nh && ["1", "2", "3"].includes(e.key)) return (the = ["xep", "cau", "theo"][e.key - 1]), ve();
       if (nh && e.key.toLowerCase() === "c") { const b = u.$('[data-l="ca"]'); return b && b.click(); }
+      if (/^Arrow(Up|Down)$/.test(e.key) && man && man.cuon) return e.preventDefault(), man.cuon(e.key === "ArrowUp" ? -1 : 1);
       if (!k) return;
       e.preventDefault();
       // Bút trình chiếu bấm "tiếp" lúc cả lớp đang tự làm: không kết thúc trận, trừ khi mọi bạn đã xong

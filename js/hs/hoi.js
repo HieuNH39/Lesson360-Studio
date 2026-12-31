@@ -17,7 +17,7 @@
     kieu = k;
     const nhip = khu === "nhip";
     HS.lopDau.className = `hs-dau d-${khu}`;
-    HS.lopDau.innerHTML = `<div class="d-t">${khu === "luyen" ? `<button type="button" class="d-n" id="thoat" aria-label="Thôi luyện">${HS.ic("sai")}</button>` : `<img class="d-logo" src="assets/img/logo-arena.svg" alt="360° Arena">`}${nhip ? `${o1("d-hang", "cup", 1)}${biet ? o1("d-diem", "sao") : ""}${o1("d-chuoi", "lua", 1)}${o1("d-nhan", "x2", 1)}` : khu === "tinh" ? o1("d-vung", "dung") : ""}</div>
+    HS.lopDau.innerHTML = `<div class="d-t">${khu === "luyen" ? `<button type="button" class="d-n" id="thoat" aria-label="Thôi luyện">${HS.ic("sai")}</button>` : `<img class="d-logo" src="assets/img/logo-arena.svg" alt="360° Arena">`}${nhip ? `${o1("d-hang", "cup", 1)}${biet ? o1("d-diem", "sao") : ""}${o1("d-chuoi", "lua", 1)}${o1("d-nhan", "x2", 1)}` : khu === "tinh" ? `<p class="d-o d-bac"><i></i><b></b></p>${o1("d-vung", "dung")}` : ""}</div>
       <div class="d-g">${khu === "thi" ? `<p class="d-ten">${u.esc(G.M.title)}</p><p class="d-lam"><b></b> câu</p>`
         : khu === "san" ? `<p class="d-ten">${u.esc(A.tenKhu(G.M))}</p>${HS.nhanDoi()}`
         : khu === "tinh" ? `<div class="d-cao" role="img"></div>` : `<div class="d-thanh" role="img"></div>`}</div>
@@ -82,6 +82,9 @@
     const cu = L.hang[0], hop = u.$(".d-doan", d), moc = cu == null ? null : tt(cu) < 2 ? u.$(`[data-i="${cu}"]`, d) : cs[Math.min(L.doan, cs.length - 1)], t = u.$(".d-toi", d);
     t.style.transitionDuration = dong && !HS.yen() ? "" : "0s";
     t.style.left = moc ? `${(((moc.offsetLeft + moc.offsetWidth / 2) / (hop.offsetWidth || 1)) * 100).toFixed(2)}%` : "calc(100% + 22px)";
+    // Bậc khoa bảng em đang đứng, cùng cách chia với màn chiếu
+    const bc = e(".d-bac"), kb = A.bac(T);
+    if (bc && bc.dataset.b !== String(kb)) { const len = bc.dataset.b && Number(bc.dataset.b) > kb; bc.dataset.b = kb; bc.title = A.BAC[kb].ten; bc.innerHTML = `${A.bacIc(kb)}<b>${A.BAC[kb].ten}</b>`; if (len && dong) (HS.dong(bc, [{ transform: "scale(.7)" }, { transform: "scale(1.14)" }, { transform: "scale(1)" }], 460), HS.quet(bc, { t: 800 })); }
     if (e(".d-vung b")) e(".d-vung b").textContent = A.chang(G.M) && L.hang.length ? `Chặng ${Math.min(chot, L.tong - 1) + 1}/${L.tong}` : `${T.vung}/${T.tong} câu vững`;
     d.setAttribute("aria-label", `Đã vững ${T.vung} trên ${T.tong} câu, qua ${L.doan} trên ${L.tong} chặng`);
   };
@@ -124,8 +127,16 @@
   HS.caiDat = { // đọc, đặt từng lựa chọn, nhớ theo máy
     lay: (k) => (k === "hieu" || k === "nhac" ? !(L360.AN && L360.AN.dangTat(k)) : k === "doc" ? HS.nho("l360:ar-doc") === "1" : document.documentElement.classList.contains("chu-to")),
     dat: (k, on) => { if (k === "hieu" || k === "nhac") L360.AN && L360.AN.tat(!on, k); else if (k === "doc") (HS.nho("l360:ar-doc", on ? "1" : "0"), HS.Cau.docLai && HS.Cau.docLai(on)); else (document.documentElement.classList.toggle("chu-to", on), HS.nho("l360:ar-chu", on ? "1" : "0"), window.dispatchEvent(new Event("resize"))); HS.am("bam"); },
-    html: (ds) => NUT.filter((x) => ds.includes(x[0]) && (x[0] !== "doc" || window.speechSynthesis)).map(([k, ic, t]) => `<button type="button" class="ct" role="switch" data-ct-k="${k}" data-im="1" aria-checked="${HS.caiDat.lay(k)}">${HS.ic(ic)}<span>${t}</span><i></i></button>`).join(""),
-    gan: (r) => u.$$("[data-ct-k]", r).forEach((b) => (b.onclick = () => { const on = b.getAttribute("aria-checked") !== "true"; HS.caiDat.dat(b.dataset.ctK, on); b.setAttribute("aria-checked", on); }))
+    // Thầy cô tắt nhạc cho cả lớp thì mục Nhạc nói rõ điều đó, không để em bấm mãi mà không nghe gì
+    html: (ds) => NUT.filter((x) => ds.includes(x[0]) && (x[0] !== "doc" || window.speechSynthesis) && !(x[0] === "nhac" && G.M && (G.khu() === "thi" || G.cfg().calm))).map(([k, ic, t]) => { const cam = k === "nhac" && G.M && HS.coNhac && !HS.coNhac(); return `<button type="button" class="ct" role="switch" data-ct-k="${k}" data-im="1" aria-checked="${!cam && HS.caiDat.lay(k)}" ${cam ? "disabled" : ""}>${HS.ic(ic)}<span>${t}${cam ? "<small>Thầy cô đang tắt</small>" : ""}</span><i></i></button>`; }).join(""),
+    gan: (r) => u.$$("[data-ct-k]", r).forEach((b) => (b.onclick = () => {
+      // Máy vừa được chạm lần đầu, nhạc đang bật mà chưa kêu: cú chạm này là để nghe, không phải để tắt
+      const k = b.dataset.ctK, on = b.getAttribute("aria-checked") !== "true" || (k === "nhac" && L360.AN && L360.AN.dangPhat() && L360.AN.vuaMo());
+      HS.caiDat.dat(k, on);
+      b.setAttribute("aria-checked", on);
+      if (k === "nhac" && on && HS.nhac) HS.nhac();
+      if (k === "nhac" && on && HS.iOS && !navigator.audioSession) u.toast("Chưa nghe thấy thì em gạt nút im lặng ở cạnh máy và tăng âm lượng nhé.", "", 5000);
+    }))
   };
   HS.menu = (nut) => {
     const co = u.$(".menu-n");

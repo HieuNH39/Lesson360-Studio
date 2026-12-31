@@ -248,7 +248,7 @@
     const doU = () => { const r = el.getBoundingClientRect(); if (r.width < 10) return; el.style.setProperty("--u", Math.min(r.width / 1600, r.height / 825).toFixed(4)); if (canh === "dieutra") { const c = canh; canh = ""; datCanh(c); } vua(); }; doU(); const ro = new ResizeObserver(doU); ro.observe(el);
     let nguoiCu = ""; const h = setInterval(() => { nhip(); const k = ctx.nguoi.map((x) => x.uid + x.tm + (x.on ? 1 : 0) + x.av).join(); if (canh === "dieutra" && k !== nguoiCu) { nguoiCu = k; xepTo(); } }, 160);
     window.__vat = () => VAT.map((o) => { const k = S.w / S.VW, r = el.getBoundingClientRect(); if ("hinh" in o) { if (!o.hinh) return null; const b = v.hop(o.hinh), w = (o.cao * o.hinh.width) / o.hinh.height, x0 = o.lat ? 1 - b[2] : b[0]; return { loai: o.loai, ten: o.ten, x: r.left + (o.X - w / 2 + x0 * w) * k, y: r.top + (o.Y - o.cao * v.CHAN() + b[1] * o.cao) * k, w: (b[2] - b[0]) * w * k, h: (b[3] - b[1]) * o.cao * k }; } return { loai: o.loai, ten: o.ten, x: r.left + o.x * k, y: r.top + o.y * k, w: o.w * k, h: o.h * k }; }).filter(Boolean);
-    L360.AN && L360.AN.phat && L360.AN.phat("vuan", { to: 0.45 });
+    L360.AN && L360.AN.phat && L360.AN.phat("vuan", { to: 0.45, moc: ctx.meta.at, gio: ctx.gio });
     return { capNhat: nhip, huy() { clearInterval(h); ro.disconnect(); VD && VD.huy(); SG && SG.huy(); SD && SD.huy(); S.huy(); [nen, nen2].forEach((n) => n && n.huy && n.huy()); window.__vat = null; L360.AN && L360.AN.diu && L360.AN.diu(false); el.innerHTML = ""; el.classList.remove("nghi"); delete el.dataset.canh; }, S };
   };
 

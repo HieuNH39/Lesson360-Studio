@@ -44,6 +44,12 @@
       caiDat: [{ k: "team", ten: "Số tổ", kieu: "chon", chon: [[2, "2 tổ"], [3, "3 tổ"], [4, "4 tổ"], [5, "5 tổ"], [6, "6 tổ"]], md: 4, goiY: "Mỗi tổ nên có 4 đến 8 bạn" }, { k: "vu", ten: "Vụ án", kieu: "chon", chon: [["", "Máy chọn"]], md: "" }, { k: "total", ten: "Thời gian điều tra", kieu: "chon", chon: [[6, "6 phút"], [8, "8 phút"], [10, "10 phút"], [15, "15 phút"]], md: 8 }]
     },
     {
+      id: "dua", chua: false, ten: "Đua thuyền rồng", nhip: "gv", nhac: "dua", doi: [2, 6], cau: [4, 10], phut: 10,
+      mo: "Mỗi đội một thuyền rồng trên sông. Trả lời đúng để thuyền có sức, rồi cả đội chạm máy thật nhanh để chèo.",
+      luat: ["Trả lời đúng thì thuyền có thêm sức.", "Sau mỗi câu, cả đội chạm máy thật nhanh để chèo.", "Chặng cuối tính gấp đôi. Thuyền đi xa nhất về nhất."],
+      caiDat: [{ k: "team", ten: "Số đội", kieu: "chon", chon: [[2, "2 đội"], [3, "3 đội"], [4, "4 đội"], [5, "5 đội"], [6, "6 đội"]], md: 4 }, { k: "time", ten: "Thời gian mỗi câu", kieu: "chon", chon: [[20, "20 giây"], [30, "30 giây"], [45, "45 giây"], [60, "60 giây"]], md: 30 }]
+    },
+    {
       id: "thuongcang", chua: true, ten: "Thương cảng", nhip: "gv", nhac: "thuongcang", doi: [2, 6], cau: [5, 10], phut: 15,
       mo: "Mỗi đội một thuyền buôn dọc bờ biển Việt Nam. Câu đúng cho vốn và gió, cả đội chọn cảng để mua rẻ bán đắt.",
       luat: ["Trả lời đúng thì đội có thêm vốn và thêm gió để đi xa.", "Bỏ phiếu chọn cảng. Mua ở nơi rẻ, bán ở nơi đắt.", "Coi chừng bão. Hết chuyến, đội nhiều tiền nhất thắng."],
@@ -58,11 +64,11 @@
   ];
   San.DS.forEach((x) => (x.the = `assets/san/${x.id}-the.webp`));
   San.get = (id) => San.DS.find((x) => x.id === id) || San.DS[0];
-  San.datDat = (id) => ({ trongtran: { y: 0.86 }, vuan: { y: 0.94 }, thuongcang: { y: 0.93 }, lattranh: { y: 0.93 } })[id] || { y: 0.9 };
+  San.datDat = (id) => ({ trongtran: { y: 0.86 }, vuan: { y: 0.94 }, dua: { y: 0.95 }, thuongcang: { y: 0.93 }, lattranh: { y: 0.93 } })[id] || { y: 0.9 };
 
   /* ---------- Tải mã, giao diện của trò ---------- */
-  const TEP = { trongtran: ["trongtran"], lattranh: ["lattranh"], vuan: ["vuan.vu", "vuan"], thuongcang: ["thuongcang"] }, MAY = { trongtran: ["trongtran.may"], vuan: ["vuan.may"] };
-  const BAN = "8a58ceb8"; // mã nội dung của js/san, css và bộ ánh sáng, do tools/build_pages.py ghi: đổi trò là máy lấy bản mới ngay
+  const TEP = { trongtran: ["trongtran"], lattranh: ["lattranh"], vuan: ["vuan.vu", "vuan"], thuongcang: ["thuongcang"], dua: ["dua.ve", "dua"] }, MAY = { trongtran: ["trongtran.may"], vuan: ["vuan.may"], lattranh: ["may", "lattranh.may"], dua: ["may", "dua.may"] };
+  const BAN = "245a5742"; // mã nội dung của js/san, css và bộ ánh sáng, do tools/build_pages.py ghi: đổi trò là máy lấy bản mới ngay
   const ban = (f) => `${f}?v=${BAN}`;
   // Báo trình duyệt tải trước cả loạt cùng lúc; loadScript bên dưới vẫn chạy đúng thứ tự
   const daBao = new Set(), baoTruoc = (ds) => ds.forEach((f) => { const h = ban(f); if (daBao.has(h)) return; daBao.add(h); const k = document.createElement("link"); k.rel = "preload"; k.as = "script"; k.href = h; document.head.appendChild(k); });

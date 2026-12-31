@@ -267,7 +267,7 @@
     const doU = () => { const r = el.getBoundingClientRect(); if (r.width < 10) return; const k = Math.min(r.width / 1600, r.height / 825); el.style.setProperty("--u", k.toFixed(4)); el.style.setProperty("--v", `${(r.height / 900).toFixed(4)}px`); el.style.setProperty("--dx", `${((r.height / 900) * 424 * Math.min(1, (r.width / r.height) * 0.6)).toFixed(1)}px`); if (s && canh === "trong") xepHang2(); vua(); };
     doU(); const ro = new ResizeObserver(doU); ro.observe(el);
     window.__vat = () => VAT.map((o) => { const k = S.w / S.VW, r = el.getBoundingClientRect(); if ("hinh" in o) { if (!o.hinh) return null; const b = v.hop(o.hinh), w = (o.cao * o.hinh.width) / o.hinh.height, x0 = o.lat ? 1 - b[2] : b[0]; return { loai: o.loai, ten: o.ten, nhom: o.nhom, x: r.left + (o.X - w / 2 + x0 * w) * k, y: r.top + (o.Y - o.cao * v.CHAN() + b[1] * o.cao) * k, w: (b[2] - b[0]) * w * k, h: (b[3] - b[1]) * o.cao * k }; } return { loai: o.loai, ten: o.ten, nhom: o.nhom, x: r.left + o.x * k, y: r.top + o.y * k, w: o.w * k, h: o.h * k }; }).filter(Boolean);
-    L360.AN && L360.AN.phat && L360.AN.phat("trongtran", { to: 0.5 });
+    L360.AN && L360.AN.phat && L360.AN.phat("trongtran", { to: 0.5, moc: ctx.meta.at, gio: ctx.gio });
     const h = setInterval(nhip, 120);
     return { capNhat, huy() { clearInterval(h); ro.disconnect(); VD && VD.huy(); SG && SG.huy(); SD && SD.huy(); S.huy(); nen && nen.huy && nen.huy(); nen2 && nen2.huy && nen2.huy(); window.__vat = null; L360.AN && L360.AN.diu && L360.AN.diu(false); el.innerHTML = ""; el.classList.remove("nghi"); }, S };
   };

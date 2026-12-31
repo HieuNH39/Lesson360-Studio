@@ -30,7 +30,7 @@
     if (k === "tinh" && !A.chang(m)) return ["Không tính nhanh chậm, em cứ đọc kĩ.", "Sai thì xem lời giải rồi làm lại ngay chính câu đó.", "Câu từng sai được hỏi lại ở chốt sau, đúng lúc ấy là vững."];
     return l;
   };
-  A.TRO = { trongtran: "Trống Trận", vuan: "Vụ án 0 giờ", thuongcang: "Thương cảng", lattranh: "Lật tranh" };
+  A.TRO = { trongtran: "Trống Trận", vuan: "Vụ án 0 giờ", dua: "Đua thuyền rồng", thuongcang: "Thương cảng", lattranh: "Lật tranh" };
   // Trò ghi chua: true ở San.DS là chưa chơi được trọn trận: không mời ở trang mở phòng (phiên cũ vẫn mở được)
   A.dsTro = () => ((L360.San && L360.San.DS) || []).filter((x) => !x.chua);
   // Tranh của trò (assets/san/<id>-the.webp). Chưa có tệp thì mượn tranh Sân trống đồng, để không ô nào trơn màu
@@ -645,6 +645,16 @@
     out.trai = A.TRAI.filter((x) => x <= out.p + 1e-9).length - 1;
     return out;
   };
+  /* ---------- Năm bậc khoa bảng của khu Tinh thông ---------- chia theo phần câu đã vững, đi từ sĩ tử vác lều chõng tới trạng nguyên. Xếp từ bậc cao xuống bậc thấp */
+  A.BAC = [
+    { ten: "Trạng nguyên", tu: 1, nho: "Lên tới đỉnh", mau: "#FFD15C", ve: '<path d="M10.200 13.800C10.400 8.200 12.600 4 16 4s5.600 4.200 5.800 9.800A11 11 0 0 0 16 12.200a11 11 0 0 0-5.800 1.600z"/><path d="M7.200 25.500c0-6.600 3.700-11.200 8.800-11.200s8.800 4.600 8.800 11.200a1.500 1.500 0 0 1-1.500 1.500H8.700a1.500 1.500 0 0 1-1.500-1.500z"/><path d="M6.600 19.600C4.700 17 1.900 16.200.8 17.500c-1.200 1.500.9 4 4.900 5zM25.400 19.600c1.900-2.600 4.700-3.400 5.800-2.100 1.200 1.500-.9 4-4.900 5z"/><circle fill="#14121C" cx="16" cy="20.600" r="2.300"/>' },
+    { ten: "Tiến sĩ", tu: 0.75, nho: "Vững từ 75%", mau: "#7BE3BE", ve: '<path d="M16 2.500l4.200 3.200H11.800z"/><path d="M4 10.300c2.700-.4 5-1.900 6.300-3.800h11.400c1.300 1.900 3.600 3.400 6.300 3.800l-.6 1.700H4.600z"/><path fill-rule="evenodd" d="M7.500 13.200h17v7.600h-17zM16 14.300a2.700 2.700 0 1 0 0 5.400 2.700 2.700 0 0 0 0-5.400z"/><path d="M7.500 22h3.400v7H7.500zM21.100 22h3.400v7h-3.400zM13.300 22h1.900v7h-1.900zM16.800 22h1.900v7h-1.900z"/>' },
+    { ten: "Cử nhân", tu: 0.5, nho: "Vững từ 50%", mau: "#8FCBFF", ve: '<rect x="8" y="8" width="16" height="16"/><rect x="5" y="4.500" width="22" height="5" rx="2.500"/><rect x="5" y="22.500" width="22" height="5" rx="2.500"/><path fill="none" stroke="#14121C" stroke-width="1.800" stroke-linecap="round" d="M12 13.200h8M12 16h8M12 18.800h5"/>' },
+    { ten: "Tú tài", tu: 0.25, nho: "Vững từ 25%", mau: "#D9BEFF", ve: '<path d="M26.600 5.400c1 1 1 2.500 0 3.500L15.800 19.700l-3.500-3.500L23.100 5.400c1-1 2.500-1 3.500 0z"/><path d="M11.200 17.300l3.500 3.500c-.5 3-3.600 6.300-10.200 6.700.4-6.600 3.700-9.700 6.700-10.200z"/>' },
+    { ten: "Sĩ tử", tu: 0, nho: "Mới lên đường", mau: "#EBD9BE", ve: '<path d="M16 5.500L29 25a1.300 1.300 0 0 1-1.100 2H20.500L16 17.500 11.500 27H4.100A1.300 1.300 0 0 1 3 25z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 5.800V2.800"/>' }
+  ];
+  A.bac = (t) => (!t || !t.tong ? A.BAC.length - 1 : A.BAC.findIndex((b) => t.vung / t.tong >= b.tu - 1e-9));
+  A.bacIc = (i, cls = "") => `<svg class="bac ${cls}" viewBox="0 0 32 32" fill="currentColor" style="color:${A.BAC[i].mau}" aria-hidden="true">${A.BAC[i].ve}</svg>`;
   // Chia đề thành các đoạn đều nhau: 4 đến 6 đoạn, đề dưới 8 câu thì 2 hoặc 3
   A.soDoan = (n) => (n < 2 ? 1 : n < 6 ? 2 : n < 8 ? 3 : n < 16 ? 4 : n < 25 ? 5 : 6);
   A.doan = (ord) => { const n = ord.length, s = A.soDoan(n); return Array.from({ length: s }, (_, j) => ord.slice(Math.round((j * n) / s), Math.round(((j + 1) * n) / s))); };

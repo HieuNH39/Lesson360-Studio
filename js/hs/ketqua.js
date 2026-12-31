@@ -40,7 +40,7 @@
     const va = A.va(M), conLuot = !het && (M.tries === 0 || G.tr < (M.tries || 1)), vong = khu === "nhip" && va && conLuot && sai.length, lamLai = khu !== "tinh" && !va && conLuot && M.mode === "toc" && !G.dan();
     const daLam = Object.keys(G.bay()).filter((x) => Number(x) < A.L2).length, xemDc = u.vals(G.AA).some((x) => Object.keys(x || {}).length) && ((M.review >= 1 && het) || (M.show === 2 && !M.edit)), luyen = !vong && khu !== "tinh" && M.mode === "toc" && !G.dan() && M.show === 2 && sai.filter((i) => G.K[i]).length;
     const thuoc = mo ? Object.keys(G.Q).filter((i) => G.K[i] && G.Q[i].type !== "essay" && !A.ks(G.Q[i].type)) : [];
-    const ky = JSON.stringify([G.ma, G.tr, het, pt, het && G.C.r, G.C.bd, G.aw, G.awNhan, G.C.tm, sai.length, xemDc, thuoc.length, G.P.av, T && G.ST.lop]);
+    const ky = JSON.stringify([G.ma, G.tr, het, pt, het && G.C.r, G.C.bd, G.aw, G.awNhan, G.C.tm, sai.length, xemDc, thuoc.length, G.P.av, T && G.ST.lop, HS.duocCho()]);
     if (HS.tenMan() === "kq" && ky === kyCu) return;
     const dau = HS.tenMan() !== "kq";
     kyCu = ky;
@@ -62,7 +62,7 @@
     const lop = T && G.ST.lop && G.ST.lop.n > 1 ? G.ST.lop : null;
     const thanh = pt == null ? "" : `<section class="khung kq-2"><h2>${T ? "Câu đã vững" : "Câu đúng"}</h2><div class="kq-b" role="img" aria-label="${pt}%"><span>${xanh ? `<i class="d" style="flex:${xanh}"></i>` : ""}${vang ? `<i class="m" style="flex:${vang}"></i>` : ""}${do_ ? `<i class="s" style="flex:${do_}"></i>` : ""}<i style="flex:${Math.max(0, 100 - xanh - vang - do_)}"></i></span><b style="left:clamp(26px,${pt}%,calc(100% - 26px))">${pt}%</b></div>${lop ? `<p class="nho">Cả lớp đã vững ${Math.round((lop.p || 0) * 100)}%, mục tiêu ${Math.round((lop.g || 0.8) * 100)}%.${lop.dich ? ` ${lop.dich} bạn đã lên đỉnh.` : ""}</p>` : ""}</section>`;
     const V = (c, ic, t) => `<p class="v-${c}">${HS.ic(ic)}<span>${t}</span></p>`, mot = lam.filter((x) => x.r > 0 && x.r < 1).length, choCham = lam.filter((x) => x.r == null).length, giay = lam.length && R.ms && khu !== "thi" ? Math.round(R.ms / lam.length / 1000) : 0, saiN = G.suaSai() ? sai.length : lam.filter((x) => x.r === 0).length, chua = G.suaSai() ? 0 : tinhDc.length - lam.length;
-    const vien = T ? [T.con.length ? V("s", "lap", `${T.con.length} câu còn phải chinh phục`) : "", V("t", "the", `${T.kq.length} lần trả lời`), T.lai ? V("l", "lap", `Làm lại ${T.lai} lần`) : ""]
+    const vien = T ? [`<p class="v-t">${A.bacIc(A.bac(T))}<span>Bậc ${A.BAC[A.bac(T)].ten}</span></p>`, T.con.length ? V("s", "lap", `${T.con.length} câu còn phải chinh phục`) : "", V("t", "the", `${T.kq.length} lần trả lời`), T.lai ? V("l", "lap", `Làm lại ${T.lai} lần`) : ""]
       : pt == null ? [] : [V("d", "dung", `${daDung} đúng`), mot ? V("m", "nua", `${mot} đúng một phần`) : "", saiN ? V("s", "sai", `${saiN} chưa đúng`) : "", choCham && !mo ? V("x", "gio", `${choCham} chờ chấm`) : "", chua ? V("x", "bo", `${chua} chưa làm`) : "", giay ? V("t", "gio", `${giay} giây mỗi câu`) : "", R.fix ? V("d", "lap", `Sửa đúng ${R.fix} câu`) : "", R.best > 1 && khu === "nhip" ? V("l", "lua", `Chuỗi dài nhất ${R.best}`) : ""];
 
     /* ----- Việc tiếp theo: một nút chính ----- */
@@ -72,7 +72,8 @@
       : thaDuoc ? ["Giúp một bạn đang kẹt", "Bạn ấy sẽ được bớt một phương án sai.", HS.nut("day", "Thả dây cho bạn", "chinh", "noi")] : null;
     const phuNut = [lamLai && viec[2].indexOf('id="again"') < 0 ? HS.nut("again", `Làm lại từ đầu${M.tries ? ` (lượt ${G.tr + 1}/${M.tries})` : ""}`, "phu", "lap") : "", thuoc.length ? HS.nut("tn", "Ôn bằng thẻ ghi nhớ", "phu", "the") : ""].join("");
     const bds = String(G.C.bd || "").split(",").filter((x) => A.BD[x]);
-    const phai = (viec || phuNut ? `<section class="khung kq-v"><h2>${viec ? viec[0] : "Ôn thêm"}</h2>${viec ? `<p>${viec[1]}</p>${viec[2]}` : "<p>Lật từng thẻ, câu nào chưa thuộc sẽ quay lại.</p>"}${phuNut}</section>` : "") + (bds.length ? `<section class="khung kq-hh"><h2>Huy hiệu em đạt được</h2><div>${bds.map((x) => `<figure>${A.badge(x, 76)}<figcaption>${A.BD[x].ten}</figcaption></figure>`).join("")}</div></section>` : "");
+    const choi = HS.duocCho(); // làm xong trước các bạn: có trò chơi nhỏ để đợi
+    const phai = (viec || phuNut ? `<section class="khung kq-v"><h2>${viec ? viec[0] : "Ôn thêm"}</h2>${viec ? `<p>${viec[1]}</p>${viec[2]}` : "<p>Lật từng thẻ, câu nào chưa thuộc sẽ quay lại.</p>"}${phuNut}</section>` : "") + (choi ? `<section class="khung kq-v kq-tro"><h2>Chơi trong lúc chờ</h2><p>Các bạn còn đang làm bài. Khi trận kết thúc, trò tự đóng.</p><div>${HS.TRO.map((x) => `<button type="button" data-tro="${x.id}">${x.anh}<span>${x.ten}</span></button>`).join("")}</div></section>` : "") + (bds.length ? `<section class="khung kq-hh"><h2>Huy hiệu em đạt được</h2><div>${bds.map((x) => `<figure>${A.badge(x, 76)}<figcaption>${A.BD[x].ten}</figcaption></figure>`).join("")}</div></section>` : "");
     const em = M.mode === "toc" && M.kind === "live" && !het && G.cfg().em;
 
     HS.chuDe(A.cd(M), { nghiem: khu === "thi" || !!G.cfg().calm });
@@ -98,6 +99,7 @@
     HS.Vao.ganBc(r);
     if (xemDc) KQ.xem(u.$(".kq-4", r), mo);
     const bam = (id, f) => { const b = u.$("#" + id, r); if (b) b.onclick = () => f(b); };
+    u.$$("[data-tro]", r).forEach((b) => (b.onclick = () => HS.moCho(b.dataset.tro, b)));
     bam("tn", () => KQ.the(thuoc.sort((a, b) => (G.cua(a) ? G.cham(a) : 0) - (G.cua(b) ? G.cham(b) : 0) || a - b)));
     bam("luyen", () => KQ.luyen(sai.filter((i) => G.K[i])));
     bam("day", async (b) => { b.disabled = true; await S.set(G.p(`on/${G.uid}/day`), S.TS).then(() => u.toast("Em đã thả dây. Một bạn đang kẹt sẽ nhận được.", "ok", 3200), () => u.toast("Chưa thả được dây. Em thử lại nhé.", "bad")); setTimeout(() => b.isConnected && (b.disabled = false), 20500); });

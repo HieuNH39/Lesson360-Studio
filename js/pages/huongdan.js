@@ -9,8 +9,14 @@
   const q = (s) => (dt ? (s.includes("?") ? s + "&" + dt : s + "?" + dt) : s);
   const BASE = "assets/huongdan/";
 
-  // Chức năng thêm sau bản hướng dẫn hiện hành: [biểu tượng, tên, trang, lời ngắn]. Bản 30/12/2026 đã gồm đủ nên đang để trống.
-  const MOI = [];
+  // Chức năng thêm sau bản hướng dẫn hiện hành: [biểu tượng, tên, trang, lời ngắn]. Mở đầu bằng những gì có sau bản 30/12/2026.
+  const MOI = [
+    ["trophy", "Sân chơi: Đua thuyền rồng", "arena.html", "Hai tới sáu đội. Cả lớp trả lời, câu đúng cho thuyền thêm sức; sau mỗi câu cả đội chạm máy năm giây để chèo. Chặng cuối tính gấp đôi. Mở: Bắt đầu → Sân chơi → Đua thuyền rồng."],
+    ["play", "Nhạc trên máy học sinh", "arena.html", "Nhạc chạy từ phòng chờ tới hết trận, cùng nhịp với màn chiếu. Bấm nút loa trên màn chiếu để bật, tắt nhạc, tiếng động, nhạc trên máy các em và chỉnh to nhỏ. Mỗi em tắt được ở nút menu trên máy mình."],
+    ["list", "Bảng xếp hạng đứng yên", "arena.html", "Bảng không tự lật trang. Lăn chuột, kéo bằng tay hoặc bấm mũi tên lên xuống để xem hết lớp; đang xem thì thứ tự giữ nguyên."],
+    ["star", "Tinh thông: năm bậc", "arena.html", "Lớp chia thành Trạng nguyên, Tiến sĩ, Cử nhân, Tú tài, Sĩ tử theo số câu đã vững. Bấm tên bậc để tới ngay nhóm ấy, kéo để xem từng em."],
+    ["layers", "Trò chơi trong lúc chờ", "arena.html", "Ô ăn quan, Lật hình, Chim Lạc vượt tre, Nhảy sạp, Hứng xu, Rồng săn ngọc. Có ở phòng chờ và sau khi nộp bài, trận bắt đầu thì tự đóng. Tắt ở Cài đặt khác khi mở phòng."]
+  ];
 
   app.innerHTML =
     L360.shell.topbar(`${L360.shell.modeBadge()}<span id="hdAcc"><a class="btn sm ghost" href="${q("taikhoan.html")}">${ic("user")} Đăng nhập</a></span>`, { sub: "Hướng dẫn sử dụng" }) +

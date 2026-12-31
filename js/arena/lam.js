@@ -1,6 +1,7 @@
 /* 360° Arena – màn chiếu: ĐANG LÀM (em tự làm) và BẢNG XẾP HẠNG giữa hai câu khi thầy cô dẫn.
    Trên: thanh cả lớp, khối xanh từ trái, khối đỏ từ phải, khuyên trắng ghi phần trăm. Giữa: ba thẻ Bảng xếp hạng · Câu hỏi · Theo dõi. Dưới: khung nội dung.
-   Bảng xếp hạng một cột, cuộn trong khung và tự cuộn chậm khi không ai chạm chuột; nút "Xem cả lớp" trải ra hai, ba cột thấy hết mọi bạn. */
+   Bảng xếp hạng đứng yên: thầy cô tự kéo lên, kéo xuống để xem, bảng không tự lật. Thứ hạng tính lại theo nhịp vài giây một lần, hàng nào đổi người thì tên mới hiện ngay tại hàng ấy chứ không hàng nào chạy ngang qua hàng nào.
+   Nút "Xem cả lớp" trải ra hai, ba cột thấy hết mọi bạn. */
 (function () {
   const L360 = window.L360, u = L360.u, A = L360.Arena, C = L360.Chieu, S = L360.store, { IC, vn, dongHo } = C, esc = u.esc, Nhin = L360.Nhin, BG = L360.BG;
   const yen = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches);
@@ -30,10 +31,11 @@
   // Số chạy từ giá trị cũ tới giá trị mới
   const chaySo = BG.so;
   const BUOC = 62; // một hàng cao 56, cách nhau 6
+  const NHIP = 5000, XEM = 3500; // mili giây: hai lần tính lại thứ hạng cách nhau ít nhất chừng này; thầy cô đang kéo xem thì đợi yên tay chừng này rồi mới tính lại
   C.bangXep = (el, K, o = {}) => {
     el.innerHTML = `<div class="xh-d"><span>Thứ hạng</span><span>Tên</span><span>Điểm số</span></div><div class="xh-c" tabindex="-1"><div class="xh-l"></div></div>`;
     const cuon = u.$(".xh-c", el), ds = u.$(".xh-l", el), hang = new Map();
-    let tt = [], thay = () => true, hen = 0, luc = 0, V = null, truoc = null, L = {}, yenTu = Date.now(), chamT = 0, nghi = 0, trang = 7;
+    let tt = [], thay = () => true, hen = 0, luc = 0, V = null, truoc = null, L = {}, yenTu = 0, chamT = 0, trang = 7;
     // Lưới: một cột (cuộn), hoặc cả lớp trên một màn
     const luoi = (n, ca) => {
       if (!ca) return { C: 1, R: Math.max(1, n), b: BUOC, h: BUOC - 6 };
@@ -81,40 +83,30 @@
       if (x.kt !== k) x.e.dataset.tt = x.kt = k;
       if (x.gv !== g) x.l.innerHTML = x.gv = g;
     };
-    // Điểm chỉ đổi cùng lúc với đổi chỗ, nên nhìn vào lúc nào bảng cũng đúng thứ tự; dấu "+463" thì hiện ngay khi bạn ấy trả lời
+    // Điểm chỉ đổi cùng lúc với thứ hạng, nên nhìn vào lúc nào bảng cũng đúng thứ tự; dấu "+463" thì hiện ngay khi bạn ấy trả lời
     const diem = () => V.ban.forEach((b, i) => {
       const x = hang.get(b.uid), top = b.diem > 0 && i < 3 ? String(i + 1) : "";
       if (x.top !== top) x.e.dataset.top = x.top = top;
       chaySo(x.s, b.diem, x.trong ? 700 : 0);
     });
     const xep = () => {
+      if (tt.length && tt.length === V.ban.length && Date.now() - yenTu < XEM) return V.ban.forEach((b) => { const x = hang.get(b.uid); x && chaySo(x.s, b.diem, x.trong ? 500 : 0); }), void (hen = setTimeout(xep, 700)); // đang kéo xem: tên đứng yên cho thầy cô đọc, chỉ con số chạy
       hen = 0;
       luc = Date.now();
       const cu = Object.fromEntries(tt.map((id, i) => [id, i])), dau = !tt.length;
       hang0 = L.C === 1 ? cuon.scrollTop / BUOC : 0;
       tt = V.ban.map((b) => b.uid);
       V.ban.forEach((b, i) => {
-        const x = hang.get(b.uid), len = !dau && cu[b.uid] > i;
-        x.trong = thay(cu[b.uid]) || thay(i);
-        // Hàng ở ngoài khung nhìn thì về thẳng chỗ mới, không trượt: lớp 50 bạn mà trượt cả 50 hàng là máy yếu khựng ngay
-        const im = !x.moi && !x.trong;
-        if (x.moi) ((x.e.style.transition = "none"), thay(i) && (x.e.classList.add("hien"), x.e.style.setProperty("--tre", Math.min(i, 12) * 35 + "ms")));
-        else if (x.im !== im) x.e.style.transition = im ? "none" : "";
-        x.im = im;
+        const x = hang.get(b.uid), doi = !dau && cu[b.uid] !== i;
+        x.trong = thay(i);
         x.vt = i;
-        // hàng đang nhìn thấy giữ lớp vẽ riêng suốt trận, khỏi tách rồi nhập lại ở mỗi lần đổi chỗ; hàng khuất thì thôi vẽ
-        if (!x.trong || gan(i)) anHien(x);
-        else (clearTimeout(soiH), (soiH = setTimeout(soi, 600))); // còn đang trượt ra khỏi khung
+        anHien(x); // hàng khuất thì thôi vẽ
         x.e.style.transform = cho(i);
-        if (x.moi) ((x.moi = false), requestAnimationFrame(() => requestAnimationFrame(() => (x.e.style.transition = ""))));
-        x.e.style.zIndex = len ? 5 : 1;
+        if (x.moi) (thay(i) && (x.e.classList.add("hien"), x.e.style.setProperty("--tre", Math.min(i, 12) * 35 + "ms")), (x.moi = false));
+        // Hàng đứng yên, chỉ người ở hàng ấy đổi: tên mới hiện dần tại chỗ
+        else if (doi && x.trong && !yen() && x.e.animate) x.e.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 420, easing: "ease-out" });
         if (x.hg !== i + 1) x.h.textContent = x.hg = i + 1;
-        if (len && !im) {
-          x.e.classList.add("len");
-          clearTimeout(x.hl);
-          x.hl = setTimeout(() => x.e.classList.remove("len"), 900);
-          if (i === 0 && o.khiDan) o.khiDan(b);
-        }
+        if (i === 0 && doi && o.khiDan) o.khiDan(b);
       });
       diem();
     };
@@ -138,11 +130,12 @@
     let hang0 = 0; // hàng đầu tiên đang nhìn thấy
     const gan = (i) => L.C > 1 || (i >= hang0 - 2 && i <= hang0 + trang + 1);
     const anHien = (x) => { const g = gan(x.vt); if (x.gan !== g) x.e.classList.toggle("gan", (x.gan = g)); };
-    let soiT = 0, soiH = 0;
+    let soiT = 0;
     const soi = () => { soiT = 0; hang0 = cuon.scrollTop / BUOC; hang.forEach(anHien); };
     cuon.addEventListener("scroll", () => { if (!soiT) soiT = requestAnimationFrame(soi); }, { passive: true });
     const cham = () => (yenTu = Date.now());
-    ["wheel", "pointerdown", "pointermove", "keydown"].forEach((k) => cuon.addEventListener(k, cham, { passive: true }));
+    ["wheel", "pointerdown", "pointermove", "touchmove"].forEach((k) => cuon.addEventListener(k, cham, { passive: true }));
+    const thoiKeo = C.keo(cuon, cham);
     return {
       ve(v) {
         const vua = Object.fromEntries(Nhin.doi(truoc, v).filter((x) => x.k === "dap").map((x) => [x.b.uid, x]));
@@ -154,22 +147,17 @@
         hang.forEach((x, id) => con.has(id) || (x.e.remove(), hang.delete(id)));
         v.ban.forEach((b) => dong(hang.get(b.uid) || tao(b), b, vua[b.uid]));
         if (doi || v.ban.length !== tt.length) (clearTimeout(hen), xep());
-        else if (hen) return; // sắp đổi chỗ, điểm đợi đổi cùng
+        else if (hen) return; // sắp tính lại thứ hạng, điểm đợi đổi cùng
         else if (v.ban.map((b) => b.uid).join() === tt.join()) diem();
-        else hen = setTimeout(xep, Math.max(520, 2600 - (Date.now() - luc))); // thấy điểm cộng rồi mới đổi chỗ; dồn các lần vượt nhau vào một nhịp để bảng còn đứng yên mà đọc
+        else hen = setTimeout(xep, Math.max(900, NHIP - (Date.now() - luc))); // thấy điểm cộng rồi mới tính lại; dồn các lần vượt nhau vào một nhịp để bảng còn đứng yên mà đọc
       },
       nhip() {
         if (!V) return;
         if (++chamT % 5 === 0) V.ban.forEach((b) => hang.get(b.uid) && tinhTrang(hang.get(b.uid), b));
-        // Tự lật trang: yên tay 6 giây thì sang các hàng kế tiếp, tới cuối thì về đầu (trang đầu ở lại lâu hơn)
-        if (L.C !== 1 || V.ban.length <= trang || Date.now() - yenTu < 6000 || Date.now() < nghi) return;
-        const het = (V.ban.length - trang) * BUOC;
-        const dau = cuon.scrollTop >= het - 4;
-        cuon.scrollTo({ top: dau ? 0 : Math.min(het, Math.round(cuon.scrollTop / BUOC) * BUOC + trang * BUOC), behavior: yen() ? "auto" : "smooth" });
-        nghi = Date.now() + (dau ? 9000 : 6000);
       },
-      lai: () => { L = {}; V && this_ve(V); },
-      huy() { clearTimeout(hen); clearTimeout(soiH); cancelAnimationFrame(soiT); }
+      cuon: (h) => (cham(), cuon.scrollBy({ top: h * BUOC * 3, behavior: yen() ? "auto" : "smooth" })), // phím mũi tên lên, xuống
+      lai: () => { L = {}; yenTu = 0; V && this_ve(V); },
+      huy() { clearTimeout(hen); cancelAnimationFrame(soiT); thoiKeo(); }
     };
     function this_ve(v) { dat(v.ban.length); v.ban.forEach((b) => dong(hang.get(b.uid), b)); xep(); }
   };
@@ -190,7 +178,8 @@
       }).join(""));
     };
     el.onclick = (ev) => { const b = ev.target.closest("[data-nhay]"); if (b) { const a = u.$(`.ca[data-k="${b.dataset.nhay}"]`, ds); if (a) ds.scrollTo({ top: a.offsetTop - ds.offsetTop, behavior: "smooth" }); } };
-    return { ve(v) { V = v; ve(); }, kho: (x) => ((kho = x), V && ve()), mo: (x) => ((mo = x), V && ve()), huy() {} };
+    const thoiKeo = C.keo(ds);
+    return { cuon: (h) => ds.scrollBy({ top: h * 220, behavior: yen() ? "auto" : "smooth" }), ve(v) { V = v; ve(); }, kho: (x) => ((kho = x), V && ve()), mo: (x) => ((mo = x), V && ve()), huy: thoiKeo };
   };
 
   /* ================= THẺ THEO DÕI ================= */
@@ -243,6 +232,6 @@
       if (doiKhung && bang.lai && v.ban.length) bang.ve(v), bang.lai();
       else bang.ve(v);
     };
-    return { ve, nhip() { bang && bang.nhip && bang.nhip(); }, huy() { bang && bang.huy(); } };
+    return { ve, cuon: (h) => bang && bang.cuon && bang.cuon(h), nhip() { bang && bang.nhip && bang.nhip(); }, huy() { bang && bang.huy(); } };
   };
 })();

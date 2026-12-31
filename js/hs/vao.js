@@ -109,11 +109,38 @@
     };
   };
 
+  /* ---------- Trò chơi nhỏ trong lúc chờ ---------- danh sách, tranh nhỏ; mã của từng trò ở js/san/cho.js, chỉ tải khi em mở.
+     Chơi được ở phòng chờ và khi em đã làm xong mà các bạn chưa xong; thầy cô tắt được ở cài đặt phiên (cfg.choCho) */
+  const tranh = (a, b, h) => `<svg class="tc-a" viewBox="0 0 96 72" aria-hidden="true"><defs><linearGradient id="tc${a.slice(1)}" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="96" height="72" rx="10" fill="url(#tc${a.slice(1)})"/>${h}</svg>`;
+  HS.TRO = [
+    { id: "oanquan", ten: "Ô ăn quan", mo: "Đấu trí với máy", ki: (k) => `Đã thắng máy ${k} lần`, diem: (k) => `${k}`,
+      anh: tranh("#2C8C7B", "#14505E", `<path d="M26 16h44a20 20 0 0 1 0 40H26a20 20 0 0 1 0-40z" fill="#C98A52" stroke="#FFF1D8" stroke-width="2.500"/><path d="M26 16v40M37 16v40M48 16v40M59 16v40M70 16v40M26 36h44" stroke="#FFF1D8" stroke-width="2"/><ellipse cx="16" cy="36" rx="5" ry="7" fill="#FFC24B"/><ellipse cx="80" cy="36" rx="5" ry="7" fill="#FFC24B"/><g fill="#EAF1FA"><circle cx="30" cy="24" r="2.400"/><circle cx="34" cy="29" r="2.400"/><circle cx="42" cy="26" r="2.400"/><circle cx="52" cy="24" r="2.400"/><circle cx="56" cy="29" r="2.400"/><circle cx="64" cy="26" r="2.400"/><circle cx="31" cy="46" r="2.400"/><circle cx="41" cy="44" r="2.400"/><circle cx="45" cy="50" r="2.400"/><circle cx="53" cy="47" r="2.400"/><circle cx="63" cy="44" r="2.400"/><circle cx="67" cy="50" r="2.400"/></g>`) },
+    { id: "lat", ten: "Lật hình", mo: "Tìm hai bạn giống nhau", thap: true, ki: (k) => `Ít nhất ${k} lượt`, diem: (k) => `${k} lượt`,
+      anh: tranh("#7A5AE0", "#3A2A86", `<rect x="15" y="14" width="30" height="42" rx="6" fill="#FFF" transform="rotate(-8 30 35)"/><rect x="50" y="15" width="30" height="42" rx="6" fill="#FFB43F" transform="rotate(7 65 36)"/><circle cx="29" cy="35" r="10" fill="#38B79B" transform="rotate(-8 30 35)"/><path d="M25 34q2-3 4 0M31 33q2-3 4 0M27 39q4 4 7-1" stroke="#10302A" stroke-width="1.800" fill="none" stroke-linecap="round"/><path d="M65 26l3 6.500 7 .8-5.200 4.800 1.400 7L65 41.600l-6.200 3.500 1.400-7-5.200-4.800 7-.8z" fill="#7A3E05"/>`) },
+    { id: "chim", ten: "Chim Lạc vượt tre", mo: "Vỗ cánh qua khe tre", ki: (k) => `Kỉ lục ${k} khe tre`, diem: (k) => `${k} khe tre`,
+      anh: tranh("#4A6BC9", "#F2A27C", `<circle cx="70" cy="22" r="9" fill="#FFF3CF"/><path d="M12 0h11v24H12zM12 50h11v22H12zM76 0h11v14H76zM76 42h11v30H76z" fill="#5DB24E"/><path d="M10 20h15v5H10zM10 49h15v5H10zM74 11h15v5H74zM74 41h15v5H74z" fill="#C6EA94"/><path d="M34 40c4-8 16-10 22-5l5-6c4-2 6 0 6 3l9 2-10 3c-2 7-10 11-18 9l-14 5 3-6z" fill="#F0B040"/><path d="M44 38c-2-8-8-13-14-14 6-1 16 3 22 12z" fill="#FFE29A"/><path d="M60 28c-3-6-8-8-13-7" stroke="#1C8C82" stroke-width="2.400" fill="none" stroke-linecap="round"/>`) },
+    { id: "sap", ten: "Nhảy sạp", mo: "Nhảy đúng nhịp gõ", ki: (k) => `Kỉ lục ${k} điểm`, diem: (k) => `${k} điểm`,
+      anh: tranh("#C2456B", "#F08A3C", `<path d="M10 44h76M10 60h76" stroke="#7A4A12" stroke-width="7" stroke-linecap="round"/><path d="M10 43h76M10 59h76" stroke="#FFE08F" stroke-width="4.500" stroke-linecap="round"/><circle cx="48" cy="17" r="7.500" fill="#FFF"/><path d="M48 25l-3 13-9 5M48 25l5 12 8 3M47 28l-12-6M49 28l12-7" stroke="#FFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`) },
+    { id: "xu", ten: "Hứng xu", mo: "Đội thúng, né hòn đá", ki: (k) => `Kỉ lục ${k} xu`, diem: (k) => `${k} xu`,
+      anh: tranh("#33307E", "#8A4478", `<g stroke="#8A560E" stroke-width="1.600" fill="#FFC94E"><circle cx="30" cy="17" r="8"/><circle cx="60" cy="25" r="8"/><circle cx="45" cy="36" r="8"/></g><path d="M27.500 14.500h5v5h-5zM57.500 22.500h5v5h-5zM42.500 33.500h5v5h-5z" fill="#33307E"/><path d="M22 48h52c-2 12-12 18-26 18S24 60 22 48z" fill="#D29A50"/><ellipse cx="48" cy="48" rx="26" ry="5" fill="#6B3E12"/><path d="M34 54l3 9M48 55v10M62 54l-3 9" stroke="#8E5A24" stroke-width="2"/>`) },
+    { id: "rong", ten: "Rồng săn ngọc", mo: "Đừng cắn phải đuôi", ki: (k) => `Kỉ lục ${k} viên ngọc`, diem: (k) => `${k} viên ngọc`,
+      anh: tranh("#127A6C", "#0B3548", `<path d="M14 54h24q9 0 9-9v-6q0-9 9-9h8" stroke="#F0A22E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M20 54h16M47 44v-4M56 30h4" stroke="#E2552B" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/><circle cx="66" cy="30" r="9.500" fill="#FFD15C"/><circle cx="69" cy="26.500" r="2.600" fill="#FFF"/><circle cx="69" cy="33.500" r="2.600" fill="#FFF"/><circle cx="70" cy="26.500" r="1.300" fill="#23180C"/><circle cx="70" cy="33.500" r="1.300" fill="#23180C"/><circle cx="85" cy="16" r="6" fill="#A9ECFF"/><circle cx="83" cy="14" r="2" fill="#FFF"/>`) }
+  ];
+  const napTro = () => L360.TroCho ? Promise.resolve() : u.loadScript(L360.San.ban("js/san/cho.js"));
+  HS.duocCho = () => { const M = G.M, c = G.cfg(); return !!M && !!G.P && M.kind === "live" && M.mode === "toc" && !L360.xem && !c.calm && c.choCho !== false && !G.C.kick && G.khu() !== "thi" && !G.het() && (M.status === "wait" || (G.DONE && !HS.KQ.dangLuyen)); };
+  HS.moCho = async (id = "", nut) => {
+    if (nut) nut.classList.add("dang");
+    try { await napTro(); if (HS.duocCho()) L360.TroCho.mo(id); } catch (e) { console.warn(e); u.toast("Chưa tải được trò chơi. Em thử lại nhé.", "bad"); }
+    if (nut) nut.classList.remove("dang");
+  };
+  // Trận bắt đầu, phiên kết thúc: trò tự đóng. Thầy cô tạm dừng: trò cũng dừng
+  HS.xetCho = () => { const T = L360.TroCho; if (!T || !T.dang()) return; HS.duocCho() ? T.nghi(G.M.status === "pause") : T.dong(); };
+
   /* ================= Phòng chờ ================= Tò He của em đứng trên bục, tên chạy quanh bục, đèn rọi từ trên xuống. Bạn bè chỉ hiện bằng con số và một dòng "vừa vào" cho đỡ rối */
   const EM5 = (Vao.EM5 = ["tim", "cuoi", "vo", "lua", "sao"]), QUYEN = [["x2", "x2", "Nhân đôi"], ["bang", "bang", "50:50"], ["khien", "khien", "Chọn lại"], ["lua", "cong300", "+300 điểm"]];
   let sCho = null, soBan = 0, banCu = null;
   Vao.cho = () => {
-    const m = G.M, c = G.cfg(), khu = G.khu(), hen = m.start && S.now() < m.start, thi = khu === "thi", toc = m.mode === "toc" && !L360.xem, k = [m.status, hen ? 1 : 0, G.C.tm, G.ten(), G.P.av, G.begun ? 1 : 0, m.title].join("|");
+    const m = G.M, c = G.cfg(), khu = G.khu(), hen = m.start && S.now() < m.start, thi = khu === "thi", toc = m.mode === "toc" && !L360.xem, k = [m.status, hen ? 1 : 0, G.C.tm, G.ten(), G.P.av, G.begun ? 1 : 0, m.title, HS.duocCho() ? 1 : 0].join("|");
     if (HS.tenMan() === "cho" && HS.manEl()._k === k) return veBan(G.LB);
     const lan2 = HS.tenMan() === "cho";
     HS.chuDe(A.cd(m), { nghiem: thi || !!c.calm, vai: thi || c.calm ? "mo" : "san" });
@@ -130,7 +157,7 @@
     }
     const quyen = c.pw === 2 && khu === "nhip" && !G.dan() && toc, luat = A.luat(m);
     const r = HS.man("cho lobby", `<div class="cho-tl">${quyen ? `<section class="cho-tr" data-vat="dải quyền"><h2>Cứ đúng ${A.PWN} câu, em được một quyền trợ giúp</h2><div class="cho-q">${QUYEN.map(([q, ic, t]) => `<p class="vp-d vp-${q}">${HS.ic(ic)}<span>${t}</span></p>`).join("")}</div></section>` : ""}
-      ${toc ? `<button type="button" class="cho-tu" data-td><i>${HS.ic("tudo")}</i><span><b>Tủ đồ</b>${TD().member() ? `<small>${TD().xu(TD().c)}</small>` : "<small>Đổi trang phục</small>"}</span></button>` : ""}</div>
+      ${toc ? `<button type="button" class="cho-tu" data-td><i>${HS.ic("tudo")}</i><span><b>Tủ đồ</b>${TD().member() ? `<small>${TD().xu(TD().c)}</small>` : "<small>Đổi trang phục</small>"}</span></button>` : ""}${HS.duocCho() ? `<button type="button" class="cho-tu cho-tro" data-tro aria-label="Trò chơi trong lúc chờ"><i>${HS.ic("tro")}</i><span><b>Trò chơi</b><small>Chơi trong lúc chờ</small></span></button>` : ""}</div>
       <div class="cho-gi" data-vat="thẻ giữa"><p class="cho-w" role="status">${hen ? `Bài mở lúc ${u.fmtDateTime(m.start)}` : "Chờ thầy cô bắt đầu"}<span class="cho-n" hidden>${HS.ic("nhom")}<b></b></span></p><p class="nho cho-b"><span>${u.esc(m.title)}</span></p></div>
       <div class="cho-ph" data-vat="góc phải"><p class="d-o d-ma" aria-label="Mã phòng">${HS.maPhong(G.ma)}</p><button type="button" class="d-n" id="menu" aria-label="Cài đặt" aria-haspopup="true">${HS.ic("menu")}</button>${HS.GS.toanMan() ? `<button type="button" class="d-n d-full" id="full" aria-label="Toàn màn hình">${HS.ic("phong")}</button>` : ""}${luat.length ? `<p class="cho-m">${u.esc(luat[0])}</p>` : ""}</div>
       <button type="button" class="cho-em" aria-label="Tò He của em" data-im="1"><div></div></button>
@@ -179,6 +206,7 @@
     if (u.$("#menu", r)) u.$("#menu", r).onclick = (e) => HS.menu(e.currentTarget);
     if (u.$("#full", r)) u.$("#full", r).onclick = () => HS.GS.doiFs();
     if (u.$("#go", r)) u.$("#go", r).onclick = HS.batDau;
+    if (u.$("[data-tro]", r)) u.$("[data-tro]", r).onclick = (e) => HS.moCho("", e.currentTarget);
     soBan = lan2 ? soBan : 0;
     veBan(G.LB);
     ganTk(r, () => HS.ve(true));

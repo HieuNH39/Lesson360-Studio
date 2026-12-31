@@ -1,5 +1,6 @@
 /* 360° Arena – màn chiếu: TINH THÔNG và VINH DANH.
-   Đầu Tò He đi trên đường lên (Canh.duong); nhiều bạn cùng chỗ thì xếp quây sát nhau, quá sáu thì gom "+N". Trái ba ô số lớn, phải danh sách theo nhóm Lên đỉnh · Gần đỉnh · Đang leo.
+   Đầu Tò He đi trên đường lên (Canh.duong); nhiều bạn cùng chỗ thì xếp quây sát nhau, quá sáu thì gom "+N". Trái ba ô số lớn, phải danh sách cả lớp chia theo năm bậc khoa bảng.
+   Danh sách đứng yên: thầy cô tự kéo để xem, hoặc bấm một bậc ở hàng trên để tới thẳng bậc ấy. Trong một bậc xếp theo tên nên điểm đổi mà tên không chạy; em nào lên bậc mới thì vài giây một lần mới chuyển nhóm.
    Kết thúc: diều sáo chở ba bạn được ghi nhận (lên đỉnh đầu tiên, bền chí nhất, tiến bộ nhất), không xếp hơn thua. */
 (function () {
   const L360 = window.L360, u = L360.u, A = L360.Arena, C = L360.Chieu, { vn } = C, esc = u.esc, { Canh } = L360;
@@ -34,35 +35,58 @@
   C.tinh = (e, K) => {
     e.innerHTML = `<div class="ti"><svg class="ti-d" aria-hidden="true"><path/></svg><div class="ti-n"></div><section class="ti-o"></section><aside class="ti-l"></aside></div>`;
     const g = e.firstElementChild, svg = u.$(".ti-d", e), n = u.$(".ti-n", e), o = u.$(".ti-o", e), al = u.$(".ti-l", e), co = new Map(), gom = new Set();
-    let cuoi = null, cdCu = "", luc = 0, hen = 0, V1 = null, tr = [], trang = 0, lat = Date.now(), mung = false;
-    // ----- Danh sách chia trang: hàng nào cũng hiện trọn; nhóm dài sang trang sau thì nhắc lại tên nhóm. Bảy giây lật một trang, lăn chuột để lật tay
-    const HD = 44, HR = 46, NHOM = [["Lên đỉnh", (b) => b.tinh.dinh], ["Gần đỉnh", (b) => !b.tinh.dinh && b.tinh.p >= 0.75], ["Đang leo", (b) => b.tinh.p < 0.75]];
-    const chia = (V, cao) => {
-      const l = [[]];
-      let con = cao;
-      NHOM.forEach(([t, f], i) => {
-        const x = V.theoTen.filter(f);
-        x.forEach((b, k) => {
-          let moi = !k;
-          if (con < (k ? HR : HD + HR)) (l.push([]), (con = cao), (moi = true));
-          if (moi) (l[l.length - 1].push({ i, t, n: x.length, b: [] }), (con -= HD));
-          l[l.length - 1][l[l.length - 1].length - 1].b.push(b);
-          con -= HR;
-        });
+    let cuoi = null, cdCu = "", luc = 0, hen = 0, V1 = null, mung = false;
+    // ----- Danh sách theo bậc
+    const NHIP = 5000, XEM = 3500, yen = () => matchMedia("(prefers-reduced-motion:reduce)").matches; // hai lần chia lại cách nhau ít nhất NHIP; đang kéo xem thì đợi yên tay XEM
+    al.innerHTML = `<nav class="ti-t" aria-label="Năm bậc">${A.BAC.map((b, i) => `<button type="button" data-b="${i}" title="${b.ten}: ${b.nho.toLowerCase()}">${A.bacIc(i)}<b>0</b></button>`).join("")}</nav><div class="ti-c">${A.BAC.map((b, i) => `<section data-b="${i}" style="--m:${b.mau}"><h2>${A.bacIc(i)}<span>${b.ten}<small>${b.nho}</small></span><i>0</i></h2><div></div></section>`).join("")}</div>`;
+    const nut = u.$$(".ti-t button", al), kc = u.$(".ti-c", al), muc = u.$$("section", kc), hang = new Map();
+    let yenTu = 0, lucDs = 0, henDs = 0, bacCu = null;
+    const cham = () => (yenTu = Date.now()), thoiKeo = C.keo(kc, cham);
+    ["wheel", "pointerdown", "pointermove", "touchmove"].forEach((k) => kc.addEventListener(k, cham, { passive: true }));
+    const soi = () => { const y = kc.scrollTop + 4; let k = -1; muc.forEach((x, i) => { if (!x.hidden && x.offsetTop <= y) k = i; }); nut.forEach((b, i) => b.classList.toggle("on", i === k)); };
+    kc.addEventListener("scroll", soi, { passive: true });
+    nut.forEach((b, i) => (b.onclick = () => { cham(); kc.scrollTo({ top: muc[i].offsetTop, behavior: yen() ? "auto" : "smooth" }); }));
+    // Từng em: số câu đã vững đổi ngay tại chỗ, không đụng tới thứ tự
+    const mot = (b, hep) => {
+      let x = hang.get(b.uid);
+      if (!x) { const e = u.html(`<div class="ti-h" data-hs="${b.uid}"><img class="dau" alt="" draggable="false"><b></b><span><em></em><i></i></span></div>`); hang.set(b.uid, (x = { e, im: u.$("img", e), t: u.$("b", e), s: u.$("em", e), n: u.$("i", e) })); }
+      if (x.av !== b.av) x.im.src = A.thAnh((x.av = b.av), { khung: "dau" });
+      const t = C.tenVua(b, hep ? 112 : 164, 18), v = String(b.tinh.vung), n = `/${b.tinh.tong}`;
+      if (x.tv !== t) x.t.textContent = x.tv = t;
+      if (x.sv !== v) x.s.textContent = x.sv = v;
+      if (x.nv !== n) x.n.textContent = x.nv = n;
+      x.e.classList.toggle("mat", b.tt === "mat");
+    };
+    const xepDs = () => {
+      if (bacCu && Date.now() - yenTu < XEM) return void (henDs = setTimeout(xepDs, 700));
+      henDs = 0;
+      lucDs = Date.now();
+      const nhom = A.BAC.map(() => []), nay = new Map();
+      V1.theoTen.forEach((b) => { const k = A.bac(b.tinh); nhom[k].push(b); nay.set(b.uid, k); });
+      // Giữ nguyên chỗ thầy cô đang nhìn: lấy một em không đổi bậc ở mép trên khung làm mốc
+      const y0 = kc.scrollTop, neo = y0 > 4 && bacCu ? V1.ban.map((b) => hang.get(b.uid)).filter((x, i) => x && x.e.isConnected && bacCu.get(V1.ban[i].uid) === nay.get(V1.ban[i].uid) && x.e.offsetTop >= y0).sort((a, b) => a.e.offsetTop - b.e.offsetTop)[0] : null, d0 = neo ? neo.e.offsetTop - y0 : 0;
+      nhom.forEach((l, i) => {
+        const o1 = muc[i].lastElementChild;
+        l.forEach((b, k) => { const e = hang.get(b.uid).e; if (o1.children[k] !== e) o1.insertBefore(e, o1.children[k] || null); });
+        muc[i].hidden = !l.length;
+        u.$("h2 i", muc[i]).textContent = u.$("b", nut[i]).textContent = l.length;
+        nut[i].disabled = !l.length;
       });
-      return l;
+      hang.forEach((x, id) => nay.has(id) || (x.e.remove(), hang.delete(id)));
+      if (neo) kc.scrollTop = neo.e.offsetTop - d0;
+      if (bacCu) nay.forEach((k, id) => { const e = hang.get(id).e; if (bacCu.has(id) && bacCu.get(id) !== k && !yen() && e.animate) e.animate([{ opacity: 0, background: `${A.BAC[k].mau}66` }, { opacity: 1, background: `${A.BAC[k].mau}66`, offset: 0.2 }, { opacity: 1, background: `${A.BAC[k].mau}00` }], { duration: 2600, easing: "ease-out" }); });
+      bacCu = nay;
+      soi();
     };
     const dsVe = () => {
       if (!V1) return;
-      const cao = K.H() - 98 - 24;
-      tr = chia(V1, cao);
-      if (tr.length > 1) tr = chia(V1, cao - 26);
-      trang %= tr.length;
       const hep = K.H() > 1040; // màn 4:3: danh sách hẹp lại để không chạm khúc ngoặt của đường
       al.classList.toggle("hep", hep);
-      K.thay(al, `${tr[trang].map((g) => `<section class="n${g.i}" data-k="${trang}-${g.i}"><h2>${g.t}<i>${g.n}</i></h2>${g.b.map((b) => `<div data-k="${b.uid}" data-hs="${b.uid}">${C.dau(b)}<b>${esc(C.tenVua(b, hep ? 122 : 176, 18))}</b><span>${b.tinh.vung}<i>/${b.tinh.tong}</i></span></div>`).join("")}</section>`).join("")}${tr.length > 1 ? `<footer data-k="chan">${tr.map((_, i) => `<i class="${i === trang ? "on" : ""}"></i>`).join("")}</footer>` : ""}`);
+      V1.ban.forEach((b) => mot(b, hep));
+      const doi = !bacCu || V1.ban.length !== bacCu.size || V1.ban.some((b) => bacCu.get(b.uid) !== A.bac(b.tinh));
+      if (!bacCu || V1.ban.some((b) => !bacCu.has(b.uid)) || [...bacCu.keys()].some((id) => !V1.ban.some((b) => b.uid === id))) (clearTimeout(henDs), (yenTu = 0), xepDs());
+      else if (doi && !henDs) henDs = setTimeout(xepDs, Math.max(600, NHIP - (Date.now() - lucDs)));
     };
-    al.addEventListener("wheel", (ev) => { if (tr.length < 2 || Date.now() - lat < 260) return; lat = Date.now() + 6000; trang = (trang + (ev.deltaY > 0 ? 1 : tr.length - 1)) % tr.length; dsVe(); setTimeout(() => (lat -= 5800), 280); }, { passive: true });
     const cho = (duong, p) => { const q = duong.vt(p); return K.canhKhung(q.x, q.y); };
     // Gom những bạn đứng gần nhau thành cụm, cụm nào chạm nhau thì nhập lại
     const cum = (V, duong) => {
@@ -200,10 +224,8 @@
         K.thay(o, `<div data-nhom="o1"><b>${T.dinh}<i>/${V.ban.length}</i></b><span>lên đỉnh</span></div><div class="lai" data-nhom="o2"><b>${vn(T.lai)}</b><span>câu phải làm lại</span></div><div class="roi" data-nhom="o3"><b>${roi}</b><span>lượt rời màn hình</span></div>`);
         dsVe();
       },
-      nhip() {
-        if (tr.length > 1 && Date.now() - lat > 7000) ((lat = Date.now()), (trang = (trang + 1) % tr.length), dsVe());
-      },
-      huy() { clearTimeout(hen); }
+      cuon: (h) => (cham(), kc.scrollBy({ top: h * 138, behavior: yen() ? "auto" : "smooth" })), // phím mũi tên lên, xuống
+      huy() { clearTimeout(hen); clearTimeout(henDs); thoiKeo(); }
     };
   };
 

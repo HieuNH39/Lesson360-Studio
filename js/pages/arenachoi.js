@@ -20,13 +20,17 @@
   const cho = (t) => { if (HS.tenMan() !== "cho-tai") HS.man("cho-tai msg", HS.cho(t), { che: "mo" }); };
   HS.bao2 = () => (HS.GS.tat(), HS.thongBao("buon", "Phòng đã đóng", "Thầy cô đã đóng phòng này.", `<a class="nut chinh" href="arenachoi.html"><span>Nhập mã khác</span></a>`));
 
-  /* ---------- Nhạc trên máy em: bài về nhà, hoặc khi thầy cô bật ---------- */
+  /* ---------- Nhạc trên máy em ---------- kêu từ phòng chờ tới hết phiên, đúng chỗ của bài đang phát ở màn chiếu.
+     Thầy cô tắt được cho cả lớp (cfg.nhacHs), em tắt được trên máy mình. Tạm dừng, thầy cô giảng đáp án, cả đội gõ trống thì lặng hẳn; các tổ bàn bạc thì nhỏ đi */
+  HS.coNhac = () => { const M = G.M; return !!M && M.mode === "toc" && G.khu() !== "thi" && !G.cfg().calm && !L360.xem && (G.nha() || G.cfg().nhacHs !== false); };
   const nhac = () => {
-    const AN = L360.AN, M = G.M;
+    const AN = L360.AN, M = G.M, ST = G.ST || {};
     if (!AN) return;
-    const on = M && M.mode === "toc" && !G.cfg().calm && !L360.xem && G.begun && !G.het() && !G.DONE && (G.nha() || G.cfg().mh);
-    on ? AN.phat(A.cd(M), { to: 0.34 }) : AN.dung({ ra: 700 });
+    if (!HS.coNhac() || !G.P || G.het() || (G.nha() && (!G.begun || G.DONE))) return AN.dung({ ra: 700 });
+    const san = G.khu() === "san", sn = (san && ST.san) || {}, lang = M.status === "pause" || sn.g || sn.b === "danh" || (M.pace === "gv" && !san && (ST.open || {})[ST.i || 0] === 2 && ST.bd == null);
+    AN.phat(san ? A.tro(M) : A.cd(M), { to: lang ? 0 : sn.b === "hop" ? 0.12 : 0.34, moc: M.at, gio: G.nha() ? null : S.now });
   };
+  HS.nhac = nhac;
   HS.doiTrangThai = (cu, moi) => { if (cu === "wait" && moi === "run" && !G.cfg().calm) HS.am("mo"); };
 
   HS.batDau = () => { G.begun = true; S.pull && S.pull(/\/ctl\//); /* bài về nhà: từ lúc này hỏi máy chủ dày hơn, giữ cho đường nối luôn sống */ if (G.cfg().guard) HS.GS.bat(); HS.ve(true); };
@@ -67,6 +71,7 @@
     kyCu = k;
     chon();
     nhac();
+    HS.xetCho();
     HS.GS.dongBo();
   };
   function chon() {

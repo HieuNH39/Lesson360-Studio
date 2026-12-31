@@ -1,5 +1,20 @@
 [
  {
+  "id": "2026-12-31",
+  "ten": "360° Arena: thêm trò Đua thuyền rồng, nhạc, bảng xếp hạng",
+  "muc": [
+   "Sân chơi có trò mới Đua thuyền rồng: hai tới sáu đội, trả lời đúng thì thuyền có sức, sau mỗi câu cả đội chạm máy để chèo.",
+   "Máy học sinh có tiếng nhạc từ phòng chờ tới hết trận, cùng nhịp với màn chiếu. Thầy cô bật, tắt cho cả lớp ở nút loa trên màn chiếu; mỗi em tắt được trên máy mình.",
+   "Bảng xếp hạng đứng yên: không tự lật trang, tên không chạy lên xuống. Thầy cô lăn chuột, kéo hoặc bấm mũi tên để xem.",
+   "Tinh thông: lớp chia thành năm bậc Trạng nguyên, Tiến sĩ, Cử nhân, Tú tài, Sĩ tử theo số câu đã vững. Bấm tên bậc là tới ngay nhóm ấy.",
+   "Trò chơi nhỏ trong lúc chờ đã trở lại: Ô ăn quan, Lật hình, Chim Lạc vượt tre, Nhảy sạp, Hứng xu, Rồng săn ngọc. Có ở phòng chờ và sau khi nộp bài, trận bắt đầu thì tự đóng."
+  ],
+  "trang": [
+   "arena.html",
+   "Mở 360° Arena"
+  ]
+ },
+ {
   "id": "2026-12-30c",
   "ten": "Hướng dẫn sử dụng mới, 36 trang",
   "muc": [

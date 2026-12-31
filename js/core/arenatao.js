@@ -28,7 +28,7 @@
   const cdNho = (k) => { const l = Canh.ds(k === "tinh" ? "tinh" : "nhip"), c = nho(`cd-${k}`); return (l.find((x) => x.id === c) || {}).id; };
   const tro = () => TRO().find((x) => x.id === X.c.tro) || TRO()[0] || { id: "trongtran", ten: "Trống Trận", caiDat: [], nhip: "gv" };
   // Luật mặc định của từng khu; khoá nào khu đó không dùng thì không ghi
-  const CHUNG = { review: 2, shufQ: true, shufO: true, exp: true, tf: "bo", em: true, theo: true, guard: false, nv: 3, act: "bao", anon: false, calm: false, mh: false, lb: true, total: 0, late: false };
+  const CHUNG = { review: 2, shufQ: true, shufO: true, exp: true, tf: "bo", em: true, theo: true, guard: false, nv: 3, act: "bao", anon: false, calm: false, nhacHs: true, choCho: true, lb: true, total: 0, late: false };
   const DEF = {
     nhip: Object.assign({}, CHUNG, { time: 30, tg: "nhanh", show: 2, pw: true, tries: 1, sua: true }),
     tinh: Object.assign({}, CHUNG, { time: 0, tg: "khong", show: 2, pw: false, tries: 0, goal: 80, day: true }),
@@ -133,7 +133,8 @@
     pw: () => khu() === "nhip" && !gv() && !qr() && hang("Vật phẩm trợ giúp", gat("pw"), "Đúng 2 câu nhận 1 món: 50:50, chọn lại, nhân đôi, cộng 300 điểm"),
     day: () => khu() === "tinh" && !home() && hang("Thả dây giúp bạn", gat("day"), "Em lên đỉnh sớm được gạch giúp bạn đang kẹt một phương án sai"),
     em: () => khu() !== "thi" && !home() && !qr() && hang("Thả biểu cảm", gat("em"), "Tim, vỗ tay… bay lên màn chiếu và máy các bạn"),
-    mh: () => khu() !== "thi" && !home() && !qr() && hang("Nhạc trên máy học sinh", gat("mh"), "Mặc định nhạc chỉ phát ở màn chiếu"),
+    nhacHs: () => khu() !== "thi" && !home() && !qr() && !X.c.calm && hang("Nhạc trên máy học sinh", gat("nhacHs"), "Cùng nhịp với màn chiếu. Bật, tắt được ngay lúc đang chơi ở nút loa của màn chiếu"),
+    choCho: () => (khu() === "nhip" || khu() === "tinh" || khu() === "san") && !home() && !qr() && !X.c.calm && hang("Trò chơi nhỏ trong lúc chờ", gat("choCho"), khu() === "san" || gv() ? "Mở ở phòng chờ, trận bắt đầu thì tự đóng" : "Mở ở phòng chờ và khi em làm xong trước các bạn"),
     lb: () => khu() === "nhip" && hang("Bảng xếp hạng", gat("lb")),
     anon: () => !qr() && khu() !== "san" && hang("Tên ẩn danh trên màn chiếu", gat("anon")),
     calm: () => khu() !== "thi" && khu() !== "san" && hang("Giao diện nghiêm túc", gat("calm"), "Tắt cảnh nền, hiệu ứng và âm thanh"),
@@ -144,7 +145,7 @@
     late: () => home() && hang("Cho nộp muộn", gat("late"), "Bài nộp sau hạn vẫn được nhận và ghi chú")
   };
   const CHINH = { nhip: ["cach", "cls", "the", "n", "time", "sua"], tinh: ["goal", "cls", "n"], san: ["tro", "cls", "n"], thi: ["cls", "n", "phut"] };
-  const KHAC = [["Bài làm", ["title", "pv", "shufQ", "shufO", "total", "tries", "late"]], ["Chấm và chữa", ["tg", "show", "exp", "tf", "review"]], ["Không khí", ["pw", "day", "lb", "em", "mh", "anon", "calm"]], ["Giữ tập trung", ["theo", "guard", "nv", "act"]]];
+  const KHAC = [["Bài làm", ["title", "pv", "shufQ", "shufO", "total", "tries", "late"]], ["Chấm và chữa", ["tg", "show", "exp", "tf", "review"]], ["Không khí", ["pw", "day", "lb", "em", "choCho", "nhacHs", "anon", "calm"]], ["Giữ tập trung", ["theo", "guard", "nv", "act"]]];
   const ds = (l) => l.map((k) => M[k]() || "").join("");
 
   /* ---------- Gắn sự kiện cho các ô cài đặt trong el; ve() vẽ lại sau khi đổi ---------- */
@@ -357,7 +358,7 @@
     if (h) Object.assign(meta, { start: ts(o.start), end: ts(o.end), late: !!c.late });
     if (q) {
       Object.assign(meta, { tries: 1, show: 2 });
-      Object.assign(cfg, { paper: 1, time: 0, tg: "khong", pw: false, em: false, mh: false, guard: false, lockQ: false, anon: false, theo: false });
+      Object.assign(cfg, { paper: 1, time: 0, tg: "khong", pw: false, em: false, nhacHs: false, choCho: false, guard: false, lockQ: false, anon: false, theo: false });
       if (l) Object.assign(meta, { cls: l.ten, classId: `${nam}/${l.id}` });
     } else if (l) Object.assign(meta, { cls: l.ten, classId: `${nam}/${l.id}`, ls: Object.fromEntries(L360.Lop.roster(l).map((x) => [x.code, x.name])) });
     const chu = nut.textContent;
