@@ -870,7 +870,7 @@
   }
 
   /* ---------------- Đề kiểm tra: câu hỏi, đáp án, thứ tự trang ---------------- */
-  const txt = (ws) => ws.map((w) => w.t).join(" ");
+  const txt = (ws) => ws.reduce((s, w, i) => s + (i && !w.d ? " " : "") + w.t, ""); // w.d: dính liền chữ trước (có ở bản đã sửa, xem js/core/suavanban.js)
   const blockText = (b) => (b.type === "p" ? txt(b.words) : b.type === "tabs" ? b.tabs.map((t) => txt(t.words)).join("  ") : "");
   function pageKey(pg) {
     const all = pg.blocks.map(blockText).join("\n");
@@ -929,6 +929,8 @@
   function buildDoc(pages, opt) {
     const blocks = [];
     const heads = runningHeads(pages);
+    // Mỗi chữ nhớ mình thuộc trang nào, để lúc sửa còn chỉ lại đúng chỗ trên ảnh gốc
+    pages.forEach((pg, pi) => pg.blocks.forEach((b) => (b.type === "p" ? b.words : b.type === "tabs" ? b.tabs.flatMap((t) => t.words) : b.type === "table" ? b.t.cells.flatMap((c) => c.words) : []).forEach((w) => (w.pg = pi))));
     pages.forEach((pg, pi) => {
       pg.blocks.filter((b) => !heads.has(b)).forEach((b, bi) => {
         const prev = blocks[blocks.length - 1];
@@ -945,13 +947,71 @@
         blocks.push(Object.assign({ page: pi }, b));
       });
     });
-    const plain = blocks.map(blockText);
-    const nQ = plain.filter((t) => RX.q.test(t)).length;
-    const exam = opt.mode === "de" || (opt.mode !== "vb" && nQ >= 3);
-    const doc = { blocks, exam, answers: null, warn: [] };
-    if (exam) doc.answers = answersOf(blocks, doc.warn);
+    const doc = { blocks, exam: laDe(blocks, opt.mode), answers: null, warn: [] };
+    if (doc.exam) doc.answers = answersOf(blocks, doc.warn);
     return doc;
   }
+  const laDe = (blocks, mode) => mode === "de" || (mode !== "vb" && blocks.map(blockText).filter((t) => RX.q.test(t)).length >= 3);
+
+  /* ---------------- Bản để sửa trực tiếp ----------------
+     Đổi văn bản vừa dựng sang dạng gọn cho js/core/suavanban.js: nhãn câu, phương án đã in đậm sẵn; ô bảng thành các đoạn; mỗi chữ mang chỗ của nó trên ảnh gốc. ma: mã của từng trang. */
+  const gonChu = (ws, exam, ma) => {
+    const V = L360.SuaVB;
+    return V.chu(V.manh(styleExam(ws, exam).map((w) => {
+      const o = { t: String(w.t).replace(/\u00a0/g, " ").replace(/[\u200b\ufeff]/g, "") };
+      ["b", "i", "red", "ul", "d", "gc"].forEach((k) => w[k] && (o[k] = 1));
+      if (w.low || w.fix) o.low = 1;
+      if (w.g) o.g = w.g; else if (ma && w.pg != null && w.x0 != null) o.g = [ma[w.pg], Math.round(w.x0), Math.round(w.y0), Math.round(w.x1), Math.round(w.y1)];
+      return o;
+    }).filter((o) => o.t || !ma)));
+  };
+  function dungSua(doc, ma) {
+    const W = (ws) => gonChu(ws, doc.exam, ma);
+    doc.blocks = doc.blocks.map((b) => {
+      const o = { type: b.type, id: L360.SuaVB.maMoi(), page: b.page, tr: ma[b.page], kieu: 1 };
+      if (b.type === "p") return Object.assign(o, { words: W(b.words), center: !!b.center, right: !!b.right, indent: b.indent || 0, size: b.size || 1, gapBefore: !!b.gapBefore, nLines: b.nLines || 1 });
+      if (b.type === "tabs") return Object.assign(o, { opt: !!b.opt, tabs: b.tabs.map((t) => ({ pos: t.pos, al: t.al, words: W(t.words) })) });
+      if (b.type === "img") return Object.assign(o, { src: b.src, ext: b.ext, w: b.w, h: b.h, frac: b.frac, align: b.align });
+      // Bảng: xếp ô theo hàng rồi cột, chỗ khuyết thêm ô trống để gõ được
+      const t = b.t, cells = [], co = new Set();
+      for (let r = 0; r < t.nr; r++)
+        for (let c = 0; c < t.nc; c++) {
+          const x = t.cells.find((y) => y.r0 <= r && y.r1 >= r && y.c0 <= c && y.c1 > c);
+          if (x && co.has(x)) continue;
+          if (x) co.add(x);
+          const P = x ? cellParas(x).map(W) : [];
+          cells.push({ r0: x ? x.r0 : r, r1: x ? x.r1 : r, c0: x ? x.c0 : c, c1: x ? x.c1 : c + 1, paras: P.length ? P : [[]] });
+        }
+      return Object.assign(o, { W: b.W, L: b.L, t: { nr: t.nr, nc: t.nc, cols: t.cols, cells } });
+    });
+    return doc;
+  }
+  /** Đổi “Đề kiểm tra / Văn bản thường” khi đã sửa: giữ mọi chỗ sửa, chỉ in đậm thêm nhãn câu, phương án nếu chuyển thành đề */
+  function doiLoai(doc, mode) {
+    const de = laDe(doc.blocks, mode);
+    if (de && !doc.exam) doc.blocks = doc.blocks.map((b) => (b.type === "p" ? Object.assign({}, b, { words: gonChu(b.words, true) }) : b.type === "tabs" ? Object.assign({}, b, { tabs: b.tabs.map((t) => Object.assign({}, t, { words: gonChu(t.words, true) })) }) : b));
+    doc.exam = de;
+    return doc.blocks;
+  }
+  /** Tính lại đáp án và chỗ cần kiểm tra theo văn bản đang có.
+      doc.da: ô đáp án thầy cô tự điền { "mc|PHẦN I|3|": "B" }, luôn thắng · doc.moKhoa: đề chưa có đáp án nhưng thầy cô mở bảng để điền */
+  const khoaDa = (loai, x, k = "") => [loai, x.part || "", x.n, k].join("|");
+  function tinhLai(doc) {
+    const warn = [], A = (doc.answers = doc.exam ? answersOf(doc.blocks, warn) : null), da = doc.da || {}, tay = new Set();
+    if (A) {
+      if (A.none && (doc.moKhoa || Object.values(da).some(Boolean))) { A.none = false; warn.length = 0; A.tf.forEach((x) => x.v.forEach((y) => (y.v = ""))); }
+      const lay = (loai, x, k, dat) => { const v = da[khoaDa(loai, x, k)]; if (v == null) return; dat(v); tay.add(`${x.part ? x.part + " – " : ""}Câu ${x.n}:`); };
+      A.mc.forEach((x) => lay("mc", x, "", (v) => { x.ans = v; x.note = ""; }));
+      A.tf.forEach((x) => x.v.forEach((y) => lay("tf", x, y.k, (v) => (y.v = v))));
+      A.sa.forEach((x) => lay("sa", x, "", (v) => (x.ans = v)));
+    }
+    doc.warn = warn.filter((w) => !tay.has(w.slice(0, w.indexOf(":") + 1)));
+    return doc;
+  }
+  /** Dòng mới gõ, mới tách bắt đầu bằng “Câu 5.”, “B.”, “a)”, “PHẦN II”: in đậm nhãn */
+  const nhan = (ws) => styleExam(ws, true);
+  // Chữ dính liền gộp làm một, bỏ dấu cách thừa: phần nhận câu, đáp án ở dưới chỉ xét từng chữ trọn vẹn
+  const chuTron = (ws) => { const r = []; ws.forEach((w) => { if (!w.t) return; const c = r[r.length - 1]; if (c && w.d) { c.t += w.t; ["red", "ul"].forEach((k) => (w[k] || (k === "ul" && w.gc)) && (c[k] = 1)); } else r.push(Object.assign({}, w, w.gc ? { ul: 1 } : {})); }); return r; };
   // Đếm tỉ lệ chữ đỏ / gạch chân trong một nhóm từ (bỏ nhãn A. a) (1)).
   const share = (ws, k) => {
     const body = ws.filter((w, i) => !(i === 0 && /^([A-Da-d][.)]|\(\d+\))$/.test(w.t)));
@@ -967,7 +1027,7 @@
         if (q) q.units.push({ kind: b.type, b });
         return;
       }
-      const chunks0 = b.type === "p" ? [b.words] : b.tabs.map((t) => t.words);
+      const chunks0 = (b.type === "p" ? [b.words] : b.tabs.map((t) => t.words)).map(chuTron);
       // Phương án viết liền trên một dòng (“A. … B. … C. … D. …” chỉ cách bằng dấu cách/tab ngắn) → tách từng phương án.
       const chunks = [];
       chunks0.forEach((ws) => {
@@ -992,6 +1052,7 @@
       });
       chunks.forEach((ws) => {
         const t = txt(ws);
+        if (/^[-–—_*.\s]*HẾT[-–—_*.\s]*$/.test(t)) return void (q = null); // hết đề: phần sau không thuộc câu nào
         const pm = RX.part.exec(t);
         if (pm && b.type === "p") {
           nPart++;
@@ -1043,7 +1104,7 @@
           }
         }
         if (ok.length > 1) warn.push(`${q.part ? q.part + " – " : ""}Câu ${q.n}: có ${ok.length} phương án được đánh dấu (${ok.join(", ")}).`);
-        if (!ans && ok.length !== 1) warn.push(`${q.part ? q.part + " – " : ""}Câu ${q.n}: chưa thấy phương án nào tô đỏ / gạch chân – điền đáp án bằng tay.`);
+        if (!ans && ok.length !== 1) warn.push(`${q.part ? q.part + " – " : ""}Câu ${q.n}: chưa thấy phương án nào tô đỏ / gạch chân – điền vào bảng đáp án ở cuối khung.`);
         out.mc.push(Object.assign(id, { ans, note }));
       } else if (stm.length >= 2) {
         const v = stm.map((x) => ({ k: x.key, v: mark(x) ? "Đ" : "S" }));
@@ -1053,7 +1114,7 @@
         // Trả lời ngắn / tự luận: phần chữ đỏ hoặc dòng “Đáp án: …”
         const allWs = q.stem.flat().concat(q.units.flatMap((x) => x.ws || []));
         const redT = allWs.filter((w) => w.red).map((w) => w.t).join(" ").trim();
-        const dm = /Đáp án\s*[:：]\s*(.+)$/i.exec(txt(allWs));
+        const dm = q.stem.concat(q.units.map((x) => x.ws || [])).map((ws) => /Đáp án\s*[:：]\s*(.+)$/i.exec(txt(ws))).find(Boolean);
         const ans = (dm && dm[1].trim()) || redT;
         if (ans || q.pidx) out.sa.push(Object.assign(id, { ans }));
       }
@@ -1069,6 +1130,7 @@
 
   // Các dòng trong một ô bảng → đoạn (dòng bắt đầu bằng “-”, “+”, “•” mở đoạn mới, còn lại nối tiếp).
   function cellParas(cell) {
+    if (cell.paras) return cell.paras;
     const out = [];
     visualLines(cell.words, null, true).forEach((l) => {
       if (!out.length || /^[-–+•*]/.test(l.words[0].t)) out.push(l.words.slice());
@@ -1077,7 +1139,7 @@
     return out;
   }
 
-  /* ---------------- Xem trước (HTML) ---------------- */
+  /* ---------------- Đoạn chữ cùng kiểu ---------------- */
   function runsOf(ws, opt) {
     const runs = [];
     ws.forEach((w, i) => {
@@ -1085,12 +1147,13 @@
         b: !!w.b,
         it: !!w.i,
         red: !!w.red && opt.keepMarks,
-        ul: !!w.ul && opt.keepMarks,
+        ul: (!!w.ul && opt.keepMarks) || !!w.gc,
         low: !!(w.low || w.fix)
       };
-      const sp = i ? " " : "";
+      const sp = i && !w.d ? " " : "";
       const last = runs[runs.length - 1];
       if (last && last.b === st.b && last.it === st.it && last.red === st.red && last.ul === st.ul && last.low === st.low) last.t += sp + w.t;
+      else if (last && sp && st.ul && !last.ul) (last.t += sp), runs.push(Object.assign({ t: w.t }, st)); // dấu cách trước chữ gạch chân thì không gạch
       else runs.push(Object.assign({ t: (last ? sp : "") + w.t }, st));
     });
     return runs;
@@ -1114,89 +1177,29 @@
     }
     return out;
   }
-  function htmlOf(doc, opt) {
-    const R = (ws) =>
-      runsOf(styleExam(ws, doc.exam), opt)
-        .map((r) => {
-          let s = u.esc(r.t);
-          if (r.b) s = `<b>${s}</b>`;
-          if (r.it) s = `<i>${s}</i>`;
-          if (r.ul) s = `<u>${s}</u>`;
-          if (r.red) s = `<span class="aw-red">${s}</span>`;
-          if (r.low && opt.showLow) s = `<mark class="aw-low" title="Chữ đọc chưa chắc / đã tự sửa dấu – kiểm tra lại">${s}</mark>`;
-          return s;
-        })
-        .join("");
-    let lastPage = -1;
-    const body = doc.blocks
-      .map((b) => {
-        const pg = b.page !== lastPage && opt.pageMarks ? `<div class="aw-pg">Trang ${b.page + 1}</div>` : "";
-        lastPage = b.page;
-        if (b.type === "p") {
-          const al = b.center ? "center" : b.right ? "right" : "left";
-          const ind = b.indent > 0.02 && !b.center && !b.right ? `text-indent:${Math.min(3, b.indent * 16).toFixed(1)}em;` : "";
-          const fs = b.size > 1.25 ? "font-size:1.15em;" : "";
-          return pg + `<p style="text-align:${al};${ind}${fs}${b.gapBefore ? "margin-top:.6em;" : ""}">${R(b.words)}</p>`;
-        }
-        if (b.type === "img") return pg + `<p style="text-align:${b.align}"><img src="${b.src}" alt="Hình trong tài liệu" style="width:${(b.frac * 100).toFixed(1)}%;max-width:100%"></p>`;
-        if (b.type === "tabs") {
-          const cells = b.tabs.map((t) => `<span class="aw-tab" style="${t.al === "right" ? "right:0;text-align:right;" : `left:${(t.pos * 100).toFixed(1)}%;`}${t.al === "center" ? "transform:translateX(-50%);text-align:center;" : ""}">${R(t.words)}</span>`).join("");
-          return pg + `<div class="aw-tabs${b.opt ? " pan" : ""}">${cells}</div>`;
-        }
-        if (b.type === "table") {
-          const t = b.t;
-          const seen = new Set();
-          let rows = "";
-          for (let r = 0; r < t.nr; r++) {
-            let tr = "";
-            for (let c = 0; c < t.nc; c++) {
-              const cell = t.cells.find((x) => x.r0 <= r && x.r1 >= r && x.c0 <= c && x.c1 > c);
-              if (!cell) {
-                tr += "<td></td>";
-                continue;
-              }
-              if (seen.has(cell)) continue;
-              seen.add(cell);
-              tr += `<td${cell.c1 - cell.c0 > 1 ? ` colspan="${cell.c1 - cell.c0}"` : ""}${cell.r1 - cell.r0 > 0 ? ` rowspan="${cell.r1 - cell.r0 + 1}"` : ""}>${cellParas(cell).map((ws) => R(ws)).join("<br>")}</td>`;
-            }
-            rows += `<tr>${tr}</tr>`;
-          }
-          const span0 = Math.max(1, t.cols[t.cols.length - 1] - t.cols[0]);
-          const frac = b.W ? Math.min(1, span0 / b.W) : 1;
-          const midX = (t.cols[0] + t.cols[t.cols.length - 1]) / 2;
-          const side = frac > 0.85 || !b.W ? "" : Math.abs(midX - (b.L + b.W / 2)) < b.W * 0.1 ? "margin-left:auto;margin-right:auto;" : midX > b.L + b.W / 2 ? "margin-left:auto;" : "";
-          return pg + `<table class="aw-tbl" style="${frac > 0.85 ? "" : `width:${(frac * 100).toFixed(0)}%;`}${side}">${rows}</table>`;
-        }
-        return "";
-      })
-      .join("");
-    return body + (doc.exam && opt.key ? keyHtml(doc) : "");
-  }
+  // Bảng đáp án ở cuối khung xem trước; ô nào cũng sửa được (js/pages/anhword.js lo phần gõ)
   function keyHtml(doc) {
     const A = doc.answers;
     if (!A || A.none || (!A.mc.length && !A.tf.length && !A.sa.length)) return "";
+    const nhom = (arr) => arr.reduce((m, x) => (m.has(x.part) || m.set(x.part, []), m.get(x.part).push(x), m), new Map());
+    const o = (loai, x, v, k, note) => `<input class="aw-da" data-loai="${loai}" data-da="${u.esc(khoaDa(loai, x, k))}" value="${u.esc(v || "")}" placeholder="?" autocomplete="off" autocorrect="off" spellcheck="false"${loai === "tf" ? ' inputmode="none"' : ""}${loai === "sa" ? ` size="${Math.max(8, String(v || "").length + 1)}"` : ""}${note ? ` title="${u.esc(note)}"` : ""} aria-label="Đáp án câu ${x.n}${k ? ` ý ${k}` : ""}">`;
     let h = `<h3 class="aw-keyh">ĐÁP ÁN</h3>`;
-    const byPart = (arr) => {
-      const m = new Map();
-      arr.forEach((x) => (m.has(x.part) || m.set(x.part, []), m.get(x.part).push(x)));
-      return m;
-    };
-    byPart(A.mc).forEach((arr, p) => {
-      h += `<p><b>${u.esc(p || "Trắc nghiệm nhiều phương án")}</b></p><table class="aw-tbl key">`;
+    nhom(A.mc).forEach((arr, p) => {
+      h += `<p><b>${u.esc(p || "Trắc nghiệm nhiều phương án")}</b></p><table class="aw-tbl key"><tbody>`;
       for (let i = 0; i < arr.length; i += 10) {
         const s = arr.slice(i, i + 10);
-        h += `<tr><th>Câu</th>${s.map((x) => `<th>${x.n}</th>`).join("")}</tr><tr><th>Đáp án</th>${s.map((x) => `<td${x.ans ? "" : ' class="aw-miss"'}${x.note ? ` title="${u.esc(x.note)}"` : ""}>${x.ans || "?"}</td>`).join("")}</tr>`;
+        h += `<tr><th>Câu</th>${s.map((x) => `<th>${x.n}</th>`).join("")}</tr><tr><th>Đáp án</th>${s.map((x) => `<td>${o("mc", x, x.ans, "", x.note)}</td>`).join("")}</tr>`;
       }
-      h += `</table>`;
+      h += `</tbody></table>`;
     });
-    byPart(A.tf).forEach((arr, p) => {
-      h += `<p><b>${u.esc(p || "Trắc nghiệm đúng sai")}</b></p><table class="aw-tbl key"><tr><th>Câu</th><th>a)</th><th>b)</th><th>c)</th><th>d)</th></tr>`;
-      arr.forEach((x) => (h += `<tr><th>${x.n}</th>${["a", "b", "c", "d"].map((k) => `<td>${(x.v.find((y) => y.k === k) || {}).v || ""}</td>`).join("")}</tr>`));
-      h += `</table>`;
+    nhom(A.tf).forEach((arr, p) => {
+      h += `<p><b>${u.esc(p || "Trắc nghiệm đúng sai")}</b></p><table class="aw-tbl key"><tbody><tr><th>Câu</th><th>a)</th><th>b)</th><th>c)</th><th>d)</th></tr>`;
+      arr.forEach((x) => (h += `<tr><th>${x.n}</th>${["a", "b", "c", "d"].map((k) => { const y = x.v.find((z) => z.k === k); return `<td>${y ? o("tf", x, y.v, k) : ""}</td>`; }).join("")}</tr>`));
+      h += `</tbody></table>`;
     });
-    byPart(A.sa).forEach((arr, p) => {
-      if (!arr.some((x) => x.ans)) return;
-      h += `<p><b>${u.esc(p || "Trả lời ngắn")}</b></p><table class="aw-tbl key"><tr><th>Câu</th><th>Đáp án</th></tr>${arr.map((x) => `<tr><th>${x.n}</th><td${x.ans ? "" : ' class="aw-miss"'}>${u.esc(x.ans || "?")}</td></tr>`).join("")}</table>`;
+    nhom(A.sa).forEach((arr, p) => {
+      if (!doc.moKhoa && !arr.some((x) => x.ans)) return;
+      h += `<p><b>${u.esc(p || "Trả lời ngắn")}</b></p><table class="aw-tbl key"><tbody><tr><th>Câu</th><th>Đáp án</th></tr>${arr.map((x) => `<tr><th>${x.n}</th><td>${o("sa", x, x.ans)}</td></tr>`).join("")}</tbody></table>`;
     });
     return h;
   }
@@ -1208,8 +1211,8 @@
     const FONT = "Times New Roman";
     const PAGE_W = 11906, ML = 1134, MR = 850; // A4, lề trái 2 cm, phải 1,5 cm
     const TW = PAGE_W - ML - MR;
-    const runs = (ws, extra) =>
-      runsOf(styleExam(ws, doc.exam), Object.assign({}, opt, { showLow: false })).map(
+    const runs = (ws, extra, kieu) =>
+      runsOf(kieu ? ws : styleExam(ws, doc.exam), opt).map(
         (r) => new D.TextRun(Object.assign({ text: r.t, bold: r.b, italics: r.it || undefined, underline: r.ul ? {} : undefined, color: r.red ? "FF0000" : undefined, font: FONT, size: 24 }, extra || {}))
       );
     const kids = [];
@@ -1223,7 +1226,7 @@
             alignment: al,
             indent: b.indent > 0.02 && !b.center && !b.right ? { firstLine: Math.round(Math.min(0.15, b.indent) * TW) } : undefined,
             spacing: { before: b.gapBefore ? 120 : 0, after: 40, line: 264 },
-            children: runs(b.words, { size })
+            children: runs(b.words, { size }, b.kieu)
           })
         );
       } else if (b.type === "img") {
@@ -1240,13 +1243,15 @@
           })
         );
       } else if (b.type === "tabs") {
+       xepPhuongAn(b, (ws) => runsOf(b.kieu ? ws : styleExam(ws, doc.exam), opt), TW / 15).forEach((b) => {
         const stops = b.tabs.map((t) => ({ type: t.al === "center" ? D.TabStopType.CENTER : t.al === "right" ? D.TabStopType.RIGHT : D.TabStopType.LEFT, position: Math.round(t.pos * TW) })).filter((s) => s.position > 20);
         const ch = [];
         b.tabs.forEach((t, i) => {
           if (i || t.pos * TW > 20) ch.push(new D.TextRun({ text: "\t", font: FONT, size: 24 }));
-          ch.push(...runs(t.words));
+          ch.push(...runs(t.words, null, b.kieu));
         });
         kids.push(P({ tabStops: stops, children: ch }));
+       });
       } else if (b.type === "table") {
         const t = b.t;
         // Bảng giữ đúng bề rộng so với lề như bản gốc (ô “Mã đề thi” nhỏ ở bên phải không bị kéo hết chiều ngang).
@@ -1264,7 +1269,7 @@
             const cell = t.cells.find((x) => x.r0 <= r && x.r1 >= r && x.c0 <= c && x.c1 > c);
             const span = cell ? cell.c1 - cell.c0 : 1;
             const w = widths.slice(c, c + span).reduce((a, x) => a + x, 0);
-            const paras = cell && cell.r0 === r ? cellParas(cell).map((ws) => P({ children: runs(ws) })) : [P({ children: [] })];
+            const paras = cell && cell.r0 === r ? cellParas(cell).map((ws) => P({ children: runs(ws, null, b.kieu) })) : [P({ children: [] })];
             cells.push(
               new D.TableCell({
                 children: paras.length ? paras : [P({ children: [] })],
@@ -1288,6 +1293,19 @@
       sections: [{ properties: { page: { size: { width: PAGE_W, height: 16838 }, margin: { top: 850, bottom: 850, left: ML, right: MR } } }, children: kids }]
     });
     return u.sachDocx(await D.Packer.toBlob(d));
+  }
+  // Dòng nhiều phương án (A. … B. … C. … D. …) có phương án dài hơn cột của nó thì Word đẩy lệch cả dòng: xếp lại hai phương án một dòng, vẫn dài thì mỗi phương án một dòng
+  let thuoc = null;
+  const beRong = (runs, be) => { // so với bề ngang phần chữ của tờ giấy (be, tính bằng điểm ảnh)
+    thuoc = thuoc || document.createElement("canvas").getContext("2d");
+    return runs.reduce((a, r) => { thuoc.font = `${r.it ? "italic " : ""}${r.b ? "700 " : ""}16px "Times New Roman","Liberation Serif",Tinos,serif`; return a + thuoc.measureText(r.t).width; }, 0) / be;
+  };
+  function xepPhuongAn(b, runs, rongPx) {
+    const T = b.tabs, dai = T.map((t) => beRong(runs(t.words), rongPx));
+    if (T.length < 2 || T.some((t) => t.al !== "left" || !/^\s*[A-F][.)]/.test(txt(t.words))) || !T.some((t, i) => t.pos + dai[i] > (T[i + 1] ? T[i + 1].pos - 0.006 : 1.002))) return [b];
+    const dau = T[0].pos, dong = (l) => Object.assign({}, b, { tabs: l });
+    if (T.length > 2 && dai.every((x) => x < (1 - dau) / 2 - 0.01)) return T.reduce((r, t, i) => (i % 2 ? r[r.length - 1].push(Object.assign({}, t, { pos: dau + (1 - dau) / 2 })) : r.push([Object.assign({}, t, { pos: dau })]), r), []).map(dong);
+    return T.map((t) => dong([Object.assign({}, t, { pos: dau })]));
   }
   function keyDocx(doc, D, P, FONT, TW) {
     const A = doc.answers;
@@ -1325,7 +1343,7 @@
       out.push(table(rows, 5));
     });
     groups(A.sa).forEach((arr, p) => {
-      if (!arr.some((x) => x.ans)) return;
+      if (!doc.moKhoa && !arr.some((x) => x.ans)) return;
       out.push(new D.Paragraph({ spacing: { before: 200, after: 60 }, children: [T(p ? p + ". Trả lời ngắn" : "Trả lời ngắn", { bold: true })] }));
       const rows = [new D.TableRow({ children: [cell("Câu", { bold: true }), cell("Đáp án", { bold: true })] })];
       arr.forEach((x) => rows.push(new D.TableRow({ children: [cell(x.n, { bold: true }), cell(x.ans || "?")] })));
@@ -1334,5 +1352,5 @@
     return out;
   }
 
-  L360.AnhWord = { engine, lm, pagesOf, analyzePage, autoOrder, buildDoc, htmlOf, docx, fixLine, canon, _: { ocrPage, layoutPage, visualLines, rules, findTables, styleOf, pix, P } };
+  L360.AnhWord = { engine, lm, pagesOf, analyzePage, autoOrder, buildDoc, dungSua, doiLoai, tinhLai, nhan, keyHtml, docx, fixLine, canon, _: { ocrPage, layoutPage, visualLines, rules, findTables, styleOf, pix, P } };
 })();

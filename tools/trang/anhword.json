@@ -6,6 +6,8 @@
   "js": [
     "@loi",
     "js/core/anhword.js",
+    "js/core/suavanban.js",
+    "js/core/banword.js",
     "js/pages/anhword.js"
   ]
 }

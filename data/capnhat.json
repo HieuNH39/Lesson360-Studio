@@ -1,5 +1,19 @@
 [
  {
+  "id": "2026-12-31c",
+  "ten": "Ảnh → Word: sửa ngay trong khung xem trước",
+  "muc": [
+   "Bấm thẳng vào chữ trong khung xem trước để sửa: gõ thêm, xoá, xuống dòng, in đậm, nghiêng, gạch chân, chép, dán, hoàn tác. Dòng phương án, bảng, hình đều sửa được.",
+   "Bấm vào chữ nào, dòng ấy trên bản gốc hiện ngay phía trên để đối chiếu. Phím Tab xác nhận chữ tô vàng đã đúng và sang chữ tiếp.",
+   "Bảng đáp án gõ thẳng vào ô. Đề chưa đánh dấu đáp án thì bấm Điền bảng đáp án rồi gõ liền từng câu.",
+   "Sửa tới đâu máy tự lưu tới đó, đóng trang rồi mở lại vẫn sửa tiếp được. Tệp Word tải về là bản đã sửa."
+  ],
+  "trang": [
+   "anhword.html",
+   "Mở Ảnh → Word"
+  ]
+ },
+ {
   "id": "2026-12-31b",
   "ten": "360° Arena: trò Lật tranh",
   "muc": [
