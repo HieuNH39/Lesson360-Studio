@@ -45,7 +45,9 @@ async def nhip(M):
     L.nen(16, .6); await asyncio.sleep(3)
     # em thật trả lời một câu
     u0 = [k for k in st(ma, "p") if not k.startswith("ao")][0]; n0 = len((st(ma, f"ans/{u0}/1") or {}) or {})
-    await h.evaluate("""()=>{const p=document.querySelector('.man .pa');if(p)p.click();else{const f=[...document.querySelectorAll('.man [data-tf]')];if(f.length)f.filter((x,i)=>i%2===0).forEach(x=>x.click())}}"""); await h.wait_for_timeout(500)
+    await h.evaluate("""()=>{const p=document.querySelector('.man .pa');if(p)p.click();else{const f=[...document.querySelectorAll('.man [data-tf]')];if(f.length)f.filter((x,i)=>i%2===0).forEach(x=>x.click())}}""")
+    if await h.locator(".man .ar-in").count(): await h.fill(".man .ar-in", "Nôm") # câu xáo ngẫu nhiên, có lúc câu điền chữ đứng đầu
+    await h.wait_for_timeout(500)
     await h.evaluate("()=>{const b=[...document.querySelectorAll('.man .nut')].find(x=>/Gửi|Trả lời|Chốt/.test(x.textContent));b&&!b.disabled&&b.click()}")
     ok = False
     for _ in range(20):

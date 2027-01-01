@@ -69,7 +69,7 @@
     const con = T.tong - T.vung, r = HS.man("qua", `<div class="cg ${dinh ? "cg-dinh" : ""}" aria-hidden="true">${dinh ? DINH : CONG}<div class="cg-nv"></div></div><div class="cg-c" role="status"><h1>${dinh ? "Lên tới đỉnh!" : L.cau ? `Qua chặng ${L.doan}!` : `Qua chốt ${L.doan} trên ${L.tong}`}</h1><p>${dinh ? `Em đã vững cả ${T.tong} câu, đỗ ${A.BAC[0].ten}` : L.cau ? `Còn ${L.tong - L.doan} chặng, ${con} câu nữa là tới đỉnh` : `Còn ${con} câu nữa là vững cả bài`}</p></div>`, { dau: true, vao: false }), s = HS.song(u.$(".cg-nv", r), G.P.av, dinh ? "vui" : "thuong");
     let di = null;
     const cho = new Promise((ok) => (di = ok));
-    r.onclick = di;
+    HS.diLuon(r, di);
     HS.dong(r, [{ opacity: 0 }, { opacity: 1 }], 140);
     await HS.nghi(HS.yen() ? 0 : 160);
     if (!r.isConnected) return void (dangQua = false);

@@ -125,8 +125,14 @@
      o: { nhan, key, dem, tong, dung, n, cs, giai } */
   K.bang = (q, o = {}) => {
     const key = o.key ? String(o.key.k) : null, ks = A.ks(q.type), lk = key && A.choice(q.type) && !ks ? key.split(",") : null, dem = o.dem || [], max = Math.max(1, ...dem);
-    const de = (them = "") => `<section class="sn-khung sn-de ${coCau(q)}"><i class="sn-vien">${o.nhan || ""}</i>${mat(q)}${anh(q)}<h2>${lo(A.clean(q.q))}</h2>${them}</section>`;
-    const phien = (i, lop = "", duoi = "") => `<div class="${lop}" style="--i:${i}"><b>${u.letter(i)}</b><span>${A.clean(q.opts[i])}</span>${duoi}</div>`;
+    // Có tư liệu, hay đề dài như đoạn văn: câu dẫn một dòng, tư liệu trong ô kéo lên xuống được (K.vua chia chỗ)
+    const coMat = A.plain(q.mat), cauHoi = lo(A.clean(q.q));
+    const de = (them = "") => {
+      const h = coMat ? `<h2>${cauHoi}</h2>` : "", tl = `<div class="sn-k"><div class="sn-doan" data-tl>${A.doanVan(coMat ? A.clean(q.mat) : cauHoi)}</div><button type="button" class="sn-x" data-keo tabindex="-1">Kéo xuống đọc tiếp<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button></div>`;
+      if (coMat || dai(q.q) > A.DAI_DE) return `<section class="sn-khung sn-de rong ${coCau(q)}"><i class="sn-vien">${o.nhan || ""}</i>${anh(q)}${!h || A.danTren(q) ? h + tl : tl + h}${them}</section>`;
+      return `<section class="sn-khung sn-de ${coCau(q)}"><i class="sn-vien">${o.nhan || ""}</i>${anh(q)}<h2>${cauHoi}</h2>${them}</section>`;
+    };
+    const phien = (i, lop = "", duoi = "") => `<div class="${lop || `m${(i % 6) + 1}`}" style="--i:${i}"><b>${u.letter(i)}</b><span>${A.clean(q.opts[i])}</span>${duoi}</div>`;
     const tyLe = o.n ? `<small>${o.dung} / ${o.n} bạn đúng</small>` : "";
     const chan = dem.length ? `<div class="sn-tk">${dem.map((c, i) => `<p class="${lk && lk.includes(String(i)) ? "dung" : ""}"><b>${u.letter(i)}</b><i><s style="width:${(c / max) * 100}%"></s></i><em>${c}</em></p>`).join("")}</div>` : "";
     const sai = o.cs ? `<p class="sn-luu">${o.cs} bạn chắc chắn mà sai</p>` : "";
@@ -135,10 +141,29 @@
       if (!key || ks) return de() + `<div class="sn-p ${kieu}">${q.opts.map((_, i) => phien(i, "", key && dem.length ? `<small>${dem[i]} bạn</small>` : "")).join("")}</div>`;
       return de() + `<div class="sn-p hang kq n4 d${nac(m, [12, 30, 56])}">${lk.map((i, j) => phien(Number(i), "dung", j ? "" : tyLe)).join("")}<section class="sn-khung sn-lg">${o.giai ? `<p>${o.giai}</p>` : ""}${sai}${chan}</section></div>`;
     }
-    if (q.type === "tf") return de(`<ul class="sn-y">${q.opts.map((t, i) => `<li><b>${"abcdefgh"[i]}</b><span>${A.clean(t)}</span>${key ? `<em class="${key[i] === "1" ? "dung" : "sai"}">${key[i] === "1" ? "Đúng" : "Sai"}</em>` : ""}</li>`).join("")}</ul>`) + (key ? `<div class="sn-p hang kq"><section class="sn-khung sn-lg">${o.giai ? `<p>${o.giai}</p>` : ""}${sai}${tyLe}</section></div>` : "");
+    if (q.type === "tf") return de(`<ul class="sn-y">${q.opts.map((t, i) => `<li class="${key ? "" : `mau m${(i % 6) + 1}`}"><b>${"abcdefgh"[i]}</b><span>${A.clean(t)}</span>${key ? `<em class="${key[i] === "1" ? "dung" : "sai"}">${key[i] === "1" ? "Đúng" : "Sai"}</em>` : ""}</li>`).join("")}</ul>`) + (key ? `<div class="sn-p hang kq"><section class="sn-khung sn-lg">${o.giai ? `<p>${o.giai}</p>` : ""}${sai}${tyLe}</section></div>` : "");
     const the = (l) => l.map((t) => `<span>${A.clean(t)}</span>`).join("");
     if (!key) return de(q.type === "ghep" || q.type === "phanloai" ? `<div class="sn-the2">${the(q.opts)}</div><div class="sn-the2 phu">${the(q.rs)}</div>` : q.type === "sapxep" || q.type === "chotrong" ? `<div class="sn-the2">${the(q.opts)}</div>` : "");
     return de() + `<div class="sn-p hang kq"><div class="dung"><span>${ks ? "Cảm ơn các em" : u.esc(A.vText(q, o.key.k))}</span>${tyLe}</div>${o.giai || o.cs ? `<section class="sn-khung sn-lg">${o.giai ? `<p>${o.giai}</p>` : ""}${sai}</section>` : ""}</div>`;
+  };
+  /* Chữ to nhất mà câu hỏi và phương án vừa khung e. Tư liệu dài thì chữ dừng ở cỡ còn đọc được, ô tư liệu lấy phần chỗ còn lại và kéo lên xuống.
+     Lúc chữa bài (lớp xem) mà chỗ còn lại quá ít thì cất ô tư liệu đi, nhường chỗ cho các ý và lời giải */
+  K.vua = (e) => {
+    const o = u.$("[data-tl]", e), l = [...e.children], max = e.clientHeight, xem = e.classList.contains("xem"), u1 = parseFloat(getComputedStyle(e).getPropertyValue("--u")) || 1;
+    const cao = () => l[l.length - 1].offsetTop + l[l.length - 1].offsetHeight - l[0].offsetTop, dat = (z) => (e.style.setProperty("--z", z.toFixed(2)), cao() <= max + 2), thu = (tu, toi) => { let z = tu; while (!dat(z) && z > toi) z -= 0.03; return cao() <= max + 2; };
+    if (!l.length) return;
+    if (!o) return void thu(1, 0.5);
+    o.style.maxHeight = ""; o.parentNode.hidden = false;
+    if (!thu(1, 0.72)) {
+      const can = xem ? 88 * u1 : max * 0.3, san = xem ? 0.68 : 0.56;
+      let con = 0;
+      for (let z = 0.86; z > san && con < can; z -= 0.03) { o.style.maxHeight = "0px"; dat(z); con = max - cao(); }
+      o.style.maxHeight = `${Math.max(con, 88 * u1)}px`;
+      if (xem && con < can) ((o.parentNode.hidden = true), thu(1, 0.5));
+    }
+    const k = A.oKeo(o);
+    k.xem();
+    setTimeout(() => o.isConnected && k.xem(), 400); // phông chữ tới sau
   };
   // Đếm số bạn chọn từng phương án
   K.dem = (q, l) => { const c = q.opts.map(() => 0); if (A.choice(q.type)) l.forEach((v) => String(v).split(",").forEach((x) => x !== "" && c[x] != null && c[x]++)); return c; };

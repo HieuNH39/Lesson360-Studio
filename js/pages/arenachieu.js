@@ -58,16 +58,15 @@
     u.morph(el, t);
     return true;
   };
-  // Cỡ chữ lớn nhất mà nội dung vẫn nằm gọn trong khung; chỉ tính lại khi nội dung đổi
+  /* Cỡ chữ lớn nhất mà nội dung vẫn nằm gọn trong khung; chỉ tính lại khi nội dung đổi.
+     Có ô [data-tl] (tư liệu kéo lên xuống được): thử cho tư liệu hiện đủ với chữ còn to; không được thì để tư liệu kéo, phần còn lại lấy chữ to nhất vừa khung */
   const vua = (e, k, tim = 0.44) => {
     if (e._k === k) return;
     e._k = k;
     const go = () => {
-      let z = 1.3;
-      for (; z > tim; z -= 0.05) {
-        e.style.setProperty("--z", z.toFixed(2));
-        if (e.scrollHeight <= e.clientHeight + 1 && ![...e.querySelectorAll("[data-vua]")].some((x) => x.scrollWidth > x.clientWidth + 2 || x.scrollHeight > x.clientHeight + 2)) break;
-      }
+      const o = e.querySelector("[data-tl]"), dat = (z) => (e.style.setProperty("--z", z.toFixed(2)), e.scrollHeight <= e.clientHeight + 1 && ![...e.querySelectorAll("[data-vua]")].some((x) => x.scrollWidth > x.clientWidth + 2 || x.scrollHeight > x.clientHeight + 2));
+      if (o) for (let z = 1.3; z > 0.72; z -= 0.05) if (dat(z) && o.scrollHeight <= o.clientHeight + 1) return;
+      for (let z = o ? 0.94 : 1.3; z > tim; z -= 0.05) if (dat(z)) return;
     };
     go();
     u.$$("img", e).forEach((im) => !im.complete && (im.onload = go));
@@ -566,6 +565,8 @@ giao: () => ((K.tk.giao = !K.tk.giao), ve()),
       if (nh && ["1", "2", "3"].includes(e.key)) return (the = ["xep", "cau", "theo"][e.key - 1]), ve();
       if (nh && e.key.toLowerCase() === "c") { const b = u.$('[data-l="ca"]'); return b && b.click(); }
       if (/^Arrow(Up|Down)$/.test(e.key) && man && man.cuon) return e.preventDefault(), man.cuon(e.key === "ArrowUp" ? -1 : 1);
+      const tl = /^Arrow(Up|Down)$/.test(e.key) && u.$("[data-tl]");
+      if (tl && tl._keo) return e.preventDefault(), tl._keo.di((e.key === "ArrowUp" ? -0.45 : 0.45) * tl.clientHeight);
       if (!k) return;
       e.preventDefault();
       // Bút trình chiếu bấm "tiếp" lúc cả lớp đang tự làm: không kết thúc trận, trừ khi mọi bạn đã xong

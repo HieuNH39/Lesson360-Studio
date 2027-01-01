@@ -203,7 +203,7 @@
     };
 
     /* --- Cảnh câu hỏi --- */
-    const vua = () => { if (!E.hoi.firstElementChild || canh !== "hoi") return; const u1 = Number(el.style.getPropertyValue("--u")) || 1, cao = () => [...E.hoi.children].reduce((a, e) => Math.max(a, e.offsetTop + e.offsetHeight), 0), max = E.hoi.clientHeight; let z = 1; E.hoi.style.setProperty("--z", 1); while (cao() > max + 2 && z > 0.5) E.hoi.style.setProperty("--z", (z -= 0.03).toFixed(2)); };
+    const vua = () => { if (E.hoi.firstElementChild && canh === "hoi") San.Cau.vua(E.hoi); };
     const cauHoi = (xem) => {
       const Q0 = tinhQuan(ctx, s), n = Q0.reduce((a, x) => a + x.n, 0), d = Q0.reduce((a, x) => a + x.dung, 0), k = `${s.h}|${xem}`;
       if (khungCu === k) return; khungCu = k;

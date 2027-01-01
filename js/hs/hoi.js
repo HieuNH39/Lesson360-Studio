@@ -1,7 +1,8 @@
 /* 360° Arena – máy học sinh: thanh trên và màn câu hỏi, dùng chung cho nhịp độ, thầy cô dẫn, tinh thông, luyện lại câu sai.
    Bố cục: thanh trên 58 (hạng, điểm · thanh câu · mã, menu) · khung câu hỏi giữa màn · phiến đáp án một hàng ngang (điện thoại dọc: bốn hàng) · thanh đáy 64 (Tò He, quyền trợ giúp, nút Trả lời).
    Một câu đi qua các bước NGAY TRÊN MỘT MÀN, không dựng lại: đang hỏi → vừa chọn (các phiến khác biến mất) → dải đúng/sai trồi từ đáy; sai thì lời giải mở ra trong khoảng trống giữa các phiến → câu kế.
-   Xem đúng sai xong máy tự sang câu, em không phải bấm: đúng chừng 1,3 giây, sai chừng 3 giây (vạch sáng ở mép dải chạy hết là sang). Chạm vào lời giải thì dừng lại để đọc. */
+   Xem đúng sai xong máy tự sang câu, em không phải bấm: đúng chừng 1,3 giây, sai chừng 3 giây (vạch sáng ở mép dải chạy hết là sang). Chạm vào lời giải thì dừng lại để đọc.
+   Không muốn chờ thì bấm một phím mũi tên bất kì (máy cảm ứng: chạm mũi tên ở góc dải) là sang câu ngay. Lúc đang làm, phím lên xuống để kéo tư liệu dài. */
 (function () {
   const L360 = window.L360, u = L360.u, S = L360.store, A = L360.Arena, HS = L360.HS, G = HS.G;
 
@@ -327,7 +328,7 @@
     const lg = x.lg !== undefined ? x.lg : x.lo && G.cfg().exp !== false ? HS.Cau.loiGiai(k.e) : "";
     const phien = u.$(".pa.ok.on", tl) || u.$(".pa.on", tl), moc = phien || tl, rm = moc.getBoundingClientRect(), rn = u.$(".nv", goc).getBoundingClientRect(), cap = x.cap || (() => {});
     // Dải đúng/sai ở đáy
-    const nut = x.tiep && lg && x.ve === "ok" ? HS.nut("giu", "Lời giải", "phu", "tin") : "";
+    const nut = (x.tiep && lg && x.ve === "ok" ? HS.nut("giu", "Lời giải", "phu", "tin") : "") + (x.tiep ? `<button type="button" class="dai-p" id="sang" data-im="1" aria-label="Sang câu tiếp ngay"><span>Phím mũi tên để đi tiếp</span><i>${HS.ic("tiep")}</i></button>` : "");
     // Dọc và ngang ghi điểm ở hai chỗ khác nhau; viết sẵn cả hai, CSS chọn theo chiều màn nên xoay máy vẫn đúng chỗ
     const eN = x.diem && !phien, eD = x.diem && x.ve === "ok", sD = x.diem && x.ve !== "ok", them = x.qua ? `Thêm quyền ${x.qua}` : [x.phu && x.choChu ? x.phu.replace(/\.$/, "") : x.phu, x.choChu].filter(Boolean).join(" · ");
     H.dai(x.ve === "ok" ? "dung" : x.ve === "no" ? "sai" : x.ve === "mid" ? "nua" : "cho", `<p class="dai-c"><b>${x.ve === "cho" ? "" : HS.ic(x.ve === "no" ? "sai" : "dung")}<span>${x.dau}</span>${eN || eD ? `<em class="${eN && eD ? "" : eN ? "chi-ngang" : "chi-doc"}">+${HS.so(x.diem)}</em>` : ""}</b>${sD ? `<small class="chi-doc">+${HS.so(x.diem)} điểm</small>` : ""}${them ? `<small class="${sD ? "chi-ngang" : ""}">${them}</small>` : ""}</p><div class="dk">${nut || ""}</div>`);
@@ -380,6 +381,8 @@
     if (!x.tiep) return;
     const di = () => { if (!goc.isConnected || H !== me || me.daDi) return; clearTimeout(tuTiep); me.daDi = 1; x.tiep(); };
     H.di = () => performance.now() - me.phLuc >= DOC - 20 && di();
+    H.sang = di; // phím mũi tên: không dùng để trả lời nên không sợ bấm đúp, sang ngay
+    u.$("#sang", dai).onclick = H.di;
     // Em muốn đọc kĩ lời giải: máy đứng lại, đọc xong bấm đi tiếp
     const giu = () => {
       if (me.daDi || me.giu || H !== me) return;
@@ -401,17 +404,36 @@
   };
   // Thêm vào dòng chữ nhỏ trên dải đúng/sai (vừa vượt mấy bạn)
   Hoi.phu = (chu) => { const c = Hoi.dang() && u.$(".dai-c", H.goc); if (!c) return; let s = u.$$("small", c).find((e) => getComputedStyle(e).display !== "none"); if (!s) c.append((s = document.createElement("small"))); s.textContent = s.textContent && !HS.doc() ? `${s.textContent} · ${chu}` : chu[0].toUpperCase() + chu.slice(1); HS.dong(s, [{ opacity: 0.2 }, { opacity: 1 }], 220); };
+  // Màn chuyển tiếp ngắn (sắp làm lại câu sai, qua chặng): chạm, Enter, phím cách hay mũi tên đều đi luôn
+  HS.diLuon = (r, di) => {
+    const phim = (e) => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !r.isConnected || u.$(".hop-n,.menu-n,.che-gs,.che-nghi") || !/^(Enter| |Arrow(Up|Down|Left|Right))$/.test(e.key)) return; e.preventDefault(); di(); };
+    r.onclick = di;
+    document.addEventListener("keydown", phim);
+    HS.don(() => document.removeEventListener("keydown", phim));
+  };
   Hoi.dungTu = () => clearTimeout(tuTiep);
   Hoi.thoi = () => { clearInterval(clk); clearTimeout(tuTiep); H = null; };
 
-  /* ---------- Bàn phím: 1–6 hoặc A–F chọn phương án, Enter gửi hoặc sang câu ----------
+  /* ---------- Bàn phím: 1–6 hoặc A–F chọn phương án, Enter gửi hoặc sang câu, mũi tên sang câu ngay ----------
      Phím cách luôn bấm nút đang chọn. Enter trên một phương án: em vừa chọn bằng chuột thì là Trả lời; em đi bằng phím Tab thì là chọn phương án đó. */
   let tab = false;
   document.addEventListener("keydown", (ev) => ev.key === "Tab" && (tab = true), true);
   document.addEventListener("pointerdown", () => (tab = false), true);
+  /* Mũi tên: đã hiện đúng sai thì phím nào cũng sang câu tiếp ngay; em đang dừng đọc lời giải dài thì lên xuống để kéo lời giải.
+     Giữ phím từ câu trước sang thì không tính là một lần bấm mới. Đang làm thì để yên: lên xuống kéo tư liệu, js/hs/cau.js lo. */
+  const muiTen = (ev, huong) => {
+    if (H.buoc !== "xong" || !H.sang) return;
+    ev.preventDefault();
+    const lg = H.giu && /Up|Down/.test(huong) && u.$$(".lg", H.goc).find((e) => e.scrollHeight > e.clientHeight + 4);
+    if (lg) lg.scrollBy({ top: huong === "Up" ? -70 : 70, behavior: ev.repeat || HS.yen() ? "auto" : "smooth" });
+    else if (!ev.repeat) H.sang();
+  };
   document.addEventListener("keydown", (ev) => {
-    if (ev.defaultPrevented || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || !Hoi.dang() || u.$(".hop-n,.anh-n,.td,.che-gs,.che-nghi,.menu-n")) return;
+    if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || !Hoi.dang() || u.$(".hop-n,.anh-n,.td,.che-gs,.che-nghi,.menu-n")) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
+    const mt = /^Arrow(Up|Down|Left|Right)$/.exec(ev.key);
+    if (mt) return muiTen(ev, mt[1]);
+    if (ev.repeat) return;
     const so = /^(?:Digit|Numpad)([1-6])$/.exec(ev.code || "") || /^([1-6])$/.exec(ev.key), n = so && !ev.shiftKey ? so[1] - 1 : /^[a-f]$/i.test(ev.key) ? "abcdef".indexOf(ev.key.toLowerCase()) : -1;
     if (performance.now() - H.luc < CHAM) return void ev.preventDefault();
     if (n >= 0) return H.buoc === "hoi" ? (ev.preventDefault(), void H.cau.so(n)) : undefined;

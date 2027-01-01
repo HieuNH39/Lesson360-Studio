@@ -20,6 +20,7 @@
     nhac: I('<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>'), trong: I('<ellipse cx="12" cy="9" rx="8" ry="3.500"/><path d="M4 9v6c0 2 3.600 3.500 8 3.500s8-1.500 8-3.500V9M7 11.800v5.400M12 12.500v6M17 11.800v5.400"/>'), may: I('<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>'),
     to: I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), gio: I('<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.200 2"/>'), choi: I('<path d="M7.500 4.800v14.400L19.500 12z"/>', 1), dung: I('<path d="M8.500 5v14M15.500 5v14"/>'),
     dong: I('<path d="M6 6l12 12M18 6L6 18"/>'), nguoi: I('<path d="M12 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM5 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zm14 0a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM6 19.500c0-3.600 2.500-6 6-6s6 2.400 6 6zM1.500 16c0-2.700 1.400-4.500 3.500-4.500.8 0 1.500.2 2 .7C5.400 13.300 4.500 14.800 4.300 16zm21 0c0-2.700-1.400-4.500-3.500-4.500-.8 0-1.500.2-2 .7 1.600 1.100 2.500 2.600 2.700 3.800z"/>', 1),
+    xuong: I('<path d="M6 9.500l6 6 6-6"/>'),
     ds: I('<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>'), lua: I('<path d="M12.500 2.500c.6 4 5.800 6 5.800 11.600A6.200 6.200 0 0 1 12 20.500a6.200 6.200 0 0 1-6.300-6.400c0-2.300 1-3.800 2.300-5 .2 1.700 1 2.700 2.100 3.200C10 9.400 10.700 5 12.500 2.500z"/>', 1),
     mat: I('<path d="M4 4l16 16M9.800 5.900A9 9 0 0 1 12 5.600c4 0 7 2.300 9 6.400a14 14 0 0 1-2.500 3.600M6.200 7.700A14 14 0 0 0 3 12c2 4.100 5 6.400 9 6.400 1.500 0 2.900-.3 4.100-.9"/>'), song: I('<path d="M4 4l16 16M5 12.500a10 10 0 0 1 4.200-2.600M12.500 9.500c2.500.1 4.800 1.200 6.500 3M8.500 16a5 5 0 0 1 5.500-.9M12 19.500h.01"/>'),
     xong: I('<path d="M5 12.500l4.500 4.500L19 7.500"/>'), lui: I('<path d="M4.500 12a7.500 7.500 0 1 0 2.300-5.400M4.500 4v4h4"/>'), tiep: I('<path d="M5 12h14M13 6l6 6-6 6"/>'), sao: I('<path d="M13 2.500L5 13.500h6L10.500 21.500 19 10.500h-6z"/>', 1), goi: I('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3.500"/><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4"/>'), chuong: I('<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"/>'), cuoi: I('<circle cx="12" cy="12" r="8.500"/><path d="M8.500 14c.9 1.500 2 2.200 3.500 2.200s2.600-.7 3.500-2.200M9 9.500h.01M15 9.500h.01"/>'), tu: I('<path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/>'), kinh: I('<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M8.500 9a2 2 0 1 1 2.800 1.800c-.6.300-.8.600-.8 1.200M10.500 13.800h.01"/>')
@@ -72,38 +73,7 @@
 
   /* ================= KÉO ĐỂ XEM ================= giữ chuột kéo lên, kéo xuống như trên điện thoại; bảng cảm ứng và bàn rê thì trình duyệt tự lo.
      Đã kéo thì cú thả tay không tính là bấm vào một hàng. Trả về hàm gỡ */
-  C.keo = (el, khiKeo) => {
-    let y0 = null, s0 = 0, keo = false, v = 0, y1 = 0, t1 = 0, r = 0, tl = 1;
-    const xuong = (e) => {
-      if (e.pointerType !== "mouse" || e.button || el.scrollHeight <= el.clientHeight + 1 || e.target.closest("button,a,select,input")) return;
-      cancelAnimationFrame(r);
-      tl = el.getBoundingClientRect().height / el.offsetHeight || 1; // khung đã co theo cửa sổ
-      y0 = y1 = e.clientY; s0 = el.scrollTop; keo = false; v = 0; t1 = performance.now();
-      window.addEventListener("pointermove", di); window.addEventListener("pointerup", tha); window.addEventListener("pointercancel", tha);
-    };
-    const di = (e) => {
-      if (!keo && Math.abs(e.clientY - y0) < 6) return;
-      if (!keo) ((keo = true), el.classList.add("dang-keo"));
-      const t = performance.now(), dt = Math.max(1, t - t1);
-      v = 0.7 * v + 0.3 * ((y1 - e.clientY) / tl / dt); y1 = e.clientY; t1 = t;
-      el.scrollTop = s0 + (y0 - e.clientY) / tl;
-      khiKeo && khiKeo();
-    };
-    const tha = () => {
-      window.removeEventListener("pointermove", di); window.removeEventListener("pointerup", tha); window.removeEventListener("pointercancel", tha);
-      if (!keo) return;
-      el.classList.remove("dang-keo");
-      const chan = (e) => (e.stopPropagation(), e.preventDefault());
-      window.addEventListener("click", chan, { capture: true, once: true });
-      setTimeout(() => window.removeEventListener("click", chan, true), 60);
-      if (performance.now() - t1 > 90) v = 0;
-      let t = performance.now();
-      const troi = (n) => { const dt = Math.min(40, n - t); t = n; el.scrollTop += v * dt; v *= Math.pow(0.996, dt); khiKeo && khiKeo(); if (Math.abs(v) > 0.03) r = requestAnimationFrame(troi); };
-      if (Math.abs(v) > 0.05) r = requestAnimationFrame(troi);
-    };
-    el.addEventListener("pointerdown", xuong);
-    return () => { cancelAnimationFrame(r); tha(); el.removeEventListener("pointerdown", xuong); };
-  };
+  C.keo = A.keo;
 
   /* ================= HỘP HỎI ================= */
   C.hoi = ({ ten, chu, co = "Có", khong = "Không", nguy = true }) => new Promise((ok) => {

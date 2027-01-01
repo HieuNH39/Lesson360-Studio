@@ -146,7 +146,7 @@
     const ve = (x, dt, t, st) => { S = st; s = ctx.san; VAT = []; Z.nhe = st.net < 0.99; if (!B) doBang(); if (B && canh === "tranh" && s) veTranh(x, t, dt); };
 
     /* --- Cảnh câu hỏi --- */
-    const vua = () => { if (!E.hoi.firstElementChild || canh !== "hoi") return; const cao = () => [...E.hoi.children].reduce((a, e) => Math.max(a, e.offsetTop + e.offsetHeight), 0), max = E.hoi.clientHeight; let z = 1; E.hoi.style.setProperty("--z", 1); while (cao() > max + 2 && z > 0.5) E.hoi.style.setProperty("--z", (z -= 0.03).toFixed(2)); };
+    const vua = () => { if (E.hoi.firstElementChild && canh === "hoi") San.Cau.vua(E.hoi); };
     const cauHoi = (xem) => {
       const k = `${s.h}|${xem}`; if (khungCu === k) return;
       const q = ctx.cau(s.i), key = xem ? ctx.khoa(s.i) : null; if (!q) return;

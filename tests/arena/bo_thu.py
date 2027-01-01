@@ -1,6 +1,7 @@
 """Bộ chạy thử 360° Arena trên Firebase giả lập (không chạm dữ liệu thật).
   Khởi động giả lập:  firebase emulators:start --only auth,database --project demo-l360   (luật lấy từ firebase/database.rules.json)
   Biến môi trường:    WT = thư mục mã nguồn (mặc định: kho này) · DBP, AUP = cổng database, auth (9000, 9099) · ANH = thư mục lưu ảnh chụp (bỏ trống thì không chụp)
+                      TRINHDUYET = chromium hoặc webkit (nhân của Safari; trang được phục vụ qua một máy chủ nhỏ ở 127.0.0.1) · THANHKEO=1: ảnh chụp có cả thanh kéo
 Trang được phục vụ thẳng từ thư mục mã nguồn, mọi địa chỉ mạng khác đều bị chặn. Tên học sinh là tên giả lập."""
 import asyncio, json, os, random, re, sys, threading, time, urllib.parse, urllib.request
 from playwright.async_api import async_playwright
@@ -34,6 +35,16 @@ _c = open(GOC + "/js/config.js", encoding="utf-8").read()
 _c = re.sub(r'(apiKey\s*:\s*)"[^"]*"', r'\1"fake"', _c); _c = re.sub(r'(databaseURL\s*:\s*)"[^"]*"', rf'\1"http://127.0.0.1:{DBP}/?ns={NS}"', _c); _c = re.sub(r'(projectId\s*:\s*)"[^"]*"', r'\1"demo-l360"', _c)
 _c += '\ndocument.addEventListener("DOMContentLoaded",()=>document.head.insertAdjacentHTML("beforeend","<style>.firebase-emulator-warning,.cn-the{display:none!important}</style>"));'
 _c += '\n(window.L360_CONFIG||(window.L360&&L360.cfg)||{}).emulator={host:"127.0.0.1",dbPort:%s,authPort:%s};' % (DBP, AUP)
+if os.environ.get("TRINHDUYET") == "webkit": # WebKit chặn trang https gọi máy chủ giả lập http
+    import http.server
+    class _May(http.server.BaseHTTPRequestHandler):
+        def log_message(s, *a): pass
+        def do_GET(s):
+            f = urllib.parse.unquote(s.path.split("?")[0]).lstrip("/") or "index.html"; d = _c.encode() if f == "js/config.js" else open(f"{GOC}/{f}", "rb").read() if os.path.isfile(f"{GOC}/{f}") else None
+            s.send_response(404 if d is None else 200); s.send_header("Content-Type", MIME.get(f.rsplit(".", 1)[-1], "application/octet-stream")); s.send_header("Content-Length", str(len(d or b""))); s.end_headers()
+            try: s.wfile.write(d or b"")
+            except OSError: pass
+    _may = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _May); threading.Thread(target=_may.serve_forever, daemon=True).start(); B = f"http://127.0.0.1:{_may.server_address[1]}/"
 async def ngu_canh(br, w=1600, h=900, **k):
     c = await br.new_context(service_workers="block", bypass_csp=os.environ.get("CSP") != "1", viewport={"width": w, "height": h}, **k)
     async def phuc_vu(r):
@@ -121,13 +132,13 @@ async def anh(g, ten):
     if ANH: await g.screenshot(path=f"{ANH}/{ten}.jpg", type="jpeg", quality=82)
 async def cho(g, js, ms=9000, arg=None):
     """Đợi điều kiện đúng; trả về True/False thay vì ném lỗi."""
-    if os.environ.get("CSP") == "1": # chính sách bảo mật của trang chặn eval mà wait_for_function cần, nên tự hỏi lại theo nhịp
+    if os.environ.get("CSP") == "1" or os.environ.get("TRINHDUYET") == "webkit": # chính sách bảo mật của trang chặn eval mà wait_for_function cần, nên tự hỏi lại theo nhịp
         het = time.time() + ms / 1000
         while time.time() < het:
             try:
                 if await g.evaluate(js, arg): return True
             except Exception: pass
-            await asyncio.sleep(.1)
+            await asyncio.sleep(.04)
         return False
     try: await g.wait_for_function(js, arg=arg, timeout=ms); return True
     except Exception: return False
@@ -144,7 +155,7 @@ class May:
     async def chieu(s, ma, w=1600, h=900):
         g = s.nghe(await s.T.new_page(), "màn chiếu"); await g.set_viewport_size({"width": w, "height": h}); await g.goto(B + f"arenachieu.html?ma={ma}"); await cho(g, "document.querySelector('.man') && !document.querySelector('.m-loi')"); return g
     async def hs(s, ma, ten=None, w=390, h=844, **k):
-        c = await ngu_canh(s.br, w, h, has_touch=True, **k); g = s.nghe(await c.new_page(), f"học sinh {ten or ''}"); await g.goto(B + f"arenachoi.html?ma={ma}")
+        k.setdefault("has_touch", True); c = await ngu_canh(s.br, w, h, **k); g = s.nghe(await c.new_page(), f"học sinh {ten or ''}"); await g.goto(B + f"arenachoi.html?ma={ma}")
         if ten: await g.wait_for_selector("#nm", timeout=20000); await g.fill("#nm", ten); await g.keyboard.press("Enter")
         return g
 def chay(ham):
@@ -162,7 +173,8 @@ def chay(ham):
         except ImportError: pass
         tai_khoan()
         async with async_playwright() as p:
-            br = await getattr(p, os.environ.get("TRINHDUYET", "chromium")).launch(args=["--mute-audio", "--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessSendPreflights,BlockInsecurePrivateNetworkRequests"] if os.environ.get("TRINHDUYET", "chromium") == "chromium" else [])
+            tuy = dict(ignore_default_args=["--hide-scrollbars"]) if os.environ.get("THANHKEO") and os.environ.get("TRINHDUYET", "chromium") == "chromium" else {}
+            br = await getattr(p, os.environ.get("TRINHDUYET", "chromium")).launch(**tuy, args=["--mute-audio", "--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessSendPreflights,BlockInsecurePrivateNetworkRequests"] if os.environ.get("TRINHDUYET", "chromium") == "chromium" else [])
             M = May(br)
             try: await ham(M)
             finally: await br.close()

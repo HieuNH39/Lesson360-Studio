@@ -11,6 +11,7 @@
 
   // Chức năng thêm sau bản hướng dẫn hiện hành: [biểu tượng, tên, trang, lời ngắn]. Mở đầu bằng những gì có sau bản 30/12/2026.
   const MOI = [
+    ["doc", "Học sinh làm bài: tư liệu, màu, phím mũi tên", "arena.html", "Tư liệu trải hết khung ngang, dài thì kéo lên xuống ngay trong khung. Mỗi ô đáp án một màu, màn chiếu cùng bộ màu. Hiện đúng sai xong, bấm một phím mũi tên là sang câu tiếp ngay; không bấm thì máy tự sang."],
     ["edit", "Ảnh → Word: sửa trong khung xem trước", "anhword.html", "Bấm thẳng vào chữ để sửa, xuống dòng, in đậm, chép, dán, hoàn tác. Dòng tương ứng trên bản gốc hiện ngay phía trên để đối chiếu, phím Tab đi qua từng chữ tô vàng. Bảng đáp án gõ thẳng vào ô. Máy tự lưu, tệp Word tải về là bản đã sửa."],
     ["trophy", "Sân chơi: Đua thuyền rồng", "arena.html", "Hai tới sáu đội. Cả lớp trả lời, câu đúng cho thuyền thêm sức; sau mỗi câu cả đội chạm máy năm giây để chèo. Chặng cuối tính gấp đôi. Mở: Bắt đầu → Sân chơi → Đua thuyền rồng."],
     ["image", "Sân chơi: Lật tranh", "arena.html", "Khởi động cả lớp. Lớp trả lời đúng thì gạch lật ra, lộ dần bức tranh; em nào đoán ra thì gửi trên máy, càng sớm càng nhiều điểm. Chọn một trong sáu bức có sẵn hoặc dùng ảnh của thầy cô và gõ đáp án."],

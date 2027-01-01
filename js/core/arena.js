@@ -106,6 +106,63 @@
     const d = new DOMParser().parseFromString(String(h || "").replace(/<br>/g, " ").replace(/\[\[\d+\]\]/g, "____"), "text/html");
     return (d.body.textContent || "").replace(/\s+/g, " ").trim();
   };
+  /* Tư liệu và đề dài như một đoạn văn: máy học sinh và màn chiếu cùng trải hết bề ngang, dài thì kéo lên xuống trong ô.
+     A.DAI_DE: đề dài hơn chừng này chữ cái thì coi như đoạn văn · A.danTren(q): câu dẫn đứng trên tư liệu hay dưới · A.doanVan(html đã làm sạch): mỗi dòng một đoạn, dòng ghi nguồn đẩy sang phải */
+  A.DAI_DE = 300;
+  // "… sau đây" thì đứng trên, "… trên" thì đứng dưới; không nói rõ thì câu đúng sai đứng trên, câu khác đứng dưới
+  A.danTren = (q) => {
+    const t = A.plain(q.q).toLowerCase().normalize("NFC"), m = /(?:tư liệu|đoạn|trích|thông tin|văn bản|ngữ liệu|số liệu|nội dung|bảng|bài)[^.?!]{0,50}?\s(trên|sau|dưới)(?!\p{L})/u.exec(t);
+    return m ? m[1] !== "trên" : q.type === "tf" || /:\s*$/.test(t);
+  };
+  A.doanVan = (h) => h.split(/(?:<br>)+/).filter((x) => x.trim()).map((x, k, l) => `<p${k && k === l.length - 1 && /^\(.{4,260}\)\.?$/.test(A.plain(x)) ? ' class="tl-nguon"' : ""}>${x}</p>`).join("");
+  // Giữ chuột kéo lên, kéo xuống như trên điện thoại; màn cảm ứng và bàn rê thì trình duyệt tự lo. lop: lớp gắn vào khung lúc đang kéo. Trả về hàm gỡ
+  A.keo = (el, khiKeo, lop = "dang-keo") => {
+    let y0 = null, s0 = 0, keo = false, v = 0, y1 = 0, t1 = 0, r = 0, tl = 1;
+    const xuong = (e) => {
+      if (e.pointerType !== "mouse" || e.button || el.scrollHeight <= el.clientHeight + 1 || e.target.closest("button,a,select,input")) return;
+      cancelAnimationFrame(r);
+      const k = el.getBoundingClientRect();
+      tl = k.height / el.offsetHeight || 1; // khung đã co theo cửa sổ
+      if (e.clientX > k.left + (el.clientLeft + el.clientWidth) * tl) return; // đang nắm thanh kéo: để trình duyệt lo
+      y0 = y1 = e.clientY; s0 = el.scrollTop; keo = false; v = 0; t1 = performance.now();
+      window.addEventListener("pointermove", di); window.addEventListener("pointerup", tha); window.addEventListener("pointercancel", tha);
+    };
+    const di = (e) => {
+      if (!e.buttons) return tha(); // đã thả chuột ở ngoài cửa sổ
+      if (!keo && Math.abs(e.clientY - y0) < 6) return;
+      if (!keo) ((keo = true), el.classList.add(lop));
+      const t = performance.now(), dt = Math.max(1, t - t1);
+      v = 0.7 * v + 0.3 * ((y1 - e.clientY) / tl / dt); y1 = e.clientY; t1 = t;
+      el.scrollTop = s0 + (y0 - e.clientY) / tl;
+      khiKeo && khiKeo();
+    };
+    const tha = () => {
+      window.removeEventListener("pointermove", di); window.removeEventListener("pointerup", tha); window.removeEventListener("pointercancel", tha);
+      if (!keo) return;
+      el.classList.remove(lop);
+      const chan = (e) => (e.stopPropagation(), e.preventDefault());
+      window.addEventListener("click", chan, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener("click", chan, true), 60);
+      if (performance.now() - t1 > 90) v = 0;
+      let t = performance.now();
+      const troi = (n) => { const dt = Math.min(40, n - t); t = n; el.scrollTop += v * dt; v *= Math.pow(0.996, dt); khiKeo && khiKeo(); if (Math.abs(v) > 0.03) r = requestAnimationFrame(troi); };
+      if (Math.abs(v) > 0.05) r = requestAnimationFrame(troi);
+    };
+    el.addEventListener("pointerdown", xuong);
+    return () => { cancelAnimationFrame(r); tha(); el.removeEventListener("pointerdown", xuong); };
+  };
+  /* Ô tư liệu o nằm trong khung cha (khung cha có thể có nút nhắc [data-keo]): khung cha mang lớp "con" khi còn chữ ở dưới, "tren" khi đã kéo qua dòng đầu.
+     A.oKeo(o, { lop, yen }) → { xem(): tính lại hai lớp, di(điểm ảnh, ngay): kéo đi một đoạn }; gọi lại nhiều lần cho cùng một ô vẫn chỉ gắn một lần */
+  A.oKeo = (o, { lop, yen = () => false } = {}) => {
+    if (o._keo) return o._keo;
+    const xem = () => { const c = o.parentNode, con = o.scrollHeight - o.clientHeight - o.scrollTop; if (c) (c.classList.toggle("con", con > 8), c.classList.toggle("tren", o.scrollTop > 4)); };
+    const di = (top, ngay) => o.scrollBy({ top, behavior: ngay || yen() ? "auto" : "smooth" }), nut = o.parentNode.querySelector("[data-keo]");
+    o.addEventListener("scroll", xem, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(xem).observe(o); // ô cao thấp theo phần còn lại của màn
+    if (nut) nut.addEventListener("click", (e) => (e.stopPropagation(), di(o.clientHeight * 0.8)));
+    A.keo(o, null, lop);
+    return (o._keo = { xem, di });
+  };
   const safeUrl = (x) => (/^(https:\/\/|data:image\/(png|jpe?g|gif|webp|bmp);base64,)/i.test(String(x || "")) ? String(x) : "");
   A.LO = /\[\[(.+?)\]\]/g; // chỗ trống trong câu: [[từ đúng]] ở bản của giáo viên, [[số]] ở bản học sinh
   A.lo = (h) => [...String(h || "").matchAll(A.LO)].map((m) => A.plain(m[1]));

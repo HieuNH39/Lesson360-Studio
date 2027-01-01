@@ -1,5 +1,19 @@
 [
  {
+  "id": "2027-01-01",
+  "ten": "360° Arena: tư liệu trải rộng, bốn ô bốn màu, sang câu bằng phím mũi tên",
+  "muc": [
+   "Câu có tư liệu: đoạn tư liệu trải hết khung ngang phía trên, không chia nửa màn nữa. Tư liệu dài thì kéo lên xuống ngay trong khung bằng chuột, bằng tay, hoặc bằng phím mũi tên lên, xuống.",
+   "Mỗi ô đáp án một màu, cả câu trắc nghiệm lẫn câu đúng sai. Chấm xong thì ô đúng thành xanh, ô sai thành đỏ. Màn chiếu dùng cùng bộ màu với máy học sinh.",
+   "Đúng sai vừa hiện, học sinh bấm phím mũi tên nào cũng sang câu tiếp ngay, khỏi chờ. Không bấm thì máy vẫn tự sang. Điện thoại, máy tính bảng thì chạm vào mũi tên ở góc dải kết quả.",
+   "Màn chiếu khi thầy cô dẫn từng câu và trong các trò Sân chơi cũng kéo được tư liệu dài."
+  ],
+  "trang": [
+   "arena.html",
+   "Mở 360° Arena"
+  ]
+ },
+ {
   "id": "2026-12-31c",
   "ten": "Ảnh → Word: sửa ngay trong khung xem trước",
   "muc": [

@@ -51,7 +51,7 @@
     HS.am("mo");
     let da = false;
     const di = () => { if (da) return; da = true; doi = false; if (r.isConnected) HS.ve(true); };
-    r.onclick = di;
+    HS.diLuon(r, di);
     setTimeout(di, 2200);
   }
   // Phương án đổi chỗ so với lần đầu (câu có thứ tự cố định thì giữ nguyên)
